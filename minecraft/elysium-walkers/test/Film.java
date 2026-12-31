@@ -92,7 +92,7 @@ public final class Film implements ClientModInitializer {
             look(mc, new Vec3(p.x + 13 * Math.cos(a), p.y + 1.5, p.z + 13 * Math.sin(a)), new Vec3(p.x, p.y - 1.8, p.z));
             Screenshot.grab(mc.gameDirectory, String.format("side_%04d.png", taken++), mc.gameRenderer.mainRenderTarget(), 1, m -> {});
         }
-        if (t == 270) { say("RESULT PASS"); mc.stop(); }
+        if (t == Integer.getInteger("film.until", 270)) { say("RESULT PASS"); mc.stop(); }
     }
     void look(Minecraft mc, Vec3 from, Vec3 to) {
         mc.player.setPos(from.x, from.y - 1.62, from.z);
@@ -144,6 +144,17 @@ public final class Film implements ClientModInitializer {
             w.setBlock(hip.below(3), ElysiumWalkers.JOINT.defaultBlockState(), 3);
             w.setBlock(hip.below(4), iron, 3); w.setBlock(hip.below(5), log, 3);
             w.setBlock(hip.below(6), ElysiumWalkers.FEET[2].defaultBlockState(), 3);
+        }
+        // Lines from the hull to each foot, for the look of the cords.
+        for (int s = -1; s <= 1; s += 2) {
+            BlockPos top = at.offset(3 * s, y + 1, 1), shin = at.offset(3 * s, 1, 0);
+            Direction out = s > 0 ? Direction.EAST : Direction.WEST;
+            BlockState wire = ElysiumWalkers.WIRE_MOUNT.defaultBlockState().setValue(LinkBlock.FACING, out);
+            w.setBlock(top, wire, 3); w.setBlock(shin, wire, 3);
+            w.setBlock(top.offset(0, 0, -1), ElysiumWalkers.AMETHYST_LINK.defaultBlockState().setValue(LinkBlock.FACING, out), 3);
+            LinkEntity end = (LinkEntity) w.getBlockEntity(shin);
+            end.join((LinkEntity) w.getBlockEntity(top));
+            if (s > 0) end.paint(net.minecraft.world.item.DyeColor.RED);
         }
         return core;
     }

@@ -13,6 +13,7 @@ STEEL = ["#2b2928", "#3b3836", "#4d4946", "#625d58", "#7a746d", "#958e85"]
 BRONZE = ["#241a20", "#35252d", "#49333c", "#61444b", "#7d5a5b", "#a07a70"]
 COPPER = ["#5a2f22", "#7c412d", "#a35a3b", "#c4764d", "#dd9769", "#efb88c"]
 HIDE = ["#2f2019", "#432e22", "#5a3f2d", "#73533a", "#8a6748", "#a07d5a"]
+VIOLET = ["#3b2754", "#54398a", "#7a5bb5", "#a37fe0", "#cfa8f5"]
 GLOW = ["#0d4a4d", "#16777a", "#2aa8a4", "#63d6c8", "#b0f2e2"]
 
 
@@ -41,8 +42,8 @@ class Tile:
             for x in range(16):
                 d = ((x - cx) ** 2 + (y - cy) ** 2) ** .5
                 if d <= r: self.dot(x, y, m[max(0, min(5, base + (1 if x + y < cx + cy - 2 else -1 if x + y > cx + cy + 2 else 0)))])
-    def save(self, name):
-        p = A / f"textures/block/{name}.png"; p.parent.mkdir(parents=True, exist_ok=True); self.im.save(p)
+    def save(self, name, kind="block"):
+        p = A / f"textures/{kind}/{name}.png"; p.parent.mkdir(parents=True, exist_ok=True); self.im.save(p)
 
 
 def textures():
@@ -78,6 +79,23 @@ def textures():
     for i, x in enumerate((3, 6, 9, 12)): t.fill(x, 3, x, 6 - i % 3, GLOW[3 if i % 2 else 2])
     for x in (3, 7, 11): t.rivet(x, 10, COPPER)
     t.save("panel")
+    t = Tile()
+    for y in range(16):                                                       # a light weave, tinted by the dye
+        for x in range(16): t.dot(x, y, ["#d8d4cc", "#f2efe8", "#c4bfb5", "#e6e2d9"][(x + y) % 4])
+    t.save("cord", "entity")
+    t = Tile()
+    for i, (x, y) in enumerate(((4, 3), (5, 2), (6, 2), (7, 2), (8, 2), (9, 3), (10, 4), (11, 5), (11, 6), (11, 7), (10, 8), (9, 9), (8, 9), (7, 9), (6, 9), (5, 8), (4, 7), (4, 6), (4, 5), (4, 4))):
+        t.dot(x, y, HIDE[4 if i < 8 else 2]); t.dot(x, y + 1, HIDE[3 if i < 8 else 1])
+    for i, (x, y) in enumerate(((10, 9), (11, 10), (11, 11), (12, 12), (13, 13))): t.dot(x, y, HIDE[4 - i % 2]); t.dot(x - 1, y, HIDE[2])
+    t.dot(13, 14, COPPER[4]); t.dot(12, 13, COPPER[3]); t.dot(4, 3, COPPER[4]); t.dot(3, 3, COPPER[3])
+    t.save("cord", "item")
+    t = Tile()                                                                # two prongs of amethyst on a bronze handle, held at a slant
+    for i in range(6):
+        t.dot(6 + i, 7 - i, VIOLET[4 if i > 3 else 3]); t.dot(7 + i, 7 - i, VIOLET[1])
+        t.dot(8 + i, 9 - i, VIOLET[4 if i > 3 else 3]); t.dot(9 + i, 9 - i, VIOLET[1])
+    t.dot(6, 8, VIOLET[2]); t.dot(7, 9, VIOLET[2]); t.dot(6, 9, VIOLET[3]); t.dot(7, 8, VIOLET[4])
+    for i in range(4): t.dot(5 - i, 10 + i, COPPER[4 - i % 2]); t.dot(6 - i, 10 + i, COPPER[1])
+    t.save("tuning_fork", "item")
 
 
 def box(a, b, tex, **faces):
@@ -125,6 +143,18 @@ def models():
     model("pilot_controls", {"s": "seat", "p": "panel", "b": "frame", "c": "joint_combined"},
           [box([1, 0, 1], [15, 4, 15], "b"), box([2, 4, 4], [14, 7, 15], "s"), box([1, 4, 1], [15, 14, 4], "b", south="p", up="p"), *lever(3), *lever(12)])
     put(A / "blockstates/pilot_controls.json", {"variants": {f"facing={d}": {"model": f"{ID}:block/pilot_controls", "y": y} for d, y in TURNS.items()}})
+    model("wire_mount", {"p": "frame", "c": "connector_side"}, [box([5, 0, 5], [11, 2, 11], "p"), box([6, 2, 6], [10, 5, 10], "p"), box([5, 5, 5], [11, 8, 11], "c")])
+    for name, lit in (("amethyst_link", "amethyst_block"), ("amethyst_link_on", "budding_amethyst")):
+        model(name, {"p": "frame", "s": "connector_side"}, [box([4, 0, 4], [12, 2, 12], "p"), box([6, 2, 6], [10, 8, 10], "a"), box([4, 2, 5], [6, 5, 7], "a"), box([10, 2, 9], [12, 6, 11], "a")])
+        path = A / f"models/block/{name}.json"
+        m = json.loads(path.read_text()); m["textures"]["a"] = f"minecraft:block/{lit}"; put(path, m)
+    lie = {"up": {}, "down": {"x": 180}, "north": {"x": 90}, "south": {"x": 90, "y": 180}, "west": {"x": 90, "y": 270}, "east": {"x": 90, "y": 90}}
+    for name in ("wire_mount", "amethyst_link"):
+        put(A / f"blockstates/{name}.json", {"variants": {f"facing={d},powered={str(on).lower()}": {"model": f"{ID}:block/{name}{'_on' if on and name == 'amethyst_link' else ''}"} | r for d, r in lie.items() for on in (False, True)}})
+        item(name)
+    for name in ("cord", "tuning_fork"):
+        put(A / f"models/item/{name}.json", {"parent": "minecraft:item/handheld" if name == "tuning_fork" else "minecraft:item/generated", "textures": {"layer0": f"{ID}:item/{name}"}})
+        put(A / f"items/{name}.json", {"model": {"type": "minecraft:model", "model": f"{ID}:item/{name}"}})
     item("connector_block"); item("leg_joint", "leg_joint_combined"); item("pilot_controls")
 
 
@@ -137,8 +167,13 @@ RECIPES = {
     "medium_foot": ([" C ", "SSS"], {"S": STEEL_ALLOY, "C": COPPER_INGOT}, 2),
     "large_foot": (["SCS", "SSS"], {"S": STEEL_ALLOY, "C": COPPER_INGOT}, 2),
     "claw_foot": ([" C ", "S S"], {"S": STEEL_ALLOY, "C": COPPER_INGOT}, 2),
+    "wire_mount": (["C", "R", "S"], {"S": STEEL_ALLOY, "C": COPPER_INGOT, "R": "minecraft:redstone"}, 4),
+    "cord": (["TRT"], {"T": "minecraft:string", "R": "minecraft:redstone"}, 4),
+    "amethyst_link": (["A", "R", "S"], {"S": STEEL_ALLOY, "A": "minecraft:amethyst_shard", "R": "minecraft:redstone"}, 2),
+    "tuning_fork": (["A A", " A ", " C "], {"C": COPPER_INGOT, "A": "minecraft:amethyst_shard"}, 1),
 }
-NAMES = {"connector_block": "Connector Block", "leg_joint": "Leg Joint", "pilot_controls": "Pilot Controls", "small_foot": "Small Foot", "medium_foot": "Medium Foot", "large_foot": "Large Foot", "claw_foot": "Claw Foot"}
+NAMES = {"connector_block": "Connector Block", "leg_joint": "Leg Joint", "pilot_controls": "Pilot Controls", "small_foot": "Small Foot", "medium_foot": "Medium Foot", "large_foot": "Large Foot", "claw_foot": "Claw Foot", "wire_mount": "Wire Mount", "amethyst_link": "Amethyst Link"}
+ITEMS = {"cord": "Cord", "tuning_fork": "Amethyst Tuning Fork"}
 
 
 def data():
@@ -148,12 +183,13 @@ def data():
             "has_steel": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": STEEL_ALLOY}]}},
             "has_the_recipe": {"trigger": "minecraft:recipe_unlocked", "conditions": {"recipe": f"{ID}:{name}"}}},
             "requirements": [["has_the_recipe", "has_steel"]], "rewards": {"recipes": [f"{ID}:{name}"]}})
-        put(D / f"loot_table/blocks/{name}.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{ID}:{name}"}], "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+        if name not in ITEMS: put(D / f"loot_table/blocks/{name}.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{ID}:{name}"}], "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
     put(ROOT / "data/minecraft/tags/block/mineable/pickaxe.json", {"values": [f"{ID}:{n}" for n in NAMES]})
     put(D / "engineering/walkers.json", {"mechs": [f"{ID}:"]})
     for tag in ("retain_in_sub_level", "destroy_with_sub_level"): put(ROOT / f"data/sable/tags/entity_type/{tag}.json", {"values": [f"{ID}:pilot_seat"]})
     m, k = f"message.{ID}.", f"key.{ID}."
-    put(A / "lang/en_us.json", {f"block.{ID}.{n}": t for n, t in NAMES.items()} | {
+    put(A / "lang/en_us.json", {f"block.{ID}.{n}": t for n, t in NAMES.items()} | {f"item.{ID}.{n}": t for n, t in ITEMS.items()} | {
+        m + "first_end": "The signal starts here. Now the end it should reach", m + "joined": "Joined", m + "undone": "Undone", m + "let_go": "Let go", m + "too_far": "Too far apart: at most %s blocks", m + "slack": "Slack %s of 4",
         f"block.{ID}.leg_joint.combined": "Bends and swivels", f"block.{ID}.leg_joint.hinge": "Hinge: bends only", f"block.{ID}.leg_joint.swivel": "Swivel: turns only",
         f"entity.{ID}.pilot_seat": "Pilot Controls",
         m + "standing": "Standing on %s legs", m + "parked": "Taken apart", m + "on_board": "A walker can't be built aboard something that moves",

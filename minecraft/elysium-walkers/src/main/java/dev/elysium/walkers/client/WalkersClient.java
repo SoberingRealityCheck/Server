@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.NoopRenderer;
@@ -30,6 +31,7 @@ public final class WalkersClient implements ClientModInitializer {
     @Override public void onInitializeClient() {
         for (KeyMapping k : new KeyMapping[]{GEAR_UP, GEAR_DOWN, CRAB, RAISE, LOWER, LEAN}) KeyMappingHelper.registerKeyMapping(k);
         EntityRendererRegistry.register(ElysiumWalkers.SEAT, NoopRenderer::new);
+        LevelRenderEvents.COLLECT_SUBMITS.register(Cords::draw);
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
     }
 

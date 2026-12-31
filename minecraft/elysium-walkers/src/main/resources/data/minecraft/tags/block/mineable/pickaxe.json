@@ -6,6 +6,8 @@
     "elysium_walkers:small_foot",
     "elysium_walkers:medium_foot",
     "elysium_walkers:large_foot",
-    "elysium_walkers:claw_foot"
+    "elysium_walkers:claw_foot",
+    "elysium_walkers:wire_mount",
+    "elysium_walkers:amethyst_link"
   ]
 }

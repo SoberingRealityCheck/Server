@@ -28,6 +28,9 @@ public final class ElysiumWalkers implements ModInitializer {
     /** Small to huge; the bigger ones only spread a heavier machine's step over more ground. */
     public static final FootBlock[] FEET = new FootBlock[4];
     public static BlockEntityType<ConnectorEntity> CONNECTOR_ENTITY;
+    public static LinkBlock WIRE_MOUNT, AMETHYST_LINK;
+    public static Item CORD, TUNING_FORK;
+    public static BlockEntityType<LinkEntity> LINK_ENTITY;
     public static EntityType<PilotSeat> SEAT;
 
     public static Identifier id(String path) { return Identifier.fromNamespaceAndPath(ID, path); }
@@ -41,6 +44,11 @@ public final class ElysiumWalkers implements ModInitializer {
             int size = i;
             FEET[i] = block(sizes[i] + "_foot", p -> new FootBlock(size, p));
         }
+        WIRE_MOUNT = block("wire_mount", p -> new LinkBlock(true, p));
+        AMETHYST_LINK = block("amethyst_link", p -> new LinkBlock(false, p.sound(SoundType.AMETHYST).lightLevel(s -> s.getValue(LinkBlock.POWERED) ? 5 : 0)));
+        CORD = item("cord", p -> new LinkItem(true, 24, p));
+        TUNING_FORK = item("tuning_fork", p -> new LinkItem(false, 48, p.stacksTo(1)));
+        LINK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("link"), new BlockEntityType<>(LinkEntity::new, Set.of(WIRE_MOUNT, AMETHYST_LINK)));
         CONNECTOR_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("connector_block"), new BlockEntityType<>(ConnectorEntity::new, Set.of(CONNECTOR)));
         ResourceKey<EntityType<?>> seat = ResourceKey.create(Registries.ENTITY_TYPE, id("pilot_seat"));
         SEAT = Registry.register(BuiltInRegistries.ENTITY_TYPE, seat, EntityType.Builder.<PilotSeat>of(PilotSeat::new, MobCategory.MISC)
@@ -49,6 +57,10 @@ public final class ElysiumWalkers implements ModInitializer {
         ServerPlayNetworking.registerGlobalReceiver(PilotPayload.TYPE, (payload, context) -> {
             if (context.player().getVehicle() instanceof PilotSeat chair) chair.keys = payload;
         });
+    }
+
+    private static Item item(String name, Function<Item.Properties, Item> make) {
+        return Registry.register(BuiltInRegistries.ITEM, id(name), make.apply(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id(name)))));
     }
 
     private static <T extends Block> T block(String name, Function<BlockBehaviour.Properties, T> make) {

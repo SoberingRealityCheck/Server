@@ -56,6 +56,7 @@ public final class Trial implements ModInitializer {
             Vector3d up = s.logicalPose().orientation().transform(new Vector3d(0, 1, 0));
             stats.get(e.getKey())[0] = java.lang.Math.max(stats.get(e.getKey())[0], java.lang.Math.toDegrees(java.lang.Math.acos(java.lang.Math.min(1, up.y))));
         }
+        if (tick == 100) lines(w, "after the restart", true);
         if (tick == 160) for (Case c : CASES) {
             ServerSubLevel s = walkers.containsKey(c) ? (ServerSubLevel) all.getSubLevel(walkers.get(c)) : null;
             if (s == null) { good = false; say("FAIL " + c.name + " is gone"); continue; }
@@ -85,6 +86,7 @@ public final class Trial implements ModInitializer {
                 if (h < 0) for (int y = -1; y >= -12; y--) w.setBlock(new BlockPos(c.x + dx, TOP + y, z), Blocks.AIR.defaultBlockState(), 2);
             }
             BlockPos core = build(w, new BlockPos(c.x, TOP, 2), c.legs);
+            if (c.name.equals("hexapod")) wire(w, new BlockPos(c.x, TOP, 2));
             say(c.name + ": " + use(w, core));
             ServerSubLevelContainer all = SubLevelContainer.getContainer(w);
             for (ServerSubLevel s : all.getAllSubLevels()) if (!walkers.containsValue(s.getUniqueId()) && s.getPlot().getCenterBlock() != null && w.getBlockEntity(s.getPlot().getCenterBlock()) instanceof ConnectorEntity) walkers.put(c, s.getUniqueId());
@@ -112,6 +114,9 @@ public final class Trial implements ModInitializer {
             if (tick == 300) w.setBlockAndUpdate(core.north(), Blocks.AIR.defaultBlockState());
             if (tick == 300 && e.getKey().land.equals("turn")) w.setBlockAndUpdate(core.west(), Blocks.AIR.defaultBlockState());
         }
+        if (tick == 299) lines(w, "while walking", true);
+        if (tick == 375) { lines(w, "taken apart", true); cut(w); }
+        if (tick == 385) lines(w, "switched off", false);
         if (tick == 200) say(String.format("one tick with %d walkers: %.1f ms", walkers.size(), (System.nanoTime() - busy) / 1e6));
         if (tick == 360) for (var e : walkers.entrySet()) {
             Case c = e.getKey(); double[] st = stats.get(c);
@@ -121,12 +126,40 @@ public final class Trial implements ModInitializer {
             ServerSubLevel s = (ServerSubLevel) SubLevelContainer.getContainer(w).getSubLevel(e.getValue());
             if (s != null) say(c.name + ": " + use(w, s.getPlot().getCenterBlock()));
         }
-        if (tick == 380) {
+        if (tick == 390) {
             int left = SubLevelContainer.getContainer(w).getAllSubLevels().size();
             say("moving parts left after taking apart: " + left);
             say("RESULT " + (good && walkers.size() == CASES.size() && left == 0 ? "PASS" : "FAIL"));
             w.getServer().halt(false);
         }
+    }
+
+    /** A redstone block on the hull, a corded line to one shin and an amethyst one to a foot, each lighting a lamp. */
+    static void wire(ServerLevel w, BlockPos at) {
+        BlockPos hub = at.offset(0, 7, -3), hip = at.offset(2, 5, 5);
+        w.setBlock(hub, Blocks.REDSTONE_BLOCK.defaultBlockState(), 3);
+        BlockPos[][] lines = {{hub.west(), hip.below().east(), hip.below(2).east()}, {hub.east(), hip.below(4).east(), hip.below(4).east(2)}};
+        for (int i = 0; i < 2; i++) {
+            BlockState end = (i == 0 ? ElysiumWalkers.WIRE_MOUNT : ElysiumWalkers.AMETHYST_LINK).defaultBlockState();
+            w.setBlock(lines[i][0], end, 3); w.setBlock(lines[i][1], end.setValue(LinkBlock.FACING, Direction.EAST), 3); w.setBlock(lines[i][2], Blocks.REDSTONE_LAMP.defaultBlockState(), 3);
+            ((LinkEntity) w.getBlockEntity(lines[i][1])).join((LinkEntity) w.getBlockEntity(lines[i][0]));
+        }
+    }
+    /** Both lines and their lamps must be {@code on}. */
+    void lines(ServerLevel w, String when, boolean on) {
+        if (CASES.stream().noneMatch(c -> c.name.equals("hexapod"))) return;
+        int right = 0;
+        for (LinkEntity e : LinkEntity.all(w)) if (e.joined()) {
+            boolean lamp = false;
+            for (Direction d : Direction.values()) { BlockState s = w.getBlockState(e.getBlockPos().relative(d)); if (s.is(Blocks.REDSTONE_LAMP) && s.getValue(RedstoneLampBlock.LIT)) lamp = true; }
+            if (lamp != on || e.gives() != (on ? 15 : 0)) say("  end at " + e.getBlockPos() + " gives " + e.gives() + ", lamp " + lamp + ", from " + (e.source() == null ? null : e.source().getBlockPos() + " hears " + w.getBestNeighborSignal(e.source().getBlockPos())) + " " + e.getBlockState());
+            if (lamp == on && e.gives() == (on ? 15 : 0)) right++;
+        }
+        good &= right == 2;
+        say((right == 2 ? "ok   " : "FAIL ") + "lines " + when + ": " + right + " of 2 right, " + LinkEntity.all(w).size() + " ends");
+    }
+    static void cut(ServerLevel w) {
+        for (LinkEntity e : LinkEntity.all(w)) if (!e.joined()) for (Direction d : Direction.values()) if (w.getBlockState(e.getBlockPos().relative(d)).is(Blocks.REDSTONE_BLOCK)) { w.setBlockAndUpdate(e.getBlockPos().relative(d), Blocks.AIR.defaultBlockState()); return; }
     }
 
     static String use(ServerLevel w, BlockPos core) {
