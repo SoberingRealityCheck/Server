@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.elysium.cloaks.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": ["CreativeSlotMixin", "EnchantmentHelperMixin", "EquippableMixin", "GliderSlotMixin", "InventoryMenuMixin", "ItemStackMixin", "LivingEntityMixin"],
+  "injectors": {"defaultRequire": 1}
+}

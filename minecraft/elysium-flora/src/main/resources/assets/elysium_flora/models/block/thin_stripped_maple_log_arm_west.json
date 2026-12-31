@@ -1,0 +1,7 @@
+{
+  "parent": "elysium_flora:block/template_thin_log_arm_west",
+  "textures": {
+    "side": "wilderwild:block/stripped_maple_log",
+    "end": "wilderwild:block/stripped_maple_log_top"
+  }
+}

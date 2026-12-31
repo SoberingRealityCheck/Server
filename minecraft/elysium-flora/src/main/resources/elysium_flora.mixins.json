@@ -4,8 +4,17 @@
   "package": "dev.elysium.flora.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "BlockItemMixin",
+    "FaceAttachedBlockMixin",
+    "FenceAndWallMixin",
+    "IronBarsBlockMixin",
+    "LadderBlockMixin",
     "LeavesBlockMixin",
-    "StructureTemplateAccessor"
+    "SignSupportMixin",
+    "StructureTemplateAccessor",
+    "TripWireHookBlockMixin",
+    "WallHangingSignBlockMixin",
+    "WallTorchBlockMixin"
   ],
   "client": [
     "client.BlockColorsMixin"

@@ -1,0 +1,25 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "elysium_gear"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": "elysium_gear:carbon_fiber",
+    "L": "#elysium_cloaks:cloak_leather",
+    "W": "#minecraft:wool"
+  },
+  "pattern": [
+    "LBL",
+    "WBW",
+    "W W"
+  ],
+  "result": {
+    "id": "elysium_cloaks:cloak"
+  }
+}

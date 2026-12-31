@@ -1,0 +1,824 @@
+# What the Field Guide says of a plant wherever the region's own page has no words for it, by its id in the plant database.
+# "=other_id" repeats another plant's text: the database has some plants under several ids. A block id such as
+# "minecraft:wheat" is a plant that is no region's species: a crop, a garden flower, a water weed.
+# From general knowledge; still needs a source check. Leave uses out: they belong in plant_uses.yaml.
+acadian_red_spruce: "=red_spruce"
+agarita: "Stiff grey-green leaves, each with three spiny lobes. Yellow flowers smell of honey in late winter, and red berries follow in spring."
+aguacatillo: "A cloud-forest relative of the avocado. Its small, black, oily fruits feed quetzals and bellbirds, which carry the seeds away."
+ajo_tree: "A giant whose crushed leaves smell of garlic. Its brush-like flowers open at night for bats."
+alligator_juniper: "Its bark is cracked into square plates like an alligator's back. Old trees often have living and dead wood side by side."
+allspice: "A slim evergreen with pale bark that peels in thin sheets. The crushed leaves smell of cloves and cinnamon at once."
+amate_amarillo: "A fig with smooth yellow roots that flow down bare rock like wax. It can live on a cliff with hardly any soil."
+american_basswood: "A broad shade tree with lopsided, heart-shaped leaves. Bees crowd its small pale flowers in early summer."
+american_beachgrass: "The grass that builds dunes. Buried by sand, it grows up through it, and so the dune gets higher."
+american_beech: "Smooth grey bark, like stone. Young trees keep their pale dead leaves all winter."
+american_holly: "Spiny evergreen leaves, and red berries that last into winter. Only the female trees carry berries."
+american_sycamore: "Its bark falls off in patches and leaves the upper limbs white. It grows very large beside rivers."
+andean_alder: "A fast tree of wet mountain slopes. It is among the first to grow on a fresh landslide, and it enriches the soil for others."
+antelope_horn_milkweed: "Pale green flowers in a ball, close to the ground. The seed pods curve like horns."
+apompo: "Stands along slow water. Its long flowers open at night like a brush of threads, and its heavy fruit floats away downstream."
+arctic_poppy: "A small, pale cup that turns to follow the sun all day and warms the insects that sit in it."
+arctic_willow: "A willow no taller than a finger, flat against the ground. It can be over a century old."
+arizona_cypress: "Blue-grey foliage in rough, tapering cones. It keeps its own cones shut for years, often until a fire."
+arrowleaf_balsamroot: "Yellow, sunflower-like heads over big silvery leaves shaped like arrowheads. Whole hillsides open at once in spring."
+ashe_juniper_shrub: "Juniper coming back on grazed or cut land, many-stemmed and bushy to the ground."
+bahia_grass: "A tough, low grass with seed heads split into a V."
+bajada_creosote: "=creosote_bush"
+bald_cypress: "A conifer that drops its needles in autumn. In water its trunk swells at the base, and woody knees rise from the roots."
+balsam_fir: "A narrow, pointed fir with flat, soft needles. The bark is dotted with blisters of sticky, sweet-smelling resin."
+balsam_poplar: "Its sticky buds fill the spring air with a warm, sweet smell. It follows rivers further north than almost any other broad-leaved tree."
+barillo: "Red, waxy, round flowers that hummingbirds visit, and yellow sap. In wet ground its roots loop up like bent knees."
+barrel_cactus: "A ribbed barrel covered in hooked spines. It usually leans towards the south."
+beaked_hazel: "A thicket shrub whose nuts sit in husks drawn out into a long bristly beak."
+beargrass: "A tall white club of flowers over a tussock of wiry leaves. In some summers whole slopes flower, and in others almost none."
+bentham_oak: "A mountain oak that carries so much moss and so many orchids that its own bark is hard to find."
+big_bluestem: "The tallest of the prairie grasses, up to a rider's shoulder. Its seed head has three toes, like a bird's foot."
+big_galleta: "A coarse, woolly-stemmed grass in clumps, often with a small mound of sand caught around it."
+big_sagebrush: "Grey-green, twisted and sharp-smelling after rain. Each small leaf ends in three teeth."
+bigelow_sedge: "A stiff, dark-headed sedge of tundra. It creeps outward for centuries as the middle dies."
+bigleaf_maple: "Its leaves can be wider than a dinner plate. In wet valleys the limbs carry thick coats of moss and fern."
+bigleaf_oak: "An oak with very large, stiff leaves, yellowish and felted underneath."
+bitterbrush: "A low, stiff shrub covered in small pale yellow flowers in spring. Deer keep it clipped."
+black_eyed_susan: "Yellow petals around a dark brown cone. It appears quickly on disturbed ground."
+black_grama: "A low desert grass that spreads by arching, woolly stems. It recovers very slowly from grazing."
+black_mangrove: "Pencil-like roots stand up out of the mud all around it to breathe. Salt dries on its leaves."
+black_oak_talamanca: "A dark, spreading oak of the highest forest, just under the open summits."
+black_sage: "Dark, wrinkled leaves with a strong smell, and pale flowers in tight balls up the stem. The dry heads stay on for months."
+black_spruce: "=northern_black_spruce"
+blackjack_oak: "A short, rugged oak with club-shaped leaves and nearly black bark. It lives on ground too poor for most others."
+blackjack_oak_tree: "=blackjack_oak"
+bloodwood_swamp: "Tall, wavy buttresses standing in water, and red sap where the bark is cut."
+blue_grama: "A short grass whose seed heads stick out sideways like small eyebrows."
+blue_oak: "Its leaves have a blue cast in summer. In a hard drought it drops them early and waits."
+bluebell: "Nodding blue bells along one side of a bent stem. Under old trees they cover the ground before the leaves open."
+bluebunch_wheatgrass: "A blue-green bunchgrass of dry slopes. Its roots go far deeper than its leaves go up."
+bluejoint: "A tall grass of wet northern ground, with bluish joints on the stem. It can fill a whole meadow."
+bluff_cedar: "Red cedar clinging to a bluff, where fires do not reach. Trees like these can be centuries old and still small."
+booth_willow: "A many-stemmed willow of mountain streams and wet meadows. Moose and beaver both keep it short."
+bracken: "A coarse fern that comes up as a curled fist and opens into a broad, three-part frond. It turns copper in autumn."
+brittlebush: "A silver mound that covers itself in yellow daisies after winter rain. The pale hairs on its leaves throw back the sun."
+broomsedge: "A grass of old fields that turns bright orange-tan and stands all winter."
+brush_huisache: "=huisache"
+brush_mesquite: "=honey_mesquite"
+buffalograss: "A soft, curly, blue-green sod only a hand high. It spreads by runners along the ground."
+bullhorn_acacia: "Its swollen, hollow thorns are full of ants. The tree feeds them, and they attack anything that touches it."
+bunchberry: "A dogwood only ankle high. The flowers in the middle spring open and throw their pollen faster than the eye can follow."
+bur_oak: "A massive oak with corky bark that survives prairie fires. Its acorns sit deep in a shaggy, fringed cup."
+butterfly_milkweed: "Flat clusters of bright orange. Unlike other milkweeds it has almost no milk."
+buttonwood: "A twisted tree at the dry edge of the mangroves, with small, round, button-like cones."
+ca_almendro: "Extremely hard wood and a pink-purple crown in the rains. Great green macaws nest in it and eat its nuts."
+ca_basketgrass: "A soft, trailing grass of shady paths with rippled leaves."
+ca_carpetgrass: "A flat, broad-bladed grass that makes lawns on damp ground."
+ca_carrycillo: "A tall forest grass like thin bamboo, with hard white seeds."
+ca_coconut: "It leans out over the beach. Its fruit floats, and can sprout after months at sea."
+ca_dayflower: "Each blue flower lasts for one morning. The next is already waiting in the fold below it."
+ca_guacimo: "A low, spreading shade tree of pastures, with small, hard, black, warty fruit."
+ca_guarumo: "Leaves like great open hands on a hollow, ringed trunk. Ants live inside it, and sloths come for the leaves."
+ca_lantana: "Flower heads of several colours at once. Each small flower changes colour after it has been visited."
+ca_laurel: "A straight, pale tree of old clearings, covered in white flowers that dry to brown and stay on."
+ca_leather_fern: "A huge, leathery fern that can stand in salt water."
+ca_monstera: "A climbing vine with split and holed leaves. The young plant first grows towards the dark, to find a trunk."
+ca_nance: "A crooked shrub of poor, burned savanna, with yellow flowers that turn orange and small yellow fruit."
+ca_pinuela: "A ring of long leaves with hooked teeth. The middle turns bright red when it flowers."
+ca_saltwort: "Fat, pale green, salty leaves on creeping stems over bare mud."
+ca_sea_grape: "Round, stiff leaves with red veins, and hanging bunches of fruit. It takes wind and salt at the top of the beach."
+ca_seashore_dropseed: "A wiry grass that runs over beach sand and salt flats."
+ca_spanish_cedar: "A tall tree with sweet-smelling wood that insects leave alone. It stands bare in the dry season."
+ca_triangle_cactus: "A sprawling, three-sided cactus that climbs through bushes. Its large white flowers open for one night."
+ca_wax_mallow: "Red flowers that never quite open, twisted shut like a furled flag. Hummingbirds reach in anyway."
+cabbage_palm: "A tall palm with a round head of folded fans. It stands salt, wind and flood."
+cacaloxochitl: "Thick, blunt branches that are bare in the dry season, with white flowers at the tips. The scent is strongest at night."
+california_poppy: "Orange cups that close at night and on dull days."
+california_sagebrush: "Soft, thread-like grey leaves with a sweet, sharp smell. It dries out in summer and comes back with the first rain."
+camas: "Blue spikes in wet spring meadows, sometimes so thick that they look like a lake."
+canada_goldenrod: "Yellow plumes on tall stems in late summer. It spreads underground into large patches."
+candelabro_oaxaca: "A cactus as big as a tree, with hundreds of straight arms from one trunk."
+caribbean_pine_honduras: "A tall pine of open savanna, with thick bark and needles in threes. Fire passes under it every few years."
+cascalote: "A low tree with curled pods. In steady wind its whole crown grows out to one side."
+cativo: "Straight, tall trees in crowds of one kind, where rivers flood for months. Dark resin runs from the bark."
+cattail: "Brown velvet heads over long flat leaves, at the edge of still water. One head can hold hundreds of thousands of seeds."
+cb_antilles_agave: "A big, toothed rosette of dry slopes that sends up one great yellow flower stalk and dies."
+cb_antilles_sabal: "A stout fan palm of open savanna and wet fields."
+cb_antilles_spider_lily: "White flowers with long, thin petals, on banks at the edge of the mangroves."
+cb_ausubo: "A great forest tree with reddish bark and white, rubbery sap. The wood is so dense that it sinks."
+cb_autograph_tree: "Leathery leaves that keep any scratch made on them. It often starts life high in another tree."
+cb_bahama_pine: "An open, thin-crowned pine that grows straight out of holes in bare limestone."
+cb_baitoa: "A pale, hard-wooded tree of dry forest, with flaking bark and small winged seeds."
+cb_balisier: "Stacked red boat-shaped bracts with rainwater standing in them. Small creatures live their whole lives in that water."
+cb_baria: "A straight tree that turns white with flowers in the dry season and hums with bees."
+cb_bay_cedar: "A grey-green shrub of the first line of beach, with soft, narrow leaves and small yellow flowers."
+cb_bay_rum: "A slim, pale-barked tree with shining leaves that smell strongly of cloves and lemon."
+cb_bayahonda: "A thorny, feathery tree that takes over hot, dry valleys. Its pods are sweet."
+cb_beach_morning_glory: "Long runners across bare sand, with pink-purple trumpets that open each morning. It is found on warm beaches all round the world."
+cb_bearded_fig: "A fig with a beard of hanging roots, some of which reach the ground and become new trunks."
+cb_begonia: "Lopsided leaves and small pale flowers on wet, shady banks."
+cb_belly_palm: "A spiny palm whose trunk swells in the middle like a bottle."
+cb_bermuda_cedar: "A dark blue-green juniper that grows on these islands and nowhere else."
+cb_bermuda_palmetto: "The only palm native to these islands. It is slow and thick-trunked, and holds against storms."
+cb_bermudiana: "Looks like a small grass until a violet-blue star with a yellow eye opens on it."
+cb_bloodwood: "=bloodwood_swamp"
+cb_blue_column: "A bluish, branching cactus with woolly tips and flowers that open at night."
+cb_blue_mahoe: "A tall hibiscus. Its flowers open yellow, turn orange, and fall crimson, all within about a day."
+cb_blue_mountain_yacca: "A dark conifer of misty ridges, with flat, leathery needles."
+cb_boston_fern: "Long, arching, sword-shaped fronds, on the ground or in the crowns of palms."
+cb_broadleaf: "A big, buttressed tree with its leaves in tight clusters at the twig ends."
+cb_broomweed: "A tough little weed of paths, with pale yellow flowers that open around noon."
+cb_bull_hoof: "Leaves split like a hoof print, and white flowers that age to pink."
+cb_burgrass: "A low grass with spiny burs that ride away on whatever walks past."
+cb_burnwood: "Smooth, peeling bark with dark blotches. The sap blisters skin, and even rain dripping from it can."
+cb_bushy_bluestem: "A tall grass of wet ground, with a dense, fluffy head like a brush."
+cb_cabbage_royal: "The tallest of the royal palms, a grey column with a crown far above everything else."
+cb_cambron: "A thorn tree with pairs of long white spines and yellow, scented balls of flower."
+cb_caribbean_bracken: "A tall, tangled bracken that takes over burned and slipped ground."
+cb_caribbean_pine: "A tall, fast pine of white sand and slate hills."
+cb_chaconia: "Long sprays of flowers like red flames, each flower carrying one scarlet leaf."
+cb_chataignier: "A giant with thin buttresses that spread wider than a room. Its fruit is a spiny bur."
+cb_clethra: "A cloud-forest tree with spikes of small, scented white flowers."
+cb_coconut: "=ca_coconut"
+cb_cocorite_palm: "A palm with huge, upright, feathery fronds. Young ones stand for years with no trunk at all."
+cb_cola: "It forms almost pure stands on wet hills, deep green and dark inside."
+cb_coontie: "Stiff, fern-like leaves around a rusty cone, from an underground stem. Its kind is older than flowers."
+cb_corcho: "A tree with a pale, swollen, corky trunk. Its sticky seeds cling to birds."
+cb_crabwood: "A small, tough tree of dry woods with mottled bark and young leaves flushed red."
+cb_crappo: "A tall tree of wet forest with large, drooping leaves. Its round pods drop heavy, oily seeds."
+cb_croton: "A grey, scented shrub that covers dry, grazed ground. Its sap stains."
+cb_cuban_agave: "A compact agave that grows on bare rock at the edge of the sea."
+cb_cuban_magnolia: "A tall mountain magnolia with white, scented flowers, up where the cloud sits."
+cb_cuban_oak: "The only oak native to these islands. It stands among the pines."
+cb_cuban_pine: "A pine of eastern mountains, at home on red soil too full of metal for most trees."
+cb_dagger_cactus: "A branching, tree-sized cactus with thick ribs and long spines. Its flowers open at night."
+cb_dildo_cactus: "A tall, columned cactus with tufts of white wool where it flowers."
+cb_dominican_magnolia: "A rainforest magnolia with stiff leaves and large white flowers that open in the evening."
+cb_ebano_magnolia: "A rare magnolia of high, wet mountains, with silvery undersides to its leaves."
+cb_forking_fern: "A climbing fern that forks, and forks again, until it buries a bank."
+cb_frangipani: "White, scented flowers on bare, thick branches. Big black, yellow and red caterpillars often strip its leaves."
+cb_gommier: "A giant with smooth white bark and a white resin that smells of pine. Its roots join with those of its neighbours, and the group holds together in storms."
+cb_greater_frangipani: "A coastal frangipani with blunt, shiny leaves and white flowers."
+cb_guanito_palm: "A slim palm with fans that are silver below, on dry limestone and beaches."
+cb_guano_palm: "A small palm with stiff round fans and a trunk wrapped in woven fibre."
+cb_guaraguao: "A dark, dense shade tree of wet valleys. Its wood smells of musk."
+cb_guasima: "=ca_guacimo"
+cb_guatecare: "A tall, straight tree with fibrous bark and yellow and white hooded flowers."
+cb_guiana_plum: "A small, dark evergreen of dry woods. Its red, furry fruits sit right on the twigs."
+cb_haitian_catalpa: "A tall, light-crowned tree with frilled white flowers and pods as long and thin as string."
+cb_harlow_melon: "A round cactus with a red, woolly cap. The cap appears only when it is old enough to flower."
+cb_hispaniolan_juniper: "A mountain juniper with drooping twigs. Few old ones remain."
+cb_hispaniolan_pine: "A tall, open pine that covers the highest mountains in the islands."
+cb_hispaniolan_royal: "A royal palm with a trunk that swells and narrows again. Palmchats build one big shared nest in its crown."
+cb_hispaniolan_sabal: "A massive fan palm with a smooth, thick trunk."
+cb_hispaniolan_wax_myrtle: "A scented shrub of high, open pine woods, with tiny waxy berries."
+cb_hispaniolan_yacca: "A slow, dark conifer of cloud forest ridges."
+cb_hog_plum: "Bark in rough, corky knobs, and sour yellow fruit that carpets the ground."
+cb_holywood: "A small, slow tree with violet-blue flowers and orange pods. Its wood is among the hardest there is."
+cb_hopbush: "A shrub with sticky, shining leaves and papery, winged pods in red and pink."
+cb_jamaica_ebony: "A thin, thorny shrub covered in orange-yellow flowers after rain. Its heartwood is nearly black."
+cb_jamaican_thatch: "A slender palm with a small round crown, on steep limestone."
+cb_jata_palm: "A short palm that keeps its dead leaves as a full skirt down to the ground."
+cb_jucaro: "A swamp tree with layered branches, standing in water for half the year."
+cb_kadushi: "A giant, many-armed cactus as big as a tree. Bats pollinate it at night."
+cb_karatto: "A large, broad-leaved agave of rocky slopes with a tall yellow flower head."
+cb_laurel_sabino: "A magnolia of high, wet slopes, with leaves that are silky and silver underneath."
+cb_lignum_vitae: "A slow, round-headed tree with blue flowers. Its wood sinks in water and hardly wears."
+cb_locust: "A large, smooth-barked tree. Its thick brown pods smell of old cheese, and its resin hardens to amber."
+cb_maestra_pine: "=cb_cuban_pine"
+cb_maga: "A forest tree with large, deep pink flowers like a hibiscus."
+cb_masons_croton: "A silver-leaved shrub that covers the lower slopes of one island and grows nowhere else."
+cb_mora: "A giant with great buttresses that crowds out other trees and stands in forests of its own kind. Its seeds are among the largest known."
+cb_moriche_palm: "A big fan palm of swamps. Its scaly fruit feeds macaws, which nest in its dead trunks."
+cb_mountain_clusia: "A small, stilt-rooted tree of windy, dripping ridges."
+cb_olivewood: "A small evergreen that grows on these islands and nowhere else."
+cb_olyra: "=ca_carrycillo"
+cb_pajon: "A stiff, straw-coloured grass in large tussocks under mountain pines."
+cb_paletuvier: "A rainforest tree that often stands on stilt roots along streams."
+cb_palo_de_viento: "A thin mountain tree whose leaves flicker in the lightest wind."
+cb_peralejo: "=ca_nance"
+cb_pine_fuchsia: "Hanging red flowers for hummingbirds, in the damp shade of mountain pines."
+cb_pink_cedar: "It drops its leaves and then covers itself in pink trumpets."
+cb_poisonwood: "Bark with black, oily stains and leaves with a yellow edge. The sap blisters skin. Pigeons eat its fruit safely."
+cb_pond_apple: "A swollen-based tree in still water, with fruit like a smooth green apple that floats."
+cb_prickly_pear: "A sprawling, yellow-spined cactus of beaches and dry coast, with yellow flowers and dark red fruit."
+cb_sandpaper_tree: "=sandpaper_tree"
+cb_santa_maria: "=santa_maria"
+cb_savonette: "A dry-woods tree with sprays of violet pea flowers."
+cb_sea_grape: "=ca_sea_grape"
+cb_sea_purslane: "Fleshy, creeping stems on beach and salt flat, with small pink stars that open for a few hours a day."
+cb_seashore_dropseed: "=ca_seashore_dropseed"
+cb_seaside_goldenrod: "A thick-leaved goldenrod that can take salt spray. It flowers late, when the monarchs pass."
+cb_sierra_palm: "Slim palms in crowds on steep, wet slopes. Their red roots hold the soil when it slips."
+cb_silver_palm: "A small, slow palm with fans that flash silver underneath."
+cb_socorro_bumelia: "A gnarled evergreen that grows only on this island's higher slopes."
+cb_socorro_fig: "=amate_amarillo"
+cb_socorro_guettarda: "A small tree of this island's upper woods, with scented evening flowers."
+cb_socorro_holly: "A holly found only on this island, in the wet woods near the top."
+cb_socorro_prickly_pear: "A large-padded prickly pear on black lava."
+cb_southern_hackberry: "A grey tree with warty bark and small, sweet, dark berries that birds strip quickly."
+cb_spanish_cedar: "=ca_spanish_cedar"
+cb_spiked_pepper: "A shrub of roadsides and landslips, with rough leaves and thin, curved spikes of tiny flowers."
+cb_st_augustine: "A thick, broad-bladed turf grass that runs along the ground near the sea."
+cb_swamp_cyrilla: "An old, twisted, red-barked tree of high, wet slopes. Parrots nest in its hollow trunks."
+cb_tree_cereus: "A cactus with a real trunk and a wide, tangled crown."
+cb_tree_fern: "A thin-trunked tree fern that comes up wherever storms open the forest."
+cb_trinidad_cecropia: "Big, hand-shaped leaves with white undersides, on a hollow trunk full of ants. It fills any gap in the forest."
+cb_trinidad_tree_fern: "A tree fern with thorny leaf stalks, in wet mountain shade."
+cb_tropical_pine: "A pine of white sand and heat, with very long needles in pairs."
+cb_trumpet_tree: "Leaves that turn over in the wind and show white, a sign of rain to come. It is the first tree up after a storm."
+cb_turks_cap: "A round green cactus that grows a red, woolly cap and then stops getting bigger."
+cb_twisted_acacia: "A low, flat-topped, very thorny shrub with yellow balls of flower."
+cb_ucar: "Branches in flat tiers, with small thorns along the twigs. In dry country it can be centuries old."
+cb_wax_myrtle: "A scented evergreen shrub with small, waxy, blue-grey berries."
+cb_west_indian_juniper: "A fine-leaved juniper of limestone and wet pine woods."
+cb_west_indian_mahogany: "A dense, round-crowned tree with dark, scaly bark and upright woody pods."
+cb_white_elephant_ear: "Glossy, heart-shaped leaves as long as an arm, climbing trunks and rocks."
+cb_wild_plantain: "Large red or yellow bracts like claws. Two hummingbirds have bills shaped to fit it."
+cb_wild_sage: "Small white flowers with yellow middles, and leaves that smell of sage."
+cb_wild_tamarind: "A light, feathery tree with flat, papery pods. Tree snails like its smooth bark."
+cb_yatu: "Straight columns in close rows, often seen as living fences."
+cb_yellow_poui: "It drops every leaf in the dry season, then turns solid yellow for a few days."
+cedar_elm: "A small-leaved elm that flowers in late summer, when other elms have long finished. The leaves feel like sandpaper."
+ceiba: "A giant with a smooth grey trunk and roots like walls. Young trees are covered in thick spines."
+cempasuchil_wild: "=pericon"
+chain_fern: "A big, dark fern of wet ravines. Its spores lie in rows end to end, like links of a chain."
+chamise: "Small needle-like leaves in bundles on dark, wiry stems. It burns fiercely and sprouts again from the root."
+chestnut_oak: "An oak of dry ridges, with wavy-edged leaves and bark in deep, hard ridges."
+chiapas_white_pine: "A tall, soft-needled pine that grows lower and wetter than any other of its kind."
+chit_palm: "A slim palm of rocky shores, with fans that are pale underneath."
+chocho_palm: "A small understory palm with black spines down its trunk."
+chokecherry: "White flower tails in spring and dark cherries in late summer. The fruit is sour enough to dry the mouth."
+christmas_fern: "A leathery fern that is still green in snow. Each leaflet has a small ear, like a stocking."
+cloud_oak: "An oak with narrow, shiny leaves in cool, wet mountain forest."
+coast_douglas_fir: "One of the tallest trees there are. Old ones have bark thick enough to come through a fire, and cones with three-tailed bracts like hiding mice."
+coast_live_oak: "A wide, low evergreen oak with cupped, prickly leaves. The big limbs often come down to the ground."
+coast_redwood: "The tallest of all trees. It drinks from summer fog, and when it falls or burns, new trunks rise in a ring from its roots."
+cohune_palm: "Enormous, upright, feathery fronds from a thick trunk. It marks deep soil."
+colpothrinax_palm: "A cloud-forest palm with a shaggy, fibre-wrapped trunk."
+common_juniper: "A low, prickly evergreen. Its berries take two or three years to ripen, so green and blue ones hang together."
+common_reed: "A grass taller than a person, with feathery purple-brown heads. It spreads into dense stands in shallow water."
+cortez_amarillo: "Bare in the dry season, then suddenly all yellow. All the trees in a valley flower on the same few days."
+cottongrass: "White tufts like cotton over wet tundra tussocks. It is a sedge."
+cottonwood: "=plains_cottonwood"
+coyote_brush: "A dense evergreen shrub of coastal hills, often the first to move into open grass."
+coyote_willow: "A slender willow with narrow silver leaves. It spreads by roots into thickets on bare sandbars."
+crabwood: "=cb_crappo"
+creosote_bush: "Small shiny leaves on thin dark stems, evenly spaced over the desert. It gives the air its smell when rain comes. Some rings of it are thousands of years old."
+crinkleawn: "A savanna grass with long, bent bristles on its seeds."
+croton_scrub: "A pale-stemmed shrub of the dry forest, with leaves that turn orange before they drop."
+cuipo: "A smooth, swollen, ringed trunk with a small crown far above the forest. It stores water, and stands bare for much of the year."
+curly_grass_hilaria: "A short, curling sod grass of warm, dry grassland."
+curly_mesquite: "A low grass that curls at the tips and spreads by thin runners."
+desert_marigold: "Yellow heads on long bare stems over a woolly grey tuft. It flowers whenever there has been rain."
+douglas_fir: "A tough, bluish form of Douglas fir. Its cones have three-pointed bracts sticking out between the scales."
+drummond_phlox: "Low red and pink flowers on sandy ground in spring."
+dwarf_birch: "A knee-high birch with small, round, toothed leaves that turn blood red in autumn."
+eastern_balsam_fir: "=balsam_fir"
+eastern_black_spruce: "=northern_black_spruce"
+eastern_hemlock: "A dark, feathery evergreen with drooping tips and very small cones. It can wait in deep shade for more than a century."
+eastern_prickly_pear: "A flat, sprawling cactus that lives through snow. It shrivels in winter and fills out again in spring."
+eastern_red_cedar: "A dense, pointed juniper with stringy red bark. Birds plant it along every fence and perch."
+eastern_redbud: "Pink flowers straight from the bare bark in early spring, before the heart-shaped leaves."
+eastern_white_pine: "Soft, blue-green needles in bundles of five. It is the tallest tree in much of the east."
+eastern_woodland_sedge: "A low, soft tuft in shady woods. Its stems have three edges."
+egg_cone_pine: "A pine with egg-shaped cones on long stalks. They often stay shut until fire opens them."
+elephant_tree: "A short tree with a swollen, pale trunk that stores water. The bark peels like paper."
+emory_oak: "A dark evergreen oak of the borderlands, with shiny, holly-like leaves. Its acorns ripen in early summer, sweeter than most."
+encenillo: "A mossy mountain tree with small, winged leaves and white flower spikes."
+engelmann_spruce: "A narrow, spire-shaped spruce of high, snowy slopes. The needles are blue-green and sharp."
+escobilla: "A dense green shrub of high meadows and burned slopes, with tiny pale flowers."
+espavel: "A vast tree along rivers, with a pale trunk. Each nut hangs from a twisted green stalk."
+etcho: "A tall, many-armed cactus. Its fruits are covered in bristles, like burs."
+false_oat_grass: "A tall, loose grass of rough meadows, shining when it flowers."
+faxon_yucca: "A tree-sized yucca with a shaggy trunk and a huge spike of cream bells in spring."
+fireweed: "Tall pink-purple spires, on burned ground almost before it has cooled. The flowers open from the bottom up as the summer passes."
+flowering_dogwood: "What look like four white petals are leaves around a cluster of tiny flowers. Red berries follow in autumn."
+flowering_dogwood_tree: "=flowering_dogwood"
+forest_brome: "A loose, drooping grass of open woods and clearings."
+forest_lasiacis: "A climbing grass that looks like thin bamboo and hangs in the bushes. It has shiny black seeds."
+forest_mosses: "A soft, deep layer over soil, stones and fallen trunks. It has no roots, and drinks through its leaves."
+fremont_cottonwood: "A broad tree with glossy triangular leaves that turn clear yellow. Where it stands, water is close."
+fuchsia_tree: "A small tree with loose clusters of lilac flowers at the wet edges of high forest."
+gallinazo: "A tall, thin, smooth tree with leaves like a giant fern. It shoots up in clearings and turns yellow with flowers."
+gambel_oak: "A clumping oak of dry mountains. Many stems share one root and are really a single tree."
+garambullo: "Candle-like arms rising from one short trunk, blue-green and smooth. Its small dark berries are loved by birds."
+garden_dahlia: "Loose red flowers on tall, hollow stems, in open mountain woods."
+gaulin: "A relic of a much older forest. Its nuts have three long wings, and its relatives now live across the ocean."
+gavilan: "It rules the wet plain, with ferny leaves and pods that twist open with a crack and throw their seeds."
+geiger_tree: "A small coastal tree with rough leaves and bright orange flowers all year."
+ghost_cypress: "A cypress killed by salt water. The bare grey wood resists rot and stands for decades."
+giant_sword_fern: "A fern of wet ground with fronds longer than a person is tall."
+ginger_costus: "A red cone at the end of a stem that climbs in a spiral. Ants guard it for its nectar."
+green_alder: "A dense shrub of avalanche tracks. The stems bend flat under the snow and come up again."
+guacimo_colorado: "A buttressed tree of dry woods and streams, with rusty undersides to its leaves."
+guatemalan_fir: "A dark, fragrant fir of the highest southern slopes, the last of its kind towards the equator."
+guatemalan_magnolia: "A cloud-forest magnolia with large, creamy, scented flowers."
+guatemalan_nopal: "A tree-like prickly pear with silvery spines, in dry valleys."
+gulf_cordgrass: "Stiff, sharp-tipped tussocks behind the salt marsh."
+gulf_live_oak: "=live_oak"
+gumbo_limbo: "Red, shiny bark that peels in thin sheets, like sunburnt skin, with green beneath. A broken branch stuck in the ground will root."
+hartweg_pine: "It grows higher than any other tree here, up to the edge of the bare volcanic ash."
+hay_scented_fern: "A pale, lacy fern that smells of cut hay. It fills clearings."
+hazel: "A many-stemmed shrub with soft round leaves. Its yellow catkins shake out pollen in late winter."
+heliconia: "Stiff red and yellow bracts among leaves like a banana's. The true flowers are hidden inside them."
+hi_aalii: "=cb_hopbush"
+hi_alahee: "A small, glossy tree with white flowers. Its scent carries a long way after rain."
+hi_amau: "A fern with a short trunk and red young fronds, among the first plants on new lava."
+hi_coconut: "=ca_coconut"
+hi_hairgrass: "A fine bunchgrass of the high, cold slopes."
+hi_hala: "It stands on props like stilts, with long, spiny-edged leaves in spirals. Its fruit looks like a pineapple and breaks into keys."
+hi_hapuu: "A tree fern with golden, silky wool on its young fronds. Many forest trees begin on its fallen trunks."
+hi_iliahi: "Sandalwood. Its roots tap the roots of other plants, and its heartwood is sweetly scented."
+hi_ilima: "Small orange-yellow flowers that last for one day, thin as tissue."
+hi_kanawao: "A native hydrangea with big, pleated leaves in wet forest."
+hi_kawau: "A native holly whose leaves have no spines. Nothing large ever browsed here."
+hi_koa: "The largest native tree. Young leaves are ferny, and older trees carry flat, sickle-shaped stalks in their place."
+hi_kokio_keokeo: "A white hibiscus with a pink centre, one of the few in the world that is scented."
+hi_kokio_ula: "A red hibiscus of the forest edge, now very rare."
+hi_kukui: "Its pale, dusty leaves show from far away along every valley. The nuts are so full of oil that they burn."
+hi_kului: "A silvery shrub with drooping, woolly, catkin-like spikes."
+hi_lama: "A dark, slow relative of ebony with small, sweet, orange fruit."
+hi_loulu: "A fan palm found only on these islands. Whole forests of them once stood on the lowlands."
+hi_mamaki: "A nettle that lost its sting. The leaves have pale undersides and red veins."
+hi_mamane: "Yellow flowers and four-winged pods, high on the dry slopes. One small bird eats almost nothing but its seeds."
+hi_mao: "A low, silver-leaved cotton with yellow flowers and brown lint."
+hi_mao_hau_hele: "A bright yellow hibiscus of dry slopes. In the wild there are very few left."
+hi_mountain_pili: "A tufted grass of the high, open slopes."
+hi_naenae: "A shrub of high cinder, with thick leaves in neat, crossed rows. It is a close relative of the silversword."
+hi_naio: "A tough, twisted tree of dry lava, with small white flowers and scented wood."
+hi_naupaka: "A beach shrub whose flowers look torn in half. Its cousin in the mountains has the same half flower."
+hi_nehe: "A low, yellow-flowered daisy of dry ground."
+hi_ohe: "A stiff, bamboo-like grass of wet forest and bog edges."
+hi_ohelo: "A low shrub on cinder and lava, with red or yellow berries. Geese eat them."
+hi_ohia: "The first tree on bare lava and the last on the ridge. It can be a shrub or a giant, with red brush flowers."
+hi_olapa: "Its leaves flutter on long stalks in the slightest breeze."
+hi_old_koa: "A koa of great age, with a wide crown and heavy limbs covered in ferns."
+hi_pili: "A dry-slope grass whose dark bristles twist together. It turns tawny and ripples in the wind."
+hi_pukiawe: "A stiff, tiny-leaved shrub with white, pink or red berries, from the coast to the high lava."
+hi_scrub_ohia: "An ohia rooted in a crack in new lava, small and grey-leaved."
+hi_silversword: "A silver ball of leaves on bare cinder. It waits for decades, sends up one great flower stalk, and dies."
+hi_tall_ohia: "=hi_ohia"
+hi_uluhe: "A fern that forks endlessly and climbs over itself, into thickets deeper than a person."
+hi_wiliwili: "An orange-barked tree that is bare all summer. It flowers in red, orange or pale green before the leaves return."
+highland_senecio: "A soft-wooded shrub of cool, wet forest, with big angled leaves and yellow flower heads."
+highland_tongue_fern: "Plain, tongue-shaped fronds on mossy trunks."
+highland_tree_fern: "A tree fern of cool, wet mountain forest, with golden scales on its young fronds."
+hoja_santa: "Velvety, heart-shaped leaves as long as a forearm, with a smell like root beer and anise."
+honey_mesquite: "A thorny, feathery tree with long bean pods. Its roots reach water far below the surface."
+hot_lips: "Two red bracts like a pair of lips. They last a few days, then the small white flowers open between them."
+huisache: "A spreading, thorny tree covered in small orange-yellow balls of scent in late winter."
+humboldt_oak: "The only oak that reached the southern continent."
+idaho_fescue: "A small, fine, blue-green bunchgrass of cool, dry hills."
+indian_blanket: "Red petals tipped with yellow. It covers whole roadsides in early summer."
+indian_paintbrush_west: "The red is in the leaves around the flowers, not the flowers. Its roots take food from sagebrush and grass beside it."
+indian_ricegrass: "An airy bunchgrass of sandy ground, with a round seed at the end of each hair-thin branch."
+indiangrass: "A tall prairie grass with soft golden plumes in early autumn."
+irazu_paintbrush: "Red-tipped, sticky stems on the open summits of volcanoes."
+irazu_st_johns_wort: "A needle-leaved shrub with yellow flowers, on cold, high ground."
+iriartea_palm: "A tall palm on a cone of dark roots, with a bulge halfway up its trunk."
+ironwood: "A grey-green desert tree with very hard, heavy wood that sinks in water. Many small plants start out in its shade."
+izote: "A tree-like yucca with stiff leaves in a round head on each branch."
+jabin: "It flowers in pale pink while bare, and then hangs with frilled, four-winged pods."
+jack_pine: "=northern_jack_pine"
+jicaro: "A crooked savanna tree with round, hard gourds that grow straight from its trunk."
+jojoba: "Leathery grey-green leaves that stand straight up, edge to the sun."
+labrador_tea: "A bog shrub. Its leaves have rolled edges and orange-brown wool beneath, and smell sharp when crushed."
+lasiacis: "=forest_lasiacis"
+leadplant: "A low prairie shrub, silvery with fine hair, with purple spikes and orange specks. Its roots go down many metres."
+lechuguilla: "A small agave of stiff, curved spikes that can pierce a boot. It flowers once and dies."
+lengua_de_venado: "Big paddle-shaped leaves with a white, waxy underside, in wet ground."
+little_bluestem: "A knee-high bunchgrass, blue-green in summer and copper red from autumn to spring."
+live_oak: "An evergreen oak, far wider than it is tall. It drops its old leaves in spring, just as the new ones open."
+loblolly_pine: "A tall, fast pine of the southern lowlands, often the first tree in an old field."
+lodgepole_pine: "A straight, thin pine in crowded stands. Many of its cones are sealed with resin and open only in a fire."
+logwood: "A thorny, deeply fluted tree of seasonal swamps. Its heartwood is dark red."
+longleaf_pine: "Needles as long as a forearm. As a seedling it looks like a tuft of grass for years, safe from fire, while its root grows."
+lowbush_blueberry: "An ankle-high shrub with pale bells and blue berries. It turns whole barrens scarlet in autumn."
+lupine: "Spikes of blue pea flowers over leaves like open hands. A drop of dew often sits in the middle of the leaf."
+madero_negro: "Pink pea flowers along bare branches in the dry season. A cut branch stuck in the ground takes root."
+maguey: "A huge grey-green rosette with toothed leaves. It grows for ten years or more, flowers once and dies."
+mahogany: "A tall, straight tree with dark, scaly bark. Its woody fruits stand upright on the branches and drop winged seeds."
+maiden_pink: "Small, bright pink flowers with a dark ring and toothed petals, in short dry grass."
+male_fern: "A big shuttlecock of fronds in shady woods."
+manaca_palm: "A slim mountain palm with a smooth green shaft, on wet slopes."
+mano_de_leon: "Its red flower looks like a small clawed hand reaching out of a cup."
+manteco: "A thorny tree with smooth yellow-green bark that does the work of leaves. It is covered in yellow flowers in the dry season."
+manzanita: "Smooth, dark red bark on twisted limbs, and small urn-shaped flowers in winter."
+mapora_palm: "A clumping palm of wet forest, with clusters of purple-black fruit."
+matuda_podocarp: "A conifer with flat, leathery leaves, scattered through cloud forest."
+matudaea: "A tall tree of fog and steep slopes, rare almost everywhere."
+mauto: "A slender dry-forest tree with feathery leaves, bare for half the year. Flat papery pods rattle on it."
+meadow_buttercup: "Glossy yellow cups on tall, branching stems. Grazing animals leave it alone."
+mexican_beech: "A beech left behind by the last cold age, in a few cool, foggy ravines."
+mexican_cypress: "A tall, drooping, blue-green cypress of cool mountains."
+mexican_fan_palm: "A very tall, very thin palm. Its dead leaves hang down in a skirt around the trunk."
+mexican_gold_poppy: "Gold-orange cups that open in sun, in years with good winter rain. In dry years hardly any come up."
+mexican_pinyon: "A small, round pine of dry hills, with short needles in threes and large, wingless seeds."
+mexican_sunflower: "A tall orange-yellow daisy of field edges and late summer."
+mexican_sycamore: "A large stream-side sycamore with white, flaking bark and leaves that are woolly beneath."
+mockernut_hickory: "A tall hickory with big, sweet-smelling leaves that turn gold. Its nuts are mostly shell."
+montezuma_cypress: "A river tree that can have one of the thickest trunks on Earth. Its roots stand in the water."
+montezuma_pine: "A tall mountain pine with very long, drooping needles in fives."
+mora_pacific: "It grows just behind the mangroves. Its seed is the largest of any tree of its kind, as heavy as a stone."
+mormon_tea: "A broom of green stems with almost no leaves. The stems do the work of leaves."
+mossy_cypress: "=bald_cypress"
+mossy_live_oak: "=live_oak"
+motagua_aripin: "A small, open tree of the dry valley, with yellow flowers and flat, velvety pods."
+motagua_hechtia: "A silvery rosette of narrow, thorn-edged leaves on hot rock."
+motagua_mesquite: "=cb_bayahonda"
+motagua_organ_pipe: "A candelabra cactus with grey, chalky ribs and sweet, spiny fruit."
+mountain_aralia: "A small tree with big, many-fingered leaves in whorls."
+mountain_avens: "A creeping mat with white, eight-petalled flowers that turn to the sun. Later each one becomes a twist of feathers."
+mountain_clusia: "A thick-leaved tree on stilt roots, along the wettest ridges."
+mountain_laurel: "A twisted evergreen shrub with cup-shaped flowers. Each cup holds its stamens bent like springs until an insect sets them off."
+mountain_melastome: "A shrub with three strong veins in each leaf and small, dark berries."
+mountain_muhly: "A fine, tufted grass under open ponderosa pine."
+mountain_podocarp: "A tall, straight conifer among the oaks, with narrow, hard leaves."
+mountain_salvia: "Velvety red flowers that hummingbirds fight over, on cool volcanic slopes."
+nargusta: "A very tall, fluted, buttressed tree with layered branches."
+narrowleaf_yucca: "A tuft of narrow, sharp leaves edged with white threads. Only one kind of small moth can pollinate it."
+needle_and_thread: "Each seed has a sharp point and a long, curling thread. The thread twists as it dries and drills the seed into the soil."
+netleaf_oak: "A mountain oak with stiff, round-tipped leaves, netted with deep veins underneath."
+new_england_aster: "Purple petals around yellow centres, among the last flowers before frost."
+northern_black_spruce: "A thin, dark spruce, often with a clump of branches at the top like a club. It grows in cold bogs where little else can."
+northern_jack_pine: "A scrubby pine of sand and bare rock. Its curved cones can wait years for the heat of a fire."
+northern_paper_birch: "=paper_birch"
+northern_red_maple: "=red_maple"
+northern_red_pine: "A straight pine with flaky, reddish bark. Its long needles snap cleanly when bent."
+northern_white_cedar: "Flat, scaly sprays of green in swamps and on cliffs. Some small, twisted ones on cliffs are over a thousand years old."
+northern_white_pine: "=eastern_white_pine"
+oakwood_bamboo: "A bamboo that fills the ground beneath the great mountain oaks. It flowers all at once, after many years, and dies."
+oaxaca_magnolia: "A magnolia that drops its leaves. They can be as long as a leg, and the white flowers are nearly as wide as a head."
+ocote_pine: "A mountain pine whose wood is so full of resin that a splinter burns like a candle."
+ocotillo: "A bundle of tall, thorny whips. Leaves come within days of rain and drop again when it dries, with red flowers at the tips in spring."
+one_seed_juniper: "A low, many-stemmed juniper of dry mesas. Each blue berry usually has a single seed."
+oregon_grape: "Shiny, holly-like leaves in long rows, yellow flowers, and sour, dusty-blue berries."
+oregon_white_oak: "A rounded oak of dry western valleys, often draped with lichen. Fire used to keep its meadows open."
+organ_pipe: "Many tall arms from the ground, with no trunk. Its pale flowers open after dark and close by morning, for bats."
+oxeye_daisy: "White petals around a yellow middle, one to a stem, in old meadows."
+oyamel: "A dark fir of high volcanoes, narrow and straight, in cold and cloud."
+oyamel_monarch: "A fir hung with sleeping butterflies. They cross the continent to spend the winter in a few small groves, and open like flowers when the sun reaches them."
+pacific_black_mangrove: "A mangrove with round leaves that glisten with salt, and a mat of breathing roots around it."
+pacific_heliconia: "Long, hanging chains of red bracts under leaves dusted with white wax."
+pacific_madrone: "Smooth orange-red bark that peels in curls to show green. It leans out from cliffs towards the light."
+pacific_mahogany: "A shorter mahogany of the dry Pacific woods, bare for part of each year."
+pacific_rhododendron: "Leathery evergreen leaves, and large pink flowers in the shade of tall conifers."
+palma_china: "A yucca grown into a tree, with many branches and a hanging cluster of white flowers."
+palo_brasil: "A small thorny tree with a trunk folded like a rope. The heartwood is deep red."
+palo_dulce: "A slim shrub with small, scented leaves and white flower spikes."
+palo_mulato: "=gumbo_limbo"
+palo_santo: "A smooth, pale tree that is bare in the dry season except for big white flowers. They open at night."
+palo_verde: "A desert tree with green bark, which feeds it while the tiny leaves are gone. In spring it turns completely yellow."
+panama_tree: "A tall, smooth, buttressed tree. Its woody pods open like stars and are lined with stinging hairs."
+paper_birch: "White bark that peels in broad, thin sheets. It comes in after fire and rarely grows old."
+paramo_arbutus: "A small, red-stemmed evergreen at the edge of the open summits."
+paramo_bamboo: "A stiff bamboo about waist high that covers the cold summits."
+paramo_groundsel: "A yellow-flowered groundsel with thick leaves, on cold, wet peaks."
+paramo_muhly: "A tussock grass of the high, open summits."
+paramo_puya: "A spiky rosette in cold bogs, with a tall, woolly flower spike. It is a relative of the pineapple."
+parota: "A huge, wide-spreading tree with dark pods curled like ears."
+parrys_agave: "A tight, grey-blue rosette like an artichoke, with a dark spine on every leaf. It flowers once, on a stalk as tall as a small tree."
+pecan: "A tall river-bottom hickory. Its thin-shelled nuts fall in autumn, heavily in some years and hardly at all in others."
+pennsylvania_sedge: "A fine, soft, low sedge that makes lawns under oaks."
+pericon: "Small golden flowers with a strong smell of anise, at the end of the rains."
+pharus_grass: "A grass of deep forest shade with broad, twisted leaves that lie upside down. Its seeds stick to anything that passes."
+pichomel: "A large agave with wide, wavy, grey leaves, on dry limestone hills."
+pine_pink: "A slender pink orchid of pine savanna."
+pinyon_pine: "A small round pine. Every few years a whole district's trees drop a heavy crop of large seeds at once."
+pitayo_queretaro: "A candelabra cactus with a short trunk and many heavy, ribbed arms."
+pitch_pine: "A rough, crooked pine of sand and ridges. After a fire it sprouts green tufts straight from its trunk."
+plains_coreopsis: "Yellow petals with a dark red-brown centre, in damp spring ground."
+plains_cottonwood: "A broad river tree. Its leaves tremble in light wind, and its seeds drift like snow in early summer."
+plains_prickly_pear: "A low cactus that lies almost flat, with long spines and yellow flowers. It lives through hard winters by drying itself out."
+poas_magnolia: "A dark-leaved magnolia of high forest, with white, scented flowers."
+pochote: "A tree with fat, cone-shaped thorns on its trunk. Its pods burst into white floss."
+pochote_ceiba: "=pochote"
+pointleaf_manzanita: "A dense, dark-barked evergreen. Branches that touch the ground take root and make a thicket."
+ponderosa_pine: "A tall pine with orange, plated bark. On a warm day the bark smells of vanilla."
+pongolote: "Bare in the dry season but for large, bright yellow flowers, like roses, at the ends of its twigs."
+poor_mans_umbrella: "Leaves wide enough to stand under, on steep, wet banks."
+popal_thalia: "Tall, paddle-leaved stems in standing water, with hanging purple flowers."
+post_oak: "A slow, rough oak with leaves shaped like a cross. It grows on thin, poor soil."
+post_oak_scrub: "Post oak held low by thin soil. A tree no taller than a person can be a hundred years old."
+prairie_bluets: "Small, pale, four-petalled flowers in loose clusters on dry limestone."
+prairie_crocus: "Pale purple cups wrapped in silky fur, often coming up through the last snow."
+purple_coneflower: "Drooping pink petals around a spiny, orange-brown cone. A single deep root holds it through drought."
+purple_needlegrass: "A long-lived bunchgrass with purple, needle-tipped seeds. A clump can outlive a person."
+purple_saxifrage: "A flat cushion that flowers purple at the edge of melting snow. It grows further north than nearly any other flower."
+purpleheart: "A tall, smooth, grey tree. Its wood is brown when cut, and turns violet in the air."
+quaking_aspen: "White trunks and round leaves that shake in the lightest air. A whole grove is often one tree on one root, turning gold all together."
+quiote: "An agave at the end of its life. The flower stalk grows a hand's length a day, and the plant dies when it is done."
+rabbitbrush: "Grey, rubbery stems with yellow tufts of flower in autumn, when little else is open."
+ragged_robin: "Pink flowers with petals cut to ribbons, in wet meadows."
+ramon: "A tall evergreen of limestone forest, thick around old ruins. Its fruit covers the ground in the season, and everything comes to eat it."
+red_alder: "A fast tree of wet, broken ground, with pale bark blotched with lichen. It feeds the soil for the conifers that replace it."
+red_huckleberry: "A wispy, green-stemmed shrub with bright red berries. It often grows out of the top of an old stump."
+red_mangrove: "A tree on arching stilt roots, standing in salt water. Its seeds sprout while still on the branch, then drop and float away."
+red_maple: "Something on it is red in every season: buds, flowers, leaf stalks, and then the leaves. It grows in swamps and on dry hills alike."
+red_oak: "A tall oak with bristle-tipped leaves and long, flat, shiny ridges in the bark. Its acorns take two years to ripen."
+red_spruce: "A dark spruce of cool, foggy mountains, with small reddish cones and yellow-green needles."
+reindeer_lichen: "A pale, brittle sponge covering the ground. It grows a few millimetres a year."
+river_fig: "A pale, smooth, wide fig beside rivers. Fish eat what falls."
+rocky_subalpine_fir: "=subalpine_fir"
+rosa_morada: "A dry-country tree that covers itself with pink trumpets when it has no leaves."
+rosebay_rhododendron: "A tall evergreen thicket along shady streams. In hard frost the leaves hang down and roll up like cigars."
+rough_fescue: "Big, coarse tussocks that make the ground hard to walk on. They hold their feed above the snow."
+roughleaf_dogwood: "A shrub of streams and fence lines, with sandpapery leaves and white berries on red stalks."
+royal_palm: "A tall, smooth, pale trunk like a poured column, with a green shaft under the leaves."
+russian_thistle: "A round, prickly bush that breaks off when dry and rolls with the wind, dropping seeds as it goes. It came from another continent."
+sabal_palm: "=texas_sabal_palm"
+sacred_datura: "Large white trumpets that open at dusk and wilt in the morning sun. Hawk moths come to them at night."
+salal: "Leathery, oval evergreen leaves in deep thickets beneath the conifers, with dark, hairy berries."
+salamo: "Smooth, red-brown, peeling bark, and a crown of white bracts at the end of the rains."
+saman: "A crown like a wide umbrella. The leaves fold up at night and before rain."
+san_juan_tree: "A tall, pale, fast tree that turns bright yellow with flowers."
+sand_sagebrush: "Soft, thread-leaved, silver-grey sage that holds sandhills in place."
+sandhill_turkey_oak: "A small oak of deep sand. Its leaves have three narrow lobes, like a turkey's foot, and are held edge-up to the sun."
+sandpaper_tree: "A crooked little savanna tree with leaves rough enough to polish wood. Fire hardly harms it."
+santa_maria: "A tall tree with dark, diamond-cracked bark and leaves ribbed with fine, close veins."
+sapodilla: "A tall forest tree with white sap and rough brown fruit. Old trunks carry zigzag scars."
+savanna_beaksedge: "A sedge of wet savanna, with round, brown heads."
+savanna_oak: "An evergreen oak of hot lowlands, where few other oaks can live."
+saw_palmetto: "Low fans on toothed stalks, spreading from trunks that creep along the ground. It is very slow and can be centuries old."
+sawgrass: "Not a grass but a sedge, with edges like fine saws. It fills shallow, slow water to the horizon."
+scarlet_dahlia: "=garden_dahlia"
+scarlet_globemallow: "Small orange flowers on grey, hairy stems, common on disturbed dry ground."
+scrub_oak: "A dense, stiff oak no higher than a person, with small, spiny leaves. It sprouts from the stump after every fire."
+sea_oats: "Tall grass of the first dune, with flat, drooping, golden heads. Its roots hold the sand."
+shadscale: "A round, grey, spiny shrub of salty ground. The papery seed cases turn pink."
+shaws_agave: "Thick, toothed rosettes in crowds on sea cliffs."
+sheep_laurel: "A low evergreen shrub with rings of deep pink flowers below the newest leaves. It poisons livestock."
+shin_oak: "A thicket oak of limestone hills, often no more than shin to waist high."
+shortleaf_pine: "A pine of dry southern hills with small cones and plated bark. Young ones sprout again if burned."
+shrubby_cinquefoil: "A small, tidy shrub with yellow flowers all summer long."
+sideoats_grama: "Its seeds hang along one side of the stem like oats, purple and orange when they flower."
+silverberry: "Silver leaves, silver berries, and small yellow flowers with a heavy, sweet scent."
+singleleaf_pinyon: "The only pine whose needles grow singly. A small, grey-green tree of desert ranges."
+sitka_spruce: "The largest spruce. It grows within reach of the sea spray, and its needles are sharp enough to hurt."
+sixweeks_threeawn: "A little grass that sprouts, seeds and dies within weeks of rain. Each seed has three bristles."
+skinner_oak: "A tall oak with one of the largest acorns of any, wider than a hen's egg."
+skunk_cabbage: "A yellow hood around a green spike, in black mud, among the largest leaves in the forest. It smells of skunk."
+sky_lupine: "Small blue and white lupines that colour whole spring hillsides."
+slash_pine: "A tall, fast pine of wet, flat ground near the coast."
+slender_grama: "A small, reddish grama grass of dry slopes."
+smooth_cordgrass: "The grass of the salt marsh, flooded twice a day. It sweats out salt, which dries on its leaves."
+smooth_sumac: "A thicket of thick, bare stems with fern-like leaves. It is one of the first things to turn scarlet."
+sobralia: "A ground orchid like thin bamboo, with a large purple flower that lasts for a day."
+softstem_bulrush: "Round, spongy, leafless stems standing in shallow water."
+sotol: "A round burst of narrow leaves with hooked teeth, with a flower stalk far taller than a person."
+southern_cattail: "A tall, thin-leaved cattail with a pale brown head, often with a gap in it."
+southern_red_oak: "An oak of dry southern hills. Its leaves are rounded at the base like a bell, with one long, narrow lobe at the tip."
+sphagnum: "A moss that holds many times its weight in water. It turns the ground sour, and what falls in hardly rots."
+spider_lily: "White flowers with long, thin petals like legs, joined by a web. It grows on wet banks and beaches."
+spiny_cedar: "A swollen trunk covered in short, stout thorns. It loses its leaves in the dry months."
+stilt_palm: "It stands on a tall cone of spiny stilt roots, clear of the ground."
+strangler_fig: "It starts as a seed on another tree's branch and sends roots down around the trunk. In time the host dies, and the fig stands alone."
+subalpine_fir: "A very narrow, spire-shaped fir that sheds snow. Its lowest branches root and make a ring of small trees."
+sugar_maple: "A shade tree that turns orange and red, all on one crown. Its sap runs sweet on warm days after frosty nights."
+sugar_pine: "The largest of the pines, with cones as long as a forearm that bend the tips of the branches."
+suita_palm: "A low palm with leaves split like fish tails, in crowds under the trees."
+sulphur_cosmos: "Orange, ragged-edged flowers on thin stems at the end of the rains."
+sunflower: "Yellow flowers all the way up a tall stem, in early autumn. The young heads follow the sun."
+sweet_fern: "Not a fern but a low shrub. Its long, notched leaves smell sweet when brushed."
+sweetgum: "Star-shaped leaves that turn yellow, red and purple on one tree. Its spiky, round seed balls lie about all winter."
+switchgrass: "A tall grass with an open, airy head like mist."
+sword_fern: "Long, dark, evergreen fronds in big clumps, under the western conifers."
+talamanca_blueberry: "A dense evergreen shrub with red young leaves and small, dark berries, at the top of the forest."
+tall_goldenrod: "=canada_goldenrod"
+tall_hickory: "=mockernut_hickory"
+tall_red_mangrove: "A mangrove as tall as a rainforest tree, on arching roots higher than a person."
+tall_white_oak: "=white_oak"
+tamarack: "A larch: a conifer that turns gold in autumn and drops every needle. It stands bare in the bog all winter."
+tasiste_palm: "A palm in dense clumps of thin trunks, in wet savanna. The leaf stalks are armed with orange teeth."
+tea_mangrove: "A mangrove with a fluted, skirt-like base, star flowers, and a heavy, pointed seed."
+texas_bluebonnet: "Blue spikes with white tips, over whole fields in early spring."
+texas_ebony: "A dark, dense, thorny evergreen with thick, woody pods. The branches grow in zigzags."
+texas_lantana: "Round heads of small flowers that open yellow and turn orange. Butterflies are always on it."
+texas_paintbrush: "Bright orange-red bracts among the bluebonnets. It partly feeds on their roots."
+texas_persimmon: "A small tree with smooth, pale bark, like bleached bone, and black fruit."
+texas_prickly_pear: "Big, flat pads with yellow spines, in thickets. The flowers are yellow and the fruit is deep purple."
+texas_sabal_palm: "A thick-trunked fan palm. It once lined whole rivers near the gulf."
+thurber_fescue: "Large, dense bunches in high meadows, beside aspen."
+tobosa: "A coarse desert grass of clay flats that flood after storms. It is grey most of the year."
+toluca_fescue: "Stiff tussocks on high volcanoes, above the last trees."
+torote: "A small, swollen-trunked tree with peeling bark and a sweet resin."
+tree_cholla: "A branching cactus like a small tree, with magenta flowers. Pieces break off and travel on anything that brushes past."
+tree_fern: "A fern on a trunk, with a crown of fronds wider than a room. Its kind is older than flowers."
+trillium: "Three leaves, three petals, on one stem. The white flowers turn pink as they age. It can take seven years to bloom."
+tropical_hornbeam: "A smooth, muscled grey trunk with fine, toothed leaves, in foggy woods."
+tulip_tree: "A very tall, straight tree with squared-off leaves and green and orange cup flowers high out of sight."
+turks_cap_cactus: "A small, round cactus with a woolly cap that puts out pink flowers and bright pink fruit."
+tuxtla_laurel: "A tall evergreen of the wettest forest on this coast. Birds eat its dark fruit."
+tuxtla_walnut: "A tropical walnut with long, many-leaved fronds and round, hard nuts."
+utah_juniper: "A squat, twisted evergreen that can live for centuries. In drought it lets whole limbs die so the rest can live."
+vaco: "A tall, straight, grey tree. Its white sap runs like milk when the bark is cut."
+valley_oak: "The largest of the western oaks, with a broad crown and drooping twigs. It grows where its roots can reach water."
+veracruz_magnolia: "A large evergreen magnolia of foggy ravines, with stiff, dark leaves."
+vine_maple: "A small, sprawling maple in the shade of conifers. It turns red in the sun and yellow in the shade."
+vinorama: "A thorny shrub of dry ground with feathery leaves and pairs of pale spines."
+virginia_bluebells: "Pink buds that open into blue bells beside rivers. By midsummer the whole plant is gone from sight."
+virginia_iris: "Blue-violet flowers with a yellow mark, standing in shallow water."
+volador: "A pale, smooth trunk that sheds its bark in sheets, and clouds of winged seeds."
+volcano_lupine: "A thick-stemmed lupine that grows among the ash and grass at the top of the treeline."
+water_sedge: "A bluish sedge that fills wet meadows and pond edges."
+weeping_pine: "A pine with orange bark on its upper trunk and thin needles that hang straight down."
+welfia_palm: "A tall palm whose new leaf opens wine red before it turns green."
+western_hemlock: "A graceful conifer with a drooping tip. Seedlings start on fallen logs, and years later stand in a row."
+western_juniper: "A rough, wind-shaped juniper that can live for over a thousand years on bare rock."
+western_larch: "A tall conifer that turns gold and drops its needles each autumn. Its thick bark lets it outlive fires."
+western_red_cedar: "Stringy bark, drooping sprays of scaly leaves and a wide, fluted base. Fallen trunks last for centuries."
+western_wheatgrass: "A blue-grey grass that spreads into an even sod over clay plains."
+white_bursage: "A low, pale shrub that grows wherever creosote does. Creosote seedlings often start beneath it."
+white_fir: "A mountain fir with long, blue-grey needles that curve upward."
+white_mangrove: "The mangrove furthest from the water. Each leaf stalk has two small bumps that give out sugar."
+white_oak: "Pale, flaky bark and leaves with rounded lobes that turn wine red. It can live for five hundred years."
+white_oak_talamanca: "A huge, pale-barked oak hung with moss and orchids. It makes up most of the high forest."
+white_spruce: "A neat, conical spruce of the north. In spring its new needles smell sharp when crushed."
+white_willow: "A big river willow with leaves that are silver beneath, so the whole tree flashes in wind."
+wild_bergamot: "Loose, pale purple heads that smell of oregano. Bees and hummingbird moths work it all day."
+wild_columbine: "Hanging red and yellow flowers with five long spurs. Only a long tongue can reach the nectar."
+wild_geranium: "Soft pink-purple flowers in spring woods. The ripe seed cases spring open and throw their seeds."
+wild_oats: "A pale grass with hanging, bristled seeds. The bristles twist in damp air and walk the seed into cracks."
+wine_palm: "A stout palm of pastures and dry woods, with a heavy crown of long fronds."
+winecup: "Deep magenta cups on stems that trail along the ground."
+winters_bark: "A mountain tree with peppery bark and white flowers of a very old kind."
+wiregrass: "Thin, wiry tufts under longleaf pine. It hardly flowers unless a summer fire has passed."
+witch_hazel: "It flowers in late autumn, with thin yellow ribbons on bare twigs. The seeds are shot out with a snap."
+wood_sedge: "A drooping, bright green sedge of damp, shady woods."
+woolly_column: "A branching blue-green cactus with long white hair where it flowers."
+woolly_desert_marigold: "=desert_marigold"
+xalapa_madrone: "A red-barked evergreen of dry mountains. The bark peels to pink and cream beneath."
+xalapa_oak: "A tall oak of foggy slopes with thin, bristle-tipped leaves."
+xate_palm: "A small, slender palm of the forest floor, happy in deep shade."
+yagua_palm: "A royal palm of coastal swamps, with a smooth white trunk."
+yaupon: "A tight, twiggy evergreen holly with small leaves and glassy red berries."
+yellow_birch: "Its shiny, yellow-bronze bark curls in fine strips. Broken twigs smell of wintergreen."
+yellowstone_lodgepole: "=lodgepole_pine"
+yolillo_palm: "A palm of black-water swamps with some of the longest leaves in the world."
+zeugites: "A soft, broad-leaved grass in the damp shade of mountain forest."
+"minecraft:wheat": {"name": "Wheat", "latin": "Triticum", "text": "A grass that people bred for its heavy seed. It has mostly forgotten how to drop that seed by itself."}
+"minecraft:carrots": {"name": "Carrots", "latin": "Daucus carota", "text": "Feathery leaves over a thick orange root. If left alone it flowers in its second year."}
+"minecraft:potatoes": {"name": "Potatoes", "latin": "Solanum tuberosum", "text": "Its food is stored in swollen stems under the ground. Every other part of it is poisonous."}
+"minecraft:beetroots": {"name": "Beetroot", "latin": "Beta vulgaris", "text": "Red-veined leaves over a dark red root. It descends from a wild plant of sea cliffs."}
+"minecraft:pumpkin_stem": {"name": "Pumpkin vine", "latin": "Cucurbita pepo", "text": "A rough, trailing vine. The big yellow flowers open early and close by noon."}
+"minecraft:attached_pumpkin_stem": {"name": "Pumpkin vine", "latin": "Cucurbita pepo", "text": "A rough, trailing vine that has put everything into one fruit."}
+"minecraft:melon_stem": {"name": "Melon vine", "latin": "Citrullus lanatus", "text": "A trailing vine that loves heat. Its fruit is nearly all water."}
+"minecraft:attached_melon_stem": {"name": "Melon vine", "latin": "Citrullus lanatus", "text": "A trailing vine that has put everything into one fruit."}
+"minecraft:sugar_cane": {"name": "Sugar cane", "latin": "Saccharum", "text": "A giant grass that keeps its sugar in its stem. It must have its feet in water."}
+"minecraft:bamboo": {"name": "Bamboo", "latin": "Bambusoideae", "text": "A woody grass, and the fastest-growing plant on land. It can go a century between flowerings."}
+"minecraft:cactus": {"name": "Cactus", "latin": "Cactaceae", "text": "It breathes only at night, when it loses less water."}
+"minecraft:sweet_berry_bush": {"name": "Sweet berries", "latin": "Rubus", "text": "A thorny bush of cold woods with soft, sweet berries."}
+"minecraft:cocoa": {"name": "Cacao", "latin": "Theobroma cacao", "text": "Pods that grow straight from the trunk. Tiny midges pollinate it."}
+"minecraft:nether_wart": {"name": "Nether wart", "latin": "", "text": "A red fungus that grows only on sand full of the dead."}
+"minecraft:torchflower_crop": {"name": "Torchflower", "latin": "", "text": "A flower that had vanished from the world, grown from a very old seed."}
+"minecraft:torchflower": {"name": "Torchflower", "latin": "", "text": "A flower that had vanished from the world. It looks lit, but gives no light."}
+"minecraft:pitcher_crop": {"name": "Pitcher plant", "latin": "", "text": "A plant that had vanished from the world, growing from a very old pod."}
+"minecraft:pitcher_plant": {"name": "Pitcher plant", "latin": "", "text": "A plant that had vanished from the world. Its cups fill with rain."}
+"minecraft:dandelion": {"name": "Dandelion", "latin": "Taraxacum officinale", "text": "It opens in the morning and closes at night. Each seed has its own parachute."}
+"minecraft:golden_dandelion": {"name": "Golden dandelion", "latin": "", "text": "A dandelion that shines like metal."}
+"minecraft:poppy": {"name": "Poppy", "latin": "Papaver rhoeas", "text": "Its seeds can wait for decades in the soil until something digs it over."}
+"minecraft:blue_orchid": {"name": "Blue orchid", "latin": "", "text": "A swamp orchid of a blue that is very rare in flowers."}
+"minecraft:allium": {"name": "Allium", "latin": "Allium", "text": "A round purple head on a bare stem. It is a relative of the onion."}
+"minecraft:azure_bluet": {"name": "Azure bluet", "latin": "Houstonia caerulea", "text": "Tiny pale stars in tufts, only a finger high."}
+"minecraft:red_tulip": {"name": "Red tulip", "latin": "Tulipa", "text": "A cup from a bulb. It opens in warmth and closes in cold."}
+"minecraft:orange_tulip": {"name": "Orange tulip", "latin": "Tulipa", "text": "A cup from a bulb. It opens in warmth and closes in cold."}
+"minecraft:white_tulip": {"name": "White tulip", "latin": "Tulipa", "text": "A cup from a bulb. It opens in warmth and closes in cold."}
+"minecraft:pink_tulip": {"name": "Pink tulip", "latin": "Tulipa", "text": "A cup from a bulb. It opens in warmth and closes in cold."}
+"minecraft:oxeye_daisy": {"name": "Oxeye daisy", "latin": "Leucanthemum vulgare", "text": "White petals around a yellow middle, one to a stem, in old meadows."}
+"minecraft:cornflower": {"name": "Cornflower", "latin": "Centaurea cyanus", "text": "A clear blue flower that has followed grain fields around the world."}
+"minecraft:lily_of_the_valley": {"name": "Lily of the valley", "latin": "Convallaria majalis", "text": "Small, scented white bells in the shade. All of it is poisonous."}
+"minecraft:wither_rose": {"name": "Wither rose", "latin": "", "text": "A black rose that grows where something has withered away. Touching it hurts."}
+"minecraft:sunflower": {"name": "Sunflower", "latin": "Helianthus annuus", "text": "One great head of hundreds of small flowers. Grown plants face east."}
+"minecraft:lilac": {"name": "Lilac", "latin": "Syringa vulgaris", "text": "A sweet-smelling shrub that outlives the houses it was planted beside."}
+"minecraft:rose_bush": {"name": "Rose bush", "latin": "Rosa", "text": "A thorny shrub that goes wild easily when nobody prunes it."}
+"minecraft:peony": {"name": "Peony", "latin": "Paeonia", "text": "Heavy pink flowers. A single plant can live for a hundred years in one place."}
+"minecraft:pink_petals": {"name": "Pink petals", "latin": "", "text": "Fallen blossom that has taken to the ground."}
+"minecraft:wildflowers": {"name": "Wildflowers", "latin": "", "text": "A low mix of small flowers, whatever the soil had waiting in it."}
+"minecraft:cactus_flower": {"name": "Cactus flower", "latin": "Cactaceae", "text": "A bright flower on the crown of a cactus. It lasts for only a few days."}
+"minecraft:bush": {"name": "Bush", "latin": "", "text": "A low, leafy bush."}
+"minecraft:firefly_bush": {"name": "Firefly bush", "latin": "", "text": "A low bush near water that fireflies gather in after dark."}
+"minecraft:fern": {"name": "Fern", "latin": "Polypodiopsida", "text": "It has no flowers and no seeds. Its spores are in the brown dots under the fronds."}
+"minecraft:large_fern": {"name": "Large fern", "latin": "Polypodiopsida", "text": "A fern as tall as a person, in deep shade."}
+"minecraft:dead_bush": {"name": "Dead bush", "latin": "", "text": "Dry, but not always dead. Some desert shrubs wait like this for years."}
+"minecraft:seagrass": {"name": "Seagrass", "latin": "Zostera", "text": "Not a seaweed but a true flowering plant, which went back to the sea."}
+"minecraft:tall_seagrass": {"name": "Tall seagrass", "latin": "Zostera", "text": "Not a seaweed but a true flowering plant, which went back to the sea."}
+"minecraft:kelp": {"name": "Kelp", "latin": "Laminariales", "text": "A giant seaweed that can grow half a metre in a day. It holds the rock without roots."}
+"minecraft:kelp_plant": {"name": "Kelp", "latin": "Laminariales", "text": "A giant seaweed that can grow half a metre in a day. It holds the rock without roots."}
+"minecraft:sea_pickle": {"name": "Sea pickle", "latin": "Pyrosoma", "text": "Not a plant but a colony of small animals. It glows under water."}
+"minecraft:lily_pad": {"name": "Water lily", "latin": "Nymphaeaceae", "text": "A floating leaf on a long stem that is rooted in the mud below."}
+"minecraft:big_dripleaf": {"name": "Big dripleaf", "latin": "", "text": "A flat leaf on a tall stem. It tips over under weight."}
+"minecraft:big_dripleaf_stem": {"name": "Big dripleaf", "latin": "", "text": "A flat leaf on a tall stem. It tips over under weight."}
+"minecraft:small_dripleaf": {"name": "Small dripleaf", "latin": "", "text": "A young dripleaf, in clay beside water underground."}
+"minecraft:azalea": {"name": "Azalea", "latin": "Rhododendron", "text": "A shrub whose roots reach straight down. There is a lush cave below it."}
+"minecraft:flowering_azalea": {"name": "Flowering azalea", "latin": "Rhododendron", "text": "A shrub whose roots reach straight down. There is a lush cave below it."}
+"minecraft:spore_blossom": {"name": "Spore blossom", "latin": "", "text": "A pink flower that hangs from cave roofs and rains green spores."}
+"minecraft:cave_vines": {"name": "Cave vines", "latin": "", "text": "Hanging vines underground, with berries that give light."}
+"minecraft:cave_vines_plant": {"name": "Cave vines", "latin": "", "text": "Hanging vines underground, with berries that give light."}
+"minecraft:hanging_roots": {"name": "Hanging roots", "latin": "", "text": "The ends of an azalea's roots, coming through the roof of a cave."}
+"minecraft:glow_lichen": {"name": "Glow lichen", "latin": "", "text": "A faintly shining crust on dark stone."}
+"minecraft:vine": {"name": "Vine", "latin": "", "text": "A climber that hangs from whatever holds it."}
+"minecraft:pale_hanging_moss": {"name": "Pale hanging moss", "latin": "", "text": "Grey moss in long strands. Sometimes it makes a sound at night."}
+"minecraft:open_eyeblossom": {"name": "Eyeblossom", "latin": "", "text": "A grey flower that opens an orange eye after dark."}
+"minecraft:closed_eyeblossom": {"name": "Eyeblossom", "latin": "", "text": "A grey, closed flower. It waits for the night."}
+"minecraft:brown_mushroom": {"name": "Brown mushroom", "latin": "", "text": "The fruit of something much larger that lives in the soil."}
+"minecraft:red_mushroom": {"name": "Red mushroom", "latin": "", "text": "The fruit of something much larger that lives in the soil. The colour is a warning."}
+"minecraft:mangrove_propagule": {"name": "Mangrove propagule", "latin": "Rhizophora mangle", "text": "A mangrove seed that sprouted while it was still on the branch."}
+"minecraft:crimson_fungus": {"name": "Crimson fungus", "latin": "", "text": "A red fungus that grows as tall as a tree in the right soil."}
+"minecraft:warped_fungus": {"name": "Warped fungus", "latin": "", "text": "A blue-green fungus. Some of the beasts around it will not go near it."}
+"minecraft:crimson_roots": {"name": "Crimson roots", "latin": "", "text": "Red threads that stand up from the fungus below."}
+"minecraft:warped_roots": {"name": "Warped roots", "latin": "", "text": "Blue-green threads that stand up from the fungus below."}
+"minecraft:nether_sprouts": {"name": "Nether sprouts", "latin": "", "text": "Short blue shoots on warped ground."}
+"minecraft:weeping_vines": {"name": "Weeping vines", "latin": "", "text": "Red vines that grow down."}
+"minecraft:weeping_vines_plant": {"name": "Weeping vines", "latin": "", "text": "Red vines that grow down."}
+"minecraft:twisting_vines": {"name": "Twisting vines", "latin": "", "text": "Blue-green vines that grow up without anything to hold."}
+"minecraft:twisting_vines_plant": {"name": "Twisting vines", "latin": "", "text": "Blue-green vines that grow up without anything to hold."}
+"minecraft:chorus_plant": {"name": "Chorus plant", "latin": "", "text": "It stands on pale stone where there is no soil, water or weather. Cut the base and all of it falls."}
+"minecraft:chorus_flower": {"name": "Chorus flower", "latin": "", "text": "The growing tip of a chorus plant. It dies when it has grown enough."}
+"minecraft:tube_coral": {"name": "Tube coral", "latin": "Tubipora", "text": "Not a plant. Thousands of small animals built it, and they are still at home."}
+"minecraft:brain_coral": {"name": "Brain coral", "latin": "Faviidae", "text": "Not a plant. Thousands of small animals built it, and it can be centuries old."}
+"minecraft:bubble_coral": {"name": "Bubble coral", "latin": "Plerogyra", "text": "Not a plant. Its bubbles fill with water by day and shrink at night."}
+"minecraft:fire_coral": {"name": "Fire coral", "latin": "Millepora", "text": "Not a plant, and not quite a coral. It stings like a nettle."}
+"minecraft:horn_coral": {"name": "Horn coral", "latin": "Rugosa", "text": "Not a plant. Small animals built it in the shape of antlers."}
+"minecraft:tube_coral_fan": {"name": "Tube coral fan", "latin": "Tubipora", "text": "Not a plant. It spreads flat to catch what the current brings."}
+"minecraft:brain_coral_fan": {"name": "Brain coral fan", "latin": "Faviidae", "text": "Not a plant. It spreads flat to catch what the current brings."}
+"minecraft:bubble_coral_fan": {"name": "Bubble coral fan", "latin": "Plerogyra", "text": "Not a plant. It spreads flat to catch what the current brings."}
+"minecraft:fire_coral_fan": {"name": "Fire coral fan", "latin": "Millepora", "text": "Not a plant. It spreads flat to catch what the current brings, and stings."}
+"minecraft:horn_coral_fan": {"name": "Horn coral fan", "latin": "Rugosa", "text": "Not a plant. It spreads flat to catch what the current brings."}
+"*_sapling": {"name": "", "latin": "", "text": "A young tree. Most never get past this size: something eats them, or the shade does."}
+"*_wall_fan": {"name": "", "latin": "", "text": "Not a plant. Small animals built it flat, to catch what the current brings."}
+"minecraft:dead_*": {"name": "", "latin": "", "text": "The skeleton of a coral, bleached after its animals died."}
+"biomesoplenty:barley": {"name": "Barley", "latin": "Hordeum", "text": "A grass with long, soft bristles, among the first that people ever sowed."}
+"biomesoplenty:blue_hydrangea": {"name": "Hydrangea", "latin": "Hydrangea macrophylla", "text": "Its flowers are blue on sour soil and pink on chalk."}
+"biomesoplenty:burning_blossom": {"name": "Burning blossom", "latin": "", "text": "A flower that is always on fire and never burns down."}
+"biomesoplenty:cattail": {"name": "Cattail", "latin": "Typha latifolia", "text": "Brown velvet heads over long flat leaves, at the edge of still water. One head can hold hundreds of thousands of seeds."}
+"biomesoplenty:clover": {"name": "Clover", "latin": "Trifolium", "text": "It feeds the soil through its roots. Four leaves happen about once in five thousand."}
+"biomesoplenty:endbloom": {"name": "Endbloom", "latin": "", "text": "A pale flower on pale stone, where nothing pollinates it."}
+"biomesoplenty:enderphyte": {"name": "Enderphyte", "latin": "", "text": "A growth of the far dark. It is hard to say which way is up for it."}
+"biomesoplenty:eyebulb": {"name": "Eyebulb", "latin": "", "text": "It looks back."}
+"biomesoplenty:flesh_tendons": {"name": "Flesh tendons", "latin": "", "text": "Red cords that hang from the roof of the hot place. They are warm."}
+"biomesoplenty:flesh_tendons_strand": {"name": "Flesh tendons", "latin": "", "text": "Red cords that hang from the roof of the hot place. They are warm."}
+"biomesoplenty:flower_bud": {"name": "Flower bud", "latin": "", "text": "A bud that has not decided what to be."}
+"biomesoplenty:glowflower": {"name": "Glowflower", "latin": "", "text": "A flower that gives off its own light."}
+"biomesoplenty:glowshroom": {"name": "Glowshroom", "latin": "", "text": "A mushroom that shines in the dark, so that insects carry its spores."}
+"biomesoplenty:glowworm_silk": {"name": "Glowworm silk", "latin": "Arachnocampa", "text": "Sticky threads under a small light. What flies up to the stars stays there."}
+"biomesoplenty:glowworm_silk_strand": {"name": "Glowworm silk", "latin": "Arachnocampa", "text": "Sticky threads under a small light. What flies up to the stars stays there."}
+"biomesoplenty:goldenrod": {"name": "Goldenrod", "latin": "Solidago", "text": "Yellow plumes on tall stems in late summer."}
+"biomesoplenty:huge_lily_pad": {"name": "Giant water lily", "latin": "Victoria", "text": "A leaf wide enough to sit on, held up by ribs and trapped air. The underside is all thorns."}
+"biomesoplenty:waterlily": {"name": "Water lily", "latin": "Nymphaea", "text": "It opens in the morning and closes in the afternoon, for a few days, then sinks."}
+"biomesoplenty:icy_iris": {"name": "Icy iris", "latin": "Iris", "text": "A pale iris of cold ground."}
+"biomesoplenty:lavender": {"name": "Lavender", "latin": "Lavandula", "text": "A grey, scented shrub of dry hills. Bees hardly leave it."}
+"biomesoplenty:tall_lavender": {"name": "Lavender", "latin": "Lavandula", "text": "A grey, scented shrub of dry hills. Bees hardly leave it."}
+"biomesoplenty:white_lavender": {"name": "White lavender", "latin": "Lavandula", "text": "A pale form of a grey, scented shrub of dry hills."}
+"biomesoplenty:tall_white_lavender": {"name": "White lavender", "latin": "Lavandula", "text": "A pale form of a grey, scented shrub of dry hills."}
+"biomesoplenty:lumaloop": {"name": "Lumaloop", "latin": "", "text": "A glowing vine that bends back into itself."}
+"biomesoplenty:lumaloop_plant": {"name": "Lumaloop", "latin": "", "text": "A glowing vine that bends back into itself."}
+"biomesoplenty:marigold": {"name": "Marigold", "latin": "Tagetes", "text": "Orange flowers with a sharp smell that many insects avoid."}
+"biomesoplenty:orange_cosmos": {"name": "Orange cosmos", "latin": "Cosmos sulphureus", "text": "Orange, ragged-edged flowers on thin stems."}
+"biomesoplenty:origin_dandelion": {"name": "Origin dandelion", "latin": "Taraxacum", "text": "A dandelion as it was at the very beginning."}
+"biomesoplenty:origin_rose": {"name": "Origin rose", "latin": "Rosa", "text": "A rose as it was at the very beginning."}
+"biomesoplenty:pink_daffodil": {"name": "Pink daffodil", "latin": "Narcissus", "text": "A trumpet flower from a bulb. It marks where a garden was."}
+"biomesoplenty:pink_hibiscus": {"name": "Pink hibiscus", "latin": "Hibiscus", "text": "Each wide flower lasts for about a day."}
+"biomesoplenty:purple_wildflowers": {"name": "Purple wildflowers", "latin": "", "text": "A low mix of small flowers, whatever the soil had waiting in it."}
+"biomesoplenty:reed": {"name": "Reed", "latin": "Phragmites", "text": "A tall grass standing in shallow water. It cleans the water it stands in."}
+"biomesoplenty:sea_oats": {"name": "Sea oats", "latin": "Uniola paniculata", "text": "Tall grass of the first dune, with flat, drooping, golden heads. Its roots hold the sand."}
+"biomesoplenty:dune_grass": {"name": "Dune grass", "latin": "Ammophila", "text": "Buried by sand, it grows up through it, and so the dune gets higher."}
+"biomesoplenty:spanish_moss": {"name": "Spanish moss", "latin": "Tillandsia usneoides", "text": "Not a moss, but a cousin of the pineapple. It lives on air and rain, and takes nothing from the tree."}
+"biomesoplenty:spanish_moss_plant": {"name": "Spanish moss", "latin": "Tillandsia usneoides", "text": "Not a moss, but a cousin of the pineapple. It lives on air and rain, and takes nothing from the tree."}
+"biomesoplenty:tiny_cactus": {"name": "Tiny cactus", "latin": "Cactaceae", "text": "A cactus no bigger than a thumb."}
+"biomesoplenty:toadstool": {"name": "Toadstool", "latin": "", "text": "The fruit of something much larger that lives in the soil."}
+"biomesoplenty:tundra_shrub": {"name": "Tundra shrub", "latin": "", "text": "A shrub that stays below the wind and turns red in autumn."}
+"biomesoplenty:violet": {"name": "Violet", "latin": "Viola", "text": "Small and low. It makes some flowers underground that never open."}
+"biomesoplenty:white_petals": {"name": "White petals", "latin": "", "text": "Fallen blossom that has taken to the ground."}
+"biomesoplenty:willow_vine": {"name": "Willow vine", "latin": "Salix", "text": "The hanging ends of a willow, nearly to the water."}
+"biomesoplenty:wilted_lily": {"name": "Wilted lily", "latin": "Lilium", "text": "A lily that is over, and still standing."}
+"friendsandfoes:buttercup": {"name": "Buttercup", "latin": "Ranunculus", "text": "Glossy yellow cups. They follow the sun, and grazing animals leave them alone."}
+"terrestria:agave": {"name": "Agave", "latin": "Agave", "text": "A toothed rosette. It grows for years, flowers once and dies."}
+"terrestria:aloe_vera": {"name": "Aloe", "latin": "Aloe vera", "text": "Thick leaves full of clear gel, to last through a dry year."}
+"terrestria:cattail": {"name": "Cattail", "latin": "Typha latifolia", "text": "Brown velvet heads over long flat leaves, at the edge of still water."}
+"terrestria:tall_cattail": {"name": "Cattail", "latin": "Typha latifolia", "text": "Brown velvet heads over long flat leaves, at the edge of still water."}
+"terrestria:monsteras": {"name": "Monstera", "latin": "Monstera deliciosa", "text": "A climbing vine with split and holed leaves. The young plant first grows towards the dark, to find a trunk."}
+"terrestria:tiny_cactus": {"name": "Tiny cactus", "latin": "Cactaceae", "text": "A cactus no bigger than a thumb."}
+"wilderwild:algae": {"name": "Algae", "latin": "", "text": "A green skin on still water. In a warm week it can cover a whole pond."}
+"wilderwild:baobab_nut": {"name": "Baobab nut", "latin": "Adansonia", "text": "A young baobab. The grown tree can hold a small pond in its trunk."}
+"wilderwild:carnation": {"name": "Carnation", "latin": "Dianthus caryophyllus", "text": "Fringed petals with a smell of cloves."}
+"wilderwild:cattail": {"name": "Cattail", "latin": "Typha latifolia", "text": "Brown velvet heads over long flat leaves, at the edge of still water. One head can hold hundreds of thousands of seeds."}
+"wilderwild:clovers": {"name": "Clover", "latin": "Trifolium", "text": "It feeds the soil through its roots. Four leaves happen about once in five thousand."}
+"wilderwild:datura": {"name": "Datura", "latin": "Datura", "text": "Large trumpets that open at dusk, for moths. All of it is poisonous."}
+"wilderwild:flowering_lily_pad": {"name": "Water lily", "latin": "Nymphaea", "text": "It opens in the morning and closes in the afternoon, for a few days, then sinks."}
+"wilderwild:frozen_bush": {"name": "Frozen bush", "latin": "", "text": "A bush in a coat of ice. The buds inside are only waiting."}
+"wilderwild:frozen_fern": {"name": "Frozen fern", "latin": "Polypodiopsida", "text": "A fern in a coat of ice."}
+"wilderwild:frozen_large_fern": {"name": "Frozen fern", "latin": "Polypodiopsida", "text": "A tall fern in a coat of ice."}
+"wilderwild:lantanas": {"name": "Lantana", "latin": "Lantana", "text": "Flower heads of several colours at once. Each small flower changes colour after it has been visited."}
+"wilderwild:milkweed": {"name": "Milkweed", "latin": "Asclepias", "text": "Its white sap is poison. Monarch caterpillars eat nothing else, and become poison too."}
+"wilderwild:mycelium_growth": {"name": "Mycelium growth", "latin": "", "text": "Fine threads standing up out of a fungus as large as the field."}
+"wilderwild:pale_mushroom": {"name": "Pale mushroom", "latin": "", "text": "A colourless mushroom of the pale woods."}
+"wilderwild:pasqueflower": {"name": "Pasqueflower", "latin": "Pulsatilla", "text": "Purple cups wrapped in silky fur, often coming up through the last snow."}
+"wilderwild:phlox": {"name": "Phlox", "latin": "Phlox", "text": "Low cushions of small, flat flowers in spring."}
+"wilderwild:pink_hibiscus": {"name": "Pink hibiscus", "latin": "Hibiscus", "text": "Each wide flower lasts for about a day."}
+"wilderwild:purple_hibiscus": {"name": "Purple hibiscus", "latin": "Hibiscus", "text": "Each wide flower lasts for about a day."}
+"wilderwild:red_hibiscus": {"name": "Red hibiscus", "latin": "Hibiscus", "text": "Each wide flower lasts for about a day."}
+"wilderwild:white_hibiscus": {"name": "White hibiscus", "latin": "Hibiscus", "text": "Each wide flower lasts for about a day."}
+"wilderwild:yellow_hibiscus": {"name": "Yellow hibiscus", "latin": "Hibiscus", "text": "Each wide flower lasts for about a day."}
+"wilderwild:plankton": {"name": "Plankton", "latin": "", "text": "Too small to see one by one. Half the air came from it."}
+"wilderwild:sea_anemone": {"name": "Sea anemone", "latin": "Actiniaria", "text": "An animal that looks like a flower. It stings, and can walk, very slowly."}
+"wilderwild:sea_whip": {"name": "Sea whip", "latin": "Gorgonacea", "text": "A soft coral, like a bundle of canes bending in the current."}
+"wilderwild:seeding_dandelion": {"name": "Dandelion clock", "latin": "Taraxacum officinale", "text": "A globe of seeds, each with its own parachute. One breath and it is gone."}
+"wilderwild:shrub": {"name": "Shrub", "latin": "", "text": "A dry, tough shrub of hot country."}
+"wilderwild:tube_worms": {"name": "Tube worms", "latin": "Riftia", "text": "Worms in tubes beside hot vents. They have no mouth, and live on bacteria inside them."}
+"wilderwild:tumbleweed_plant": {"name": "Tumbleweed", "latin": "Salsola tragus", "text": "A round, prickly bush, still rooted. When it dries, it breaks off and rolls away."}

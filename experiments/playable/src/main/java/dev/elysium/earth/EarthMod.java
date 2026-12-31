@@ -1,6 +1,7 @@
 package dev.elysium.earth;
 
 import dev.elysium.earth.compat.LoadedBlockEntities;
+import dev.elysium.earth.compat.OldLogs;
 import dev.elysium.earth.gen.EarthGenerator;
 import dev.elysium.earth.passage.Keeping;
 import dev.elysium.earth.passage.PassagePayloads;
@@ -27,5 +28,6 @@ public final class EarthMod implements ModInitializer {
         PassagePayloads.register();
         Keeping.register();
         EarthCommands.register();
+        if (FabricLoader.getInstance().isModLoaded("elysium_timber")) OldLogs.register();
     }
 }

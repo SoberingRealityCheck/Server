@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "elysium_flora:potted_aspen_sapling",
+    "elysium_flora:potted_larch_sapling",
+    "elysium_flora:potted_elm_sapling",
+    "elysium_flora:potted_beech_sapling"
+  ]
+}

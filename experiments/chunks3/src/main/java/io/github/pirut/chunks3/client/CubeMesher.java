@@ -74,8 +74,11 @@ final class CubeMesher {
                     @Nullable Object2IntMap<BlockState> shaderIds) {}
 
     /** {@code extended}: the vertices again in a shader pack's format, or null without a pack. */
-    /** @param casting how many of the indices, from the first, cast shadows */
-    record Layer(int index, MeshData mesh, ByteBufferBuilder memory, @Nullable ByteBuffer extended, int casting) {}
+    /**
+     * @param casting how many of the indices, from the first, cast shadows
+     * @param groups  the quads by the way they face, or null when they are in the order built
+     */
+    record Layer(int index, MeshData mesh, ByteBufferBuilder memory, @Nullable ByteBuffer extended, int casting, @Nullable FaceGroups groups) {}
     /** {@code leaves}: whether there are any, and {@code farLeaves}: whether they are meshed as {@link FarLeaves} does. {@code moving}: see {@link MovingTextures}. */
     record Built(long key, int version, List<Layer> layers, byte[] light, boolean leaves, boolean farLeaves, List<TextureAtlasSprite> moving) {
         void free() { for (Layer layer : layers) { layer.mesh.close(); layer.memory.close(); MemoryUtil.memFree(layer.extended); } }
@@ -187,9 +190,11 @@ final class CubeMesher {
             if (LAYERS.get(i) == ChunkSectionLayer.TRANSLUCENT) {
                 mesh.sortQuads(memory[i], VertexSorting.byDistance(s.camX - x0, s.camY - y0, s.camZ - z0));
             }
+            // Translucent quads are sorted by distance instead.
+            FaceGroups groups = spans == null || !FaceGroups.ON || LAYERS.get(i) == ChunkSectionLayer.TRANSLUCENT ? null : new FaceGroups();
             ByteBuffer extended = spans == null ? null
-                    : NearShaders.extend(mesh.vertexBuffer(), mesh.drawState().vertexCount(), spans[i]);
-            layers.add(new Layer(i, mesh, memory[i], extended, spans == null ? 0 : NearShaders.casting(spans[i]) / 4 * 6));
+                    : NearShaders.extend(mesh.vertexBuffer(), mesh.drawState().vertexCount(), spans[i], groups);
+            layers.add(new Layer(i, mesh, memory[i], extended, spans == null ? 0 : NearShaders.casting(spans[i]) / 4 * 6, groups));
         }
         return layers;
     }

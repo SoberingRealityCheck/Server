@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "elysium_mounts",
+  "version": "${version}",
+  "name": "Elysium Mounts",
+  "description": "Riding for a world at true scale: a gallop with wind to spend, an animal that finds its own way while you look about, a whistle, saddlebags, horseshoes, and elk that walk up two-block steps. Needed on both sides: it adds an entity.",
+  "authors": ["Elysium pack"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {"main": ["dev.elysium.mounts.ElysiumMounts"], "client": ["dev.elysium.mounts.client.ElysiumMountsClient"]},
+  "mixins": ["elysium_mounts.mixins.json"],
+  "depends": {"fabricloader": ">=0.19.0", "minecraft": "~26.2", "fabric-api": "*", "elysium_guide": "*", "elysium_moments": ">=0.1.2"}
+}

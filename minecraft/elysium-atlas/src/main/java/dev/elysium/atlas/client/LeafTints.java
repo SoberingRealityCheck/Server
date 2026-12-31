@@ -258,6 +258,16 @@ public final class LeafTints {
             net.minecraft.world.level.block.Blocks.SHORT_GRASS, net.minecraft.world.level.block.Blocks.TALL_GRASS,
             net.minecraft.world.level.block.Blocks.FERN, net.minecraft.world.level.block.Blocks.LARGE_FERN,
             net.minecraft.world.level.block.Blocks.BUSH);
+    /** The grass block of The Roads More Travelled, which takes the place of one that is walked on. Asked for by name: that mod may not be there. */
+    private static final Identifier WORN = Identifier.fromNamespaceAndPath("trmt", "eroded_grass_block");
+    private static volatile Block worn;
+
+    private static boolean grassy(Block b) {
+        if (GRASSES.contains(b)) return true;
+        Block w = worn;
+        if (w == null) worn = w = BuiltInRegistries.BLOCK.getOptional(WORN).orElse(net.minecraft.world.level.block.Blocks.AIR);
+        return b == w;
+    }
 
     private static int mix(int a, int b, float share) {
         int o = 0xFF000000;
@@ -267,7 +277,7 @@ public final class LeafTints {
 
     /** Vanilla's tint sources for a grass block with the first (the grass colour) wrapped in Grass, or null if not grass. */
     public static List<BlockTintSource> grass(Block b, List<BlockTintSource> vanilla) {
-        if (!GRASSES.contains(b) || vanilla == null || vanilla.isEmpty() || vanilla.get(0) instanceof Grass) return null;
+        if (!grassy(b) || vanilla == null || vanilla.isEmpty() || vanilla.get(0) instanceof Grass) return null;
         return WRAPPED.computeIfAbsent(vanilla, v -> {
             List<BlockTintSource> o = new java.util.ArrayList<>(v);
             o.set(0, new Grass(v.get(0)));

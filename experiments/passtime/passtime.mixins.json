@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.elysium.passtime.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["CopyMixin", "FarMixin", "FrameMixin", "GroupMixin", "PipelineMixin"],
+  "injectors": {"defaultRequire": 1}
+}

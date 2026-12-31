@@ -46,14 +46,11 @@ public final class ElysiumGrass implements ClientModInitializer {
             }
             if (Moss.is(context.state())) return new Moss(model, context.state(), vanilla(context, "snow"));
             if (settings.density <= 0F || !context.state().is(Blocks.GRASS_BLOCK) || context.state().getValue(BlockStateProperties.SNOWY)) return model;
-            Material.Baked[] blades = new Material.Baked[4], tufts = new Material.Baked[4];
-            for (int i = 0; i < blades.length; i++) {
-                blades[i] = sprite(context, "blades_" + i);
-                tufts[i] = sprite(context, "tuft_" + i);
-            }
-            return new GrassModel(model, blades, tufts, sprite(context, "thatch"), sprite(context, "stems"),
-                    vanilla(context, "snow"), vanilla(context, "grass_block_snow"));
+            return grass(model, context);
         }));
+        // around The Roads More Travelled's own model of its worn block, which picks among its textures and must do so first
+        ModelLoadingPlugin.register(plugin -> plugin.modifyBlockModelAfterBake().register(ModelModifier.WRAP_LAST_PHASE, (model, context) ->
+                settings.density <= 0F || !Worn.is(context.state()) || context.state().getValue(BlockStateProperties.SNOWY) ? model : grass(model, context)));
         ClientCommandRegistrationCallback.EVENT.register((commands, context) -> commands.register(ClientCommands.literal("grass").executes(c -> {
             settings.on = !settings.on;
             settings.save();
@@ -72,15 +69,25 @@ public final class ElysiumGrass implements ClientModInitializer {
         // Chunks3 draws the land past the loaded cubes itself, and asks what colour a field is
         if (settings.density > 0F) FabricLoader.getInstance().getObjectShare().put("chunks3:far_tint", (Function<Object[], Integer>) ask ->
                 GrassModel.farTint((BlockState) ask[0], (Holder<Biome>) ask[1], (Integer) ask[2]));
-        // and, where blossom is over, which leaf to draw instead
-        FabricLoader.getInstance().getObjectShare().put("chunks3:far_state", (BiFunction<BlockState, Holder<Biome>, BlockState>) Blossom::far);
+        // and, where blossom is over or a path is only half worn, which block to draw instead
+        FabricLoader.getInstance().getObjectShare().put("chunks3:far_state", (BiFunction<BlockState, Holder<Biome>, BlockState>) (state, biome) -> Blossom.far(Worn.far(state), biome));
         // and whether a crown is bare here now, or in leaf and so drawn as usual
         FabricLoader.getInstance().getObjectShare().put("chunks3:near_model", (BiFunction<BlockStateModel, Holder<Biome>, BlockStateModel>) Twigs::near);
         // and how much of the sky is seen through it
         FabricLoader.getInstance().getObjectShare().put("chunks3:sky_through", (BiFunction<BlockState, Holder<Biome>, Float>) Twigs::bare);
         // Tufts belong to the grass block, and cast no shadow under Illuminate. Chunks3 then need not draw them for one.
-        FabricLoader.getInstance().getObjectShare().put("chunks3:no_shadow", (Predicate<BlockState>) state -> !settings.shadows && state.is(Blocks.GRASS_BLOCK));
+        FabricLoader.getInstance().getObjectShare().put("chunks3:no_shadow", (Predicate<BlockState>) state -> !settings.shadows && Worn.ground(state));
         if (settings.density > 0F) ClientTickEvents.END_CLIENT_TICK.register(Rings::tick);
+    }
+
+    private static BlockStateModel grass(BlockStateModel model, ModelModifier.AfterBakeBlock.Context context) {
+        Material.Baked[] blades = new Material.Baked[4], tufts = new Material.Baked[4];
+        for (int i = 0; i < blades.length; i++) {
+            blades[i] = sprite(context, "blades_" + i);
+            tufts[i] = sprite(context, "tuft_" + i);
+        }
+        return new GrassModel(model, blades, tufts, sprite(context, "thatch"), sprite(context, "stems"),
+                vanilla(context, "snow"), vanilla(context, "grass_block_snow"));
     }
 
     private static List<Drift.Frosted> frosted(ModelModifier.AfterBakeBlock.Context context) {

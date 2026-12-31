@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "north": "elysium_flora:block/elm_log",
+    "east": "elysium_flora:block/elm_log_deep",
+    "south": "elysium_flora:block/elm_log",
+    "west": "elysium_flora:block/elm_log_moss",
+    "particle": "elysium_flora:block/elm_log",
+    "up": "elysium_flora:block/elm_log_top",
+    "down": "elysium_flora:block/elm_log_top"
+  }
+}
