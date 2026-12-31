@@ -18,21 +18,17 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.storage.loot.LootTable;
 
-import java.util.Set;
-
 /**
- * elysium_atlas:star_cavern. A dome of black with froglights, glowstone and sea lanterns set in it as stars; a
- * river, the Lethe, with the stars faint in its bed; pale ruins along the banks; one tower that climbs
- * into the sky. Each column is written from its position alone, so chunks join.
+ * elysium_atlas:star_cavern. The Nether under the open sea: a black roof with froglights, glowstone and sea lanterns set
+ * in it as stars; rivers of Lethe with the stars faint in their beds; pale ruins along the banks; now and then a tower
+ * that climbs into the sky. Each column is written from its position alone, so chunks join.
  */
 public final class StarCavernFeature extends Feature<NoneFeatureConfiguration> {
     public StarCavernFeature(Codec<NoneFeatureConfiguration> codec) { super(codec); }
 
-    private static final int BED = StarCaverns.WATER - 3, ROOF = 126, LOT = 44, TURN = 12;
+    private static final int BED = StarCaverns.WATER - 3, LOT = 44, TURN = 12;
     private static final ResourceKey<LootTable> LOOT =
             ResourceKey.create(Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath("elysium_atlas", "chests/star_cavern"));
-    private static final Set<Block> KEEP = Set.of(Blocks.BEDROCK, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICK_FENCE,
-            Blocks.NETHER_BRICK_STAIRS, Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.CHEST, Blocks.SPAWNER, Blocks.OBSIDIAN, Blocks.NETHER_PORTAL);
 
     @Override
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> ctx) {
@@ -43,74 +39,64 @@ public final class StarCavernFeature extends Feature<NoneFeatureConfiguration> {
         boolean any = false;
         for (int z = z0; z < z0 + 16; z++)
             for (int x = x0; x < x0 + 16; x++) {
-                StarCaverns.Cavern c = StarCaverns.get().at(x, z);
-                if (c == null) continue;
+                double inside = StarCaverns.inside(x, z);
+                if (inside <= 0 || HangingCities.get().at(x, z) != null) continue;
                 any = true;
-                column(level, p, c, x, z);
+                column(level, p, x, z, inside);
             }
         return any;
     }
 
-    private void column(WorldGenLevel level, BlockPos.MutableBlockPos p, StarCaverns.Cavern c, int x, int z) {
-        double d = c.depth(x, z), bank = c.bank(x, z);
-        int ceil = c.ceiling(x, z);
-        boolean water = bank < 0 && d < 0.82;
-        int floor = water ? BED : floor(c, x, z, d, bank);
+    private void column(WorldGenLevel level, BlockPos.MutableBlockPos p, int x, int z, double inside) {
+        double bank = StarCaverns.bank(x, z, inside);
+        boolean water = bank < 0;
+        int floor = water ? BED : floor(x, z, inside, bank);
         if (!water && bank < 3) floor = Math.max(floor, StarCaverns.WATER);     // the river's walls and ends
 
-        for (int y = BED - 3; y <= floor; y++) set(level, p.set(x, y, z), ground(x, y, z, floor, bank));
-        for (int y = floor + 1; y < ceil; y++) {
-            p.set(x, y, z);
-            if (!level.getBlockState(p).isAir()) set(level, p, Blocks.AIR.defaultBlockState());
-        }
-        // the shell reaches up past the neighbours' ceilings, so the steep rim has no holes in it
-        int top = Math.max(Math.max(c.ceiling(x - 1, z), c.ceiling(x + 1, z)), Math.max(c.ceiling(x, z - 1), c.ceiling(x, z + 1)));
-        for (int y = ceil; y <= Math.min(ROOF, Math.max(ceil, top) + 2); y++) set(level, p.set(x, y, z), Blocks.CONCRETE.black().defaultBlockState());
+        // near the edge both the ground and the sky come in patches, more of them the further in
+        double here = Math.min(1, inside / 46), patch = 0.75 * NetherLand.noise(x / 9.0, z / 9.0, 115) + 0.25 * hash(x, z, 30);
+        boolean own = patch < 0.12 + here;
+        if (own) for (int y = BED - 3; y <= floor; y++) set(level, p.set(x, y, z), ground(x, y, z, floor, bank));
+        else for (int y = BED; y <= floor; y++) if (level.getBlockState(p.set(x, y, z)).isAir()) set(level, p, Blocks.NETHERRACK.defaultBlockState());
 
-        BlockState star = star(c, x, z);
-        if (star != null) set(level, p.set(x, ceil, z), star);
+        int ceil = NetherRoof.open(level, p, x, z, floor + 1, StarCaverns.sky(x, z, inside));
+        double above = 0.75 * NetherLand.noise(x / 12.0, z / 12.0, 116) + 0.25 * hash(x, z, 31);
+        BlockState star = null;
+        if (above < Math.min(1.2, inside / 60)) {
+            // deep enough to face the steps between this column and its neighbours
+            NetherRoof.skin(level, p, x, z, ceil, 5, Blocks.CONCRETE.black().defaultBlockState());
+            star = star(x, z);
+            if (star != null) NetherRoof.skin(level, p, x, z, ceil, 1, star);
+        } else if (above < 0.25 + inside / 40) NetherRoof.skin(level, p, x, z, ceil, 2, Blocks.BLACKSTONE.defaultBlockState());
 
         if (water) {
             for (int y = BED + 1; y <= StarCaverns.WATER; y++) set(level, p.set(x, y, z), Lethe.BLOCK.defaultBlockState());
             // each star lies in the bed straight below itself, a faint mirror through the dark
             if (star != null) set(level, p.set(x, BED, z), star);
-        } else if (bank > 1 && bank < 5 && d < 0.75 && hash(x, z, 4) < 0.035) {
+        } else if (bank > 1 && bank < 5 && inside > 40 && hash(x, z, 4) < 0.035) {
             set(level, p.set(x, floor + 1, z), rod());                     // glowing reeds on the banks
             if (hash(x, z, 5) < 0.4) set(level, p.set(x, floor + 2, z), rod());
         }
 
-        ruin(level, p, c, x, z);
-        tower(level, p, c, x, z);
-        rim(level, p, c, x, z, d, floor, ceil);
+        ruin(level, p, x, z);
+        tower(level, p, x, z);
     }
 
-    /**
-     * The sky comes down to the ground all round, so no other biome shows on the horizon. Four pale gates lead
-     * through it, one for each side.
-     */
-    private void rim(WorldGenLevel level, BlockPos.MutableBlockPos p, StarCaverns.Cavern c, int x, int z, double d, int floor, int ceil) {
-        if (d < 0.945) return;
-        double a = Math.atan2(z - c.z(), x - c.x()) - c.phase();
-        double off = Math.abs(a - Math.PI / 2 * Math.round(a / (Math.PI / 2))) * Math.hypot(x - c.x(), z - c.z());
-        BlockState skin = (d > 0.985 ? Blocks.BLACKSTONE : Blocks.CONCRETE.black()).defaultBlockState();
-        for (int y = floor + 1; y < ceil; y++) {
-            int up = y - floor;
-            if (off < 4.5 && up <= 9 - (off > 3 ? 2 : 0)) continue;                       // the way through
-            boolean frame = off < 7 && up <= 12;
-            set(level, p.set(x, y, z), frame ? (hash(x * 31 + y, z, 23) < 0.3 ? Blocks.DIORITE : Blocks.CALCITE).defaultBlockState() : skin);
-        }
-    }
-
-    /** Flat beside the river, rolling further out, and back to the Nether's own ground at the rim. */
-    private static int floor(StarCaverns.Cavern c, int x, int z, double d, double bank) {
-        double wx = x + 9 * Math.sin(z / 17.0) + 4 * Math.sin((x + z) / 7.0), wz = z + 9 * Math.sin(x / 19.0) + 4 * Math.sin((x - z) / 8.0);
-        double roll = Math.sin(wx / 29.0 + c.phase()) * Math.sin(wz / 37.0 - c.phase()) + 0.4 * Math.sin((wx - wz) / 13.0);
-        double inner = StarCaverns.WATER + Math.min(1, Math.max(0, bank) / 6.0) + Math.min(1, Math.max(0, bank - 8) / 20.0) * (1.3 + 1.6 * roll);
-        double t = Math.min(1, Math.max(0, (d - 0.75) / 0.25));
-        if (t == 0) return (int) Math.floor(inner);
+    /** Flat beside the river, rolling further out, and back to the Nether's own ground at the edge. */
+    private static int floor(int x, int z, double inside, double bank) {
+        double roll = 2.4 * NetherLand.noise(x / 47.0, z / 47.0, 117) + 0.8 * NetherLand.noise(x / 14.0, z / 14.0, 118) - 1.2;
+        double inner = StarCaverns.WATER + Math.min(1, Math.max(0, bank) / 6.0) + Math.min(1, Math.max(0, bank - 8) / 20.0) * (2.2 + 2.4 * roll);
+        double t = Math.min(1, inside / 70);
+        t = t * t * (3 - 2 * t);
+        if (t >= 1) return (int) Math.floor(inner);
         NetherMap map = NetherMap.get();
         double outer = map.floor(x, z, map.ground(x, z)) - 1;
-        return (int) Math.floor(inner * (1 - t) + outer * t);
+        return (int) Math.floor(inner * t + outer * (1 - t));
+    }
+
+    private static int floor(int x, int z) {
+        double inside = StarCaverns.inside(x, z);
+        return floor(x, z, inside, StarCaverns.bank(x, z, inside));
     }
 
     private static BlockState ground(int x, int y, int z, int floor, double bank) {
@@ -124,8 +110,8 @@ public final class StarCavernFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     /** A star for this column, or null. A thick band of them runs east to west: a compass for a place without one. */
-    private static BlockState star(StarCaverns.Cavern c, int x, int z) {
-        double band = Math.abs(z - c.z() - 34 * Math.sin((x - c.x()) / 95.0 + c.phase()));
+    private static BlockState star(int x, int z) {
+        double band = Math.abs(Math.floorMod((int) (z + 160 * NetherLand.noise(x / 210.0, 0.5, 119)), 860) - 430);
         double density = band < 22 ? 0.006 + 0.03 * (1 - band / 22) : 0.006;
         double r = hash(x, z, 1);
         // a few bright stars: a small cross
@@ -140,23 +126,26 @@ public final class StarCavernFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     /** This column's part of whatever stands on its lot: a colonnade, a gate, a shrine or a fallen star. */
-    private void ruin(WorldGenLevel level, BlockPos.MutableBlockPos p, StarCaverns.Cavern c, int x, int z) {
-        int lx = Math.floorDiv(x - c.x(), LOT), lz = Math.floorDiv(z - c.z(), LOT);
-        int mx = c.x() + lx * LOT + LOT / 2, mz = c.z() + lz * LOT + LOT / 2;
+    private void ruin(WorldGenLevel level, BlockPos.MutableBlockPos p, int x, int z) {
+        int lx = Math.floorDiv(x, LOT), lz = Math.floorDiv(z, LOT);
+        int mx = lx * LOT + LOT / 2 + (int) (15 * hash(lx, lz, 24)) - 7, mz = lz * LOT + LOT / 2 + (int) (15 * hash(lx, lz, 25)) - 7;
         double kind = hash(mx, mz, 7);
-        if (kind >= 0.78 || c.depth(mx, mz) > 0.68 || c.bank(mx, mz) < 9
-                || Math.abs(mx - c.towerX()) < 24 && Math.abs(mz - c.towerZ()) < 24) return;
+        // they gather in places and leave others empty
+        if (kind >= 1.35 * NetherLand.noise(mx / 170.0, mz / 170.0, 120)) return;
+        double inside = StarCaverns.inside(mx, mz), bank = StarCaverns.bank(mx, mz, inside);
+        if (inside < 62 || bank < 9 || StarCaverns.tower(mx, mz, 30) != null) return;
+        kind = hash(mx, mz, 26) * 0.78;
         boolean turned = hash(mx, mz, 8) < 0.5;
         int u = turned ? z - mz : x - mx, v = turned ? x - mx : z - mz;
-        int base = floor(c, mx, mz, c.depth(mx, mz), c.bank(mx, mz));
-        if (kind < 0.34) colonnade(level, p, c, x, z, u, v, base, mx, mz);
+        int base = floor(mx, mz, inside, bank);
+        if (kind < 0.34) colonnade(level, p, x, z, u, v, base, mx, mz);
         else if (kind < 0.48) gate(level, p, x, z, u, v, base, mx, mz);
         else if (kind < 0.62) shrine(level, p, x, z, x - mx, z - mz, base, mx, mz);
-        else fallenStar(level, p, c, x, z, x - mx, z - mz, mx, mz);
+        else fallenStar(level, p, x, z, x - mx, z - mz, mx, mz);
     }
 
     /** Two rows of five columns, each broken at its own height; lintels survive where two tall ones meet. */
-    private void colonnade(WorldGenLevel level, BlockPos.MutableBlockPos p, StarCaverns.Cavern c, int x, int z, int u, int v, int base, int mx, int mz) {
+    private void colonnade(WorldGenLevel level, BlockPos.MutableBlockPos p, int x, int z, int u, int v, int base, int mx, int mz) {
         if (Math.abs(v) != 4 || u < -12 || u > 12) {
             if (Math.abs(v) < 4 && Math.abs(u) <= 13 && hash(x, z, 9) < 0.7)
                 set(level, p.set(x, base, z), (hash(x, z, 10) < 0.3 ? Blocks.DIORITE : Blocks.CALCITE).defaultBlockState());
@@ -210,10 +199,10 @@ public final class StarCavernFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     /** A crater with a star that came down: froglights to mine. */
-    private void fallenStar(WorldGenLevel level, BlockPos.MutableBlockPos p, StarCaverns.Cavern c, int x, int z, int dx, int dz, int mx, int mz) {
+    private void fallenStar(WorldGenLevel level, BlockPos.MutableBlockPos p, int x, int z, int dx, int dz, int mx, int mz) {
         double r = Math.hypot(dx, dz);
         if (r > 7) return;
-        int base = floor(c, x, z, c.depth(x, z), c.bank(x, z));
+        int base = floor(x, z);
         int dig = r < 5 ? (int) Math.round(2.5 * (1 - r / 5)) + 1 : 0;
         for (int y = base; y > base - dig; y--) set(level, p.set(x, y, z), Blocks.AIR.defaultBlockState());
         set(level, p.set(x, base - dig, z), (hash(x, z, 17) < 0.5 ? Blocks.BLACKSTONE : Blocks.SMOOTH_BASALT).defaultBlockState());
@@ -224,12 +213,13 @@ public final class StarCavernFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     /** A spiral stair round a white shaft, up to a lookout where the lowest stars are within reach. */
-    private void tower(WorldGenLevel level, BlockPos.MutableBlockPos p, StarCaverns.Cavern c, int x, int z) {
-        int tx = c.towerX(), tz = c.towerZ(), dx = x - tx, dz = z - tz;
+    private void tower(WorldGenLevel level, BlockPos.MutableBlockPos p, int x, int z) {
+        StarCaverns.Tower t = StarCaverns.tower(x, z, 9.5);
+        if (t == null) return;
+        int tx = t.x(), tz = t.z(), dx = x - tx, dz = z - tz;
         double r = Math.hypot(dx, dz);
-        if (r > 9.5) return;
-        int base = floor(c, tx, tz, c.depth(tx, tz), c.bank(tx, tz));
-        int deck = c.ceiling(tx, tz) - 6;
+        int base = floor(tx, tz);
+        int deck = StarCaverns.sky(tx, tz, StarCaverns.inside(tx, tz)) - 8;
         set(level, p.set(x, base, z), Blocks.SMOOTH_QUARTZ.defaultBlockState());
         if (r <= 3.3) {
             for (int y = base + 1; y <= deck; y++)
@@ -267,7 +257,7 @@ public final class StarCavernFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     private static void set(WorldGenLevel level, BlockPos p, BlockState s) {
-        if (!KEEP.contains(level.getBlockState(p).getBlock())) level.setBlock(p, s, 2);
+        NetherRoof.set(level, p, s);
     }
 
     private static double hash(int x, int z, int salt) {

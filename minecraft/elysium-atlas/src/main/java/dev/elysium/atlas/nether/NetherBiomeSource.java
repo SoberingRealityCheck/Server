@@ -16,7 +16,10 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 
-/** elysium_atlas:nether. The delegate's biomes, except along the frozen transit line under big cities, in the star caverns far inland, in the spore fields, and under the great roots on the coasts, and in patches of folded ground. Also alpha islands. Also slag terraces. */
+/**
+ * elysium_atlas:nether. The delegate's biomes, except along the frozen line, under the hanging cities, and wherever the land
+ * or sea above calls for one of our own ({@link NetherLand}). Also alpha islands.
+ */
 public final class NetherBiomeSource extends BiomeSource {
     public static final MapCodec<NetherBiomeSource> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             BiomeSource.CODEC.fieldOf("delegate").forGetter(s -> s.delegate),
@@ -44,11 +47,14 @@ public final class NetherBiomeSource extends BiomeSource {
     private final Holder<Biome> iceLine, hangingCity, starCavern, sporeField, greatRoots, foldedGround, alphaIslands, slag;
 
     private final List<Holder<Biome>> extra;
+    /** Vanilla's soul sand valley, which lies under deserts here. */
+    private final Holder<Biome> soulSand;
 
     public NetherBiomeSource(BiomeSource delegate, Holder<Biome> iceLine, Holder<Biome> hangingCity, Holder<Biome> starCavern, Holder<Biome> sporeField, Holder<Biome> greatRoots, Holder<Biome> foldedGround, Holder<Biome> alphaIslands, Holder<Biome> slag, HolderGetter<Biome> biomes) {
         this.extra = BOP.stream()
                 .map(n -> biomes.get(ResourceKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath("biomesoplenty", n))))
                 .flatMap(Optional::stream).<Holder<Biome>>map(h -> h).toList();
+        this.soulSand = biomes.get(net.minecraft.world.level.biome.Biomes.SOUL_SAND_VALLEY).<Holder<Biome>>map(h -> h).orElse(null);
         this.delegate = delegate;
         this.iceLine = iceLine;
         this.hangingCity = hangingCity;
@@ -65,21 +71,32 @@ public final class NetherBiomeSource extends BiomeSource {
 
     @Override
     protected Stream<Holder<Biome>> collectPossibleBiomes() {
-        return Stream.concat(delegate.possibleBiomes().stream(), Stream.concat(Stream.of(iceLine, hangingCity, starCavern, sporeField, greatRoots, foldedGround, alphaIslands, slag), extra.stream())).distinct();
+        return Stream.concat(delegate.possibleBiomes().stream(), Stream.concat(Stream.of(iceLine, hangingCity, starCavern, sporeField, greatRoots, foldedGround, alphaIslands, slag), Stream.concat(Stream.ofNullable(soulSand), extra.stream()))).distinct();
     }
 
     @Override
     public Holder<Biome> getNoiseBiome(int qx, int qy, int qz, Climate.Sampler sampler) {
         // only below Y 64, so the roof keeps its own biomes
         if (qy < 16 && NetherMap.active() && IceLine.get().nearest((qx << 2) + 2, (qz << 2) + 2) != null) return iceLine;
-        // the heaps' air reaches the roof, except where a city hangs there
-        if (NetherMap.active() && SlagFields.get().at((qx << 2) + 2, (qz << 2) + 2) != null
-                && (qy < 16 || HangingCities.get().at((qx << 2) + 2, (qz << 2) + 2) == null)) return slag;
-        if (NetherMap.active() && HangingCities.get().at((qx << 2) + 2, (qz << 2) + 2) != null) return hangingCity;
-        if (NetherMap.active() && StarCaverns.get().at((qx << 2) + 2, (qz << 2) + 2) != null) return starCavern;
-        if (NetherMap.active() && SporeFields.get().at((qx << 2) + 2, (qz << 2) + 2) != null) return sporeField;
-        if (NetherMap.active() && GreatRoots.get().at((qx << 2) + 2, (qz << 2) + 2) != null) return greatRoots;
-        if (NetherMap.active() && FoldedGrounds.get().at((qx << 2) + 2, (qz << 2) + 2) != null) return foldedGround;
+        if (NetherMap.active()) {
+            int x = (qx << 2) + 2, z = (qz << 2) + 2;
+            boolean city = HangingCities.get().at(x, z) != null;
+            // a work's air reaches the roof, except where a city hangs there
+            if ((qy < 16 || !city) && SlagFields.get().at(x, z) != null) return slag;
+            if (city) return hangingCity;
+            NetherLand.Kind kind = NetherLand.get().at(x, z);
+            switch (kind) {
+                case STAR: return starCavern;
+                case SPORE: return sporeField;
+                case SLAG: return slag;
+                case SAND: if (soulSand != null) return soulSand; break;
+                default:
+            }
+            // a root or a patch may reach a little past the edge of its country, and takes its air along
+            if (GreatRoots.get().at(x, z) != null) return greatRoots;
+            if (kind == NetherLand.Kind.FOLD || FoldedGrounds.get().at(x, z) != null) return foldedGround;
+            if (kind == NetherLand.Kind.ROOTS) return greatRoots;
+        }
         if (NetherMap.active() && AlphaIslands.get().at((qx << 2) + 2, (qz << 2) + 2) != null) return alphaIslands;
         if (NetherMap.active() && !extra.isEmpty()) {
             Holder<Biome> patch = patch((qx << 2) + 2, (qz << 2) + 2);

@@ -22,7 +22,6 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -33,14 +32,23 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class SporeFieldFeature extends Feature<NoneFeatureConfiguration> {
     public SporeFieldFeature(Codec<NoneFeatureConfiguration> codec) { super(codec); }
 
-    private static final int ROOF = 126;
     private static final ResourceKey<LootTable> LOOT =
             ResourceKey.create(Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath("elysium_atlas", "chests/spore_field"));
-    private static final Set<Block> KEEP = Set.of(Blocks.BEDROCK, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICK_FENCE,
-            Blocks.NETHER_BRICK_STAIRS, Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.CHEST, Blocks.SPAWNER, Blocks.OBSIDIAN, Blocks.NETHER_PORTAL);
 
     private record Key(long seed, SporeFields.Field field) {}
     private static final Map<Key, SporeLayout> LAYOUTS = new ConcurrentHashMap<>();
+
+    /** Forget the drawn groves, when another world is loaded. */
+    static void clear() { LAYOUTS.clear(); }
+
+    private static SporeLayout layout(long seed, SporeFields.Field field) {
+        return LAYOUTS.computeIfAbsent(new Key(seed, field), k -> {
+            SporeLayout made = new SporeLayout(k.seed, k.field);
+            made.keep((x, z, margin) -> SporeFields.inside(x, z) > margin && SporeFields.get().owns(k.field, x, z) && HangingCities.get().at(x, z) == null,
+                    NetherLand.hash(k.field.x(), k.field.z(), 136) < 0.4);
+            return made;
+        });
+    }
 
     @Override
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> ctx) {
@@ -49,102 +57,84 @@ public final class SporeFieldFeature extends Feature<NoneFeatureConfiguration> {
         long seed = level.getSeed();
         int x0 = ctx.origin().getX() & ~15, z0 = ctx.origin().getZ() & ~15;
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
-        boolean any = false;
-        SporeFields.Field last = null;
-        SporeLayout layout = null;
+        List<SporeLayout> groves = null;
         List<SporeLayout.Shroom> near = new ArrayList<>();
         for (int z = z0; z < z0 + 16; z++)
             for (int x = x0; x < x0 + 16; x++) {
-                SporeFields.Field f = SporeFields.get().at(x, z);
-                if (f == null) continue;
-                if (f != last) {
-                    last = f;
-                    layout = LAYOUTS.computeIfAbsent(new Key(seed, f), k -> {
-                        SporeLayout made = new SporeLayout(k.seed, k.field);
-                        SporeLayout.Shroom e = made.shrooms.get(0);
-                        org.slf4j.LoggerFactory.getLogger("elysium_atlas").debug("Spore field {} elder {} {} h{} cap{} door {}; shrooms {}, puffs {} first {}, herds {}",
-                                k.field, e.x(), e.z(), e.height(), (int) e.cap(), e.phase() + Math.PI, made.shrooms.size(), made.puffs.size(),
-                                made.puffs.isEmpty() ? null : made.puffs.get(0), made.herds);
-                        return made;
-                    });
-                    near.clear();
-                    for (SporeLayout.Shroom s : layout.shrooms)
+                double inside = SporeFields.inside(x, z);
+                if (inside <= 0 || HangingCities.get().at(x, z) != null) continue;
+                if (groves == null) {
+                    groves = new ArrayList<>();
+                    for (SporeFields.Field f : SporeFields.get().near(x0 + 8, z0 + 8, 110)) groves.add(layout(seed, f));
+                    for (SporeLayout l : groves) for (SporeLayout.Shroom s : l.shrooms)
                         if (Math.hypot(x0 + 8 - s.x(), z0 + 8 - s.z()) < s.reach() + 12) near.add(s);
                 }
-                any = true;
-                int floor = floor(f, layout, x, z);
-                ground(level, p, f, layout, x, z, floor);
-                vault(level, p, f, x, z, floor);
-                flora(level, p, layout, x, z, floor);
-                trunks(level, p, f, layout, x, z);
-                for (SporeLayout.Shroom s : near) shroom(level, p, f, layout, s, x, z);
+                int floor = floor(groves, x, z);
+                boolean own = ground(level, p, groves, x, z, floor, inside);
+                roof(level, p, x, z, floor, inside);
+                if (own) flora(level, p, groves, x, z, floor);
+                trunks(level, p, groves, x, z);
+                for (SporeLayout.Shroom s : near) shroom(level, p, groves, s, x, z);
                 // ways up go in last, so that no neighbouring stem or cap buries a foothold
                 for (SporeLayout.Shroom s : near)
-                    if (s.stair() && Math.hypot(x - s.x(), z - s.z()) <= s.reach()) stair(level, p, s, x, z, floor(f, layout, s.x(), s.z()));
+                    if (s.stair() && Math.hypot(x - s.x(), z - s.z()) <= s.reach()) stair(level, p, s, x, z, floor(groves, s.x(), s.z()));
             }
-        if (any) herds(level, seed, x0, z0, layout);
-        return any;
+        if (groves != null) herds(level, seed, x0, z0, groves);
+        return groves != null;
     }
 
-    /** The ground of the field with its mounds and sinkholes. */
-    static int floor(SporeFields.Field f, SporeLayout layout, int x, int z) {
-        double edge = Math.min(1, Math.max(0, (0.88 - f.depth(x, z)) / 0.15));
-        return hummocks(f, x, z) + (int) Math.round(layout.relief(x, z) * edge);
-    }
-
-    /** Rolling hummocks, settling back to the Nether's own ground at the rim. */
-    private static int hummocks(SporeFields.Field f, int x, int z) {
+    /** The ground with its mounds and sinkholes, settling to the Nether's own at the edge of the land. */
+    static int floor(List<SporeLayout> groves, int x, int z) {
         NetherMap map = NetherMap.get();
-        double outer = map.floor(x, z, map.ground(x, z)) - 1;
-        double wx = x + 11 * Math.sin(z / 23.0) + 5 * Math.sin((x + z) / 9.0), wz = z + 11 * Math.sin(x / 29.0) + 5 * Math.sin((x - z) / 11.0);
-        double inner = 39 + 4.5 * Math.sin(wx / 31.0 + f.phase()) * Math.sin(wz / 27.0 - f.phase())
-                + 1.5 * Math.sin(wx / 9.0) * Math.sin(wz / 12.0);
-        double t = Math.min(1, Math.max(0, (f.depth(x, z) - 0.7) / 0.3));
-        t = t * t * (3 - 2 * t);
-        return (int) Math.floor(inner * (1 - t) + outer * t);
+        double outer = map.floor(x, z, map.ground(x, z)) - 1, t = NetherLand.get().fade(NetherLand.Kind.SPORE, x, z, 55);
+        double inner = 36 + 7.5 * NetherLand.noise(x / 44.0, z / 44.0, 137) + 2.5 * NetherLand.noise(x / 13.0, z / 13.0, 138);
+        double relief = 0;
+        if (t > 0) for (SporeLayout l : groves) relief += l.relief(x, z);
+        return (int) Math.floor(inner * t + outer * (1 - t)) + (int) Math.round(relief * t);
     }
 
-    private void ground(WorldGenLevel level, BlockPos.MutableBlockPos p, SporeFields.Field f, SporeLayout layout, int x, int z, int floor) {
-        for (int y = floor - 9; y < floor - 2; y++) set(level, p.set(x, y, z), Blocks.NETHERRACK.defaultBlockState());
+    /** Whether the ground here is the fields' own: near the edge it comes in patches, more of them the further in. */
+    private boolean ground(WorldGenLevel level, BlockPos.MutableBlockPos p, List<SporeLayout> groves, int x, int z, int floor, double inside) {
+        double patch = 0.75 * NetherLand.noise(x / 8.0, z / 8.0, 139) + 0.25 * hash(x, z, 40);
+        boolean own = patch < 0.12 + inside / 44;
+        for (int y = floor - 9; y < (own ? floor - 2 : floor + 1); y++) if (own || level.getBlockState(p.set(x, y, z)).isAir()) set(level, p.set(x, y, z), Blocks.NETHERRACK.defaultBlockState());
+        if (!own) return false;
         for (int y = floor - 2; y < floor; y++) set(level, p.set(x, y, z), Blocks.ROOTED_DIRT.defaultBlockState());
         // the mycelium's own threads show as glowing veins running from foot to foot
-        SporeLayout.Swell pit = layout.pit(x, z);
-        boolean vein = pit != null && pit.depth(x, z) < 0.55 && hash(x, z, 56) < 0.12;
-        for (SporeLayout.Thread t : layout.threads) if (t.covers(x, z)) { vein = true; break; }
-        double soil = Math.sin((x + 9 * Math.sin(z / 13.0)) / 17.0 - f.phase()) * Math.sin((z + 9 * Math.sin(x / 11.0)) / 21.0) + (hash(x, z, 51) - 0.5) * 0.35;
-        BlockState top = vein ? SporeBlocks.THREAD.defaultBlockState()
-                : f.depth(x, z) > 0.9 && hash(x, z, 40) < (f.depth(x, z) - 0.9) * 10 ? Blocks.NETHERRACK.defaultBlockState()
-                : (soil > 0.45 ? Blocks.MOSS_BLOCK.defaultBlockState() : soil < -0.55 ? Blocks.PODZOL.defaultBlockState() : Blocks.MYCELIUM.defaultBlockState());
-        if (!vein && soil > 0.45) top = Blocks.PALE_MOSS_BLOCK.defaultBlockState();
-        set(level, p.set(x, floor, z), top);
+        boolean vein = false;
+        for (SporeLayout l : groves) {
+            SporeLayout.Swell pit = l.pit(x, z);
+            if (pit != null && pit.depth(x, z) < 0.55 && hash(x, z, 56) < 0.12) vein = true;
+            if (!vein) for (SporeLayout.Thread t : l.threads) if (t.covers(x, z)) { vein = true; break; }
+        }
+        double soil = 1.7 * NetherLand.noise(x / 23.0, z / 23.0, 140) + 0.5 * NetherLand.noise(x / 7.0, z / 7.0, 141) + (hash(x, z, 51) - 0.5) * 0.2;
+        set(level, p.set(x, floor, z), (vein ? SporeBlocks.THREAD : soil > 1.5 ? Blocks.PALE_MOSS_BLOCK : soil < 0.65 ? Blocks.PODZOL : Blocks.MYCELIUM).defaultBlockState());
+        return true;
     }
 
-    private void vault(WorldGenLevel level, BlockPos.MutableBlockPos p, SporeFields.Field f, int x, int z, int floor) {
-        int ceil = f.ceiling(x, z);
-        for (int y = floor + 1; y < ceil; y++) {
-            p.set(x, y, z);
-            if (!level.getBlockState(p).isAir()) set(level, p, Blocks.AIR.defaultBlockState());
-        }
-        double d = f.depth(x, z);
-        if (d > 0.93) return;
-        double patch = Math.sin(x / 16.0 + f.phase()) + Math.sin(z / 21.0) + Math.sin((x + z) / 8.0) * 0.5;
-        BlockState skin = (patch > 0.8 ? Blocks.DYED_TERRACOTTA.purple() : patch < -0.9 ? Blocks.DYED_TERRACOTTA.black() : Blocks.DYED_TERRACOTTA.gray()).defaultBlockState();
-        for (int y = ceil; y <= Math.min(ROOF, ceil + 2); y++) set(level, p.set(x, y, z), skin);
-        // roof lights, and hanging threads that gather in curtains and leave other stretches bare
-        double r = hash(x, z, 42), curtain = Math.sin(x / 23.0 - f.phase()) * Math.sin(z / 17.0 + f.phase());
+    private void roof(WorldGenLevel level, BlockPos.MutableBlockPos p, int x, int z, int floor, double inside) {
+        int ceil = NetherRoof.open(level, p, x, z, floor + 1, SporeFields.sky(x, z, inside));
+        double patch = 0.75 * NetherLand.noise(x / 11.0, z / 11.0, 142) + 0.25 * hash(x, z, 41);
+        if (patch > inside / 60) return;
+        double shade = NetherLand.noise(x / 26.0, z / 26.0, 143);
+        NetherRoof.skin(level, p, x, z, ceil, 5, (shade > 0.62 ? Blocks.DYED_TERRACOTTA.purple() : shade < 0.36 ? Blocks.DYED_TERRACOTTA.black() : Blocks.DYED_TERRACOTTA.gray()).defaultBlockState());
+        if (level.getBlockState(p.set(x, ceil, z)).isAir()) return;
+        // lights, and hanging threads that gather in curtains and leave other stretches bare
+        double r = hash(x, z, 42), curtain = NetherLand.noise(x / 29.0, z / 29.0, 144) - 0.62;
         if (r < 0.003) set(level, p.set(x, ceil, z), SporeBlocks.GLOW_GILL.defaultBlockState());
-        else if (curtain > 0.25 && r < 0.003 + 0.03 * (curtain - 0.25)) {
-            int drop = 2 + (int) (hash(x, z, 43) * hash(x, z, 52) * 22);
+        else if (curtain > 0 && r < 0.003 + 0.12 * curtain) {
+            int drop = Math.min(ceil - floor - 8, 2 + (int) (hash(x, z, 43) * hash(x, z, 52) * 22));
+            if (drop < 2) return;
             for (int y = ceil - 1; y > ceil - drop; y--) set(level, p.set(x, y, z), Blocks.PALE_OAK_FENCE.defaultBlockState());
             set(level, p.set(x, ceil - drop, z), (hash(x, z, 53) < 0.12 ? Blocks.SHROOMLIGHT : SporeBlocks.GLOW_GILL).defaultBlockState());
         }
     }
 
     /** Small mushrooms, puffs and spring buttons on the floor. */
-    private void flora(WorldGenLevel level, BlockPos.MutableBlockPos p, SporeLayout layout, int x, int z, int floor) {
-        for (SporeLayout.Spot s : layout.puffs)
+    private void flora(WorldGenLevel level, BlockPos.MutableBlockPos p, List<SporeLayout> groves, int x, int z, int floor) {
+        for (SporeLayout layout : groves) for (SporeLayout.Spot s : layout.puffs)
             if (s.x() == x && s.z() == z) { set(level, p.set(x, floor + 1, z), SporeBlocks.PUFF.defaultBlockState()); return; }
-        for (SporeLayout.Spot s : layout.buttons) {
+        for (SporeLayout layout : groves) for (SporeLayout.Spot s : layout.buttons) {
             int dx = x - s.x(), dz = z - s.z(), size = 1 + (int) (hash(s.x(), s.z(), 44) * 3);
             int q = dx * dx + dz * dz;
             if (q > size * size) continue;
@@ -157,10 +147,10 @@ public final class SporeFieldFeature extends Feature<NoneFeatureConfiguration> {
             set(level, p.set(x, floor + 1, z), (hash(x >> 3, z >> 3, 46) < 0.5 ? Blocks.BROWN_MUSHROOM : Blocks.RED_MUSHROOM).defaultBlockState());
     }
 
-    private void shroom(WorldGenLevel level, BlockPos.MutableBlockPos p, SporeFields.Field f, SporeLayout layout, SporeLayout.Shroom s, int x, int z) {
+    private void shroom(WorldGenLevel level, BlockPos.MutableBlockPos p, List<SporeLayout> groves, SporeLayout.Shroom s, int x, int z) {
         double fromFoot = Math.hypot(x - s.x(), z - s.z());
         if (fromFoot > s.reach()) return;
-        int base = floor(f, layout, s.x(), s.z());
+        int base = floor(groves, s.x(), s.z());
         int h = s.height();
         BlockState stem = (s.elder() ? Blocks.MUSHROOM_STEM : switch (s.tone()) {
             case 1 -> Blocks.DYED_TERRACOTTA.white();
@@ -170,8 +160,8 @@ public final class SporeFieldFeature extends Feature<NoneFeatureConfiguration> {
         }).defaultBlockState();
 
         // the stem bends towards the crown, with a flared foot
-        if (s.height() >= 14) roots(level, p, f, layout, s, x, z, stem);
-        for (int y = floor(f, layout, x, z) - 1; y <= base + h; y++) {
+        if (s.height() >= 14) roots(level, p, groves, s, x, z, stem);
+        for (int y = floor(groves, x, z) - 1; y <= base + h; y++) {
             double t = Math.max(0, y - base) / (double) h;
             double cx = s.x() + s.lx() * t * t, cz = s.z() + s.lz() * t * t;
             double radius = s.girth(t, Math.atan2(z - cz, x - cx));
@@ -259,7 +249,7 @@ public final class SporeFieldFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     /** Roots snaking out from a grown mushroom's foot, high enough near it to clamber over. */
-    private void roots(WorldGenLevel level, BlockPos.MutableBlockPos p, SporeFields.Field f, SporeLayout layout, SporeLayout.Shroom s, int x, int z, BlockState stem) {
+    private void roots(WorldGenLevel level, BlockPos.MutableBlockPos p, List<SporeLayout> groves, SporeLayout.Shroom s, int x, int z, BlockState stem) {
         double dx = x - s.x(), dz = z - s.z(), q = Math.hypot(dx, dz);
         double length = s.stem() * (s.elder() ? 5 : 3.5) + 4;
         if (q < s.stem() || q > length) return;
@@ -269,19 +259,19 @@ public final class SporeFieldFeature extends Feature<NoneFeatureConfiguration> {
         double across = Math.abs(a - step * Math.round(a / step)) * q;
         double left = 1 - q / length;
         if (across > 0.5 + 1.2 * left) return;
-        int floor = floor(f, layout, x, z), tall = (int) Math.round((s.elder() ? 4 : 2.2) * left);
+        int floor = floor(groves, x, z), tall = (int) Math.round((s.elder() ? 4 : 2.2) * left);
         for (int y = floor; y <= floor + tall; y++) set(level, p.set(x, y, z), stem);
     }
 
     /** Fallen trunks, level from one end to the other, so they bridge the holes between. */
-    private void trunks(WorldGenLevel level, BlockPos.MutableBlockPos p, SporeFields.Field f, SporeLayout layout, int x, int z) {
-        for (SporeLayout.Trunk k : layout.trunks) {
+    private void trunks(WorldGenLevel level, BlockPos.MutableBlockPos p, List<SporeLayout> groves, int x, int z) {
+        for (SporeLayout layout : groves) for (SporeLayout.Trunk k : layout.trunks) {
             double vx = k.x2() - k.x1(), vz = k.z2() - k.z1(), len = Math.hypot(vx, vz);
             double t = ((x - k.x1()) * vx + (z - k.z1()) * vz) / (len * len);
             if (t < 0 || t > 1) continue;
             double across = Math.abs((z - k.z1()) * vx - (x - k.x1()) * vz) / len;
             if (across > k.radius()) continue;
-            double y1 = floor(f, layout, k.x1(), k.z1()), y2 = floor(f, layout, k.x2(), k.z2());
+            double y1 = floor(groves, k.x1(), k.z1()), y2 = floor(groves, k.x2(), k.z2());
             double mid = y1 + (y2 - y1) * t + 0.4;
             double half = Math.sqrt(k.radius() * k.radius() - across * across);
             for (int y = (int) Math.round(mid - half); y <= (int) Math.round(mid + half); y++)
@@ -325,18 +315,17 @@ public final class SporeFieldFeature extends Feature<NoneFeatureConfiguration> {
         else if (Math.abs(q - 5) < 0.6 && hash(x, z, 50) < 0.3) set(level, p.set(x, yTop + 1, z), SporeBlocks.PUFF.defaultBlockState());
     }
 
-    private void herds(WorldGenLevel level, long seed, int x0, int z0, SporeLayout layout) {
+    private void herds(WorldGenLevel level, long seed, int x0, int z0, List<SporeLayout> groves) {
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
-        for (SporeLayout.Spot s : layout.herds) {
+        for (SporeLayout layout : groves) for (SporeLayout.Spot s : layout.herds) {
             RandomSource random = RandomSource.create(seed ^ s.x() * 341873128712L ^ s.z() * 132897987541L);
             boolean brown = random.nextFloat() < 0.25f;
             int n = 2 + random.nextInt(4);
             for (int k = 0; k < n; k++) {
                 int x = s.x() + random.nextInt(9) - 4, z = s.z() + random.nextInt(9) - 4;
                 if (x < x0 || x >= x0 + 16 || z < z0 || z >= z0 + 16) continue;
-                SporeFields.Field f = SporeFields.get().at(x, z);
-                if (f == null) continue;
-                int y = floor(f, layout, x, z) + 1;
+                if (SporeFields.inside(x, z) <= 0) continue;
+                int y = floor(groves, x, z) + 1;
                 if (!level.getBlockState(p.set(x, y, z)).getCollisionShape(level, p).isEmpty() || !level.getBlockState(p.above()).isAir()) continue;
                 MushroomCow cow = net.minecraft.world.entity.EntityTypes.MOOSHROOM.create(level.getLevel(), EntitySpawnReason.CHUNK_GENERATION);
                 if (cow == null) continue;
@@ -354,7 +343,7 @@ public final class SporeFieldFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     private static void set(WorldGenLevel level, BlockPos p, BlockState s) {
-        if (!KEEP.contains(level.getBlockState(p).getBlock())) level.setBlock(p, s, 2);
+        NetherRoof.set(level, p, s);
     }
 
     private static double hash(int x, int z, int salt) {

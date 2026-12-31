@@ -40,8 +40,12 @@ public final class GreatRootsFeature extends Feature<NoneFeatureConfiguration> {
         for (int z = z0; z < z0 + 16; z++)
             for (int x = x0; x < x0 + 16; x++) {
                 RootSystem roots = GreatRoots.get().at(x, z);
-                if (roots == null) continue;
+                if (roots == null || roots.open(x, z) <= 0.4) {
+                    HangingLand.column(level, p, x, z, true);
+                    if (NetherLand.get().fade(NetherLand.Kind.ROOTS, x, z, 50) > hash(x >> 1, z >> 1, 7)) ground(level, p, x, z);
+                }
                 any = true;
+                if (roots == null) continue;
                 if (roots.open(x, z) > 0.4) {
                     ground(level, p, x, z);
                     ceiling(level, p, (int) roots.roof(x, z), x, z);

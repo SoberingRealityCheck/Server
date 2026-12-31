@@ -4,12 +4,12 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Where the patches of Folded Ground are. Like the star caverns they sit on the Nether's big landmasses, well
- * away from the lava, at most one per grid cell; a cell that already holds a star cavern's outline gives way.
+ * Where the patches of Folded Ground are: under the overworld's grassland, which is lava down here, so each is an island
+ * that rises from the bed with a ragged shore. Between them the roof carries on as the same meadow ({@link HangingLand}).
  */
 public final class FoldedGrounds {
-    private static final int CELL = 900;
-    private static final double CHANCE = 0.8;
+    private static final int CELL = 560;
+    private static final double CHANCE = 0.85;
 
     private static final FoldedGrounds INSTANCE = new FoldedGrounds();
     private final ConcurrentHashMap<Long, Optional<FoldShape>> cells = new ConcurrentHashMap<>();
@@ -25,7 +25,7 @@ public final class FoldedGrounds {
         for (int j = gz - 1; j <= gz + 1; j++)
             for (int i = gx - 1; i <= gx + 1; i++) {
                 FoldShape s = cell(i, j);
-                if (s != null && Math.abs(bx - s.cx) < s.radius * 1.25 && Math.abs(bz - s.cz) < s.radius * 1.25 && s.depth(bx, bz) < 1)
+                if (s != null && Math.abs(bx - s.cx) < s.radius * FoldShape.SPREAD && Math.abs(bz - s.cz) < s.radius * FoldShape.SPREAD && s.depth(bx, bz) < 1)
                     return s;
             }
         return null;
@@ -48,28 +48,29 @@ public final class FoldedGrounds {
         NetherMap map = NetherMap.get();
         for (int attempt = 0; attempt < 8; attempt++) {
             h = StarCaverns.mix(h + attempt);
-            int radius = 170 + (int) ((h >>> 40 & 0xffff) % 90);
-            int x = i * CELL + (int) (CELL * (0.3 + 0.4 * (h & 0xffff) / 65536.0));
-            int z = j * CELL + (int) (CELL * (0.3 + 0.4 * (h >>> 16 & 0xffff) / 65536.0));
+            int radius = 105 + (int) ((h >>> 40 & 0xffff) % 110);
+            int x = i * CELL + (int) (CELL * (0.1 + 0.8 * (h & 0xffff) / 65536.0));
+            int z = j * CELL + (int) (CELL * (0.1 + 0.8 * (h >>> 16 & 0xffff) / 65536.0));
             if (!clear(map, x, z, radius)) continue;
-            FoldShape s = new FoldShape(x, z, radius, h, (bx, bz) -> (int) Math.ceil(map.floor(bx, bz, map.ground(bx, bz))));
-            org.slf4j.LoggerFactory.getLogger("elysium_atlas").info("Folded ground at {}, {} radius {} seed {}", x, z, radius, h);
+            FoldShape s = new FoldShape(x, z, radius, h, (bx, bz) -> (int) Math.ceil(map.floor(bx, bz, Math.max(0, map.ground(bx, bz)))), HangingLand::sky);
+            org.slf4j.LoggerFactory.getLogger("elysium_atlas").debug("Folded ground at {}, {} radius {} seed {}", x, z, radius, h);
             return s;
         }
         return null;
     }
 
-    /** Inland all round, and no star cavern inside. */
+    /** Under grassland, and nothing of the frozen line, a city or a neighbour's patch in reach. */
     private static boolean clear(NetherMap map, int x, int z, int radius) {
-        if (map.ground(x, z) < 0.99) return false;
-        for (int ring = 1; ring <= 4; ring++) {
-            double r = (radius * 1.22 + 8) * ring / 4;
-            for (int k = 0; k < 8 * ring; k++) {
-                double a = 2 * Math.PI * k / (8 * ring);
-                int px = x + (int) (r * Math.cos(a)), pz = z + (int) (r * Math.sin(a));
-                if (map.ground(px, pz) < 0.99 || StarCaverns.get().at(px, pz) != null) return false;
+        if (NetherLand.get().inside(NetherLand.Kind.FOLD, x, z) < 40) return false;
+        int reach = (int) (radius * FoldShape.SPREAD), out = 0, all = 0;
+        for (int dz = -reach; dz <= reach; dz += 20)
+            for (int dx = -reach; dx <= reach; dx += 20) {
+                if (dx * dx + dz * dz > reach * reach) continue;
+                int px = x + dx, pz = z + dz;
+                if (map.ground(px, pz) < 0 || IceLine.get().nearest(px, pz) != null || HangingCities.get().at(px, pz) != null) return false;
+                all++;
+                if (NetherLand.get().at(px, pz) != NetherLand.Kind.FOLD) out++;
             }
-        }
-        return true;
+        return out < all * 0.3;
     }
 }

@@ -1,6 +1,6 @@
 {
   "variants": {
-    "": [
+    "open=false": [
       {
         "model": "elysium_atlas:block/slag_crust",
         "x": 0,
@@ -41,6 +41,9 @@
         "x": 180,
         "y": 270
       }
-    ]
+    ],
+    "open=true": {
+      "model": "minecraft:block/air"
+    }
   }
 }

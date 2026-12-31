@@ -1,0 +1,47 @@
+package dev.elysium.atlas.nether;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+
+import java.util.Set;
+
+/** The one roof our biomes share. They dig it out to a height and give it a skin, but never hang a ceiling of their own under it. */
+final class NetherRoof {
+    private NetherRoof() {}
+
+    static final int TOP = 122;
+    static final Set<Block> KEEP = Set.of(Blocks.BEDROCK, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICK_FENCE,
+            Blocks.NETHER_BRICK_STAIRS, Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.CHEST, Blocks.SPAWNER, Blocks.OBSIDIAN, Blocks.NETHER_PORTAL);
+
+    /**
+     * Clears a column from {@code from} up to {@code want} and returns the first block of the roof: there, or higher where
+     * a cave is open above. Lava that would pour out of the cut is turned to rock.
+     */
+    static int open(WorldGenLevel level, BlockPos.MutableBlockPos p, int x, int z, int from, int want) {
+        for (int y = from; y < want; y++) {
+            BlockState there = level.getBlockState(p.set(x, y, z));
+            if (!there.isAir()) set(level, p, Blocks.AIR.defaultBlockState());
+        }
+        int y = want;
+        while (y < TOP && level.getBlockState(p.set(x, y, z)).isAir()) y++;
+        for (int up = y; up <= y + 1 && up <= TOP; up++)
+            if (!level.getFluidState(p.set(x, up, z)).isEmpty()) level.setBlock(p, Blocks.NETHERRACK.defaultBlockState(), 2);
+        return y;
+    }
+
+    /**
+     * Skins the roof {@code thick} deep from its first block, and the sides of any step down to it, so no bare rock shows
+     * between neighbouring columns of different height.
+     */
+    static void skin(WorldGenLevel level, BlockPos.MutableBlockPos p, int x, int z, int first, int thick, BlockState skin) {
+        for (int y = first; y < first + thick && y <= TOP; y++)
+            if (!level.getBlockState(p.set(x, y, z)).isAir()) set(level, p, skin);
+    }
+
+    static void set(WorldGenLevel level, BlockPos p, BlockState s) {
+        if (!KEEP.contains(level.getBlockState(p).getBlock())) level.setBlock(p, s, 2);
+    }
+}
