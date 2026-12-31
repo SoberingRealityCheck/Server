@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.elysium.earth.LateLand;
+import dev.elysium.earth.StallWatch;
 import dev.elysium.earth.gen.Patience;
 import java.util.function.BooleanSupplier;
 import net.minecraft.server.MinecraftServer;
@@ -16,6 +17,7 @@ import org.spongepowered.asm.mixin.injection.At;
 abstract class LateLandServerMixin {
     @WrapMethod(method = "tickServer")
     private void elysium$tick(BooleanSupplier haveTime, Operation<Void> tick) {
+        StallWatch.tick();
         LateLand.tick(() -> tick.call(haveTime));
     }
 
