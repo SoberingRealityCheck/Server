@@ -1,7 +1,7 @@
 """python3 weapons.py <assets/elysium_armor> [sheet.png]: swords, tools and spears in the metal and cloth of each armor set.
 Rules: every kind of tool has one outline, the game's own, so it is known at a glance; a metal shows in its colours, grip and binding.
-A blade runs light to dark across its width with no dots; each part has its own dark rim, darkest at the lower right; a grip is one cloth
-with at most one band, and a loose ribbon in the armor's cloth is tied under the head of a tool or spear and at a sword's pommel. Digits are the set's metal, 0 dark to 7 light, the ramp its armor uses. Written to items/worn/, which replaces an
+A blade runs light to dark across its width with no dots; each part has its own dark rim, darkest at the lower right; the handle and what
+hangs from it (DECO) are the set's alone. Digits are the set's metal, 0 dark to 7 light, the ramp its armor uses. Written to items/worn/, which replaces an
 icon by the name of its item model. Spears keep the game's hand model: point at the top left, full length."""
 import sys,os,json
 from PIL import Image
@@ -59,44 +59,130 @@ def metal(s,lit=0,cut=None):
     """Across a blade: lit, middle, shaded."""
     m=s['metal'];t=s.get('tone',(7,5,4))
     return lambda d,q:m[t[0]] if q<lit else m[t[1]] if q==lit else m[t[2]]
-def handle(p,s,lo,cloth,wood,cap=2):
-    """From the butt at lo: a metal cap, the cloth, a band, then wood. Each stretch is (length along the diagonal)."""
-    c,w,m=s['cloth'],s['wood'],s['metal'];wd=s.get('wd',0)
-    a=lo+cap;b=a+cloth;e=b+(2 if 'band' in s else 0)
-    if wood>0:p.part(lambda d,q:abs(q)<=1 and e-1<=d<=e+wood,lambda d,q:w[(4 if (d//2)%3 else 3)+wd],(w[1+max(wd,0)],w[0]))
-    if 'band' in s:p.part(lambda d,q:abs(q)<=1 and b-1<=d<=e,lambda d,q:s['band'][0][s['band'][1]],(s['band'][0][2],s['band'][0][1]))
-    p.part(lambda d,q:abs(q)<=1 and a<=d<=b,lambda d,q:c[5 if (d//2)%2 else 4],(c[2],c[1]))
-    p.part(lambda d,q:abs(q)<=1 and lo<=d<=a,lambda d,q:m[6],(m[2],m[1]));p.im.putpixel((p.ax-p.n+1,p.n-2),m[5]+(255,))
-# loose cloth: one ribbon per kind of item, the same for every metal, tied at the same spot. 5 lit, 4 plain, 2 and 1 its shaded edge
-TAIL={'tool':"""
-52.
-542
-.52
-.4.""",'sword':"""
-52..
-.542
-..52
-...4""",'spear':"""
-542.
-2542
-.542
+# What hangs from each set's pieces and how its handle is made: the part that is the set's alone (Clay, 2026-12-31).
+# Digits are the tie's cloth; letters are in the set's ink. Lines: right of the binding, left of it, at a sword's pommel, line to draw out on a long spear.
+G=lambda t:[l for l in t.split('\n')[1:]]
+DECO={
+'copper':dict(grip='mmccccccccbbwwwwwwwwwwww',ink={'p':COT[6],'q':COT[3]},right=G("""
+..54..
+.552..
+.5542.
+..552.
+..pqp.
+..p.q."""),left=G("""
+.55.
+5..2
+4.52
+.42."""),sword=G("""
+.......
+554....
+.25pq.."""),long=2),                                            # a sash tied in a bow, with a cream hem
+'iron':dict(grip='bbbwwccwwccwwccwwwwwwwww',ink={'p':BONE[6],'q':BONE[3],'c':OCH[1]},right=G("""
+.ccc..
+.c.c..
+.pqc..
+.pq.pq
+..p.pq
+.....p"""),left=[],sword=G("""
+.......
+cppq...
+..cpq.."""),long=0),                                            # two fangs on cords, strips of hide
+'golden':dict(grip='mmmkkmkkmkkmkkkkkkkkkkkk',ink={'g':GLD[6],'o':GLD[2],'h':GLD[4],'k':GLD[3]},right=G("""
+..o...
+..h...
+.ggh..
+gkkho.
+gkkho.
+.hoo.."""),left=[],sword=G("""
+.......
+.......
+......."""),long=0),                                            # a sun disc on a chain, rings of gold down a black handle
+'diamond':dict(grip='mmrrrrrrwwwwwwwwwwwwwwww',ink={'f':SNOW[6],'g':SNOW[4],'s':SNOW[2],'r':ROPE[4],'d':DIA[6],'D':DIA[3],'e':DIA[1]},right=G("""
+..ffg.
+.ffggs
+.gfgs.
+..r...
+..dD..
+..De.."""),left=G("""
+.ff.
+fffg
+.fgg"""),sword=G("""
+.fg....
+ffgs...
+.gs...."""),long=3),                                            # a collar of white fur, a shard on a rope, rope round the handle
+'steel':dict(grip='mmmccccccccccmmwwwwwwwww',ink={'p':STEEL[7],'q':STEEL[5]},right=G("""
+.55552
+.55p52
+.5pqp2
+.55q52
+.52.52
+.2...2"""),left=[],sword=G("""
+.......
+55p52..
+.5q5.2."""),long=3),                                            # a knight's pennon with a silver cross
+'hepatizon':dict(grip='mmccccrrccccwwwwwwwwwwww',ink={'t':TRQ[5],'u':TRQ[3],'p':COT[6],'q':COT[3],'x':LEA[1]},right=G("""
+.ttu..
+.54u..
+.54.54
+.54.54
+.pq.pq
+..x.px"""),left=[],sword=G("""
+.......
+t554pq.
+.u54pq."""),long=2),                                            # two feathers under turquoise beads
+'shakudo':dict(grip='mmxxxxxxxxxxxxwwwwwwwwww',ink={},right=G("""
+.5.....
+.55....
+.25554..5
+...255554
+.....224."""),left=[],sword=G("""
+........
+554...5.
+.255554."""),long=0),                                           # a scarf blown out behind, a sword wrap all the way up
+'electrum':dict(grip='mmmccccccmmcccccccccccccc',ink={'e':ELE[6],'f':ELE[4],'g':ELE[2],'n':NIT[2],'c':NIT[5]},right=G("""
+..c...
+e.c.e.
+eenef.
+fenfg.
+.fnf..
+.g.g.."""),left=[],sword=G("""
+...e.e.
+cceenf.
+...f.g."""),long=0),                                            # a moth on a thread
+'netherite':dict(grip='mmmcccccwwwwwwwwwwwwwwww',ink={'m':ADA[6],'n':ADA[2],'o':ADA[4]},right=G("""
+..m...
+..o...
+..m...
+.mmo..
+.mon..
+.onn.."""),left=G("""
+..55
+.552
 .52.
-.4..""",'spear_in_hand':"""
-542..
-542..
-2542.
-.2542
-..542
-..542
-.542.
-.52..
-.4..."""}
-def ribbon(p,s,t,x,y):
+52..
+.2.."""),sword=G("""
+.......
+mnmn...
+...mno."""),long=1),                                            # a small iron ball on a chain, a torn rag
+}
+def hang(p,s,k,x,y,where='right',long=0):
     """Behind whatever is already drawn, so it never breaks the outline of the head or the handle."""
-    a=s['tie']
-    for j,l in enumerate(TAIL[t].split('\n')[1:]):
+    D=DECO[k];a=s['tie'];g=list(D[where])
+    if long:g[D['long']:D['long']+1]=[g[D['long']]]*(1+long)
+    for j,l in enumerate(g):
         for i,c in enumerate(l):
-            if c!='.' and x+i<p.n and y+j<p.n and not p.im.getpixel((x+i,y+j))[3]:p.im.putpixel((x+i,y+j),a[int(c)]+(255,))
+            if c!='.' and 0<=x+i<p.n and 0<=y+j<p.n and not p.im.getpixel((x+i,y+j))[3]:p.im.putpixel((x+i,y+j),tuple(a[int(c)] if c.isdigit() else D['ink'][c])+(255,))
+def shaft(p,s,lo,grip,top=99):
+    """The handle from the butt. m metal, c cloth, b its band, w wood, k black, r rope (on hepatizon the red band), x a crossed wrap."""
+    M=s['metal'];C=s['cloth'];wd=s.get('wd',0)
+    for y in range(p.n):
+        for x in range(p.n):
+            d,q=x-y,x+y-p.ax
+            if abs(q)<=1 and lo<=d<min(lo+len(grip),top):
+                k=grip[d-lo];z=(d-lo)//2
+                m,mid={'m':(M,5 if M is SHK else 6),'c':(C,5 if z%2 else 4),'b':(BONE if M is IRON else COT,6),'w':(s['wood'],(4 if z%3 else 3)+wd),'k':(SOOT,3),
+                 'r':(BRICK,4) if M is BRZ else (C,6 if z%2 else 3),'x':(C,6) if z%2 else (SHK,2)}[k]
+                p.im.putpixel((x,y),m[mid if q==0 else 2 if q<0 else 1]+(255,))
 def tip(top,wide):return lambda d,q:abs(q)<=wide and d+abs(q)<=top
 def sword(k):
     s=SETS[k];p=Pic();m=s['metal'];r=rims(s);c=s['cloth'];t=s.get('tone',(7,5,4))
@@ -113,9 +199,9 @@ def sword(k):
         blade=lambda d,q:-2<=q-bend(d)<=2 and d+abs(q)<=14
         col=lambda d,q:metal(s)(d,q-bend(d-2))
         guard,gc=g(lambda d,q:abs(q)<=6 and -4<=d<=-2,lambda d,q:BONE[6 if abs(q)>2 else 4])
-    elif k=='golden':                                       # a black field in a gold frame, its point snapped off
+    elif k=='golden':                                       # broad and bright, its point snapped off
         blade=lambda d,q:abs(q)<=3 and d+(q if q>0 else 0)<=(11 if q<1 else 12)
-        col=lambda d,q:SOOT[1] if abs(q)<=1 and -2<d<10 else m[6 if q<0 else 4]
+        col=lambda d,q:m[7 if q<-1 else 6 if q<0 else 5 if q==0 else 4]
         guard,gc=g(lambda d,q:abs(q)<=5 and -4<=d<=-2)
     elif k=='diamond':                                      # one crystal: a lit face and a shaded one
         blade=lambda d,q:abs(q)<=3 and d+abs(q)<=15
@@ -143,20 +229,18 @@ def sword(k):
             for x in range(16):
                 d,q=x-y,x+y-15
                 if d>=-3 and blade(d,q) and not blade(d-1,q-1):p.im.putpixel((x,y),m[7]+(255,))
-    p.part(lambda d,q:abs(q)<=1 and -13<=d<=-6,lambda d,q:c[5 if (d//2)%2 else 4],(c[2],c[1]))
-    p.part(lambda d,q:abs(q)<=1 and d<=-13,lambda d,q:m[t[1]],r);p.im.putpixel((0,14),m[5]+(255,))
+    shaft(p,s,-15,DECO[k]['grip'][:3]+DECO[k]['grip'][3:].replace('w','c'),-5)
     p.part(up(guard),up(gc),(BONE[1],BONE[0]) if k=='iron' else (SNOW[1],SNOW[0]) if k=='diamond' else (VER[1],VER[0]) if k=='copper' else r)
-    ribbon(p,s,'sword',2,13)
+    hang(p,s,k,3,13,'sword')
     return p.im
 def spear(k,n=16):
     s=SETS[k];p=Pic(n);m=s['metal'];T=n-1;t=s.get('tone',(7,5,4));L=10 if n==16 else 14
-    handle(p,s,-T,6 if n==16 else 10,2*T-L-(8 if n==16 else 12)-(2 if 'band' in s else 0)+1)
-    if n==32:                                               # a second grip where the leading hand goes
-        c=s['cloth'];p.part(lambda d,q:abs(q)<=1 and 2<=d<=T-L-3,lambda d,q:c[5 if (d//2)%2 else 4],(c[2],c[1]))
+    g=DECO[k]['grip'];g+=g[-1]*40
+    if n==32:g=g[:14]+g[-1]*10+DECO[k]['grip'][3:15].replace('w','c' if k not in('golden','shakudo') else 'w')+g[-1]*40
+    shaft(p,s,-T,g,T-L+1)
     b=T-L;W=lambda d:2
     if k in('copper','hepatizon','diamond'):W=lambda d:3 if b+2<=d<=T-4 else 2
     col=metal(s)
-    if k=='golden':col=lambda d,q:SOOT[1] if q==0 and d<T-3 else m[6 if q<0 else 4]
     if k=='diamond':col=lambda d,q:m[7 if q<0 else 5 if q==0 else 4]
     if k=='netherite':col=lambda d,q:m[7 if q<0 else 3 if q==0 else 4]
     if k=='shakudo':col=lambda d,q:m[7 if q<0 else 3]
@@ -164,7 +248,9 @@ def spear(k,n=16):
     if k in('shakudo','electrum'):                          # a crossbar
         p.part(lambda d,q:abs(q)<=4 and b<=d<=b+2,lambda d,q:m[t[0] if q<0 else t[1]],rims(s))
     a=s['tie'];p.part(lambda d,q:abs(q)<=2 and b-3<=d<=b,lambda d,q:a[5 if q<1 else 4],(a[2],a[1]))
-    ribbon(p,s,*(('spear',10,7) if n==16 else ('spear_in_hand',22,10)))
+    hang(p,s,k,*((9,8) if n==16 else (22,10,'right',2)))
+    if n==16:hang(p,s,k,6,4,'left')
+    else:hang(p,s,k,19,6,'left')
     return p.im if n==16 else p.im.transpose(Image.FLIP_LEFT_RIGHT)
 # heads: 'y' 'z' 'x' the wood's dark, light, darkest
 HEAD={'axe':"""
@@ -201,11 +287,10 @@ HEAD={'axe':"""
 .........zx.1..."""}
 def tool(k,t):
     s=SETS[k];p=Pic(16,16);m=s['metal'];w=s['wood'];wd=s.get('wd',0);T=s.get('tone',(7,5,4))
-    handle(p,s,-14,5,11-(2 if 'band' in s else 0)-(3 if t=='shovel' else 0))
-    a=s['tie'];p.part(lambda d,q:abs(q)<=1 and -3<=d<=0,lambda d,q:a[5 if (d//2)%2 else 4],(a[2],a[1]));ribbon(p,s,'tool',8,9)
+    shaft(p,s,-14,DECO[k]['grip'],4 if t=='shovel' else 9 if t!='axe' else 5)
+    a=s['tie'];p.part(lambda d,q:abs(q)<=1 and -3<=d<=0,lambda d,q:a[5 if (d//2)%2 else 4],(a[2],a[1]));hang(p,s,k,7,9);hang(p,s,k,3,7,'left')
     if t=='shovel':
         col=metal(s)
-        if k=='golden':col=lambda d,q:SOOT[1] if abs(q)<=1 and 4<d<11 else m[6 if q<0 else 4]
         p.part(lambda d,q:3<=d<=11 and abs(q)<=3 and d+abs(q)<=13,col,rims(s));return p.im
     ink={'y':w[1+max(wd,0)],'z':w[4+wd],'x':w[0]}
     dim={'7':T[0],'6':max(T[0]-1,T[1]),'5':T[1],'4':T[2],'2':s.get('rim',(1,0))[0],'1':s.get('rim',(1,0))[1]}
@@ -214,8 +299,6 @@ def tool(k,t):
             if c!='.':p.im.putpixel((x,y),tuple(ink[c] if c in ink else m[dim[c]])+(255,))
     if k=='shakudo' and t=='axe':
         for x,y in((7,1),(6,2),(5,3),(4,4),(4,5)):p.im.putpixel((x,y),m[7]+(255,))
-    if k=='golden' and t=='axe':
-        for x,y in((8,2),(7,3),(8,3),(6,4),(7,4),(8,4)):p.im.putpixel((x,y),SOOT[1]+(255,))
     return p.im
 def draw(k,t):return sword(k) if t=='sword' else spear(k,32) if t=='spear_in_hand' else spear(k) if t=='spear' else tool(k,t)
 RUST={'':0,'_exposed':.3,'_weathered':.65,'_oxidized':.95}
