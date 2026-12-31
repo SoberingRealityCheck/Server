@@ -23,13 +23,13 @@ WOODS = {"aspen": {"art": wood_art.aspen, "leaf": 0x86AC45, "second": "latillas"
                    "bark": ["aspen_log", "aspen_log_eye", "aspen_log_brow"],
                    "thin": [("aspen_thin", 6), ("aspen_thin_eye", 2), ("aspen_thin_brow", 3)], "fence": "poles"},
          "larch": {"art": wood_art.larch, "leaf": 0x9CBB55, "second": "fretwork",
-                   "bark": ["larch_log", "larch_log_flake", "larch_log_plate"], "rare": "larch_log_scar",
+                   "bark": ["larch_log", "larch_log_flake", "larch_log_plate"],
                    "thin": [("larch_thin", 5), ("larch_thin_flake", 3), ("larch_thin_plate", 3)], "fence": "pickets"},
          "elm": {"art": wood_art.elm, "leaf": 0x5E9440, "second": "lattice",
-                 "bark": ["elm_log", "elm_log_deep", "elm_log_moss"], "rare": "elm_log_burl",
+                 "bark": ["elm_log", "elm_log_deep", "elm_log_moss"],
                  "thin": [("elm_thin", 5), ("elm_thin_deep", 4), ("elm_thin_moss", 1)], "fence": "fret"},
          "beech": {"art": wood_art.beech, "leaf": 0x6BA545, "second": "carving",
-                   "bark": ["beech_log", "beech_log_fold", "beech_log_lichen"], "rare": "beech_log_fungus",
+                   "bark": ["beech_log", "beech_log_fold", "beech_log_lichen"],
                    "thin": [("beech_thin", 5), ("beech_thin_fold", 2), ("beech_thin_lichen", 2)], "fence": "wattle"}}
 
 DIRS = {"north": {}, "east": {"y": 90}, "south": {"y": 180}, "west": {"y": 270}}
@@ -156,27 +156,25 @@ def fences(wood, style):
     stripped, log = f"stripped_{wood}_log", f"{wood}_log"
     if style == "pickets":                  # sawn boards with a neck and a head, on two rails
         side, post = stripped, stripped
-        board = lambda z, top: [((7.5, 1, z), (8.5, top - 3, z + 2.4)), ((7.5, top - 3, z + .7), (8.5, top - 1.8, z + 1.7)), ((7.5, top - 1.8, z + .1), (8.5, top - .6, z + 2.3)), ((7.5, top - .6, z + .7), (8.5, top, z + 1.7))]
-        looks = [board(.3, a) + board(3.3, b) + [((8.5, y, 0), (9.3, y + 1.5, 6)) for y in (3, 9)] for a, b in ((15, 15), (15, 14.6), (14.7, 15))]
+        looks = [[((7, 1, 1), (9, 12, 4)), ((7, 12, 2), (9, 13, 3)), ((7, 13, 1), (9, 15, 4)), ((7, 15, 2), (9, 16, 3)), ((7, 4, 0), (8, 6, 6)), ((7, 9, 0), (8, 11, 6))]]
         top = 16
     elif style == "fret":                   # a balustrade of square frets, as round a courtyard gallery
         side = post = "elm_lacquer"
-        looks = [[((7, 1, 0), (9, 2.5, 6)), ((6.8, 14, 0), (9.2, 15.2, 6)), ((7.5, 2.5, 0), (8.5, 5, 1)), ((7.5, 11, 0), (8.5, 14, 1)), ((7.5, 5, 0), (8.5, 6, 4)), ((7.5, 10, 0), (8.5, 11, 4)),
-                  ((7.5, 6, 3), (8.5, 10, 4)), ((7.5, 7.5, 4), (8.5, 8.5, 6))]]
+        looks = [[((7, 1, 0), (9, 3, 6)), ((7, 13, 0), (9, 15, 6)), ((7, 3, 0), (9, 5, 1)), ((7, 11, 0), (9, 13, 1)), ((7, 5, 0), (9, 6, 4)), ((7, 10, 0), (9, 11, 4)), ((7, 6, 3), (9, 10, 4)), ((7, 7, 4), (9, 9, 6))]]
         top = 16
     else:                                   # wattle: withies woven round stakes
         side, post = "beech_wattle", log
-        looks = [[((7.2, 0, 0), (8.8, h, 6)), ((6.8, 0, z), (9.2, t, z + 1.6))] for h, t, z in ((13, 15.5, 1.5), (13, 14.5, 2.2), (12.2, 15, 1.2))]
+        looks = [[((7, 0, 0), (9, 12, 6)), ((7, 12, z), (9, t, z + 2))] for t, z in ((15, 2), (14, 3), (14, 1))]
         top = 15
     def solid(a, b):
         (x0, y0, z0), (x1, y1, z1) = a, b; dz, dx = z1 - z0, x1 - x0; u = z0 % 8
-        stake = style == "wattle" and dx > 2                # the stakes are bark, the rest woven
+        stake = style == "wattle" and y0 > 0                # the stakes are bark, the rest woven
         t = "#post" if stake else "#side"; f = {"texture": t}
         return {"from": list(a), "to": list(b), "faces": {
             "west": {"uv": [u, 16 - y1, u + dz, 16 - y0], **f}, "east": {"uv": [u, 16 - y1, u + dz, 16 - y0], **f},
             "north": {"uv": [x0 - 4, 16 - y1, x1 - 4, 16 - y0], **f}, "south": {"uv": [x0 - 4, 16 - y1, x1 - 4, 16 - y0], **f},
             "up": {"uv": [6, 4, 6 + dx, 4 + dz], "texture": "#top" if stake else t}, "down": {"uv": [6, 4, 6 + dx, 4 + dz], "texture": t}}}
-    textures = {"side": tex(side), "post": tex(post), "top": tex(stripped + "_top" if style != "fret" else post), "particle": tex(side)}
+    textures = {"side": tex(side), "post": tex(post), "top": tex(stripped + "_top" if style == "pickets" else post), "particle": tex(side)}
     base = {"parent": "minecraft:block/block", "textures": textures}
     upright = lambda z: box((6, 0, z), (10, top, z + 4), "#post", "#top")
     write(f"assets/{NS}/models/block/{wood}_fence_post.json", {**base, "elements": [upright(6)]})

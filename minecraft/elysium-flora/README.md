@@ -17,7 +17,11 @@ For trees the pack has no wood for. Each is drawn from the real tree, and its wo
 Style: vanilla's. Few close tones, soft clusters, one simple shape a block; the tradition shows in shapes and colors, not in fine detail. Set a new wood beside birch, oak and cherry in game before calling it done. The shader bleaches pale woods, so keep them greyer than they should look.
 
 - **Aspen** (quaking aspen; northern New Mexico): cream-green bark with an eye or scar where a branch fell, mixed at random on each side of a log; planks of peeled poles (latillas) and a herringbone of them; a sun-faded blue door and shutter with plain bars; a coyote fence of uneven poles.
-- **Larch, elm, beech**: first drafts, to be redrawn in the same style. Not made yet for any of the four: signs, shelf, boats.
+- **Larch** (Siberian log houses): rust-brown bark flaking to cinnamon; planks are squared logs with moss in the seams; white sawn lace (fretwork); a green door and shutter with white trim; a fence of sawn pickets.
+- **Elm** (joinery of Shanxi and Beijing): bark in crossing ridges, chestnut wood; a paper-backed lattice; a worn red door, shutter and balustrade of straight bars.
+- **Beech** (carved chests of the Carpathians): smooth pewter bark, rosy wood; stained boards, door and shutter with a cut diamond; a woven wattle fence.
+
+Trapdoors are drawn from one quarter (`mirrored`), so they match whichever side they hinge on and in pairs. Not made yet: signs, shelf, boats.
 
 `elysium_flora:maple_leaves` and `red_maple_leaves` (for *Acer rubrum*, so it can turn red beside gold sugar maples): maple leaves the atlas can color by region and season. Both mods' own maple leaves are red, orange or yellow all year. They drop Wilder Wild's maple saplings.
 
