@@ -204,6 +204,9 @@ def prepare(job_file: Path) -> tuple[str, dict, bytes | None, dict]:
         if job.get("survey") or job.get("far") or job.get("dh"):
             raise SystemExit("1:1 jobs take 'shots', and draw their own far land: leave out survey, far and dh")
         job.setdefault("pack", "earth")
+        if isinstance(shader := job.get("shader"), str) and f"shaderpacks/{shader}.txt" not in job.get("files", {}):
+            # Without these, Illuminate takes the world for the old 15 m one and draws its clouds at ground height.
+            job["shader_options"] = {"ILL_WORLD_METRES_PER_BLOCK": "1", "ILL_EARTH_FRAME": "0"} | job.get("shader_options", {})
         job["files"] = job.get("files", {}) | earth_tiles(job, job_file.parent)
     data = None
     if files := job.pop("files", None):

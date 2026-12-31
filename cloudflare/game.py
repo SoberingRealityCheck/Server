@@ -11,7 +11,7 @@
     uv run game.py console COMMAND        type at the server's console
     uv run game.py console stay-awake 120 do not sleep for 120 minutes
     uv run game.py console threads        what the server is busy with, when it does not answer
-    uv run game.py log [LINES]            the server's own log
+    uv run game.py log [LINES [PATTERN]]  the server's own log since it started; with a pattern, only lines that match
     uv run game.py crashes [KEY]          reports of past crashes, newest first, or one of them
     uv run game.py probe [NAME]           what a player sees in the list, or on joining
     uv run game.py where                  which data centre it runs in
@@ -61,6 +61,9 @@ def main() -> int:
             if time.time() > until:
                 raise SystemExit("deployed, but the old version still answers: do not wake it yet")
             time.sleep(5)
+        if code == 0:
+            # A new world has an empty allowlist. This also works before the pack is published.
+            subprocess.run([sys.executable, HERE / "publish.py", "allow"], check=False)
         return code
     out = call(acct, op, args)
     print(out if isinstance(out, str) else json.dumps(out, indent=2))

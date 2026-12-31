@@ -1,0 +1,52 @@
+# Pictures of both mounts on open ground. Meant for run.py --shader.
+go -548023 434667 1 60 10
+hud off
+do time set 30000
+do weather clear
+do execute as @a at @s run summon minecraft:horse ~ ~1 ~ {Tame:1b,Variant:3,ElysiumBags:1b,equipment:{saddle:{id:"minecraft:saddle"}},attributes:[{id:"minecraft:movement_speed",base:0.225}]}
+wait 40
+do ride @p mount @e[type=minecraft:horse,limit=1,sort=nearest]
+wait 60
+key key.sprint on
+key key.forward on
+wait 2
+key key.sprint off
+wait 40
+mount
+wait 20
+mount gallop
+key key.forward off
+wait 10
+view back
+turn 150 8
+wait 10
+shot horse-side
+turn -30 8
+wait 20
+shot horse-other-side
+key key.back on
+wait 4
+key key.back off
+wait 20
+do ride @p dismount
+do kill @e[type=minecraft:horse]
+wait 10
+do execute at @p run summon elysium_mounts:elk ~ ~1 ~ {Tags:["ride"],Bull:1b,Tame:1b,ElysiumBags:1b,equipment:{saddle:{id:"minecraft:saddle"}},attributes:[{id:"minecraft:movement_speed",base:0.19}]}
+do execute at @p run summon elysium_mounts:elk ~7 ~1 ~4 {Bull:0b}
+do execute at @p run summon elysium_mounts:elk ~9 ~1 ~-2 {Bull:1b}
+wait 40
+do ride @p mount @e[tag=ride,limit=1]
+wait 30
+wait 20
+turn 150 6
+wait 10
+shot elk-side
+turn -30 6
+wait 15
+shot elk-other-side
+key key.back on
+wait 4
+key key.back off
+view front
+wait 20
+shot elk-front

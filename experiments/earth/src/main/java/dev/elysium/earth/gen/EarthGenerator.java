@@ -124,6 +124,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     private final EarthCourts courts;
     private final EarthWorkshops workshops;
     private final EarthCastles castles;
+    private final EarthMasts masts;
     private final EarthPower power;
     private final EarthDams dams;
     private final EarthCrossings crossings;
@@ -163,6 +164,10 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
                 (x, z, reach) -> clearOfAll(x, z, reach) && workshops.about(x - reach - 100, z - reach - 100, x + reach + 100, z + reach + 100).isEmpty(),
                 (x, z) -> gates.nearness(x, z, EarthCastles.SHADOW), this::older, seed);
         add(castles);
+        masts = new EarthMasts(land, noise, (x, z) -> corner(Math.floorDiv(x + PLACE / 2, PLACE), Math.floorDiv(z + PLACE / 2, PLACE)).decay,
+                (x, z, reach) -> clearOfAll(x, z, 40) && (!castles.seated(x, z, reach) || castles.spots(x, z, reach).stream().allMatch(c -> Math.hypot(c.x() - x, c.z() - z) > c.wide() + OldTower.WIDE + 12))
+                        && workshops.about(x - 160, z - 160, x + 160, z + 160).isEmpty(), (x, z, reach) -> older("old towers", x, z, reach), this::surfaceY, seed);
+        add(masts);
         power = new EarthPower(new PowerLand("power"), noise);
         add(power);
         dams = new EarthDams(new PowerLand("dams"), noise, seed);
@@ -192,7 +197,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         @Override public boolean clear(int x, int z) {
             return roads.nearest(x, z, 14) == null && unbuilt(x, z);
         }
-        @Override public boolean unbuilt(int x, int z) { return !gates.dug(x, z) && !courts.within(x, z, 10) && !workshops.within(x, z, 30) && !castles.within(x, z, 14); }
+        @Override public boolean unbuilt(int x, int z) { return !gates.dug(x, z) && !courts.within(x, z, 10) && !workshops.within(x, z, 30) && !castles.within(x, z, 14) && !masts.within(x, z, 14); }
         @Override public boolean older(int x, int z, int reach) { return EarthGenerator.this.older(kind, x, z, reach); }
     }
 
@@ -218,6 +223,9 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
 
     /** Where the workshops of the after age stand. */
     public EarthWorkshops workshops() { return workshops; }
+
+    /** Where the radio towers of the old world stand. */
+    public EarthMasts masts() { return masts; }
 
     /** Where the gates to the Nether stand. */
     public EarthGates gates() { return gates; }
@@ -374,6 +382,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
      */
     private static boolean courtsShow(int voxel) { return scale(voxel) <= EarthCourts.COARSE; }
     private static boolean workshopsShow(int voxel) { return scale(voxel) <= EarthWorkshops.COARSE; }
+    private static boolean mastsShow(int voxel) { return scale(voxel) <= EarthMasts.COARSE; }
 
     /** The map's version, which goes up whenever any of it changes; its tiles come anew at the next start. */
     @Override public String edition() { return edition; }
@@ -421,6 +430,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         if (courtsShow(voxel)) height = courts.level(x, z, height);
         if (workshopsShow(voxel)) height = workshops.level(x, z, height);
         if (EarthCastles.shows(scale(voxel))) height = castles.level(EarthCastles.close(scale(voxel)), x, z, height);
+        if (mastsShow(voxel)) height = masts.level(x, z, height);
         int y = (int) Math.round(height);
         // Banks stand at least as high as their water.
         if (!Double.isNaN(near) && bank < 1.6 * (1 << 2 * answered) && !dug) y = Math.max(y, (int) Math.round(near));
@@ -681,6 +691,10 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         if (workshopsShow(voxel)) trees *= workshops.trees(x, z);
         BlockState yard = workshopsShow(voxel) ? workshops.ground(x, z) : null;
         if (EarthCastles.shows(scale(voxel))) trees *= castles.trees(EarthCastles.close(scale(voxel)), x, z);
+        if (mastsShow(voxel)) {
+            trees *= masts.trees(x, z);
+            if (yard == null) yard = masts.ground(x, z);
+        }
         if (yard != null) top = yard;
         BlockState keep = EarthCastles.shows(scale(voxel)) ? castles.ground(EarthCastles.close(scale(voxel)), x, z) : null;
         if (keep != null) { top = keep; if (voxel == 1) under = keep; }
@@ -709,7 +723,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         if (GONE.contains(name) && !older("villages", (chunkX << 4) + 8, (chunkZ << 4) + 8, 160)) return false;
         return noise.hash(chunkX, chunkZ, 70 + (name.hashCode() & 0xFFFFF)) < kept(name) && !sites.within((chunkX << 4) + 8, (chunkZ << 4) + 8, 150)
                 && !courts.within((chunkX << 4) + 8, (chunkZ << 4) + 8, 40) && !workshops.within((chunkX << 4) + 8, (chunkZ << 4) + 8, 60)
-                && !castles.within((chunkX << 4) + 8, (chunkZ << 4) + 8, 40);
+                && !castles.within((chunkX << 4) + 8, (chunkZ << 4) + 8, 40) && !masts.within((chunkX << 4) + 8, (chunkZ << 4) + 8, 60);
     }
 
     /** Only under the great cities. */

@@ -1,0 +1,7 @@
+{
+  "parent": "elysium_flora:block/template_thin_log_item",
+  "textures": {
+    "side": "elysium_flora:block/aspen_thin_eye",
+    "end": "elysium_flora:block/aspen_log_top"
+  }
+}

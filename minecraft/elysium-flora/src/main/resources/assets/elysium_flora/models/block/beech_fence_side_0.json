@@ -1,0 +1,147 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "side": "elysium_flora:block/beech_wattle",
+    "post": "elysium_flora:block/beech_log",
+    "top": "elysium_flora:block/beech_log",
+    "particle": "elysium_flora:block/beech_wattle"
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        0,
+        0
+      ],
+      "to": [
+        9,
+        12,
+        6
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            0,
+            4,
+            6,
+            16
+          ],
+          "texture": "#side"
+        },
+        "east": {
+          "uv": [
+            0,
+            4,
+            6,
+            16
+          ],
+          "texture": "#side"
+        },
+        "north": {
+          "uv": [
+            3,
+            4,
+            5,
+            16
+          ],
+          "texture": "#side"
+        },
+        "south": {
+          "uv": [
+            3,
+            4,
+            5,
+            16
+          ],
+          "texture": "#side"
+        },
+        "up": {
+          "uv": [
+            6,
+            4,
+            8,
+            10
+          ],
+          "texture": "#side"
+        },
+        "down": {
+          "uv": [
+            6,
+            4,
+            8,
+            10
+          ],
+          "texture": "#side"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        12,
+        2
+      ],
+      "to": [
+        9,
+        15,
+        4
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            2,
+            1,
+            4,
+            4
+          ],
+          "texture": "#post"
+        },
+        "east": {
+          "uv": [
+            2,
+            1,
+            4,
+            4
+          ],
+          "texture": "#post"
+        },
+        "north": {
+          "uv": [
+            3,
+            1,
+            5,
+            4
+          ],
+          "texture": "#post"
+        },
+        "south": {
+          "uv": [
+            3,
+            1,
+            5,
+            4
+          ],
+          "texture": "#post"
+        },
+        "up": {
+          "uv": [
+            6,
+            4,
+            8,
+            6
+          ],
+          "texture": "#top"
+        },
+        "down": {
+          "uv": [
+            6,
+            4,
+            8,
+            6
+          ],
+          "texture": "#post"
+        }
+      }
+    }
+  ]
+}

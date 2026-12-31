@@ -1,0 +1,50 @@
+# Bags and shoes: worn, saved, dropped. The whistle: the horse comes from 50 blocks. Trampling: health before and after. Needs --with Check.java.
+go -548023 434667 1 0 10
+do time set 24000
+do execute at @p run fill ~-15 ~30 ~-4 ~15 ~30 ~70 minecraft:grass_block
+do execute as @a at @s run tp @s ~ ~31 ~ 0 10
+do execute at @p run summon minecraft:marker ~ ~31 ~ {Tags:["start"]}
+wait 20
+do execute at @p run summon minecraft:horse ~ ~ ~3 {Tame:1b,Variant:3,equipment:{saddle:{id:"minecraft:saddle"}},attributes:[{id:"minecraft:movement_speed",base:0.225},{id:"minecraft:max_health",base:26}]}
+do give @a elysium_mounts:saddlebags
+do give @a elysium_mounts:adamant_horseshoes
+wait 20
+watch minecraft:horse
+slot 0
+wait 5
+use
+wait 10
+slot 1
+wait 5
+use
+wait 10
+watch none
+slot 5
+call Check save
+do ride @p mount @e[type=minecraft:horse,limit=1,sort=nearest]
+wait 20
+do execute at @e[tag=start] run summon minecraft:husk ~0.3 ~ ~18 {NoAI:1b,Tags:["dummy"],attributes:[{id:"minecraft:max_health",base:60}],Health:60f}
+turn 0 10
+wait 10
+call Check monsters
+key key.forward on
+key key.sprint on
+wait 2
+key key.sprint off
+wait 60
+key key.forward off
+call Check monsters
+do ride @p dismount
+do kill @e[tag=dummy]
+wait 20
+do execute at @p run tp @p ~ ~ ~20
+do execute at @p run tp @p @e[tag=start,limit=1]
+wait 20
+call Check far
+key key.elysium_mounts.whistle tap
+wait 300
+call Check far
+shot whistled
+call Check kill
+wait 30
+call Check dropped

@@ -4,6 +4,7 @@ import com.mojang.brigadier.arguments.ArgumentType;
 import io.github.mortuusars.envelope.util.compat.Registering;
 import io.github.mortuusars.mortaar.Registrar;
 import io.netty.buffer.Unpooled;
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityDataRegistry;
 import net.fabricmc.fabric.api.object.builder.v1.world.poi.PoiHelper;
 import net.fabricmc.fabric.api.command.v2.ArgumentTypeRegistry;
 import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType;
@@ -18,7 +19,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.syncher.EntityDataSerializer;
-import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
@@ -120,7 +120,7 @@ public class RegistrarFabric implements Registrar {
 
     @Override
     public <T> Supplier<EntityDataSerializer<T>> entityDataSerializer(String id, EntityDataSerializer<T> serializer) {
-        EntityDataSerializers.registerSerializer(serializer);
+        FabricEntityDataRegistry.register(Identifier.fromNamespaceAndPath(modId, id), serializer);
         return () -> serializer;
     }
 

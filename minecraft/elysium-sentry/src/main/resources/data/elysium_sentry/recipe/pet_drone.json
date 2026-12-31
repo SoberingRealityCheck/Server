@@ -12,12 +12,13 @@
   "key": {
     "C": "elysium_gear:carbon_fiber",
     "T": "elysium_gear:thinking_machine",
-    "R": "minecraft:redstone_block"
+    "R": "minecraft:redstone_block",
+    "S": "minecraft:spyglass"
   },
   "pattern": [
     "CTC",
     "TRT",
-    "C C"
+    "CSC"
   ],
   "result": {
     "id": "elysium_sentry:pet_drone"

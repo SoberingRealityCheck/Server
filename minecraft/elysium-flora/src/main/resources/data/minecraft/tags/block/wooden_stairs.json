@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "elysium_flora:aspen_stairs",
+    "elysium_flora:larch_stairs",
+    "elysium_flora:elm_stairs",
+    "elysium_flora:beech_stairs"
+  ]
+}

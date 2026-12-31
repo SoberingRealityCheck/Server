@@ -14,6 +14,8 @@ for anyone who guesses them.
 | Cattails | duck | 3 cattails: Matcha's flour |
 | Aspen (birch) bark | elk | a log and a water bottle: bark tea, 3 hearts over 15 seconds |
 
+| The parts that shears cut | see below | teas |
+
 With Create, washing an acorn in a fan's stream gives flour half the time.
 
 - **Feeding.** About every 45 seconds in the plant's season, and every four minutes otherwise, an animal within 12 blocks
@@ -21,10 +23,35 @@ With Create, washing an acorn in a fan's stream gives flour half the time.
 - **Drops.** Oak leaves drop acorns and pinyon needles drop cones, 5% each. Pinyon shares its leaves with other conifers, so
   it only counts in its own ecoregions and, at 1:1, between 1,300 and 2,600 m.
 - **Data.** `plants.json` has the plants, seasons, regions, drops and recipes. Which animal teaches which plant is the
-  `doing` word in the Field Guide's `studies.json`.
+  `doing` word in the Field Guide's `studies.json`, or a word of its `also`: other plants it feeds on, a bonus on its page.
 - **Hidden recipes.** They sit in the `minecraft` namespace under an advancement nobody can earn. The atlas mod gives away
   any other recipe for picking up its ingredient (`RecipeUnlocks`).
 - `/forage` (operators) has animals feed, and ravens play with their coins, whenever they can, for a test.
+
+## What the tool decides
+
+| Tool | Wild plant |
+| --- | --- |
+| Shears | its useful part, if the species has one; otherwise what shears gave before |
+| Silk touch | the plant itself, any plant, once for a tall one |
+| Anything else | unchanged |
+
+| Part | From, for example | Use | Taught by |
+| --- | --- | --- | --- |
+| Tea leaves | fireweed, yaupon, Mormon tea | 2 and a water bottle: Trail Tea, Speed 3:00 | deer, elk |
+| Aromatic sprig | sagebrush, lavender | 2: Sage Tea, 2 hearts and an end to harmful effects | rabbit |
+| Medicine root | coneflower, balsamroot | 1: Root Tea, Resistance 2:00 | elk, rabbit |
+| Wild berries | huckleberry, bilberry | half a heart raw; 3: Berry Tea, Night Vision 3:00 | bears, fox |
+| Cooling pulp | agave, yucca, aloe, mallow | 2: Cooling Draught, Fire Resistance 1:30 | javelina, hog, goat |
+| Fern spores | ferns | 2: Fernseed Tea, Invisibility 1:00 | turkey |
+| Hollow reed | reeds, and canes near water | breathed through: Water Breathing 0:45 | nobody: it is used as it is |
+| Plant down | milkweed, dandelion clocks | blown: Slow Falling 0:08; 4: white wool | nobody |
+
+- **Rules, not plants.** `tools/uses.yaml` gives each part a list of genera. `tools/uses.py` runs it over the plant database and
+  writes `uses.json`: for each ecoregion and block, which species the block stands for and how often. Run it after a region's
+  plants change; `--report` prints what each region has. The same plant in the ground is always the same species.
+- The item is named for its species, with the Latin name under it. Recipes only look at the kind of part.
+- Plain grass is left out, so shears still cut grass. Crops, leaves and berry bushes keep their own rules.
 
 ## Ravens
 
@@ -46,7 +73,7 @@ content for about a day and leaves Obols alone; other ravens of the flock may st
 
 ## Build
 
-Build with `./build.sh` after the Field Guide. `tools/data.py` writes the recipes, models, names and textures.
+Build with `./build.sh` after the Field Guide. `tools/uses.py` writes the shears' table and `tools/data.py` the recipes, models, names and textures.
 
 Sources for who eats what: USDA plant guides for *Pinus edulis* (turkeys and bears prefer the nuts) and *Typha latifolia*
 (ducks eat the seeds), a Forest Service abstract on Gambel oak acorns (deer, elk, turkeys), Texas Parks and Wildlife on javelina

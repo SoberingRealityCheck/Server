@@ -208,6 +208,11 @@ def configure() -> None:
         "motd=Elysium", "difficulty=normal", "max-players=8", "view-distance=10", "simulation-distance=8",
         # The supervisor handles sleeping and hanging itself.
         "pause-when-empty-seconds=-1", "max-tick-time=-1",
+        # Gliders, thermals and the grapple hold players up; vanilla kicks anyone who stays up for four seconds.
+        "allow-flight=true",
+        # The allowlist is the guard. Vanilla's spawn protection silently stops everyone but operators from using a block
+        # within 16 of the world spawn, where the first campfires are.
+        "spawn-protection=0",
         # Lets the pregen datapack use Chunksmith, which only operators may.
         "function-permission-level=4", ""]))
 

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "L": "#elysium_mounts:bag_leather",
+    "S": "minecraft:string"
+  },
+  "pattern": [
+    "LSL",
+    "L L",
+    "LLL"
+  ],
+  "result": {
+    "id": "elysium_mounts:saddlebags"
+  }
+}

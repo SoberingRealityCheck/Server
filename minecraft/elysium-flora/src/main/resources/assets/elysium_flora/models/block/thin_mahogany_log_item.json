@@ -1,0 +1,7 @@
+{
+  "parent": "elysium_flora:block/template_thin_log_item",
+  "textures": {
+    "side": "biomesoplenty:block/mahogany_log",
+    "end": "biomesoplenty:block/mahogany_log_top"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "north": "elysium_flora:block/larch_log_plate",
+    "east": "elysium_flora:block/larch_log",
+    "south": "elysium_flora:block/larch_log",
+    "west": "elysium_flora:block/larch_log_flake",
+    "particle": "elysium_flora:block/larch_log",
+    "up": "elysium_flora:block/larch_log_top",
+    "down": "elysium_flora:block/larch_log_top"
+  }
+}

@@ -61,6 +61,18 @@ public final class Net {
         public Type<Welcome> type() { return TYPE; }
     }
 
+    /**
+     * A creature another mod only draws on this player's screen is near the middle of the glass: its page's id, where it is and
+     * its rough size. Sent every few ticks while zoomed; the server checks that it could be there.
+     */
+    public record Glimpse(String species, Vec3 point, float size) implements CustomPacketPayload {
+        public static final Type<Glimpse> TYPE = new Type<>(Identifier.fromNamespaceAndPath("elysium_guide", "glimpse"));
+        public static final StreamCodec<FriendlyByteBuf, Glimpse> CODEC = CustomPacketPayload.codec(
+                (p, b) -> { b.writeUtf(p.species, 64); Vec3.STREAM_CODEC.encode(b, p.point); b.writeFloat(p.size); },
+                b -> new Glimpse(b.readUtf(64), Vec3.STREAM_CODEC.decode(b), b.readFloat()));
+        public Type<Glimpse> type() { return TYPE; }
+    }
+
     /** The book was opened: the client asks for its workshop pages. */
     public record Read() implements CustomPacketPayload {
         public static final Type<Read> TYPE = new Type<>(Identifier.fromNamespaceAndPath("elysium_guide", "read"));

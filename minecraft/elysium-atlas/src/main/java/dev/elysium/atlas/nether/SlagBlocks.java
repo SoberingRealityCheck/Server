@@ -42,7 +42,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.Set;
 import java.util.function.Function;
 
-/** The slag terraces' own blocks. All can be carried home but the crust, which only breaks. */
+/** The slag terraces' own blocks. All can be carried home; the crust and the metal seams need silk touch. */
 public final class SlagBlocks {
     private SlagBlocks() {}
 

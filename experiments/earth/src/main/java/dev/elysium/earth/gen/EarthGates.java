@@ -255,6 +255,11 @@ public final class EarthGates implements Built, Gates.World {
     /** Roughly, from the coarsest map: it is asked for gates up to 80 km away. */
     @Override public int height(Gates.Gate gate) { return (int) land.surface(4, gate.x(), gate.z()); }
 
+    @Override public BlockPos findTear(Gates.Gate gate) {
+        Placed p = placed(gate);
+        return p == null ? null : hall(p).tear();
+    }
+
     @Override public List<Gates.Gate> nearStations() { return towards.stream().map(p -> p.gate).toList(); }
 
     @Override public List<Gates.Gate> about(int x0, int z0, int x1, int z1) { return near(x0, z0, x1, z1, 0).stream().map(p -> p.gate).toList(); }

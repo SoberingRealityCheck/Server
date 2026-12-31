@@ -176,6 +176,24 @@ public final class Explored {
         return added[0];
     }
 
+    /** A visited cube column as it was noted. */
+    public record Visited(int x, int z, int edition, int[] ground, int[] water, int[] sky) {}
+
+    /** Any thread; for checks. Every visited cube column, whichever edition made it. */
+    public List<Visited> visited() {
+        List<Visited> all = new ArrayList<>();
+        for (long key : known) {
+            int x = (int) (key >> 32) << SHIFT, z = (int) key << SHIFT;
+            Region region = region(x, z);
+            for (int i = 0; i < SIDE * SIDE; i++) {
+                int cx = x + (i & SIDE - 1), cz = z + (i >> SHIFT);
+                Note note = region.read(cx, cz);
+                if (note != null) all.add(new Visited(cx, cz, note.edition, note.ground, note.water, note.sky));
+            }
+        }
+        return all;
+    }
+
     /** Any thread: writes what was noted since the last time. */
     public void flush() throws IOException {
         for (Region region : regions.values()) region.flush();

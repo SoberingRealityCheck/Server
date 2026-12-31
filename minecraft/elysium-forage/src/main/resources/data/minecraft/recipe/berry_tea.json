@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "elysium_forage:wild_berries",
+    "elysium_forage:wild_berries",
+    "elysium_forage:wild_berries",
+    "minecraft:potion"
+  ],
+  "result": {
+    "id": "elysium_forage:berry_tea",
+    "count": 1
+  }
+}
