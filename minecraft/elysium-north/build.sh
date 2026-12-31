@@ -12,7 +12,7 @@ if [ -n "${JAVA_HOME:-}" ]; then PATH="$JAVA_HOME/bin:$PATH"; fi
 work="$here/.build"
 # Entity Texture Features, only to compile against: the file named in ../pack.yaml
 etf="$work/etf.jar"; mkdir -p "$work"
-read -r etf_url etf_sha < <(grep -A3 'name: "Entity Texture Features"' "$here/../pack.yaml" | sed -n 's/.*\(url\|sha512\): "\(.*\)"/\2/p' | xargs)
+read -r etf_url etf_sha < <(grep -A3 'name: "Entity Texture Features"' "$here/../pack.yaml" | sed -nE 's/.*(url|sha512): "(.*)"/\2/p' | xargs)
 echo "$etf_sha  $etf" | sha512sum -c --status 2>/dev/null || curl -fsSL -o "$etf" "$etf_url"
 echo "$etf_sha  $etf" | sha512sum -c --status
 rm -rf "$work/classes"; mkdir -p "$work/classes"
