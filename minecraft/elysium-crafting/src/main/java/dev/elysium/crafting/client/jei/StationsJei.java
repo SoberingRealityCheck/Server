@@ -2,8 +2,12 @@ package dev.elysium.crafting.client.jei;
 
 import dev.elysium.crafting.ElysiumCrafting;
 import dev.elysium.crafting.Engineering;
-import dev.elysium.crafting.EngineeringMenu;
+import dev.elysium.crafting.Station;
+import dev.elysium.crafting.StationMenu;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Predicate;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.constants.RecipeTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
@@ -21,7 +25,6 @@ import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.registration.IRecipeTransferRegistration;
 import mezz.jei.api.runtime.IJeiRuntime;
 import mezz.jei.common.Internal;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -29,33 +32,36 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.display.ShapedCraftingRecipeDisplay;
 import net.minecraft.world.item.crafting.display.ShapelessCraftingRecipeDisplay;
 
-/** JEI (which only operators have) shows our recipes under our table, not under the crafting table where they don't work. */
-public final class EngineeringJei implements IModPlugin {
-    private static final IRecipeHolderType<CraftingRecipe> TYPE = IRecipeHolderType.create(ElysiumCrafting.id("engineering"));
+/** JEI (which only operators have) shows our recipes under the table that makes them, not under the crafting table where they don't work. */
+public final class StationsJei implements IModPlugin {
+    private static final Map<Station, IRecipeHolderType<CraftingRecipe>> TYPES = new EnumMap<>(Station.class);
+    static { for (Station station : Station.values()) TYPES.put(station, IRecipeHolderType.create(ElysiumCrafting.id(station.key))); }
 
     @Override public Identifier getPluginUid() { return ElysiumCrafting.id("jei"); }
 
-    @Override public void registerCategories(IRecipeCategoryRegistration to) { to.addRecipeCategories(new Page(to.getJeiHelpers().getGuiHelper())); }
-
-    @Override public void registerRecipes(IRecipeRegistration to) { to.addRecipes(TYPE, ours()); }
-
-    @Override public void registerRecipeCatalysts(IRecipeCatalystRegistration to) { to.addCraftingStation(TYPE, ElysiumCrafting.TABLE); }
-
-    @Override public void registerRecipeTransferHandlers(IRecipeTransferRegistration to) {
-        to.addRecipeTransferHandler(EngineeringMenu.class, ElysiumCrafting.MENU, TYPE, 1, 9, 10, 36);
+    @Override public void registerCategories(IRecipeCategoryRegistration to) {
+        TYPES.keySet().forEach(station -> to.addRecipeCategories(new Page(station, to.getJeiHelpers().getGuiHelper())));
     }
 
-    @Override public void onRuntimeAvailable(IJeiRuntime runtime) { runtime.getRecipeManager().hideRecipes(RecipeTypes.CRAFTING, ours()); }
+    @Override public void registerRecipes(IRecipeRegistration to) { TYPES.forEach((station, type) -> to.addRecipes(type, made(r -> Engineering.only(r) && Engineering.station(r) == station))); }
 
-    private static List<RecipeHolder<CraftingRecipe>> ours() {
-        return Internal.getClientSyncedRecipes().byType(RecipeType.CRAFTING).stream().filter(Engineering::only).toList();
+    @Override public void registerRecipeCatalysts(IRecipeCatalystRegistration to) { TYPES.forEach((station, type) -> to.addCraftingStation(type, station.block())); }
+
+    @Override public void registerRecipeTransferHandlers(IRecipeTransferRegistration to) {
+        TYPES.forEach((station, type) -> to.addRecipeTransferHandler(StationMenu.class, station.menu, type, 1, 9, 10, 36));
+    }
+
+    @Override public void onRuntimeAvailable(IJeiRuntime runtime) { runtime.getRecipeManager().hideRecipes(RecipeTypes.CRAFTING, made(Engineering::only)); }
+
+    private static List<RecipeHolder<CraftingRecipe>> made(Predicate<RecipeHolder<CraftingRecipe>> which) {
+        return Internal.getClientSyncedRecipes().byType(RecipeType.CRAFTING).stream().filter(which).toList();
     }
 
     private static final class Page extends AbstractRecipeCategory<RecipeHolder<CraftingRecipe>> {
         private final ICraftingGridHelper grid;
 
-        Page(IGuiHelper gui) {
-            super(TYPE, Component.translatable("container.elysium_crafting.engineering"), gui.createDrawableItemLike(ElysiumCrafting.TABLE), 116, 54);
+        Page(Station station, IGuiHelper gui) {
+            super(TYPES.get(station), station.title(), gui.createDrawableItemLike(station.block()), 116, 54);
             grid = gui.createCraftingGridHelper();
         }
 

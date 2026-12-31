@@ -5,8 +5,17 @@
     "create:crafting/schematics/",
     "create:crafting/curiosities/",
     "create:crafting/appliances/",
+    "elysium_crafting:aviation_station",
+    "elysium_crafting:mech_workshop",
+    "simulated:analog_transmission",
+    "simulated:auger_",
+    "simulated:directional_",
+    "simulated:modulating_",
+    "simulated:redstone_"
+  ],
+  "contraptions": [
     "simulated:",
-    "offroad:"
+    "simulated:redstone_magnet"
   ],
   "logistics": [
     "create:crafting/logistics/",
@@ -22,11 +31,23 @@
     "create:crafting/copper/",
     "create:crafting/palettes/"
   ],
+  "parts": [
+    "create:crafting/materials/"
+  ],
   "airships": [
     "aeronautics:"
   ],
-  "parts": [
-    "create:crafting/materials/"
+  "flight": [
+    "simulated:steering_wheel",
+    "simulated:throttle_lever",
+    "simulated:altitude_sensor",
+    "simulated:gimbal_sensor",
+    "simulated:velocity_sensor",
+    "simulated:navigation_table",
+    "simulated:white_symmetric_sail"
+  ],
+  "vehicles": [
+    "offroad:"
   ],
   "crafting": [
     "create:crafting/appliances/book",

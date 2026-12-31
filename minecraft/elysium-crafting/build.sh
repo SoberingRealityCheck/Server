@@ -2,7 +2,7 @@
 # Compile the mod into ../overrides/mods/elysium_crafting.jar (both sides). Plain javac; the built jar is checked in.
 # Needs Java 25, MC_CP (a classpath holding the 26.2 client classes, fabric-loader, MixinExtras and Fabric API),
 # MC_CLIENT_JAR (the 26.2 client classes alone) and JEI (the pack's JEI jar; compiled against only).
-# tools/gen_assets.py draws the table and writes the recipe lists; run it first if you changed it.
+# tools/gen_assets.py draws the stations and writes the recipe lists; run it first if you changed it.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 work="$here/.build"

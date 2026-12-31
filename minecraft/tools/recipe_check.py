@@ -6,12 +6,15 @@ usage: recipe_check.py MODS_DIR PACKS_DIR [--game SERVER_JAR] [--json OUT]
 Conflict:  one grid of items fits two recipes with different results. The game takes the first and the other can't be made.
 Twin:      two recipes give the same result from the same grid. Harmless, but the recipe book shows both.
 Run it on experiments/playable/assemble.py's server/mods and server/packs after adding a mod or a recipe. Exits 1 on conflicts.
-Recipes of the Engineering Table (elysium-crafting) only meet each other: the crafting table doesn't take them.
+Recipes of our own stations (elysium-crafting) only meet others of the same station: the crafting table doesn't take them.
 Follows data load order: the game, then mods by file name, then packs by name; tags add up and recipes replace each other by id.
 """
 import argparse, collections, io, itertools, json, pathlib, re, sys, zipfile
 
 CRAFTING = ("minecraft:crafting_shaped", "minecraft:crafting_shapeless")
+# Recipe book page -> the station it belongs to, as in elysium-crafting's Station.java.
+PAGES = {"crafting": "Crafting Table", **dict.fromkeys(("machines", "contraptions", "logistics", "building", "parts"), "Engineering Bench"),
+         **dict.fromkeys(("airships", "flight"), "Aviation Station"), **dict.fromkeys(("mechs", "mech_gear", "vehicles"), "Mech Workshop")}
 
 
 class Folder:
@@ -86,8 +89,8 @@ class Data:
         return all(map(holds, conditions or []))
 
     def station(self, key):
-        """"crafting", or the page of the Engineering Table that a recipe is on."""
-        return self.stations[max((s for s in self.stations if key.startswith(s)), key=len, default="")] if self.stations else "crafting"
+        """The table that makes a recipe."""
+        return PAGES[self.stations[max((s for s in self.stations if key.startswith(s)), key=len, default="")]] if self.stations else PAGES["crafting"]
 
     def load(self, name, z, names, root):
         for n in names:
@@ -187,8 +190,8 @@ def check(data):
         pairs = set()
         for k in keys:
             rarest = min((c for c in crafting[k][2] if c), key=lambda c: sum(len(using[i]) for i in c))
-            here = data.station(k) == "crafting"
-            for item in rarest: pairs |= {tuple(sorted((k, o))) for o in using[item] if o != k and (data.station(o) == "crafting") == here}
+            here = data.station(k)
+            for item in rarest: pairs |= {tuple(sorted((k, o))) for o in using[item] if o != k and data.station(o) == here}
         for a, b in sorted(pairs):
             both = meet(crafting[a], crafting[b])
             if both: (twins if result(data.recipes[a]) == result(data.recipes[b]) else conflicts).append((a, b, both))
@@ -209,7 +212,7 @@ def main():
     for title, found in (("CONFLICT", conflicts), ("TWIN", twins)):
         for x, y, both in found:
             print(title, show(x), "|", show(y), "|", " + ".join(f"{min(c)}{'(' + str(len(c)) + ')' if len(c) > 1 else ''}" for c in sorted(set(both), key=min)))
-    print(f"{len(crafting)} crafting recipes, {sum(data.station(k) != 'crafting' for k in crafting)} of them at the Engineering Table, {len(conflicts)} conflicts, {len(twins)} twins")
+    print(f"{len(crafting)} crafting recipes, {dict(collections.Counter(map(data.station, crafting)))}, {len(conflicts)} conflicts, {len(twins)} twins")
     if a.json:
         pathlib.Path(a.json).write_text(json.dumps([{"a": x, "b": y, "items": [sorted(c) for c in both]} for x, y, both in conflicts], indent=1))
     return 1 if conflicts else 0

@@ -260,9 +260,9 @@ mods:
   # build.sh and shipped as overrides/mods/elysium_map.jar (both sides).
   # It replaces Ultimate Map Atlases.
 
-  # Elysium Crafting is NOT listed here either. It is our own mod (the
-  # Engineering Table for Create's recipes, and a recipe book that offers
-  # what you can make), built from elysium-crafting/ and shipped as
+  # Elysium Crafting is NOT listed here either. It is our own mod (an
+  # Engineering Bench, Aviation Station and Mech Workshop for Create's
+  # recipes, and a recipe book that offers what you can make), built from elysium-crafting/ and shipped as
   # overrides/mods/elysium_crafting.jar (both sides).
 
   # Elysium Cloaks is NOT listed here either. It is our own mod (a back slot for
