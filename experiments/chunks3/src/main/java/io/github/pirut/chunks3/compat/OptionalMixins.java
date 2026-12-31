@@ -35,7 +35,7 @@ public final class OptionalMixins implements IMixinConfigPlugin {
     private static final Set<String> ON_FABRIC = Set.of("ComputerCraftTurtleMoveMixin", "ComputerCraftModemRangeMixin",
             "SableAcceleratorMixin", "SableAssemblyMixin", "SableCarrierHeightMixin", "SableCarrierMixin", "SablePhysicsTerrainMixin",
             "SableSkyMixin", "SableSkyReachMixin", "SimulatedAltitudeMixin", "SimulatedAssemblyMixin",
-            "SimulatedDisassemblyMixin", "SimulatedLoadedMixin", "CreateMovingPartsMixin");
+            "SimulatedDisassemblyMixin", "SimulatedLoadedMixin", "CreateMovingPartsMixin", "CreateAssemblyMixin");
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
