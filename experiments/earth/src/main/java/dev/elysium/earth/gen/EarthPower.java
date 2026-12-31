@@ -2,6 +2,7 @@ package dev.elysium.earth.gen;
 
 import dev.elysium.earth.town.Decay;
 import io.github.pirut.chunks3.gen.Built;
+import io.github.pirut.chunks3.gen.Slim;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.io.DataInputStream;
 import java.io.IOException;
@@ -44,7 +45,8 @@ public final class EarthPower implements Built {
         boolean unbuilt(int x, int z);
     }
 
-    private static final int CELL = 1024, FARTHEST = 3, REACH = 260;
+    /** Turbines are drawn as voxels to one far level, and as slim shapes from the next to the last. */
+    private static final int CELL = 1024, FARTHEST = 3, SLIM_FROM = 3, SLIM_TO = 5, REACH = 260;
     /** A solar farm's rings, x and z in turn. */
     private record Farm(int[][] rings, int x0, int z0, int x1, int z1) {
         /** Where a line along x crosses its edges, sorted. */
@@ -124,9 +126,12 @@ public final class EarthPower implements Built {
             return made != null ? made : (far = what.build((x, z) -> world.land(1, x, z), water, false));
         }
     }
-    private final ConcurrentHashMap<Long, List<Standing>> cells = new ConcurrentHashMap<>();
+    /** By 1 km squares: as the fine map has the land, and as a coarse one does, for the far view alone. */
+    private final ConcurrentHashMap<Long, List<Standing>> cells = new ConcurrentHashMap<>(), distant = new ConcurrentHashMap<>();
 
-    private List<Standing> cell(int i, int j) {
+    private List<Standing> cell(int i, int j) { return cell(cells, 1, i, j); }
+
+    private List<Standing> cell(ConcurrentHashMap<Long, List<Standing>> cells, int tiles, int i, int j) {
         int[] in = TURBINES_IN.get(key(i, j));
         if (in == null) return List.of();
         if (cells.size() > 600) cells.clear();
@@ -135,7 +140,7 @@ public final class EarthPower implements Built {
             for (int n : in) {
                 int x = X[n], z = Z[n];
                 if (world.older(x, z, 400) || !world.free(x, z)) continue;
-                double wind = 1.4 * noise.at(x, z, 60_000, 522) + 0.35 * noise.at(x, z, 5000, 523) + Math.PI, water = world.water(1, x, z), land = world.land(1, x, z);
+                double wind = 1.4 * noise.at(x, z, 60_000, 522) + 0.35 * noise.at(x, z, 5000, 523) + Math.PI, water = world.water(tiles, x, z), land = world.land(tiles, x, z);
                 if (water - land > 60) continue;
                 made.add(new Standing(new Turbine(x, z, HUB[n] & 255, ROTOR[n] & 255, worn(x, z), wind, noise, world.decay(x, z)), (int) Math.round(Double.isNaN(water) ? land : water), water));
             }
@@ -373,8 +378,17 @@ public final class EarthPower implements Built {
 
     @Override public int farthest() { return FARTHEST; }
 
+    @Override public void slim(int level, int x0, int z0, int x1, int z1, Slim.Out out) {
+        if (level < SLIM_FROM || level > SLIM_TO) return;
+        boolean coarse = level > FARTHEST;
+        for (int j = Math.floorDiv(z0, CELL); j <= Math.floorDiv(z1, CELL); j++) for (int i = Math.floorDiv(x0, CELL); i <= Math.floorDiv(x1, CELL); i++)
+            for (Standing s : cell(coarse ? distant : cells, coarse ? 2 : 1, i, j))
+                if (s.what.x >= x0 && s.what.x <= x1 && s.what.z >= z0 && s.what.z <= z1) s.what.slim(s.base, !Double.isNaN(s.water), 1 << level, out);
+    }
+
     @Override public void far(int level, int x0, int y0, int z0, int height, Voxels out) {
         int wide = 16 << level;
-        for (Standing s : over(x0, z0, x0 + wide - 1, z0 + wide - 1)) s.far().far(level, x0, y0, z0, height, out);
+        // Where both are drawn, voxels are for those that lie on the ground.
+        for (Standing s : over(x0, z0, x0 + wide - 1, z0 + wide - 1)) if (level < SLIM_FROM || !s.what.stands(!Double.isNaN(s.water))) s.far().far(level, x0, y0, z0, height, out);
     }
 }

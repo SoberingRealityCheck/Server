@@ -184,6 +184,12 @@ public abstract class SurfaceGenerator implements CubeGenerator {
         return top;
     }
 
+    private int[] slims(int level, int x0, int z0, int width) {
+        List<Slim> found = new ArrayList<>();
+        for (Built b : built) b.slim(level, x0, z0, x0 + width - 1, z0 + width - 1, found::add);
+        return found.isEmpty() ? FarColumn.NO_SLIMS : Slim.pack(found, x0, z0);
+    }
+
     @Override public int skyTopY(int x, int z) {
         Explored.Note note = explored == null ? null : explored.note(x >> 4, z >> 4);
         if (note != null) return note.sky()[(z & 15) << 4 | x & 15];
@@ -412,6 +418,7 @@ public abstract class SurfaceGenerator implements CubeGenerator {
 
     private void farColumn(int level, int columnX, int columnZ, FarColumn out, boolean packets, boolean materialize) {
         out.packet = null;
+        out.slims = slims(level, columnX * (16 << level), columnZ * (16 << level), 16 << level);
         int v = 1 << level, width = 16 * v, x0 = columnX * width, z0 = columnZ * width, half = v >> 1;
         int[] ground = new int[18 * 18], water = new int[18 * 18], sample = new int[2];
         Explored old = explored;

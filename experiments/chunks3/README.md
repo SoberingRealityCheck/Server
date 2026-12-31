@@ -21,6 +21,10 @@ Two things to know on 26.2: Iris rewrites every read of `vxDepthTex*` to one min
 stored reversed; and the program it puts in place of the terrain pipelines takes `DynamicTransforms`, not `ChunkSection`.
 `build.py` needs the Iris and Sodium jars in /tmp/irisjars (or `C3_SHADER_JARS`) to compile against.
 
+What is thinner than a far voxel (a wind turbine's tower and blades) is sent beside the voxels as `gen/Slim` shapes, by
+`Built.slim`, and drawn at its true width but never under a pixel. It is only seen: a tower a player takes down still shows
+from where its `Built` turns to slim shapes.
+
 Quick loop: `-Dchunks3test.watch=FILE` keeps the test game open after its shots; see `Camera.watch` for the jobs it takes
 (reload the pack, run commands, set properties, take a picture). `C3_SIZE`, `C3_SHOT_TIMEOUT` and `C3_TIMEOUT` shorten runs.
 
