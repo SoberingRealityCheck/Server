@@ -53,7 +53,7 @@ final class Limb {
     double time, lift;
     /** How much of its share of the weight it carries now, 0 to 1; and whether it is giving that up to step. */
     double load;
-    boolean leaving;
+    boolean leaving, brief;
 
     Limb(Built built, Vector3dc fore) {
         this.built = built;

@@ -47,7 +47,7 @@ public final class Menagerie implements ModInitializer {
             p.n[3] = java.lang.Math.max(p.n[3], lean);
             if (lean > 50) p.n[6]++;
             if (tick == 400) p.n[7] = lean;
-            if (p.name.equals(System.getProperty("talk")) && tick < 200 && tick % 4 == 0) System.out.printf("[trial] %d y=%.1f z=%.1f tilt=%.0f %s%n", tick, at.y() + 60, at.z(), lean, p.core.gait().say(at));
+            if (p.name.equals(System.getProperty("talk")) && tick % 5 == 0) System.out.printf("[trial] %d y=%.1f z=%.1f tilt=%.0f %s%n", tick, at.y() + 60, at.z(), lean, p.core.gait().say(at));
         }
         if (tick < 400) return;
         for (Pet p : pets) {

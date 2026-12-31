@@ -26,6 +26,7 @@ all can be changed in Key Binds. No power is needed.
 The body is pushed only as far as the feet that carry it could push it without tipping, plus 30% that no footing gives, so it stays up: with the weight behind
 a foot it slows, past it it runs on. Before a leg lifts, the weight goes over the others; it rises over a standing leg and dips when a foot lands.
 Legs take turns in 1, 2 or 3 groups. One leg hops. No legs: an arm with an elbow reaches out, grips and drags the body. A walker on its side for a second is raised again.
+A foot that finds no land in reach on a steep way down goes as far as there is footing. The more legs, the harder the body is held level.
 
 ## Building and testing
 `build.sh` writes `../create-mods/elysium_walkers.jar` (it needs Sable, so it ships only with Create). `tools/gen_assets.py` draws the art and writes the recipes.
