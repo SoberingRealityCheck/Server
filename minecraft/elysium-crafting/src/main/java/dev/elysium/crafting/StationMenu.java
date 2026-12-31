@@ -7,17 +7,19 @@ import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.inventory.MenuType;
 
 /** The crafting table's grid; {@link dev.elysium.crafting.mixin.CraftingMenuMixin} picks which recipes work in it. */
-public class EngineeringMenu extends CraftingMenu {
+public class StationMenu extends CraftingMenu {
+    public final Station station;
     private final ContainerLevelAccess table;
 
-    public EngineeringMenu(int id, Inventory inventory) { this(id, inventory, ContainerLevelAccess.NULL); }
+    public StationMenu(Station station, int id, Inventory inventory) { this(station, id, inventory, ContainerLevelAccess.NULL); }
 
-    public EngineeringMenu(int id, Inventory inventory, ContainerLevelAccess table) {
+    public StationMenu(Station station, int id, Inventory inventory, ContainerLevelAccess table) {
         super(id, inventory, table);
+        this.station = station;
         this.table = table;
     }
 
-    @Override public MenuType<?> getType() { return ElysiumCrafting.MENU; }
+    @Override public MenuType<?> getType() { return station.menu; }
 
-    @Override public boolean stillValid(Player player) { return stillValid(table, player, ElysiumCrafting.TABLE); }
+    @Override public boolean stillValid(Player player) { return stillValid(table, player, station.block()); }
 }

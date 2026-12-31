@@ -451,7 +451,7 @@ Our own shapes for Matcha's armor sets, with cloth that takes dye like leather. 
 
 ### elysium-crafting/
 
-The Engineering Table (Create's recipes, out of the crafting table) and a recipe book that offers the variants you can make.
+Three stations for Create's recipes, out of the crafting table (Engineering Bench, Aviation Station, Mech Workshop), and a recipe book that offers the variants you can make.
 Client + server.
 
 - Source, how a mod adds its recipes, and the build: `elysium-crafting/README.md`. Writes `overrides/mods/elysium_crafting.jar`.

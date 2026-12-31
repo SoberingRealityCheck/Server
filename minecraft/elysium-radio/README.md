@@ -20,7 +20,7 @@ Create; `experiments/playable/assemble.py --create` puts them in both sides of t
   great peaks and cliff edges, at least 100 km apart. `experiments/earth` (`EarthMasts`, `OldTower`) places them, only on land
   nobody has visited.
 - Numbers are at the top of `Signal`. `tools/gen_assets.py` writes textures, models, recipes, loot and names.
-- `data/elysium_radio/engineering/radio.json` puts the recipes at the Engineering Table when `elysium-crafting` is in the pack.
+- `data/elysium_radio/engineering/radio.json` puts the recipes at the Engineering Bench when `elysium-crafting` is in the pack.
 
 Build with `build.sh`. `test/run.sh NEW_FOLDER MOD.jar...` runs a server and a client: two towers, two players 31 km apart, and
 a voice sent through the real voice server. About two minutes.
