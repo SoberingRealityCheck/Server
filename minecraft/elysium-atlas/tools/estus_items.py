@@ -32,17 +32,8 @@ formats = json.loads(matcha.read("pack.mcmeta"))["pack"]
 formats["description"] = "Estus in its own gold"
 (PACK / "pack.mcmeta").write_text(json.dumps({"pack": formats}, indent=1) + "\n")
 
-# The way-home bone, from vanilla's: charred black with gold still in the cracks, and the same burnt out.
+# The way-home bone's models; minecraft/tools/item_sprites.py paints it.
 ASSETS = pathlib.Path(__file__).resolve().parents[1] / "src/main/resources/assets/elysium_atlas"
-bone = Image.open(io.BytesIO(client.read("assets/minecraft/textures/item/bone.png"))).convert("RGBA")
-for name, embers in (("charred_bone", True), ("burnt_bone", False)):
-    out = bone.copy()
-    for x in range(out.width):
-        for y in range(out.height):
-            r, g, b, a = out.getpixel((x, y))
-            level = (0.3 * r + 0.59 * g + 0.11 * b) / 255
-            glow = embers and a and level > 0.45 and (x * 7 + y * 13) % 5 == 0
-            out.putpixel((x, y), (*(colour(0.85) if glow else (round(66 * level), round(58 * level), round(54 * level))), a))
-    out.save(ASSETS / f"textures/item/{name}.png")
+for name in ("charred_bone", "burnt_bone"):
     (ASSETS / f"items/{name}.json").write_text(json.dumps({"model": {"type": "minecraft:model", "model": f"elysium_atlas:item/{name}"}}) + "\n")
     (ASSETS / f"models/item/{name}.json").write_text(json.dumps({"parent": "minecraft:item/generated", "textures": {"layer0": f"elysium_atlas:item/{name}"}}) + "\n")

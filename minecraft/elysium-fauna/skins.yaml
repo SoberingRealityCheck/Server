@@ -41,7 +41,9 @@ deer:
     name: Elk
     latin: Cervus canadensis
     texture: deer_elk
-    range: {367: 7, 353: 4}
+    replaced_by: elysium_mounts:elk   # its own animal since Elysium Mounts; old deer with this skin turn into it
+    # as the elysium_mounts:elk lines in elysium-atlas/variants/db/ecoregions; for the Field Guide's pages
+    range: {367: 7, 353: 4, 331: 1, 341: 1, 346: 4, 348: 4, 349: 2, 351: 3, 352: 3, 354: 2, 356: 1, 357: 2, 358: 2, 359: 4, 361: 4, 368: 4, 386: 2, 394: 3, 429: 1, 430: 1, 1367: 3}
 
 turkey:
   eastern:

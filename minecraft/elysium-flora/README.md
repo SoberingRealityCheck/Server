@@ -8,7 +8,10 @@ Status (2026-11-05): leaf tones compile and run on a headless 26.2 server; all 9
 
 `elysium_flora:thin_<log>` for oak, spruce, birch, jungle, acacia, dark oak, mangrove, cherry and their stripped logs (16 blocks). No pale oak.
 
-- 6 px core with arms to any of the six faces. A face joins another thin log or any `#minecraft:logs` block. On placement it also joins the clicked face if that is sturdy, and the bottom joins sturdy ground.
+- 6 px core with arms to any of the six faces. A face joins, without anyone placing it, another thin log, any `#minecraft:logs` block, sturdy ground below, and whatever is fixed to that face.
+- Holds what a fence post would not: lanterns, chains, bells and hanging signs below; lanterns, torches, candles, pots, signs, banners and carpets on top; torches, signs, banners, buttons, levers, ladders and tripwire hooks on the sides. The log grows a stub to them and takes it back when they go. Mod blocks: add them to the block tags `stands_on_thin_logs` or `hangs_from_thin_logs`.
+- Planks, stone, fences, walls, panes, bars and gates join on all sides when a **player** places the log or the block. Fences, walls and panes join back, on their straight sides. Soil, sand, snow and leaves (`not_joined_by_thin_logs`) join only where the player clicked.
+- Blocks that no player placed (worldgen, a falling tree, leaf decay) never make a log reach out sideways, so trees keep their shape. Keep it so: trees stand against cliffs and ruins.
 - 128 states per block (6 faces x waterlogged), about 2k in total. No block entity, no ticking.
 - Textures are the vanilla log's own side and top, cropped by UV. A free face shows end grain where the log runs through it (pole tips), bark otherwise.
 - Axe strips it. Burns like a log. In `#minecraft:logs` (leaves next to it do not decay; fuel; charcoal), not in `#oak_logs` etc.
@@ -17,11 +20,11 @@ Recipes, 1:1 both ways:
 
 | In | Out |
 |---|---|
-| 2 logs stacked | 2 thin logs |
-| 2 thin logs stacked | 2 logs |
+| 2 logs side by side | 2 thin logs |
+| 2 thin logs side by side | 2 logs |
 | 1 thin log | 4 planks |
 
-Thin logs are not in `#oak_logs` etc., so those recipes don't double up. A lone log already makes planks, so the swap takes two stacked. Fits the 2x2 grid.
+Thin logs are not in `#oak_logs` etc., so those recipes don't double up. A lone log already makes planks, and Matcha turns two stacked logs into sticks, so the swap takes two side by side. Fits the 2x2 grid.
 
 ## Tree pieces
 
@@ -111,6 +114,7 @@ Demo trees: `toned_oak` (sun cap + shade interior), `toned_aspen` (sun patches),
 - `src/main/java/dev/elysium/flora/`: `ElysiumFlora` (registration), `ThinLogBlock`, `LeafTone`, `worldgen/`, `client/` (tone colours), `mixin/` (`LeavesBlockMixin`; `client/BlockColorsMixin`, a `@WrapMethod` on `getTintSources` so the tone lands on top of the atlas's leaf tints).
 - `tools/gen_assets.py`: writes every JSON under `src/main/resources/assets` and `data` (blockstates, models, items, lang, loot, recipes, tags, test trees). Edit it, not the JSON.
 - `tools/build_trees.py`: writes the signature tree templates (`data/elysium_flora/structure/tree/`) and `tools/tree_models.json`.
+- `test/run.sh OLD_JAR WORK`: grows trees with an earlier jar, checks that they load and react the same with the new one, then places about 60 kinds of block on thin logs. About 35 s.
 - `build.sh`: plain javac like `elysium-atlas/build.sh`; writes `../overrides/mods/elysium_flora.jar`.
 
 ## To check in game

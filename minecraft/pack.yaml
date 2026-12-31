@@ -260,6 +260,11 @@ mods:
   # build.sh and shipped as overrides/mods/elysium_map.jar (both sides).
   # It replaces Ultimate Map Atlases.
 
+  # Elysium Crafting is NOT listed here either. It is our own mod (the
+  # Engineering Table for Create's recipes, and a recipe book that offers
+  # what you can make), built from elysium-crafting/ and shipped as
+  # overrides/mods/elysium_crafting.jar (both sides).
+
   # Elysium Mail is NOT listed here either. It is our 26.2 port of Envelope
   # (GPL-3.0; mailboxes, letters, parcels, pigeons that carry them), built from
   # elysium-mail/ and shipped as overrides/mods/elysium_mail.jar (both sides).
@@ -310,9 +315,19 @@ mods:
   # elysium-forage/build.sh and shipped as overrides/mods/elysium_forage.jar. It
   # needs the Field Guide and the atlas mod.
 
+  # Elysium Mounts is NOT listed here either. It is our own mod (a gallop,
+  # mounts with a mind of their own, their gear and prayers, an ostler, and elk to
+  # ride), built by
+  # elysium-mounts/build.sh and shipped as overrides/mods/elysium_mounts.jar (both
+  # sides: it adds an animal and items). It needs the Field Guide and Elysium Moments.
+
   # Elysium Food is NOT listed here either. It is our own mod (other mods' foods
   # heal the way Matcha's do), built by elysium-food/build.sh and shipped as
   # overrides/mods/elysium_food.jar (both sides: item components have to match).
+
+  # Elysium Shapes is NOT listed here either. It is our own mod (stairs, slabs and
+  # walls of the rock, earth, slag and wood our mods add), built by
+  # elysium-shapes/build.sh and shipped as overrides/mods/elysium_shapes.jar (both sides).
 
   # Elysium Fauna is NOT listed here either. It is our own data-only mod
   # (regional animal skins for Naturalist), built by elysium-fauna/build.py
@@ -1177,6 +1192,29 @@ mods:
       wind, rain and bumps. Only simulates hanging blocks near the
       player; blocks at rest cost almost nothing. Client only. All
       rights reserved: linked, not bundled. New (Dec 2026): trial.
+
+  - name: "Joy of Painting"
+    file: "xercapaint-26.2-2.0.0.jar"
+    url: "https://cdn.modrinth.com/data/YOs4tZea/versions/TojEIf4u/xercapaint-26.2-2.0.0.jar"
+    sha512: "aad00b3fe60b27644d1bdc52e94f5911a52ada7ca384a3887fd68b9dbf039b711fe2c44517c88ce7f6cd4457e3e520946b94ffdfea68d5c18c37618afc772e0c"
+    env: both
+    reason: >-
+      Paint your own pictures: a paper canvas on an easel, colors mixed on a
+      palette from any dye. Clay's pick (2026-12-30). Most of its 178 recipes
+      are ways to join canvases; the datapack z-painting keeps one per size and
+      drops the glass canvases. Paintings live in its own items and entities,
+      so removing it erases them.
+
+  - name: "Immersive Melodies"
+    file: "immersive_melodies-fabric-0.8.6+26.2.jar"
+    url: "https://cdn.modrinth.com/data/TaSmHw8V/versions/MYd4zRPP/immersive_melodies-fabric-0.8.6%2B26.2.jar"
+    sha512: "82da7c75be40677aebb7e3db493a5c72dda3f8479ed57206312a5416e85799c0e1ec6ad4f4220b40b1b07c774c26f8cf1f1c272df8c8ff44464f8c1297949be9"
+    env: both
+    reason: >-
+      Instruments that play tunes, by hand or from MIDI files. Clay's pick
+      (2026-12-30). z-music keeps only its folk and classical tunes, and
+      config/immersive_melodies.json keeps instruments out of monsters' hands.
+
 
 
 # Shader packs are GLSL for the player's GPU, so they are always

@@ -113,13 +113,25 @@ public abstract class SurfaceGenerator implements CubeGenerator {
         @Override public int sea() { return seaLevel(); }
     };
 
-    @Override public final void remember(Explored explored) { this.explored = explored; }
+    @Override public final void remember(Explored explored) {
+        this.explored = explored;
+        columns.clear();
+        bases.clear();
+    }
 
     /** {@link #ground} as it is in this world: kept to where land was visited before, and bent to meet that nearby. */
     private void survey(int x, int z, int[] out) {
         ground(x, z, out);
         Explored old = explored;
         if (old != null) old.shape(raw, 0, x, z, out);
+    }
+
+    /** Whether players had been within some blocks of a place before this world had a kind of thing: {@link Explored#older}. */
+    protected final boolean older(String kind, int x, int z, int reach) {
+        Explored old = explored;
+        if (old == null) return false;
+        for (int cz = z - reach >> 4; cz <= z + reach >> 4; cz++) for (int cx = x - reach >> 4; cx <= x + reach >> 4; cx++) if (old.older(kind, cx, cz)) return true;
+        return false;
     }
 
     /** Whether a cube column was visited under another edition, so that all that stood in it is in the save. */
