@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.elysium.armor.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["HumanoidArmorLayerMixin", "ItemModelResolverMixin"],
+  "injectors": {"defaultRequire": 1}
+}

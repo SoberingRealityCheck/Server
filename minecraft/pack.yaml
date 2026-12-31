@@ -265,6 +265,11 @@ mods:
   # what you can make), built from elysium-crafting/ and shipped as
   # overrides/mods/elysium_crafting.jar (both sides).
 
+  # Elysium Armor is NOT listed here either. It is our own mod (new shapes
+  # for Matcha's armor sets, with cloth that takes dye), built from
+  # elysium-armor/ with its build.sh and shipped as
+  # overrides/mods/elysium_armor.jar (both sides: dyeing is a recipe).
+
   # Elysium Cloaks is NOT listed here either. It is our own mod (a back slot for
   # elytra, gliders and cloaks; a cape, a cloak and a serape that move in Living
   # Wind's wind), built from elysium-cloaks/ and shipped as
