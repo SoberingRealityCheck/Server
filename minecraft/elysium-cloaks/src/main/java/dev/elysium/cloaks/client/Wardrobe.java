@@ -63,7 +63,8 @@ public final class Wardrobe {
             return;
         }
         boolean up = CloakItem.hoodUp(back);
-        HoodFit fit = cut == Cut.CLOAK ? HoodFit.over(who.getItemBySlot(EquipmentSlot.HEAD)) : HoodFit.BARE;
+        HoodFit fit = HoodFit.over(who.getItemBySlot(EquipmentSlot.HEAD));
+        if (cut != Cut.CLOAK && !fit.masked()) fit = HoodFit.BARE;
         if (entry.cloth == null || entry.cloth.cut != cut || entry.cloth.armored != armored || !entry.cloth.fit.equals(fit)
                 || entry.cloth.hoodUp != up) {
             entry.cloth = new Cloth(cut, who.getId(), armored, up, fit);

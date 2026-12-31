@@ -9,6 +9,7 @@ Colours and shapes come from vanilla and Matcha items, so ours sit beside theirs
 way-home bone and carbon glider are repainted from the game's, Matcha's and Reliable Gliders' drawings.
 """
 import io
+import re
 import sys
 import zipfile
 from pathlib import Path
@@ -27,8 +28,8 @@ def rgb(code):
 
 
 SPRITES = {
-    # back items hang as the elytra does: lopsided like the worn cloth, few folds, one dark edge; undyed trim is the overlay
-    # a wound scarf and a torn length blown to one side
+    # back items hang as the elytra does: lopsided like the worn cloth, few folds, one dark edge. The weave of each dye is
+    # laid over them by weaves(). A wound scarf and a torn length blown to one side
     "elysium_cloaks/cape": ({"a": "4a4a4a", "b": "6e6e6e", "c": "959595", "d": "bcbcbc", "e": "dedede", "f": "ffffff"}, """
 ................
 ......aaaaaaa...
@@ -41,29 +42,11 @@ SPRITES = {
 ..aeeddcdcbacba.
 ..aefddcdcbabaa.
 .aeeddcdccba.ba.
-.a.........a.a..
-a.........a.....
-a...aa...a......
-.a.a..a..a......
+.adddccbbbba.a..
+aeeddacbbba.....
+aeedaadcba......
+.aea..acba......
 ..a....aa.......
-"""),
-    "elysium_cloaks/cape_overlay": ({"w": "e2d6bc", "v": "b3a588", "k": "3a322e"}, """
-................
-................
-................
-................
-................
-................
-................
-................
-................
-................
-................
-..kkkkkkkkk.....
-.wwwwvwwvv......
-.wwv..wvv.......
-..w....wv.......
-................
 """),
     # a hood over dark, one shoulder draped
     "elysium_cloaks/cloak": ({"x": "262626", "a": "4a4a4a", "b": "6e6e6e", "c": "959595", "d": "bcbcbc", "e": "dedede", "f": "ffffff"}, """
@@ -139,7 +122,7 @@ aedaddccabca....
 ................
 ................
 """),
-    # a poncho, one woven band, longer on the left
+    # a poncho, longer on the left
     "elysium_cloaks/serape": ({"x": "262626", "a": "4a4a4a", "b": "6e6e6e", "c": "959595", "d": "bcbcbc", "e": "dedede", "f": "ffffff"}, """
 ................
 .....aaaaaa.....
@@ -147,30 +130,30 @@ aedaddccabca....
 ...aefaaaaccaa..
 ..aefeedddccbba.
 ..aeeeddddccbba.
-.a.............a
-.a.............a
-.a.............a
-aeeeedddcccccbba
-aefeedddccccbbaa
-a..........aaa..
+.aeeeeddddccccba
+.aeeeeddddccccba
+.aeeeeddddccccba
+aeeeeedddcccccba
+aefeeddddccccbaa
+aeeeedddcccbaa..
 aeeedddccbaa....
 aaaaaaaaaa......
 ................
 ................
 """),
-    "elysium_cloaks/serape_overlay": ({"w": "e2d6bc", "v": "b3a588", "k": "3a322e", "K": "5a4c42"}, """
+    "elysium_cloaks/serape_overlay": ({"w": "cfc4ab", "v": "a2977f"}, """
 ................
 ................
 ................
 ................
 ................
 ................
-..wwwwwwwwvvvvv.
-..kwkkwkkwkkvkk.
-..wwwwwwwwvvvvv.
 ................
 ................
-.KKKKKKKKKK...v.
+................
+................
+................
+..............v.
 ............v.v.
 ..........w.v...
 .w.w.w.w.w......
@@ -367,11 +350,78 @@ def bone(lit):
     return colour
 
 
+# --- the back items' weaves: one icon for each of the sixteen dyes and for undyed cloth, from the mod's own patterns ---
+
+# the cloth's rows the weave covers on each icon, and how strongly its threads show
+WOVEN = {"cape": (10, 15, 1.0), "cloak": (10, 14, 0.75), "cloak_down": (10, 14, 0.75), "serape": (4, 13, 1.0)}
+UNDYED = {"cape": 0xB9A98C, "cloak": 0x6E5440, "cloak_down": 0x6E5440, "serape": 0xB98A46}
+DYES = {"white": 0xF9FFFE, "orange": 0xF9801D, "magenta": 0xC74EBD, "light_blue": 0x3AB3DA, "yellow": 0xFED83D, "lime": 0x80C71F,
+        "pink": 0xF38BAA, "gray": 0x474F52, "light_gray": 0x9D9D97, "cyan": 0x169C9C, "purple": 0x8932B8, "blue": 0x3C44AA,
+        "brown": 0x835432, "green": 0x5E7C16, "red": 0xB02E26, "black": 0x1D1D21}
+
+
+def mix(a, b, t):
+    return tuple(round(x + (y - x) * t) for x, y in zip(a, b))
+
+
+def soft(code):
+    """A dye on an icon: keep in step with Weave.faded and ClothTint."""
+    c = rgb(f"{code:06x}")
+    grey = round(c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11)
+    worn = tuple(round(v * 0.95) for v in mix(mix(c, (grey,) * 3, 0.4), (0xA8, 0x9A, 0x84), 0.2))
+    return mix(worn, (0xFF, 0xFF, 0xFF), 0.24)
+
+
+def patterns():
+    source = (ROOT / "elysium-cloaks/src/main/java/dev/elysium/cloaks/client/Pattern.java").read_text()
+    old = {n: rgb(c) for n, c in re.findall(r"([A-Z]+) = 0x([0-9A-F]{6})", source)}
+    found = {}
+    for name, a, b, rest in re.findall(r"^    ([A-Z_]+)\(Old\.(\w+), Old\.(\w+), (.*)\)[,;]$", source, re.M):
+        rows, *figure = re.findall(r'"([^"]*)"', rest)
+        found[name.lower()] = (old[a], old[b], rows, figure)
+    assert set(found) == set(DYES) | {"undyed"}, found.keys()
+    return found, old
+
+
+def weaves():
+    found, old = patterns()
+    for item, (top, end, strength) in WOVEN.items():
+        shades, cloth = SPRITES[f"elysium_cloaks/{item}"]
+        trim = SPRITES.get(f"elysium_cloaks/{item}_overlay")
+        rows = cloth.split()
+        for name, (a, b, stripes, figure) in found.items():
+            dye = soft(DYES.get(name, UNDYED[item]))
+            icon = draw(*trim) if trim else Image.new("RGBA", (16, 16))
+            if item == "serape":
+                # the blanket's own order of stripes and figures, begun where the figures show whole
+                lines = [line for c in stripes for line in (figure if c == "M" else [c])]
+                while lines[0] == "." or len(lines) > end - top + 3:
+                    lines = lines[1:]
+            else:
+                lines = ["b"] + figure[:4]
+            for y in range(top, end):
+                line = lines[(y - top) % len(lines)]
+                for x, dot in enumerate(rows[y]):
+                    thread = line[x % len(line)]
+                    if thread == "." or dot not in "bcdef":
+                        continue
+                    colour = {"a": a, "b": b}[thread]
+                    if sum((p - q) ** 2 for p, q in zip(colour, dye)) < 60 ** 2:       # never lost against the dye
+                        far = sum((p - q) ** 2 for p, q in zip(old["CREAM"], dye)) >= 90 ** 2
+                        colour = old["CREAM" if far else "CHARCOAL"]
+                    light = {"b": 0.62, "c": 0.78, "d": 0.92, "e": 1.05, "f": 1.12}[dot]
+                    icon.putpixel((x, y), tuple(min(255, round(v * light)) for v in mix(dye, colour, strength)) + (255,))
+            icon.save(folder("elysium_cloaks") / f"{item}_{name}.png")
+
+
 def main():
     for name, (colours, rows) in SPRITES.items():
         mod, item = name.split("/")
+        if item.endswith("_overlay") and mod == "elysium_cloaks":
+            continue        # part of every weave
         folder(mod).mkdir(parents=True, exist_ok=True)
         draw(colours, rows).save(folder(mod) / f"{item}.png")
+    weaves()
 
     client, gliders, matcha = (zipfile.ZipFile(path) for path in sys.argv[1:4])
 

@@ -43,6 +43,8 @@ final class Shape {
     final Cut cut;
     /** The side a piece hangs lower on: the left (-1 would be the right), so that the right arm is free. */
     static final int side = 1;
+    /** How far a helmet's mask or visor pushes a scarf down. */
+    float loose;
     final List<Strip> strips = new ArrayList<>();
     final List<Panel> panels = new ArrayList<>();
     /** Every hinge of every strip, one after another; the first of each strip is held. */
@@ -53,22 +55,23 @@ final class Shape {
         this.cut = cut;
         grow = armored ? ARMOR : 0;
         switch (cut) {
-            case CAPE -> cape();
+            case CAPE -> cape(fit);
             case CLOAK -> cloak(hoodUp, fit);
-            case SERAPE -> serape();
+            case SERAPE -> serape(fit);
         }
     }
 
     // --- the three pieces ---
 
     /** A torn length of cloth thrown over one shoulder, long on that side and climbing away on the other, under a wound scarf. */
-    private void cape() {
+    private void cape(HoodFit fit) {
         float back = back(), slant = 0.9F, long_ = 15.5F;
         row(new float[]{5.9F, 0, -4.4F}, new int[]{7, 6, 4}, back, 1, long_, slant);
-        yoke(side, 9.3F + grow, back);
+        yoke(side, 9.3F + grow, back, fit);
         beside(side, 7, 10);
-        row(new float[]{6.9F}, new int[]{5}, front(), -1, 2, 0.8F);
-        scarf(4.5F);
+        if (fit == HoodFit.BARE) row(new float[]{6.9F}, new int[]{5}, front(), -1, 2, 0.8F);
+        else hang(fit.side() + 0.2F, 9.7F, shoulder(7), 2, 0.8F);
+        scarf(4.5F, fit);
     }
 
     /**
@@ -97,7 +100,7 @@ final class Shape {
         }
     }
 
-    /** Where the cloth in front of a cloak begins: below the helmet. */
+    /** Where the cloth in front begins under a helmet: below it. */
     private static float neck(HoodFit fit) { return Math.max(1.5F, fit.chin() + 0.3F); }
 
     /**
@@ -126,14 +129,21 @@ final class Shape {
     }
 
     /** A blanket worn turned: low on one side, before and behind, and slipped off the other shoulder. */
-    private void serape() {
+    private void serape(HoodFit fit) {
         float edge = back();
-        row(new float[]{6.2F, 0, -5}, new int[]{7, 7, 5}, front(), -1, 12, 0.6F);
+        if (fit == HoodFit.BARE) {
+            row(new float[]{6.2F, 0, -5}, new int[]{7, 7, 5}, front(), -1, 12, 0.6F);
+        } else {
+            float neck = neck(fit), beside = fit.side() + 0.2F;
+            hang(beside, 9.7F, shoulder(7), 12, 0.6F);
+            hang(-3.5F, beside, neck, 12, 0.6F);
+            hang(-7.5F, -2.4F, neck, 12, 0.6F);
+        }
         row(new float[]{6.2F, 0, -5}, new int[]{7, 7, 5}, edge, 1, 13, 0.45F);
-        yoke(side, 9.3F + grow, edge);
-        yoke(-side, 7.2F, edge);
+        yoke(side, 9.3F + grow, edge, fit);
+        yoke(-side, 7.2F, edge, fit);
         beside(side, 13, 13);
-        scarf(4.5F);
+        scarf(4.5F, fit);
     }
 
     // --- parts ---
@@ -173,7 +183,16 @@ final class Shape {
     }
 
     /** One slope from the neck to the edge of a shoulder. */
-    private void yoke(int s, float reach, float edge) { slope(s, 2, reach, edge); }
+    private void yoke(int s, float reach, float edge, HoodFit fit) {
+        if (fit == HoodFit.BARE) {
+            slope(s, 2, reach, edge);
+            return;
+        }
+        // beside a helmet's front only its outer part, and the rest behind the ear
+        float beside = fit.side() + 0.2F, up = shoulder(2), low = shoulder(beside);
+        slope(s, beside, reach, edge);
+        panel(new Vector3f(s * 2, up, 1), new Vector3f(0, 0, edge - 1), new Vector3f(s * (beside - 2), low - up, 0), new Vector3f(0, -1, 0), Panel.Kind.YOKE, false);
+    }
 
     private void slope(int s, float from, float reach, float edge) {
         float up = shoulder(from), low = shoulder(reach);
@@ -181,15 +200,26 @@ final class Shape {
     }
 
     /** Cloth wound twice round the neck, each turn tilted its own way, and the corner of it hanging in front. */
-    private void scarf(float corner) {
+    private void scarf(float corner, HoodFit fit) {
         float g = grow * 0.8F, tilt = 0.11F;
+        int first = panels.size();
+        if (fit != HoodFit.BARE) {
+            // pushed down by a helmet, so that a mask or a visor stays in full view
+            g += 0.4F;
+            loose = fit.chin() + 2.2F + g;
+        }
+        float close = loose > 0 ? 1 : 0;
         box(0, 0.3F - g, 0.1F, 11 + 2 * g, 3, 9 + 2 * g, 0.1F, 0, side * tilt, Panel.Kind.ROLL);
-        box(side * 0.2F, -1.1F - g, 0.2F, 10 + 2 * g, 2, 9 + g, 0.05F, 0, -side * tilt * 0.8F, Panel.Kind.ROLL);
+        box(side * 0.2F, close - 1.1F - g, 0.2F, 10 + 2 * g, 2, 9 + g, 0.05F, 0, -side * tilt * 0.8F, Panel.Kind.ROLL);
         // a square turned on its corner
-        float lean = 0.7854F + side * 0.12F, l = corner * 1.42F;
+        float lean = 0.7854F + side * 0.12F, l = Math.round(corner * (loose > 0 ? 1.14F : 1.42F)); // smaller when low, or it reaches the belt
         Matrix3f m = new Matrix3f().rotateX(0.1F).rotateZ(lean);
         Vector3f a = m.transform(new Vector3f(l, 0, 0)), b = m.transform(new Vector3f(0, l, 0));
-        panel(new Vector3f(side * 1.4F, -1.6F - g, -4.9F - (front() - 3.3F)), a, b, new Vector3f(0, 0, -1), Panel.Kind.PLAIN, false);
+        panel(new Vector3f(side * 1.4F, close - 1.6F - g, -4.9F - (front() - 3.3F)), a, b, new Vector3f(0, 0, -1), Panel.Kind.PLAIN, false);
+        for (Panel p : panels.subList(first, panels.size())) {
+            p.corner.y += loose;
+            p.slides = loose > 0;
+        }
     }
 
     /**

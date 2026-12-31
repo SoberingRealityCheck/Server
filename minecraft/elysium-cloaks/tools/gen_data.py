@@ -40,6 +40,9 @@ SLOT = """
 """
 
 # the hood button: an arrow the way the hood will go
+# undyed first, then one for each dye, as in Pattern.java
+WEAVES = ["undyed", "white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray", "light_gray", "cyan", "purple", "blue",
+          "brown", "green", "red", "black"]
 HOOD = {"raise": ["..o..", ".o.o.", "o...o"], "lower": ["o...o", ".o.o.", "..o.."]}
 
 
@@ -61,11 +64,15 @@ def main():
         lang[f"item.{ID}.{p}"] = d["name"]
         lang[f"item.{ID}.{p}.lore"] = d["lore"]
         looks = [p, f"{p}_down"] if p == "cloak" else [p]
+        models = []
         for look in looks:
-            write(f"assets/{ID}/models/item/{look}.json", {"parent": "minecraft:item/generated",
-                  "textures": {"layer0": f"{ID}:item/{look}", "layer1": f"{ID}:item/{look}_overlay"}})
-        models = [{"type": "minecraft:model", "model": f"{ID}:item/{look}",
-                   "tints": [{"type": "minecraft:dye", "default": d["undyed"] - (1 << 24)}]} for look in looks]
+            cases = []
+            for weave in WEAVES:
+                write(f"assets/{ID}/models/item/{look}_{weave}.json", {"parent": "minecraft:item/generated",
+                      "textures": {"layer0": f"{ID}:item/{look}", "layer1": f"{ID}:item/{look}_{weave}"}})
+                cases.append({"when": weave, "model": {"type": "minecraft:model", "model": f"{ID}:item/{look}_{weave}",
+                              "tints": [{"type": f"{ID}:cloth"}]}})
+            models.append({"type": "minecraft:select", "property": f"{ID}:weave", "cases": cases[1:], "fallback": cases[0]["model"]})
         write(f"assets/{ID}/items/{p}.json", {"model": models[0] if len(models) == 1 else {
               "type": "minecraft:condition", "property": "minecraft:has_component", "component": f"{ID}:hood_down",
               "on_true": models[1], "on_false": models[0]}})

@@ -24,6 +24,9 @@ import java.util.Map;
 record HoodFit(float side, float ahead, float behind, float top, float ridge, float eave, float fall, float nape,
                float out, float chin, BitSet face) {
     static final HoodFit BARE = new HoodFit(5, 5.4F, 5, 9, 5, 9, 0, 0.4F, 4.3F, 0.1F, new BitSet());
+
+    /** Whether the helmet covers the mouth, where a scarf would lie. */
+    boolean masked() { return face.nextSetBit(11 * 16) >= 0; }
     /** Armour that isn't ours keeps to the game's own helmet. */
     private static final HoodFit PLAIN = new HoodFit(5.5F, 5.75F, 5.5F, 9.5F, 5.5F, 9.5F, 0, 0.4F, 5.1F, 1, new BitSet());
     /** Air between the helmet and the cloth. */

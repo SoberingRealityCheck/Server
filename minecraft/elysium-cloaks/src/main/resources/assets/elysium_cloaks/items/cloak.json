@@ -4,24 +4,418 @@
     "property": "minecraft:has_component",
     "component": "elysium_cloaks:hood_down",
     "on_true": {
-      "type": "minecraft:model",
-      "model": "elysium_cloaks:item/cloak_down",
-      "tints": [
+      "type": "minecraft:select",
+      "property": "elysium_cloaks:weave",
+      "cases": [
         {
-          "type": "minecraft:dye",
-          "default": -9546688
+          "when": "white",
+          "model": {
+            "type": "minecraft:model",
+            "model": "elysium_cloaks:item/cloak_down_white",
+            "tints": [
+              {
+                "type": "elysium_cloaks:cloth"
+              }
+            ]
+          }
+        },
+        {
+          "when": "orange",
+          "model": {
+            "type": "minecraft:model",
+            "model": "elysium_cloaks:item/cloak_down_orange",
+            "tints": [
+              {
+                "type": "elysium_cloaks:cloth"
+              }
+            ]
+          }
+        },
+        {
+          "when": "magenta",
+          "model": {
+            "type": "minecraft:model",
+            "model": "elysium_cloaks:item/cloak_down_magenta",
+            "tints": [
+              {
+                "type": "elysium_cloaks:cloth"
+              }
+            ]
+          }
+        },
+        {
+          "when": "light_blue",
+          "model": {
+            "type": "minecraft:model",
+            "model": "elysium_cloaks:item/cloak_down_light_blue",
+            "tints": [
+              {
+                "type": "elysium_cloaks:cloth"
+              }
+            ]
+          }
+        },
+        {
+          "when": "yellow",
+          "model": {
+            "type": "minecraft:model",
+            "model": "elysium_cloaks:item/cloak_down_yellow",
+            "tints": [
+              {
+                "type": "elysium_cloaks:cloth"
+              }
+            ]
+          }
+        },
+        {
+          "when": "lime",
+          "model": {
+            "type": "minecraft:model",
+            "model": "elysium_cloaks:item/cloak_down_lime",
+            "tints": [
+              {
+                "type": "elysium_cloaks:cloth"
+              }
+            ]
+          }
+        },
+        {
+          "when": "pink",
+          "model": {
+            "type": "minecraft:model",
+            "model": "elysium_cloaks:item/cloak_down_pink",
+            "tints": [
+              {
+                "type": "elysium_cloaks:cloth"
+              }
+            ]
+          }
+        },
+        {
+          "when": "gray",
+          "model": {
+            "type": "minecraft:model",
+            "model": "elysium_cloaks:item/cloak_down_gray",
+            "tints": [
+              {
+                "type": "elysium_cloaks:cloth"
+              }
+            ]
+          }
+        },
+        {
+          "when": "light_gray",
+          "model": {
+            "type": "minecraft:model",
+            "model": "elysium_cloaks:item/cloak_down_light_gray",
+            "tints": [
+              {
+                "type": "elysium_cloaks:cloth"
+              }
+            ]
+          }
+        },
+        {
+          "when": "cyan",
+          "model": {
+            "type": "minecraft:model",
+            "model": "elysium_cloaks:item/cloak_down_cyan",
+            "tints": [
+              {
+                "type": "elysium_cloaks:cloth"
+              }
+            ]
+          }
+        },
+        {
+          "when": "purple",
+          "model": {
+            "type": "minecraft:model",
+            "model": "elysium_cloaks:item/cloak_down_purple",
+            "tints": [
+              {
+                "type": "elysium_cloaks:cloth"
+              }
+            ]
+          }
+        },
+        {
+          "when": "blue",
+          "model": {
+            "type": "minecraft:model",
+            "model": "elysium_cloaks:item/cloak_down_blue",
+            "tints": [
+              {
+                "type": "elysium_cloaks:cloth"
+              }
+            ]
+          }
+        },
+        {
+          "when": "brown",
+          "model": {
+            "type": "minecraft:model",
+            "model": "elysium_cloaks:item/cloak_down_brown",
+            "tints": [
+              {
+                "type": "elysium_cloaks:cloth"
+              }
+            ]
+          }
+        },
+        {
+          "when": "green",
+          "model": {
+            "type": "minecraft:model",
+            "model": "elysium_cloaks:item/cloak_down_green",
+            "tints": [
+              {
+                "type": "elysium_cloaks:cloth"
+              }
+            ]
+          }
+        },
+        {
+          "when": "red",
+          "model": {
+            "type": "minecraft:model",
+            "model": "elysium_cloaks:item/cloak_down_red",
+            "tints": [
+              {
+                "type": "elysium_cloaks:cloth"
+              }
+            ]
+          }
+        },
+        {
+          "when": "black",
+          "model": {
+            "type": "minecraft:model",
+            "model": "elysium_cloaks:item/cloak_down_black",
+            "tints": [
+              {
+                "type": "elysium_cloaks:cloth"
+              }
+            ]
+          }
         }
-      ]
+      ],
+      "fallback": {
+        "type": "minecraft:model",
+        "model": "elysium_cloaks:item/cloak_down_undyed",
+        "tints": [
+          {
+            "type": "elysium_cloaks:cloth"
+          }
+        ]
+      }
     },
     "on_false": {
-      "type": "minecraft:model",
-      "model": "elysium_cloaks:item/cloak",
-      "tints": [
+      "type": "minecraft:select",
+      "property": "elysium_cloaks:weave",
+      "cases": [
         {
-          "type": "minecraft:dye",
-          "default": -9546688
+          "when": "white",
+          "model": {
+            "type": "minecraft:model",
+            "model": "elysium_cloaks:item/cloak_white",
+            "tints": [
+              {
+                "type": "elysium_cloaks:cloth"
+              }
+            ]
+          }
+        },
+        {
+          "when": "orange",
+          "model": {
+            "type": "minecraft:model",
+            "model": "elysium_cloaks:item/cloak_orange",
+            "tints": [
+              {
+                "type": "elysium_cloaks:cloth"
+              }
+            ]
+          }
+        },
+        {
+          "when": "magenta",
+          "model": {
+            "type": "minecraft:model",
+            "model": "elysium_cloaks:item/cloak_magenta",
+            "tints": [
+              {
+                "type": "elysium_cloaks:cloth"
+              }
+            ]
+          }
+        },
+        {
+          "when": "light_blue",
+          "model": {
+            "type": "minecraft:model",
+            "model": "elysium_cloaks:item/cloak_light_blue",
+            "tints": [
+              {
+                "type": "elysium_cloaks:cloth"
+              }
+            ]
+          }
+        },
+        {
+          "when": "yellow",
+          "model": {
+            "type": "minecraft:model",
+            "model": "elysium_cloaks:item/cloak_yellow",
+            "tints": [
+              {
+                "type": "elysium_cloaks:cloth"
+              }
+            ]
+          }
+        },
+        {
+          "when": "lime",
+          "model": {
+            "type": "minecraft:model",
+            "model": "elysium_cloaks:item/cloak_lime",
+            "tints": [
+              {
+                "type": "elysium_cloaks:cloth"
+              }
+            ]
+          }
+        },
+        {
+          "when": "pink",
+          "model": {
+            "type": "minecraft:model",
+            "model": "elysium_cloaks:item/cloak_pink",
+            "tints": [
+              {
+                "type": "elysium_cloaks:cloth"
+              }
+            ]
+          }
+        },
+        {
+          "when": "gray",
+          "model": {
+            "type": "minecraft:model",
+            "model": "elysium_cloaks:item/cloak_gray",
+            "tints": [
+              {
+                "type": "elysium_cloaks:cloth"
+              }
+            ]
+          }
+        },
+        {
+          "when": "light_gray",
+          "model": {
+            "type": "minecraft:model",
+            "model": "elysium_cloaks:item/cloak_light_gray",
+            "tints": [
+              {
+                "type": "elysium_cloaks:cloth"
+              }
+            ]
+          }
+        },
+        {
+          "when": "cyan",
+          "model": {
+            "type": "minecraft:model",
+            "model": "elysium_cloaks:item/cloak_cyan",
+            "tints": [
+              {
+                "type": "elysium_cloaks:cloth"
+              }
+            ]
+          }
+        },
+        {
+          "when": "purple",
+          "model": {
+            "type": "minecraft:model",
+            "model": "elysium_cloaks:item/cloak_purple",
+            "tints": [
+              {
+                "type": "elysium_cloaks:cloth"
+              }
+            ]
+          }
+        },
+        {
+          "when": "blue",
+          "model": {
+            "type": "minecraft:model",
+            "model": "elysium_cloaks:item/cloak_blue",
+            "tints": [
+              {
+                "type": "elysium_cloaks:cloth"
+              }
+            ]
+          }
+        },
+        {
+          "when": "brown",
+          "model": {
+            "type": "minecraft:model",
+            "model": "elysium_cloaks:item/cloak_brown",
+            "tints": [
+              {
+                "type": "elysium_cloaks:cloth"
+              }
+            ]
+          }
+        },
+        {
+          "when": "green",
+          "model": {
+            "type": "minecraft:model",
+            "model": "elysium_cloaks:item/cloak_green",
+            "tints": [
+              {
+                "type": "elysium_cloaks:cloth"
+              }
+            ]
+          }
+        },
+        {
+          "when": "red",
+          "model": {
+            "type": "minecraft:model",
+            "model": "elysium_cloaks:item/cloak_red",
+            "tints": [
+              {
+                "type": "elysium_cloaks:cloth"
+              }
+            ]
+          }
+        },
+        {
+          "when": "black",
+          "model": {
+            "type": "minecraft:model",
+            "model": "elysium_cloaks:item/cloak_black",
+            "tints": [
+              {
+                "type": "elysium_cloaks:cloth"
+              }
+            ]
+          }
         }
-      ]
+      ],
+      "fallback": {
+        "type": "minecraft:model",
+        "model": "elysium_cloaks:item/cloak_undyed",
+        "tints": [
+          {
+            "type": "elysium_cloaks:cloth"
+          }
+        ]
+      }
     }
   }
 }

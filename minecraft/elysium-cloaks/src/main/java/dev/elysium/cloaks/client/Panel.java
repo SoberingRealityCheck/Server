@@ -13,7 +13,7 @@ final class Panel {
     /** What is drawn of it: each part four corners, as shares of the way across and down. */
     static final float[] WHOLE = {0, 0, 1, 0, 1, 1, 0, 1};
     float[][] parts = {WHOLE};
-    /** The band under the chin, which slides over the chest when the head bends. */
+    /** The band under the chin, or a scarf below a mask, which slide over the chest when the head bends. */
     boolean slides;
 
     /** Out: roughly the way its good side faces. */

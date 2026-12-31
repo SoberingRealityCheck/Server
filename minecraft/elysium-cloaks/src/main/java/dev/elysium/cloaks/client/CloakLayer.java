@@ -62,7 +62,7 @@ final class CloakLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
             Cloth.Frame f = back.cloth;
             Painted p = painted(f.cloth(), back.color);
             stack.scale(1 / 16F, 1 / 16F, 1 / 16F);
-            float bent = f.cloth().cut == Cut.CLOAK ? getParentModel().head.xRot - getParentModel().body.xRot : 0, turned = getParentModel().head.yRot - getParentModel().body.yRot;
+            float bent = getParentModel().head.xRot - getParentModel().body.xRot, turned = getParentModel().head.yRot - getParentModel().body.yRot;
             out.submitCustomGeometry(stack, RenderTypes.entityCutoutCull(p.id), (pose, to) -> new Sheets(pose, to, p, light, overlay).all(f, bent, turned));
         } else {
             boolean over = !state.chestEquipment.isEmpty();
@@ -118,10 +118,10 @@ final class CloakLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 
     /** Writes flat panels with two sides, one shade each. */
     record Sheets(PoseStack.Pose pose, VertexConsumer to, Painted p, int light, int overlay) {
-        /** How far the head is bent forward and turned, which tucks the cloth away under the chin of a cloak. */
+        /** How far the head is bent forward and turned, which tucks the cloth away under the chin of a cloak or a mask. */
         void all(Cloth.Frame f, float bent, float turned) {
             Shape shape = f.cloth().shape;
-            float tucked = f.cloth().cut == Cut.CLOAK ? shape.tucked(f.cloth().fit, bent, turned) : 0;
+            float tucked = f.cloth().cut == Cut.CLOAK || shape.loose > 0 ? shape.tucked(f.cloth().fit, bent, turned) : 0;
             Vector3f down = new Vector3f(), across = new Vector3f(), corner = new Vector3f(), normal = new Vector3f();
             for (int k = 0; k < shape.strips.size(); k++) {
                 Shape.Strip s = shape.strips.get(k);
@@ -146,8 +146,8 @@ final class CloakLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
                     corner.add(down);
                 }
             }
-            stiff(shape, false, null);
-            if (f.cloth().cut == Cut.CAPE) clasp(f.cloth());
+            stiff(shape, false, new Vector3f(0, tucked, -0.4F * tucked));
+            if (f.cloth().cut == Cut.CAPE) clasp(f.cloth(), tucked);
         }
 
         /** Slide: how far the band under the chin has slid, in the frame of what it is on. */
@@ -186,9 +186,9 @@ final class CloakLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
         }
 
         /** On the scarf, below the shoulder the cape hangs from. */
-        private void clasp(Cloth cloth) {
+        private void clasp(Cloth cloth, float tucked) {
             float grow = cloth.armored ? Shape.ARMOR : 0;
-            quad(new Vector3f(cloth.shape.side * 3.6F - 1.5F, -1 - grow * 0.7F, -5.3F - grow), new Vector3f(3, 0, 0), new Vector3f(0, 3, 0), new Vector3f(0, 0, -1), true, p.clasp, 0, 4, 4);
+            quad(new Vector3f(cloth.shape.side * 3.6F - 1.5F, -1 - grow * 0.7F + cloth.shape.loose + tucked, -5.3F - grow - 0.4F * tucked), new Vector3f(3, 0, 0), new Vector3f(0, 3, 0), new Vector3f(0, 0, -1), true, p.clasp, 0, 4, 4);
         }
     }
 }
