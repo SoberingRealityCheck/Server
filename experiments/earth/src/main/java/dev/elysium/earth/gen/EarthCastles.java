@@ -218,6 +218,7 @@ public final class EarthCastles implements Built {
     private static final JsonObject HAVEN = DATA.getAsJsonObject("haven");
     private static final int HAVENS = HAVEN.get("apart").getAsInt();
     private final ConcurrentHashMap<Long, List<Seat>> havens = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<Long, java.util.concurrent.CompletableFuture<Void>> seeking = new ConcurrentHashMap<>();
 
     /** How uneven the ground of a village would be, or a lot where it is wet, on the map of a level. */
     private double uneven(int level, int x, int z) {
@@ -244,7 +245,7 @@ public final class EarthCastles implements Built {
 
     /** Where people still live in a square of the country, if anywhere: level ground by water, out of reach of any gate, and no castle near. */
     private List<Seat> haven(int i, int j) {
-        return Squares.of(havens, (long) i << 32 | j & 0xFFFFFFFFL, key -> {
+        return Squares.shared(havens, seeking, (long) i << 32 | j & 0xFFFFFFFFL, key -> {
             RandomSource r = RandomSource.create(seed ^ HashCommon.mix(key * 0x9E3779B97F4A7C15L + 0x484156454EL));
             if (r.nextDouble() >= HAVEN.get("share").getAsDouble()) return List.of();
             int margin = HAVENS / 8;
@@ -258,7 +259,7 @@ public final class EarthCastles implements Built {
             found.sort((a, b) -> Double.compare(a[0], b[0]));
             for (double[] f : found.subList(0, Math.min(14, found.size()))) {
                 int x = (int) f[1], z = (int) f[2];
-                if (uneven(COARSE, x, z) <= 13 && watered(COARSE, x, z) && !beside(x, z) && high.at(x, z, WalledVillage.WIDE) && !older.at("havens", x, z, HAVEN.get("off").getAsInt()))
+                if (!older.at("havens", x, z, HAVEN.get("off").getAsInt()) && uneven(COARSE, x, z) <= 13 && watered(COARSE, x, z) && high.at(x, z, WalledVillage.WIDE) && !beside(x, z))
                     return List.of(new Seat(x, z, r.nextLong(), true));
             }
             return List.of();
