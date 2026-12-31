@@ -13,7 +13,7 @@ import argparse, collections, io, itertools, json, pathlib, re, sys, zipfile
 
 CRAFTING = ("minecraft:crafting_shaped", "minecraft:crafting_shapeless")
 # Recipe book page -> the station it belongs to, as in elysium-crafting's Station.java.
-PAGES = {"crafting": "Crafting Table", **dict.fromkeys(("machines", "contraptions", "logistics", "building", "parts"), "Engineering Bench"),
+PAGES = {"crafting": "Crafting Table", **dict.fromkeys(("machines", "logistics", "building", "parts", "gadgets"), "Engineering Bench"),
          **dict.fromkeys(("airships", "flight"), "Aviation Station"), **dict.fromkeys(("mechs", "mech_gear", "vehicles"), "Mech Workshop")}
 
 

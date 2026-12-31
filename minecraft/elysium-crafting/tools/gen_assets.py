@@ -310,19 +310,21 @@ def main():
     write(f"data/{NS}/engineering/create.json", {
         "machines": ["create:crafting/kinetics/", "create:white_sail", "create:crafting/schematics/", "create:crafting/curiosities/", "create:crafting/appliances/",
                      f"{NS}:aviation_station", f"{NS}:mech_workshop",
-                     "simulated:analog_transmission", "simulated:auger_", "simulated:directional_", "simulated:modulating_", "simulated:redstone_"],
-        "contraptions": ["simulated:", "simulated:redstone_magnet"],
+                     "simulated:"],
         "logistics": ["create:crafting/logistics/", "create:crafting/kinetics/filter", "create:crafting/kinetics/package_filter", "create:crafting/kinetics/attribute_filter",
                       "create:crafting/appliances/filter_clear", "create:crafting/appliances/package_filter_clear", "create:crafting/appliances/attribute_filter_clear"],
         "building": ["create:", "create:crafting/copper/", "create:crafting/palettes/"],
         "parts": ["create:crafting/materials/"],
+        # Technical things of our own mods that fit no other page: the old world's gear and the pet drone. The radios' own jar lists theirs.
+        "gadgets": ["elysium_gear:", "elysium_sentry:"],
         # What only flying needs. Parts any moving machine shares (assembler, bearings, ropes, handles) stay at the bench.
         "airships": ["aeronautics:"],
         "flight": ["simulated:" + n for n in ("steering_wheel", "throttle_lever", "altitude_sensor", "gimbal_sensor", "velocity_sensor", "navigation_table", "white_symmetric_sail")],
         "vehicles": ["offroad:"],
-        # Food and plain vanilla things that Create only adds another way to make.
+        # Food and plain vanilla things that Create only adds another way to make, and the glider's template, which stays with the glider.
         "crafting": ["create:crafting/appliances/" + n for n in ("book", "dough", "item_frame", "name_tag", "slime_ball")]
-                    + ["create:crafting/curiosities/cake", "create:crafting/curiosities/minecart_coupling"]})
+                    + ["create:crafting/curiosities/cake", "create:crafting/curiosities/minecart_coupling",
+                       "elysium_gear:glider_upgrade_template_copy"]})
 
 
 main()

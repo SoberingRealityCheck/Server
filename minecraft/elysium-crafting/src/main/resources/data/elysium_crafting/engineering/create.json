@@ -7,15 +7,7 @@
     "create:crafting/appliances/",
     "elysium_crafting:aviation_station",
     "elysium_crafting:mech_workshop",
-    "simulated:analog_transmission",
-    "simulated:auger_",
-    "simulated:directional_",
-    "simulated:modulating_",
-    "simulated:redstone_"
-  ],
-  "contraptions": [
-    "simulated:",
-    "simulated:redstone_magnet"
+    "simulated:"
   ],
   "logistics": [
     "create:crafting/logistics/",
@@ -33,6 +25,10 @@
   ],
   "parts": [
     "create:crafting/materials/"
+  ],
+  "gadgets": [
+    "elysium_gear:",
+    "elysium_sentry:"
   ],
   "airships": [
     "aeronautics:"
@@ -56,6 +52,7 @@
     "create:crafting/appliances/name_tag",
     "create:crafting/appliances/slime_ball",
     "create:crafting/curiosities/cake",
-    "create:crafting/curiosities/minecart_coupling"
+    "create:crafting/curiosities/minecart_coupling",
+    "elysium_gear:glider_upgrade_template_copy"
   ]
 }

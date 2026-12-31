@@ -2,17 +2,17 @@
 
 Two things about crafting by hand. Both sides need it.
 
-**Three stations.** Create's and the airships' recipes (729) are made at these and no longer at the crafting table or in the player's 2x2 grid.
+**Three stations.** Create's and the airships' recipes (over 700) are made at these and no longer at the crafting table or in the player's 2x2 grid.
 Each has its own recipe book pages; a page with no recipes stays hidden. Colours and copper ages share one button.
 
 | Station | Pages | Made at |
 | --- | --- | --- |
-| Engineering Bench (block id `engineering_table`) | machines, contraptions, logistics, building, parts | the crafting table: Steel, copper ingot, Steel over planks, crafting table, planks |
+| Engineering Bench (block id `engineering_table`) | machines, logistics, building, parts, gadgets | the crafting table: Steel, copper ingot, Steel over planks, crafting table, planks |
 | Aviation Station | airships, flight | the bench: 3 wool over the bench's own recipe |
 | Mech Workshop | mechs, mech_gear, vehicles | the bench: 4 Steel, 2 copper ingots and a piston round a crafting table |
 
 What only flying needs is at the Aviation Station. Parts that any moving machine shares (physics assembler, bearings, ropes, handles) are on the bench's
-contraptions page. Offroad's wheels and drills are at the Mech Workshop.
+machines page. Technical things that fit no other page (radios, old world gear, the pet drone) go on gadgets. Offroad's wheels and drills are at the Mech Workshop.
 The bench's recipe unlocks with the first Steel, the other two with the bench.
 
 - The recipes stay ordinary crafting recipes, so mechanical crafters and the vanilla crafter still make them, and datapacks change them as before.

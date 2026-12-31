@@ -20,10 +20,10 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Our crafting tables. Each has its own pages of the recipe book, and a page belongs to one table. */
+/** Our crafting tables. Each has its own pages of the recipe book (five at most, or their tabs hang below it), and a page belongs to one table. */
 public enum Station {
     /** Shown as Engineering Bench; its id keeps the first name, so tables that stand somewhere stay. */
-    ENGINEERING("engineering_table", "engineering", List.of("machines", "contraptions", "logistics", "building", "parts"),
+    ENGINEERING("engineering_table", "engineering", List.of("machines", "logistics", "building", "parts", "gadgets"),
             box(0, 10, 0, 16, 12, 16), box(.5, 0, .5, 4.5, 10, 4.5), box(11.5, 0, .5, 15.5, 10, 4.5), box(.5, 0, 11.5, 4.5, 10, 15.5), box(11.5, 0, 11.5, 15.5, 10, 15.5),
             box(2, 4, 1.5, 8, 10, 14), box(8, 2.5, 2, 14, 7, 14), box(5.5, 12, 6, 15.5, 14, 10), box(5.5, 12, 10, 15.5, 16, 13.5), box(1, 12, 1, 4, 15, 5)),
     AVIATION("aviation_station", "aviation", List.of("airships", "flight"),

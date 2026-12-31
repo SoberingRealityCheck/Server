@@ -382,7 +382,7 @@ def tag(path, *values):
 
 
 # Made at the Engineering Table, where the pack has one.
-write(DATA / "elysium_radio/engineering/radio.json", {"machines": ["elysium_radio:"]})
+write(DATA / "elysium_radio/engineering/radio.json", {"gadgets": ["elysium_radio:"]})
 
 masts = [f"elysium_radio:{b}" for b in BLOCKS[:2]]
 tag("elysium_radio/tags/item/transmitter_tubes.json", {"id": TUBE, "required": False})

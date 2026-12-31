@@ -30,9 +30,9 @@ public final class ElysiumCraftingClient implements ClientModInitializer {
         tabs.add(new TabInfo(new ItemStack(Items.COMPASS), Optional.empty(), ALL.get(station)));
         station.pages.forEach((name, category) -> tabs.add(new TabInfo(new ItemStack(switch (name) {
             case "machines" -> icon("create:cogwheel", Items.PISTON);
-            case "contraptions" -> icon("simulated:physics_assembler", Items.SLIME_BLOCK);
             case "logistics" -> icon("create:andesite_funnel", Items.HOPPER);
             case "building" -> icon("create:copper_shingles", Items.BRICKS);
+            case "gadgets" -> icon("elysium_radio:walkie_talkie", Items.SPYGLASS);
             case "airships" -> icon("aeronautics:andesite_propeller", Items.FEATHER);
             case "flight" -> icon("simulated:steering_wheel", Items.CLOCK);
             case "mechs" -> icon("create:mechanical_arm", Items.ARMOR_STAND);
