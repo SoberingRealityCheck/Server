@@ -12,8 +12,8 @@ final class Bridge extends Ruin {
     private final int spans;
 
     /** From one end to the other, with the lane's height at each. */
-    Bridge(double ax, double az, double from, double bx, double bz, double to, long seed, double gloom, Noise noise, Decay decay, DoubleBinaryOperator land) {
-        super((int) Math.floor((ax + bx) / 2), (int) Math.floor((az + bz) / 2), (int) Math.ceil(Math.hypot(bx - ax, bz - az) / 2) + 6, seed, gloom, noise, decay, land);
+    Bridge(double ax, double az, double from, double bx, double bz, double to, long seed, double gloom, boolean lived, Noise noise, Decay decay, DoubleBinaryOperator land) {
+        super((int) Math.floor((ax + bx) / 2), (int) Math.floor((az + bz) / 2), (int) Math.ceil(Math.hypot(bx - ax, bz - az) / 2) + 6, seed, gloom, lived, noise, decay, land);
         this.ax = ax; this.az = az; this.bx = bx; this.bz = bz; this.from = from; this.to = to;
         run = Math.hypot(bx - ax, bz - az);
         spans = Math.max(1, (int) Math.round(run / 13));

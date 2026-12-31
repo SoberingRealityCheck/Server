@@ -38,6 +38,10 @@ datapacks and the map's version. The generator keeps to the notes, so rock, air 
 ground. New land leans to meet land of another edition over 48 to 192 blocks. Treetops, and ruins of up to 256 columns that
 a player saw one end of, are saved whole once players have left.
 
+A new kind of ruin or landform would appear in a line across land that players know. Its rule can ask `older("kind", x, z,
+reach)`: whether a column within reach was visited before the world first had that kind. The first edition with it is noted in
+`explored/since.txt`, and visited places stay without it for good.
+
 Check it with `experiments/earth/tools/joins.py` (raised, lowered and slightly different maps).
 
 Before a release that changes the generator, plants, structures or the map, run `experiments/earth/tools/audit.py` on a copy of
