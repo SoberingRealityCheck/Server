@@ -1500,6 +1500,7 @@ public final class FarRenderer {
         drawCount.begin();
         FarGpuTimers.frame();
         frame++;
+        if (gpu != null) gpu.frame();
         long now = System.nanoTime();
         frameNanos = Math.min(now - frameStart, 1_000_000_000L);
         frameStart = now;
@@ -2353,7 +2354,8 @@ public final class FarRenderer {
     /** Takes the columns wholly behind nearer ground out of the {@code count} in view; returns how many are left. */
     private int dropHidden(int count, Vec3 position) {
         if (hidden.length < count) hidden = new boolean[Math.max(count, hidden.length * 2)];
-        if (horizon.hide(behind, count, position.x, position.y, position.z, hidden) == 0) return count;
+        int missing = findGaps();
+        if (horizon.hide(behind, count, gaps, missing, position.x, position.y, position.z, hidden) == 0) return count;
         int kept = 0;
         if (CHECK_HORIZON) left.clear();
         for (int i = 0; i < count; i++) {
@@ -2390,9 +2392,44 @@ public final class FarRenderer {
         GL15C.glEndQuery(GL15C.GL_SAMPLES_PASSED);
         GL11C.glDepthMask(true);
         GL11C.glColorMask(true, true, true, true);
-        Cubic.LOGGER.info("far horizon: {} of {} columns left out, {} pixels of them would show", hiddenCount, shown + hiddenCount,
-                GL15C.glGetQueryObjecti(checkQuery, GL15C.GL_QUERY_RESULT));
+        Cubic.LOGGER.info("far horizon: {} of {} columns left out, {} pixels of them would show, {} squares with gaps", hiddenCount, shown + hiddenCount,
+                GL15C.glGetQueryObjecti(checkQuery, GL15C.GL_QUERY_RESULT), gapCount);
     }
+
+    /**
+     * Notes the coarsest level's squares some of whose land is not drawn at any level, as when it is
+     * still to come (see {@link #gaps}); returns how many. Each place is drawn once by the columns
+     * that do not fade in over others, so their areas add up to the square's where nothing is missing.
+     * Kept until a walk or a patch of one changes what is drawn.
+     */
+    private int findGaps() {
+        if (gapPick == pickSerial && gapPatch == walkGeneration) return gapCount;
+        gapPick = pickSerial;
+        gapPatch = walkGeneration;
+        int side = 2 * Far.OUTER + 1, width = Far.width(Far.MAX_LEVEL);
+        if (covered.length != side * side) { covered = new long[side * side]; gaps = new double[6 * side * side]; }
+        java.util.Arrays.fill(covered, 0);
+        for (int w = 0; w < walkCount; w++) {
+            Column column = drawn.get(walkOrder[w]);
+            if (column.fade == FarGpu.FADE_IN) continue;
+            int x = Far.column(column.x0, Far.MAX_LEVEL) - walkPx + Far.OUTER, z = Far.column(column.z0, Far.MAX_LEVEL) - walkPz + Far.OUTER;
+            if (x >= 0 && x < side && z >= 0 && z < side) covered[z * side + x] += 1L << 2 * column.level;
+        }
+        gapCount = 0;
+        for (int z = 0; z < side; z++) for (int x = 0; x < side; x++) {
+            if (covered[z * side + x] >= 1L << 2 * Far.MAX_LEVEL) continue;
+            int at = gapCount++ * 6;
+            gaps[at] = (double) (walkPx - Far.OUTER + x) * width;
+            gaps[at + 2] = (double) (walkPz - Far.OUTER + z) * width;
+            gaps[at + 3] = gaps[at] + width;
+            gaps[at + 5] = gaps[at + 2] + width;
+        }
+        return gapCount;
+    }
+
+    private long[] covered = new long[0];
+    private double[] gaps = new double[0];
+    private int gapCount, gapPick = -1, gapPatch;
 
     private final FarHorizon horizon = new FarHorizon();
     private boolean[] hidden = new boolean[4096];

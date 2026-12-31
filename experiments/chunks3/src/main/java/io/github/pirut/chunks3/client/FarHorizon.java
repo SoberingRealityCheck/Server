@@ -19,7 +19,8 @@ import java.util.Arrays;
  * <p>Ground only blocks what comes to it from above, through a surface that is drawn. While a
  * column swaps levels it is dithered, and a line of sight can pass through it into the hill behind,
  * whose ground has no face there. So a direction that crosses one, unless nearer ground hides it,
- * takes in no more ground beyond it until the swap is over ({@link #holes}).
+ * takes in no more ground beyond it until the swap is over ({@link #holes}). Where
+ * land has not arrived yet there is no surface at all: a direction to such a gap takes in no ground.
  */
 final class FarHorizon {
     static final boolean ON = !"false".equals(System.getProperty("chunks3.far.horizon"));
@@ -34,7 +35,7 @@ final class FarHorizon {
     private final double[] slopes = new double[BINS];
     /** Per direction, the steepest rise over run to any column nearer than the ground taken in that is swapping levels. */
     private final double[] holes = new double[BINS];
-    /** The columns swapping levels, by how near each comes; in that order in {@link #swapAt}. */
+    /** The columns swapping levels, and the gaps (their places' complements), by how near each comes; in that order in {@link #swapAt}. */
     private double[] swapFrom = new double[64];
     private int[] swapAt = new int[64];
     private double[] until = new double[4096];
@@ -54,8 +55,11 @@ final class FarHorizon {
         boolean swapping(int i);
     }
 
-    /** Marks in {@code hidden} those of the {@code count} columns that can not show from the camera; returns how many. */
-    int hide(Columns columns, int count, double cx, double cy, double cz, boolean[] hidden) {
+    /**
+     * Marks in {@code hidden} those of the {@code count} columns that can not show from the camera; returns how many.
+     * {@code gaps} holds the boxes (six bounds each) of {@code gapCount} squares where some land is missing.
+     */
+    int hide(Columns columns, int count, double[] gaps, int gapCount, double cx, double cy, double cz, boolean[] hidden) {
         Arrays.fill(slopes, Double.NEGATIVE_INFINITY);
         if (until.length < count) until = new double[Math.max(count, until.length * 2)];
         double[] boxes = columns.boxes();
@@ -67,7 +71,7 @@ final class FarHorizon {
             least = Math.min(least, Math.sqrt(columns.distance(i)) - 0.7072 * width);
             until[i] = least;
         }
-        int swaps = swaps(columns, count), swapped = 0;
+        int swaps = swaps(columns, count, gaps, gapCount, cx, cz), swapped = 0;
         Arrays.fill(holes, Double.NEGATIVE_INFINITY);
         int found = 0, taken = 0;
         for (int i = 0; i < count; i++) {
@@ -78,6 +82,7 @@ final class FarHorizon {
                 if (hidden[taken]) continue;
                 for (double reach = Math.sqrt(columns.distance(taken)) + 0.7072 * width; swapped < swaps && swapFrom[swapped] <= reach; swapped++) {
                     int swap = swapAt[swapped];
+                    if (swap < 0) { gap(gaps, ~swap * 6, cx, cz); continue; }
                     span(boxes, columns.box(swap), columns.top(swap), Math.sqrt(columns.distance(swap)), cx, cy, cz, true);
                 }
                 take(columns.blocks(taken), boxes[at], boxes[at + 2], width, cx, cy, cz);
@@ -88,23 +93,62 @@ final class FarHorizon {
         return found;
     }
 
-    /** Lists the columns swapping levels, nearest edge first; returns how many. */
-    private int swaps(Columns columns, int count) {
+    /** Lists the columns swapping levels and the gaps, nearest edge first; returns how many. */
+    private int swaps(Columns columns, int count, double[] gaps, int gapCount, double cx, double cz) {
         int swaps = 0;
         double[] boxes = columns.boxes();
         for (int i = 0; i < count; i++) {
             if (!columns.swapping(i)) continue;
-            if (swaps == swapAt.length) {
-                swapAt = Arrays.copyOf(swapAt, swaps * 2);
-                swapFrom = Arrays.copyOf(swapFrom, swaps * 2);
-            }
-            int at = columns.box(i), k = swaps++;
-            double from = Math.sqrt(columns.distance(i)) - 0.7072 * (boxes[at + 3] - boxes[at]);
-            for (; k > 0 && swapFrom[k - 1] > from; k--) { swapFrom[k] = swapFrom[k - 1]; swapAt[k] = swapAt[k - 1]; }
-            swapFrom[k] = from;
-            swapAt[k] = i;
+            int at = columns.box(i);
+            add(i, swaps++, Math.sqrt(columns.distance(i)) - 0.7072 * (boxes[at + 3] - boxes[at]));
         }
+        for (int i = 0; i < gapCount; i++) {
+            int at = i * 6;
+            double dx = Math.max(0, Math.max(gaps[at] - cx, cx - gaps[at + 3])), dz = Math.max(0, Math.max(gaps[at + 2] - cz, cz - gaps[at + 5]));
+            add(~i, swaps++, Math.sqrt(dx * dx + dz * dz));
+        }
+        sortSwaps(swaps);
         return swaps;
+    }
+
+    /** Lists one more after the {@code size} listed. */
+    private void add(int what, int size, double from) {
+        if (size == swapAt.length) {
+            swapAt = Arrays.copyOf(swapAt, size * 2);
+            swapFrom = Arrays.copyOf(swapFrom, size * 2);
+        }
+        swapFrom[size] = Math.max(0, from);
+        swapAt[size] = what;
+    }
+
+    /** Puts the {@code count} listed in order, nearest first. */
+    private void sortSwaps(int count) {
+        if (order.length < count) order = new long[swapAt.length];
+        // A distance's bits as a float sort as it does, zero and up; under them its place.
+        for (int i = 0; i < count; i++) order[i] = (long) Float.floatToIntBits((float) swapFrom[i]) << 32 | swapAt[i] & 0xFFFFFFFFL;
+        Arrays.sort(order, 0, count);
+        for (int i = 0; i < count; i++) {
+            swapFrom[i] = Float.intBitsToFloat((int) (order[i] >>> 32));
+            swapAt[i] = (int) order[i];
+        }
+    }
+
+    private long[] order = new long[64];
+
+    /** Notes a gap in {@link #holes}, however high, in every direction it spans. */
+    private void gap(double[] gaps, int at, double cx, double cz) {
+        double x0 = gaps[at] - cx, z0 = gaps[at + 2] - cz, x1 = gaps[at + 3] - cx, z1 = gaps[at + 5] - cz;
+        if (x0 <= 0 && x1 >= 0 && z0 <= 0 && z1 >= 0) { Arrays.fill(holes, Double.POSITIVE_INFINITY); return; }
+        // Seen from outside, a square spans less than half a turn: its corners lie within that of its middle.
+        double middle = direction(x0 + x1, z0 + z1), from = 0, to = 0;
+        for (int corner = 0; corner < 4; corner++) {
+            double turn = direction((corner & 1) == 0 ? x0 : x1, corner < 2 ? z0 : z1) - middle;
+            if (turn > BINS / 2) turn -= BINS;
+            else if (turn < -BINS / 2) turn += BINS;
+            from = Math.min(from, turn);
+            to = Math.max(to, turn);
+        }
+        for (int bin = (int) Math.floor(middle + from), last = (int) Math.floor(middle + to); bin <= last; bin++) holes[bin & BINS - 1] = Double.POSITIVE_INFINITY;
     }
 
     /**
