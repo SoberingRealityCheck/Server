@@ -34,6 +34,8 @@ final class CubeBuffer implements AutoCloseable {
     int indexCount;
     /** How many of the indices, from the first, cast shadows. Only counted for a shader pack. */
     int casting;
+    /** The quads by the way they face, or null when they are in no such order. */
+    @Nullable FaceGroups groups;
     /** Whether the vertices are in a shader pack's wider format. */
     boolean extended;
 
