@@ -31,6 +31,8 @@ ELE=R('5b412e 7a6146 907a56 baa16a dbcc83 ebe3a1 fff8c3 fcfcfc')
 NIT=R('151523 1d1e34 272948 343865 474f84 6a75a7 9aa4c8 d0d5e7')
 ADA=R('140e12 21181b 2e2629 3d3639 4d494d 6d686c 9a9398 d4ccd0')
 WINE=R('17090d 260e15 3a151f 51202c 6c2e3c 8c4453 b36d78 dcadb2')
+MOSS=R('1d2416 2b3620 3f4c2b 566637 70824a 8f9f66 b3be8c d9deb8')
+WOD=R('33210f 47300f 5f431a 785826 957135 b18c4a cda968 e9cf97')
 # metal, cloth of the grip, wood, band at the end of the grip, binding under a spear's head
 SETS={
  'copper':dict(ns='minecraft',metal=COP,cloth=AEG,wood=LEA,band=(COT,5),tie=AEG),
@@ -42,6 +44,7 @@ SETS={
  'shakudo':dict(ns='matcha',metal=SHK,cloth=SAGE,wood=SHK,rim=(3,0),tie=SAGE,tone=(5,4,3)),
  'electrum':dict(ns='matcha',metal=ELE,cloth=NIT,wood=NIT,wd=-1,rim=(3,1),tie=NIT,tone=(6,5,4)),
  'netherite':dict(ns='minecraft',metal=ADA,cloth=WINE,wood=ADA,tie=WINE,tone=(6,5,4)),
+ 'wooden':dict(ns='minecraft',metal=WOD,cloth=LEA,wood=LEA,wd=-1,tie=MOSS,tone=(6,5,4)),   # the forager's: hide and moss
 }
 BLK=(20,17,20)
 class Pic:
@@ -68,7 +71,8 @@ GRIP={'copper': 'mmccccccccbbwwwwwwwwwwww',
  'hepatizon': 'mmccccrrccccwwwwwwwwwwww',
  'shakudo': 'mmxxxxxxxxxxxxwwwwwwwwww',
  'electrum': 'mmmccccccmmcccccccccccccc',
- 'netherite': 'mmmcccccwwwwwwwwwwwwwwww'}
+ 'netherite': 'mmmcccccwwwwwwwwwwwwwwww',
+ 'wooden': 'wwccccccwwwwwwwwwwwwwwww'}
 # Ornaments, in a tool's own pixels: row: (first column, pixels). Digits are the tie's cloth, letters the set's ink. Every kind of tool and
 # weapon has its own in every set and none is used twice (Clay, 2026-12-31); most swords have their guard instead. 'm' holds rows repeated across the handle.
 def ring(a,b,c):return {'m':{9:(7,a+a+c),10:(7,b+b+c),11:(7,c+c)}}
@@ -82,6 +86,7 @@ INK={
 'shakudo':dict(m=SHK[6],M=SHK[4],n=SHK[2],o=SHK[0]),
 'electrum':dict(E=ELE[7],e=ELE[5],f=ELE[4],r=ELE[1],n=NIT[1]),
 'netherite':dict(m=ADA[7],M=ADA[5],n=ADA[3],o=ADA[0]),
+'wooden':dict(r=ROPE[6],R=ROPE[3],o=LEA[0],c=BRICK[5],C=BRICK[3],p=COT[6],q=COT[3],n=WOD[6],N=WOD[3]),
 }
 ORN={
 'copper':{'axe':{7:(6,'oo'),8:(6,'ovVo'),9:(6,'ovvVo'),10:(7,'oVVo'),11:(8,'oo'),12:(9,'52'),13:(9,'552'),14:(9,'52'),15:(8,'p2')},   # collar and sash
@@ -148,6 +153,11 @@ ORN={
  'spear':{10:(8,'551'),11:(8,'54.5'),12:(8,'41.54'),13:(8,'5..41'),14:(8,'1..5')},           # two tatters
  'shovel':{10:(8,'mo'),11:(9,'mo'),12:(8,'mo'),13:(9,'mo'),14:(8,'mMo'),15:(8,'ooo')},  # a chain
  'hoe':{12:(6,'o'),13:(5,'mMo'),14:(6,'mMo'),15:(6,'omo')}},                            # a claw at the butt
+'wooden':{'axe':{10:(8,'51'),11:(8,'652'),12:(8,'5652'),13:(9,'542'),14:(10,'2')},          # a leaf
+ 'pickaxe':{'m':{7:(8,'rR'),8:(7,'rR')},10:(8,'r'),11:(8,'rR'),12:(9,'R')},                   # rope lashing with a loose end
+ 'shovel':{'m':{8:(8,'52'),9:(7,'52')},10:(8,'541'),11:(8,'41')},                             # a collar of moss
+ 'hoe':{10:(8,'o'),11:(7,'cCCo'),12:(6,'cpCCCo'),13:(7,'qpqo'),14:(8,'pq'),15:(8,'qo')},       # a mushroom
+ 'spear':{10:(8,'52'),11:(8,'4.52'),12:(9,'52'),13:(8,'52'),14:(9,'4')}},                     # a trailing vine
 }
 def wear(p,s,k,t='axe',dx=0,dy=0):
     O=ORN[k][t];a=s['tie']
@@ -212,6 +222,9 @@ def sword(k):
         guard,gc=g(lambda d,q:abs(q)<=3 and -4<=d<=-2,lambda d,q:m[5])
     elif k=='electrum':                                     # moth wings for a guard
         guard,gc=g(lambda d,q:abs(q)<=6 and -5+(abs(q)>5)<=d<=(-2 if abs(q)<3 else 0) ,lambda d,q:NIT[3] if abs(q)==4 and d in(-3,-2) else m[6 if q<0 else 5])
+    elif k=='wooden':                                       # a practice sword, its guard bound with rope
+        blade=lambda d,q:abs(q)<=2 and d+abs(q)<=13
+        guard,gc=g(lambda d,q:abs(q)<=4 and -4<=d<=-2,lambda d,q:ROPE[5 if q%2 else 3])
     elif k=='netherite':                                    # broad and black, a dark channel, hooks for a guard
         blade=lambda d,q:abs(q)<=3 and d+abs(q)<=15
         col=lambda d,q:m[7 if q==-2 else 5 if q==-1 else 2 if q==0 else 4]
@@ -224,7 +237,7 @@ def sword(k):
                 d,q=x-y,x+y-15
                 if d>=-3 and blade(d,q) and not blade(d-1,q-1):p.im.putpixel((x,y),m[7]+(255,))
     shaft(p,s,-15,GRIP[k][:3]+GRIP[k][3:].replace('w','c'),-5)
-    p.part(up(guard),up(gc),(BONE[1],BONE[0]) if k=='iron' else (SNOW[1],SNOW[0]) if k=='diamond' else (VER[1],VER[0]) if k=='copper' else r)
+    p.part(up(guard),up(gc),(BONE[1],BONE[0]) if k=='iron' else (SNOW[1],SNOW[0]) if k=='diamond' else (VER[1],VER[0]) if k=='copper' else (ROPE[1],ROPE[0]) if k=='wooden' else r)
     if k=='shakudo':wear(p,s,k,'sword')
     return p.im
 def spear(k,n=16):
@@ -336,7 +349,7 @@ def main(D,out=None):
     from PIL import ImageDraw
     sheet=Image.new('RGB',(9*110+10,len(SETS)*110+10),(120,120,125))
     for r,(k,s) in enumerate(SETS.items()):
-        for c,t in enumerate(TOOLS+('spear_in_hand',)+(() if k=='golden' else BOTH)):
+        for c,t in enumerate(TOOLS+('spear_in_hand',)+(() if k in('golden','wooden') else BOTH)):
             ns='matcha' if t in BOTH else s['ns'];im=draw(k,t);n=('adamant' if t in BOTH and k=='netherite' else k)+'_'+t;p=f'worn/{ns}/{n}'
             f=f'{D}/textures/item/{p}.png';os.makedirs(os.path.dirname(f),exist_ok=True);im.save(f)
             if k=='copper' and 'spear' not in t:           # the wear at which it turns is Matcha's
