@@ -45,11 +45,22 @@ final class Beam {
         });
     }
 
-    /** A gun's sight: a hair of red and a dot where it falls, no more. */
-    static void sight(PoseStack pose, SubmitNodeCollector out, Vec3 a, Vec3 b, float width) {
-        Vec3 dot = b.subtract(a).normalize().scale(0.05 + width);
-        out.submitCustomGeometry(pose, RenderTypes.lightning(), (at, to) -> strip(at, to, a, b, width, 150));
-        out.submitCustomGeometry(pose, LIGHT, (at, to) -> bar(at, to, b.subtract(dot), b, 0.03f + width * 2, 0xFFE03018));
+    /** A lamp seen end on: a small star of light turned to the viewer, never smaller than the eye can find from afar. */
+    static void glare(PoseStack pose, SubmitNodeCollector out, Vec3 at, Vec3 eye, float wide, boolean hot) {
+        Vec3 to = eye.subtract(at);
+        double k = wide * Math.max(1, to.length() / 16);
+        Vec3 n = to.normalize(), x = n.cross(new Vec3(0, 1, 0)).normalize(), y = x.cross(n), c = at.add(n.scale(0.25));
+        int color = hot ? 0xFFFFF4DC : 0xFFFF8A2A;
+        out.submitCustomGeometry(pose, LIGHT, (p, v) -> {
+            for (int i = 0; i < 4; i++) {
+                double a = i * Math.PI / 4, l = k * (i % 2 == 0 ? 0.62 : 0.3), t = k * 0.085;
+                Vec3 u = x.scale(Math.cos(a)).add(y.scale(Math.sin(a))), w = n.cross(u);
+                // a thin diamond: from tip to tip, thickest in the middle
+                for (Vec3 q : new Vec3[] {u.scale(l), w.scale(t), u.scale(-l), w.scale(-t), w.scale(-t), u.scale(-l), w.scale(t), u.scale(l)})
+                    v.addVertex(p, (float) (c.x + q.x), (float) (c.y + q.y), (float) (c.z + q.z)).setColor(color).setUv(0.5f, 0.5f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0)
+                            .setNormal(p, (float) n.x, (float) n.y, (float) n.z);
+            }
+        });
     }
 
     static void tracer(PoseStack pose, SubmitNodeCollector out, Vec3 a, Vec3 b, float width) {

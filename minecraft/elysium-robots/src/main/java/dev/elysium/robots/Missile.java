@@ -3,70 +3,97 @@ package dev.elysium.robots;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.ThrowableProjectile;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** Goes up, tips over and comes down after somebody. It turns no quicker than it must, so a late step aside loses it, and a blow or an arrow sets it off early. */
+/**
+ * Climbs, flies over to somebody under a thick white trail, whistling quicker the nearer it is, then picks the spot they
+ * stand on, rings it, and comes down there and nowhere else. Out of the ring is out of danger. A shield held towards
+ * whoever sent it stops the blast; a blow or an arrow sets it off early, and then it does next to nothing.
+ */
 public class Missile extends ThrowableProjectile {
-    static final float HIT = 9;
-    private static final double BURST = 2.6, SPEED = 0.95, TURN = 0.105;
-    private static final int CLIMB = 13, FUEL = 90;
+    static final float HIT = 8;
+    /** Blocks a tick, and how sharply it turns: slow enough to follow with the eye. */
+    private static final double BURST = 2.4, SPEED = 0.55, TURN = 0.07;
+    /** How far over them it flies, and how near above them it picks its spot. */
+    private static final double OVER = 11, NEAR = 5;
+    private static final int CLIMB = 13, FUEL = 220;
     private LivingEntity after;
-    private double weave;
-    private boolean over;
-    private int tipped = -99;
+    /** The spot it has picked. */
+    private Vec3 spot;
+    private int whistle;
 
     public Missile(EntityType<? extends Missile> type, Level level) { super(type, level); }
 
-    void send(Vec3 from, Vec3 way, LivingEntity after, double weave) {
+    void send(Vec3 from, Vec3 way, LivingEntity after) {
         setPos(from);
         setDeltaMovement(way);
         this.after = after;
-        this.weave = weave;
     }
 
     @Override protected void defineSynchedData(SynchedEntityData.Builder b) { }
     @Override protected double getDefaultGravity() { return 0; }
     @Override protected boolean canHitEntity(Entity e) { return Machine.fair(e) && super.canHitEntity(e); }
     @Override public boolean isPickable() { return true; }
-    @Override public float getPickRadius() { return 0.35f; }
+    @Override public float getPickRadius() { return 0.6f; }
 
     @Override
     public void tick() {
         Vec3 going = getDeltaMovement();
         super.tick();
         if (level().isClientSide()) {
-            Vec3 tail = position().add(0, 0.15, 0).subtract(going.normalize().scale(0.5));
-            level().addParticle(ParticleTypes.FLAME, tail.x, tail.y, tail.z, 0, 0, 0);
-            level().addParticle(ParticleTypes.LARGE_SMOKE, tail.x, tail.y, tail.z, 0, 0.01, 0);
+            Vec3 tail = position().add(0, 0.2, 0).subtract(going.normalize().scale(0.9));
+            for (int i = 0; i < 5; i++) {
+                Vec3 p = tail.subtract(going.scale(i / 5.0));
+                level().addAlwaysVisibleParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, true, p.x + random.nextGaussian() * 0.07, p.y + random.nextGaussian() * 0.07, p.z + random.nextGaussian() * 0.07, 0, 0.002, 0);
+            }
+            level().addAlwaysVisibleParticle(ParticleTypes.FLAME, true, tail.x, tail.y, tail.z, -going.x * 0.1, -going.y * 0.1, -going.z * 0.1);
             return;
         }
         if (!(level() instanceof ServerLevel level) || isRemoved()) return;
-        if (tickCount > FUEL + 60) { burst(level, position(), true); return; }
-        if (tickCount < CLIMB || after == null || !after.isAlive()) { setDeltaMovement(going); return; }
+        if (tickCount > FUEL + 80) { burst(level, position(), true); return; }
+        if (spot == null) sing();
+        if (tickCount < CLIMB || spot == null && (after == null || !after.isAlive())) { setDeltaMovement(going); return; }
         if (tickCount > FUEL) { setDeltaMovement(going.scale(0.98).add(0, -0.05, 0)); return; }
-        double w = Math.sin(tickCount * 0.35 + weave * 5) * 0.12;
-        // over whatever they are behind, and down on them once it is near enough above
-        Vec3 aim = after.getBoundingBox().getCenter().subtract(position());
-        double flat = aim.horizontalDistance();
-        if (flat > 4.5 && !over) aim = aim.add(0, 7, 0); else if (!over) { over = true; tipped = tickCount; }
-        Vec3 way = going.normalize(), to = aim.normalize().add(new Vec3(-way.z, 0, way.x).scale(w)).normalize();
-        double off = Math.acos(Math.clamp(way.dot(to), -1, 1));
+        Vec3 way = going.normalize(), aim;
+        if (spot == null) {
+            aim = after.position().add(0, OVER, 0).subtract(position());
+            if (aim.horizontalDistance() < NEAR && (aim.y < 3 || tickCount > FUEL / 2)) pick(level);
+        }
+        aim = spot != null ? spot.subtract(position()) : after.position().add(0, OVER, 0).subtract(position());
+        double off = Math.acos(Math.clamp(way.dot(aim.normalize()), -1, 1));
         if (off > 1e-3) {
-            // round towards them, so far and no further
-            double k = Math.min(1, (over && tickCount < tipped + 12 ? TURN * 3 : TURN) / off);
-            Vec3 next = way.scale(1 - k).add(to.scale(k));
+            // round towards it, so far and no further
+            double k = Math.min(1, (spot != null ? TURN * 3 : TURN) / off);
+            Vec3 next = way.scale(1 - k).add(aim.normalize().scale(k));
             way = next.lengthSqr() < 1e-4 ? way.add(0.2, 0, 0.1).normalize() : next.normalize();
         }
-        setDeltaMovement(way.scale(Math.min(SPEED, going.length() + 0.03)));
+        setDeltaMovement(way.scale(going.length() + Mth.clamp(SPEED - going.length(), -0.03, 0.03)));
         needsSync = true;
-        if (tickCount % 6 == 0 && distanceTo(after) < 12) playSound(ElysiumRobots.LOCK, 1, 1.7f);       // quicker beeps would only be noise: one, as it closes
+    }
+
+    /** The ground under them as they stand now, ringed for as long as the way down takes. */
+    private void pick(ServerLevel level) {
+        Vec3 feet = after.position().add(0, 0.3, 0);
+        HitResult floor = level.clip(new ClipContext(feet, feet.subtract(0, 12, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, this));
+        spot = floor.getLocation();
+        Mark.put(level, spot, BURST, (int) (spot.distanceTo(position()) / SPEED) + 6);
+        playSound(ElysiumRobots.LOCK, 3, 1.25f);
+    }
+
+    private void sing() {
+        if (after == null || --whistle > 0) return;
+        double far = distanceTo(after);
+        whistle = Mth.clamp((int) (far / 2.5), 4, 14);
+        playSound(ElysiumRobots.WHISTLE, 2.5f, (float) Mth.clamp(1.7 - far / 45, 0.8, 1.6));
     }
 
     @Override
@@ -84,6 +111,6 @@ public class Missile extends ThrowableProjectile {
 
     private void burst(ServerLevel level, Vec3 at, boolean armed) {
         discard();
-        Shell.burst(level, this, getOwner(), at, armed ? HIT : HIT * 0.35f, BURST);
+        Shell.burst(level, this, getOwner(), at, armed ? HIT : HIT * 0.12f, BURST, getOwner() == null ? null : getOwner().position());
     }
 }

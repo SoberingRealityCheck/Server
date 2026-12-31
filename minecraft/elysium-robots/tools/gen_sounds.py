@@ -78,13 +78,25 @@ def swing(rng): return mix((whine(rng, 160, 460, .34), 0, .8), (clank(rng, 260),
 def hum(rng): return mix((tone(np.full(int(SR * .3), rng.uniform(180, 215)), .8) * env(int(SR * .3), .005, .22), 0, .8), (noise(rng, .25, 2500, 9000, .04), 0, .5))
 def shatter(rng): return hall(mix((whine(rng, 900, 60, .8), 0, .8), (noise(rng, .6, 1800, 9000, .15), 0, .9), (np.tanh(3 * thud(rng, 46, .6, .1)), 0, .8)), rng, .4)
 def kindle(rng): return mix((whine(rng, 60, 210, .7), 0, .8), (noise(rng, .3, 2500, 8000, .1), .45, .3))
+def wind(rng):
+    """the heavy gun taking aim: a whine that climbs for a second and a bit, with ticks that come quicker"""
+    x = mix((whine(rng, 95, 640, 1.05), 0, .9), (whine(rng, 190, 1280, 1.05), 0, .35), (motor(1.05, 70), 0, .35))
+    for i in range(9): x = mix((x, 0, 1), (click(rng), 1.0 * (1 - (1 - i / 9) ** 1.7), .7))
+    return x
+def seat(rng):
+    """and the moment it holds still: one hard bolt, and a high ring that hangs"""
+    n = int(SR * .6); ring = (tone(np.full(n, 1180. * rng.uniform(.99, 1.01)), .8) + .5 * tone(np.full(n, 1770.), .8)) * np.exp(-t_of(n) / .16)
+    return mix((clank(rng, 330), 0, 1), (np.tanh(4 * thud(rng, 90, .2, .04)), 0, .8), (ring, .01, .7))
+def whistle(rng):
+    n = int(SR * .2); return mix((tone(np.geomspace(1500, 1100, n), .6) * env(n, .01, .08), 0, .9), (noise(rng, .2, 900, 5000, .07), 0, .5))
 
 EVENTS = dict(warn=(warn, 4, "Machine takes aim"), lock=(lock, 3, "Sentinel locks on"), lance=(lance, 3, "Lance fires"), cannon=(cannon, 3, "Cannon fires"),
               burst=(burst, 3, "Shell bursts"), slam=(slam, 4, "Something heavy lands"), ram=(ram, 3, "Walker charges"), step=(step, 8, "Heavy footstep"),
               groan=(groan, 7, "Walker groans"), ticking=(ticking, 6, "Sentinel ticks"), vent=(vent, 4, "Something hot is hit"), hurt=(hurt, 5, "Machine struck"),
               death=(death, 3, "Machine breaks"), chirp=(chirp, 10, "Mite chirps"), weld=(weld, 5, "Mite welds"),
               gun=(gun, 6, "Machine gun fires"), spin=(spin, 3, "Barrels spin up"), load=(load, 3, "Mortar loads"), rear=(rear, 3, "Walker rears up"), rake=(rake, 3, "Walker is about to charge"),
-              coil=(coil, 3, "Walker crouches to jump"), swing=(swing, 4, "Walker lifts a leg"), hum=(hum, 4, "Force shield holds"), shatter=(shatter, 3, "Force shield breaks"), kindle=(kindle, 2, "Force shield returns"))
+              coil=(coil, 3, "Walker crouches to jump"), swing=(swing, 4, "Walker lifts a leg"), hum=(hum, 4, "Force shield holds"), shatter=(shatter, 3, "Force shield breaks"), kindle=(kindle, 2, "Force shield returns"),
+              wind=(wind, 2, "Sentinel takes aim"), seat=(seat, 2, "Sentinel holds still"), whistle=(whistle, 3, "Missile closes in"))
 LEVEL = dict(step=.7, ticking=.5, weld=.45, chirp=.6, groan=.8)
 
 if __name__ == "__main__":
@@ -96,7 +108,7 @@ if __name__ == "__main__":
         for i in range(takes):
             x = make(np.random.default_rng([seed, k, i]))
             jobs.append((x / np.abs(x).max() * .9 * LEVEL.get(event, 1), out / f"{event}_{i}.ogg"))
-        far = {"attenuation_distance": 64} if event in ("warn", "lance", "cannon", "lock", "slam", "gun", "spin", "rake", "load", "coil", "shatter") else {}
+        far = {"attenuation_distance": 64} if event in ("warn", "lance", "cannon", "lock", "slam", "gun", "spin", "rake", "load", "coil", "shatter", "wind", "seat", "whistle") else {}
         index[event] = dict(subtitle=f"subtitles.elysium_robots.{event}", sounds=[dict(name=f"elysium_robots:{event}_{i}", **far) for i in range(takes)])
     with ThreadPoolExecutor() as pool: list(pool.map(lambda j: encode(*j), jobs))
     (ASSETS / "sounds.json").write_text(json.dumps(index, indent=1) + "\n")

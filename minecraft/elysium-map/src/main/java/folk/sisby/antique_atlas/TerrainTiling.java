@@ -184,13 +184,13 @@ public class TerrainTiling {
 					possibleTiles[elevationSize][fullLithograph.biomes()[i]] += priorityForBiome(biomeRegistry, biome);
 				} else {
 					Block block = blockPalette.byId(lowLithograph.blocks()[i]);
-					if (block == NetherSurvey.LAVA || block == NetherSurvey.GROUND) { // Elysium's inverted overworld
+					if (block == NetherSurvey.LAVA || block == NetherSurvey.RISEN || block == NetherSurvey.GROUND) { // Elysium's inverted overworld
 						int id = lowLithograph.biomes()[i];
-						if (NetherSurvey.drawsBiome(biomeRegistry.getKey(biomePalette.byId(id)), block == NetherSurvey.LAVA)) {
+						if (NetherSurvey.drawsBiome(biomeRegistry.getKey(biomePalette.byId(id)), block != NetherSurvey.GROUND)) {
 							possibleTiles[elevationSize][id]++;
 							continue;
 						}
-						possibleTiles[elevationSize][biomeCount + CUSTOM_TILES.indexOf(block == NetherSurvey.LAVA ? FeatureTiles.NETHER_LAVA : FeatureTiles.NETHER_GROUND)]++;
+						possibleTiles[elevationSize][biomeCount + CUSTOM_TILES.indexOf(block == NetherSurvey.GROUND ? FeatureTiles.NETHER_GROUND : FeatureTiles.NETHER_LAVA)]++;
 					} else if (block == Blocks.LAVA) { // Lava Sea
 						possibleTiles[elevationSize][biomeCount + CUSTOM_TILES.indexOf(FeatureTiles.TILE_LAVA)] += LAVA_PRIORITY;
 					} else { // Low Floor

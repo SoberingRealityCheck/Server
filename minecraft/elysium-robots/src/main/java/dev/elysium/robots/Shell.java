@@ -58,17 +58,23 @@ public class Shell extends ThrowableProjectile {
     }
 
     /** Everybody near with nothing solid between, less the further off. */
-    static void burst(ServerLevel level, Entity what, Entity owner, Vec3 at, float hit, double wide) {
+    static void burst(ServerLevel level, Entity what, Entity owner, Vec3 at, float hit, double wide) { burst(level, what, owner, at, hit, wide, null); }
+
+    /** @param from where a shield has to face to stop it, if not to where it bursts: what comes from straight above has no side */
+    static void burst(ServerLevel level, Entity what, Entity owner, Vec3 at, float hit, double wide, Vec3 from) {
         level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y, at.z, 2, 0.4, 0.4, 0.4, 0);
         level.sendParticles(ParticleTypes.FLAME, at.x, at.y, at.z, 24, 0.4, 0.4, 0.4, 0.12);
         level.playSound(null, at.x, at.y, at.z, ElysiumRobots.BURST, what.getSoundSource(), 2.5f, 0.9f + level.getRandom().nextFloat() * 0.2f);
-        DamageSource source = new DamageSource(ElysiumRobots.damage(level, "shell"), what, owner);
+        DamageSource source = new DamageSource(ElysiumRobots.damage(level, "shell"), what, owner) {
+            @Override public Vec3 getSourcePosition() { return from == null ? super.getSourcePosition() : from; }
+        };
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(at, at).inflate(wide + 0.5), Machine::fair)) {
             Vec3 middle = e.getBoundingBox().getCenter();
             double far = Math.sqrt(e.getBoundingBox().distanceToSqr(at));
             if (far > wide || level.clip(new ClipContext(at, middle, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, what)).getType() != HitResult.Type.MISS) continue;
             float harm = (float) (hit * (1 - far / wide * 0.7));
-            if (e.hurtServer(level, source, harm) && owner instanceof Machine by && by.getTarget() == e) by.landed(harm);
+            if (!e.hurtServer(level, source, harm)) continue;
+            if (owner instanceof Machine by && by.getTarget() == e) by.landed(harm);
             Machine.fling(e, middle.subtract(at).normalize().scale(0.45).add(0, 0.2, 0));
         }
     }

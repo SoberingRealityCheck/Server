@@ -42,7 +42,10 @@ abstract class MachineRenderer<T extends LivingEntity & Seeded> extends EntityRe
         float glow;
         Vec3 beamFrom, beamTo;
         float beamWidth;
-        boolean beamHot;
+        /** A lamp that glares at whoever looks into it: where, how wide its star is, and whether it burns white. */
+        Vec3 glare;
+        float glareWide;
+        boolean glareHot;
         Field field;
     }
 
@@ -72,6 +75,7 @@ abstract class MachineRenderer<T extends LivingEntity & Seeded> extends EntityRe
         s.parts.clear();
         s.cables.clear();
         s.beamFrom = null;
+        s.glare = null;
         s.wear = Math.floorMod(e.look(), WEARS);
         s.hurt = e.hurtTime > 0;
         // the eye goes out as it falls
@@ -94,8 +98,9 @@ abstract class MachineRenderer<T extends LivingEntity & Seeded> extends EntityRe
             });
         }
         if (s.beamFrom != null && !Beam.shadows()) {
-            if (s.beamHot) Beam.tracer(pose, out, s.beamFrom, s.beamTo, s.beamWidth); else Beam.sight(pose, out, s.beamFrom, s.beamTo, s.beamWidth);
+            Beam.tracer(pose, out, s.beamFrom, s.beamTo, s.beamWidth);
         }
+        if (s.glare != null && !Beam.shadows()) Beam.glare(pose, out, s.glare, camera.pos.subtract(s.x, s.y, s.z), s.glareWide, s.glareHot);
     }
 
     static void add(State s, String part, Matrix4f at) { add(s, part, at, -1); }
