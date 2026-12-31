@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "elysium_flora:aspen_boat",
+    "elysium_flora:larch_boat",
+    "elysium_flora:elm_boat",
+    "elysium_flora:beech_boat"
+  ]
+}

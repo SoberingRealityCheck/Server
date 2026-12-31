@@ -291,6 +291,25 @@ What else we change in the two cozy mods (Joy of Painting, Immersive Melodies):
   the rule for canvas recipes also removed the instruments. Each has a file under `data/`, because Global Packs skips a
   datapack without that folder in single player.
 
+### elysium-fences/
+
+A small partner to Diagonal Fences (both sides):
+
+- Every fence joins diagonally, with no switch (Clay, 2026-12-30). Diagonal Fences alone only looks at fences a player places.
+  `Joining` goes over fences as their land loads (old and generated ones, chunks and 1:1 cubes) and at the end of any tick in
+  which one is set or has a neighbour change. Loading writes straight into the section and does not count as an edit.
+- A fence without a diagonal rail is the ordinary block, so it keeps the snow round its post. One with a rail has no snow property.
+  With it the diagonal fences would be 189,000 block states instead of 21,000, measured at 100 MB more memory in the client and
+  in the server. Clay (2026-12-30): not worth it. It would also need their shapes shared between woods, or the game starts five
+  minutes slower (0c700ffff has both).
+- The 1:1 engine meshes cubes itself and left out snow lying in the same block as a fence, wall or plant. `CubeMesherMixin` draws it.
+- Diagonal Fences only accepts fences with vanilla's five properties. Wilder Wild adds a sixth to every fence, the snow, so on its
+  own the mod does nothing in our pack and says nothing about it. A mixin leaves that property out of the count.
+- With Diagonal Fences gone, saved diagonal fences load as the ordinary fence of the same wood. Never take both out at once.
+
+`build.sh` writes `overrides/mods/elysium_fences.jar`. `test/run.sh` checks standing fences, new ones and the removal in a flat
+world, `test/cubes.sh` the same on the 1:1 world's cubes.
+
 ### elysium-soundscape/
 
 Our own client mod for the small sounds between the big ones. Nothing in the

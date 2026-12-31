@@ -420,6 +420,7 @@ public final class CubeRenderer {
                 if (buffer == null) buffer = mesh.buffers[layer.index()] = new CubeBuffer();
                 buffer.upload(layer.mesh(), layer.extended());
                 buffer.casting = layer.casting();
+                buffer.groups = layer.groups();
                 layer.memory().close();
                 MemoryUtil.memFree(layer.extended());
                 present[layer.index()] = true;
@@ -558,13 +559,29 @@ public final class CubeRenderer {
         List<DynamicUniforms.ChunkSectionInfo> infos = new ArrayList<>();
         List<DynamicUniforms.Transform> transforms = new ArrayList<>();
         List<RenderPass.Draw<GpuBufferSlice[]>> draws = new ArrayList<>();
-        int sequential = 0;
+        int[] sequential = {0};
+        int lit = shadow ? FaceGroups.lit(modelView) : 0;
         for (int n = 0; n < from.size(); n++) {
             Mesh mesh = from.get(backToFront ? from.size() - 1 - n : n);
             CubeBuffer buffer = mesh.buffers[layer];
             if (!drawable(buffer, pack, shadow)) continue;
             int count = shadow ? buffer.casting : buffer.indexCount;
-            int slot = draws.size();
+            FaceGroups groups = buffer.groups;
+            int slot = pack ? transforms.size() : infos.size(), before = draws.size();
+            if (groups == null) {
+                if (buffer.indices == null) sequential[0] = Math.max(sequential[0], count);
+                draws.add(new RenderPass.Draw<>(0, buffer.vertices, buffer.indices, buffer.indexType, 0, count, 0,
+                        (slices, uploader) -> uploader.upload(uniform, slices[slot])));
+            } else {
+                int seen = shadow ? lit : groups.seenFrom(camera.x - mesh.x, camera.y - mesh.y, camera.z - mesh.z);
+                groups.ranges(seen, shadow, (first, quads) -> {
+                    // The quad indices are the same for every quad, so a run starts at its first vertex, not its first index.
+                    sequential[0] = Math.max(sequential[0], quads * 6);
+                    draws.add(new RenderPass.Draw<>(0, buffer.vertices, null, null, 0, quads * 6, first * 4,
+                            (slices, uploader) -> uploader.upload(uniform, slices[slot])));
+                });
+            }
+            if (draws.size() == before) continue;
             if (pack) {
                 transforms.add(new DynamicUniforms.Transform(new Matrix4f(modelView), new Vector4f(1, 1, 1, 1),
                         new Vector3f((float) (mesh.x - camera.x), (float) (mesh.y - camera.y), (float) (mesh.z - camera.z)),
@@ -572,15 +589,13 @@ public final class CubeRenderer {
             } else {
                 infos.add(new DynamicUniforms.ChunkSectionInfo(modelView, mesh.x, mesh.y, mesh.z, 1.0F, width, height));
             }
-            if (buffer.indices == null) sequential = Math.max(sequential, count);
-            draws.add(new RenderPass.Draw<>(0, buffer.vertices, buffer.indices, buffer.indexType, 0, count, 0,
-                    (slices, uploader) -> uploader.upload(uniform, slices[slot])));
         }
+        if (draws.isEmpty()) return;
         GpuBufferSlice[] slices = pack
                 ? RenderSystem.getDynamicUniforms().writeTransforms(transforms.toArray(new DynamicUniforms.Transform[0]))
                 : RenderSystem.getDynamicUniforms().writeChunkSections(infos.toArray(new DynamicUniforms.ChunkSectionInfo[0]));
         RenderSystem.AutoStorageIndexBuffer quads = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
-        GpuBuffer quadIndices = sequential == 0 ? null : quads.getBuffer(sequential);
+        GpuBuffer quadIndices = sequential[0] == 0 ? null : quads.getBuffer(sequential[0]);
         RenderTarget target = (type == ChunkSectionLayer.TRANSLUCENT ? ChunkSectionLayerGroup.TRANSLUCENT : ChunkSectionLayerGroup.OPAQUE).outputTarget();
         RenderPipeline pipeline = !pack || type == ChunkSectionLayer.TRANSLUCENT ? type.pipeline()
                 : type == ChunkSectionLayer.SOLID ? RenderPipelines.SOLID_BLOCK : RenderPipelines.CUTOUT_BLOCK;
@@ -591,7 +606,7 @@ public final class CubeRenderer {
             pass.setPipeline(pipeline);
             // The sampler the game drew its own sections of this group with.
             pass.bindTexture("Sampler0", atlas, CubicClient.LevelFrame.sampler);
-            pass.drawMultipleIndexed(draws, quadIndices, sequential == 0 ? null : quads.type(), List.of(uniform), slices);
+            pass.drawMultipleIndexed(draws, quadIndices, sequential[0] == 0 ? null : quads.type(), List.of(uniform), slices);
         }
     }
 

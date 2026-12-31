@@ -1,0 +1,7 @@
+{
+  "parent": "elysium_flora:block/template_thin_log_arm_down",
+  "textures": {
+    "side": "wilderwild:block/stripped_cypress_log",
+    "end": "wilderwild:block/stripped_cypress_log_top"
+  }
+}

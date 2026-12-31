@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "elysium_flora:block/larch_slab"
+    },
+    "type=double": {
+      "model": "elysium_flora:block/larch_planks"
+    },
+    "type=top": {
+      "model": "elysium_flora:block/larch_slab_top"
+    }
+  }
+}
