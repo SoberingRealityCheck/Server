@@ -176,7 +176,7 @@ public final class EarthCastles implements Built {
         land.fetch(COARSE, seat.x - GROUND, seat.z - GROUND, seat.x + GROUND, seat.z + GROUND);
         climate.apply(seat.x, seat.z);
         double gloom = gloom(seat);
-        return outlines.computeIfAbsent(seat, s -> List.of(s.lived ? village(s, ground(COARSE)) : new Castle(s.x, s.z, s.seed, gloom, noise, climate.apply(s.x, s.z), ground(COARSE))));
+        return outlines.computeIfAbsent(seat, s -> List.of(s.lived ? village(s, ground(COARSE)) : new Castle(s.x, s.z, s.seed, gloom, noise, climate.apply(s.x, s.z), ground(COARSE)).of(whose(s.x, s.z), rival(s.x, s.z))));
     }
 
     /** A castle and what belongs to it, the castle first. */
@@ -184,35 +184,40 @@ public final class EarthCastles implements Built {
         Decay decay = climate.apply(x, z);
         DoubleBinaryOperator ground = ground(CLOSE);
         List<Ruin> domain = new ArrayList<>();
-        Castle castle = new Castle(x, z, seed, gloom, noise, decay, ground);
+        Kingdom whose = whose(x, z), rival = rival(x, z);
+        Castle castle = new Castle(x, z, seed, gloom, noise, decay, ground).of(whose, rival);
         domain.add(castle);
         RandomSource r = RandomSource.create(seed ^ 0x444F4D41494EL);
         double out = castle.looks();
         if (r.nextDouble() < share("village")) {
             int[] at = easy(r, domain, WalledVillage.WIDE, 74, 15, out, 0.9, 290, 520);
-            if (at != null) domain.add(new WalledVillage(at[0], at[1], Math.atan2(z - at[1], x - at[0]), seed + 1, gloom, false, noise, decay, ground));
+            if (at != null) domain.add(new WalledVillage(at[0], at[1], Math.atan2(z - at[1], x - at[0]), seed + 1, gloom, false, noise, decay, ground).of(whose, rival));
         }
         if (r.nextDouble() < share("battlefield")) {
             int[] at = easy(r, domain, Battlefield.WIDE, 60, 14, out, 0.7, 270, 800);
-            if (at != null) domain.add(new Battlefield(at[0], at[1], Math.atan2(z - at[1], x - at[0]), seed + 2, gloom, noise, decay, ground));
+            if (at != null) domain.add(new Battlefield(at[0], at[1], Math.atan2(z - at[1], x - at[0]), seed + 2, gloom, noise, decay, ground).of(whose, rival));
         }
         if (r.nextDouble() < share("hall")) {
             int[] at = easy(r, domain, GrandHall.WIDE, 56, 9, out, Math.PI, 300, AFIELD - GrandHall.WIDE);
-            if (at != null) domain.add(new GrandHall(at[0], at[1], seed + 3, gloom, noise, decay, ground));
+            if (at != null) domain.add(new GrandHall(at[0], at[1], seed + 3, gloom, noise, decay, ground).of(whose, rival));
         }
-        domain.add(new Country(domain, seed + 4, gloom, false, noise, decay, ground, land, free, DATA.getAsJsonObject("country")));
+        domain.add(new Country(domain, seed + 4, gloom, false, noise, decay, ground, land, free, DATA.getAsJsonObject("country")).of(whose, rival));
         for (Ruin one : domain) if (!(one instanceof Country)) System.out.println("[castles] " + one.x + " " + one.base + " " + one.z + (one == castle ? " strength " + (int) strength(COARSE, x, z) : " of " + x + " " + z) + " " + one.plan());
         return domain;
     }
 
+    /** Whose land a domain is on; nobody's where people had seen it before there were kingdoms. */
+    private Kingdom whose(int x, int z) { return older.at("kingdoms", x, z, IN_SIGHT) ? null : Kingdom.at(noise, x, z); }
+    private Kingdom rival(int x, int z) { return whose(x, z) == null ? null : Kingdom.rival(noise, x, z); }
+
     private WalledVillage village(Seat s, DoubleBinaryOperator ground) {
-        return new WalledVillage(s.x, s.z, RandomSource.create(s.seed ^ 0x484156454EL).nextDouble() * 2 * Math.PI, s.seed + 1, 0, true, noise, climate.apply(s.x, s.z), ground);
+        return new WalledVillage(s.x, s.z, RandomSource.create(s.seed ^ 0x484156454EL).nextDouble() * 2 * Math.PI, s.seed + 1, 0, true, noise, climate.apply(s.x, s.z), ground).of(whose(s.x, s.z), rival(s.x, s.z));
     }
 
     /** A village where people still live, and the land that feeds it. */
     private List<Ruin> settle(Seat s) {
         List<Ruin> domain = new ArrayList<>(List.of(village(s, ground(CLOSE))));
-        domain.add(new Country(domain, s.seed + 4, 0, true, noise, climate.apply(s.x, s.z), ground(CLOSE), land, free, HAVEN));
+        domain.add(new Country(domain, s.seed + 4, 0, true, noise, climate.apply(s.x, s.z), ground(CLOSE), land, free, HAVEN).of(whose(s.x, s.z), rival(s.x, s.z)));
         System.out.println("[castles] " + s.x + " " + domain.get(0).base + " " + s.z + " " + domain.get(0).plan());
         return domain;
     }

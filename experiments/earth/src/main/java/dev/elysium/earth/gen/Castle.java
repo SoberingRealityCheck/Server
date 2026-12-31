@@ -378,6 +378,7 @@ final class Castle extends Ruin {
         greatTower(pile, r);
         deadTrees(pile, r);
         ivy(pile, r);
+        flags(pile);
         return pile.finish(this::dug);
     }
 
@@ -769,6 +770,12 @@ final class Castle extends Ruin {
     /** Which way the gate looks, in radians. */
     double looks() { return out; }
 
+    @Override protected List<int[]> flagged() {
+        double c = Math.cos(out), s = Math.sin(out);
+        List<int[]> all = new java.util.ArrayList<>(beside(new double[]{gateX + 22 * c, gateZ + 22 * s}, new double[]{gateX, gateZ}, 0, 5));
+        all.addAll(beside(new double[]{gateX - 15 * c, gateZ - 15 * s}, new double[]{gateX - 30 * c, gateZ - 30 * s}, 0, 5));
+        return all;
+    }
     @Override int[] approach() { return new int[]{(int) Math.floor(gateX + 34 * Math.cos(out)), (int) Math.floor(gateZ + 34 * Math.sin(out))}; }
 
     @Override java.util.Map<String, int[]> landmarks() {

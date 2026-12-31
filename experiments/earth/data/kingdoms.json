@@ -1,0 +1,372 @@
+{
+ "about": "The kingdoms of the after age, in the order of the numbers in kingdoms.gz: a map of 1000 rows by 1125 cells of 8,000 blocks, from -4,400,000 east and -4,000,000 south; the low four bits say whose land it is, the high four who else laid claim to it, 0 for nobody. stone is what their ruins are built of, one drawn for each; dye, trim (material, pattern), banner and signs are their colors; fighter, archer and captain are who still guards them, by the metal of each piece, where banner is their flag worn on the head.",
+ "kingdoms": {
+  "almenar": {
+   "where": "Southern Rockies",
+   "stone": [
+    {"wall": "stone_bricks stone_bricks andesite", "worn": "cracked_stone_bricks", "rubble": "cobblestone", "trim": "calcite", "carved": "chiseled_stone_bricks", "beam": "spruce_log"},
+    {"wall": "andesite stone_bricks polished_andesite", "worn": "andesite", "rubble": "cobblestone", "trim": "polished_diorite", "carved": "chiseled_stone_bricks", "beam": "spruce_log"}
+   ],
+   "dye": "2F5BE0",
+   "trim": ["gold", "rib"],
+   "banner": "blue",
+   "signs": ["circle", "yellow", "triangles_bottom", "yellow"],
+   "fighter": {
+    "kind": "stray",
+    "wear": {"head": "chainmail", "chest": "steel", "legs": "steel", "feet": "steel"},
+    "hand": "iron_sword"
+   },
+   "archer": {
+    "kind": "stray",
+    "wear": {"head": "chainmail", "chest": "chainmail", "legs": "chainmail", "feet": "chainmail"},
+    "hand": "bow"
+   },
+   "captain": {
+    "kind": "stray",
+    "wear": {"head": "banner", "chest": "steel", "legs": "steel", "feet": "steel"},
+    "hand": "iron_sword",
+    "off": "lantern"
+   }
+  },
+  "tinahar": {
+   "where": "Southwestern deserts",
+   "stone": [
+    {"wall": "mud_bricks mud_bricks packed_mud", "worn": "packed_mud", "rubble": "packed_mud", "trim": "white_terracotta", "carved": "chiseled_sandstone", "beam": "stripped_oak_log"},
+    {"wall": "packed_mud mud_bricks packed_mud", "worn": "mud_bricks", "rubble": "packed_mud", "trim": "orange_terracotta", "carved": "chiseled_sandstone", "beam": "stripped_oak_log"}
+   ],
+   "dye": "F2602A",
+   "trim": ["quartz", "wayfinder"],
+   "banner": "orange",
+   "signs": ["border", "white", "circle", "white"],
+   "fighter": {
+    "kind": "husk",
+    "wear": {"head": "chainmail", "chest": "hepatizon", "legs": "hepatizon", "feet": "hepatizon"},
+    "hand": "stone_spear"
+   },
+   "archer": {
+    "kind": "parched",
+    "wear": {"head": "chainmail", "chest": "chainmail", "legs": "chainmail"},
+    "hand": "bow"
+   },
+   "captain": {
+    "kind": "husk",
+    "wear": {"head": "banner", "chest": "hepatizon", "legs": "hepatizon", "feet": "hepatizon"},
+    "hand": "golden_spear"
+   }
+  },
+  "gatsaga": {
+   "where": "Great Basin",
+   "stone": [
+    {"wall": "calcite calcite polished_diorite", "worn": "diorite", "rubble": "diorite", "trim": "smooth_quartz", "carved": "chiseled_quartz_block", "beam": "stripped_spruce_log"},
+    {"wall": "polished_diorite calcite diorite", "worn": "diorite", "rubble": "diorite", "trim": "smooth_quartz", "carved": "chiseled_quartz_block", "beam": "stripped_spruce_log"}
+   ],
+   "dye": "FFFFFF",
+   "trim": ["redstone", "silence"],
+   "banner": "white",
+   "signs": ["stripe_center", "red", "rhombus", "red", "circle", "white"],
+   "fighter": {
+    "kind": "husk",
+    "wear": {"head": "chainmail", "chest": "electrum", "legs": "electrum", "feet": "electrum"},
+    "hand": "golden_sword"
+   },
+   "archer": {
+    "kind": "parched",
+    "wear": {"head": "chainmail", "chest": "chainmail", "legs": "chainmail"},
+    "hand": "bow"
+   },
+   "captain": {
+    "kind": "husk",
+    "wear": {"head": "banner", "chest": "electrum", "legs": "electrum", "feet": "electrum"},
+    "hand": "golden_axe"
+   }
+  },
+  "pleyamar": {
+   "where": "California",
+   "stone": [
+    {"wall": "polished_granite polished_granite granite", "worn": "granite", "rubble": "granite", "trim": "smooth_sandstone", "carved": "chiseled_sandstone", "beam": "stripped_spruce_log"},
+    {"wall": "granite polished_granite terracotta", "worn": "granite", "rubble": "granite", "trim": "smooth_sandstone", "carved": "chiseled_sandstone", "beam": "stripped_spruce_log"}
+   ],
+   "dye": "FF6A9C",
+   "trim": ["diamond", "tide"],
+   "banner": "pink",
+   "signs": ["gradient_up", "light_blue", "triangles_bottom", "cyan", "stripe_top", "white"],
+   "fighter": {
+    "kind": "drowned",
+    "wear": {"head": "chainmail", "chest": "hepatizon", "legs": "hepatizon", "feet": "hepatizon"},
+    "hand": "copper_sword"
+   },
+   "archer": {
+    "kind": "drowned",
+    "wear": {"head": "chainmail", "chest": "chainmail", "legs": "leather"},
+    "hand": "trident"
+   },
+   "captain": {
+    "kind": "drowned",
+    "wear": {"head": "banner", "chest": "hepatizon", "legs": "hepatizon", "feet": "hepatizon"},
+    "hand": "trident"
+   }
+  },
+  "kigume": {
+   "where": "Pacific Northwest",
+   "stone": [
+    {"wall": "cobblestone mossy_cobblestone stone_bricks", "worn": "mossy_cobblestone", "rubble": "mossy_cobblestone", "trim": "stripped_spruce_log", "carved": "chiseled_stone_bricks", "beam": "spruce_log"},
+    {"wall": "mossy_stone_bricks cobblestone stone_bricks", "worn": "mossy_cobblestone", "rubble": "mossy_cobblestone", "trim": "stripped_dark_oak_log", "carved": "chiseled_stone_bricks", "beam": "dark_oak_log"}
+   ],
+   "dye": "2F9E3A",
+   "trim": ["gold", "bolt"],
+   "banner": "green",
+   "signs": ["triangle_bottom", "white", "triangles_top", "white"],
+   "fighter": {
+    "kind": "bogged",
+    "wear": {"head": "shakudo", "chest": "shakudo", "legs": "shakudo", "feet": "shakudo"},
+    "hand": "stone_axe"
+   },
+   "archer": {
+    "kind": "bogged",
+    "wear": {"head": "leather", "chest": "chainmail", "legs": "chainmail"},
+    "hand": "bow"
+   },
+   "captain": {
+    "kind": "bogged",
+    "wear": {"head": "banner", "chest": "shakudo", "legs": "shakudo", "feet": "shakudo"},
+    "hand": "iron_axe"
+   }
+  },
+  "tealloch": {
+   "where": "Canadian Rockies",
+   "stone": [
+    {"wall": "andesite stone polished_andesite", "worn": "cobblestone", "rubble": "cobblestone", "trim": "stripped_spruce_log", "carved": "chiseled_stone_bricks", "beam": "spruce_log"},
+    {"wall": "stone andesite stone", "worn": "cobblestone", "rubble": "cobblestone", "trim": "polished_granite", "carved": "chiseled_stone_bricks", "beam": "spruce_log"}
+   ],
+   "dye": "D81E22",
+   "trim": ["copper", "host"],
+   "banner": "red",
+   "signs": ["half_horizontal_bottom", "black", "triangle_bottom", "yellow"],
+   "fighter": {
+    "kind": "zombie",
+    "wear": {"head": "chainmail", "chest": "iron", "legs": "iron", "feet": "iron"},
+    "hand": "stone_axe"
+   },
+   "archer": {
+    "kind": "stray",
+    "wear": {"head": "chainmail", "chest": "chainmail", "legs": "chainmail"},
+    "hand": "bow"
+   },
+   "captain": {
+    "kind": "zombie",
+    "wear": {"head": "banner", "chest": "iron", "legs": "iron", "feet": "iron"},
+    "hand": "iron_axe"
+   }
+  },
+  "umrith": {
+   "where": "Great Plains",
+   "stone": [
+    {"wall": "mud_bricks cobblestone mud_bricks", "worn": "packed_mud", "rubble": "cobblestone", "trim": "stripped_oak_log", "carved": "chiseled_stone_bricks", "beam": "stripped_oak_log"},
+    {"wall": "cobblestone mossy_cobblestone packed_mud", "worn": "mossy_cobblestone", "rubble": "cobblestone", "trim": "stripped_dark_oak_log", "carved": "chiseled_stone_bricks", "beam": "dark_oak_log"}
+   ],
+   "dye": "FFD21A",
+   "trim": ["netherite", "spire"],
+   "banner": "yellow",
+   "signs": ["circle", "black", "cross", "black", "border", "black"],
+   "fighter": {
+    "kind": "zombie",
+    "wear": {"head": "chainmail", "chest": "chainmail", "legs": "chainmail", "feet": "chainmail"},
+    "hand": "iron_spear"
+   },
+   "archer": {
+    "kind": "skeleton",
+    "wear": {"head": "chainmail", "chest": "chainmail", "legs": "chainmail"},
+    "hand": "bow"
+   },
+   "captain": {
+    "kind": "zombie",
+    "wear": {"head": "banner", "chest": "steel", "legs": "steel", "feet": "steel"},
+    "hand": "iron_spear"
+   }
+  },
+  "mananthal": {
+   "where": "Texas",
+   "stone": [
+    {"wall": "smooth_sandstone cut_sandstone smooth_sandstone", "worn": "sandstone", "rubble": "sandstone", "trim": "calcite", "carved": "chiseled_sandstone", "beam": "stripped_oak_log"},
+    {"wall": "cut_sandstone sandstone smooth_sandstone", "worn": "sandstone", "rubble": "sandstone", "trim": "white_terracotta", "carved": "chiseled_sandstone", "beam": "stripped_oak_log"}
+   ],
+   "dye": "22E0CC",
+   "trim": ["gold", "flow"],
+   "banner": "cyan",
+   "signs": ["flow", "white", "border", "white"],
+   "fighter": {
+    "kind": "drowned",
+    "wear": {"head": "chainmail", "legs": "electrum", "feet": "electrum"},
+    "hand": "stone_sword"
+   },
+   "archer": {
+    "kind": "drowned",
+    "wear": {"head": "chainmail", "chest": "leather", "legs": "leather"},
+    "hand": "trident"
+   },
+   "captain": {
+    "kind": "drowned",
+    "wear": {"head": "banner", "chest": "chainmail", "legs": "electrum", "feet": "electrum"},
+    "hand": "golden_sword"
+   }
+  },
+  "battour": {
+   "where": "Mississippi and Southeast",
+   "stone": [
+    {"wall": "bricks bricks mud_bricks", "worn": "mud_bricks", "rubble": "mud_bricks", "trim": "smooth_sandstone", "carved": "chiseled_sandstone", "beam": "dark_oak_log"},
+    {"wall": "bricks mud_bricks bricks", "worn": "mud_bricks", "rubble": "mossy_cobblestone", "trim": "calcite", "carved": "chiseled_stone_bricks", "beam": "dark_oak_log"}
+   ],
+   "dye": "8A4A22",
+   "trim": ["copper", "shaper"],
+   "banner": "brown",
+   "signs": ["bricks", "orange", "half_horizontal_bottom", "light_blue", "triangles_bottom", "blue"],
+   "fighter": {
+    "kind": "zombie",
+    "wear": {"head": "chainmail", "chest": "chainmail", "legs": "chainmail", "feet": "chainmail"},
+    "hand": "stone_shovel",
+    "off": "brick"
+   },
+   "archer": {
+    "kind": "skeleton",
+    "wear": {"head": "chainmail", "chest": "chainmail", "legs": "chainmail"},
+    "hand": "bow"
+   },
+   "captain": {
+    "kind": "zombie",
+    "wear": {"head": "banner", "chest": "iron", "legs": "iron", "feet": "iron"},
+    "hand": "iron_shovel"
+   }
+  },
+  "kuparsaar": {
+   "where": "Great Lakes",
+   "stone": [
+    {"wall": "stone_bricks polished_andesite stone_bricks", "worn": "cracked_stone_bricks", "rubble": "cobblestone", "trim": "waxed_oxidized_cut_copper", "carved": "chiseled_stone_bricks", "beam": "spruce_log"},
+    {"wall": "polished_andesite stone_bricks andesite", "worn": "andesite", "rubble": "cobblestone", "trim": "waxed_weathered_cut_copper", "carved": "chiseled_stone_bricks", "beam": "spruce_log"}
+   ],
+   "dye": "17B8B0",
+   "trim": ["copper", "coast"],
+   "banner": "cyan",
+   "signs": ["stripe_downright", "orange", "stripe_downleft", "orange", "border", "orange"],
+   "fighter": {
+    "kind": "vindicator",
+    "wear": {},
+    "hand": "iron_axe"
+   },
+   "archer": {
+    "kind": "pillager",
+    "wear": {},
+    "hand": "crossbow"
+   },
+   "captain": {
+    "kind": "vindicator",
+    "wear": {"head": "banner"},
+    "hand": "iron_axe"
+   }
+  },
+  "bielden": {
+   "where": "Appalachians",
+   "stone": [
+    {"wall": "cobblestone stone cobblestone", "worn": "mossy_cobblestone", "rubble": "mossy_cobblestone", "trim": "dark_oak_log", "carved": "chiseled_stone_bricks", "beam": "dark_oak_log"},
+    {"wall": "stone cobblestone tuff", "worn": "mossy_cobblestone", "rubble": "cobblestone", "trim": "tuff_bricks", "carved": "chiseled_tuff_bricks", "beam": "dark_oak_log"}
+   ],
+   "dye": "A8E63A",
+   "trim": ["iron", "sentry"],
+   "banner": "lime",
+   "signs": ["stripe_center", "black", "half_horizontal_bottom", "black", "triangle_bottom", "lime"],
+   "fighter": {
+    "kind": "zombie",
+    "wear": {"head": "chainmail", "chest": "chainmail", "legs": "chainmail", "feet": "chainmail"},
+    "hand": "iron_pickaxe",
+    "off": "lantern"
+   },
+   "archer": {
+    "kind": "skeleton",
+    "wear": {"head": "chainmail", "chest": "chainmail", "legs": "chainmail"},
+    "hand": "bow"
+   },
+   "captain": {
+    "kind": "zombie",
+    "wear": {"head": "banner", "chest": "iron", "legs": "iron", "feet": "iron"},
+    "hand": "iron_pickaxe"
+   }
+  },
+  "veillaye": {
+   "where": "Northeast",
+   "stone": [
+    {"wall": "tuff_bricks tuff_bricks polished_tuff", "worn": "tuff", "rubble": "tuff", "trim": "polished_tuff", "carved": "chiseled_tuff_bricks", "beam": "dark_oak_log"},
+    {"wall": "polished_tuff tuff_bricks tuff", "worn": "tuff", "rubble": "cobblestone", "trim": "smooth_stone", "carved": "chiseled_tuff_bricks", "beam": "dark_oak_log"}
+   ],
+   "dye": "1A1720",
+   "trim": ["gold", "eye"],
+   "banner": "black",
+   "signs": ["circle", "yellow", "border", "yellow"],
+   "fighter": {
+    "kind": "skeleton",
+    "wear": {"head": "electrum", "chest": "electrum", "legs": "electrum", "feet": "electrum"},
+    "hand": "golden_sword"
+   },
+   "archer": {
+    "kind": "skeleton",
+    "wear": {"head": "chainmail", "chest": "chainmail", "legs": "chainmail"},
+    "hand": "bow"
+   },
+   "captain": {
+    "kind": "skeleton",
+    "wear": {"head": "banner", "chest": "electrum", "legs": "electrum", "feet": "electrum"},
+    "hand": "golden_sword"
+   }
+  },
+  "boukane": {
+   "where": "Caribbean and Central America",
+   "stone": [
+    {"wall": "quartz_bricks smooth_quartz quartz_bricks", "worn": "calcite", "rubble": "diorite", "trim": "cut_sandstone", "carved": "chiseled_quartz_block", "beam": "stripped_jungle_log"},
+    {"wall": "calcite quartz_bricks smooth_quartz", "worn": "diorite", "rubble": "diorite", "trim": "dark_prismarine", "carved": "chiseled_quartz_block", "beam": "stripped_jungle_log"}
+   ],
+   "dye": "62D0FF",
+   "trim": ["quartz", "dune"],
+   "banner": "light_blue",
+   "signs": ["skull", "white", "stripe_bottom", "white"],
+   "fighter": {
+    "kind": "skeleton",
+    "wear": {"head": "leather", "chest": "hepatizon", "legs": "hepatizon", "feet": "hepatizon"},
+    "hand": "copper_sword"
+   },
+   "archer": {
+    "kind": "skeleton",
+    "wear": {"head": "leather", "chest": "chainmail", "legs": "chainmail"},
+    "hand": "bow"
+   },
+   "captain": {
+    "kind": "skeleton",
+    "wear": {"head": "banner", "chest": "steel", "legs": "steel", "feet": "steel"},
+    "hand": "copper_axe"
+   }
+  },
+  "azogar": {
+   "where": "Mexican highlands",
+   "stone": [
+    {"wall": "pink_terracotta terracotta pink_terracotta", "worn": "pink_terracotta", "rubble": "terracotta", "trim": "white_terracotta", "carved": "chiseled_sandstone", "beam": "dark_oak_log"},
+    {"wall": "pink_terracotta pink_terracotta polished_granite", "worn": "terracotta", "rubble": "granite", "trim": "smooth_quartz", "carved": "chiseled_quartz_block", "beam": "dark_oak_log"}
+   ],
+   "dye": "9A3CF0",
+   "trim": ["quartz", "vex"],
+   "banner": "purple",
+   "signs": ["rhombus", "white", "circle", "purple"],
+   "fighter": {
+    "kind": "zombie",
+    "wear": {"head": "steel", "chest": "steel", "legs": "steel", "feet": "steel"},
+    "hand": "iron_sword"
+   },
+   "archer": {
+    "kind": "skeleton",
+    "wear": {"head": "chainmail", "chest": "chainmail", "legs": "chainmail"},
+    "hand": "bow"
+   },
+   "captain": {
+    "kind": "zombie",
+    "wear": {"head": "banner", "chest": "steel", "legs": "steel", "feet": "steel"},
+    "hand": "iron_sword"
+   }
+  }
+ }
+}

@@ -76,7 +76,9 @@ final class Masonry {
         Mend.all(low[0], low[1], low[2], high[0], high[1], high[2], 12, 3, s -> !s.isSolidRender(), (px, py, pz) -> {
             BlockState state = get(px, py, pz);
             if (state != null) return state;
-            return py <= land[(pz - z0) * wide + px - x0] ? null : AIR;
+            // A piece of its own may be joined to by way of ground beyond it.
+            boolean known = px >= x0 && px < x0 + wide && pz >= z0 && (pz - z0) * wide + px - x0 < land.length;
+            return py <= (known ? land[(pz - z0) * wide + px - x0] : ground.applyAsInt(px, pz)) ? null : AIR;
         }, this::put);
         sweep((px, pz) -> land[(pz - z0) * wide + px - x0]);
         return sorted();

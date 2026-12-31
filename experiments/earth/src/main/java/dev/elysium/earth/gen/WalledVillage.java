@@ -213,6 +213,7 @@ final class WalledVillage extends Ruin {
         }
         if (lived) { stalls(pile, r); lamps(pile); }
         ivy(pile, r);
+        flags(pile);
         if (lived) {
             for (int i = 0; i < 2; i++) { double[] p = street[20 + 24 * i]; pile.live((int) p[0], dug((int) p[0], (int) p[1]) + 1, (int) p[1], being("iron_golem", r)); }
             for (int i = 0; i < 2 + r.nextInt(3); i++) { double[] p = street[14 + r.nextInt(36)]; pile.live((int) p[0], dug((int) p[0], (int) p[1]) + 1, (int) p[1], being("cat", r)); }
@@ -400,6 +401,11 @@ final class WalledVillage extends Ruin {
         pile.put(px, foot, pz, stone.trim());
     }
 
+    @Override protected List<int[]> flagged() {
+        List<int[]> all = new ArrayList<>();
+        for (double a : gates) { double d = rim(a) + 9; all.addAll(beside(new double[]{x + d * Math.cos(a), z + d * Math.sin(a)}, new double[]{x, z}, 0, 6)); }
+        return all;
+    }
     @Override int[] approach() { return new int[]{(int) street[0][0], (int) street[0][1]}; }
     /** The same before the other gate. */
     int[] beyond() { return new int[]{(int) street[64][0], (int) street[64][1]}; }

@@ -47,8 +47,39 @@ abstract class Ruin {
         stone = of[RandomSource.create(seed).nextInt(of.length)];
     }
 
+    /** Whose it was, and who else laid claim to that land; null where nobody's, or where people knew the place before there were kingdoms. */
+    protected Kingdom kingdom, rival;
+    /** Built by a kingdom, of its stone and under its flag. */
+    <T extends Ruin> T of(Kingdom whose, Kingdom other) {
+        if (whose != null) { kingdom = whose; rival = other; stone = whose.stones[RandomSource.create(seed).nextInt(whose.stones.length)]; }
+        @SuppressWarnings("unchecked") T self = (T) this;
+        return self;
+    }
+    /** Where its flags stand, by columns of the ground. */
+    protected List<int[]> flagged() { return List.of(); }
+    /** The kingdom's flags on their poles. Where the dark has come most are gone. Drawn apart, so that nothing else is reshuffled. */
+    protected void flags(Masonry pile) {
+        if (kingdom == null) return;
+        RandomSource r = RandomSource.create(seed ^ 0x464C4147L);
+        for (int[] p : flagged()) {
+            int pole = 3 + r.nextInt(2), turn = r.nextInt(16), foot = dug(p[0], p[1]);
+            boolean gone = r.nextDouble() < (lived ? 0 : 0.15 + 0.7 * gloom);
+            BlockState there = pile.get(p[0], foot + 1, p[1]);
+            if (there != null) continue;
+            if (gone) for (int k = 1; k <= 1 + pole / 2; k++) pile.put(p[0], foot + k, p[1], Blocks.SPRUCE_FENCE.defaultBlockState());
+            else Guards.flag(pile, p[0], foot + 1, p[1], pole, kingdom.colors, turn);
+        }
+    }
+    /** Two to either side of the way up, so far from where one comes. */
+    protected List<int[]> beside(double[] from, double[] to, double on, double off) {
+        double dx = to[0] - from[0], dz = to[1] - from[1], n = Math.hypot(dx, dz);
+        List<int[]> all = new java.util.ArrayList<>();
+        for (int side = -1; side <= 1; side += 2) all.add(new int[]{(int) Math.floor(from[0] + (dx * on - side * dz * off) / n), (int) Math.floor(from[1] + (dz * on + side * dx * off) / n)});
+        return all;
+    }
+
     /** Built of the same stone as another, from the same quarry. */
-    <T extends Ruin> T like(Ruin other) { stone = other.stone; @SuppressWarnings("unchecked") T self = (T) this; return self; }
+    <T extends Ruin> T like(Ruin other) { stone = other.stone; kingdom = other.kingdom; rival = other.rival; @SuppressWarnings("unchecked") T self = (T) this; return self; }
 
     /** The ground once built on, at a column whose natural height is given. */
     abstract double ground(int px, int pz, double natural);
@@ -109,7 +140,7 @@ abstract class Ruin {
     final List<Buried> uncovered(EarthCastles.Free known) {
         List<Buried> all = finds(known);
         return all.isEmpty() ? all : all.stream().filter(b -> {
-            BlockState in = blocks().get(b.x(), b.y(), b.z()), over = blocks().get(b.x(), b.y() + 1, b.z());
+            BlockState in = block(b.x(), b.y(), b.z()), over = block(b.x(), b.y() + 1, b.z());
             return (in == null || in.isSolidRender()) && (over == null || over.isAir() || over.is(Blocks.WATER));
         }).toList();
     }
@@ -144,6 +175,9 @@ abstract class Ruin {
         if (known != null) return known;
         synchronized (this) { return made != null ? made : (made = build()); }
     }
+
+    /** What is built at a place, or null where nothing is. */
+    protected BlockState block(int px, int y, int pz) { return blocks().get(px, y, pz); }
 
     protected int dug(int px, int pz) { return (int) ground(px, pz, land.applyAsDouble(px + 0.5, pz + 0.5)); }
 
@@ -204,6 +238,7 @@ abstract class Ruin {
     }
 
     protected void dead(Masonry pile, RandomSource r, int px, int y, int pz, String mob) {
+        if (kingdom != null) { kingdom.guards(pile, r, px, y, pz, mob.equals("skeleton")); return; }
         CompoundTag tag = dev.elysium.atlas.site.StationSpawners.tag(mob, 4 + r.nextInt(4), 2 + r.nextInt(2), "elysium_atlas:spawners/gate");
         tag.putString("id", "minecraft:trial_spawner");
         pile.put(px, y, pz, Blocks.TRIAL_SPAWNER.defaultBlockState());

@@ -57,7 +57,12 @@ public final class CapitalTest extends GearTest {
         run("difficulty normal");
         run("time set noon");
         Map<BlockPos, String> found = new TreeMap<>();
-        for (int i = -2; i <= 2; i++) for (int k = -2; k <= 2; k++) {
+        String kind = on(() -> ((dev.elysium.earth.gen.EarthGenerator) cubes().generator()).capitals().spots(middle.getX(), middle.getZ(), 100)).stream().map(c -> c.kind()).findFirst().orElse("none");
+        log("it is " + kind);
+        // A whole city is looked over from end to end.
+        boolean city = kind.endsWith("City");
+        int far = city ? 7 : 2, reach = city ? 340 : 110;
+        for (int i = -far; i <= far; i++) for (int k = -far; k <= far; k++) {
             BlockPos at = middle.offset(48 * i, 20, 48 * k);
             goTo(at);
             ticks(5);
@@ -67,27 +72,25 @@ public final class CapitalTest extends GearTest {
             })); return null; });
         }
         log("found " + found);
-        for (var b : on(() -> ((dev.elysium.earth.gen.EarthGenerator) cubes().generator()).buried(middle.getX(), middle.getZ(), 130))) {
+        for (var b : on(() -> ((dev.elysium.earth.gen.EarthGenerator) cubes().generator()).buried(middle.getX(), middle.getZ(), city ? 350 : 130))) {
             BlockPos at = new BlockPos(b.x(), b.y(), b.z());
             goTo(at.above(3));
             check("a find of " + b.table() + " lies there", on(() -> id(level().getBlockState(at).getBlock())).contains("suspicious_gravel"), at.toShortString() + " " + on(() -> level().getBlockState(at)));
         }
         section("the riders", () -> {
             Set<String> who = new HashSet<>();
-            boolean there = until(400, () -> { for (Mob m : level().getEntitiesOfClass(Mob.class, new AABB(middle).inflate(110))) if (m.getVehicle() != null) who.add(worn(m) + " at " + m.blockPosition().subtract(middle).toShortString()); return !who.isEmpty(); });
+            boolean there = until(400, () -> { for (Mob m : level().getEntitiesOfClass(Mob.class, new AABB(middle).inflate(reach))) if (m.getVehicle() != null) who.add(worn(m) + " at " + m.blockPosition().subtract(middle).toShortString()); return !who.isEmpty(); });
             check("someone rides on the path", there, who);
             // A wild horse would have thrown its rider by now.
             ticks(600);
             Set<String> still = new HashSet<>();
-            on(() -> { for (Mob m : level().getEntitiesOfClass(Mob.class, new AABB(middle).inflate(110))) if (m.getVehicle() != null) still.add(worn(m)); return null; });
+            on(() -> { for (Mob m : level().getEntitiesOfClass(Mob.class, new AABB(middle).inflate(reach))) if (m.getVehicle() != null) still.add(worn(m)); return null; });
             check("and still does half a minute later", !still.isEmpty(), still);
         });
         List<BlockPos> spawners = found.entrySet().stream().filter(e -> e.getValue().endsWith("spawner") && e.getKey().getY() > middle.getY() - 40).map(Map.Entry::getKey).toList(), boxes = found.entrySet().stream().filter(e -> e.getValue().endsWith("mailbox")).map(Map.Entry::getKey).toList();
-        check("five trial spawners", spawners.size() == 5, spawners.size());
-        String kind = on(() -> ((dev.elysium.earth.gen.EarthGenerator) cubes().generator()).capitals().spots(middle.getX(), middle.getZ(), 100)).stream().map(c -> c.kind()).findFirst().orElse("none");
-        log("it is " + kind);
+        check(city ? "spawners all over the city" : "five trial spawners", city ? spawners.size() >= 14 : spawners.size() == 5, spawners.size());
         if (kind.equals("Almenar")) check("two mailboxes", boxes.size() == 2, boxes);
-        if (kind.equals("Tinahar")) section("the ring", () -> {
+        if (kind.equals("JarCity")) section("the ring", () -> {
             goTo(middle.above(8));
             Set<String> inward = new HashSet<>(), load = new HashSet<>();
             until(400, () -> { for (Mob m : level().getEntitiesOfClass(Mob.class, new AABB(middle).inflate(110, 40, 110))) {
@@ -120,7 +123,10 @@ public final class CapitalTest extends GearTest {
                 check("and brings it up", came, on(() -> level().getBlockEntity(lamp).saveWithoutMetadata(level().registryAccess())));
             });
         }
-        for (BlockPos spawner : spawners) section("spawner " + spawner.toShortString(), () -> {
+        // In a city, one of each sort of place is enough: the heart's, and some from all round.
+        List<BlockPos> woken = !city ? spawners : java.util.stream.Stream.concat(spawners.stream().filter(s -> Math.hypot(s.getX() - middle.getX(), s.getZ() - middle.getZ()) < 60).limit(2),
+                spawners.stream().filter(s -> Math.hypot(s.getX() - middle.getX(), s.getZ() - middle.getZ()) >= 60).limit(6)).toList();
+        for (BlockPos spawner : woken) section("spawner " + spawner.toShortString(), () -> {
             goTo(spawner.above(3));
             until(400, () -> cubes().readyAround(spawner) && level().isPositionEntityTicking(spawner));
             BlockPos feet = beside(spawner);

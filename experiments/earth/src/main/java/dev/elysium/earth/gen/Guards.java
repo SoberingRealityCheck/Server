@@ -47,6 +47,16 @@ final class Guards {
         return item;
     }
 
+    /** The kingdom's flag on a pole. @param turn sixteenths of a turn */
+    static void flag(Masonry pile, int x, int y, int z, int pole, Colors of, int turn) {
+        for (int k = 0; k < pole; k++) pile.put(x, y + k, z, Blocks.SPRUCE_FENCE.defaultBlockState());
+        pile.put(x, y + pole, z, Ruin.named(of.banner + "_banner").setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.ROTATION_16, turn & 15));
+        CompoundTag tag = new CompoundTag();
+        tag.putString("id", "minecraft:banner");
+        tag.put("patterns", signs(of));
+        pile.tag(x, y + pole, z, tag);
+    }
+
     /** @param build scale, how firmly it stands, and speed; or null for an ordinary one */
     static void strong(CompoundTag one, float health, double[] build) {
         ListTag all = new ListTag();

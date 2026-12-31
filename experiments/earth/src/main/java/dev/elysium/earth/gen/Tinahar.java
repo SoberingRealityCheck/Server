@@ -156,6 +156,10 @@ final class Tinahar extends Ruin {
         double off = bend * Math.sin(Math.clamp((s - ring - 12) / (PATH - ring - 12), 0, 1) * Math.PI * 1.3);
         return new double[]{x + 0.5 + s * Math.cos(way) - off * Math.sin(way), z + 0.5 + s * Math.sin(way) + off * Math.cos(way)};
     }
+    /** The way the road leaves, and where it ends. */
+    double faces() { return way; }
+    double[] end() { return path(PATH - 2); }
+    double ring() { return ring; }
     private double aside(double cx, double cz) {
         double s = Math.hypot(cx - x - 0.5, cz - z - 0.5);
         if (s >= PATH - 1 || Math.cos(Math.atan2(cz - z - 0.5, cx - x - 0.5) - way) < 0.3) return 1e9;
@@ -203,11 +207,11 @@ final class Tinahar extends Ruin {
         double cx = px + 0.5, cz = pz + 0.5, d = Math.hypot(cx - x - 0.5, cz - z - 0.5), mix = 0.55 * noise.even(px, pz, 6, 712) + 0.45 * noise.hash(px, pz, 713);
         if (d > WIDE - 2) return null;
         double e = outside(cx, cz);
-        if (e <= 0) return mix < 0.42 ? MUD : mix < 0.55 ? BRICK : mix < 0.8 ? SAND : Blocks.COARSE_DIRT.defaultBlockState();
+        if (e <= 0) return mix < 0.42 ? MUD : mix < 0.55 ? BRICK : mix < 0.62 ? SAND : Blocks.COARSE_DIRT.defaultBlockState();
         if (aside(cx, cz) < 2.4 && mix < 0.9 - 0.5 * d / PATH) return mix < 0.4 ? MUD : Blocks.COARSE_DIRT.defaultBlockState();
         // Washed mud under the jars, thinning out into the country's own soil.
         double far = e / 26;
-        return mix < 0.75 - far ? noise.even(px, pz, 9, 714) < 0.45 ? MUD : SAND : null;
+        return mix < 0.75 - far ? noise.even(px, pz, 9, 714) < 0.5 ? MUD : Blocks.COARSE_DIRT.defaultBlockState() : null;
     }
     @Override double trees(int px, int pz) { return Math.clamp((outside(px + 0.5, pz + 0.5) - 7) / 20, 0, 1) * Math.clamp((aside(px + 0.5, pz + 0.5) - 3) / 6, 0, 1); }
     @Override boolean covers(int px, int pz) { return outside(px + 0.5, pz + 0.5) < 3; }
@@ -527,8 +531,8 @@ final class Tinahar extends Ruin {
     // Those who still guard it ------------------------------------------------------------------
 
     /** A white ring on orange: the wall, and what is in it. */
-    private static final Guards.Colors ORANGE = new Guards.Colors(0xF2602A, "quartz", "wayfinder", "orange", "border", "white", "circle", "white");
-    private enum Warden { SPEAR, ARCHER, CAPTAIN, GIANT }
+    static final Guards.Colors ORANGE = new Guards.Colors(0xF2602A, "quartz", "wayfinder", "orange", "border", "white", "circle", "white");
+    enum Warden { SPEAR, ARCHER, CAPTAIN, GIANT }
 
     /**
      * Wardens who dried out at their posts. Spears stand about the gate and look at it, not at whoever comes; more of them
@@ -549,12 +553,7 @@ final class Tinahar extends Ruin {
             double b = way + Math.PI / 5 + 2 * Math.PI * (k + 0.5) / n;
             int[] p = about(b, 15.5);
             if (pile.solid(p[0], base + 1, p[1])) continue;
-            CompoundTag one = who(Warden.SPEAR);
-            one.putBoolean("PersistenceRequired", true);
-            ListTag turn = new ListTag();
-            turn.add(FloatTag.valueOf((float) Math.toDegrees(Math.atan2(Math.cos(b), -Math.sin(b))))); turn.add(FloatTag.valueOf(0));
-            one.put("Rotation", turn);
-            pile.live(p[0], base + 1, p[1], one);
+            pile.live(p[0], base + 1, p[1], watching(b));
         }
         if (mounts.isEmpty()) return;
         String animal = mounts.containsKey("minecraft:donkey") ? "minecraft:donkey" : mounts.keySet().stream().sorted().skip(r.nextInt(mounts.size())).findFirst().orElseThrow();
@@ -566,6 +565,16 @@ final class Tinahar extends Ruin {
         double[] p = path(ring + 40 + 10 * r.nextDouble());
         int px = (int) Math.floor(p[0]), pz = (int) Math.floor(p[1]);
         pile.live(px, dug(px, pz) + 1, pz, mount);
+    }
+
+    /** One who stands, and looks back toward the gate from a place that lies this way from it. */
+    static CompoundTag watching(double from) {
+        CompoundTag one = who(Warden.SPEAR);
+        one.putBoolean("PersistenceRequired", true);
+        ListTag turn = new ListTag();
+        turn.add(FloatTag.valueOf((float) Math.toDegrees(Math.atan2(Math.cos(from), -Math.sin(from))))); turn.add(FloatTag.valueOf(0));
+        one.put("Rotation", turn);
+        return one;
     }
 
     /** It carries chests, as a player's can: water pots and fodder. */
@@ -584,14 +593,14 @@ final class Tinahar extends Ruin {
 
     private int[] about(double angle, double d) { return new int[]{(int) Math.floor(x + 0.5 + d * Math.cos(angle)), (int) Math.floor(z + 0.5 + d * Math.sin(angle))}; }
     private void warden(Masonry pile, int[] at, int all, int atOnce, int[] weights) { warden(pile, at, base + 1, all, atOnce, weights); }
-    private static void warden(Masonry pile, int[] at, int y, int all, int atOnce, int[] weights) {
+    static void warden(Masonry pile, int[] at, int y, int all, int atOnce, int[] weights) {
         List<Guards.Post> posts = new ArrayList<>();
         for (Warden w : Warden.values()) if (weights[w.ordinal()] > 0) posts.add(new Guards.Post(who(w), weights[w.ordinal()]));
         Guards.spawner(pile, at, y, all, atOnce, "husk", posts);
     }
 
     /** Dressed for its post. The archers are parched, which the day would burn bareheaded. None of it is dropped. */
-    private static CompoundTag who(Warden who) {
+    static CompoundTag who(Warden who) {
         CompoundTag one = new CompoundTag(), worn = new CompoundTag(), none = new CompoundTag();
         one.putString("id", who == Warden.ARCHER ? "minecraft:parched" : "minecraft:husk");
         for (String[] part : Guards.PARTS) {

@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * and how many of their blocks hang on nothing. RuinWalk FIRST LAST, with -Dkind as for {@link RuinView}
  */
 final class RuinWalk {
-    static final int REACH = 120, DEEP = 60, TALL = 110, SIDE = 2 * REACH;
+    static final int REACH = Integer.getInteger("reach", 120), DEEP = 60, TALL = 110, SIDE = 2 * REACH;
 
     public static void main(String[] a) {
         net.minecraft.SharedConstants.tryDetectVersion();
