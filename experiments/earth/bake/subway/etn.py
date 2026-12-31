@@ -1,6 +1,7 @@
-import struct, zlib, numpy as np
+import os, struct, zlib, numpy as np
 from functools import lru_cache
 B=2048
+TOWNS=os.environ.get('TOWNS','/tmp/towns')
 def table(b,o,x0,z0):
     r,n=struct.unpack_from('<II',b,o); o+=8
     c=np.frombuffer(b,'<u2',r,o).astype(int); o+=2*r
@@ -16,7 +17,7 @@ def pts(b,o,n,c,fx,fz):
     return out,o+4*n
 @lru_cache(None)
 def cell(cx,cz):
-    try: return open(f'/tmp/towns/towns/v1/{cx}_{cz}.etn','rb').read()
+    try: return open(f'{TOWNS}/towns/v1/{cx}_{cz}.etn','rb').read()
     except FileNotFoundError: return None
 def block(bx,bz):
     f=cell(bx//16,bz//16)

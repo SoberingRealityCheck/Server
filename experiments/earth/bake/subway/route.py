@@ -1,5 +1,5 @@
 """Step 2: re-lay a route with moves that Create track can follow. Positions in half blocks."""
-import sys; sys.path.insert(0,'/tmp/py')
+import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import numpy as np, math
 from scipy.spatial import cKDTree
 from shapely.geometry import LineString, Point
@@ -105,30 +105,18 @@ def lay_all(l,stations):
     while todo:
         line,st=todo.pop(0)
         if line.length<120: continue
+        wide=26
         for tries in range(40):
-            s0,seq,share=lay(line,[(a-w,a+w) for a,w in st]); at=share*line.length
+            s0,seq,share=lay(line,[(a-w,a+w) for a,w in st],wide); at=share*line.length
             if at>line.length-14: out.append((s0,seq,line,st)); break
             near=[k for k,(a,w) in enumerate(st) if a-w-45<at<a+w+45]
             if near:
                 k=min(near,key=lambda k:abs(st[k][0]-at)); a,w=st[k]
                 if w>32: st=st[:k]+[(a,32)]+st[k+1:]
+                elif wide<60: wide+=17   # a street askew of the grid: the track may stray further to be straight
                 else: st=st[:k]+st[k+1:]; lost+=1
                 continue
             cut=at
             if at>150: out.append((s0,seq,line,[v for v in st if v[0]<at-40]))
             nxt=min(line.length,max(at,20)+40); todo.insert(0,(substring(line,nxt,line.length),[(a-nxt,w) for a,w in st if a>nxt+50])); break
     return out,lost
-if __name__=='__main__':
-    import json,time,collections; from PIL import Image,ImageDraw
-    J0=json.load(open('/tmp/py/ny.json')); im=Image.new('RGB',(2000,2000),'white'); dr=ImageDraw.Draw(im); X,Z,S=2130400,-399800,.5
-    for r in J0['routes'][int(sys.argv[1])::int(sys.argv[2])][:int(sys.argv[3])]:
-        l=smooth(LineString(r)); st=sorted(l.project(Point(m)) for m in J0['marks'] if l.distance(Point(m))<40); keep=[]
-        for a in st:
-            if a>50 and a<l.length-50 and (not keep or a-keep[-1]>130): keep.append(a)
-        t=time.time(); parts,lost=lay_all(l,keep); dr.line([((a-X)*S,(b-Z)*S) for a,b in r],fill='lightblue',width=6)
-        for s0,seq,ln,st in parts:
-            pts,_=walk(s0,seq); d=[l.distance(Point(p)) for p in pts[::7]]; print('  part',round(ln.length),len(st),[w for a,w in st].count(32),f'off mean {np.mean(d):.1f} max {np.max(d):.1f}',dict(collections.Counter(c for c,_ in seq)))
-            dr.line([((a-X)*S,(b-Z)*S) for a,b in pts],fill='red',width=2)
-        print(round(l.length),len(keep),'stations, lost',lost,f'{time.time()-t:.1f}s',flush=True)
-        for a in keep: q=l.interpolate(a); q=((q.x-X)*S,(q.y-Z)*S); dr.ellipse((q[0]-5,q[1]-5,q[0]+5,q[1]+5),fill='black')
-    im.save(f'/tmp/py/laid{sys.argv[1]}.png')

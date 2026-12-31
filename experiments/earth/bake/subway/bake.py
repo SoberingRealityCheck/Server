@@ -1,4 +1,4 @@
-import sys; sys.path.insert(0,'/tmp/py')
+import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import json,gzip,subprocess,time,os
 from multiprocessing import Pool
 from route import *; import lines as L

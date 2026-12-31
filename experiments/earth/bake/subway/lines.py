@@ -1,5 +1,5 @@
 """Step 1: merge mapped subway tracks into routes (one line per corridor) and put the stations on them."""
-import sys; sys.path.insert(0,'/tmp/py')
+import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from etn import *; import shapely, math
 from shapely.geometry import LineString, Point
 from shapely.ops import substring
@@ -57,11 +57,7 @@ def routes(lines):
         chosen.append(l)
     return chosen
 if __name__=='__main__':
-    import json; from PIL import Image, ImageDraw
+    import json
     cells=[tuple(map(int,a.split(','))) for a in sys.argv[2:]]
     lines,marks=load(cells); r=routes(lines); print(len(lines),'pieces',round(sum(LineString(p).length for p in lines)/1000),'km ->',len(r),'routes',round(sum(l.length for l in r)/1000),'km',len(marks),'marks'); print([round(l.length) for l in r][:60])
     json.dump(dict(routes=[list(map(list,l.coords)) for l in r],marks=marks),open(sys.argv[1],'w'))
-    x,z=2132547,-396000; R=6000; S=.17; im=Image.new('RGB',(2040,2040),'white'); d=ImageDraw.Draw(im); col=['red','blue','green','orange','purple','brown','teal','magenta','olive','navy']
-    for k,l in enumerate(r): d.line([((a-x+R)*S,(b-z+R)*S) for a,b in l.coords],fill=col[k%10],width=4)
-    for a,b in marks: q=((a-x+R)*S,(b-z+R)*S); d.ellipse((q[0]-5,q[1]-5,q[0]+5,q[1]+5),fill='black')
-    im.save('/tmp/py/routes.png')

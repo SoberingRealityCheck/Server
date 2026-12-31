@@ -18,6 +18,8 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 final class Exits {
     static final int REACH = 110, SIZE = 2 * REACH + 1, SLOT = 8;
+    /** The most steps a flight has. */
+    private static final int LONGEST = 60;
     /** How deep the water in a street may be for an island. */
     private static final int DEEPEST = 5;
     static final int SIDEWALK = 0, BUILDING = 1, GROUND = 2;
@@ -179,7 +181,7 @@ final class Exits {
                     boolean wet = sea != Towns.NOTHING;
                     if (wet && (kind == BUILDING || sea - ground > DEEPEST)) continue;
                     int top = wet ? sea + 1 : ground, steps = top + 1 - level;
-                    if (steps < 5 || steps > 34 || wet && ground - level < 5) continue;
+                    if (steps < 5 || steps > LONGEST || wet && ground - level < 5) continue;
                     if (level(x, z, dir, ground, steps, wet)) found.add(new Mouth(x, z, dir, kind, top, worth - (kind == GROUND ? 40 : 0) - (wet ? 30 : 0) + 6 * noise.hash(x, z, 573), sea));
                 }
             }

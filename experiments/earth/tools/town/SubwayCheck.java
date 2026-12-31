@@ -17,7 +17,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * -Dslice=H draws the first station's level H above its bed: # solid, . reached, o floor not reached.
  */
 public final class SubwayCheck {
-    static final int SIZE = 256, TALL = 48;
+    static final int SIZE = 256, TALL = 96;
     static int at(int x, int y, int z) { return (y * SIZE + z) * SIZE + x; }
 
     public static void main(String[] a) throws Exception {
