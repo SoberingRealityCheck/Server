@@ -286,6 +286,7 @@ What else we change in the two cozy mods (Joy of Painting, Immersive Melodies):
 - World datapack `z-painting` keeps 16 of the painting mod's recipes, one per canvas size, and hides the other ways to join
   canvases and all glass canvases.
 - World datapack `z-music` keeps 20 folk and classical tunes. Players can still upload their own MIDI files.
+- World datapack `z-warding-fix` replaces one Matcha predicate so armor stands in copper armor no longer draw Warding (they made a loud sound every second, and full Warding destroyed them). Mobs in copper armor still draw it.
 - `overrides/config/immersive_melodies.json` stops monsters from carrying instruments.
 - They are two datapacks on purpose. A pack's `filter` applies every path rule to every namespace it names, so in one pack
   the rule for canvas recipes also removed the instruments. Each has a file under `data/`, because Global Packs skips a

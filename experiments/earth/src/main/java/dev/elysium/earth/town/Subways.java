@@ -165,6 +165,7 @@ final class Subways {
             st.draw(d, land, land.decay(s.x, s.z));
             e.draw(d);
             d.finish(st::facing, land::surfaceY);
+            Glow.grow(d, st, e, noise);
             return new Built(st, e, d);
         });
     }
