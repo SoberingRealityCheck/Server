@@ -156,6 +156,8 @@ final class VanillaStructures {
     private final ConcurrentHashMap<Long, Optional<Start>> starts = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<Long, List<Start>> columns = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<Long, CompletableFuture<Long2ObjectOpenHashMap<Patch>>> overlays = new ConcurrentHashMap<>();
+    /** Structures laid out before. Pieces remember what they placed (a temple its chests), so the next layout needs new ones. */
+    private final Set<Long> laidOut = ConcurrentHashMap.newKeySet();
     /** Copies of deep starts moved to real heights, for vanilla's checks of what lies inside a structure. */
     private final ConcurrentHashMap<Long, StructureStart> realStarts = new ConcurrentHashMap<>();
     @Nullable private Frame view;
@@ -393,7 +395,7 @@ final class VanillaStructures {
         StringBuilder text = new StringBuilder();
         long cube = SectionPos.asLong(x >> 4, y >> 4, z >> 4);
         for (Start start : column(x >> 4, z >> 4)) {
-            Long2ObjectOpenHashMap<Patch> overlay = overlay(start);
+            Long2ObjectOpenHashMap<Patch> overlay = known(() -> overlay(start), new Long2ObjectOpenHashMap<>());
             int blocks = 0, entities = 0;
             for (Patch patch : overlay.values()) { blocks += patch.at.length; entities += patch.entities.size(); }
             Patch here = overlay.get(cube);
@@ -619,8 +621,14 @@ final class VanillaStructures {
             if (future == null) {
                 future = mine;
                 try {
-                    mine.complete(build(start));
+                    mine.complete(build(laidOut.add(key) ? start : anew(start)));
                 } catch (RuntimeException | LinkageError e) {
+                    if (host.missingData(e)) {
+                        // Land still downloading: nobody gets a cube without the structure, and whoever asked tries again.
+                        overlays.remove(key, mine);
+                        mine.completeExceptionally(e);
+                        throw e;
+                    }
                     LOGGER.warn("Cubic world: structure {} failed to place at chunk {}, {}",
                             level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getKey(start.start.getStructure()), start.chunkX, start.chunkZ, e);
                     mine.complete(new Long2ObjectOpenHashMap<>());
@@ -628,6 +636,12 @@ final class VanillaStructures {
             }
         }
         return future.join();
+    }
+
+    /** The same start with pieces that have placed nothing yet: the seed decides them, so they come out alike. */
+    private Start anew(Start start) {
+        Start made = makeStart(kinds.get(start.kind), start.chunkX, start.chunkZ);
+        return made == null ? start : made;
     }
 
     private Long2ObjectOpenHashMap<Patch> build(Start start) {
