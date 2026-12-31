@@ -61,6 +61,7 @@ final class RuinView {
             case "battle" -> new Battlefield(0, 0, seed, own, gloom, noise, decay, swells(noise));
             case "village" -> new WalledVillage(0, 0, seed, own, gloom, Boolean.getBoolean("lived"), noise, decay, swells(noise));
             case "homestead" -> new Homestead(0, 0, seed, List.of(Trade.FARM, Trade.MILLER, Trade.SHEPHERD, Trade.POTTER, Trade.TANNER, Trade.WOODCUTTER, Trade.BEEKEEPER, Trade.HOME).get((int) seed % 8), own, gloom, Boolean.getBoolean("lived"), noise, decay, swells(noise));
+            case "almenar" -> new Almenar(0, 0, own, gloom, noise, decay, hill(noise));
             default -> new Castle(0, 0, own, gloom, noise, decay, hill(noise));
         };
     }
