@@ -31,7 +31,7 @@ public final class Company {
     /** How far a mount strays from where its rider got off. */
     private static final int GRAZES = 7;
 
-    private static final class Ride { AbstractHorse mount; Vec3 at; double pace; }
+    private static final class Ride { AbstractHorse mount; Vec3 at; double pace, gone; int patted = -1000; }
     private static final class Call { AbstractHorse mount; int ticks, stuck; double best = 1e9; }
     private static final Map<UUID, Ride> RIDES = new HashMap<>();
     private static final Map<UUID, Call> CALLS = new HashMap<>();
@@ -64,6 +64,8 @@ public final class Company {
             double far = went.horizontalDistance();
             if (far > 8) { ride.pace = 0; continue; }                     // put somewhere else
             ride.pace += (far - ride.pace) * 0.25;
+            ride.gone += far;
+            if (ride.gone > 50) { learn(on, ride.gone / 6000); ride.gone = 0; }
             if (on.isSaddled() && far > 0.01) trample(p, on, went, ride.pace);
         }
         RIDES.keySet().removeIf(id -> server.getPlayerList().getPlayer(id) == null);
@@ -71,6 +73,30 @@ public final class Company {
             var e = i.next();
             ServerPlayer p = server.getPlayerList().getPlayer(e.getKey());
             if (p == null || !come(p, e.getValue())) i.remove();
+        }
+    }
+
+    /** Some of what is still missing to full trust: quick at first, slow at the end. */
+    private static void learn(AbstractHorse mount, double part) {
+        float trust = ElysiumMounts.trust(mount);
+        ((AttachmentTarget) mount).setAttached(ElysiumMounts.TRUST, (float) (trust + (1 - trust) * Math.min(1, part * (Prayers.has(mount, Prayers.KINSHIP) ? 3 : 1))));
+    }
+
+    static void act(ServerPlayer p, byte what) {
+        Ride ride = RIDES.get(p.getUUID());
+        if (ride == null || ride.mount != p.getVehicle()) return;
+        AbstractHorse m = ride.mount;
+        switch (what) {
+            case ElysiumMounts.Act.SNORT -> m.playSound(m instanceof Elk ? SoundEvents.HORSE_BREATHE : SoundEvents.HORSE_ANGRY, 0.7f, 0.9f + m.getRandom().nextFloat() * 0.2f);
+            case ElysiumMounts.Act.REAR -> m.makeMad();
+            case ElysiumMounts.Act.PAT -> {
+                m.playSound(SoundEvents.HORSE_BREATHE, 0.7f, 0.85f + m.getRandom().nextFloat() * 0.15f);
+                p.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
+                if (p.tickCount - ride.patted > 600) { learn(m, 0.02); ride.patted = p.tickCount; }
+            }
+            case ElysiumMounts.Act.GRAZE -> { if (m.level().getBlockState(m.blockPosition().below()).is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK)) m.setEating(true); }
+            case ElysiumMounts.Act.LOOK_UP -> m.setEating(false);
+            default -> {}
         }
     }
 
@@ -84,7 +110,7 @@ public final class Company {
         AABB reach = mount.getBoundingBox().inflate(0.35, 0, 0.35).expandTowards(way.scale(0.9)).expandTowards(went.scale(-1));
         for (LivingEntity hit : level.getEntitiesOfClass(LivingEntity.class, reach, t -> t != rider && t != mount && t.isAlive() && t.getVehicle() != mount
                 && (t instanceof Enemy || t instanceof Mob m && m.getTarget() == rider))) {
-            float harm = (float) (speed * (elk ? 14 : 7) * (elk && ((Elk) mount).isBull() ? 1.25 : 1));
+            float harm = (float) (speed * (elk ? 14 : 7) * (elk && ((Elk) mount).isBull() ? 1.25 : 1) * (Prayers.has(mount, Prayers.WARHORSE) ? 1.6 : 1));
             var kind = level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(ElysiumMounts.TRAMPLE);
             if (!hit.hurtServer(level, new DamageSource(kind, mount, rider), harm)) continue;
             // Off to the side it already stands on, so the way ahead clears.

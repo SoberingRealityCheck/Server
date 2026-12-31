@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FCF",
+    "SBS",
+    "F F"
+  ],
+  "key": {
+    "F": "minecraft:feather",
+    "C": "minecraft:golden_carrot",
+    "S": "minecraft:sugar",
+    "B": "minecraft:enchanted_book"
+  },
+  "result": {
+    "id": "minecraft:enchanted_book",
+    "components": {
+      "minecraft:stored_enchantments": {
+        "elysium_mounts:long_wind": 1
+      },
+      "minecraft:item_name": {
+        "translate": "item.kleispack.blessing"
+      },
+      "minecraft:lore": [
+        {
+          "translate": "item.elysium_mounts.blessing.pegasus",
+          "color": "dark_gray",
+          "italic": false
+        }
+      ],
+      "minecraft:item_model": "elysium_mounts:blessing_pegasus"
+    }
+  }
+}

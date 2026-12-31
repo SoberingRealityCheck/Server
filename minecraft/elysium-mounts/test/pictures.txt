@@ -15,7 +15,6 @@ wait 40
 mount
 wait 20
 mount gallop
-key key.elysium_mounts.reins tap
 key key.forward off
 wait 10
 view back
@@ -38,7 +37,6 @@ do execute at @p run summon elysium_mounts:elk ~9 ~1 ~-2 {Bull:1b}
 wait 40
 do ride @p mount @e[tag=ride,limit=1]
 wait 30
-key key.elysium_mounts.reins tap
 wait 20
 turn 150 6
 wait 10

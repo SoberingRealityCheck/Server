@@ -1,21 +1,39 @@
 # Elysium Mounts
 
-Riding for long distances: a gallop, riding with loose reins, gear for horses, and elk as a second kind of mount.
+Riding for long distances: an animal that is nudged and not driven, gear and prayers for it, a villager who sells them, and elk as a
+second kind of mount.
 Both sides (it adds an animal and items). Needs the Field Guide (`elysium-guide`) and Elysium Moments (its elk model).
 
 ## Riding
 
 Any saddled horse, donkey, mule or elk. Camels and llamas are as the game has them.
 
+The rider asks for a pace and a direction; the animal carries them out in its own way and keeps the pace until told otherwise.
+
 | | |
 |---|---|
-| Forward | the animal's own speed, as in vanilla (about 10 blocks a second for an average horse) |
-| Sprint key | gallop: 55% faster, never above about 20 blocks a second, the speed the land is made at |
+| Forward, tapped | a walk, which it keeps up by itself while the view is free |
+| Forward, held | head where the rider looks, building up to a canter (the animal's own speed, about 10 blocks a second for an average horse) |
+| Sprint key | one pace faster: walk, trot, canter, gallop. With forward held, straight to a gallop: 55% faster, never above about 20 blocks a second, the speed the land is made at |
+| Back | tapped, one pace slower; held, stop, then step back |
+| Left, right | nudge the heading |
 | Wind | shown on the jump bar. 26 to 42 seconds of gallop for a horse, 38 to 54 for an elk, set per animal; comes back at any slower pace; on a road it drains at 0.3 of the rate |
-| Loose the reins (C) | the animal goes on by itself: round trees and walls, along a road if it is on one, and stops at a drop of more than five blocks. Left and right turn it, back or a new press of forward takes the reins again, and the view is free meanwhile |
-| Whistle (Z) | the last mount ridden comes from up to 128 blocks away, on foot. It does not teleport |
+| Whistle (Z) | on foot: the last mount ridden comes from up to 128 blocks away. It does not teleport. Riding: a pat, which calms it |
 
-Both keys are in Key Binds under Riding, and the hint on mounting names whatever they are set to. A mount left alone
+## A mind of its own
+
+It goes round trees and walls, follows a road if it is on one, slows on rough or narrow ground, takes a fence in its stride from a canter
+up, and grazes when left standing. It snorts when it notices a monster or a hunter within 16 blocks, and edges away from it if the rider
+is not holding forward. It will not go over a drop of more than five blocks.
+
+**Insisting always wins.** Forward held steers past what it fears (a charge has to land). At a drop it stops however long forward has been
+held; let go and press again, and after a moment it goes. The first time, a line on the screen says so.
+
+Each animal differs, from its id: how bold, how eager to answer, how steady on a line. **Trust** (saved with the animal) makes up for a
+timid one: it answers sooner, shies less and wanders less. It is full after about 6 km of riding; a pat adds a little, twice a minute at
+most.
+
+Whistle is in Key Binds under Riding, and the hint on mounting names whatever the keys are set to. A mount left alone
 stays within seven blocks of where its rider got off. Steps up are drawn smoothly, for the animal and for the view.
 
 ## Gear
@@ -27,6 +45,25 @@ stays within seven blocks of where its rider got off. Steps up are drawn smoothl
 | Adamant horseshoes | iron horseshoes and an Adamant alloy | 16% faster, and falls four blocks further unhurt |
 
 Used on the animal by hand; shears take the shoes off. Everything drops if the animal dies.
+
+## Prayers
+
+They work as Matcha's do: a Hell-Bound Book and four pairs of things at a crafting table make a Blessing, which an anvil puts on. The
+recipes show up once a Hell-Bound Book has been made. An ostler sells them as ofuda, for obols and a Crystal Heart.
+
+| Prayer of | Goes on | Does |
+|---|---|---|
+| Pegasus, Long Wind | horseshoes | the gallop lasts twice as long |
+| Poseidon, Wave Rider | horseshoes | carries it over water while it keeps moving; one that stops sinks, and swims up again when it goes on |
+| Epona, Kinship | saddle | trust grows three times as fast, and it is bolder at once |
+| Bucephalus, Warhorse | saddle | nothing startles it, and it tramples 60% harder |
+| Chiron, Shelter | saddle | the mount takes 40% less harm |
+
+**The ostler** is a villager who takes a hay bale as a place of work. In order of level: hay and leads; saddles and saddlebags; iron
+horseshoes and golden carrots; then the prayers. Numbers are in `tools/make.py`.
+
+`SableContextMixin` puts right a mix-up in Sable (under Create Aeronautics) that kept every creature from standing on a fluid, striders on
+lava included.
 
 ## Elk
 
@@ -54,5 +91,5 @@ there were none in the wild.
 `build.sh` (Java 25 and `MC_CP`, see the script).
 
 `test/*.txt` are directions for `../elysium-moments/test/run.py`, two to four minutes each: `ride`, `edge` (never leaves a
-platform), `elk` (taming, steps, a fence), `trample` and `keep` (bags, shoes, whistle; both need `--with test/Check.java`),
-and `pictures` (with `--shader`). On a slow computer the client ticks slower than the server; `mount` counts client ticks.
+platform), `elk` (taming, steps, a fence), `trample`, `keep` (bags, shoes, trust, whistle), `mind` (paces, a fence, a monster, a drop) and `prayers`
+(with the ostler and a strider; these four need `--with test/Check.java`), and `pictures` and `pictures2` (with `--shader`). On a slow computer the client ticks slower than the server; `mount` counts client ticks.

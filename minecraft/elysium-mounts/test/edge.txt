@@ -1,4 +1,4 @@
-# Loose reins on a platform with drops all round: the horse must never leave it (y 2028).
+# hands off on a platform with drops all round: the horse must never leave it (y 2028).
 go -548023 434667 1 0 10
 do time set 24000
 do execute at @p run fill ~-15 ~30 ~-4 ~15 ~30 ~70 minecraft:grass_block
@@ -21,7 +21,6 @@ key key.sprint off
 wait 40
 mount gallop
 shot gallop-first
-key key.elysium_mounts.reins tap
 key key.forward off
 wait 5
 mount

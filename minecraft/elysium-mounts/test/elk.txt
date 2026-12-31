@@ -54,6 +54,7 @@ do execute at @e[tag=start] run summon minecraft:husk ~ ~6 ~29 {NoAI:1b}
 do execute at @e[tag=start] run summon minecraft:husk ~1 ~6 ~32 {NoAI:1b}
 do execute at @e[tag=start] run tp @e[type=elysium_mounts:elk,limit=1,sort=nearest] ~ ~ ~1
 wait 20
+do difficulty normal
 do kill @e[type=elysium_mounts:elk,nbt=!{Tame:1b}]
 do ride @p mount @e[type=elysium_mounts:elk,limit=1,sort=nearest]
 wait 20
@@ -80,3 +81,5 @@ wait 20
 shot elk-end
 do execute as @e[type=minecraft:husk] run data get entity @s Health
 mount end
+wait 40
+mount past the fence

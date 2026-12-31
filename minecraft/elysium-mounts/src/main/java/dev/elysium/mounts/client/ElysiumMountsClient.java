@@ -18,7 +18,6 @@ import net.minecraft.network.chat.Component;
 
 public final class ElysiumMountsClient implements ClientModInitializer {
     private static final KeyMapping.Category RIDING = KeyMapping.Category.register(ElysiumMounts.id("riding"));
-    static final KeyMapping LOOSE = new KeyMapping("key.elysium_mounts.reins", InputConstants.Type.KEYSYM, InputConstants.KEY_C, RIDING);
     static final KeyMapping WHISTLE = new KeyMapping("key.elysium_mounts.whistle", InputConstants.Type.KEYSYM, InputConstants.KEY_Z, RIDING);
     private static boolean told, was;
 
@@ -29,7 +28,6 @@ public final class ElysiumMountsClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        KeyMappingHelper.registerKeyMapping(LOOSE);
         KeyMappingHelper.registerKeyMapping(WHISTLE);
         Reins.HELD[0] = Rider.ME;
         EntityRendererRegistry.register(ElysiumMounts.ELK, ElkRenderer::new);
@@ -37,18 +35,17 @@ public final class ElysiumMountsClient implements ClientModInitializer {
             if (renderer instanceof HorseRenderer horse) pack(horse, helper);
         });
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
-            boolean loose = false, whistle = false;
-            while (LOOSE.consumeClick()) loose = true;
+            boolean whistle = false;
             while (WHISTLE.consumeClick()) whistle = true;
             Rider.ME.tick(mc);
             if (mc.player == null) return;
-            if (loose) Rider.ME.toggle();
-            if (whistle && !mc.player.isPassenger()) ClientPlayNetworking.send(new ElysiumMounts.Whistle());
+            if (whistle && Rider.ME.riding()) Rider.ME.pat();
+            else if (whistle && !mc.player.isPassenger()) ClientPlayNetworking.send(new ElysiumMounts.Whistle());
             // Once a session, what the keys do; under the names the player has given them. The game's own line on getting off comes first.
             boolean riding = Rider.ME.riding();
             if (riding && !told && Rider.ME.mount().tickCount % 20 == 0 && mc.player.getVehicle() != null && was) {
                 told = true;
-                mc.player.sendOverlayMessage(Component.translatable("elysium_mounts.keys", mc.options.keySprint.getTranslatedKeyMessage(), LOOSE.getTranslatedKeyMessage()));
+                mc.player.sendOverlayMessage(Component.translatable("elysium_mounts.keys", mc.options.keySprint.getTranslatedKeyMessage(), mc.options.keyDown.getTranslatedKeyMessage(), WHISTLE.getTranslatedKeyMessage()));
             }
             was = riding && mc.player.getVehicle().hasPassenger(mc.player);
         });

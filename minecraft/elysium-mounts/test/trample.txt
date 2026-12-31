@@ -21,10 +21,12 @@ wait 8
 key key.sprint off
 wait 20
 mount a
+call Check state
 wait 15
 mount b
 wait 15
 mount c
+call Check state
 wait 15
 mount d
 call Check monsters
@@ -56,10 +58,12 @@ wait 8
 key key.sprint off
 wait 20
 mount a
+call Check state
 wait 15
 mount b
 wait 15
 mount c
+call Check state
 wait 15
 mount d
 call Check monsters

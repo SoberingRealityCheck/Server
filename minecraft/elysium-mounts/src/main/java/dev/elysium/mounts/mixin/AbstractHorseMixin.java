@@ -62,6 +62,25 @@ abstract class AbstractHorseMixin extends Animal {
         if (r != null) cir.setReturnValue(r.speed(self(), rider, cir.getReturnValue()));
     }
 
+    /**
+     * Wave Rider: water bears it while it keeps moving. One that has sunk swims up first (Rider). Only the rider's own game says so,
+     * because that is what moves it: were the server to hold the surface solid as well, it would throw back a horse that is sinking.
+     */
+    @Override
+    public boolean canStandOnFluid(net.minecraft.world.level.material.FluidState fluid) {
+        if (super.canStandOnFluid(fluid)) return true;
+        return isVehicle() && fluid.is(net.minecraft.tags.FluidTags.WATER) && getFluidHeight(net.minecraft.tags.FluidTags.WATER) < 0.3
+                && level().isClientSide() && getDeltaMovement().horizontalDistance() > 0.06
+                && dev.elysium.mounts.Prayers.has(self(), dev.elysium.mounts.Prayers.WAVE_RIDER);
+    }
+
+    /** Where its hooves find the surface; the game asks for it only where the test above holds. */
+    @Override
+    public net.minecraft.world.phys.shapes.VoxelShape getLiquidCollisionShape() {
+        return dev.elysium.mounts.Prayers.has(self(), dev.elysium.mounts.Prayers.WAVE_RIDER)
+                ? net.minecraft.world.phys.shapes.Shapes.box(0, 0, 0, 1, 0.875, 1) : super.getLiquidCollisionShape();
+    }
+
     // ---- saddlebags: three columns, where a donkey's chest has five
 
     @Inject(method = "getInventoryColumns", at = @At("HEAD"), cancellable = true)

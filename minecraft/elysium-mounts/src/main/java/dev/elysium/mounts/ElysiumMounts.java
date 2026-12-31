@@ -53,6 +53,10 @@ public final class ElysiumMounts implements ModInitializer {
     public static AttachmentType<Boolean> BAGS;
     /** On a player: the mount they last rode, which is the one a whistle calls. */
     public static AttachmentType<UUID> LAST;
+    /** On a mount: 0 to 1, how well it knows being ridden. It grows with the way gone together and with patting. */
+    public static AttachmentType<Float> TRUST;
+    /** What makes a mount uneasy besides monsters. */
+    public static final TagKey<EntityType<?>> SCARES = TagKey.create(Registries.ENTITY_TYPE, id("scares"));
     public static EntityType<Elk> ELK;
     public static Item SADDLEBAGS, IRON_SHOES, ADAMANT_SHOES;
 
@@ -62,6 +66,16 @@ public final class ElysiumMounts implements ModInitializer {
         public static final StreamCodec<RegistryFriendlyByteBuf, Whistle> CODEC = StreamCodec.unit(new Whistle());
         @Override public Type<Whistle> type() { return TYPE; }
     }
+
+    /** What the mount does under its rider, for everyone to see and hear. It is decided where the rider plays. */
+    public record Act(byte what) implements CustomPacketPayload {
+        public static final byte SNORT = 0, REAR = 1, PAT = 2, GRAZE = 3, LOOK_UP = 4;
+        public static final Type<Act> TYPE = new Type<>(id("act"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Act> CODEC = StreamCodec.composite(ByteBufCodecs.BYTE, Act::what, Act::new);
+        @Override public Type<Act> type() { return TYPE; }
+    }
+
+    public static float trust(AbstractHorse mount) { Float t = ((AttachmentTarget) mount).getAttached(TRUST); return t == null ? 0 : t; }
 
     public static Identifier id(String path) { return Identifier.fromNamespaceAndPath(ID, path); }
 
@@ -85,6 +99,7 @@ public final class ElysiumMounts implements ModInitializer {
     @Override
     public void onInitialize() {
         BAGS = AttachmentRegistry.create(id("bags"), b -> b.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
+        TRUST = AttachmentRegistry.create(id("trust"), b -> b.persistent(com.mojang.serialization.Codec.FLOAT).syncWith(ByteBufCodecs.FLOAT, AttachmentSyncPredicate.all()));
         LAST = AttachmentRegistry.create(id("last_mount"), b -> b.persistent(UUIDUtil.CODEC).copyOnDeath());
 
         var key = ResourceKey.create(Registries.ENTITY_TYPE, id("elk"));
@@ -97,8 +112,12 @@ public final class ElysiumMounts implements ModInitializer {
         IRON_SHOES = shoes("iron_horseshoes", 0.08, 0);
         ADAMANT_SHOES = shoes("adamant_horseshoes", 0.16, 4);
 
+        Prayers.ostler();
+
         PayloadTypeRegistry.serverboundPlay().register(Whistle.TYPE, Whistle.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(Whistle.TYPE, (w, ctx) -> Company.whistle(ctx.player()));
+        PayloadTypeRegistry.serverboundPlay().register(Act.TYPE, Act.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(Act.TYPE, (a, ctx) -> Company.act(ctx.player(), a.what()));
         ServerTickEvents.END_SERVER_TICK.register(Company::tick);
         ServerLifecycleEvents.SERVER_STOPPED.register(s -> Company.clear());
         // Elk that were made before this mod, or by another one, are Naturalist's deer painted as elk.
