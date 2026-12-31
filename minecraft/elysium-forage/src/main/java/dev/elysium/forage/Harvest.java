@@ -152,8 +152,11 @@ final class Harvest {
         LootTableEvents.MODIFY_DROPS.register((table, context, drops) -> {
             BlockState state = context.getOptionalParameter(LootContextParams.BLOCK_STATE);
             if (state == null || !wild(state.getBlock())) return;
+            // Berries picked from a plant that stays, by a player or a glare, come without a place.
+            var origin = context.getOptionalParameter(LootContextParams.ORIGIN);
+            if (origin == null) return;
             ServerLevel level = context.getLevel();
-            BlockPos pos = BlockPos.containing(context.getParameter(LootContextParams.ORIGIN));
+            BlockPos pos = BlockPos.containing(origin);
             ItemInstance tool = context.getOptionalParameter(LootContextParams.TOOL);
             if (tool == null || tool.is(Items.AIR)) {
                 // The other half falls by itself, and has been accounted for.
