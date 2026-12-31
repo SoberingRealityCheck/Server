@@ -5,6 +5,7 @@
   "plugin": "io.github.pirut.chunks3.compat.OptionalMixins",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "compat.CreateAssemblyMixin",
     "compat.SableAcceleratorMixin",
     "compat.SableAssemblyMixin",
     "compat.SableCarrierHeightMixin",

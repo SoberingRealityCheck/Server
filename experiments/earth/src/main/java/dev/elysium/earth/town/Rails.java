@@ -139,8 +139,11 @@ final class Rails {
         it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<it.unimi.dsi.fastutil.ints.IntArrayList> by = new it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<>();
         for (int n = 0; n < l.size; n++) by.computeIfAbsent(flat((int) Math.floor(l.x[n]) >> 4, (int) Math.floor(l.z[n]) >> 4), i -> new it.unimi.dsi.fastutil.ints.IntArrayList()).add(n);
         for (var one : by.long2ObjectEntrySet()) l.chunks.put(one.getLongKey(), one.getValue().toIntArray());
-        for (long at : l.tracks.keySet()) if (l.tracks.get(at).tag != null)
-            l.tagged.computeIfAbsent(BlockPos.asLong(BlockPos.getX(at) >> 4, BlockPos.getY(at) >> 4, BlockPos.getZ(at) >> 4), i -> new ArrayList<>()).add(BlockPos.of(at));
+        for (long at : l.tracks.keySet()) if (l.tracks.get(at).tag != null) {
+            // A packed position keeps twelve bits of its height, too few for Mexico City.
+            BlockPos p = new BlockPos(BlockPos.getX(at), y + (BlockPos.getY(at) - y << 20 >> 20), BlockPos.getZ(at));
+            l.tagged.computeIfAbsent(BlockPos.asLong(p.getX() >> 4, p.getY() >> 4, p.getZ() >> 4), i -> new ArrayList<>()).add(p);
+        }
         return l;
     }
 
