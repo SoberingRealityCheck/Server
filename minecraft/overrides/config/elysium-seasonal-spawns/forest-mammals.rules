@@ -45,7 +45,7 @@ why        = Polar bears hunt seals from sea ice. Where the ice melts out in sum
 polar = 1.0  0.5  0.7  1.0
 
 [deer]
-animals    = naturalist:deer elysium_mounts:elk
+animals    = naturalist:deer elysium_mounts:elk elysium_north:caribou elysium_north:moose
 confidence = reasoned
 source     = https://d11.seafwa.org/journal/2004/daily-movements-female-white-tailed-deer-relative-parturition-and-breeding
              https://iowadnr.gov/About-DNR/DNR-News-Releases/ArticleID/2469/Fawning-season-is-here-deer-are-on-the-move

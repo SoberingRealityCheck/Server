@@ -34,8 +34,8 @@
 		"crabClawGivesReach": false,
 	},
 	"ostrich": {
-		"spawnOstriches": true,
-		"spawnZombieOstriches": true,
+		"spawnOstriches": false,
+		"spawnZombieOstriches": false,
 		"allowAttack": true,
 	},
 	"scorched": {
