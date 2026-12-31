@@ -27,6 +27,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -39,6 +40,8 @@ import org.joml.Vector3d;
 /** Holds a walker together: builds it, keeps its parts jointed, and takes it apart again. {@link Gait} does the walking. */
 public final class ConnectorEntity extends BlockEntity implements BlockEntitySubLevelActor {
     private static final Quaterniond NONE = new Quaterniond();
+    /** How far above its place a walker may be set down when the land is in the way. */
+    private static final int HIGHEST = 12;
     /** Rapier's motors work on accelerations, so these fit a limb of any weight. */
     private static final double STIFF = 1800, DAMP = 85;
 
@@ -54,7 +57,7 @@ public final class ConnectorEntity extends BlockEntity implements BlockEntitySub
 
     // ---- building and taking apart
 
-    Component putTogether(ServerLevel level) {
+    public Component putTogether(ServerLevel level) {
         if (Sable.HELPER.getContaining(level, worldPosition) != null) return Component.translatable("message.elysium_walkers.on_board");
         Blueprint plan;
         try { plan = new Blueprint(level, worldPosition); }
@@ -95,7 +98,7 @@ public final class ConnectorEntity extends BlockEntity implements BlockEntitySub
     }
 
     /** Sets every block back in the world, squared up with the grid, if there is room for all of them. */
-    Component takeApart(ServerLevel level) {
+    public Component takeApart(ServerLevel level) {
         if (!(Sable.HELPER.getContaining(level, worldPosition) instanceof ServerSubLevel body)) return Component.empty();
         Pose3d pose = body.logicalPose();
         Vector3d fore = pose.orientation().transform(new Vector3d(0, 0, 1));
@@ -118,15 +121,19 @@ public final class ConnectorEntity extends BlockEntity implements BlockEntitySub
         }
         Map<ServerSubLevel, List<BlockPos>> blocks = new LinkedHashMap<>();
         places.keySet().forEach(s -> blocks.put(s, blocks(level, s)));
-        for (int up = 0; up < 4; up++) {
+        for (int up = 0; up <= HIGHEST; up++) {
             int rise = up;
             BlockPos blocked = null;
             for (var e : places.entrySet()) {
                 var move = move(level, e.getKey(), e.getValue().above(rise), rotation);
-                for (BlockPos p : blocks.get(e.getKey())) if (level.isOutsideBuildHeight(move.apply(p)) || !level.getBlockState(move.apply(p)).canBeReplaced()) blocked = move.apply(p);
+                for (BlockPos p : blocks.get(e.getKey())) {
+                    BlockState there = level.getBlockState(move.apply(p));
+                    // Asked this way because the 1:1 world has no build limit, whatever its level says.
+                    if (there.is(Blocks.VOID_AIR) || !there.canBeReplaced()) blocked = move.apply(p);
+                }
             }
             if (blocked != null) {
-                if (up == 3) return Component.translatable("message.elysium_walkers.no_room", Blueprint.at(blocked));
+                if (up == HIGHEST) return Component.translatable("message.elysium_walkers.no_room", Blueprint.at(blocked));
                 continue;
             }
             letGo();

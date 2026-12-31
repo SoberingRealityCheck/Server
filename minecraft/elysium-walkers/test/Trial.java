@@ -17,7 +17,7 @@ public final class Trial implements ModInitializer {
     record Case(String name, int legs, int x, String land, double least) { }
     static final List<Case> CASES = java.util.stream.Stream.of(new Case("biped", 2, 0, "flat", 25), new Case("quad", 4, 60, "flat", 25), new Case("hexapod", 6, 120, "flat", 25),
             new Case("biped hills", 2, 180, "hills", 20), new Case("quad hills", 4, 240, "hills", 20), new Case("quad stairs", 4, 300, "stairs", 15), new Case("biped cliff", 2, 360, "cliff", 5), new Case("quad turns", 4, 420, "turn", 0),
-            new Case("biped rough", 2, 480, "rough", 20), new Case("quad rough", 4, 540, "rough", 20), new Case("biped downs", 2, 600, "downs", 20), new Case("quad downs", 4, 660, "downs", 20))
+            new Case("biped rough", 2, 480, "rough", 20), new Case("quad rough", 4, 540, "rough", 20), new Case("biped downs", 2, 600, "downs", 20), new Case("quad downs", 4, 660, "downs", 20), new Case("biped tipped", 2, 720, "flat", 12), new Case("quad tipped", 4, 780, "hills", 12))
             .filter(c -> c.name.matches(System.getProperty("trial.only", ".*"))).toList();
     static final int TOP = -60;
     int tick; boolean good = true;
@@ -61,7 +61,7 @@ public final class Trial implements ModInitializer {
             ServerSubLevel s = walkers.containsKey(c) ? (ServerSubLevel) all.getSubLevel(walkers.get(c)) : null;
             if (s == null) { good = false; say("FAIL " + c.name + " is gone"); continue; }
             double went = s.logicalPose().position().z - from.get(c);
-            boolean ok = stats.get(c)[0] < 40 && (c.land.equals("cliff") ? from.get(c) + went < 20 : went > 5 || c.least <= 5);
+            boolean ok = (stats.get(c)[0] < 40 || c.name.endsWith("tipped")) && (c.land.equals("cliff") ? from.get(c) + went < 20 : went > 5 || c.least <= 5);
             good &= ok;
             say((ok ? "ok   " : "FAIL ") + String.format("%-12s after the restart from z=%.1f went %.1f, most tilt %.0f", c.name, from.get(c), went, stats.get(c)[0]));
             say(c.name + ": " + use(w, s.getPlot().getCenterBlock()));
@@ -96,13 +96,15 @@ public final class Trial implements ModInitializer {
             ServerSubLevel s = (ServerSubLevel) SubLevelContainer.getContainer(w).getSubLevel(e.getValue());
             if (s == null) continue;
             BlockPos core = s.getPlot().getCenterBlock();
-            if (tick == 60) {
+            if (tick == 30 && e.getKey().name.endsWith("tipped")) ((ConnectorEntity) w.getBlockEntity(core)).gait().trip(2);
+            if (tick >= 30 && tick < 55 && e.getKey().name.endsWith("tipped")) dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle.of(s).addLinearAndAngularVelocity(new Vector3d(0, tick == 30 ? 7 : 0, 0), new Vector3d(1, 0, tick < 40 ? 9 : 4));
+            if (tick == (e.getKey().name.endsWith("tipped") ? 130 : 60)) {
                 w.setBlockAndUpdate(core.north(), Blocks.REDSTONE_BLOCK.defaultBlockState());
                 if (e.getKey().land.equals("turn")) w.setBlockAndUpdate(core.west(), Blocks.REDSTONE_BLOCK.defaultBlockState());
             }
             Vector3d p = s.logicalPose().position(), up = s.logicalPose().orientation().transform(new Vector3d(0, 1, 0));
             double[] st = stats.get(e.getKey());
-            st[0] = p.z; st[1] = java.lang.Math.max(st[1], java.lang.Math.toDegrees(java.lang.Math.acos(java.lang.Math.min(1, up.y)))); st[3] = java.lang.Math.min(st[3], p.y);
+            st[0] = p.z; st[1] = java.lang.Math.max(st[1], java.lang.Math.toDegrees(java.lang.Math.acos(java.lang.Math.min(1, up.y)))); st[2] = java.lang.Math.toDegrees(java.lang.Math.acos(java.lang.Math.min(1, up.y))); st[3] = java.lang.Math.min(st[3], p.y);
             if (tick % 40 == 0 && tick <= 300 && Boolean.getBoolean("trial.talk")) {
                 Gait g = ((ConnectorEntity) w.getBlockEntity(core)).gait();
                 say(String.format("%-12s t=%d x=%.1f y=%.2f z=%.1f tilt=%.0f yaw=%.0f feet=%d speed=%.1f", e.getKey().name, tick, p.x - e.getKey().x, p.y - TOP, p.z, java.lang.Math.toDegrees(java.lang.Math.acos(java.lang.Math.min(1, up.y))), g == null ? 0 : java.lang.Math.toDegrees(g.yaw()), g == null ? -1 : g.planted(), s.latestLinearVelocity.length()));
@@ -120,7 +122,7 @@ public final class Trial implements ModInitializer {
         if (tick == 200) say(String.format("one tick with %d walkers: %.1f ms", walkers.size(), (System.nanoTime() - busy) / 1e6));
         if (tick == 360) for (var e : walkers.entrySet()) {
             Case c = e.getKey(); double[] st = stats.get(c);
-            boolean ok = st[0] - 2 >= c.least && st[1] < 40 && st[3] > TOP - 1 && !(c.land.equals("cliff") && st[0] > 20);
+            boolean ok = st[0] - 2 >= c.least && (c.name.endsWith("tipped") ? st[1] > 60 && st[2] < 30 : st[1] < 40) && st[3] > TOP - 1 && !(c.land.equals("cliff") && st[0] > 20);
             good &= ok;
             say((ok ? "ok   " : "FAIL ") + String.format("%-12s went %.1f, most tilt %.0f, lowest %.1f", c.name, st[0] - 2, st[1], st[3] - TOP));
             ServerSubLevel s = (ServerSubLevel) SubLevelContainer.getContainer(w).getSubLevel(e.getValue());
@@ -162,7 +164,7 @@ public final class Trial implements ModInitializer {
         for (LinkEntity e : LinkEntity.all(w)) if (!e.joined()) for (Direction d : Direction.values()) if (w.getBlockState(e.getBlockPos().relative(d)).is(Blocks.REDSTONE_BLOCK)) { w.setBlockAndUpdate(e.getBlockPos().relative(d), Blocks.AIR.defaultBlockState()); return; }
     }
 
-    static String use(ServerLevel w, BlockPos core) {
+    public static String use(ServerLevel w, BlockPos core) {
         ConnectorEntity e = (ConnectorEntity) w.getBlockEntity(core);
         try {
             var m = ConnectorEntity.class.getDeclaredMethod(e.walking() ? "takeApart" : "putTogether", ServerLevel.class);
@@ -172,7 +174,7 @@ public final class Trial implements ModInitializer {
     }
 
     /** A walker facing south, standing on y = at.y. Two legs straight and human, four or six with hips at the sides. */
-    static BlockPos build(ServerLevel w, BlockPos at, int legs) {
+    public static BlockPos build(ServerLevel w, BlockPos at, int legs) {
         BlockState steel = Blocks.IRON_BLOCK.defaultBlockState(), wood = Blocks.SPRUCE_PLANKS.defaultBlockState(), log = Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState();
         int rows = legs / 2, half = rows == 1 ? 1 : rows * 2 - 1, y = 5;
         for (int x = -1; x <= 1; x++) for (int z = -half; z <= half; z++) for (int h = 0; h < 2; h++) w.setBlock(at.offset(x, y + h, z), h == 0 ? wood : steel, 3);

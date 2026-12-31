@@ -39,9 +39,10 @@ public final class Gait {
     /** How long the legs are: every speed, step and height follows from it. */
     private final double size;
 
-    private double yaw, forward, sideways, turning, hull, charge, airborne, lowPitch, lowRoll, floor = Double.NaN, leanPitch, leanRoll, sway;
+    private double yaw, forward, sideways, turning, hull, charge, airborne, lowPitch, lowRoll, floor = Double.NaN, leanPitch, leanRoll, sway, lying, rising;
     private int turnOf;
-    private Drive drive = Drive.STILL;
+    private Drive drive = Drive.STILL, orders = Drive.STILL;
+    private int ordered;
 
     /** What the pilot, or the redstone on the connector's sides, asks for. */
     public record Drive(double ahead, double left, boolean run, boolean jump, PilotPayload keys) {
@@ -66,6 +67,7 @@ public final class Gait {
     }
 
     public double yaw() { return yaw; }
+    public int legs() { return legs.size(); }
     public int planted() { return (int) legs.stream().filter(l -> l.planted).count(); }
 
     /** For the trials: where each foot is, from {@code near}. */
@@ -75,20 +77,32 @@ public final class Gait {
         return all + String.format(" low=%.2f,%.2f", lowPitch, lowRoll);
     }
 
+    /** Drives it from code, such as a mob's brain: holds for ten ticks unless repeated. A pilot aboard has the last word. */
+    public void steer(Drive order) {
+        orders = order;
+        ordered = 10;
+    }
+
+    /** Takes its feet from under it for a while. */
+    public void trip(double seconds) {
+        airborne = seconds;
+        for (Limb l : legs) { l.planted = false; l.swinging = false; }
+    }
+
     /** Once a tick: who is driving, and does the land still hold under each foot. */
     void look(ServerSubLevel body) {
         double ahead = 0, left = 0;
         Direction front = Direction.getNearest((int) fore.x, 0, (int) fore.z, Direction.NORTH);
         ahead += signal(front.getOpposite()) - signal(front);
         left += signal(front.getClockWise()) - signal(front.getCounterClockWise());
-        drive = new Drive(ahead, left, false, false, PilotPayload.NONE);
+        drive = ordered-- > 0 ? orders : new Drive(ahead, left, false, false, PilotPayload.NONE);
         for (ServerPlayer p : level.players())
             if (p.getVehicle() instanceof PilotSeat seat && Sable.HELPER.getVehicleSubLevel(p) == body) {
                 Input in = p.getLastClientInput();
                 drive = new Drive((in.forward() ? 1 : 0) - (in.backward() ? 1 : 0), (in.left() ? 1 : 0) - (in.right() ? 1 : 0), in.sprint(), in.jump(), seat.keys);
                 break;
             }
-        for (Limb l : legs) if (l.planted && Double.isNaN(ground(l, l.at.x, l.at.z, l.at.y, 0.3, 0.3))) l.planted = false;
+        for (Limb l : legs) if (l.planted && Double.isNaN(ground(l, l.at.x, l.at.z, l.at.y, 0.3, 0.3, false))) l.planted = false;
     }
 
     private double signal(Direction from) { return level.getSignal(core.relative(from), from) / 15.0; }
@@ -128,6 +142,22 @@ public final class Gait {
         double fast = go.length();
         double beat = Math.min(0.2 * Math.sqrt(size) + 0.08, fast < 0.1 ? 9 : 0.75 * size / fast);
 
+        // ---- getting up: after a second on its side, a walker lets go of its footing and is raised over the spot it lies on
+        lying = stands.transform(new Vector3d(0, 1, 0)).y < 0.5 ? lying + dt : 0;
+        if (lying > 1 && rising <= 0) {
+            rising = 2.5;
+            for (Limb l : legs) { l.planted = false; l.swinging = false; }
+            level.playSound(null, heart.x, heart.y, heart.z, net.minecraft.sounds.SoundEvents.PISTON_EXTEND, SoundSource.BLOCKS, 1, 0.5F);
+        }
+        double bed = Double.NaN;
+        if (rising > 0) {
+            rising -= dt;
+            go.zero();
+            bed = top(heart.x, heart.z, heart.y + 0.5 * size, heart.y - 3 * size);
+            if (rising > 0.8) for (Limb l : legs) l.planted = false;
+            if (Double.isNaN(bed)) rising = 0;
+        }
+
         // ---- feet
         boolean stepping = false;
         for (Limb l : legs) stepping |= l.swinging;
@@ -150,21 +180,22 @@ public final class Gait {
             } else if (!l.planted) {
                 // Off the land: hang below the body and take the first ground that comes within reach.
                 double y = ground(l, home.x, home.z, level0, 0.45 * size, 0.55 * size);
-                if (!Double.isNaN(y) && airborne <= 0) { l.to.set(home.x, y, home.z); if (l.at.y - y < 0.35 * size) { l.at.set(l.to); land(l); } }
+                if (!Double.isNaN(y) && airborne <= 0 && rising <= 0.8) { l.to.set(home.x, y, home.z); if (l.at.y - y < 0.35 * size) { l.at.set(l.to); land(l); } }
                 Vector3d drop = new Vector3d(home.x, Double.isNaN(y) ? home.y : Math.max(home.y, y), home.z);
                 l.at.lerp(drop, Math.min(1, 10 * dt));
             } else {
                 double off = Math.hypot(l.at.x - home.x, l.at.z - home.z), far = l.at.distance(hip);
                 boolean due = fast > 0.15 || Math.abs(turning) > 0.05 ? off > 0.12 * fast * beat + 0.03 : off > 0.13 * size;
                 boolean strained = far > 1.02 * l.length + Math.abs(l.foot.y - l.end().y()) && off > 0.25 * size;
-                if (due && !busy && l.group == turnOf || strained && !stepping && planted() > 1) { lift(l, home, go, heart, beat, level0); stepping |= l.swinging; }
+                boolean mine = due && l.group == turnOf;
+                if (mine && !busy || strained && !stepping && planted() > 1) { lift(l, home, go, heart, beat, level0); stepping |= l.swinging; busy |= l.swinging && !mine; }
             }
             if (l.planted) { standing++; }
             under += (l.swinging ? l.to.y : l.at.y) - l.foot.y;
         }
-        boolean mine = false;
-        for (Limb l : legs) if (l.swinging) mine = true;
-        if (!mine) turnOf ^= 1; // nobody of this turn is up any more, or needed to go
+        boolean up = false;
+        for (Limb l : legs) if (l.swinging) up = true;
+        if (!up) turnOf ^= 1; // nobody of this turn is up any more, or needed to go
 
         // ---- jumping
         if (airborne > 0) airborne -= dt;
@@ -182,8 +213,8 @@ public final class Gait {
         }
 
         // ---- body
-        if (standing > 0) {
-            double land = under / legs.size();
+        if (standing > 0 || rising > 0) {
+            double land = rising > 0.8 ? bed - legs.getFirst().foot.y : under / legs.size();
             floor = Double.isNaN(floor) ? land : floor + (land - floor) * Math.min(1, 7 * dt);
             yaw += turning * dt;
             slope(dt);
@@ -230,7 +261,7 @@ public final class Gait {
     void begin(Pose3d pose, Limb l, Vector3d sole) {
         face(pose);
         l.at.set(sole);
-        double y = ground(l, sole.x, sole.z, sole.y, 0.3, 0.3);
+        double y = ground(l, sole.x, sole.z, sole.y, 0.3, 0.3, false);
         l.planted = !Double.isNaN(y);
         if (l.planted) l.at.y = y;
         for (int i = 0; i < 5; i++) reach(pose, l);
@@ -298,11 +329,14 @@ public final class Gait {
     }
 
     /** Height of the land a sole would rest on around {@code near}, or NaN if there is none within reach. */
-    private double ground(Limb l, double x, double z, double near, double up, double down) {
+    private double ground(Limb l, double x, double z, double near, double up, double down) { return ground(l, x, z, near, up, down, true); }
+
+    /** {@code firm}: there must be land under the middle too. A foot that already stands may rest on an edge. */
+    private double ground(Limb l, double x, double z, double near, double up, double down, boolean firm) {
         double best = Double.NaN, r = l.built.sole();
         for (int i = 0; i < 5; i++) {
             double y = top(x + (i == 1 ? r : i == 2 ? -r : 0), z + (i == 3 ? r : i == 4 ? -r : 0), near + up, near - down);
-            if (i == 0 && Double.isNaN(y) && r < 0.6) return Double.NaN;
+            if (firm && i == 0 && Double.isNaN(y) && r < 0.6) return Double.NaN;
             if (!Double.isNaN(y) && !(y <= best)) best = y;
         }
         return best;

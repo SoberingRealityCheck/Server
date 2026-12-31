@@ -7,7 +7,7 @@ mods = [pathlib.Path(p).resolve() for p in sys.argv[1:]]
 work = pathlib.Path(tempfile.mkdtemp(prefix="walkers-"))
 env = dict(os.environ, JAVA_TOOL_OPTIONS="", _JAVA_OPTIONS="")
 classes = work / "classes"; classes.mkdir()
-cp = ":".join([(mc / "compile-client.cp").read_text().strip(), *map(str, mods)])
+cp = ":".join([(mc / "compile-client.cp").read_text().strip(), *map(str, mods), os.environ.get("SABLE", "")])
 if subprocess.run([jdk / "javac", "--release", "25", "-proc:none", "-nowarn", "-Xlint:-classfile", "-d", classes, "-cp", cp, here / "Trial.java"], env=env, stderr=None).returncode: sys.exit("does not compile")
 (classes / "fabric.mod.json").write_text(json.dumps({"schemaVersion": 1, "id": "walkers_trial", "version": "1", "entrypoints": {"main": ["Trial"]}}))
 server = work / "server"; (server / "mods").mkdir(parents=True)
