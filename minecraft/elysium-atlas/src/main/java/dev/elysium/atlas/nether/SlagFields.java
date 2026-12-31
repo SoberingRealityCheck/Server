@@ -8,7 +8,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * the fields lie in the slag country around them ({@link NetherLand}), heaped up out of the lava, at most one per grid cell. Everything here is a pure function of position.
  */
 public final class SlagFields {
-    private static final int CELL = 240;
+    private static final int CELL = 410;
     private static final double CHANCE = 0.9;
 
     /** radius is the mean outline radius; phase turns the outline; sea is the bearing of the most lava. */
@@ -76,7 +76,7 @@ public final class SlagFields {
         NetherMap map = NetherMap.get();
         for (int attempt = 0; attempt < 10; attempt++) {
             h = StarCaverns.mix(h + attempt);
-            int radius = 70 + (int) ((h >>> 40 & 0xffff) % 60);
+            int radius = 120 + (int) ((h >>> 40 & 0xffff) % 85);
             int x = i * CELL + (int) (CELL * (0.2 + 0.6 * (h & 0xffff) / 65536.0));
             int z = j * CELL + (int) (CELL * (0.2 + 0.6 * (h >>> 16 & 0xffff) / 65536.0));
             double sea = shore(map, x, z, radius);

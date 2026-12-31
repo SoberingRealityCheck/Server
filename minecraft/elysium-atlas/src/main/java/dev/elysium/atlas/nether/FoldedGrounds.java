@@ -8,7 +8,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * it reaches: an island that rises from the lava with a ragged shore. Beyond them the roof carries on as the same meadow ({@link HangingLand}).
  */
 public final class FoldedGrounds {
-    private static final int CELL = 260;
+    private static final int CELL = 440;
     private static final double CHANCE = 0.95;
 
     private static final FoldedGrounds INSTANCE = new FoldedGrounds();
@@ -48,7 +48,7 @@ public final class FoldedGrounds {
         NetherMap map = NetherMap.get();
         for (int attempt = 0; attempt < 8; attempt++) {
             h = StarCaverns.mix(h + attempt);
-            int radius = 75 + (int) ((h >>> 40 & 0xffff) % 65);
+            int radius = 135 + (int) ((h >>> 40 & 0xffff) % 100);
             int x = i * CELL + (int) (CELL * (0.1 + 0.8 * (h & 0xffff) / 65536.0));
             int z = j * CELL + (int) (CELL * (0.1 + 0.8 * (h >>> 16 & 0xffff) / 65536.0));
             if (!clear(map, x, z, radius)) continue;

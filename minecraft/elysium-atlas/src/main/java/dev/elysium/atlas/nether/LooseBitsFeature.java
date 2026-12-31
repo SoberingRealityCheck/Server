@@ -16,7 +16,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
  * counts as held, and so does anything large, wet, or with contents. The chunk decorated last sees what its neighbours cut.
  */
 public final class LooseBitsFeature extends Feature<NoneFeatureConfiguration> {
-    private static final int LOW = 34, HIGH = 116, H = HIGH - LOW, AROUND = 8, W = 16 + 2 * AROUND, LARGE = 200;
+    private static final int LOW = 34, HIGH = 116, H = HIGH - LOW, AROUND = 8, W = 16 + 2 * AROUND, LARGE = 400;
 
     public LooseBitsFeature(Codec<NoneFeatureConfiguration> codec) { super(codec); }
 
