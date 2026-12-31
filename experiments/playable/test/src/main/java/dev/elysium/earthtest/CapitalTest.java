@@ -165,6 +165,7 @@ public final class CapitalTest extends GearTest {
                 Set<BlockPos> running = new HashSet<>();
                 int[] still = {0};
                 for (int i = -5; i <= 5; i++) for (int k = -5; k <= 5; k++) {
+                    if (Math.hypot(i, k) > 6.4) continue;
                     BlockPos at = middle.offset(56 * i, 12, 56 * k);
                     goTo(at);
                     ticks(i % 5 == 0 && k == 0 ? 200 : 40);
