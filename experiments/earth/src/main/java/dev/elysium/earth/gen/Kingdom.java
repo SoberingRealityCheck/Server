@@ -99,6 +99,20 @@ public final class Kingdom {
     /** The color of its cloth. */
     public String cloth() { return colors.banner(); }
 
+    /** Its guards in one of its cities. @param weights of the fighters, archers, captains and giants among them */
+    void keepers(Masonry pile, int x, int y, int z, int all, int atOnce, int[] weights) {
+        List<Guards.Post> posts = new ArrayList<>();
+        String[] of = {"fighter", "archer", "captain", "fighter"};
+        for (int k = 0; k < of.length; k++) if (weights[k] > 0) {
+            CompoundTag one = who(of[k]);
+            if (k == 3) Guards.strong(one, 60, new double[]{1.5, 0.6, 0.2});
+            posts.add(new Guards.Post(one, weights[k]));
+        }
+        Guards.spawner(pile, new int[]{x, z}, y, all, atOnce, data.getAsJsonObject("fighter").get("kind").getAsString(), posts);
+    }
+    /** One of them who is there from the start, and stays. */
+    CompoundTag standing(String post) { CompoundTag one = who(post); one.putBoolean("PersistenceRequired", true); return one; }
+
     /** Its guards in place of the nameless dead. @param archers whether most of them shoot */
     void guards(Masonry pile, RandomSource r, int x, int y, int z, boolean archers) {
         int all = 4 + r.nextInt(4), atOnce = 2 + r.nextInt(2);

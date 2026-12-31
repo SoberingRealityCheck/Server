@@ -100,8 +100,8 @@ public final class CapitalTest extends GearTest {
             check("wardens stand in the court", !inward.isEmpty(), inward);
             check("a pack animal is on the road", !load.isEmpty(), load);
         });
-        if (kind.equals("FlowerCity")) {
-            section("the wrangler", () -> {
+        if (kind.equals("FlowerCity") || kind.equals("TwinCity")) {
+            if (kind.equals("FlowerCity")) section("the wrangler", () -> {
                 goTo(middle.above(12));
                 Set<String> led = new HashSet<>();
                 boolean there = until(600, () -> { for (Mob m : level().getEntitiesOfClass(Mob.class, new AABB(middle).inflate(130, 50, 130)))

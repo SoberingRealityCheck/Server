@@ -70,6 +70,8 @@ final class RuinView {
             case "jarcity" -> new JarCity(0, 0, own, gloom, noise, decay, foot(noise), java.util.Map.of("minecraft:donkey", 1));
             case "mananthal" -> new Mananthal(0, 0, own, gloom, noise, decay, foot(noise));
             case "flowercity" -> new FlowerCity(0, 0, own, gloom, noise, decay, rise(noise));
+            case "kigume" -> new Kigume(0, 0, own, gloom, noise, decay, rise(noise), java.util.Map.of("elysium_mounts:elk", 1));
+            case "twincity" -> new TwinCity(0, 0, own, gloom, noise, decay, rise(noise), java.util.Map.of("elysium_mounts:elk", 1));
             case "dig" -> new Dig(0, 0, own, Boolean.getBoolean("open"), noise, decay, (x, z) -> 0.35 * swells(noise).applyAsDouble(x, z));
             default -> new Castle(0, 0, own, gloom, noise, decay, hill(noise));
         };
