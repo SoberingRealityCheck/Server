@@ -2,8 +2,11 @@ package dev.elysium.north.client;
 
 import dev.elysium.guide.Almanac;
 import java.util.Properties;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.level.Level;
 import traben.entity_texture_features.ETFApi;
+import traben.entity_texture_features.features.ETFManager;
 import traben.entity_texture_features.features.property_reading.properties.RandomProperties.RandomPropertyFactory;
 import traben.entity_texture_features.features.property_reading.properties.RandomProperty;
 import traben.entity_texture_features.features.property_reading.properties.generic_properties.SimpleIntegerArrayProperty;
@@ -16,7 +19,18 @@ final class TermRule extends SimpleIntegerArrayProperty {
     private TermRule(Properties rules, int n) throws RandomPropertyException { super(getGenericIntegerSplitWithRanges(rules, n, ID)); }
 
     static void register() {
-        ETFApi.registerCustomRandomPropertyFactory("elysium_north", RandomPropertyFactory.of(ID, "elysium_north.rule.term", TermRule::read, true));
+        ETFApi.registerCustomRandomPropertyFactory("elysium_north", RandomPropertyFactory.of(ID, "elysium_north.rule.term", TermRule::read, false));
+        ClientTickEvents.END_LEVEL_TICK.register(TermRule::turn);
+    }
+
+    private static int last = -2;
+
+    /** An animal keeps the look it was given when first seen, even with a rule that may update, so all are given one again when the term turns. */
+    private static void turn(ClientLevel level) {
+        if (level.getGameTime() % 40 != 0) return;
+        int now = Almanac.term(level);
+        if (last != -2 && now != last) ETFManager.resetInstance();
+        last = now;
     }
 
     private static RandomProperty read(Properties rules, int n) {

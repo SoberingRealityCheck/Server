@@ -200,7 +200,7 @@ rabbit:
     latin: Lepus arcticus
     texture: rabbit_arctic
     winter: rabbit_arctic_winter
-    white: [412, 414, 415, 417]   # so far north that it stays white
+    white: [412, 417]   # Ellesmere and northern Greenland, where it stays white
     range: {369: 5, 404: 10, 406: 10, 407: 10, 408: 10, 409: 10, 410: 10, 411: 10, 412: 10, 413: 10, 414: 10, 415: 10, 416: 5, 417: 10, 419: 5, 421: 5}
 
 snake:

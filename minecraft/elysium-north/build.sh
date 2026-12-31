@@ -22,5 +22,12 @@ python3 "$here/tools/art.py" "$work/classes"
 sed -i.bak "s/\${version}/$version/" "$work/classes/fabric.mod.json" && rm "$work/classes/fabric.mod.json.bak"
 cp "$here/LICENSE" "$work/classes/LICENSE_elysium_north"
 rm -f "$out"
-(cd "$work/classes" && jar cf "$out" .)
-echo "wrote $out"
+# the same bytes every time: sorted names, one fixed date
+python3 - "$work/classes" "$out" <<'PY'
+import hashlib, pathlib, sys, zipfile
+root, out = map(pathlib.Path, sys.argv[1:])
+with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+    for f in sorted(p for p in root.rglob("*") if p.is_file()):
+        z.writestr(zipfile.ZipInfo(f.relative_to(root).as_posix(), (2026, 1, 1, 0, 0, 0)), f.read_bytes(), zipfile.ZIP_DEFLATED)
+print("wrote", out, hashlib.sha256(out.read_bytes()).hexdigest())
+PY

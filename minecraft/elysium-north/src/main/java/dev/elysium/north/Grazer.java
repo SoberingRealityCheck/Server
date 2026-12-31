@@ -1,6 +1,9 @@
 package dev.elysium.north;
 
 import dev.elysium.guide.Almanac;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -52,6 +55,12 @@ public abstract class Grazer extends Animal {
 
     /** How large it is drawn: each its own, and bulls larger. */
     public float build() { return (isBull() ? 1 : 0.88f) + (getUUID().getLeastSignificantBits() & 63) / 63f * 0.09f - 0.045f; }
+
+    /** A rider sits on the back as it is drawn. */
+    @Override
+    protected Vec3 getPassengerAttachmentPoint(Entity rider, EntityDimensions size, float scale) {
+        return super.getPassengerAttachmentPoint(rider, size, scale).scale(build());
+    }
 
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason why, SpawnGroupData group) {
