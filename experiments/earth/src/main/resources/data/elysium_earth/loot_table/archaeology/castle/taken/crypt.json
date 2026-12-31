@@ -1,0 +1,35 @@
+{
+ "type": "minecraft:archaeology",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:candle",
+     "weight": 4
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:bone",
+     "weight": 4
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:name_tag",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:wither_rose",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:gold_nugget",
+     "weight": 2
+    }
+   ]
+  }
+ ]
+}

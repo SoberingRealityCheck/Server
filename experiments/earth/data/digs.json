@@ -1,0 +1,8 @@
+{
+  "about": "Buried houses of the after age (EarthDigs.java, Dig.java), found by the lines over their walls and brushed out. A square of 'apart' blocks holds at most one, where the ground is level to within 'flat' blocks and nothing else has a claim on it. Near a castle ('near' blocks) 'share' of the squares have one; elsewhere only 'lonely'.",
+  "apart": 1600,
+  "near": 1600,
+  "share": 0.7,
+  "lonely": 0.05,
+  "flat": 4
+}

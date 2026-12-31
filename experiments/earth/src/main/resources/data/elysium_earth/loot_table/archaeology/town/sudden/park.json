@@ -1,0 +1,35 @@
+{
+ "type": "minecraft:archaeology",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:bowl",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:white_wool",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:slime_ball",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:glass_bottle",
+     "weight": 3
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:copper_nugget",
+     "weight": 3
+    }
+   ]
+  }
+ ]
+}

@@ -135,6 +135,23 @@ final class Overpass extends Perched {
         }
     }
 
+    /** Below the houses, on the ground beside the bridge: what was thrown over the rail. */
+    @Override protected List<Buried> buried() {
+        if (!held || main == null) return List.of();
+        RandomSource r = RandomSource.create(seed ^ 0x46494E44L);
+        List<Buried> all = new ArrayList<>();
+        for (int want = 2 + r.nextInt(2), tries = 0; all.size() < want && tries < 60; tries++) {
+            // On the side away from the tower's.
+            double s = main.s0 + (main.s1 - main.s0) * r.nextDouble(), n = hand < 0 ? n1 + 3 + 4 * r.nextDouble() : n0 - 3 - 4 * r.nextDouble();
+            boolean road = false;
+            for (Under u : unders) road |= Math.abs(s - u.q - n * skew) < u.half + 2;
+            double[] p = point(s, n);
+            Buried b = find(p[0], p[1], "heap/kitchen");
+            if (!road && b.y() < main.y(s) - 4 && all.stream().noneMatch(o -> Math.abs(o.x() - b.x()) + Math.abs(o.z() - b.z()) < 3)) all.add(b);
+        }
+        return all;
+    }
+
     static boolean beside(Deck a, Deck b) { return b.n - b.half - a.n - a.half < 4 && Math.abs(a.y0 - b.y0) < 1.6 && Math.abs(a.y1 - b.y1) < 1.6; }
 
     /** Rows of columns stand along the roads below: on their far shoulders, where the bank is not close by, and in between. */

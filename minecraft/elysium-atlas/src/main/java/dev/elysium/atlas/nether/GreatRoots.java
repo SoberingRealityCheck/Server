@@ -4,13 +4,13 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Where the great roots are: where an old forest's coast shows through. They hang from the roof over the
- * overworld's shorelines, part over dry ground and part over lava, at most one to a grid cell. Clear of the
- * star caverns, hanging cities and the frozen line. A pure function of position.
+ * Where the great roots are: under the overworld's forests. They hang from the roof, over lava for the most part and
+ * wherever a causeway passes over that, at most one to a grid cell; between them the roof is the same hanging forest
+ * ({@link HangingLand}). Clear of the hanging cities and the frozen line. A pure function of position.
  */
 public final class GreatRoots {
-    private static final int CELL = 768;
-    private static final double CHANCE = 0.7;
+    private static final int CELL = 640;
+    private static final double CHANCE = 0.8;
 
     private static final GreatRoots INSTANCE = new GreatRoots();
     private final ConcurrentHashMap<Long, Optional<RootSystem>> cells = new ConcurrentHashMap<>();
@@ -29,6 +29,18 @@ public final class GreatRoots {
         return null;
     }
 
+    /** The roots that may reach this column, whether their cavern does or not: they grow on through whatever lies next door. */
+    java.util.List<RootSystem> reaching(int bx, int bz) {
+        java.util.List<RootSystem> out = new java.util.ArrayList<>(2);
+        int gx = Math.floorDiv(bx, CELL), gz = Math.floorDiv(bz, CELL);
+        for (int j = gz - 1; j <= gz + 1; j++)
+            for (int i = gx - 1; i <= gx + 1; i++) {
+                RootSystem s = cell(i, j);
+                if (s != null && Math.abs(bx - s.x) < s.radius * 1.5 && Math.abs(bz - s.z) < s.radius * 1.5) out.add(s);
+            }
+        return out;
+    }
+
     /** Forget the last world's roots: the map and the seed may differ. */
     public void clear() { cells.clear(); }
 
@@ -45,15 +57,15 @@ public final class GreatRoots {
         NetherMap map = NetherMap.get();
         for (int attempt = 0; attempt < 12; attempt++) {
             h = StarCaverns.mix(h + attempt);
-            int radius = 170 + (int) ((h >>> 40 & 0xffff) % 70);
-            int x = i * CELL + (int) (CELL * (0.25 + 0.5 * (h & 0xffff) / 65536.0));
-            int z = j * CELL + (int) (CELL * (0.25 + 0.5 * (h >>> 16 & 0xffff) / 65536.0));
+            int radius = 165 + (int) ((h >>> 40 & 0xffff) % 75);
+            int x = i * CELL + (int) (CELL * (0.1 + 0.8 * (h & 0xffff) / 65536.0));
+            int z = j * CELL + (int) (CELL * (0.1 + 0.8 * (h >>> 16 & 0xffff) / 65536.0));
             if (!fits(map, x, z, radius)) continue;
             RootSystem s = new RootSystem(x, z, radius, h, new RootSystem.Land() {
                 @Override public double ground(int bx, int bz) { return map.ground(bx, bz); }
                 @Override public double floor(int bx, int bz) { return map.floor(bx, bz, Math.max(0, map.ground(bx, bz))); }
             });
-            org.slf4j.LoggerFactory.getLogger("elysium_atlas").info("Great root ({}) at {} {} radius {} heart {} {} {} feet {}", s.plan, x, z, radius, s.heartX, s.heartY, s.heartZ,
+            org.slf4j.LoggerFactory.getLogger("elysium_atlas").debug("Great root ({}) at {} {} radius {} heart {} {} {} feet {}", s.plan, x, z, radius, s.heartX, s.heartY, s.heartZ,
                     s.feet.stream().map(java.util.Arrays::toString).toList());
             return s;
         }
@@ -61,25 +73,18 @@ public final class GreatRoots {
     }
 
     private static boolean fits(NetherMap map, int x, int z, int radius) {
-        int dry = 0, all = 0;
-        for (int dz = -radius; dz <= radius; dz += 16)
-            for (int dx = -radius; dx <= radius; dx += 16) {
-                if (dx * dx + dz * dz > radius * radius) continue;
-                double g = map.ground(x + dx, z + dz);
-                if (g < 0) return false;
-                all++;
-                if (g > 0.6) dry++;
-            }
-        double share = dry / (double) all;
-        if (share < 0.12 || share > 0.85) return false;
+        if (NetherLand.get().inside(NetherLand.Kind.ROOTS, x, z) < 50) return false;
         // a margin, so nothing built by another biome reaches into the cavern
-        int reach = radius + 48;
-        for (int dz = -reach; dz <= reach; dz += 12)
-            for (int dx = -reach; dx <= reach; dx += 12) {
+        int reach = radius, out = 0, all = 0;
+        for (int dz = -reach; dz <= reach; dz += 16)
+            for (int dx = -reach; dx <= reach; dx += 16) {
                 if (dx * dx + dz * dz > reach * reach) continue;
-                if (StarCaverns.get().at(x + dx, z + dz) != null || HangingCities.get().at(x + dx, z + dz) != null
-                        || IceLine.get().nearest(x + dx, z + dz) != null) return false;
+                int px = x + dx, pz = z + dz;
+                if (map.ground(px, pz) < 0 || HangingCities.get().at(px, pz) != null || IceLine.get().nearest(px, pz) != null) return false;
+                all++;
+                NetherLand.Kind kind = NetherLand.get().at(px, pz);
+                if (kind != NetherLand.Kind.ROOTS) out++;
             }
-        return true;
+        return out < all * 0.8;
     }
 }

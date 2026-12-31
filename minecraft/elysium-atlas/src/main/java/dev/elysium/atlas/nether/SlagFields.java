@@ -4,19 +4,22 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Where the slag terraces are. A works dumped its slag into the lava, so a field stands on Nether ground with
- * the shore within reach, at most one per grid cell. Everything here is a pure function of position.
+ * Where the slag terraces are. Works stood about the cities above and dumped their slag, so
+ * the fields lie in the slag country around them ({@link NetherLand}), heaped up out of the lava, at most one per grid cell. Everything here is a pure function of position.
  */
 public final class SlagFields {
-    private static final int CELL = 576;
-    private static final double CHANCE = 0.75;
+    private static final int CELL = 410;
+    private static final double CHANCE = 0.9;
 
-    /** radius is the mean outline radius; phase turns the outline; sea is the bearing of the nearest lava. */
+    /** radius is the mean outline radius; phase turns the outline; sea is the bearing of the most lava. */
     public record Field(int x, int z, int radius, double phase, double sea) {
-        /** Distance from the centre, 1 at the wavy outline. */
+        /** Distance from the centre, 1 at the ragged outline. */
         public double depth(double bx, double bz) {
-            double dx = bx - x, dz = bz - z, r = Math.sqrt(dx * dx + dz * dz), a = Math.atan2(dz, dx);
-            return r / (radius * (1 + 0.13 * Math.sin(3 * a + phase) + 0.08 * Math.sin(5 * a - 2 * phase) + 0.04 * Math.sin(11 * a + phase)));
+            double d = Math.hypot(bx - x, bz - z) / radius;
+            if (d > 1.7) return d;
+            d = d * (1 + 0.8 * (NetherLand.noise(bx / 58.0, bz / 58.0, 180) - 0.5) + 0.4 * (NetherLand.noise(bx / 21.0, bz / 21.0, 181) - 0.5)) + 0.08 * (NetherLand.noise(bx / 7.0, bz / 7.0, 182) - 0.5);
+            // and no further than the slag country itself
+            return d >= 1 ? d : Math.max(d, 1.08 - NetherLand.get().inside(NetherLand.Kind.SLAG, (int) Math.floor(bx), (int) Math.floor(bz)) / 38);
         }
     }
 
@@ -35,7 +38,7 @@ public final class SlagFields {
         for (int j = gz - 1; j <= gz + 1; j++)
             for (int i = gx - 1; i <= gx + 1; i++) {
                 Field f = cell(i, j);
-                if (f != null && Math.abs(bx - f.x) < f.radius * 1.3 && Math.abs(bz - f.z) < f.radius * 1.3 && f.depth(bx, bz) < 1)
+                if (f != null && Math.abs(bx - f.x) < f.radius * 1.7 && Math.abs(bz - f.z) < f.radius * 1.7 && f.depth(bx, bz) < 1)
                     return f;
             }
         return null;
@@ -58,7 +61,7 @@ public final class SlagFields {
         for (int b = j - 1; b <= j + 1; b++)
             for (int a = i - 1; a <= i + 1; a++) {
                 Field o = a == i && b == j ? null : candidate(a, b);
-                if (o != null && Math.hypot(f.x - o.x, f.z - o.z) < (f.radius + o.radius) * 1.15 && o.phase > f.phase) return null;
+                if (o != null && Math.hypot(f.x - o.x, f.z - o.z) < (f.radius + o.radius) * 1.05 && o.phase > f.phase) return null;
             }
         return f;
     }
@@ -73,11 +76,11 @@ public final class SlagFields {
         NetherMap map = NetherMap.get();
         for (int attempt = 0; attempt < 10; attempt++) {
             h = StarCaverns.mix(h + attempt);
-            int radius = 140 + (int) ((h >>> 40 & 0xffff) % 70);
+            int radius = 120 + (int) ((h >>> 40 & 0xffff) % 85);
             int x = i * CELL + (int) (CELL * (0.2 + 0.6 * (h & 0xffff) / 65536.0));
             int z = j * CELL + (int) (CELL * (0.2 + 0.6 * (h >>> 16 & 0xffff) / 65536.0));
             double sea = shore(map, x, z, radius);
-            if (Double.isNaN(sea) || StarCaverns.get().at(x, z) != null) continue;
+            if (Double.isNaN(sea)) continue;
             Field f = new Field(x, z, radius, (h >>> 48) / 65536.0 * 2 * Math.PI, sea);
             org.slf4j.LoggerFactory.getLogger("elysium_atlas").debug("Slag field {}", f);
             return f;
@@ -85,18 +88,18 @@ public final class SlagFields {
         return null;
     }
 
-    /** Bearing of the lava within the outline, if the centre is ground and only part of the field would be wet; else NaN. */
+    /** Bearing of the most lava within the outline, or any bearing if it lies all round; NaN outside slag country or off the map. */
     private static double shore(NetherMap map, int x, int z, int radius) {
-        if (map.ground(x, z) < 0.75) return Double.NaN;
+        if (NetherLand.get().inside(NetherLand.Kind.SLAG, x, z) < 24) return Double.NaN;
         double sx = 0, sz = 0;
-        int wet = 0, all = 0;
         for (int ring = 1; ring <= 3; ring++)
-            for (int k = 0; k < 16; k++, all++) {
+            for (int k = 0; k < 16; k++) {
                 double a = 2 * Math.PI * k / 16, r = radius * ring / 3.0;
-                double g = map.ground(x + (int) (r * Math.cos(a)), z + (int) (r * Math.sin(a)));
+                int px = x + (int) (r * Math.cos(a)), pz = z + (int) (r * Math.sin(a));
+                double g = map.ground(px, pz);
                 if (g < 0) return Double.NaN;
-                if (g < 0.5) { wet++; sx += Math.cos(a); sz += Math.sin(a); }
+                if (g < 0.5) { sx += Math.cos(a); sz += Math.sin(a); }
             }
-        return wet >= 3 && wet <= all * 0.45 && sx * sx + sz * sz > 1 ? Math.atan2(sz, sx) : Double.NaN;
+        return sx * sx + sz * sz > 1 ? Math.atan2(sz, sx) : 2 * Math.PI * NetherLand.hash(x, z, 183);
     }
 }
