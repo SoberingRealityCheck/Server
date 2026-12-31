@@ -50,7 +50,12 @@ public final class OldLogs {
             for (ServerLevel level : server.getAllLevels()) {
                 if (CubicLevel.of(level) instanceof ServerCubeWorld world && world.generator() instanceof EarthGenerator gen && !PlacedLogs.of(level).olderFound()) {
                     PlacedLogs.of(level).lookForOlder();
-                    thread(() -> look(server, level, world, gen), "Old logs");
+                    thread(() -> {
+                        look(server, level, world, gen);
+                        // What was read last only counts as idle after a minute.
+                        try { Thread.sleep(65_000); } catch (InterruptedException stop) { return; }
+                        if (!stopping) server.execute(world::save);
+                    }, "Old logs");
                 }
             }
         });
