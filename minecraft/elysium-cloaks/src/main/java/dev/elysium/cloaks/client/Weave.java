@@ -182,7 +182,7 @@ final class Weave {
                 float down = t.h == 1 ? 0 : y / (t.h - 1F), v = worn[(x + odd) / 2][y];
                 float light = switch (p.kind) {
                     case ROLL -> (y == 0 ? 1.1F : y == t.h - 1 && t.h > 2 ? -1.5F : 0) + 0.7F * v;
-                    case YOKE, HOOD_ROOF -> 0.7F + 0.7F * v;
+                    case YOKE, HOOD_ROOF, HOOD_SLANT -> 0.7F + 0.7F * v;
                     case HOOD_SIDE -> 0.7F - 1.4F * down + 0.75F * v + (x == 0 ? 0.6F : x == 1 ? -0.9F : 0);
                     case HOOD_BACK -> 0.6F - 1.4F * down + 0.75F * v;
                     case ARCH -> 0.8F - 1.3F * down + 0.5F * v;

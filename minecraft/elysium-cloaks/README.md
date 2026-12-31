@@ -28,7 +28,9 @@ All take dye like leather armor and wash clean in a cauldron. No durability.
   strips of two to four panels hinged end to end, moved every tick on the client (`client/Cloth.java`) by Living Wind's wind
   (`LivingWind.java`; a light breeze without that mod), only for players drawn lately and within 64 blocks.
 - Dyes are faded (`Weave.faded`); the armour's cloth uses the same colours.
-- Other mods' models: `client/CloakApi.java` (`worn`, `hoodUp`, `breeze`). Room for armor: 1.2 pixels (`Shape.ARMOR`), 2.5 at the chest, 3 behind. The hood is close to a bare head, and over a helmet leaves 2.3 at the sides and back and 3.4 on top.
+- Other mods' models: `client/CloakApi.java` (`worn`, `hoodUp`, `breeze`). Room for armor: 1.2 pixels (`Shape.ARMOR`), 2.5 at the chest, 3 behind.
+- A raised hood takes its size from the shape of the helmet under it (`client/HoodFit.java`), read from Elysium Armor: the smallest that
+  covers all of it but the face, with a peaked roof over a crest. New sets need no work here. Other helmets count as the game's own size.
 - What fits the slot: item tag `elysium_cloaks:back`.
 - Knobs: `Effects.java`, `LivingWind.SPEED`; cut and size in `Shape.java`.
 - `tools/gen_data.py` writes recipes, tags, models and names; `../tools/item_sprites.py` draws the icons.

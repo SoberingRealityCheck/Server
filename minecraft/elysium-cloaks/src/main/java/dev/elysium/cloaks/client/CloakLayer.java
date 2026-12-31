@@ -29,7 +29,7 @@ final class CloakLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     /** How dark its inside is. */
     private static final int LINING = 0xFFB4ACA8;
     private static final int KEPT = 64;
-    private record Key(Cut cut, int color, boolean hoodUp, boolean helmet, boolean armored) {}
+    private record Key(Cut cut, int color, boolean hoodUp, HoodFit fit, boolean armored) {}
 
     private record Painted(Identifier id, int width, int height, int[] strips, int[] panels, int clasp) {}
 
@@ -82,13 +82,13 @@ final class CloakLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     }
 
     private static Painted painted(Cloth cloth, int color) {
-        Key key = new Key(cloth.cut, color, cloth.hoodUp, cloth.helmet, cloth.armored);
+        Key key = new Key(cloth.cut, color, cloth.hoodUp, cloth.fit, cloth.armored);
         Painted have = PAINTED.get(key);
         if (have != null) return have;
         Weave w = new Weave(cloth, color, wool());
         NativeImage image = new NativeImage(w.width, w.height, false);
         for (int y = 0; y < w.height; y++) for (int x = 0; x < w.width; x++) image.setPixel(x, y, w.argb[y * w.width + x]);
-        Identifier id = ElysiumCloaks.id("woven/" + cloth.cut.id + "_" + Integer.toHexString(color) + (cloth.hoodUp ? "_up" : "") + (cloth.helmet ? "_helmet" : "") + (cloth.armored ? "_armor" : ""));
+        Identifier id = ElysiumCloaks.id("woven/" + cloth.cut.id + "_" + Integer.toHexString(color) + (cloth.hoodUp ? "_up" : "") + (cloth.fit == HoodFit.BARE ? "" : "_" + Integer.toHexString(cloth.fit.hashCode())) + (cloth.armored ? "_armor" : ""));
         Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(id::toString, image));
         Painted p = new Painted(id, w.width, w.height, w.strips, w.panels, w.clasp);
         PAINTED.put(key, p);
@@ -140,12 +140,18 @@ final class CloakLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
         void stiff(Shape shape, boolean onHead) {
             for (int k = 0; k < shape.panels.size(); k++) {
                 Panel q = shape.panels.get(k);
-                if (q.onHead == onHead && q.kind != Panel.Kind.HIDDEN) quad(q.corner, q.across, q.down, q.normal, q.flipped, p.panels[k], 0, q.w, q.h);
+                if (q.onHead != onHead || q.kind == Panel.Kind.HIDDEN) continue;
+                for (float[] part : q.parts) quad(q.corner, q.across, q.down, q.normal, q.flipped, p.panels[k], 0, q.w, q.h, part);
             }
         }
 
         /** At: the texture's column and row, packed. */
         private void quad(Vector3f o, Vector3f u, Vector3f v, Vector3f n, boolean flipped, int at, int below, int w, int h) {
+            quad(o, u, v, n, flipped, at, below, w, h, Panel.WHOLE);
+        }
+
+        /** The part of it between four corners, each so far across and so far down. */
+        private void quad(Vector3f o, Vector3f u, Vector3f v, Vector3f n, boolean flipped, int at, int below, int w, int h, float[] part) {
             float in = 0.01F, u0 = ((at & 0xFFFF) + in) / p.width, u1 = ((at & 0xFFFF) + w - in) / p.width;
             float v0 = ((at >>> 16) + below + in) / p.height, v1 = ((at >>> 16) + below + h - in) / p.height;
             for (int face = 0; face < 2; face++) {
@@ -153,8 +159,8 @@ final class CloakLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
                 float s = good ? 1 : -1;
                 for (int k = 0; k < 4; k++) {
                     int c = good != flipped ? k : 3 - k;
-                    float a = c == 1 || c == 2 ? 1 : 0, b = c >= 2 ? 1 : 0;
-                    vertex(o.x + u.x * a + v.x * b, o.y + u.y * a + v.y * b, o.z + u.z * a + v.z * b, a == 0 ? u0 : u1, b == 0 ? v0 : v1,
+                    float a = part[2 * c], b = part[2 * c + 1];
+                    vertex(o.x + u.x * a + v.x * b, o.y + u.y * a + v.y * b, o.z + u.z * a + v.z * b, u0 + (u1 - u0) * a, v0 + (v1 - v0) * b,
                             n.x * s, n.y * s, n.z * s, good ? -1 : LINING);
                 }
             }

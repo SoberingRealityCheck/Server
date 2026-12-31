@@ -17,6 +17,9 @@ public final class ElysiumCloaksClient implements ClientModInitializer {
         });
         ClientTickEvents.END_CLIENT_TICK.register(Wardrobe::tick);
         ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(ElysiumCloaks.id("woven"),
-                (ResourceManagerReloadListener) manager -> CloakLayer.repaint());
+                (ResourceManagerReloadListener) manager -> {
+                    HoodFit.forget();
+                    CloakLayer.repaint();
+                });
     }
 }

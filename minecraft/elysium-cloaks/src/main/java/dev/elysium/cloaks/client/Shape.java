@@ -49,12 +49,12 @@ final class Shape {
     int points;
     private final float grow;
 
-    Shape(Cut cut, boolean armored, boolean hoodUp, boolean helmet) {
+    Shape(Cut cut, boolean armored, boolean hoodUp, HoodFit fit) {
         this.cut = cut;
         grow = armored ? ARMOR : 0;
         switch (cut) {
             case CAPE -> cape();
-            case CLOAK -> cloak(hoodUp, helmet);
+            case CLOAK -> cloak(hoodUp, fit);
             case SERAPE -> serape();
         }
     }
@@ -75,7 +75,7 @@ final class Shape {
      * One cloth from the hood down: over one shoulder, slanting across the chest to the belt, and long behind. The other
      * shoulder and arm are free.
      */
-    private void cloak(boolean hoodUp, boolean helmet) {
+    private void cloak(boolean hoodUp, HoodFit fit) {
         float edge = back(), g = grow * 0.7F;
         row(new float[]{6.1F, 0, -4.6F}, new int[]{7, 7, 4}, edge, 1, 15.8F, 0.7F);
         row(new float[]{6.2F, 0, -3.9F}, new int[]{7, 7, 3}, front(), -1, 8.5F, 0.9F);
@@ -86,7 +86,7 @@ final class Shape {
         // folds round the neck, tilted towards the covered shoulder, that join the hood to the rest
         box(side * 0.6F, 0.2F - g, 0.2F, 11 + grow, 3, 9 + 2 * grow, 0.12F, 0, side * 0.16F, Panel.Kind.ROLL);
         if (hoodUp) {
-            hood(helmet);
+            hood(fit);
             box(side * 0.4F, -0.8F - g, 3.6F + grow * 0.6F, 9, 3, 3, -0.4F, 0, side * 0.08F, Panel.Kind.ROLL);
         } else {
             box(side * 0.3F, -1.3F - g, 0.4F, 10, 2, 9 + grow, 0.05F, 0, -side * 0.08F, Panel.Kind.ROLL);
@@ -160,20 +160,32 @@ final class Shape {
         panel(new Vector3f(side * 1.4F, -1.6F - g, -4.9F - (front() - 3.3F)), a, b, new Vector3f(0, 0, -1), Panel.Kind.PLAIN, false);
     }
 
-    /** Close to a bare head and box-shaped like it, with room for a crest or ears over a helmet. */
-    private void hood(boolean helmet) {
-        float m = helmet ? 2.3F : 1, half = 4 + m, top = helmet ? -11.4F : -9, ahead = -half - 0.4F, foot = 0.4F, h = foot - top;
+    /** Box-shaped like the head and close to it, or to the helmet on it, whose crest or ears lift the middle of the roof. */
+    private void hood(HoodFit fit) {
+        float half = fit.side(), front = -fit.ahead(), deep = fit.ahead() + fit.behind(), foot = 0.4F, eave = -fit.eave(), top = -fit.top(), ridge = fit.ridge(), fall = fit.fall();
+        Vector3f back = new Vector3f(0, fall, deep);
         for (int s = -1; s <= 1; s += 2) {
-            panel(new Vector3f(s * half, top, ahead), new Vector3f(0, 0, half - ahead), new Vector3f(0, h, 0), new Vector3f(s, 0, 0), Panel.Kind.HOOD_SIDE, true);
+            panel(new Vector3f(s * half, eave, front), back, new Vector3f(0, foot - eave, 0), new Vector3f(s, 0, 0), Panel.Kind.HOOD_SIDE, true);
+            if (fit.slanted()) panel(new Vector3f(s * ridge, top, front), back, new Vector3f(s * (half - ridge), eave - top, 0), new Vector3f(s, -1, 0), Panel.Kind.HOOD_SLANT, true);
         }
-        panel(new Vector3f(-half, top, ahead), new Vector3f(2 * half, 0, 0), new Vector3f(0, 0, half - ahead), new Vector3f(0, -1, 0), Panel.Kind.HOOD_ROOF, true);
-        panel(new Vector3f(-half, top, half), new Vector3f(2 * half, 0, 0), new Vector3f(0, h, 0), new Vector3f(0, 0, 1), Panel.Kind.HOOD_BACK, true);
+        panel(new Vector3f(-ridge, top, front), new Vector3f(2 * ridge, 0, 0), back, new Vector3f(0, -1, 0), Panel.Kind.HOOD_ROOF, true);
+        float h = foot - top;
+        across(fit, top + fall, fit.behind(), 1, h - fall - foot + fit.nape(), Panel.Kind.HOOD_BACK);
         // the opening: a stepped arch, with a darker one a little way in
-        panel(new Vector3f(-half, top, ahead), new Vector3f(2 * half, 0, 0), new Vector3f(0, h, 0), new Vector3f(0, 0, -1), Panel.Kind.ARCH, true);
-        panel(new Vector3f(-half, top, ahead + 0.9F), new Vector3f(2 * half, 0, 0), new Vector3f(0, h, 0), new Vector3f(0, 0, -1), Panel.Kind.RIM, true);
+        across(fit, top, front, -1, h, Panel.Kind.ARCH);
+        across(fit, top + fall * 0.9F / deep + 0.1F, front + 0.9F, -1, h, Panel.Kind.RIM);
         // folds: one lying back over the crown, one slumped behind
-        headBox(side * 0.4F, top, half * 0.3F, 2 * half - 2, 1, half + 2, -0.05F, 0, side * 0.05F);
-        headBox(side * 0.3F, top + h * 0.45F, half + 0.1F, 2 * half - 2, h * 0.5F, 2, 0.17F, 0, side * 0.05F);
+        float lies = (float) Math.atan2(-fall, deep);
+        headBox(side * 0.4F * ridge / half, top + fall * 0.6F, fit.behind() * 0.3F, 2 * ridge - (fit.slanted() ? 0.5F : 2), 1, fit.behind() + 2, lies - 0.05F, 0, side * 0.05F);
+        h -= fall;
+        headBox(side * 0.3F, top + fall + h * 0.5F, fit.behind() + 0.1F, 2 * half - 2, h * 0.45F, 2, 0.17F, 0, side * 0.05F);
+    }
+
+    /** A wall right across the hood, its upper corners cut along the slant of the roof. */
+    private void across(HoodFit fit, float top, float z, int out, float h, Panel.Kind kind) {
+        Panel p = new Panel(new Vector3f(-fit.side(), top, z), new Vector3f(2 * fit.side(), 0, 0), new Vector3f(0, h, 0), new Vector3f(0, 0, out), kind, true);
+        if (fit.slanted()) p.gable(fit.side() - fit.ridge(), fit.top() - fit.eave());
+        panels.add(p);
     }
 
     private void panel(Vector3f corner, Vector3f across, Vector3f down, Vector3f out, Panel.Kind kind, boolean onHead) {
