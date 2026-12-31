@@ -43,6 +43,9 @@ final class GrassModel extends WrapperBlockStateModel {
     /** Average grey of the vanilla block top (147) over that of our blade textures (see tools/blades.py). */
     private static final float GROUND = 147F / 214F;
 
+    /** The average colour of the dirt texture. */
+    private static final int EARTH = 0xFF866043;
+
     /** How much wider cards are past the first ring. There are that many times fewer. */
     private static final float WIDE = 1.6F;
 
@@ -103,6 +106,8 @@ final class GrassModel extends WrapperBlockStateModel {
             return;
         }
         Meadow m = Meadow.at(x, z, tint, region);
+        boolean worn = Worn.is(state);
+        if (worn) m = Worn.trodden(m, state, x, z);
         float[] white = white(level, state, pos);
         if (white != null) m = m.snowed((white[0] + white[1] + white[2] + white[3]) / 4F);
         int ring = Rings.ring(x, pos.getY(), z);
@@ -126,11 +131,14 @@ final class GrassModel extends WrapperBlockStateModel {
             }
             return true;
         });
-        sides(out, level, pos, state, random, cull, white);
+        // a worn block keeps its own top too, earth with what is left of the turf
+        if (worn && white == null) super.emitQuads(out, level, pos, state, random, cull);
+        else sides(out, level, pos, state, random, cull, white);
         out.popTransform();
         if (white != null) {
-            cover(out, white, mix(straw, 0xFF000000, 1F - THATCH));
-        } else {
+            int ground = mix(straw, 0xFF000000, 1F - THATCH);
+            cover(out, white, worn ? mix(ground, EARTH, Worn.earth(state)) : ground);
+        } else if (!worn) {
             out.square(Direction.UP, 0F, 0F, 1F, 1F, 0F).color(straw, straw, straw, straw);
             out.materialBake(thatch, MutableQuadView.BAKE_LOCK_UV).tintIndex(-1).cullFace(Direction.UP).emit();
         }
@@ -165,7 +173,8 @@ final class GrassModel extends WrapperBlockStateModel {
             return;
         }
         sides(out, level, pos, state, random, cull, white);
-        cover(out, white, shade(tint, 147F / 255F / vanillaTop(), 0F, 0F, 0F));
+        int ground = shade(tint, 147F / 255F / vanillaTop(), 0F, 0F, 0F);
+        cover(out, white, Worn.is(state) ? mix(ground, EARTH, Worn.earth(state)) : ground);
     }
 
     /** The block without its top, as one with snow on it where that covers most of the top. */
@@ -248,7 +257,7 @@ final class GrassModel extends WrapperBlockStateModel {
     /** Whether the plant standing on this block is drawn as a bunch of our blades, by the block itself. */
     static boolean bunches(BlockAndTintGetter level, BlockPos ground, BlockState plant) {
         return ElysiumGrass.settings.plants && ElysiumGrass.settings.grows() && (plant.is(Blocks.SHORT_GRASS) || plant.is(Blocks.TALL_GRASS) || !Tall.is(plant) && Bloom.look(plant, ground.above(), biome(level, ground)) != Bloom.Look.FLOWER)
-                && level.getBlockState(ground).is(Blocks.GRASS_BLOCK) && Rings.keep(Rings.ring(ground.getX(), ground.getY(), ground.getZ())) > 0F
+                && Worn.ground(level.getBlockState(ground)) && Rings.keep(Rings.ring(ground.getX(), ground.getY(), ground.getZ())) > 0F
                 && region(level, ground).cover() > 0F;
     }
 
