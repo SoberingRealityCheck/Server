@@ -2,13 +2,15 @@
 """What a build would make of the land players have been to, against what is in a save of the world. Run it before a release
 that changes the generator, its plants, structures or the map: visited land is kept as it is, but new land has to meet it.
 
-usage: audit.py SAVE LAYOUT --tiles EARTH_TILES.json [--out DIR] [--before DIR] [--changes | --whole FILE] [--port N]
+usage: audit.py SAVE LAYOUT --tiles EARTH_TILES.json [--out DIR] [--before DIR] [--ruins CUBES | --changes | --whole FILE] [--port N]
 SAVE      folder with "world" in it, a copy of a save (never the live one); it is copied again, not changed
 LAYOUT    what experiments/playable/assemble.py wrote; our jars are taken fresh from the .build folders
 --tiles   config/earth_tiles.json of the tile service (never committed), or a folder of tiles
 --before  OUT of the same check with the build that is live: also says what differs beside visited land, up to 192 blocks out
 --changes only list what play changed: every block in the save that the generator would not put there, in OUT/changes.gz
 --whole   FILE lists cube columns, "x z" a line: only add the columns of every ruin that stands in them, in OUT/whole.txt
+--ruins   also list every ruin within CUBES of visited land in OUT/ruins.txt, and in OUT/kept.gz the blocks of visited land that would
+          be made otherwise with the visited land known, as in play
 Makes every visited cube column as if nobody had been there. Prints how many would come out at another height, with other blocks
 (plants, ruins), and how many have treetops or ruins above the saved part that the save lacks. Lines in OUT/audit.txt.
 """
@@ -28,6 +30,7 @@ def main():
     p.add_argument("--before", type=pathlib.Path)
     p.add_argument("--changes", action="store_true")
     p.add_argument("--whole", type=pathlib.Path)
+    p.add_argument("--ruins", type=int, default=0, metavar="CUBES")
     p.add_argument("--port", type=int, default=25594)
     a = p.parse_args()
     server = a.out / "server"
@@ -53,7 +56,8 @@ def main():
         return
     out = a.out / "audit.txt"
     out.unlink(missing_ok=True)
-    boot(server, tiles, f"audit;{out.resolve()}", a.out / "audit.log", a.port, "audit", "10G")
+    first = f"ruins;{(a.out / 'ruins.txt').resolve()};{a.ruins}|changes;{(a.out / 'kept.gz').resolve()};kept|" if a.ruins else ""
+    boot(server, tiles, f"{first}audit;{out.resolve()}", a.out / "audit.log", a.port, "audit", "10G")
     if not out.exists():
         sys.exit(f"nothing was written; see {a.out / 'audit.log'}")
     rows, failed = [], 0
