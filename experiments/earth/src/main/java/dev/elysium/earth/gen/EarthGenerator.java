@@ -130,6 +130,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     private final EarthPower power;
     private final EarthDams dams;
     private final EarthCrossings crossings;
+    private final Haunts haunts;
     private final DeepCities deepCities;
     private final Towns towns;
     private final TownLand townLand;
@@ -183,7 +184,23 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         add(dams);
         crossings = new EarthCrossings(new PowerLand("crossings"), noise, this::knownBeforeDigs, seed);
         add(crossings);
+        haunts = new Haunts(new HauntLand(), masts, crossings, noise, arrival());
     }
+
+    /** What the haunts of old machines ask. */
+    private final class HauntLand implements Haunts.World {
+        private final PowerLand by = new PowerLand("machines");
+        @Override public Land.Sample land(int level, double x, double z) { Land.Sample s = samples.get(); land.at(level, x, z, s); return s; }
+        @Override public int surface(int x, int z) { return surfaceY(x, z); }
+        @Override public int water(int x, int z) { return waterY(x, z); }
+        @Override public boolean unbuilt(int x, int z) { return by.unbuilt(x, z) && !sites.within(x, z, 60); }
+        @Override public boolean wild(int x, int z, int reach) { return clearOfAll(x, z, reach) && !castles.seated(x, z, reach); }
+        @Override public boolean older(int x, int z, int reach) { return by.older(x, z, reach); }
+        @Override public double town(int x, int z) { return towns.inside(x, z); }
+        @Override public boolean green(int x, int z) { return towns.open(x, z); }
+    }
+    /** Where old machines may live. */
+    public Haunts haunts() { return haunts; }
 
     /** What the old world's wind and solar farms ask. They came last, so they give way to all else. */
     private final class PowerLand implements EarthPower.World {

@@ -795,6 +795,9 @@ public final class Towns implements Built {
         return asked.getNow(List.of());
     }
 
+    /** Whether a spot is open ground, well away from any building, street or bridge. Works out the town there, so not for the server thread. */
+    public boolean open(int x, int z) { return finds.open(x, z); }
+
     /** Where the stashes in the 2,048 m block of a place are. For checks. */
     public List<BlockPos> stashes(int x, int z) { return found(x, z).stashes().stream().map(Finds.Stash::at).toList(); }
 
