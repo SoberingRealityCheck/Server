@@ -22,7 +22,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 final class Veillaye extends Ruin {
     static final int WIDE = 96;
     private static final int NOTHING = io.github.pirut.chunks3.gen.Built.NOTHING, LEAVES = 9;
-    private static final BlockState AIR = Masonry.AIR, SLATE = named("smooth_basalt"), GLOW = named("ochre_froglight"), GOLD = Blocks.GOLD_BLOCK.defaultBlockState();
+    private static final BlockState AIR = Masonry.AIR, SLATE = named("smooth_basalt"), GLOW = named("ochre_froglight"), GOLD = named("waxed_cut_copper");
     private static final BlockState[] STONE = {named("tuff_bricks"), named("tuff_bricks"), named("polished_tuff"), named("tuff_bricks"), named("tuff"), named("stone_bricks"), named("tuff_bricks")}, BURNT = {SLATE, SLATE, named("cyan_terracotta"), named("gray_terracotta")},
             RUST = {named("waxed_exposed_copper"), named("terracotta"), named("brown_terracotta")}, WORN = {named("andesite"), named("mossy_cobblestone"), named("tuff")};
     static final Kingdom WHOSE = Kingdom.named("veillaye");
