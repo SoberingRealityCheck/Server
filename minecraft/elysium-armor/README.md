@@ -26,3 +26,5 @@ dye recipes and the cauldron tag. Items, stats and ids are Matcha's, untouched.
   armor's own metal and cloth colours into `items/worn/`. Names, numbers and swings stay Matcha's. A spear keeps the game's hand model, its
   point at the top left and its full length: `elysium-combat` counts on that. A one-sided blade has its edge on the upper left, which is
   the side that faces a foe.
+  `tools/more.py` does the ones outside a full set (claymores, shears, bows, crossbow, mace and the odd tools), from Matcha's own shapes where it says so.
+  Tridents and shields are left alone: the game shows them as solid models.
