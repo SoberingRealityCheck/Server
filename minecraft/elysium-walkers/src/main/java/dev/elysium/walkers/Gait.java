@@ -39,7 +39,7 @@ public final class Gait {
     /** How long the legs are: every speed, step and height follows from it. */
     private final double size;
 
-    private double yaw, forward, sideways, turning, hull, charge, airborne, lowPitch, lowRoll, floor = Double.NaN, leanPitch, leanRoll, sway, lying, rising;
+    private double yaw, forward, sideways, turning, hull, charge, airborne, lowPitch, lowRoll, floor = Double.NaN, leanPitch, leanRoll, sway, lying, rising, alone;
     private int turnOf;
     private Drive drive = Drive.STILL, orders = Drive.STILL;
     private int ordered;
@@ -180,6 +180,12 @@ public final class Gait {
             } else if (!l.planted) {
                 // Off the land: hang below the body and take the first ground that comes within reach.
                 double y = ground(l, home.x, home.z, level0, 0.45 * size, 0.55 * size);
+                // Over a hole: feel around for an edge.
+                for (int k = 0; Double.isNaN(y) && k < 12; k++) {
+                    double way = yaw + k * Math.PI / 3, out = (k < 6 ? 0.2 : 0.4) * size, x = home.x + Math.sin(way) * out, z = home.z + Math.cos(way) * out;
+                    y = ground(l, x, z, level0, 0.45 * size, 0.55 * size);
+                    if (!Double.isNaN(y)) { home.x = x; home.z = z; }
+                }
                 if (!Double.isNaN(y) && airborne <= 0 && rising <= 0.8) { l.to.set(home.x, y, home.z); if (l.at.y - y < 0.35 * size) { l.at.set(l.to); land(l); } }
                 Vector3d drop = new Vector3d(home.x, Double.isNaN(y) ? home.y : Math.max(home.y, y), home.z);
                 l.at.lerp(drop, Math.min(1, 10 * dt));
@@ -188,7 +194,9 @@ public final class Gait {
                 boolean due = fast > 0.15 || Math.abs(turning) > 0.05 ? off > 0.12 * fast * beat + 0.03 : off > 0.13 * size;
                 boolean strained = far > 1.02 * l.length + Math.abs(l.foot.y - l.end().y()) && off > 0.25 * size;
                 boolean mine = due && l.group == turnOf;
-                if (mine && !busy || strained && !stepping && planted() > 1) { lift(l, home, go, heart, beat, level0); stepping |= l.swinging; busy |= l.swinging && !mine; }
+                // Never the last foot on the ground, unless the others have found nothing for a second.
+                alone = planted() < 2 && legs.size() > 1 ? alone + dt / legs.size() : 0;
+                if (mine && !busy && (planted() > 1 || alone > 1) || strained && !stepping && planted() > 1) { lift(l, home, go, heart, beat, level0); stepping |= l.swinging; busy |= l.swinging && !mine; }
             }
             if (l.planted) { standing++; }
             under += (l.swinging ? l.to.y : l.at.y) - l.foot.y;
