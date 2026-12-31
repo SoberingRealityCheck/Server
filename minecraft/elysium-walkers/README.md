@@ -15,6 +15,8 @@ controls follow what Let it Walk!'s public pages describe, so its players find t
 
 Walk, turn, sprint and jump are the vanilla keys (hold jump to charge). Gears `[` `]`, sideways C, hull Page Up and Page Down, lean Left Alt with the mouse;
 all can be changed in Key Binds. No power is needed.
+Every part is made by hand of Steel, copper and other early things: no Silver and no Create machine. A mech should come before the first airship, and even the smallest
+balloon needs a press (Clay, 31 December). Keep it so when changing recipes in `tools/gen_assets.py`.
 - **By hand**: hold 1 to 4 and look where the limb should reach. Arms come first, then legs; a leg moves only while another foot stands. While driving, those keys
   don't change the item in hand.
 - **Parking**: lower the hull all the way and the legs lock, until it is raised.

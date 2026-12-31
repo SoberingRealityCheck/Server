@@ -5,11 +5,11 @@
     "S": "minecraft:resin_brick",
     "C": "minecraft:copper_ingot",
     "R": "minecraft:redstone",
-    "H": "minecraft:phantom_membrane"
+    "B": "minecraft:copper_block"
   },
   "pattern": [
     "SCS",
-    "RHR",
+    "RBR",
     "SCS"
   ],
   "result": {
