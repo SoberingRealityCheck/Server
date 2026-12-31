@@ -26,12 +26,20 @@ import java.util.WeakHashMap;
  * (bake/region_rain.py, the same climate map as the Illuminate sky, so the two agree). Both sides work it out from
  * the synced game time and the position, so players agree without any packets. Only in atlas worlds, known by their
  * variant biomes (elysium:eco/ID/...).
+ *
+ * A dry region that sits out a thunderstorm gets its wind instead: a dust storm, see {@link #dust}.
  */
 public final class RegionRain {
     private static final long WINDOW = 24000;
     private static final double WORLD_METRES_PER_BLOCK = 15;
     /** By ecoregion id, January first. */
-    private static final Map<Integer, float[]> TABLE = load();
+    private static final Map<Integer, float[]> TABLE = load("region_rain.json");
+    /** How readily a region's ground blows, 0 to 1, by ecoregion id, January first. Regions that never do are left out. */
+    private static final Map<Integer, float[]> DUST = load("region_dust.json");
+    /** Weaker storms than this don't rise at all, so whatever a storm brings out can be seen to have a storm around it. */
+    private static final float FAINTEST = 0.35f;
+    /** What {@link #regionAt} answers where the regions don't apply. */
+    public static final int NOWHERE = Integer.MIN_VALUE;
     private static final Grid GRID = Grid.load();
     private static final Set<Level> ATLAS = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
 
@@ -44,8 +52,47 @@ public final class RegionRain {
 
     /** Whether the world's current rain, if any, reaches this position. */
     public static boolean reaches(Level level, BlockPos pos) {
-        if (!level.dimension().equals(Level.OVERWORLD) || !isAtlas(level, pos)) return true;
-        return takesPart(level, GRID.at(pos.getX(), pos.getZ()));
+        int region = regionAt(level, pos);
+        return region == NOWHERE || takesPart(level, region);
+    }
+
+    /** The ecoregion whose weather a position has; {@link #NOWHERE} where rain is left as the game has it. */
+    public static int regionAt(Level level, BlockPos pos) {
+        if (!level.dimension().equals(Level.OVERWORLD) || !isAtlas(level, pos)) return NOWHERE;
+        return GRID.at(pos.getX(), pos.getZ());
+    }
+
+    /**
+     * How strong a dust storm blows here, 0 for none: dry country that a thunderstorm brings no rain. The strength is
+     * drawn for each region and window. The sky darkens and monsters come out as in any thunderstorm.
+     */
+    public static float dust(Level level, BlockPos pos) {
+        if (!thunders(level)) return 0;
+        int region = regionAt(level, pos);
+        return region == NOWHERE || takesPart(level, region) ? 0 : dustStorm(level, region);
+    }
+
+    private static float dustStorm(Level level, int region) {
+        float strength = dustiness(level, region) * (0.6f + 0.4f * roll(~region, level.getGameTime() / WINDOW));
+        return strength < FAINTEST ? 0 : strength;
+    }
+
+    /** How readily the ground of an ecoregion blows at this time of year, 0 to 1. */
+    public static float dustiness(Level level, int region) {
+        float[] months = DUST.get(region);
+        return months == null ? 0 : atTerm(months, solarTerm(level));
+    }
+
+    /** A thunderstorm over the world, whether or not it reaches the player: isThundering answers for the player's region. */
+    private static boolean thunders(Level level) {
+        WorldWeather weather = (WorldWeather) level;
+        return weather.elysium$thunder() * weather.elysium$rain() > 0.9f;
+    }
+
+    /** The world's own weather, before a client's is cut to the player's region. */
+    public interface WorldWeather {
+        float elysium$rain();
+        float elysium$thunder();
     }
 
     /** Whether an ecoregion is taking part in rain during this window; true for regions with no data. */
@@ -129,9 +176,9 @@ public final class RegionRain {
         return ((z ^ (z >>> 31)) >>> 40) * 0x1p-24f;
     }
 
-    private static Map<Integer, float[]> load() {
+    private static Map<Integer, float[]> load(String table) {
         Map<Integer, float[]> out = new HashMap<>();
-        try (InputStream in = RegionRain.class.getResourceAsStream("/elysium_atlas/region_rain.json")) {
+        try (InputStream in = RegionRain.class.getResourceAsStream("/elysium_atlas/" + table)) {
             if (in == null) return out;
             JsonObject root = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
             for (Map.Entry<String, JsonElement> e : root.entrySet()) {
@@ -141,7 +188,7 @@ public final class RegionRain {
                 out.put(Integer.parseInt(e.getKey()), months);
             }
         } catch (IOException e) {
-            throw new IllegalStateException("region_rain.json", e);
+            throw new IllegalStateException(table, e);
         }
         return out;
     }

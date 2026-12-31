@@ -5,13 +5,20 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /** Rain and snow only where the region takes part, see {@link RegionRain}. */
 @Mixin(Level.class)
-public abstract class RegionRainMixin {
+public abstract class RegionRainMixin implements RegionRain.WorldWeather {
+    @Shadow protected float rainLevel;
+    @Shadow protected float thunderLevel;
+
+    @Override public float elysium$rain() { return rainLevel; }
+    @Override public float elysium$thunder() { return thunderLevel; }
+
     @Inject(method = "precipitationAt", at = @At("HEAD"), cancellable = true)
     private void elysium$dryRegion(BlockPos pos, CallbackInfoReturnable<Biome.Precipitation> cir) {
         Level level = (Level) (Object) this;
