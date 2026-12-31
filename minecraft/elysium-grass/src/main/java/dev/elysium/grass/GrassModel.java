@@ -253,6 +253,19 @@ final class GrassModel extends WrapperBlockStateModel {
         return biomes.getBiomeFabric(near).unwrapKey().map(k -> Region.of(k.identifier())).orElse(Region.PLAIN);
     }
 
+    /** The colour of a blade off the grass on this block, or 0 where none is tall enough to lose one. */
+    static int loose(BlockAndTintGetter level, BlockPos pos, BlockState state, float by) {
+        BlockTintSource source = Minecraft.getInstance().getBlockColors().getTintSource(state, 0);
+        int tint = source == null ? 0xFF91BD59 : source.colorInWorld(state, level, pos);
+        Region region = region(level, pos);
+        if (region.cover() <= 0F) return 0;
+        Meadow m = Meadow.at(pos.getX(), pos.getZ(), tint, region);
+        // dead blades break off, green ones seldom
+        boolean dead = by < m.straw() / (m.straw() + 0.25F * (1F - m.straw()));
+        if (m.height() < 0.3F || !dead && by > 0.75F) return 0;
+        return shade(tint, m.light() * 0.9F, 0F, dead ? 0.9F : 0.3F * m.straw(), 0F);
+    }
+
     static Holder<Biome> biome(BlockAndTintGetter level, BlockPos pos) {
         FabricBlockGetter biomes = (FabricBlockGetter) level;
         return biomes.hasBiomes() ? biomes.getBiomeFabric(pos) : null;
@@ -275,6 +288,24 @@ final class GrassModel extends WrapperBlockStateModel {
         return LightCoordsUtil.pack(level.getBrightness(LightLayer.BLOCK, air), level.getBrightness(LightLayer.SKY, air));
     }
 
+    /** How much of a tuft's lean is its own, and how much its clump's. */
+    private static final float OWN = 0.45F, SHARED = 0.75F, CLUMP = 2.2F;
+
+    /** The way the clump leans that a tuft belongs to: the nearest of points strewn one to a square of CLUMP blocks. */
+    private static float clump(float x, float z) {
+        int cx = (int) Math.floor(x / CLUMP), cz = (int) Math.floor(z / CLUMP);
+        float best = Float.MAX_VALUE, way = 0F;
+        for (int i = cx - 1; i <= cx + 1; i++) for (int j = cz - 1; j <= cz + 1; j++) {
+            float dx = (i + Meadow.hash(i, j, 1200)) * CLUMP - x, dz = (j + Meadow.hash(i, j, 1201)) * CLUMP - z;
+            float far = dx * dx + dz * dz;
+            if (far >= best) continue;
+            best = far;
+            // clumps near each other lean alike, as a field does that one wind has combed
+            way = (float) (2 * Math.PI) * (1.6F * Meadow.noise(Math.round(i * CLUMP), Math.round(j * CLUMP), 19F, 1202) + 0.35F * Meadow.hash(i, j, 1203));
+        }
+        return way;
+    }
+
     private void card(QuadEmitter out, Meadow m, int x, int z, int i, int light, int tint, float near, float wide, float cut, int stalks) {
         float a = Meadow.hash(x, z, 300 + i) * (float) Math.PI;
         // Stay off the block's axes, so the shader can tell a blade from a block face.
@@ -286,7 +317,9 @@ final class GrassModel extends WrapperBlockStateModel {
         float cx = 0.15F + 0.7F * Meadow.hash(x, z, 500 + i), cz = 0.15F + 0.7F * Meadow.hash(x, z, 600 + i);
         // tufts sink into the ground as they thin out, so none pops in at full height
         float h = Math.min(Math.max(1.35F, m.height()), m.height() * (0.60F + 0.8F * Meadow.hash(x, z, 700 + i)) * (0.55F + 0.45F * near));
-        float lx = (Meadow.hash(x, z, 800 + i) - 0.5F) * 2F * m.lean(), lz = (Meadow.hash(x, z, 900 + i) - 0.5F) * 2F * m.lean();
+        // tufts of a clump lean one way, each a little off it
+        float way = clump(x + cx, z + cz), lx = (OWN * 2F * (Meadow.hash(x, z, 800 + i) - 0.5F) + SHARED * (float) Math.cos(way)) * m.lean(),
+                lz = (OWN * 2F * (Meadow.hash(x, z, 900 + i) - 0.5F) + SHARED * (float) Math.sin(way)) * m.lean();
 
         // each card is green or dry; some dry ones are the pinkish brown of ripe seed heads
         boolean dead = Meadow.hash(x, z, 1050 + i) < m.straw();

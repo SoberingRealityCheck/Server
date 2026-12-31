@@ -52,6 +52,9 @@ public final class ElysiumGuideClient implements ClientModInitializer {
     private static boolean hidden;
     private static long mark;
 
+    /** The ecoregion the player stands in, 0 for none. */
+    static int here() { return here; }
+
     static Progress progress() {
         var player = Minecraft.getInstance().player;
         return player == null ? null : ((AttachmentTarget) player).getAttached(ElysiumGuide.PROGRESS);

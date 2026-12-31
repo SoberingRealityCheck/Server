@@ -30,7 +30,7 @@ public record Study(List<String> where, List<String> hours, List<String> seasons
     /** Margin drawings in the order of textures/gui/hints.png (tools/draw_hints.py). */
     public static final List<String> ICONS = List.of("woods", "edge", "open", "water", "rock", "ridge", "dry", "snow",
             "dawn", "day", "dusk", "night", "spring", "summer", "autumn", "winter",
-            "acorn", "cone", "pear", "cattail", "bark", "coin", "tea", "berry", "sage", "root", "agave", "spores");
+            "acorn", "cone", "pear", "cattail", "bark", "coin", "tea", "berry", "sage", "root", "agave", "spores", "track");
     private static final Study NONE = new Study(List.of(), List.of(), List.of(), "", List.of(), Map.of(), "");
 
     private static final Map<String, Study> BOOK = new HashMap<>(), PAGES = new java.util.concurrent.ConcurrentHashMap<>();

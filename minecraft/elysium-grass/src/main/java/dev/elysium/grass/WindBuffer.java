@@ -11,14 +11,16 @@ import org.lwjgl.system.MemoryStack;
 /** Wind for Sodium's terrain shader: a small uniform block, and the lines added to its vertex shader. */
 public final class WindBuffer {
     public static final String NAME = "u_ElysiumWind";
-    private static final int SIZE = 48;
+    private static final int SIZE = 48 + 64 * Tread.MATRICES;
     private static GpuBuffer buffer;
 
     private WindBuffer() {}
 
     public static void upload() {
         try (MemoryStack stack = MemoryStack.stackPush()) {
-            var bytes = Std140Builder.onStack(stack, SIZE).putVec4(Wind.lie).putVec4(Wind.gust).putVec4(Wind.place).get();
+            var wind = Std140Builder.onStack(stack, SIZE).putVec4(Wind.lie).putVec4(Wind.gust).putVec4(Wind.place);
+            for (var prints : Tread.prints) wind.putMat4f(prints);
+            var bytes = wind.get();
             if (buffer == null) buffer = RenderSystem.getDevice().createBuffer(() -> "Elysium wind", GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_COPY_DST, SIZE);
             RenderSystem.getDevice().createCommandEncoder().writeToBuffer(buffer.slice(), bytes);
         }
@@ -46,13 +48,18 @@ public final class WindBuffer {
         } catch (IOException e) {
             throw new IllegalStateException(e);
         }
-        String block = "\nlayout(std140) uniform " + NAME + " { vec4 elysium_lie; vec4 elysium_gust; vec4 elysium_place; };\n" + wind + "\n";
+        String block = "\nlayout(std140) uniform " + NAME + " { vec4 elysium_lie; vec4 elysium_gust; vec4 elysium_place; mat4 elysium_prints[" + Tread.MATRICES + "]; };\n" + wind + "\n";
         String move = at + """
 
                 float elysium_height = 25.5 - 25.5 * _vert_color.a;
                 if (elysium_height > 0.05 && elysium_height < 2.05) {
                     vec4 sway = elysium_sway(position, elysium_height, elysium_lie, elysium_gust, elysium_place);
-                    position += sway.xyz;
+                    vec4 tread = vec4(0.0);
+                    if (elysium_place.z > 0.5) {
+                        vec3 root = position - vec3(0.0, elysium_height, 0.0);
+                        for (int i = 0; i < int(elysium_place.z + 3.5) / 4; i++) elysium_tread(tread, root, elysium_prints[i]);
+                    }
+                    position += elysium_parted(sway.xyz, elysium_height, tread);
                     _vert_color = vec4(_vert_color.rgb * (1.0 + 0.16 * sway.w * min(elysium_height, 1.0)), 1.0);
                 }
                 """;

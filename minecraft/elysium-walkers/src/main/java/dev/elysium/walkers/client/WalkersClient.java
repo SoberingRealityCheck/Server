@@ -46,6 +46,7 @@ public final class WalkersClient implements ClientModInitializer {
         EntityRendererRegistry.register(ElysiumWalkers.SEAT, NoopRenderer::new);
         LevelRenderEvents.COLLECT_SUBMITS.register(Cords::draw);
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
+        if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("create")) dev.elysium.walkers.client.ponder.WalkersPonder.register();
     }
 
     private boolean riding(Minecraft mc) { return mc.player != null && mc.player.getVehicle() instanceof PilotSeat; }

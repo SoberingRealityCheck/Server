@@ -203,6 +203,8 @@ def data():
     put(D / "engineering/walkers.json", {"mechs": [f"{ID}:"]})
     for tag in ("retain_in_sub_level", "destroy_with_sub_level"): put(ROOT / f"data/sable/tags/entity_type/{tag}.json", {"values": [f"{ID}:pilot_seat"]})
     m, k = f"message.{ID}.", f"key.{ID}."
+    # The Ponder pages' texts are not written here: see test/words.py.
+    told = {n: t for n, t in json.loads((A / "lang/en_us.json").read_text()).items() if ".ponder." in n}
     put(A / "lang/en_us.json", {f"block.{ID}.{n}": t for n, t in NAMES.items()} | {f"item.{ID}.{n}": t for n, t in ITEMS.items()} | {
         m + "first_end": "The signal starts here. Now the end it should reach", m + "joined": "Joined", m + "undone": "Undone", m + "let_go": "Let go", m + "too_far": "Too far apart: at most %s blocks", m + "slack": "Slack %s of 4",
         f"block.{ID}.leg_joint.combined": "Bends and swivels", f"block.{ID}.leg_joint.hinge": "Hinge: bends only", f"block.{ID}.leg_joint.swivel": "Swivel: turns only",

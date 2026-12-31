@@ -73,7 +73,8 @@ public final class Wind {
         lie.set((float) wrap(eye.x - driftX), (float) wrap(eye.z - driftZ), windX, windZ);
         // the seconds wrap where both sines in the shader have just finished a turn
         gust.set(gusts, (float) (seconds % (20 * Math.PI)), 1F, 0F);
-        place.set((float) wrap(eye.x), (float) wrap(eye.z), 0F, 0F);
+        Tread.update(client, eye, dt);
+        place.set((float) wrap(eye.x), (float) wrap(eye.z), Tread.count, ElysiumGrass.settings.part ? 1F : 0F);
     }
 
     private static double wrap(double v) {

@@ -84,6 +84,13 @@ public final class FloatCheck {
                     held |= x < 0 || z < 0 || x >= SIZE || z >= SIZE || sturdy(all[m], d.getOpposite()) || over != null && over.is(Blocks.VINE) && over.getValue(VineBlock.getPropertyForFace(d));
                 }
             } else if (s.is(Blocks.HANGING_ROOTS)) held = n + layer < all.length && sturdy(all[n + layer], Direction.DOWN);
+            else if (s.is(Blocks.GLOW_LICHEN)) {
+                held = true;
+                for (Direction d : Direction.values()) if (s.getValue(net.minecraft.world.level.block.MultifaceBlock.getFaceProperty(d))) {
+                    int m = n + d.getStepX() + d.getStepZ() * SIZE + d.getStepY() * layer, x = n % SIZE + d.getStepX(), z = n / SIZE % SIZE + d.getStepZ();
+                    held &= x < 0 || z < 0 || x >= SIZE || z >= SIZE || m >= all.length || sturdy(all[m], d.getOpposite());
+                }
+            }
             else held = sturdy(all[n - layer], Direction.UP) && group[n - layer] == 1;
             if (held) continue;
             String key = name(s) + " on " + (all[n - layer] == null ? "nothing" : name(all[n - layer]));

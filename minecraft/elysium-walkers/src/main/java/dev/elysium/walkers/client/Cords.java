@@ -9,17 +9,20 @@ import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.minecraft.client.Minecraft;
 
+import java.util.function.ToIntFunction;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3d;
 
 /** Draws the cords between wire mounts, from wherever the two ends are at this moment. */
-final class Cords {
+public final class Cords {
     private static final RenderType CORD = RenderTypes.entitySolid(ElysiumWalkers.id("textures/entity/cord.png"));
     private static final int PIECES = 10;
     private static final double THICK = 0.045, FAR = 96 * 96;
@@ -34,21 +37,25 @@ final class Cords {
             if (from == null || !(end.getBlockState().is(ElysiumWalkers.WIRE_MOUNT))) continue;
             Vec3 a = seen(mc.level, from, partial), b = seen(mc.level, end, partial);
             if (a.distanceToSqr(eye) > FAR && b.distanceToSqr(eye) > FAR || a.distanceToSqr(b) > 64 * 64) continue;
-            Vec3[] line = new Vec3[PIECES + 1];
-            int[] light = new int[PIECES + 1];
-            for (int i = 0; i <= PIECES; i++) {
-                double t = i / (double) PIECES;
-                line[i] = a.lerp(b, t).add(0, -4 * end.sag() * t * (1 - t), 0);
-                light[i] = LightCoordsUtil.getLightCoords(mc.level, BlockPos.containing(line[i]));
-            }
-            int color = end.color().getTextureDiffuseColor() | 0xFF000000;
-            PoseStack pose = context.poseStack();
-            pose.pushPose();
-            context.submitNodeCollector().submitCustomGeometry(pose, CORD, (at, out) -> {
-                for (int i = 0; i < PIECES; i++) piece(at, out, line[i].subtract(eye), line[i + 1].subtract(eye), color, light[i], light[i + 1]);
-            });
-            pose.popPose();
+            hang(context.poseStack(), context.submitNodeCollector(), a, b, end.sag(), end.color(), eye, p -> LightCoordsUtil.getLightCoords(mc.level, BlockPos.containing(p)));
         }
+    }
+
+    /** One cord from {@code a} to {@code b}, seen from {@code eye}. */
+    public static void hang(PoseStack pose, SubmitNodeCollector out, Vec3 a, Vec3 b, double sag, DyeColor dye, Vec3 eye, ToIntFunction<Vec3> lit) {
+        Vec3[] line = new Vec3[PIECES + 1];
+        int[] light = new int[PIECES + 1];
+        for (int i = 0; i <= PIECES; i++) {
+            double t = i / (double) PIECES;
+            line[i] = a.lerp(b, t).add(0, -4 * sag * t * (1 - t), 0);
+            light[i] = lit.applyAsInt(line[i]);
+        }
+        int color = dye.getTextureDiffuseColor() | 0xFF000000;
+        pose.pushPose();
+        out.submitCustomGeometry(pose, CORD, (at, to) -> {
+            for (int i = 0; i < PIECES; i++) piece(at, to, line[i].subtract(eye), line[i + 1].subtract(eye), color, light[i], light[i + 1]);
+        });
+        pose.popPose();
     }
 
     private static void piece(PoseStack.Pose at, VertexConsumer out, Vec3 a, Vec3 b, int color, int la, int lb) {
