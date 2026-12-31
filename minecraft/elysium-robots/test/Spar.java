@@ -20,8 +20,9 @@ public class Spar implements ModInitializer {
     static final int LONG = Integer.getInteger("spar", 1800);
     class Pen {
         String style; double cx, cz; Machine w; Mob p; int cool, t, death = -1, openings, backTicks, blows, backBlows, stuck; double hurt, dealt; Vec3 was;
-        Map<String,Integer> acts = new LinkedHashMap<>(); StringBuilder first = new StringBuilder(); int last = -1; Map<String,Float> by = new TreeMap<>(); double range; int n; double moved;
+        Map<String,Integer> acts = new LinkedHashMap<>(); List<Mite> mites = new ArrayList<>(); int welded, aboard, knocked; float healed, health; StringBuilder first = new StringBuilder(); int last = -1; Map<String,Float> by = new TreeMap<>(); double range; int n; double moved;
     }
+    static final int MITES = Integer.getInteger("mites", 0);
     final List<Pen> pens = new ArrayList<>();
     int t; long began;
 
@@ -46,6 +47,7 @@ public class Spar implements ModInitializer {
         q.w = (GUN ? ElysiumRobots.SENTINEL : ElysiumRobots.WALKER).create(l, EntitySpawnReason.COMMAND); q.w.snapTo(cx + .5, -60, cz - 14, 0, 0); q.w.setPersistenceRequired(); l.addFreshEntity(q.w);
         q.p = EntityTypes.VILLAGER.create(l, EntitySpawnReason.COMMAND); q.p.snapTo(cx + .5, style.equals("percher") ? -55 : -60, cz + 8.5, 180, 0); q.p.setPersistenceRequired();
         q.p.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000); q.p.setHealth(1000); q.p.getAttribute(Attributes.STEP_HEIGHT).setBaseValue(1.0); q.p.getBrain().removeAllBehaviors(); l.addFreshEntity(q.p);
+        for (int i = 0; i < MITES; i++) { Mite m = ElysiumRobots.MITE.create(l, EntitySpawnReason.COMMAND); m.snapTo(cx - 2 + i * 2, -60, cz - 19, 0, 0); m.setPersistenceRequired(); l.addFreshEntity(m); q.mites.add(m); }
         pens.add(q);
     }
     void go(Pen q, Vec3 way, double speed) {
@@ -65,6 +67,9 @@ public class Spar implements ModInitializer {
         if (q.death >= 0) return; q.t++;
         if (!q.w.isAlive()) { q.death = q.t; return; }
         q.w.setTarget(q.p);
+        if (Boolean.getBoolean("trace") && (q.style.equals("percher")||q.style.equals("archer")) && q.t%40==0) for (Mite m : q.mites) System.out.printf("[trial] T %s %d walker %.0f %.1f,%.1f hp | mite %.1f,%.1f,%.1f nav %s welding %d on %s v %.2f%n", q.style, q.t, q.w.getHealth(), q.w.getX()-q.cx, q.w.getZ()-q.cz, m.getX()-q.cx, m.getY()+60, m.getZ()-q.cz, m.getNavigation().getTargetPos(), m.welding(), m.onGround(), m.getDeltaMovement().horizontalDistance());
+        for (Mite m : q.mites) { if (!m.isAlive()) continue; if (m.welding() >= 0) q.welded++; if (m.aloft()) { q.aboard++; if (q.t % 60 == 0 && m.distanceTo(q.p) < 4 && !q.style.equals("still")) { m.hurtServer(l, l.damageSources().mobAttack(q.p), 7); q.knocked++; } } }
+        if (q.w.getHealth() > q.health && q.health > 0) q.healed += q.w.getHealth() - q.health; q.health = q.w.getHealth();
         int a = q.w.act(); if (a != q.last) { q.acts.merge((GUN ? SACT : ACT)[a], 1, Integer::sum); if (a != 0 && q.first.length() < 260) q.first.append((GUN ? SACT : ACT)[a]).append('@').append(q.t).append(' '); q.last = a; if (a == (GUN ? 4 : Walker.SPENT)) q.openings++; }
         Vec3 to = q.w.position().subtract(q.p.position()).multiply(1, 0, 1), way = to.normalize(), round = new Vec3(-way.z, 0, way.x); double far = to.length(); q.range += far; q.n++;
         if (q.was != null) q.moved += q.w.position().distanceTo(q.was); q.was = q.w.position();
@@ -87,6 +92,7 @@ public class Spar implements ModInitializer {
     }
     void report(Pen q) {
         double s = q.n / 20.0;
+        if (MITES > 0) System.out.printf("[trial] mites: %d of %d left, welding %.0f s, aboard %.0f s, struck off %d times, gave back %.0f health%n", (int) q.mites.stream().filter(LivingEntity::isAlive).count(), MITES, q.welded / 20.0, q.aboard / 20.0, q.knocked, q.healed);
         System.out.printf("[trial] %-9s %s after %.0f s | it took %.0f in %d blows (%d to the back) | dealt %.1f per 10 s %s | mean range %.1f, walked %.1f b/s, at its back %.0f%% | openings %d%n[trial]     %s%n[trial]     %s%n", q.style, q.death >= 0 ? "DEAD" : String.format("health %.0f", q.w.getHealth()), s, q.dealt, q.blows, q.backBlows, q.hurt / s * 10, q.by, q.range / q.n, q.moved / s, 100.0 * q.backTicks / q.n, q.openings, q.acts, q.first);
     }
 }

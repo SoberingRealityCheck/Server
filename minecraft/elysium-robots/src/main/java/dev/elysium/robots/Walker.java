@@ -396,6 +396,14 @@ public class Walker extends Machine {
         rig.yaw = -Math.toRadians(now + Mth.clamp(Mth.wrapDegrees(yaw - now), -rate, rate));
     }
 
+    /** Somewhere on its back for a mite to hold on, or null while it is in no state to be climbed. */
+    Vec3 perch(int berth) {
+        return rig == null || !isAlive() || bared() || act() == CHARGE || act() == LEAP || act() == BUCK ? null : rig.on(berth % 2 == 0 ? 0.75 : -0.75, 0.95, 0.4 - (berth / 2) * 0.9);
+    }
+
+    /** A lame leg mended a little sooner. */
+    void splint(int ticks) { if (rig != null) for (Rig.Leg l : rig.legs) if (l.lame > 0) l.lame = Math.max(0, l.lame - ticks); }
+
     /** Eyes and gun on them, as far round as the gun goes, and the hull after it. */
     private float track(LivingEntity target, float gun, float hull) {
         if (target == null) return 180;

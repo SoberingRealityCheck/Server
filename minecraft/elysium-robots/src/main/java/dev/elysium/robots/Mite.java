@@ -1,5 +1,7 @@
 package dev.elysium.robots;
 
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
@@ -46,8 +48,8 @@ public class Mite extends PathfinderMob implements Seeded {
     private static final EntityDataAccessor<Boolean> HIRED = SynchedEntityData.defineId(Mite.class, EntityDataSerializers.BOOLEAN);
 
     /** Health a second one mite gives back, how far its torch throws, and how far off it notices damage. */
-    private static final float MENDS = 0.8f;
-    private static final double TORCH = 6, NOTICES = 24;
+    private static final float MENDS = 0.5f;
+    private static final double TORCH = 1.7, NOTICES = 24;
     /** What a copper ingot buys: ten minutes, at most three ingots' worth, and one point of wear every this many ticks. */
     private static final int WAGE = 20 * 60 * 10, WEAR = 12;
 
@@ -56,6 +58,11 @@ public class Mite extends PathfinderMob implements Seeded {
     private UUID owner;
     private long until;
     private LivingEntity patient;
+    private LivingEntity threat;
+    private Walker aboard;
+    private float climb;
+    private int berth, dazed, hopped, smoking;
+    private long smokeAt;
 
     // Client only.
     private Stance stance;
@@ -63,7 +70,7 @@ public class Mite extends PathfinderMob implements Seeded {
     public Mite(EntityType<? extends Mite> type, Level level) { super(type, level); }
 
     public static AttributeSupplier.Builder attributes() {
-        return createMobAttributes().add(Attributes.MAX_HEALTH, 5).add(Attributes.MOVEMENT_SPEED, 0.3)
+        return createMobAttributes().add(Attributes.MAX_HEALTH, 5).add(Attributes.MOVEMENT_SPEED, 0.36)
                 .add(Attributes.STEP_HEIGHT, 1.1).add(Attributes.FOLLOW_RANGE, NOTICES);
     }
 
@@ -87,6 +94,8 @@ public class Mite extends PathfinderMob implements Seeded {
     }
 
     @Override public int look() { return entityData.get(LOOK); }
+    /** Whether it is up on a machine's back. */
+    public boolean aloft() { return aboard != null; }
     public int welding() { return entityData.get(WELDING); }
     public boolean hired() { return entityData.get(HIRED); }
 
@@ -155,21 +164,28 @@ public class Mite extends PathfinderMob implements Seeded {
             entityData.set(HIRED, false);
             playSound(ElysiumRobots.CHIRP, 1, 0.7f);
         }
+        if (dazed > 0) {                                             // knocked off its perch: this is when to stamp on it
+            dazed--;
+            aboard = null;
+            setNoGravity(false);
+            getNavigation().stop();
+            entityData.set(WELDING, -1);
+            if (dazed % 5 == 0) Machine.sparks(level, position().add(0, 0.3, 0), 3, 0.1);
+            return;
+        }
         if (tickCount % 10 == 0) patient = look(level, boss);
-        Vec3 torch = position().add(0, 0.35, 0);
-        boolean at = false;
+        if (tickCount % 5 == 0) {
+            threat = boss != null ? null : level.getNearestPlayer(this, NOTICES);
+            if (threat == null && patient instanceof Machine m) threat = m.getTarget();
+        }
+        if (threat != null && (!Machine.fair(threat) || !threat.isAlive())) threat = null;
+        dodge(level);
         if (patient != null && patient.isAlive()) {
-            Vec3 spot = patient.getBoundingBox().getCenter();
-            at = patient.getBoundingBox().distanceToSqr(torch) < TORCH * TORCH && hasLineOfSight(patient);
-            if (patient.getBoundingBox().distanceToSqr(torch) > 4) {
-                if (tickCount % 10 == 0) getNavigation().moveTo(patient, 1.2);
-            } else getNavigation().stop();
-            getLookControl().setLookAt(spot);
-            if (at && tickCount % 10 == 0) {
-                patient.heal(MENDS / 2);
-                weld(level, patient);
-            }
-        } else if (boss != null && !boss.isSpectator()) {
+            entityData.set(WELDING, mend(level) ? patient.getId() : -1);
+            return;
+        }
+        down();
+        if (boss != null && !boss.isSpectator()) {
             double far = distanceTo(boss);
             if (far > 24 && boss.onGround()) teleportTo(boss.getX(), boss.getY(), boss.getZ());
             else if (far > 3.5 && tickCount % 10 == 0) getNavigation().moveTo(boss, 1.25);
@@ -182,8 +198,108 @@ public class Mite extends PathfinderMob implements Seeded {
                     return;
                 }
             } else if (far < 5 && worst(boss) != null) return;       // between two touches of the torch
+        } else if (threat != null && distanceTo(threat) < 11 && hasLineOfSight(threat)) flee(level);
+        else if (!hired() && tickCount % 20 == 0) keepUp(level);
+        entityData.set(WELDING, -1);
+    }
+
+    /** Gets to the far side of its patient from whoever is about, climbs up if there is a back to climb on, and welds. */
+    private boolean mend(ServerLevel level) {
+        AABB box = patient.getBoundingBox();
+        Vec3 me = position().add(0, 0.35, 0), middle = box.getCenter();
+        getLookControl().setLookAt(middle);
+        if (patient instanceof Walker w && w.perch(berth) != null) {
+            if (aboard == null && box.distanceToSqr(me) < 4 && onGround()) {        // a jump, and hold on
+                aboard = w;
+                climb = 0;
+                setNoGravity(true);
+                getNavigation().stop();
+                playSound(ElysiumRobots.CHIRP, 0.8f, 1.6f);
+            }
+        } else down();
+        if (aboard != null) {
+            climb = Math.min(1, climb + 0.12f);
+            Vec3 to = position().lerp(aboard.perch(berth), climb);
+            setPos(to.x, to.y + (climb < 0.7 ? 0.12 : 0), to.z);
+            setDeltaMovement(Vec3.ZERO);
+            fallDistance = 0;
+            setYRot(aboard.getYRot() + (berth % 2 == 0 ? 90 : -90));
+            yBodyRot = yHeadRot = getYRot();
+            if (climb < 1) return false;
+        } else {
+            Vec3 away = threat == null ? me.subtract(middle) : middle.subtract(threat.position());
+            Vec3 lee = middle.add(away.multiply(1, 0, 1).normalize().yRot((berth - 1) * 0.6f).scale(box.getXsize() * 0.5 + 0.9));
+            boolean there = box.distanceToSqr(me) < TORCH * TORCH;
+            if (tickCount % 8 == 0 && (!there || threat != null && lee.distanceToSqr(position()) > 4)) getNavigation().moveTo(lee.x, patient.getY(), lee.z, 1.35);
+            if (!there) return false;
         }
-        entityData.set(WELDING, at ? patient.getId() : -1);
+        if (tickCount % 10 == 0) {
+            patient.heal(MENDS / 2);
+            if (patient instanceof Walker w) w.splint(10);
+            weld(level, patient);
+        }
+        // out in the open with its patient failing: smoke, and they have to come in to see
+        if (threat != null && patient.getHealth() < patient.getMaxHealth() * 0.45f && level.getGameTime() > smokeAt && distanceTo(threat) < 20) {
+            smokeAt = level.getGameTime() + 500 + random.nextInt(200);
+            smoking = 70;
+            playSound(ElysiumRobots.VENT, 1.2f, 1.7f);
+        }
+        if (smoking > 0 && smoking-- % 2 == 0) level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, middle.x, patient.getY() + 1, middle.z, 6, 1.9, 0.9, 1.9, 0.012);
+        return true;
+    }
+
+    private void down() {
+        if (aboard == null) return;
+        aboard = null;
+        setNoGravity(false);
+        setDeltaMovement((random.nextDouble() - 0.5) * 0.3, 0.2, (random.nextDouble() - 0.5) * 0.3);
+    }
+
+    /** A quick hop out from under an arrow, or from somebody near enough to strike who has it in their eye. */
+    private void dodge(ServerLevel level) {
+        if (hopped > 0) hopped--;
+        if (hopped > 0 || aboard != null || !onGround() || hired()) return;
+        Vec3 from = null;
+        for (Projectile p : level.getEntitiesOfClass(Projectile.class, getBoundingBox().inflate(7), p -> !(p.getOwner() instanceof Machine) && p.getDeltaMovement().lengthSqr() > 0.05)) {
+            Vec3 to = position().subtract(p.position()), way = p.getDeltaMovement().normalize();
+            if (to.dot(way) > 0 && to.subtract(way.scale(to.dot(way))).length() < 1.1) from = way;
+        }
+        if (from == null && threat != null && distanceTo(threat) < 3.6) {
+            Vec3 to = getEyePosition().subtract(threat.getEyePosition()).normalize();
+            if (threat.getLookAngle().dot(to) > 0.93) from = to;
+        }
+        if (from == null) return;
+        hopped = 34 + random.nextInt(24);                            // it needs a while before it can again
+        Vec3 side = new Vec3(-from.z, 0, from.x).normalize().scale(random.nextBoolean() ? 0.55 : -0.55);
+        if (!level.noCollision(this, getBoundingBox().move(side.scale(2.5)).move(0, 0.3, 0))) side = side.scale(-1);
+        setDeltaMovement(side.x, 0.3, side.z);
+        hurtMarked = true;
+        playSound(ElysiumRobots.CHIRP, 0.9f, 1.8f);
+    }
+
+    /** Stays within call of a machine that is in a fight, so as to be there when it is hurt. */
+    private void keepUp(ServerLevel level) {
+        Machine near = null;
+        for (Machine m : level.getEntitiesOfClass(Machine.class, getBoundingBox().inflate(40, 14, 40), m -> m.isAlive() && m.getTarget() != null))
+            if (near == null || distanceToSqr(m) < distanceToSqr(near)) near = m;
+        if (near == null || distanceTo(near) < 8) return;
+        Vec3 back = near.position().subtract(near.getTarget().position()).multiply(1, 0, 1).normalize().scale(4).add(near.position());
+        getNavigation().moveTo(back.x, near.getY(), back.z, 1.2);
+    }
+
+    /** With nothing to mend and somebody after it, it runs for the nearest machine that can fight, screaming, and sets it on them. */
+    private void flee(ServerLevel level) {
+        if (tickCount % 10 != 0) return;
+        Machine help = null;
+        for (Machine m : level.getEntitiesOfClass(Machine.class, getBoundingBox().inflate(32, 12, 32), LivingEntity::isAlive))
+            if (help == null || distanceToSqr(m) < distanceToSqr(help)) help = m;
+        if (help == null) return;                                    // then its ordinary fear will have to do
+        Vec3 behind = help.position().subtract(threat.position()).multiply(1, 0, 1).normalize().scale(help.getBbWidth() * 0.5 + 1.2).add(help.position());
+        getNavigation().moveTo(behind.x, help.getY(), behind.z, 1.5);
+        if (help.getTarget() == null && distanceTo(threat) < 7) {
+            playSound(ElysiumRobots.CHIRP, 1.6f, 1.9f);
+            help.setTarget(threat);
+        }
     }
 
     /** The most worn of what somebody wears and holds. */
@@ -198,14 +314,23 @@ public class Mite extends PathfinderMob implements Seeded {
 
     private static float share(ItemStack s) { return s.getDamageValue() / (float) s.getMaxDamage(); }
 
-    /** The nearest damaged machine on its side: the enemy ones, or while it is hired the ones that are not. */
+    /** Which damaged machine on its side needs it most: the enemy ones, or while it is hired the ones that are not. */
     private LivingEntity look(ServerLevel level, Player boss) {
         LivingEntity best = null;
+        double most = 0;
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(NOTICES, 10, NOTICES),
                 e -> e != this && e.isAlive() && Machine.is(e, Machine.MACHINES) && e.getHealth() < e.getMaxHealth()
                         && (e instanceof Mite || Machine.is(e, Machine.ROBOTS) != hired()))) {
             if (boss != null && e.distanceToSqr(boss) > 256) continue;
-            if (best == null || distanceToSqr(e) < distanceToSqr(best)) best = e;
+            // the worst hurt near by first, and no crowding: two to a patient while there are others to see to
+            int busy = 0;
+            for (Mite m : level.getEntitiesOfClass(Mite.class, getBoundingBox().inflate(NOTICES), m -> m != this && m.patient == e)) busy++;
+            double worth = 1 - e.getHealth() / e.getMaxHealth() - Math.sqrt(distanceToSqr(e)) / 30 - Math.max(0, busy - 1) * 0.5 + (e == patient ? 0.25 : 0) - (e instanceof Mite ? 0.4 : 0);
+            if (best == null || worth > most) {
+                best = e;
+                most = worth;
+                berth = busy;
+            }
         }
         return best;
     }
@@ -217,7 +342,18 @@ public class Mite extends PathfinderMob implements Seeded {
         if (random.nextInt(3) == 0) playSound(ElysiumRobots.WELD, 0.5f, 0.9f + random.nextFloat() * 0.3f);
     }
 
+    @Override public boolean isInWall() { return aboard == null && super.isInWall(); }
+
     @Override public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (aboard != null && source.getEntity() != null && !(source.getEntity() instanceof Machine)) {   // struck off its perch: on its back, open
+            Vec3 off = position().subtract(aboard.position()).multiply(1, 0, 1).normalize();
+            aboard = null;
+            setNoGravity(false);
+            setDeltaMovement(off.x * 0.45, 0.35, off.z * 0.45);
+            hurtMarked = true;
+            dazed = 50;
+            if (getHealth() > 1) amount = Math.min(amount, getHealth() - 1);
+        }
         boolean took = super.hurtServer(level, source, amount);
         if (took) Machine.sparks(level, position().add(0, 0.3, 0), 6, 0.1);
         return took;

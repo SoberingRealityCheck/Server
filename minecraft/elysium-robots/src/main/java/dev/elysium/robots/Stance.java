@@ -98,7 +98,7 @@ public final class Stance {
         boolean[] up = new boolean[8];
         for (Foot f : feet) if (f.step < 1) up[f.group] = true;
         double speed = going.horizontalDistance();
-        int quick = Math.max(3, (int) (swing / (1 + speed * 4)));
+        int quick = Math.max(swing < 6 ? 2 : 3, (int) (swing / (1 + speed * 4)));
         Foot turn = heavy ? next(at, yaw, speed) : null;
         for (Foot f : feet) {
             Vec3 home = at.add(turned(f.x, 0, f.z, yaw));
@@ -142,7 +142,7 @@ public final class Stance {
             boolean clear = true;
             for (int g = 0; g < up.length; g++) if (g != f.group && up[g]) clear = false;
             if (due && (clear || behind > stride * 2.2)) {
-                Vec3 ahead = speed > 0.01 ? going.multiply(1, 0, 1).normalize().scale(Math.min(stride * 0.9, speed * quick * 1.6)) : Vec3.ZERO;
+                Vec3 ahead = speed > 0.01 ? going.multiply(1, 0, 1).normalize().scale(speed * quick + Math.min(stride * 0.9, speed * quick)) : Vec3.ZERO;
                 Vec3 next = hold(level, at, home.add(ahead), f);
                 if (next.distanceTo(f.tip) < 0.08) continue;
                 f.from = f.tip;

@@ -31,18 +31,6 @@ class MiteRenderer extends MachineRenderer<Mite> {
         Entity on = e.welding() < 0 ? null : e.level().getEntity(e.welding());
         float up = on == null ? -0.5f + 0.1f * Mth.sin(s.ageInTicks * 0.13f) : -0.25f + 0.12f * Mth.sin(s.ageInTicks * 1.7f);
         add(s, "torch", new Matrix4f(hull).translate(3 * PX, 2 * PX, 4 * PX).rotateY(-0.2f).rotateX(up));
-        if (on != null) {
-            // a flickering arc from the torch to what it mends
-            Vec3 from = Vec3.directionFromRotation(-15, yaw).scale(0.7).add(0, 0.55, 0);
-            Vec3 middle = on.getPosition(partial).add(0, on.getBbHeight() * 0.5, 0).subtract(origin);
-            Vec3 to = on.getBoundingBox().move(on.getPosition(partial).subtract(on.position())).clip(origin.add(from), origin.add(middle)).map(p -> p.subtract(origin)).orElse(middle);
-            if (Mth.sin(s.ageInTicks * 2.3f + look) > -0.2f) {
-                s.beamFrom = from;
-                s.beamTo = to;
-                s.beamWidth = 0.02f;
-                s.beamHot = true;
-            }
-        }
         for (Stance.Foot f : st.feet) {
             if (f.tip == null) continue;
             int side = f.x > 0 ? 1 : -1;
