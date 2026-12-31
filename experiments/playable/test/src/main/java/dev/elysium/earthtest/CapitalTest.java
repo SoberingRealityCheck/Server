@@ -106,6 +106,9 @@ public final class CapitalTest extends GearTest {
         for (BlockPos spawner : spawners) section("spawner " + spawner.toShortString(), () -> {
             goTo(spawner.above(3));
             until(400, () -> cubes().readyAround(spawner) && level().isPositionEntityTicking(spawner));
+            BlockState now = level().getBlockState(spawner);
+            // Two stand close together in the court: the first one's check wakes and lists the second one's keepers too.
+            if (now.hasProperty(TrialSpawnerBlock.STATE) && now.getValue(TrialSpawnerBlock.STATE) == TrialSpawnerState.COOLDOWN) { log("   paid out already, with its neighbour"); return; }
             BlockPos feet = beside(spawner);
             check("has a place beside it", feet != null, "");
             if (feet == null) return;
