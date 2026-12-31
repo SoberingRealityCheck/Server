@@ -1,7 +1,7 @@
 """faces of one body part that lie in the same plane and overlap: they flicker in game"""
 import numpy as np,sys
 from export import quads,apart
-from v12 import SETS
+from v13 import SETS
 for n,fn in SETS.items():
     Q=apart(quads(fn));seen={}
     for i,a in enumerate(Q):

@@ -1,0 +1,76 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": "elysium_gear:glider_upgrade_template",
+  "base": "minecraft:leather_boots",
+  "addition": "elysium_gear:carbon_fiber",
+  "result": {
+    "id": "minecraft:leather_boots",
+    "components": {
+      "minecraft:item_name": {
+        "translate": "item.elysium_gear.carbon_leather_boots"
+      },
+      "minecraft:item_model": "elysium_gear:carbon_leather_boots",
+      "minecraft:equippable": {
+        "slot": "feet",
+        "asset_id": "elysium_gear:carbon_leather"
+      },
+      "minecraft:custom_data": {
+        "elysium_carbon": true
+      },
+      "minecraft:rarity": "rare",
+      "minecraft:max_damage": 800,
+      "minecraft:repairable": {
+        "items": "elysium_gear:carbon_fiber"
+      },
+      "minecraft:attribute_modifiers": [
+        {
+          "type": "minecraft:armor",
+          "id": "elysium_gear:carbon_leather_boots",
+          "amount": 2,
+          "operation": "add_value",
+          "slot": "feet"
+        },
+        {
+          "type": "minecraft:safe_fall_distance",
+          "id": "elysium_gear:carbon_leather_boots",
+          "amount": 3,
+          "operation": "add_value",
+          "slot": "feet"
+        }
+      ],
+      "minecraft:tooltip_display": {
+        "hidden_components": [
+          "minecraft:attribute_modifiers"
+        ]
+      },
+      "minecraft:lore": [
+        {
+          "translate": "desc.kleispack.armour",
+          "with": [
+            "2"
+          ],
+          "color": "dark_green",
+          "italic": false
+        },
+        {
+          "translate": "desc.kleispack.fall_height_attribute",
+          "with": [
+            "3"
+          ],
+          "color": "dark_green",
+          "italic": false
+        },
+        {
+          "translate": "item.elysium_gear.carbon_leather_boots.lore1",
+          "color": "gray",
+          "italic": false
+        },
+        {
+          "translate": "item.elysium_gear.carbon_leather_boots.lore2",
+          "color": "gray",
+          "italic": false
+        }
+      ]
+    }
+  }
+}

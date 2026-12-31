@@ -3,5 +3,6 @@
   "package": "dev.elysium.gear.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": ["ArrowAccessor", "FloatCounterAccessor", "StunMixin", "SmithingMixin"],
+  "client": ["KickMixin"],
   "injectors": {"defaultRequire": 1}
 }

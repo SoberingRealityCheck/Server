@@ -6,12 +6,26 @@ Two materials and what they make. Needed on client and server. Built jar: `../ov
 |---|---|---|
 | Carbon Fiber | 25% from a robot you kill (+5% per Looting); city stashes | material, and repairs the hook and pet drone |
 | Thinking Machine | city prize stashes only | rare material |
-| Glider Upgrade Template | city prize stashes; copy with 4 carbon fiber + phantom membrane (gives 2) | smithing template |
+| Carbon Upgrade Template (id `glider_upgrade_template`) | city prize stashes; copy with 4 carbon fiber + phantom membrane (gives 2) | smithing template |
 | Carbon Fiber Glider | smithing: template + glider + carbon fiber | level speed x2, sharper dives (`elysium-thermal`) |
+| Carbon Leather, 4 pieces | smithing: template + Tattered Leather piece + carbon fiber | late leather set, see below |
 | Grappling Hook | carbon fiber, tripwire hook, string (diagonal) | 56 blocks. At the cursor, one dot shows where you aim and a second appears under it when the hook would reach; out of reach, using it does nothing at all. Looking at something a click would use, Dynamic Crosshair's own crosshair shows instead. Titanfall 2 style: swings, keeps momentum. Move keys and your view push you, incoming speed carries in, jump slings off, sneak drops, climbs over a lip. 400 uses |
 | Force Shield book | book, thinking machine, 2 carbon fiber | chestplate: soaks one hit (and the rest of that second's burst), recharges in 60 s with a chime |
 | Longshot book | book, 3 carbon fiber, string | crossbow: bolts 1.5x faster and further, same damage |
 | EMP book | book, thinking machine, carbon fiber, redstone | crossbow: drones, phantoms, vexes, ghasts, blazes and breezes drop and stop for 1-2 s. Never players |
+
+**Carbon Leather** keeps the piece's dye, wear, trim and enchantments. Armor 14 in all (Sturdy Leather 12, iron 15), 12 blocks of
+safer falls, 800 uses, repaired with carbon fiber. Sturdy Leather can't be upgraded: it keeps its arrow protection, step and path speed.
+
+| Piece | Armor | Does |
+|---|---|---|
+| Mask | 2 | breath lasts four times as long underwater |
+| Pauldron | 6 | sneak in the air by a wall: grip it and slide down at about 5 blocks a second, with no fall damage |
+| Trousers | 4 | wade and swim faster (as Depth Strider II) |
+| Boots | 2 | jump in the air by a wall: kick off it, about 1.6 blocks up. Never the same wall twice in a row, so an alley can be climbed and a lone wall can't. Not after falling about 12 blocks: grip first |
+
+Knobs: `LEATHER` in `tools/gen_data.py`; the numbers at the top of `client/Walls.java`; `CarbonLeather.java` is the server's side.
+`elysium-armor` draws it worn (`tools/v13.py`); without that mod it looks like plain leather.
 
 The pet drone uses these materials and lives in `elysium-sentry`.
 

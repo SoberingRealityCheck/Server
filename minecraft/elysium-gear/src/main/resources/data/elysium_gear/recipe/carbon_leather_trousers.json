@@ -1,0 +1,78 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": "elysium_gear:glider_upgrade_template",
+  "base": "minecraft:leather_leggings",
+  "addition": "elysium_gear:carbon_fiber",
+  "result": {
+    "id": "minecraft:leather_leggings",
+    "components": {
+      "minecraft:item_name": {
+        "translate": "item.elysium_gear.carbon_leather_trousers"
+      },
+      "minecraft:item_model": "elysium_gear:carbon_leather_trousers",
+      "minecraft:equippable": {
+        "slot": "legs",
+        "asset_id": "elysium_gear:carbon_leather"
+      },
+      "minecraft:custom_data": {
+        "elysium_carbon": true
+      },
+      "minecraft:rarity": "rare",
+      "minecraft:max_damage": 800,
+      "minecraft:repairable": {
+        "items": "elysium_gear:carbon_fiber"
+      },
+      "minecraft:attribute_modifiers": [
+        {
+          "type": "minecraft:armor",
+          "id": "elysium_gear:carbon_leather_trousers",
+          "amount": 4,
+          "operation": "add_value",
+          "slot": "legs"
+        },
+        {
+          "type": "minecraft:safe_fall_distance",
+          "id": "elysium_gear:carbon_leather_trousers",
+          "amount": 3,
+          "operation": "add_value",
+          "slot": "legs"
+        },
+        {
+          "type": "minecraft:water_movement_efficiency",
+          "id": "elysium_gear:carbon_leather_trousers",
+          "amount": 0.66,
+          "operation": "add_value",
+          "slot": "legs"
+        }
+      ],
+      "minecraft:tooltip_display": {
+        "hidden_components": [
+          "minecraft:attribute_modifiers"
+        ]
+      },
+      "minecraft:lore": [
+        {
+          "translate": "desc.kleispack.armour",
+          "with": [
+            "4"
+          ],
+          "color": "dark_green",
+          "italic": false
+        },
+        {
+          "translate": "desc.kleispack.fall_height_attribute",
+          "with": [
+            "3"
+          ],
+          "color": "dark_green",
+          "italic": false
+        },
+        {
+          "translate": "item.elysium_gear.carbon_leather_trousers.lore1",
+          "color": "gray",
+          "italic": false
+        }
+      ]
+    }
+  }
+}

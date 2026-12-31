@@ -1,0 +1,76 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": "elysium_gear:glider_upgrade_template",
+  "base": "minecraft:leather_chestplate",
+  "addition": "elysium_gear:carbon_fiber",
+  "result": {
+    "id": "minecraft:leather_chestplate",
+    "components": {
+      "minecraft:item_name": {
+        "translate": "item.elysium_gear.carbon_leather_pauldron"
+      },
+      "minecraft:item_model": "elysium_gear:carbon_leather_pauldron",
+      "minecraft:equippable": {
+        "slot": "chest",
+        "asset_id": "elysium_gear:carbon_leather"
+      },
+      "minecraft:custom_data": {
+        "elysium_carbon": true
+      },
+      "minecraft:rarity": "rare",
+      "minecraft:max_damage": 800,
+      "minecraft:repairable": {
+        "items": "elysium_gear:carbon_fiber"
+      },
+      "minecraft:attribute_modifiers": [
+        {
+          "type": "minecraft:armor",
+          "id": "elysium_gear:carbon_leather_pauldron",
+          "amount": 6,
+          "operation": "add_value",
+          "slot": "chest"
+        },
+        {
+          "type": "minecraft:safe_fall_distance",
+          "id": "elysium_gear:carbon_leather_pauldron",
+          "amount": 3,
+          "operation": "add_value",
+          "slot": "chest"
+        }
+      ],
+      "minecraft:tooltip_display": {
+        "hidden_components": [
+          "minecraft:attribute_modifiers"
+        ]
+      },
+      "minecraft:lore": [
+        {
+          "translate": "desc.kleispack.armour",
+          "with": [
+            "6"
+          ],
+          "color": "dark_green",
+          "italic": false
+        },
+        {
+          "translate": "desc.kleispack.fall_height_attribute",
+          "with": [
+            "3"
+          ],
+          "color": "dark_green",
+          "italic": false
+        },
+        {
+          "translate": "item.elysium_gear.carbon_leather_pauldron.lore1",
+          "color": "gray",
+          "italic": false
+        },
+        {
+          "translate": "item.elysium_gear.carbon_leather_pauldron.lore2",
+          "color": "gray",
+          "italic": false
+        }
+      ]
+    }
+  }
+}
