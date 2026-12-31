@@ -21,7 +21,7 @@ import icons
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / "overrides" / "mods" / "elysium_advancements.jar"
 BIOMES = HERE.parent / "elysium-atlas" / "src" / "main" / "resources" / "data" / "elysium" / "worldgen" / "biome"
-VERSION = "0.6.1"
+VERSION = "0.7.0"
 NS = "elysium"
 TAB = "field"  # ids are elysium:field/<key>
 
@@ -189,6 +189,11 @@ ADVANCEMENTS = [
          {"condition": "minecraft:location_check",
           "predicate": {"block": {"blocks": "elysium_atlas:kindled_campfire"}}},
          {"condition": "minecraft:match_tool", "predicate": {"items": "#elysium_atlas:kindling"}}])}),
+
+    # Only a hint: the steps are on the skeleton's page in the Field Guide.
+    ("trail/way_home", "trail/bonfire",
+     "Bone to Pick", "Char a bone in a golden fire. A skeleton, watched closely, may tell you how",
+     "elysium_atlas:charred_bone", "task", ["elysium_atlas"], {"charred": has("elysium_atlas:charred_bone")}),
 
     # On the trail
     ("trail/under_the_stars", START,
