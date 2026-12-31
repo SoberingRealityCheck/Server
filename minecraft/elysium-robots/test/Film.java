@@ -108,6 +108,7 @@ public class Film implements ClientModInitializer {
                 mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(b), net.minecraft.core.Direction.UP, b, false));
             }
             case "where" -> log("at " + mc.player.position() + " health " + mc.player.getHealth() + " " + mc.gameMode.getPlayerMode() + ", carrying " + mc.player.getInventory().getNonEquipmentItems().stream().filter(i -> !i.isEmpty()).count());
+            case "machines" -> server.execute(() -> { for (Entity e : server.overworld().getAllEntities()) if (e instanceof Machine k) log(rest + ": " + k.getType().toShortString() + " at " + k.position() + " health " + k.getHealth() + " act " + k.act()); });
             case "fov" -> mc.options.fov().set(Integer.parseInt(rest));
             case "hud" -> { if (mc.gui.hud.isHidden() != rest.equals("off")) mc.gui.hud.toggle(); }
             case "tell" -> server.execute(() -> cast.forEach((n, m) -> log(n + " at " + m.position() + " health " + m.getHealth() + (m instanceof Machine k ? " act " + k.act() : ""))));
