@@ -79,6 +79,7 @@ final class RuinView {
             case "hearthcity" -> new HearthCity(0, 0, own, gloom, noise, decay, swells(noise));
             case "umrith" -> new Umrith(0, 0, own, gloom, noise, decay, swells(noise), 1.1 * seed, java.util.Map.of("minecraft:horse", 5));
             case "wagoncity" -> new WagonCity(0, 0, own, gloom, noise, decay, swells(noise), java.util.Map.of("minecraft:horse", 5));
+            case "battour" -> new Battour(0, 0, own, gloom, noise, decay, bank(noise), wetBank(noise), coastWay(noise));
             case "saltcity" -> new SaltCity(0, 0, own, gloom, noise, decay, rise(noise), java.util.Map.of("minecraft:horse", 1));
             case "dig" -> new Dig(0, 0, own, Boolean.getBoolean("open"), noise, decay, (x, z) -> 0.35 * swells(noise).applyAsDouble(x, z));
             default -> new Castle(0, 0, own, gloom, noise, decay, hill(noise));
@@ -106,6 +107,12 @@ final class RuinView {
         double way = coastWay(noise), steep = 0.26 + 0.2 * noise.hash(6, 0, 7);
         return (x, z) -> { double u = x * Math.cos(way) + z * Math.sin(way) + 90 + 26 * noise.at(x, z, 130, 8); return swells(noise).applyAsDouble(x, z) * Math.clamp(u / 60, 0, 1) + (u < 0 ? Math.max(-26, 0.16 * u - 2) : 1.5 + steep * u * (1 - 0.0011 * Math.min(400, u))); };
     }
+    /** Flat land by a river, which stands at 0. */
+    static DoubleBinaryOperator bank(Noise noise) {
+        double way = coastWay(noise);
+        return (x, z) -> { double u = x * Math.cos(way) + z * Math.sin(way) + 100 + 16 * noise.at(x, z, 130, 8); return u < 0 ? Math.max(-9, 0.3 * u - 1) : 2 + Math.min(4, 0.1 * u) + 0.25 * swells(noise).applyAsDouble(x, z) * Math.clamp(u / 60, 0, 1); };
+    }
+    static DoubleBinaryOperator wetBank(Noise noise) { var land = bank(noise); return (x, z) -> land.applyAsDouble(x, z) < 0 ? 0 : -1e9; }
     static DoubleBinaryOperator wet(Noise noise) { var land = coast(noise); return (x, z) -> land.applyAsDouble(x, z) < 0 ? 0 : -1e9; }
 
     /** A hill with a flat top, broader one way than the other, falling faster on some sides. */
