@@ -42,10 +42,10 @@ public class Arena implements ModInitializer, ClientModInitializer {
     /** A place away from the hollow: its middle, how far it reaches, where one starts, and what to say there. */
     record Site(int x, int z, int reach, double sx, double sz, float yaw, String hint) {}
     static final Map<String, Site> SITES = Map.of(
-            "mast", new Site(-200, 0, 16, 0.5, 11.5, 180, "It leaves you alone until you climb. Step out on a platform when the mast glows. A copper ingot makes it a friend."),
-            "lake", new Site(-200, 220, 50, 0.5, 36.5, 180, "It hears splashing and fast rowing. Sneaking or keeping still gets past it."),
-            "garden", new Site(200, 0, 22, 0.5, 19.5, 180, "Offer it seeds or a sapling. Then try breaking a flower."),
-            "hall", new Site(200, 220, 34, -27.5, 0.5, -90, "Look up. Keep moving."),
+            "mast", new Site(-200, 0, 16, 0.5, 11.5, 180, "It leaves you alone until you climb or strike it. When it clenches and shrieks, step out on a platform: the slide leaves its core open. A copper ingot makes it a friend."),
+            "lake", new Site(-200, 220, 50, 0.5, 36.5, 180, "It hears splashing and fast rowing; sneaking or keeping still gets past it. Strike its open throat, or lure its lunge into the shallows."),
+            "garden", new Site(200, 0, 22, 0.5, 19.5, 180, "Offer it seeds or a sapling. Then break a flower. When it runs at you, step aside: the shears stick, and the tank on its back is its weak side."),
+            "hall", new Site(200, 220, 34, -27.5, 0.5, -90, "Look up. Rings show where it will come down or swoop. Strike the lit hand it hangs by."),
             "round", new Site(0, -360, 112, 0.5, 97.5, 180, "Walk onto the lift that hangs under it. On deck: the desk by the mast takes a survey, and sneaking holds on when it shakes. The hatch in the middle calls the lift. You have a glider."));
     /** Each cast member: type, x, z, and a height if it doesn't start on the ground. The tower takes the sentinel onto its roof. */
     static final List<Choice> CHOICES = List.of(

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Eight scripted fighters, each with one way of playing, against a walker or a sentinel each, on a throwaway server: half a minute.
-#   JAVA_HOME=... SABLE=/path/to/sable.jar test/spar.sh [TICKS] [walker|sentinel] [MITES EACH]        needs /opt/mc, like run.py
+#   JAVA_HOME=... SABLE=/path/to/sable.jar test/spar.sh [TICKS] [walker|sentinel] [MITES EACH]        needs /opt/mc
 set -euo pipefail
 unset JAVA_TOOL_OPTIONS _JAVA_OPTIONS; PATH="${JAVA_HOME:=/opt/jdk25/lib/jvm}/bin:$PATH"; export JAVA_HOME
 here="$(cd "$(dirname "$0")" && pwd)"; w="$(mktemp -d)"; mkdir -p "$w/mods" "$w/c"; cp="$(cat /opt/mc/compile-client.cp)"

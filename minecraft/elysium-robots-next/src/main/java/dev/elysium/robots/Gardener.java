@@ -37,11 +37,23 @@ import java.util.Map;
 
 /**
  * A gardener. It goes round its beds, waters them, and puts back what is missing. Seeds or a sapling get a cutting from
- * its beds in return. Whoever breaks its plants, or strikes it, is chased off with the shears, and forgotten once they
- * are out of the garden. The water tank on its back is its weak side.
+ * its beds in return. Whoever breaks its plants, or strikes it, is driven off: it snips, sweeps both arms round, holds
+ * people off with the hose, throws canisters of whatever it feeds the beds, and runs at them with the shears. If that
+ * last misses, the blades are stuck in the ground and the tank on its back, its weak side, is anybody's. Out of the garden all is forgiven.
  */
 public class Gardener extends Machine {
-    public static final int STROLL = 0, WATER = 1, PLANT = 2, GIVE = 3, SNIP = 4;
+    public static final int STROLL = 0, WATER = 1, PLANT = 2, GIVE = 3, SNIP = 4, WHEEL = 5, SWEEP = 6, POINT = 7, JAB = 8, STUCK = 9, HOSE = 10, LOAD = 11, TOSS = 12;
+    static final float SWEEP_HIT = 7, JAB_HIT = 10;
+    public static final int WHEEL_TICKS = 16, SWEEP_TICKS = 10, POINT_TICKS = 20, JAB_TICKS = 13, STUCK_TICKS = 50, HOSE_TICKS = 44, LOAD_TICKS = 16, TOSS_TICKS = 22;
+    private static final double SWEEPS = 4.2;
+    private static final List<Mind.Move> MOVES = List.of(
+            new Mind.Move(SNIP, 12, m -> Math.abs(m.off) > 60 ? 0 : Mind.within(m.far, 0, 3.3, 0.5)),
+            new Mind.Move(WHEEL, 60, m -> (0.55 + 0.5 * m.circles + 0.4 * m.guards + (Math.abs(m.off) > 70 ? 0.5 : 0)) * Mind.within(m.far, 0, 3.6, 0.6)),
+            new Mind.Move(POINT, 90, m -> !m.seen || Math.abs(m.off) > 30 || Math.abs(m.above) > 1.5 ? 0 : (0.8 + (m.mending ? 0.5 : 0)) * Mind.within(m.far, 4.5, 12, 1.5)),
+            new Mind.Move(HOSE, 110, m -> !m.seen || Math.abs(m.off) > 35 ? 0 : (0.35 + 0.6 * m.rushes) * Mind.within(m.far, 2, 8, 1.5)),
+            new Mind.Move(LOAD, 80, m -> (0.45 + 0.6 * m.shoots + 0.6 * m.hides + 0.4 * m.perches) * Mind.within(m.far, 6, 20, 2)));
+    private Mind mind;
+    private Vec3 dash = Vec3.ZERO;
     static final float SNIP_HIT = 8;
     public static final int WATER_TICKS = 60, PLANT_TICKS = 40, GIVE_TICKS = 36, SNIP_TICKS = 14;
     private static final int GARDEN = 11;
@@ -62,7 +74,7 @@ public class Gardener extends Machine {
     public Gardener(EntityType<? extends Gardener> type, Level level) { super(type, level); }
 
     public static AttributeSupplier.Builder attributes() {
-        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 60).add(Attributes.ARMOR, 4).add(Attributes.MOVEMENT_SPEED, 0.2)
+        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 85).add(Attributes.ARMOR, 4).add(Attributes.MOVEMENT_SPEED, 0.2)
                 .add(Attributes.FOLLOW_RANGE, 32).add(Attributes.KNOCKBACK_RESISTANCE, 0.9).add(Attributes.STEP_HEIGHT, 1.2);
     }
 
@@ -87,7 +99,7 @@ public class Gardener extends Machine {
         entityData.set(CROSS, true);
         until = level.getGameTime() + 500;
         job = null;
-        if (act() != SNIP) act(STROLL);
+        if (act() <= GIVE) act(STROLL);
     }
 
     private void survey(ServerLevel level) {
@@ -108,6 +120,7 @@ public class Gardener extends Machine {
             if (!target.isAlive() || !fair(target) || now > until || target.distanceToSqr(Vec3.atCenterOf(home)) > 19 * 19) {
                 setTarget(null);
                 entityData.set(CROSS, false);
+                act(STROLL);
                 getNavigation().stop();
                 playSound(ElysiumRobots.CHIRP, 1.5f, 0.6f);
                 return;
@@ -161,29 +174,133 @@ public class Gardener extends Machine {
         began = level.getGameTime();
     }
 
-    private void turn(Vec3 at) { setYRot(Mth.approachDegrees(getYRot(), (float) Math.toDegrees(Math.atan2(getX() - at.x, at.z - getZ())), 5)); yBodyRot = yHeadRot = getYRot(); }
+    private void turn(Vec3 at) { setYRot(Mth.approachDegrees(getYRot(), (float) Math.toDegrees(Math.atan2(getX() - at.x, at.z - getZ())), cross() ? 6.5f : 5)); yBodyRot = yHeadRot = getYRot(); }
 
     private void chase(ServerLevel level, LivingEntity target) {
-        double far = target.position().subtract(position()).horizontalDistance();
-        if (act() == SNIP) {
-            getNavigation().stop();
-            if (age < SNIP_TICKS - 5) turn(target.position());
-            if (age == SNIP_TICKS) {
-                playSound(SoundEvents.SHEEP_SHEAR, 2, 0.6f);
-                Vec3 front = position().add(Vec3.directionFromRotation(0, getYRot()).scale(2.2));
-                for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(front, front).inflate(1.5, 2, 1.5), Machine::fair)) {
-                    e.hurtServer(level, new DamageSource(ElysiumRobots.damage(level, "shears"), this), SNIP_HIT);
-                    Machine.fling(e, e.position().subtract(position()).multiply(1, 0, 1).normalize().scale(0.7).add(0, 0.3, 0));
+        if (mind == null) mind = new Mind(random);
+        mind.watch(this, target, hasLineOfSight(target));
+        double far = mind.far;
+        Vec3 nose = Vec3.directionFromRotation(0, getYRot());
+        entityData.set(SPOT, target.position().add(0, 1, 0).toVector3f());
+        if (act() != STROLL) getNavigation().stop();
+        switch (act()) {
+            case SNIP -> {
+                if (age < SNIP_TICKS - 5) turn(target.position());
+                if (age == SNIP_TICKS) {
+                    playSound(SoundEvents.SHEEP_SHEAR, 2, 0.6f);
+                    hits = 0;
+                    reap(level, position().add(nose.scale(2.2)), 1.5, SNIP_HIT, 0.7);
+                    mind.tried(SNIP, hits > 0);
+                }
+                if (age > SNIP_TICKS + 8) {                          // stepped round the snip: the arms come round after them
+                    if (hits <= 0 && far < 4 && random.nextFloat() < 0.5f) wheel(); else rest(8);
                 }
             }
-            if (age > SNIP_TICKS + 14) act(STROLL);
-            return;
+            case WHEEL -> { if (age >= WHEEL_TICKS) { hits = 0; playSound(ElysiumRobots.SWING, 2, 0.9f); act(SWEEP); } }
+            case SWEEP -> {
+                setYRot(getYRot() + 36);
+                yBodyRot = yHeadRot = getYRot();
+                if (age == 4) reap(level, position(), SWEEPS - 0.4, SWEEP_HIT, 1);
+                if (age >= SWEEP_TICKS) { mind.tried(WHEEL, hits > 0); rest(18); }
+            }
+            case POINT -> {
+                if (age < POINT_TICKS - 5) turn(target.position());
+                if (age % 3 == 0) sparks(level, position().add(nose.scale(1.6)).add(0, 1.8, 0), 2, 0.1);
+                if (age >= POINT_TICKS) { dash = nose; hits = 0; playSound(ElysiumRobots.RAM, 2, 1.3f); act(JAB); }
+            }
+            case JAB -> {
+                setDeltaMovement(dash.x * 0.95, getDeltaMovement().y, dash.z * 0.95);
+                if (hits <= 0) reap(level, position().add(dash.scale(2)).add(0, 0.5, 0), 1.2, JAB_HIT, 1.1);
+                if (hits > 0) { mind.tried(POINT, true); setDeltaMovement(Vec3.ZERO); rest(26); }
+                else if (age >= JAB_TICKS || horizontalCollision) {
+                    mind.tried(POINT, false);
+                    setDeltaMovement(Vec3.ZERO);
+                    playSound(ElysiumRobots.SLAM, 1.6f, 1.5f);
+                    act(STUCK);
+                }
+            }
+            case STUCK -> {
+                if (age % 8 == 0) level.sendParticles(ParticleTypes.SPLASH, tank().x, tank().y, tank().z, 8, 0.2, 0.2, 0.2, 0.1);
+                if (age >= STUCK_TICKS) rest(10);
+            }
+            case HOSE -> hose(level, target, nose);
+            case LOAD -> { turn(target.position()); if (age >= LOAD_TICKS) { hits = 0; act(TOSS); } }
+            case TOSS -> {
+                turn(target.position());
+                if (age % 6 == 1 && age < 20) {
+                    int n = age / 6;
+                    Vec3 at = mind.lastSeen.add(mind.seen ? target.getKnownMovement().multiply(1, 0, 1).scale(n * 13) : Vec3.ZERO);
+                    if (n > 0) at = at.add((random.nextDouble() - 0.5) * 6, 0, (random.nextDouble() - 0.5) * 6);
+                    lob(level, heart().add(0, 0.6, 0), under(at.add(0, 1.5, 0), 10), 24 + random.nextInt(7), true);
+                }
+                if (age >= TOSS_TICKS) { mind.tried(LOAD, hits > 0); rest(14); }
+            }
+            default -> {
+                turn(target.position());
+                if (level.getGameTime() > rested) {
+                    Mind.Move m = mind.choose(MOVES, level.getGameTime(), x -> true);
+                    if (m != null) {
+                        switch (m.act()) {
+                            case SNIP -> { playSound(ElysiumRobots.LOCK, 1, 1.5f); act(SNIP); }
+                            case WHEEL -> wheel();
+                            case POINT -> { playSound(ElysiumRobots.RAKE, 2, 0.8f); act(POINT); }
+                            case HOSE -> { playSound(ElysiumRobots.COIL, 2, 1.2f); act(HOSE); }
+                            default -> { playSound(ElysiumRobots.LOAD, 2, 1); act(LOAD); }
+                        }
+                        getNavigation().stop();
+                        return;
+                    }
+                }
+                if (tickCount % 6 != 0) return;
+                if (mind.drawing && far > 5 && mind.seen) {          // in from the side, not up the arrow
+                    Vec3 to = target.position().subtract(position()).multiply(1, 0, 1).normalize(), side = new Vec3(-to.z, 0, to.x).scale((tickCount / 26) % 2 == 0 ? 3 : -3);
+                    getNavigation().moveTo(getX() + to.x * 3 + side.x, target.getY(), getZ() + to.z * 3 + side.z, 1.55);
+                } else getNavigation().moveTo(target, far > 8 ? 1.6 : 1.4);
+            }
         }
-        entityData.set(SPOT, target.position().add(0, 1, 0).toVector3f());
-        turn(target.position());
-        if (far < REACH) { playSound(ElysiumRobots.LOCK, 1, 1.5f); act(SNIP); }
-        else if (tickCount % 8 == 0) getNavigation().moveTo(target, 1.35);
     }
+
+    private void rest(int ticks) { act(STROLL); rested = level().getGameTime() + ticks; }
+
+    private void wheel() {
+        if (level() instanceof ServerLevel l) Mark.put(l, position().add(0, 0.05, 0), SWEEPS, WHEEL_TICKS + 4);
+        playSound(ElysiumRobots.REAR, 2, 1.3f);
+        act(WHEEL);
+    }
+
+    private void reap(ServerLevel level, Vec3 at, double wide, float harm, double push) {
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(wide, 2, wide), Machine::fair)) {
+            if (e.position().subtract(at).horizontalDistance() > wide + 0.4 || !strike(level, e, "shears", harm)) continue;
+            fling(e, e.position().subtract(position()).multiply(1, 0, 1).normalize().scale(push).add(0, 0.3, 0));
+        }
+    }
+
+    /** Water, and a great deal of it: no harm in it, but nobody walks up it, and it puts out fires. */
+    private void hose(ServerLevel level, LivingEntity target, Vec3 nose) {
+        setYRot(Mth.approachDegrees(getYRot(), (float) Math.toDegrees(Math.atan2(getX() - target.getX(), target.getZ() - getZ())), 2.6f));
+        yBodyRot = yHeadRot = getYRot();
+        if (age < 12) return;
+        if (age == 12) playSound(SoundEvents.GENERIC_EXTINGUISH_FIRE, 1.6f, 0.6f);
+        Vec3 from = position().add(nose.scale(1.4)).add(0, 1.9, 0);
+        for (double d = 0.5; d < 8.5; d += 0.6) {
+            Vec3 p = from.add(nose.scale(d)).add(0, -0.022 * d * d, 0);
+            level.sendParticles(ParticleTypes.SPLASH, p.x, p.y, p.z, 3, 0.05 + d * 0.05, 0.08, 0.05 + d * 0.05, 0.1);
+            if (age % 3 == 0) level.sendParticles(ParticleTypes.FALLING_WATER, p.x, p.y, p.z, 2, 0.05 + d * 0.05, 0.08, 0.05 + d * 0.05, 0);
+        }
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(8.5, 2, 8.5), Machine::fair)) {
+            Vec3 to = e.position().subtract(position()).multiply(1, 0, 1);
+            if (to.length() > 9 || to.normalize().dot(nose) < 0.93 || !clear(from, e.getBoundingBox().getCenter())) continue;
+            e.clearFire();
+            fling(e, nose.scale(0.13));
+        }
+        if (age >= HOSE_TICKS) {
+            // blown back to just where the shears want them
+            if (mind.far > 4 && mind.far < 11 && random.nextFloat() < 0.6f) { playSound(ElysiumRobots.RAKE, 2, 0.8f); act(POINT); }
+            else rest(16);
+        }
+    }
+
+    private Vec3 tank() { return heart().subtract(Vec3.directionFromRotation(0, getYRot()).scale(0.9)); }
 
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
@@ -217,7 +334,7 @@ public class Gardener extends Machine {
         if (way.multiply(1, 0, 1).normalize().dot(Vec3.directionFromRotation(0, getYRot())) < -0.35) {
             Vec3 tank = heart().subtract(Vec3.directionFromRotation(0, getYRot()).scale(0.9));
             level.sendParticles(ParticleTypes.SPLASH, tank.x, tank.y, tank.z, 40, 0.3, 0.3, 0.3, 0.3);
-            return amount * 2;
+            return amount * (act() == STUCK ? 2 : 1.6f);
         }
         clang(level, 1.7f);
         return amount * 0.7f;
@@ -238,17 +355,30 @@ public class Gardener extends Machine {
             stance.height.at = stance.height.was = 3.3;
         }
         boolean stoops = act() == WATER || act() == PLANT || act() == GIVE;
-        stance.tick(level(), position(), getYRot(), new Vec3(getX() - xo, getY() - yo, getZ() - zo), stoops ? 2.75 : cross() ? 3.5 : 3.3 + 0.05 * Math.sin(tickCount * 0.06), stoops ? 0.3 : act() == SNIP ? 0.25 : 0.02, at ->
+        stance.tick(level(), position(), getYRot(), new Vec3(getX() - xo, getY() - yo, getZ() - zo), stoops || act() == STUCK ? 2.75 : act() == POINT ? 2.9 : cross() ? 3.5 : 3.3 + 0.05 * Math.sin(tickCount * 0.06), stoops ? 0.3 : act() == SNIP || act() == POINT || act() == JAB ? 0.25 : act() == STUCK ? 0.45 : 0.02, at ->
                 level().playLocalSound(at.x, at.y, at.z, SoundEvents.CHAIN_STEP, SoundSource.NEUTRAL, 0.25f, 0.8f + random.nextFloat() * 0.3f, false));
         double sway = Math.sin(tickCount * 0.08) * 0.1;
         for (int i = 0; i < 2; i++) {
             Vec3 want = position().add(Stance.turned(i == 0 ? 1.1 : -1.1, 2.1 + sway * (i == 0 ? 1 : -1), 1.3, getYRot()));
             if (i == 0 && act() == WATER || i == 1 && act() == PLANT) want = spot().add(0, 1.1 + sway, 0).lerp(position().add(0, 1.5, 0), 0.2);
             if (i == 0 && act() == GIVE) want = spot().lerp(position().add(0, 2, 0), 0.4);
-            if (i == 1 && cross()) want = act() == SNIP ? position().add(Stance.turned(-0.2, age < SNIP_TICKS - 3 ? 2.6 : 1.2, age < SNIP_TICKS - 3 ? 0.7 : 2.6, getYRot())) : position().add(Stance.turned(-0.8, 2.2 + sway, 1.8, getYRot()));
+            if (cross()) {
+                double w = Math.min(1, age / 8.0);
+                want = switch (act()) {
+                    case SNIP -> i == 1 ? position().add(Stance.turned(-0.2, age < SNIP_TICKS - 3 ? 2.6 : 1.2, age < SNIP_TICKS - 3 ? 0.7 : 2.6, getYRot())) : want;
+                    case WHEEL -> position().add(Stance.turned((i == 0 ? 1 : -1) * (1 + 0.4 * w), 1.4 + w, -0.6 * w, getYRot()));      // both arms drawn back
+                    case SWEEP -> position().add(Stance.turned(i == 0 ? 3 : -3, 1.1, 0.4, getYRot()));
+                    case POINT -> i == 1 ? position().add(Stance.turned(-0.9, 1.9, 1.2 - 1.5 * w, getYRot())) : want;
+                    case JAB -> i == 1 ? position().add(Stance.turned(-0.2, 1.3, 3.2, getYRot())) : want;
+                    case STUCK -> i == 1 ? position().add(Stance.turned(-0.2, 0.25, 2.5, getYRot())) : position().add(Stance.turned(1.2, 1.4 + 0.3 * Math.sin(age * 0.8), 0.7, getYRot()));
+                    case HOSE -> i == 0 ? position().add(Stance.turned(0.3, 2, 1.7, getYRot())) : want;
+                    case LOAD, TOSS -> i == 0 ? position().add(Stance.turned(0.8, 3.6, age % 6 < 3 && act() == TOSS ? 1.2 : -0.3, getYRot())) : want;
+                    default -> i == 1 ? position().add(Stance.turned(-0.8, 2.2 + sway, 1.8, getYRot())) : want;
+                };
+            }
             if (hands[i] == null || hands[i].distanceTo(position()) > 8) hands[i] = want;
             handsWere[i] = hands[i];
-            hands[i] = hands[i].lerp(want, act() == SNIP ? 0.6 : 0.18);
+            hands[i] = hands[i].lerp(want, act() == SNIP || act() == JAB || act() == SWEEP ? 0.6 : cross() ? 0.35 : 0.18);
         }
         if (act() == WATER && age > 12) for (int i = 0; i < 2; i++) level().addParticle(ParticleTypes.FALLING_WATER, spot().x + random.nextGaussian() * 0.15, spot().y + 0.8, spot().z + random.nextGaussian() * 0.15, 0, 0, 0);
     }

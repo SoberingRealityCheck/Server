@@ -35,7 +35,7 @@ import java.util.List;
 
 /**
  * A survey colossus. It walks its round and takes no notice of anybody. All of it follows from one number, how far it
- * has walked: where the hull is, and where each foot stands or swings. So server and players agree on it without
+ * has walked: where the hull is and how it leans, and where each foot stands or swings. So server and players agree on it without
  * sending anything else, and a foot comes down where its dust says it will. A lift hangs under it; the dish on deck is
  * what one goes up for. Now and then it shakes itself: hold on (sneak).
  */
@@ -44,6 +44,8 @@ public class Colossus extends Machine implements Part.Body {
     public static final double DECK = 64, WIDE = 22, TILE = 3.6;
     /** The hips, out from the middle and down from the deck, and the two bones of a leg. */
     public static final double DOWN = 4.5, THIGH = 34, SHIN = 44, ANKLE = 3.6;
+    /** How it shows its weight: the part of a cycle a foot takes to give up its load, how far the hull leans, sinks and surges. */
+    static final double EASE = 0.17, LEAN = 0.24, DIP = 0.8, SURGE = 0.4;
     static final double SPEED = 0.13, ROUND = 40, STRIDE = 26, SWINGS = 0.24, FOOT = 5, LIFTS = 0.45;
     static final float FOOT_HIT = 16;
     private static final int LIFT = 100, DISH = 101, SURVEY_TICKS = 90;
@@ -102,6 +104,29 @@ public class Colossus extends Machine implements Part.Body {
         return new Vec3(c.x() + Math.cos(s / ROUND) * ROUND, c.y(), c.z() + Math.sin(s / ROUND) * ROUND);
     }
 
+    /** What a foot carries, from 1 to 0: it is let off its weight before it lifts, and takes it up again once it is down. */
+    private static double load(double in) {
+        double t = in > 1 - EASE ? (1 - in) / EASE : in < SWINGS ? 0 : Math.min(1, (in - SWINGS) / EASE);
+        return t * t * (3 - 2 * t);
+    }
+
+    /**
+     * Where the hull is once it has gone so far: it leans over the feet that carry it before another may lift, sinks
+     * as each one lands and is pushed up again, and is shoved along between landings rather than sliding evenly.
+     */
+    private Vec3 hull(double s) {
+        double sum = 0, x = 0, z = 0, dip = 0;
+        for (Foot f : feet) {
+            double c = s / STRIDE + f.phase, in = c - Math.floor(c), w = load(in), down = (in - SWINGS) / 0.2;
+            sum += w;
+            x += f.x * w;
+            z += f.z * w;
+            if (down > 0 && down < 1) dip += Math.pow(Math.sin(Math.PI * Math.pow(down, 0.7)), 2) * DIP;
+        }
+        double push = -SURGE * Math.sin(Math.PI * 12 * (s / STRIDE - SWINGS - 0.025));
+        return path(s + push).add(x / sum * LEAN, -dip, z / sum * LEAN * 0.7);
+    }
+
     @Override protected void addAdditionalSaveData(ValueOutput out) { super.addAdditionalSaveData(out); Vector3fc c = entityData.get(CENTRE); out.putDouble("cx", c.x()); out.putDouble("cy", c.y()); out.putDouble("cz", c.z()); out.putDouble("gone", gone); }
     @Override
     protected void readAdditionalSaveData(ValueInput in) {
@@ -129,7 +154,7 @@ public class Colossus extends Machine implements Part.Body {
             hoist = Mth.lerp(0.5, hoist, entityData.get(HOIST));
         }
         // where it was follows from the same number: what the server says of its place would only make it stutter
-        Vec3 was = path(goneWas), at = path(gone);
+        Vec3 was = hull(goneWas), at = hull(gone);
         setPos(at);
         xo = xOld = was.x;
         yo = yOld = was.y;
@@ -156,9 +181,9 @@ public class Colossus extends Machine implements Part.Body {
             f.k = n;
         }
         boolean up = in < SWINGS;
-        double t = Math.min(1, in / SWINGS), e = t * t * (3 - 2 * t);
+        double t = Math.min(1, in / SWINGS), g = Mth.clamp((t - 0.12) / 0.74, 0, 1), e = g * g * (3 - 2 * g);   // peeled up, carried over, let fall
         f.was = f.at;
-        f.at = f.before.lerp(f.after, e).add(0, up ? Math.sin(Math.PI * Math.sqrt(t)) * 9 : 0, 0);
+        f.at = f.before.lerp(f.after, e).add(0, up ? Math.sin(Math.PI * Math.pow(t, 1.35)) * 9 : 0, 0);
         if (f.was == null) f.was = f.at;
         if (up && t > 0.35 && level() instanceof ServerLevel l && tickCount % 2 == 0)     // dust where it is going to come down
             for (int i = 0; i < 14; i++) { double a = random.nextDouble() * 6.28; l.sendParticles(ParticleTypes.DUST_PLUME, f.after.x + Math.cos(a) * FOOT, f.after.y + 0.1, f.after.z + Math.sin(a) * FOOT, 1, 0, 0, 0, 0); }
@@ -283,7 +308,15 @@ public class Colossus extends Machine implements Part.Body {
             if (rode && !riding && p.getVehicle() == null && hoist > DECK - 5) p.setPos(p.getX(), getY() + DECK + 0.05, p.getZ());
             if (p.getAbilities().flying || p.getVehicle() != null) continue;
             Vec3 off = p.position().subtract(position());
-            if (off.horizontalDistance() < WIDE + 1 && off.y > DECK - 0.5 && off.y < DECK + 1.6) p.move(MoverType.SHULKER_BOX, going);
+            if (off.horizontalDistance() > WIDE + 1 || off.y < DECK - 1.5 || off.y > DECK + 1.6) continue;
+            p.move(MoverType.SHULKER_BOX, going);
+            // the deck heaves, and in jumps where the connection is slow: whoever it has come up through stands on it again
+            double over = p.getY() - getY() - DECK;
+            if (over >= 0 || Math.hypot(p.getX() - getX(), p.getZ() - getZ()) > WIDE - 0.5) continue;
+            p.setPos(p.getX(), getY() + DECK + 0.001, p.getZ());
+            if (p.getDeltaMovement().y < 0) p.setDeltaMovement(p.getDeltaMovement().multiply(1, 0, 1));
+            p.setOnGround(true);
+            p.resetFallDistance();
         }
     }
 

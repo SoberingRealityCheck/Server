@@ -44,9 +44,9 @@ class GardenerRenderer extends MachineRenderer<Gardener> {
             Vec3 out = Stance.turned(side, 0.9, 0.2, yaw);
             bent(s, sh, hand, 20, 20, out, "arm", "arm", "wrist");
             Vec3 ahead = Stance.turned(0, 0, 1, yaw);
-            if (i == 0) add(s, "can", basis(hand, ahead.add(0, e.act() == Gardener.WATER ? -1.4 : -0.1, 0), new Vec3(0, 1, 0).add(ahead.scale(0.01))));
+            if (i == 0) add(s, "can", basis(hand, ahead.add(0, e.act() == Gardener.WATER ? -1.4 : e.act() == Gardener.HOSE ? 0.05 : -0.1, 0), new Vec3(0, 1, 0).add(ahead.scale(0.01))));
             else {
-                float age = e.age(partial), gape = e.act() == Gardener.SNIP ? (age < Gardener.SNIP_TICKS ? 0.75f : 0.02f) : e.cross() ? 0.3f + 0.25f * Mth.sin(age * 0.9f) : 0.12f;
+                float age = e.age(partial), gape = e.act() == Gardener.SNIP ? (age < Gardener.SNIP_TICKS ? 0.75f : 0.02f) : e.act() == Gardener.JAB || e.act() == Gardener.STUCK ? 0.05f : e.cross() ? 0.3f + 0.25f * Mth.sin(age * 0.9f) : 0.12f;
                 for (int k = -1; k <= 1; k += 2) add(s, "blade", basis(hand, ahead.add(0, e.cross() ? 0 : -0.9, 0), new Vec3(0, 1, 0).add(ahead.scale(0.01))).rotateY(gape * k));
             }
         }

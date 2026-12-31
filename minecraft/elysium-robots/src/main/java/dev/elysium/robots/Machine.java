@@ -177,6 +177,36 @@ public abstract class Machine extends Monster implements Seeded {
         return true;
     }
 
+    /** One round out of a barrel, with its flash and its bark. */
+    protected void shoot(ServerLevel level, Vec3 from, Vec3 way, float stray, float pitch) {
+        Round r = new Round(ElysiumRobots.ROUND, level);
+        r.setOwner(this);
+        r.setPos(from);
+        r.shoot(way.x, way.y, way.z, 2.6f, stray);
+        level.addFreshEntity(r);
+        level.sendParticles(ParticleTypes.SMALL_FLAME, from.x, from.y, from.z, 2, 0.05, 0.05, 0.05, 0.02);
+        playSound(ElysiumRobots.GUN, 2.2f, pitch + random.nextFloat() * 0.12f);
+    }
+
+    /** One grenade, to come down on a spot in so many ticks, and the ring that says so. */
+    protected void lob(ServerLevel level, Vec3 from, Vec3 at, int ticks, boolean small) {
+        Shell s = new Shell(ElysiumRobots.SHELL, level);
+        s.setOwner(this);
+        s.setPos(from);
+        if (small) s.small();
+        s.setDeltaMovement(Shell.lob(from, at, ticks));
+        level.addFreshEntity(s);
+        Mark.put(level, at, small ? 1.9 : 3.2, ticks);
+        level.sendParticles(ParticleTypes.LARGE_SMOKE, from.x, from.y, from.z, 5, 0.15, 0.1, 0.15, 0.04);
+        playSound(ElysiumRobots.CANNON, 2, 1.3f + random.nextFloat() * 0.2f);
+    }
+
+    /** The first thing to land on straight below a spot. */
+    protected Vec3 under(Vec3 at, double most) {
+        HitResult hit = level().clip(new ClipContext(at, at.subtract(0, most, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+        return hit.getType() == HitResult.Type.MISS ? at.subtract(0, most, 0) : hit.getLocation();
+    }
+
     static void fling(LivingEntity e, Vec3 by) {
         e.push(by.scale(1 - e.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE)));
         e.hurtMarked = true;

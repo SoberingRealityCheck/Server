@@ -84,6 +84,8 @@ def climber():
         "eyes": [B(-2.5, 2, 14, 2, 2, 2, eye), B(2, 1, 14, 3, 3, 2, eye), B(-1, -2, 14, 2, 2, 2, eye)],
         "pack": ring(6, 6, lambda x, z: B(x, 9, z - 4, 3, 8, 3, striped)) + [B(0, 13.5, -4, 13, 2, 13, dark)],
         "core": [B(0, 9, -4, 7, 6, 7, core)],
+        "gun": [B(0, 0, 1, 5, 5, 7, dark), B(0, -3.5, 0, 3, 2, 4, steel), B(4, 0, 0, 3, 4, 5, plated)],
+        "barrels": ring(4, 1.3, lambda x, z: B(x, z, 9, 1, 1, 10, steel)) + [B(0, 0, 12, 4, 4, 1, dark)],
         "whip": [B(0, 0, 9, 1, 1, 18, steel), B(0, 0, 18, 2, 2, 2, dark)],
         "thigh": [B(0, 0, 6, 3, 4, 12, plated)], "knee": [B(0, 0, 0, 4, 4, 4, steel)], "shin": [B(0, 0, 8, 2, 2, 16, dark), B(0, 1.5, 7, 1, 1, 10, piston)],
         "claw": [B(0, 0, 0, 5, 3, 5, steel), B(-2, 0, 3, 1, 2, 4, dark), B(2, 0, 3, 1, 2, 4, dark)],
@@ -134,6 +136,9 @@ def lineman():
         "upper": [B(0, 0, 18, 5, 5, 36, plated), B(0, 3.5, 16, 2, 2, 24, piston)], "elbow": round_shape((4, 4, 4), 1, dark),
         "fore": [B(0, 0, 20, 4, 4, 40, sooty), B(0, -3, 18, 1, 2, 30, piston)],
         "hand": [B(0, 0, 0, 7, 5, 7, steel), B(-3, 4, 3, 2, 8, 2, dark), B(3, 4, 3, 2, 8, 2, dark), B(0, 4, -3, 2, 8, 2, dark)], "palm": [B(0, -4, 0, 5, 3, 5, core)],
+        "gun": [B(0, 0, 0, 5, 5, 8, dark), B(0, 3.5, -1, 3, 2, 4, steel), B(-4, 0, -1, 3, 4, 5, plated)],
+        "barrels": [B(np.cos(t) * 1.3, np.sin(t) * 1.3, 8, 1, 1, 10, steel) for t in np.arange(4) * np.pi / 2] + [B(0, 0, 11, 4, 4, 1, dark)],
+        "cable": [B(0, 0, 8, 1, 1, 17, sooty)],
         "leg": [B(0, 0, 6, 3, 3, 12, dark)], "boot": [B(0, 0, 0, 5, 3, 7, steel)],
     }
 
@@ -312,6 +317,7 @@ if __name__ == "__main__":
     else:
         every = m.MACHINES
         for name, make in every.items():
+            if len(sys.argv) > 1 and name not in sys.argv[1:]: continue
             g.TEX_W = 2048 if name == "colossus" else 512
             m.MACHINES = {name: make}
             m.export()

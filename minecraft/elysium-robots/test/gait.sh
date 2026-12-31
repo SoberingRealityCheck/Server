@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The walker's legs alone, at a stand, a walk, a trot, a charge and a stop: speed, bob, sway, tilt and sliding feet. A quarter of a minute.
-#   JAVA_HOME=... SABLE=/path/to/sable.jar test/gait.sh        needs /opt/mc, like run.py
+#   JAVA_HOME=... SABLE=/path/to/sable.jar test/gait.sh        needs /opt/mc
 set -euo pipefail
 unset JAVA_TOOL_OPTIONS _JAVA_OPTIONS; PATH="${JAVA_HOME:=/opt/jdk25/lib/jvm}/bin:$PATH"; export JAVA_HOME
 here="$(cd "$(dirname "$0")" && pwd)"; src="$here/../src/main/java/dev/elysium/robots"; w="$(mktemp -d)"; mkdir -p "$w/mods" "$w/c"

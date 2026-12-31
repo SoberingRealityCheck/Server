@@ -90,7 +90,8 @@ public class Part extends Entity {
     @Override public boolean hurtServer(ServerLevel level, DamageSource source, float amount) { return body() instanceof Body b && b.partHurt(level, index(), source, amount); }
     @Override public InteractionResult interact(Player player, InteractionHand hand, Vec3 at) { return body() instanceof Body b ? b.partUse(player, index()) : InteractionResult.PASS; }
     @Override public boolean isPickable() { return true; }
-    @Override public boolean canBeCollidedWith(Entity other) { return other instanceof LivingEntity && body() instanceof Body b && b.floor(index()) && other.getY() >= getBoundingBox().maxY - 0.4; }
+    /** A player's own game says where they stand on a heaving floor; were the server to check it against its own, a little ahead, it would pull them back. */
+    @Override public boolean canBeCollidedWith(Entity other) { return other instanceof LivingEntity && body() instanceof Body b && b.floor(index()) && (level().isClientSide() || !(other instanceof Player)) && other.getY() >= getBoundingBox().maxY - 0.4; }
     @Override public boolean shouldBeSaved() { return false; }
     @Override public boolean isPushedByFluid() { return false; }
     @Override public Vec3 getDismountLocationForPassenger(LivingEntity who) { return position().add(0, getBbHeight() + 0.05, 0); }

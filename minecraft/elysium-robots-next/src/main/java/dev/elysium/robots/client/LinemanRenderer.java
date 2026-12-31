@@ -29,6 +29,15 @@ class LinemanRenderer extends MachineRenderer<Lineman> {
         Matrix4f head = new Matrix4f(body).translate(0, 17 * PX, 3 * PX).rotateX(look).rotateZ(0.12f * Mth.sin(s.ageInTicks * 0.06f));
         add(s, "head", head);
         add(s, "eye", head);
+        Matrix4f gun = new Matrix4f().translation(e.mount(Vec3.ZERO).toVector3f()).rotateY(-e.aimYaw(partial) * Mth.DEG_TO_RAD).rotateX((e.act() == Lineman.SPIN || e.act() == Lineman.BURST ? e.aimPitch(partial) : 35) * Mth.DEG_TO_RAD).translate(0, 0, 7 * PX);
+        add(s, "gun", gun);
+        add(s, "barrels", new Matrix4f(gun).rotateZ(e.act() == Lineman.SPIN ? age * age * 0.06f : e.act() == Lineman.BURST ? age * 1.6f : 0));
+        if (e.act() == Lineman.WIND || e.act() == Lineman.SWOOP) {      // both hands free: it hangs from the cable on its reel
+            Vec3 hold = e.grip();
+            if (e.act() == Lineman.SWOOP && age > Lineman.SWOOP_TICKS * 0.55f) hold = e.next();
+            strung(s, "cable", on(body, 0, 6, -11), hold.subtract(origin), new Vec3(1, 0, 0), 1, 1);
+            add(s, "palm", hold.subtract(origin));
+        }
         int holds = e.left() ? 1 : 0;
         for (int i = 0; i < 2; i++) {
             int side = i == 0 ? 1 : -1;
@@ -38,7 +47,7 @@ class LinemanRenderer extends MachineRenderer<Lineman> {
                 Vec3 hand = e.handsWere[i].lerp(e.hands[i], partial).subtract(origin), out = Stance.turned(side, -0.6, -0.5, yaw);
                 bent(s, sh, hand, 36, 40, out, "upper", "fore", "elbow");
                 add(s, "hand", basis(hand, Stance.turned(0, 0, 1, yaw), hand.y > sh.y ? new Vec3(0, 1, 0) : new Vec3(0, -1, 0)));
-                if (i == holds || !e.aloft()) add(s, "palm", hand);
+                if (i == holds && e.act() != Lineman.WIND && e.act() != Lineman.SWOOP || !e.aloft()) add(s, "palm", hand);
             }
             Vec3 hip = on(body, 4 * side, -11, 0), foot = e.aloft() || e.act() == Lineman.LEAP || e.act() == Lineman.DROP
                     ? hip.add(Stance.turned(0.15 * side, -1.25, 0.15 * Mth.sin(s.ageInTicks * 0.1f + i * 2.4f) - 0.2, yaw).subtract(e.swayX.get(partial) * 0.6, 0, e.swayZ.get(partial) * 0.6))
