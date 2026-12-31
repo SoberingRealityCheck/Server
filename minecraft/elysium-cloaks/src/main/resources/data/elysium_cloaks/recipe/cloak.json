@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "L": "#elysium_cloaks:cloak_leather",
+    "S": "minecraft:string",
+    "W": "#minecraft:wool"
+  },
+  "pattern": [
+    "LSL",
+    "WWW",
+    "WWW"
+  ],
+  "result": {
+    "id": "elysium_cloaks:cloak"
+  }
+}
