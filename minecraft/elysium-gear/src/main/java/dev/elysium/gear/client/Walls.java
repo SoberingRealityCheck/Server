@@ -65,7 +65,7 @@ public final class Walls {
         if (!CarbonLeather.loose(p) || Reel.busy(p)) {
             on = last = null;                                       // any footing makes every wall fresh again
             air = run = late = 0;
-            sprinted = p.isSprinting();
+            sprinted = p.isSprinting() || Reel.roped();             // a swing is run-up enough
             return;
         }
         air++;
