@@ -1,0 +1,6 @@
+{
+  "about": "Animals that a guard of the after age may ride, so that players see what can be ridden in the country they are in. Which ones a guard has follows the wild animals of its biome; here is only what may carry one, and how readily next to the others. Only animals that players can ride too belong here.",
+  "elysium_mounts:elk": {"weight": 3},
+  "minecraft:horse": {"weight": 2},
+  "minecraft:donkey": {"weight": 2}
+}

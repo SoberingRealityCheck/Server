@@ -44,10 +44,11 @@ final class EarthTether implements Built {
     private final ConcurrentHashMap<Long, Boolean> laid = new ConcurrentHashMap<>();
     /** Blocks from the middle of the broken station to the first torn end, and how far any of it reaches. */
     private static final int STUMP = 250, STATION = 420;
-    private final BrokenStation[] station = new BrokenStation[1];
+    /** Takes seconds to make. */
+    private final Behind<BrokenStation> station = new Behind<>("broken station", this::ruin);
     private final int[][] course = read();
     private final int first, last;
-    private final ConcurrentHashMap<Long, Tether> stretches = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<Integer, Behind<Tether>> stretches = new ConcurrentHashMap<>();
     private final ThreadLocal<Land.Sample> samples = ThreadLocal.withInitial(Land.Sample::new);
     private record Region(int i, int j, List<Tether> near) {}
     private final ThreadLocal<Region> region = new ThreadLocal<>();
@@ -96,16 +97,16 @@ final class EarthTether implements Built {
         });
     }
 
-    Tether stretch(int i) {
-        return Squares.of(stretches, i, k -> {
-            // Slack changes over some tens of kilometres.
-            double slack = noise.even(i * (double) APART, 0, 30_000, 7302);
-            Tether made = new Tether(end(i, !laid(i - 1)), end(i + 1, !laid(i + 1)), slack, HashCommon.mix(seed ^ (i + 1) * 0x9E3779B97F4A7C15L), this::height, climate.apply(course[i][0], course[i][1]));
-            System.out.println("[tether] " + i + " slack " + Math.round(100 * slack) + "% from " + course[i][0] + " " + course[i][1] + ", " + made.x.length + " long, arches "
-                    + made.arches.stream().map(a -> (int) made.x[a.at()] + " " + (int) made.y[a.at()] + " " + (int) made.z[a.at()] + " high " + (int) a.height()).toList()
-                    + ", breaks " + made.breaks.stream().map(b -> { int at = (int) Math.clamp(b.at(), 0, made.x.length - 1); return (int) made.x[at] + " " + (int) made.y[at] + " " + (int) made.z[at]; }).toList());
-            return made;
-        });
+    Tether stretch(int i) { return stretches.computeIfAbsent(i, k -> new Behind<>("tether stretch " + i, () -> made(i))).get(); }
+
+    private Tether made(int i) {
+        // Slack changes over some tens of kilometres.
+        double slack = noise.even(i * (double) APART, 0, 30_000, 7302);
+        Tether made = new Tether(end(i, !laid(i - 1)), end(i + 1, !laid(i + 1)), slack, HashCommon.mix(seed ^ (i + 1) * 0x9E3779B97F4A7C15L), this::height, climate.apply(course[i][0], course[i][1]));
+        System.out.println("[tether] " + i + " slack " + Math.round(100 * slack) + "% from " + course[i][0] + " " + course[i][1] + ", " + made.x.length + " long, arches "
+                + made.arches.stream().map(a -> (int) made.x[a.at()] + " " + (int) made.y[a.at()] + " " + (int) made.z[a.at()] + " high " + (int) a.height()).toList()
+                + ", breaks " + made.breaks.stream().map(b -> { int at = (int) Math.clamp(b.at(), 0, made.x.length - 1); return (int) made.x[at] + " " + (int) made.y[at] + " " + (int) made.z[at]; }).toList());
+        return made;
     }
 
     /** The broken station's middle: a little way back along the line from its first place. */
@@ -117,22 +118,21 @@ final class EarthTether implements Built {
     /** Whether the station stands: under the same rule as {@link #laid}. */
     private boolean stands(int[] at) { return Squares.of(laid, -1, k -> !visited.at(at[0], at[1], STATION + 100)); }
 
+    private BrokenStation ruin() {
+        int[] at = stump(), size = sites.stationSize();
+        BrokenStation made = new BrokenStation(at[0], at[1], HashCommon.mix(seed ^ 0x5354554D50L), sites.station(), size[0], size[1], size[2],
+                Math.atan2(course[1][1] - course[0][1], course[1][0] - course[0][0]), this::height, climate.apply(at[0], at[1]));
+        System.out.println("[tether] broken station at " + at[0] + " " + made.base + " " + at[1] + ", up to " + made.top() + ", from " + made.west + " " + made.north + " to " + made.east + " " + made.south + ", " + made.blocks() + " blocks");
+        return made;
+    }
+
     /** The broken station, if any of it may be within a square of columns. It stands where the line begins, and only when that is laid. */
     private BrokenStation station(int x0, int z0, int x1, int z1) {
         if (first != 0 || last < 0) return null;
         int[] at = stump();
         if (at[0] - STATION > x1 || at[0] + STATION < x0 || at[1] - STATION > z1 || at[1] + STATION < z0) return null;
         if (!stands(at)) return null;
-        BrokenStation made;
-        synchronized (station) {
-            made = station[0];
-            if (made == null) {
-                int[] size = sites.stationSize();
-                made = station[0] = new BrokenStation(at[0], at[1], HashCommon.mix(seed ^ 0x5354554D50L), sites.station(), size[0], size[1], size[2],
-                        Math.atan2(course[1][1] - course[0][1], course[1][0] - course[0][0]), this::height, climate.apply(at[0], at[1]));
-                System.out.println("[tether] broken station at " + at[0] + " " + made.base + " " + at[1] + ", up to " + made.top() + ", from " + made.west + " " + made.north + " to " + made.east + " " + made.south + ", " + made.blocks() + " blocks");
-            }
-        }
+        BrokenStation made = station.get();
         return made.near(x0, z0, x1, z1, 110) ? made : null;
     }
 

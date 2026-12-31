@@ -260,10 +260,15 @@ mods:
   # build.sh and shipped as overrides/mods/elysium_map.jar (both sides).
   # It replaces Ultimate Map Atlases.
 
-  # Elysium Crafting is NOT listed here either. It is our own mod (the
-  # Engineering Table for Create's recipes, and a recipe book that offers
-  # what you can make), built from elysium-crafting/ and shipped as
+  # Elysium Crafting is NOT listed here either. It is our own mod (an
+  # Engineering Bench, Aviation Station and Mech Workshop for Create's
+  # recipes, and a recipe book that offers what you can make), built from elysium-crafting/ and shipped as
   # overrides/mods/elysium_crafting.jar (both sides).
+
+  # Elysium Armor is NOT listed here either. It is our own mod (new shapes
+  # for Matcha's armor sets, with cloth that takes dye), built from
+  # elysium-armor/ with its build.sh and shipped as
+  # overrides/mods/elysium_armor.jar (both sides: dyeing is a recipe).
 
   # Elysium Cloaks is NOT listed here either. It is our own mod (a back slot for
   # elytra, gliders and cloaks; a cape, a cloak and a serape that move in Living
@@ -341,6 +346,11 @@ mods:
   # Elysium Fauna is NOT listed here either. It is our own data-only mod
   # (regional animal skins for Naturalist), built by elysium-fauna/build.py
   # and shipped as overrides/mods/elysium_fauna.jar (both sides).
+
+  # Elysium North is NOT listed here either. It is our own mod (caribou, musk oxen
+  # and moose). Its models and coats are Naturalist's and Biodiverse's, which may not
+  # be passed on, so git ignores overrides/mods/elysium_north.jar: run
+  # elysium-north/build.sh before build.py, which stops without it (both sides).
 
   - name: "Nullscape"
     file: "Nullscape_26.2_v1.2.20.jar"

@@ -1,0 +1,32 @@
+# Portraits with the shader, low sun behind the camera.
+hud off
+do gamemode spectator @a
+do gamerule spawn_mobs false
+do gamerule advance_time false
+do time set 11000
+hills 11 2.2
+cam -8 -54 -9 0 -56 0
+wait 260
+put walker elysium_robots:walker 0.5 0.5 135 noai
+wait 30
+cam -3.5 -52.5 -5.5 0.5 -55.6 0.5
+wait 25
+shot walker
+do kill @e[type=elysium_robots:walker]
+wait 50
+put m1 elysium_robots:mite -2.5 -2.5 135 noai
+put m2 elysium_robots:mite -0.5 -3.5 100 noai
+put m3 elysium_robots:mite -1.5 0.5 160 noai
+wait 25
+watch mite -1.8 0.2 -1.6
+wait 25
+shot mites
+watch none
+put sentinel elysium_robots:sentinel 13.5 9.5 135
+wait 10
+watch sentinel -3.6 1 -3.2
+wait 25
+shot sentinel
+put prey minecraft:villager -14.5 6.5 90 noai tough
+wait 20
+reel lance 50 3

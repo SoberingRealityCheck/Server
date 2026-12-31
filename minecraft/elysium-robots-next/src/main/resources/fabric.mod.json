@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "elysium_robots_next",
+  "version": "${version}",
+  "name": "Elysium Robots, five more",
+  "description": "Old world machines out in the country: mast climber, dredger, gardener, lineman, survey colossus. Needed on both sides: it adds entities.",
+  "authors": [
+    "Elysium pack"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "dev.elysium.robots.NextRobots"
+    ],
+    "client": [
+      "dev.elysium.robots.client.NextRobotsClient"
+    ]
+  },
+  "depends": {
+    "elysium_robots": "*",
+    "minecraft": "~26.2"
+  }
+}

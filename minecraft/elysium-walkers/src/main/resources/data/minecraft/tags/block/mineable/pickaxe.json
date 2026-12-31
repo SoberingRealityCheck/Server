@@ -1,0 +1,13 @@
+{
+  "values": [
+    "elysium_walkers:connector_block",
+    "elysium_walkers:leg_joint",
+    "elysium_walkers:pilot_controls",
+    "elysium_walkers:small_foot",
+    "elysium_walkers:medium_foot",
+    "elysium_walkers:large_foot",
+    "elysium_walkers:claw_foot",
+    "elysium_walkers:wire_mount",
+    "elysium_walkers:amethyst_link"
+  ]
+}

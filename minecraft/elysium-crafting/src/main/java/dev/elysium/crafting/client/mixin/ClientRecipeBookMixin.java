@@ -1,6 +1,6 @@
 package dev.elysium.crafting.client.mixin;
 
-import dev.elysium.crafting.ElysiumCrafting;
+import dev.elysium.crafting.Station;
 import dev.elysium.crafting.client.ElysiumCraftingClient;
 import java.util.HashMap;
 import java.util.List;
@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Vanilla's "everything" pages are a fixed list, so ours is added after them. */
+/** Vanilla's "everything" pages are a fixed list, so ours are added after them. */
 @Mixin(ClientRecipeBook.class)
 abstract class ClientRecipeBookMixin {
     @Shadow private Map<ExtendedRecipeBookCategory, List<RecipeCollection>> collectionsByTab;
@@ -22,7 +22,9 @@ abstract class ClientRecipeBookMixin {
     @Inject(method = "rebuildCollections", at = @At("TAIL"))
     private void elysium_crafting$everything(CallbackInfo info) {
         Map<ExtendedRecipeBookCategory, List<RecipeCollection>> pages = new HashMap<>(collectionsByTab);
-        pages.put(ElysiumCraftingClient.ALL, ElysiumCrafting.TABS.values().stream().flatMap(tab -> pages.getOrDefault(tab, List.of()).stream()).toList());
+        for (Station station : Station.values()) {
+            pages.put(ElysiumCraftingClient.ALL.get(station), station.pages.values().stream().flatMap(page -> pages.getOrDefault(page, List.of()).stream()).toList());
+        }
         collectionsByTab = Map.copyOf(pages);
     }
 }

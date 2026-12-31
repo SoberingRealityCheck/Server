@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "elysium_cloaks:item/cloak_down",
+    "layer1": "elysium_cloaks:item/cloak_down_light_gray"
+  }
+}

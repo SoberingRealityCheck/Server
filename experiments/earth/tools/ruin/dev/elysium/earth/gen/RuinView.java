@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Pictures of castles and halls (-Dkind=hall, battle, village, homestead) without the game, on a made-up hill, in some seconds:
+ * Pictures of castles and halls (-Dkind=hall, battle, village, homestead, dig) without the game, on a made-up hill, in some seconds:
  *   RuinView OUT.png COLUMNS VIEWS seed:lon:lat[:gloom]...
  * VIEWS is a list of out,up,turn,pitch[,slice]: blocks from the middle, blocks over the summit, degrees about it and down.
  * With a slice, everything nearer than that many blocks from the middle is cut away, to look inside.
@@ -61,6 +61,8 @@ final class RuinView {
             case "battle" -> new Battlefield(0, 0, seed, own, gloom, noise, decay, swells(noise));
             case "village" -> new WalledVillage(0, 0, seed, own, gloom, Boolean.getBoolean("lived"), noise, decay, swells(noise));
             case "homestead" -> new Homestead(0, 0, seed, List.of(Trade.FARM, Trade.MILLER, Trade.SHEPHERD, Trade.POTTER, Trade.TANNER, Trade.WOODCUTTER, Trade.BEEKEEPER, Trade.HOME).get((int) seed % 8), own, gloom, Boolean.getBoolean("lived"), noise, decay, swells(noise));
+            case "almenar" -> new Almenar(0, 0, own, gloom, noise, decay, hill(noise), java.util.Map.of("minecraft:horse", 1));
+            case "dig" -> new Dig(0, 0, own, Boolean.getBoolean("open"), noise, decay, (x, z) -> 0.35 * swells(noise).applyAsDouble(x, z));
             default -> new Castle(0, 0, own, gloom, noise, decay, hill(noise));
         };
     }
@@ -88,6 +90,10 @@ final class RuinView {
             for (int y = -DEEP; y <= h && y < TALL; y++) cells[at(x, y, z)] = colour(y < h - 2 ? Blocks.STONE.defaultBlockState() : y < h ? Blocks.DIRT.defaultBlockState() : cover != null ? cover : top);
         } });
         for (var cube : cubes) for (GateHall.Block k : cube) if (inside(k.x(), k.y() - b, k.z())) cells[at(k.x(), k.y() - b, k.z())] = k.state().isAir() ? 0 : colour(k.state());
+        EarthCastles.Free never = (x, z, r) -> false;
+        if (castle.filled(never) != null) for (var cube : castle.filled(never).cubes().values()) for (GateHall.Block k : cube) if (inside(k.x(), k.y() - b, k.z())) cells[at(k.x(), k.y() - b, k.z())] = colour(k.state());
+        // Finds in bright red.
+        for (Buried f : castle.uncovered(never)) { if (Boolean.getBoolean("finds")) System.out.println("  " + f); if (inside(f.x(), f.y() - b, f.z())) cells[at(f.x(), f.y() - b, f.z())] = 0xFFFF2020; }
         return cells;
     }
 

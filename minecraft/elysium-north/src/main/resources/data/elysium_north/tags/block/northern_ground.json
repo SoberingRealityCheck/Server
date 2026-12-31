@@ -1,0 +1,13 @@
+{
+  "values": [
+    "#minecraft:animals_spawnable_on",
+    "minecraft:snow_block",
+    "minecraft:gravel",
+    "minecraft:coarse_dirt",
+    "minecraft:podzol",
+    "minecraft:moss_block",
+    "minecraft:stone",
+    "minecraft:andesite",
+    "minecraft:mud"
+  ]
+}

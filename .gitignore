@@ -28,3 +28,7 @@ minecraft/elysium-melodies/.build/
 minecraft/elysium-fences/.build/
 
 __pycache__/
+
+# The northern animals' jar holds other mods' art that may not be passed on: elysium-north/build.sh makes it.
+minecraft/elysium-north/.build/
+minecraft/overrides/mods/elysium_north.jar

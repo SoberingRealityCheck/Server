@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "A": "minecraft:amethyst_shard"
+  },
+  "pattern": [
+    "A A",
+    " A ",
+    " C "
+  ],
+  "result": {
+    "id": "elysium_walkers:tuning_fork",
+    "count": 1
+  }
+}

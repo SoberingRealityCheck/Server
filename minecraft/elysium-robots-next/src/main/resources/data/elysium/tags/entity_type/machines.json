@@ -1,0 +1,9 @@
+{
+ "values": [
+  "elysium_robots:climber",
+  "elysium_robots:dredger",
+  "elysium_robots:gardener",
+  "elysium_robots:lineman",
+  "elysium_robots:colossus"
+ ]
+}

@@ -31,6 +31,8 @@ DEFAULT = {"deer": ("naturalist:entity/deer/deer", "naturalist:entity/deer/deer_
 OVERRIDE = {"snake", "lizard"}
 VANILLA = {"cow", "pig", "wolf"}  # Minecraft's own data-driven variants: by biome, no weights
 # rabbits have no variants in the game, so Entity Texture Features swaps their textures by biome
+TUNDRA = {str(e) for e in (404, 405, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 419, 421)}  # arctic foxes
+WINTER = "0-3 18-23"  # early November to early April
 RABBIT_BASES = ["brown", "salt", "black", "white", "white_splotched", "gold", "toast"]
 
 
@@ -67,28 +69,38 @@ def vanilla_variant(files, species, skin, s, biomes):
 
 
 def rabbit_rules(files, entries, biomes):
-    """One properties file per rabbit texture: our skins are choices 2, 3, ... where their biomes match."""
+    """One properties file per rabbit texture. Rules go from first to last and the first that fits wins, so regions with
+    the same skins and weights share a rule. A skin with `winter` turns white for half of the year, or all of it in the
+    regions of `white`: elysiumTerm is the solar term (0 is early February), a rule elysium-north adds to Entity Texture Features."""
+    numbers = {}  # texture -> its number in the file names, 2 and up (1 is the texture itself)
+    groups = {}   # ((texture, weight), ...) by season -> biomes
+    for eco in sorted({int(e) for s in entries.values() for e in s["range"]}):
+        found = sorted(b for b in biomes if b.startswith(f"elysium:eco/{eco}/"))
+        if not found: raise ValueError(f"rabbit: no biomes for ecoregion {eco}")
+        here = [(s, int(s["range"][eco])) for s in entries.values() if eco in s["range"]]
+        look = lambda cold: tuple((s["winter"] if "winter" in s and (cold or eco in s.get("white", [])) else s["texture"], w) for s, w in here)
+        if look(True) != look(False): groups.setdefault((WINTER, look(True)), []).extend(found)
+        groups.setdefault((None, look(False)), []).extend(found)
     rules = []
-    for n, (skin, s) in enumerate(entries.items(), 1):
-        ids = []
-        for eco in s["range"]:
-            found = sorted(b for b in biomes if b.startswith(f"elysium:eco/{eco}/"))
-            if not found: raise ValueError(f"{skin}: no biomes for ecoregion {eco}")
-            ids += found
-        rules.append(f"textures.{n}={n + 1}\nbiomes.{n}={' '.join(ids)}\n")
+    for n, ((when, look), ids) in enumerate(sorted(groups.items(), key=lambda g: g[0][0] is None), 1):
+        for t, _ in look: numbers.setdefault(t, len(numbers) + 2)
+        rules.append(f"textures.{n}={' '.join(str(numbers[t]) for t, _ in look)}\n"
+                     f"weights.{n}={' '.join(str(w) for _, w in look)}\nbiomes.{n}={' '.join(ids)}\n"
+                     + (f"elysiumTerm.{n}={when}\n" if when else ""))
     root = "assets/minecraft/optifine/random/entity/rabbit"
+    for t in numbers:
+        for age in ("", "_baby"): texture(files, t + age)
     for base in RABBIT_BASES:
         for age in ("", "_baby"):
             files[f"{root}/rabbit_{base}{age}.properties"] = "".join(rules).encode()
-            for n, s in enumerate(entries.values(), 1):
-                texture(files, s["texture"] + age)
-                files[f"{root}/rabbit_{base}{age}{n + 1}.png"] = (TEX / f"{s['texture']}{age}.png").read_bytes()
+            for t, n in numbers.items():
+                files[f"{root}/rabbit_{base}{age}{n}.png"] = (TEX / f"{t}{age}.png").read_bytes()
 
 
 def build(skins, biomes):
     """{path in the jar: json or bytes}. biomes: ids of every regional variant biome."""
     files = {"fabric.mod.json": {
-        "schemaVersion": 1, "id": NS, "version": "0.3.0", "name": "Elysium Fauna",
+        "schemaVersion": 1, "id": NS, "version": "0.4.0", "name": "Elysium Fauna",
         "description": "Regional animal skins (data and textures only).", "environment": "*",
         "depends": {"fabricloader": ">=0.19.0", "fabric-api": "*", "naturalist": "*", "minecraft": "~26.2"}}}
     index = {}
@@ -139,6 +151,8 @@ def build(skins, biomes):
                         "texture": texture(files, f"{tex}_tail")}
                 entry["regions"][eco] = int(w)
                 entry["variants"].append(vid)
+    files["data/minecraft/tags/worldgen/biome/spawns_snow_foxes.json"] = {"values": [
+        {"id": b, "required": False} for b in sorted(biomes) if b.split("/")[1] in TUNDRA]}
     files[f"data/{NS}/species.json"] = index
     return files
 

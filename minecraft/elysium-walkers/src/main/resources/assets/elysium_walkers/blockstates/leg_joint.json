@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "mode=combined": {
+      "model": "elysium_walkers:block/leg_joint_combined"
+    },
+    "mode=hinge": {
+      "model": "elysium_walkers:block/leg_joint_hinge"
+    },
+    "mode=swivel": {
+      "model": "elysium_walkers:block/leg_joint_swivel"
+    }
+  }
+}
