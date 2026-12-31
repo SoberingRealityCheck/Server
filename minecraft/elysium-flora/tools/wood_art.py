@@ -1,6 +1,6 @@
 """Textures of our own woods, drawn from the real tree and one building tradition each (../README.md, "Our own woods").
 
-    python3 tools/wood_art.py SHEET.png     # a contact sheet to look at
+    python3 tools/wood_art.py WOOD SHEET.png     # a contact sheet to look at
 gen_assets.py writes the same pictures into the mod. A picture is a list of rows of colors ("rrggbb" or None for clear).
 """
 import random
@@ -26,194 +26,417 @@ def stamp(img, rows, x, y, key, wrap=True):
 
 
 # --- aspen: quaking aspen, and the houses of northern New Mexico ------------------------------------------------------
-# Bark: smooth cream with a green cast (it holds chlorophyll), black brows and eyes where the tree dropped its lower branches.
-BARK = {"h": "e4e1cb", "a": "d5d2b8", "b": "c4c2a5", "c": "adad8e", "d": "8c8d70", "m": "635c4a", "k": "35302a", "K": "1e1b18"}
-# Peeled wood: pale straw with brown shadows. The shader bleaches light woods, so it is drawn darker than it is.
-WOOD = {"h": "e2d0ab", "a": "d2bd95", "b": "bfa87f", "c": "a38a62", "d": "7c6443", "k": "523f2a"}
-# Door paint: the sun-faded blue of village doors and window frames, worn to the wood at the edges.
-BLUE = {"h": "8fc3c9", "a": "6ba8b5", "b": "5291a3", "c": "3f778c", "d": "2c566b", "k": "1f3d4e", "w": "dccca9", "W": "c5b28b"}
+# Drawn like vanilla's woods: few close tones, soft clusters, one simple shape a block. The tradition is in the shapes and colors
+# (peeled poles, herringbone ceilings, sun-faded blue doors, a coyote fence), not in fine detail.
+BARK = {"h": "e6e4d3", "a": "d9d7c2", "b": "cbcab2", "c": "b7b79c", "d": "8b8a74", "m": "5f5b4e", "k": "3d3a33"}
+WOOD = {"h": "dcd0b8", "a": "cfc1a6", "b": "bfb094", "c": "a8987c", "d": "8f7f65"}
+BLUE = {"h": "86b9c2", "a": "6fa7b4", "b": "5f97a7", "c": "4f8596", "d": "3f7082"}
 
-EYE = ["...mKm...", ".mKk.kKm.", "Kk.....kK", "..mkKKm..", ".kKKKKKk.", "..mKKkm..", "....d...."]
-BROW = ["..mKKm..", "mKk..kKm", "k......k"]
-SCAR = ["mKKkm"]
-NICK = ["kKm"]
-# Shepherds from New Mexico and the Basque Country cut pictures into aspens along their summer trails; the cut heals black.
-SHEEP = [".KKKKK...", "K.....KK.", "K......kK", "K.....KK.", ".KKKKK...", ".k.k.k.k.", ".k.k.k.k."]
+EYE = [".dmmd..", "dmkkkmd", ".dmkmd.", "..cdc.."]
+SCAR = [".dmmd", "dmkmc"]
+NICK = ["dmd", ".c."]
+
+
+def runs(key, seed, tones, long, across=True):
+    """Vanilla's way with bark and boards: short runs of close tones, one after the other, each line on its own."""
+    r = random.Random(seed); img = blank()
+    for line in range(16):
+        at, last = r.randrange(16), None; end = at + 16
+        while at < end:
+            c = r.choice([t for t in tones if t != last]); last = c
+            for _ in range(min(r.randint(*long), end - at)):
+                if across: img[line][at % 16] = key[c]
+                else: img[at % 16][line] = key[c]
+                at += 1
+    return img
 
 
 def aspen_bark(seed, marks):
-    """marks: (picture, x, y). The skin is a cream sheet with faint upright shading and fine level wrinkles."""
-    r = random.Random(seed); img = blank()
-    col = [r.choice("aabb") for _ in range(16)]
-    for x in range(16):
-        for y in range(16): img[y][x] = BARK[col[x]]
-    for _ in range(7):      # light and shaded patches, taller than wide
-        x, y, h, c = r.randrange(16), r.randrange(16), r.randint(3, 6), r.choice("hhcb")
-        for j in range(h): img[(y + j) % 16][x] = BARK[c]
-    for _ in range(6):      # wrinkles run round the trunk
-        x, y, n = r.randrange(16), r.randrange(16), r.randint(2, 4)
-        for i in range(n): img[y][(x + i) % 16] = BARK["c" if i else "d"]
+    img = runs(BARK, seed, "haaabbc", (2, 5))
     for rows, x, y in marks: stamp(img, rows, x, y, BARK)
     return img
 
 
-def aspen_logs():
-    return {"aspen_log": aspen_bark(3, [(SCAR, 9, 3), (NICK, 2, 9), (NICK, 11, 13)]),
-            "aspen_log_eye": aspen_bark(4, [(EYE, 4, 4), (NICK, 13, 14)]),
-            "aspen_log_brow": aspen_bark(5, [(BROW, 1, 2), (BROW, 8, 10), (NICK, 11, 5)]),
-            "aspen_log_carved": aspen_bark(6, [(SHEEP, 4, 5), (SCAR, 11, 1)])}
-
-
-SMALL_EYE = [".mKKm.", "Kk..kK", ".mKKm.", "kKkkKk", ".mKKm."]
-SMALL_BROW = [".mKKm.", "Kk..kk", "......", ".kKm.."]
-
-
-def aspen_thin():
-    """Bark for thin stems: only the middle six pixels show, so the marks are smaller and sit there."""
-    return {"aspen_thin": aspen_bark(14, [(NICK, 6, 2), (NICK, 9, 13)]),
-            "aspen_thin_eye": aspen_bark(15, [(SMALL_EYE, 5, 5)]), "aspen_thin_brow": aspen_bark(16, [(SMALL_BROW, 5, 6)])}
-
-
-def aspen_top(bark=True):
-    img = blank(); r = random.Random(8)
+def square_rings(key, bark=None, seed=8, tones="cabahb"):
+    """The end of a log as vanilla draws it: square rings and a rim of bark one pixel wide."""
+    r = random.Random(seed); img = blank()
     for y in range(16):
         for x in range(16):
-            d = max(abs(x - 7.5), abs(y - 7.5)) * .45 + ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** .5 * .55
-            img[y][x] = WOOD["c" if d < 1.2 else "abab"[int(d / 1.35) % 4] if int(d / 1.35) % 2 == 0 else "b"]
-            if int(d / .9) % 3 == 2: img[y][x] = WOOD["c"]
-            if d > 6.6 and bark: img[y][x] = BARK[r.choice("abc" if d < 7.6 else "bcd")]
-            elif d > 6.9: img[y][x] = WOOD["b"]
+            d = max(abs(x - 7.5), abs(y - 7.5)); c = tones[int(d) % len(tones)] if d < 6 else "a" if d < 7 else "c"
+            img[y][x] = key[c]
+            if r.random() < .12 and d < 7: img[y][x] = key["b"]
+            if d > 7 and bark: img[y][x] = bark[r.choice("abcd")]
     return img
 
 
-def aspen_stripped():
-    r = random.Random(12); img = blank()
-    shade = "abaabhabcabahbab"
-    for x in range(16):
-        for y in range(16): img[y][x] = WOOD[shade[x]]
-    for _ in range(9):
-        x, y = r.randrange(16), r.randrange(16)
-        for j in range(r.randint(3, 7)): img[(y + j) % 16][x] = WOOD[r.choice("hbc")]
-    stamp(img, [".cc.", "cddc", ".cc."], 9, 6, WOOD); stamp(img, ["cd"], 3, 13, WOOD)
-    return img
-
-
-def aspen_planks():
-    """Latillas: peeled aspen poles laid side by side, round in section, as on the ceilings of adobe houses."""
-    r = random.Random(21); img = blank()
+def boards(key, joints, seed=2):
+    """Four boards, each lit along its top and shaded along its foot; a joint in every one, set apart like vanilla's."""
+    r = random.Random(seed); img = blank()
     for p in range(4):
-        for x in range(16):
-            for k, c in enumerate("habd"): img[p * 4 + k][x] = WOOD[c]
-        for _ in range(3):                              # the drawknife leaves long flats
-            x, n = r.randrange(16), r.randint(3, 5)
-            for i in range(n): img[p * 4 + 1][(x + i) % 16] = WOOD["h"]
-        for _ in range(2):
-            x, n = r.randrange(16), r.randint(2, 4)
-            for i in range(n): img[p * 4 + 2][(x + i) % 16] = WOOD["c"]
-        for x in range(16):
-            if r.random() < .3: img[p * 4 + 3][x] = WOOD["k"]
-    for x, p in ((4, 0), (12, 2)):                       # a knot here and there, and where the next pole begins
-        stamp(img, ["dc", "kd"], x, p * 4 + 1, WOOD)
-    for x, p in ((9, 1), (2, 3)):
-        for k, c in enumerate("cddk"): img[p * 4 + k][x] = WOOD[c]
+        for k, (main, other) in enumerate(("ha", "ab", "ba", "dc")):
+            x = 0
+            while x < 16:
+                c = main if r.random() < .72 else other
+                for _ in range(r.randint(2, 4)):
+                    if x < 16: img[p * 4 + k][x] = key[c]; x += 1
+        for k, c in enumerate("bcc"): img[p * 4 + k][joints[p]] = key[c]
     return img
 
 
 def aspen_latillas():
-    """The same poles laid slantwise between beams, in a herringbone."""
-    r = random.Random(5); img = blank(); knots = {(r.randrange(16), r.randrange(16)) for _ in range(5)}
+    """Peeled poles laid slantwise between beams, in a herringbone."""
+    img = blank()
     for y in range(16):
         for x in range(16):
             u = x if x < 8 else 15 - x
-            k = (y + u) % 4
-            img[y][x] = WOOD["habd"[k]]
-            if x in (7, 8): img[y][x] = WOOD["bcdk"[k]]
-            elif (x, y) in knots and k in (1, 2): img[y][x] = WOOD["d"]
+            img[y][x] = WOOD["habc"[(y + u) % 4]]
     return img
 
 
-def frame(w, h, r):
-    """A painted board frame, lit from the top left."""
-    img = [[BLUE[r.choice("aaaaab")] for _ in range(w)] for _ in range(h)]
-    for y in range(h): img[y][0], img[y][w - 1] = BLUE["h"], BLUE["c"]
-    for x in range(w): img[0][x], img[h - 1][x] = BLUE["h"], BLUE["c"]
+def aspen_poles():
+    """The coyote fence: unpeeled poles two pixels wide, each lit on one side."""
+    r = random.Random(6); img = blank()
+    for y in range(16):
+        for x in range(16): img[y][x] = BARK[("hhaa" if x % 2 == 0 else "cccd")[r.randrange(4)]]
+    for _ in range(4): img[r.randrange(2, 14)][r.randrange(8) * 2] = BARK["m"]
     return img
 
 
-def panel(img, x, y, w, h):
-    """A raised field in a sunk groove."""
+def painted(h):
+    """A blue board frame two pixels wide, lit from the top left."""
+    img = blank(16, h, BLUE["a"])
+    for y in range(h): img[y][0], img[y][15], img[y][14] = BLUE["h"], BLUE["d"], BLUE["b"]
+    for x in range(16): img[0][x], img[h - 1][x] = BLUE["h"], BLUE["d"]
+    return img
+
+
+def bars(img, x, y, w, h):
+    """An open light with four plain bars."""
+    for i in range(w):
+        img[y - 1][x + i] = BLUE["c"]
+        for j in range(h): img[y + j][x + i] = BLUE["b"] if i % 3 == 1 else None
+        img[y + h][x + i] = BLUE["h"]
+
+
+def field(img, x, y, w, h):
+    """A sunk panel."""
     for j in range(h):
-        for i in range(w):
-            c = "d" if i == 0 or j == 0 else "h" if i == w - 1 or j == h - 1 else None
-            if c is None: c = "a" if i == 1 or j == 1 else "c" if i == w - 2 or j == h - 2 else "b"
-            img[y + j][x + i] = BLUE[c]
-
-
-def spindles(img, x, y, w, h):
-    """An open light with turned spindles every third pixel, each with a bead in the middle and at its ends."""
-    for j in range(-1, h + 1):
-        for i in range(w):
-            if j == -1: img[y + j][x + i] = BLUE["d"]; continue
-            if j == h: img[y + j][x + i] = BLUE["h"]; continue
-            on = i % 3 == 1
-            img[y + j][x + i] = BLUE["h" if j in (0, h // 2, h - 1) else "b"] if on else None
-            if not on and j == h // 2: img[y + j][x + i] = BLUE["a" if i % 3 == 0 else "c"]
-
-
-def worn(img, spots):
-    """Bare wood where hands, feet and sun took the paint."""
-    for x, y in spots: img[y][x] = WOOD["b" if (x + y) % 2 else "c"]
+        for i in range(w): img[y + j][x + i] = BLUE["d" if j == 0 or i == 0 else "h" if j == h - 1 or i == w - 1 else "b"]
 
 
 def aspen_door():
-    """A paneled village door: turned spindles above raised fields, pegged together, with a wooden latch and no iron."""
-    img = frame(16, 32, random.Random(31))
-    spindles(img, 2, 3, 12, 9)
-    for y, h in ((14, 8), (23, 7)):
-        panel(img, 2, y, 6, h); panel(img, 8, y, 6, h)
-    worn(img, [(0, 31), (1, 31), (2, 31), (3, 31), (0, 30), (1, 30), (0, 29), (7, 31), (8, 31), (13, 31), (14, 31), (15, 31), (15, 30), (15, 17), (15, 18), (15, 19), (14, 18), (15, 0), (14, 0), (0, 12)])
-    for x, y in ((1, 1), (14, 1), (1, 13), (14, 13), (1, 22), (14, 22)): img[y][x] = WOOD["d"]     # pegs
-    stamp(img, ["ha", "dk"], 13, 15, WOOD)
+    img = painted(32); bars(img, 2, 3, 12, 9)
+    for y, h in ((15, 6), (23, 6)): field(img, 2, y, 5, h); field(img, 9, y, 5, h)
+    stamp(img, ["a", "d"], 14, 17, WOOD)                # a wooden latch
     return img
 
 
 def aspen_trapdoor():
-    """A window shutter of the same blue."""
-    img = frame(16, 16, random.Random(41))
-    spindles(img, 2, 3, 12, 5)
-    panel(img, 2, 9, 6, 5); panel(img, 8, 9, 6, 5)
-    worn(img, [(0, 15), (1, 15), (2, 15), (0, 14), (15, 15), (14, 15), (15, 3), (15, 4), (9, 15), (15, 0)])
-    for x, y in ((1, 1), (14, 1), (1, 14), (14, 14)): img[y][x] = WOOD["d"]
+    img = painted(16); bars(img, 2, 3, 12, 4); field(img, 2, 9, 5, 5); field(img, 9, 9, 5, 5)
     return img
 
 
-LEAF_GREY = {"h": "e2e2e2", "a": "c0c0c0", "b": "a0a0a0", "c": "7c7c7c", "d": "5e5e5e"}
+LEAF_GREY = {"h": "e2e2e2", "a": "b8b8b8", "b": "9c9c9c", "c": "808080", "d": "686868"}
 
 
-def aspen_leaves():
-    """Small round leaves, each hanging free of the next, a few turned to show a pale back. Grey: the region and season give the color."""
-    r = random.Random(77); img = blank()
-    for tone, count in (("d", 26), ("c", 22), ("b", 20), ("a", 13), ("h", 6)):         # deep leaves first
-        for _ in range(count):
-            x, y = r.randrange(16), r.randrange(16)
-            lit, body = {"d": ("d", "d"), "c": ("c", "d"), "b": ("b", "c"), "a": ("a", "b"), "h": ("h", "a")}[tone]
-            stamp(img, r.choice([["lb", "bb"], ["lb", "bb"], ["lb"], ["l", "b"]]), x, y, {"l": LEAF_GREY[lit], "b": LEAF_GREY[body]})
-    for _ in range(30): img[r.randrange(16)][r.randrange(16)] = None                    # sky
-    lit = [int(v[:2], 16) for row in img for v in row if v]; k = 144 / (sum(lit) / len(lit))      # as bright as vanilla's oak leaves
-    return [[v and f"{min(255, round(int(v[:2], 16) * k)):02x}" * 3 for v in row] for row in img]
-
-
-SAPLING = ["................", "......gg........", ".....gGgg.gg....", "....gggGg.Ggg...", ".....gg.ggggg...", "...gg.gGgsgg....", "..gGgg.ggs..gg..",
-           "..ggGggs.sg.Ggg.", "...gg..ssggggg..", ".....gg.sgGg.g..", "....gGgsw.gg....", ".....gg.w.......", "........w.......", ".......kw.......", "........w.......", ".......cwk......"]
-LEAF = {"g": "7fae45", "G": "a9cd62", "s": "8d8f6c", "w": "e6e3cd", "k": "3f3a33", "c": "c6c6a8"}
+SAPLING = ["................", "......gG........", ".....gGgg.gG....", "....dgggdgggG...", "...gGgsddsggg...", "...ggggsgsddg...", "....ddgsgsgG....", "..gG..dswdgggg..",
+           ".dgggsgswssgggd.", "..dgggdswgddgd..", "....dd.sw.dd....", ".......sw.......", ".......kw.......", ".......sw.......", ".......sw.......", "......ssk......."]
+LEAF = {"g": "7da847", "G": "a0c65e", "d": "5f8638", "s": "b9b79a", "w": "d9d7c2", "k": "5f5b4e"}
 
 
 def aspen():
-    out = {**aspen_logs(), **aspen_thin(), "aspen_log_top": aspen_top(), "stripped_aspen_log": aspen_stripped(), "stripped_aspen_log_top": aspen_top(False),
-           "aspen_planks": aspen_planks(), "aspen_latillas": aspen_latillas(), "aspen_leaves": aspen_leaves(), "aspen_trapdoor": aspen_trapdoor(),
-           "aspen_sapling": stamp(blank(), SAPLING, 0, 0, LEAF)}
     door = aspen_door()
-    out["aspen_door_top"], out["aspen_door_bottom"] = door[:16], door[16:]
+    return {"aspen_log": aspen_bark(3, [(SCAR, 9, 3), (NICK, 2, 10)]), "aspen_log_eye": aspen_bark(4, [(EYE, 4, 6)]), "aspen_log_brow": aspen_bark(5, [(SCAR, 2, 4), (NICK, 10, 11)]),
+            "aspen_thin": aspen_bark(14, [(NICK, 7, 4)]), "aspen_thin_eye": aspen_bark(15, [(SCAR, 5, 6)]), "aspen_thin_brow": aspen_bark(16, [(NICK, 5, 11)]),
+            "aspen_log_top": square_rings(WOOD, BARK), "stripped_aspen_log": runs({**WOOD, "x": "c7b99d"}, 12, "aaxxb", (2, 6), False), "stripped_aspen_log_top": square_rings(WOOD),
+            "aspen_planks": boards(WOOD, (11, 3, 8, 14)), "aspen_latillas": aspen_latillas(), "aspen_poles": aspen_poles(), "aspen_trapdoor": aspen_trapdoor(),
+            "aspen_leaves": leafage(77, [["bb", "bb"], ["bb"], ["b", "b"], ["b"], ["b"]]),
+            "aspen_sapling": stamp(blank(), SAPLING, 0, 0, LEAF), "aspen_door_top": door[:16], "aspen_door_bottom": door[16:]}
+
+
+# --- drawing tools shared by the woods below --------------------------------------------------------------------------
+def cells(seed, key, n, tall, tones, gap="k", edge="d", light="h"):
+    """Bark in plates: every pixel belongs to its nearest seed, measured `tall` times shorter upwards, with dark cracks between.
+    Tiles on both sides."""
+    r = random.Random(seed); img = blank()
+    pts = [(r.uniform(0, 16), r.uniform(0, 16), r.choice(tones)) for _ in range(n)]
+    def near(x, y):
+        def d(q):
+            a, b = abs(x - q[0]), abs(y - q[1]); a, b = min(a, 16 - a), min(b, 16 - b)
+            return a * a + (b / tall) ** 2
+        return min(range(n), key=lambda i: d(pts[i]))
+    own = [[near(x, y) for x in range(16)] for y in range(16)]
+    for y in range(16):
+        for x in range(16):
+            me = own[y][x]; c = pts[me][2]
+            if own[y][(x + 1) % 16] != me: c = gap if r.random() < .6 else edge
+            elif own[(y + 1) % 16][x] != me: c = edge
+            elif own[y][x - 1] != me: c = light if r.random() < .45 else c
+            elif r.random() < .12: c = r.choice(tones)
+            img[y][x] = key[c]
+    return img
+
+
+def rings(key, bark, width, seed=8, edge=7.6, tones="abab"):
+    """The end of a log: rings, squarer towards the rim, inside a band of bark (None: stripped)."""
+    img = blank(); r = random.Random(seed)
+    for y in range(16):
+        for x in range(16):
+            d = max(abs(x - 7.5), abs(y - 7.5)) * .45 + ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** .5 * .55
+            k = int(d / width); img[y][x] = key["c" if d < 1.1 or k % 3 == 2 else tones[k % len(tones)]]
+            if d > edge - 1 and bark: img[y][x] = bark[r.choice("abc" if d < edge else "bcd")]
+            elif d > 6.9: img[y][x] = key["b"]
+    return img
+
+
+def grain(key, seed, shade, streaks, tones="hbc", knots=()):
+    """Peeled wood, upright grain."""
+    r = random.Random(seed); img = [[key[c] for c in shade] for _ in range(16)]
+    for _ in range(streaks):
+        x, y, c = r.randrange(16), r.randrange(16), r.choice(tones)
+        for j in range(r.randint(3, 8)): img[(y + j) % 16][x] = key[c]
+    for rows, x, y in knots: stamp(img, rows, x, y, key)
+    return img
+
+
+def grey(img, mean=144):
+    """Leaves as bright as vanilla's oak leaves, so regions color them alike."""
+    lit = [int(v[:2], 16) for row in img for v in row if v]; k = mean / (sum(lit) / len(lit))
+    return [[v and f"{min(255, round(int(v[:2], 16) * k)):02x}" * 3 for v in row] for row in img]
+
+
+def foliage(seed, counts, shapes, holes):
+    """Leaves laid over one another, deep ones first. shapes: text rows with l (lit) and b (body)."""
+    r = random.Random(seed); img = blank()
+    pair = {"d": "dd", "c": "cd", "b": "bc", "a": "ab", "h": "ha"}
+    for tone, count in zip("dcbah", counts):
+        for _ in range(count):
+            lit, body = pair[tone]
+            stamp(img, r.choice(shapes), r.randrange(16), r.randrange(16), {"l": LEAF_GREY[lit], "b": LEAF_GREY[body], "s": "4a4a4a"})
+    for _ in range(holes): img[r.randrange(16)][r.randrange(16)] = None
+    return grey(img)
+
+
+def fill(img, x, y, w, h, c):
+    for j in range(h):
+        for i in range(w): img[y + j][x + i] = c
+
+
+def leafage(seed, shapes, tones="ccbbbaad", cover=.67):
+    """Leaves as vanilla draws them: small dabs of a few greys over two thirds of the block, the rest sky."""
+    r = random.Random(seed); img = blank()
+    while sum(v is not None for row in img for v in row) < cover * 256:
+        c = LEAF_GREY[r.choice(tones)]; stamp(img, r.choice(shapes), r.randrange(16), r.randrange(16), {"b": c})
+    return grey(img)
+
+
+def halves(wood, door): return {f"{wood}_door_top": door[:16], f"{wood}_door_bottom": door[16:]}
+
+
+# --- larch: the log houses of Siberia ---------------------------------------------------------------------------------
+# Bark: thick grey-brown plates that flake off and show cinnamon beneath. Wood: orange, close-grained, full of resin.
+LBARK = {"h": "ab8d78", "a": "927260", "b": "7f5f4f", "c": "a4603f", "d": "5d4136", "e": "b9714a", "k": "38261f", "K": "1d1613"}
+LWOOD = {"h": "d9a069", "a": "c4874f", "b": "ac713f", "c": "905a31", "d": "6c4126", "k": "452a1b", "m": "6d7550", "M": "525a3d"}
+LACE = {"h": "eee9da", "a": "d8d1be", "b": "b5ad98", "g": "47705a", "G": "355845", "d": "24402f", "i": "62907a"}
+
+FLAKE = [".cec.", "ceecb", "ceeck", ".cecb", "..ck."]
+CHAR = ["...KK...", "..KKKK..", ".dKKKKd.", ".kKKKKk.", ".kKKKKKd", "dKKKKKk.", ".KKKKKKd", "dKKkKKKk", "kKKKKKKk"]
+
+
+def larch():
+    def bark(seed, marks, n=11):
+        img = cells(seed, LBARK, n - 3, 2.6, "aaabbc")
+        for rows, x, y in marks: stamp(img, rows, x, y, LBARK)
+        return img
+    out = {"larch_log": bark(3, []), "larch_log_flake": bark(9, [(FLAKE, 2, 3), (FLAKE, 9, 10)]), "larch_log_plate": bark(12, [(["ce", "ec"], 11, 4)], 8),
+           "larch_log_scar": bark(5, [(CHAR, 4, 7)]),                    # ground fires hollow the foot; the tree lives on
+           "larch_thin": bark(21, [], 13), "larch_thin_flake": bark(22, [(["cec", "eec", "cek"], 6, 6)], 13), "larch_thin_plate": bark(23, [], 10),
+           "larch_log_top": rings(LWOOD, LBARK, 1.0), "stripped_larch_log_top": rings(LWOOD, None, 1.0),
+           "stripped_larch_log": grain(LWOOD, 6, "abacabhabbacabab", 10, "hbcc", [(["cdc", "dkd", "cdc"], 4, 9), (["d"], 11, 2)])}
+    # planks: squared house logs laid in courses, hewn with an adze, the seams stuffed with moss
+    r = random.Random(14); img = blank()
+    for p in range(2):
+        for k, c in enumerate("haaabbc"): fill(img, 0, p * 8 + k, 16, 1, LWOOD[c])
+        for x in range(16): img[p * 8 + 7][x] = LWOOD[r.choice("mmMMk")]
+        for _ in range(7):                              # adze marks
+            x, y = r.randrange(16), p * 8 + r.randint(1, 5); stamp(img, r.choice([["cb"], ["hb", ".c"], ["bbc"], ["hhh"]]), x, y, LWOOD)
+    stamp(img, [".c.", "cdc", ".c."], 10, 2, LWOOD); stamp(img, ["dc"], 3, 12, LWOOD)
+    out["larch_planks"] = img
+    # fretwork: sawn white lace nailed over dark boards, as round the windows and along the eaves
+    img = blank(c=LWOOD["c"])
+    for x in range(16):
+        for y in range(16):
+            if x % 8 == 7: img[y][x] = LWOOD["d"]
+    lace = ["hhhhhhhh", "aaaaaaaa", "h.hhhhh.", "hh.hhh.h", "ahh.h.hh", ".ahh.hha", "..ah.ha.", "...hhh..", "..h.a.h.", ".hh...hh", "hhah.hah", "ha.hhh.a", "a...h...", "........", "bbbbbbbb", "kkkkkkkk"]
+    key = {**LACE, "k": LWOOD["k"]}
+    stamp(img, lace, 0, 0, key); stamp(img, lace, 8, 0, key)
+    out["larch_fretwork"] = img
+    # door: boards laid in a herringbone under a small paned light with a lace head
+    door = blank(16, 32); r = random.Random(33)
+    for y in range(32):
+        for x in range(16):
+            u = x if x < 8 else 15 - x; k = (y - u) % 4
+            door[y][x] = LWOOD["habd"[k]] if r.random() > .08 else LWOOD["b"]
+    for y in range(32): door[y][0], door[y][1], door[y][14], door[y][15] = (LACE[c] for c in "igGd")
+    for x in range(16): door[0][x], door[1][x], door[30][x], door[31][x] = (LACE[c] for c in "iggG")
+    for x in range(2, 14): door[13][x], door[14][x], door[15][x] = (LACE[c] for c in "igd")
+    fill(door, 2, 2, 12, 11, LACE["g"]); fill(door, 3, 6, 10, 6, None); fill(door, 7, 6, 2, 6, LACE["h"]); fill(door, 3, 9, 10, 1, LACE["a"])
+    stamp(door, ["hhhhhhhhhhhh", "hahhahhahhah", "h..h..h..h..", ".hh.hh.hh.hh"], 2, 2, LACE)
+    stamp(door, ["hhhhhhhhhhhh"], 2, 12, LACE); stamp(door, ["hd", "ck"], 12, 18, LWOOD)
+    out |= halves("larch", door)
+    # trapdoor: a painted shutter with a sawn diamond
+    img = blank(c=LACE["g"])
+    for x in (0, 5, 10):
+        for y in range(16): img[y][x] = LACE["i"]
+    for x in (4, 9, 15):
+        for y in range(16): img[y][x] = LACE["d"]
+    for y in (1, 13):
+        fill(img, 0, y, 16, 1, LACE["h"]); fill(img, 0, y + 1, 16, 1, LACE["b"])
+    stamp(img, ["...hh...", "..haah..", ".ha..ah.", "ha....ah", "ab....ba", ".ab..ba.", "..abba..", "...bb..."], 4, 4, LACE)
+    fill(img, 7, 7, 2, 2, None); out["larch_trapdoor"] = img
+    needles = [["l.l", ".s.", "b.b"], ["lsb", ".b."], ["l..", ".sl", "b.."], [".l.", "bsl", ".b."]]
+    out["larch_leaves"] = foliage(5, (22, 20, 17, 12, 6), needles, 14)
+    out["larch_sapling"] = stamp(blank(), ["................", ".......G........", "......gsg.......", ".......s........", ".....G.s.G......", "....gsgsgsg.....", ".....g.s.g......",
+                                           "...G...s...G....", "..gsg.gsg.gsg...", "...gsgssgsg.....", ".G....s.....G...", "gsgsgssgsgsgsg..", ".g.g..s..g..g...", ".......w........", ".......w........", "......wwk......."],
+                                 0, 0, {"g": "8fb54e", "G": "bcd873", "s": "7d6240", "w": "8a5a3c", "k": "4a3024"})
+    return out
+
+
+# --- elm: the joiners' houses of Shanxi and Beijing -------------------------------------------------------------------
+# Bark: grey-brown ridges that cross and part again, leaving long diamonds. Wood: honey, with peaked, wavy figure.
+EBARK = {"h": "a59a87", "a": "8b7f6d", "b": "766a59", "c": "62574a", "d": "4a4138", "k": "2f2923", "g": "7f8a5e"}
+EWOOD = {"h": "d3ac72", "a": "bd9257", "b": "a57b46", "c": "886137", "d": "67472a", "k": "40291a"}
+LACQ = {"h": "a14a33", "a": "843325", "b": "6b271e", "c": "521c17", "d": "381210", "p": "e4d7b4", "P": "cfbf97", "q": "b7a67d"}
+
+
+def elm():
+    import math
+    def bark(seed, turns, moss=0):
+        r = random.Random(seed); img = blank(); f = r.randrange(16)
+        shift = [round(1.2 * math.sin(2 * math.pi * y / 16 + seed)) for y in range(16)]
+        for y in range(16):
+            for x in range(16):
+                a = (turns * (x + shift[y]) / 16 + (y + f) / 16) % 1; b = (turns * (x + shift[y]) / 16 - (y + f) / 16) % 1
+                v = min(a, 1 - a, b, 1 - b) + r.uniform(-.05, .05)      # how far from the nearest of two crossing ridges
+                img[y][x] = EBARK["h" if v < .03 else "a" if v < .1 else "b" if v < .16 else "c" if v < .22 else "d" if v < .3 else "k"]
+        for _ in range(moss): stamp(img, [".g.", "ggg"], r.randrange(16), r.randrange(16), EBARK)
+        return img
+    out = {"elm_log": bark(3, 3), "elm_log_deep": bark(8, 2), "elm_log_moss": bark(15, 3, 3), "elm_log_burl": stamp(bark(6, 3), ["..bccb..", ".bahhac.", "bahkkhac", "chkddkhc", "cakddkac", "dcakkacd", ".dcaacd.", "..dccd.."], 4, 4, EBARK),
+           "elm_thin": bark(21, 4), "elm_thin_deep": bark(22, 3), "elm_thin_moss": bark(23, 4, 2),
+           "elm_log_top": rings(EWOOD, EBARK, 1.3), "stripped_elm_log_top": rings(EWOOD, None, 1.3)}
+    img = blank()                                        # stripped: the figure climbs in peaks
+    for y in range(16):
+        for x in range(16):
+            k = int(y + 2.4 * abs(x - 7.5) + (x % 5 == 2)) % 16 // 2
+            img[y][x] = EWOOD["aahabbcb"[k]]
+    out["stripped_elm_log"] = img
+    img = blank(); r = random.Random(4)                  # planks: wide boards, planed smooth, the figure lying in long peaks
+    for y0, cx in ((0, 3), (8, 11)):
+        for y in range(8):
+            for x in range(16):
+                k = int((x - cx) % 16 / 2 + 1.5 * abs(y - 3)) % 8
+                img[y0 + y][x] = EWOOD["ahabacbb"[k]]
+        for x in range(16): img[y0 + 7][x] = EWOOD["d" if r.random() < .8 else "k"]
+        for y in range(7): img[y0 + y][cx] = EWOOD["d"]
+    out["elm_planks"] = img
+    # lattice: straight bars that step inwards, mortised without a nail, over window paper
+    steps = ["################", "#.....#..#.....#", "#.....#..#.....#", "#..####..####..#", "#..#..#..#..#..#", "#..#..#..#..#..#", "################", "#..#..#..#..#..#",
+             "#..#..#..#..#..#", "################", "#..#..#..#..#..#", "#..#..#..#..#..#", "#..####..####..#", "#.....#..#.....#", "#.....#..#.....#", "################"]
+    def lattice(rows, behind):
+        h = len(rows); img = blank(16, h)
+        for y in range(h):
+            for x in range(16):
+                if rows[y][x] == "#": img[y][x] = LACQ["h" if y and rows[y - 1][x] == "." else "c" if y + 1 < h and rows[y + 1][x] == "." else "a"]
+                elif behind: img[y][x] = LACQ["q" if rows[y - 1][x] == "#" else "P" if x and rows[y][x - 1] == "#" else "p"]
+        return img
+    out["elm_lacquer"] = [[LACQ[c if r.random() > .12 else "b"] for c in "ahaabaaahaababaa"] for _ in range(16)]     # posts and rails
+    out["elm_lattice"] = lattice(steps, True)
+    out["elm_trapdoor"] = lattice(steps, False)
+    tall = ["################", "################", "##............##", "##.##########.##", "##.#..#..#..#.##", "##.#..#..#..#.##", "##.####..####.##", "##....#..#....##", "##....####....##", "####..#..#..####",
+            "##.#..#..#..#.##", "##.####..####.##", "##....#..#....##", "##....####....##", "####..#..#..####", "##.#..#..#..#.##", "##.####..####.##", "##.#..#..#..#.##", "##.##########.##", "##............##"]
+    door = lattice(tall, False) + blank(16, 12, LACQ["a"])
+    for y0, h in ((20, 4), (25, 6)):                    # a waist panel and a skirt panel
+        fill(door, 2, y0, 12, h, LACQ["b"])
+        for x in range(2, 14): door[y0][x], door[y0 + h - 1][x] = LACQ["d"], LACQ["h"]
+        for y in range(y0, y0 + h): door[y][2], door[y][13] = LACQ["d"], LACQ["h"]
+    stamp(door, ["hhhhhh"], 5, 22, LACQ); stamp(door, [".hhhhhh.", "h..hh..h", ".hh..hh."], 4, 27, LACQ)
+    for y in range(32): door[y][0] = LACQ["h"]; door[y][15] = LACQ["c"]
+    fill(door, 0, 31, 16, 1, LACQ["d"]); stamp(door, ["h", "d", "d"], 14, 17, EWOOD)
+    out |= halves("elm", door)
+    out["elm_leaves"] = foliage(11, (22, 20, 18, 13, 5), [["l.", "lb", "bb", ".b"], [".l", "lb", "bb", "b."], ["llb.", ".bbb"], [".bll", "bbb."]], 18)
+    out["elm_sapling"] = stamp(blank(), ["................", "....gG...gg.....", "...gGgg.gGgg....", "....ggsgggg.gg..", ".gg...sgg..gGgg.", "gGgg..s...sggg..", ".gggs.s..s..g...", "..g.ssss.s.gg...",
+                                         "...gg.ssss.gGgg.", "..gGgg.ss.s.ggg.", "...gg..ssss.....", ".......s........", ".......s........", ".......s........", ".......s........", "......ssk......."],
+                               0, 0, {"g": "5f9140", "G": "8fbb5c", "s": "75654f", "k": "3d342a"})
+    return out
+
+
+# --- beech: the carved chests and wattle yards of the Carpathians -----------------------------------------------------
+# Bark: smooth pewter for life, faintly banded, with pale lichen. Wood: pinkish tan, freckled with rays.
+CBARK = {"h": "c0c1b8", "a": "a9aaa1", "b": "999a92", "c": "85877f", "d": "696b65", "k": "41423f", "l": "c9d0b5", "f": "7a5a42", "F": "b98f63", "K": "272725"}
+CWOOD = {"h": "dcb28c", "a": "c99b75", "b": "b68662", "c": "9b6d4c", "d": "744c35", "k": "452b20"}
+STAIN = {"h": "b5835a", "a": "7d4b31", "b": "693c28", "c": "54301f", "d": "3a2017"}
+
+FOLD = [".ddddd..", "dc...cd.", "k..d..k."]
+FUNGUS = ["..FFFF..", ".FhhhhF.", "FFFFFFFF", "ffffffff", ".kkkkkk."]
+
+
+def beech():
+    def bark(seed, marks, lichen=2):
+        r = random.Random(seed); img = blank(); col = [r.choice("aaabb") for _ in range(16)]
+        for x in range(16):
+            for y in range(16): img[y][x] = CBARK[col[x]]
+        for _ in range(9):                               # soft level bands
+            x, y, n, c = r.randrange(16), r.randrange(16), r.randint(3, 7), r.choice("hbcc")
+            for i in range(n): img[y][(x + i) % 16] = CBARK[c]
+        for _ in range(lichen): stamp(img, r.choice([[".ll", "lll", ".l."], ["ll.", ".ll"]]), r.randrange(16), r.randrange(16), CBARK)
+        for rows, x, y in marks: stamp(img, rows, x, y, {**CBARK, "h": CWOOD["h"]} if rows is FUNGUS else CBARK)
+        return img
+    out = {"beech_log": bark(3, []), "beech_log_fold": bark(5, [(FOLD, 4, 5)]), "beech_log_lichen": bark(7, [(["cdc"], 10, 12)], 5),
+           "beech_log_fungus": bark(9, [(FUNGUS, 1, 3), (FUNGUS, 7, 10)]),   # tinder fungus, once carried to light fires
+           "beech_thin": bark(21, [], 1), "beech_thin_fold": bark(22, [([".ddd.", "k.d.k"], 5, 6)], 1), "beech_thin_lichen": bark(23, [], 4),
+           "beech_log_top": rings(CWOOD, CBARK, 1.5), "stripped_beech_log_top": rings(CWOOD, None, 1.5)}
+    def freckle(img, seed, n, tall):
+        r = random.Random(seed)
+        for _ in range(n):
+            x, y = r.randrange(16), r.randrange(16); stamp(img, ["c", "c"] if tall else ["cc"], x, y, CWOOD)
+        return img
+    out["stripped_beech_log"] = freckle(grain(CWOOD, 4, "aabaahabaabaahaa", 5, "hb"), 5, 15, True)
+    img = blank()                                        # planks: split boards, each run with a moulding plane along its edge
+    for p in range(2):
+        for k, c in enumerate("haaaabcd"): fill(img, 0, p * 8 + k, 16, 1, CWOOD[c])
+        fill(img, 0, p * 8 + 5, 16, 1, CWOOD["c"]); fill(img, 0, p * 8 + 6, 16, 1, CWOOD["h"])
+    freckle(img, 9, 11, False)
+    for y in range(7): img[y][13] = CWOOD["d"]; img[y + 8][5] = CWOOD["d"]
+    out["beech_planks"] = img
+    # carved: bands cut with a V-gouge through a dark stain, down to pale wood
+    bands = ["hhhhhhhhhhhhhhhh", "................", "...hh......hh...", "..h..h....h..h..", ".h....h..h....h.", "h..hh..hh..hh..h", "h..hh..hh..hh..h", ".h....h..h....h.", "..h..h....h..h..",
+             "...hh......hh...", "................", "hhhhhhhhhhhhhhhh", "...h...h...h...h", "..hh..hh..hh..hh", ".hhh.hhh.hhh.hhh", "dddddddddddddddd"]
+    def carved(w, h, rows, x, y, seed=1):
+        r = random.Random(seed); img = [[STAIN[r.choice("aaab")] for _ in range(w)] for _ in range(h)]
+        return stamp(img, rows, x, y, STAIN)
+    out["beech_carving"] = carved(16, 16, bands, 0, 0)
+    door = carved(16, 32, [], 0, 0, 3)
+    zig = ["...h...h...h", "..h.h.h.h.h.", ".h...h...h.."]; saw = ["...h...h...h", "..hh..hh..hh", ".hhh.hhh.hhh"]
+    star = [".....hh.....", "....h..h....", "...h....h...", "..h..hh..h..", ".h..h..h..h.", "h..h.hh.h..h", ".h..h..h..h.", "..h..hh..h..", "...h....h...", "....h..h....", ".....hh....."]
+    for rows, y in ((saw, 2), (star, 6), (zig, 18), (star[2:9], 22)): stamp(door, rows, 2, y, STAIN)
+    for y in range(32): door[y][0], door[y][1], door[y][14], door[y][15] = STAIN["h"], STAIN["c"], STAIN["c"], STAIN["d"]
+    for y in (0, 15, 30): fill(door, 0, y, 16, 1, STAIN["h"]); fill(door, 0, y + 1, 16, 1, STAIN["d"])
+    stamp(door, ["hh", "dd"], 12, 17, CWOOD); out |= halves("beech", door)
+    img = carved(16, 16, star, 2, 3, 6)
+    for i in range(16): img[0][i] = img[i][0] = STAIN["h"]; img[15][i] = img[i][15] = STAIN["d"]
+    for i in range(1, 15): img[1][i] = img[14][i] = STAIN["c"]
+    for x, y in ((3, 3), (12, 3), (3, 12), (12, 12)): img[y][x] = None; img[y][x + (1 if x < 8 else -1)] = None
+    out["beech_trapdoor"] = img
+    img = blank()                                        # wattle: withies woven in and out of stakes
+    for y in range(16):
+        for x in range(16):
+            over = (x // 4 + y // 2) % 2; edge = x % 4 in (0, 3)
+            img[y][x] = CBARK[("a" if y % 2 == 0 else "c") if over else ("c" if y % 2 == 0 else "k")] if not edge else CBARK["b" if y % 2 == 0 else "d"]
+    out["beech_wattle"] = img
+    out["beech_leaves"] = foliage(17, (20, 20, 20, 15, 7), [["ll.", "lbb", ".bb"], [".ll", "bbl", "bb."], ["lbb", "bb."]], 12)
+    out["beech_sapling"] = stamp(blank(), ["................", ".......gg.......", "..gg..gGgg.gg...", ".gGgg.ggg.gGgg..", "..gggs.s.sggg...", "....ggssss..gg..", ".gg...gs...gGgg.", "gGggs..s.s.ggg..",
+                                           ".ggg.ssss.s.g...", "..g..ggs.gg.....", "....gGgsgGgg....", ".....g.s.gg.....", ".......s........", ".......s........", ".......s........", "......ssk......."],
+                                 0, 0, {"g": "639a45", "G": "98c665", "s": "9a9b93", "k": "4a4b47"})
     return out
 
 
@@ -224,7 +447,7 @@ def rgba(v):
 if __name__ == "__main__":
     import sys
     from PIL import Image
-    pics = aspen(); S = 8; cols = 5
+    pics = globals()[sys.argv[1]](); S = 8; cols = 7
     names = list(pics); rows = -(-len(names) // cols)
     sheet = Image.new("RGB", (cols * 266, rows * 266), (112, 132, 112))
     for n, name in enumerate(names):
@@ -235,4 +458,4 @@ if __name__ == "__main__":
             for b in range(1 if one else 2): t.paste(im, (a * 16, b * 16))
         t = t.resize((32 * S, 32 * S), 0) if not one else im.resize((256, 256), 0)
         sheet.paste(t, (n % cols * 266 + 5, n // cols * 266 + 5), t)
-    sheet.save(sys.argv[1]); print(names)
+    sheet.save(sys.argv[2]); print(names)

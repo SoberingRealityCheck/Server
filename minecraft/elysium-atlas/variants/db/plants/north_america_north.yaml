@@ -117,7 +117,7 @@ western_larch:
   range: "Interior Northwest: northern Rockies, Blue Mountains, eastern Cascades."
   render: 'ref("elysium_flora:western_larch")'
   crown_area: 54
-  sapling: spruce_sapling
+  sapling: elysium_flora:larch_sapling
 
 white_fir:
   name: White fir
@@ -752,8 +752,8 @@ tamarack:
   leaf_note: Soft light blue-green needles in tufts; deciduous, gold in autumn.
   autumn: "#d0a83a"
   range: Bogs and fens across the boreal forest.
-  render: 'tree("spruce_log", "birch_leaves", straight(6, 3, 0), sprucef(U(1, 2), U(0, 1), U(2, 3)))'
-  sapling: spruce_sapling
+  render: 'tree("elysium_flora:larch_log", "elysium_flora:larch_leaves", straight(6, 3, 0), sprucef(U(1, 2), U(0, 1), U(2, 3)))'
+  sapling: elysium_flora:larch_sapling
 
 paper_birch:
   name: Paper birch
@@ -812,7 +812,7 @@ american_beech:
   look: Smooth grey bark.
   render: 'ref("elysium_flora:american_beech")'
   crown_area: 156
-  sapling: oak_sapling
+  sapling: elysium_flora:beech_sapling
   stand_in: Elysium model, Terrestria rubber wood, oak leaves.
 
 yellow_birch:

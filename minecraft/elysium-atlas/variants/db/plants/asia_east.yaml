@@ -13,9 +13,8 @@ dahurian_larch:
   leaf_note: Soft light-green deciduous needles in tufts; gold in autumn.
   autumn: "#d0a83a"
   range: Permafrost taiga of eastern Siberia, the Greater Khingan and the Amur.
-  render: 'tree("spruce_log", "birch_leaves", straight(7, 3, 0), sprucef(U(1, 2), U(0, 1), U(2, 3)))'
-  sapling: spruce_sapling
-  stand_in: Birch leaves on a spruce trunk for the pale deciduous needles.
+  render: 'tree("elysium_flora:larch_log", "elysium_flora:larch_leaves", straight(7, 3, 0), sprucef(U(1, 2), U(0, 1), U(2, 3)))'
+  sapling: elysium_flora:larch_sapling
 
 siberian_larch:
   name: Siberian larch
@@ -25,9 +24,8 @@ siberian_larch:
   leaf_note: Light green deciduous needles in tufts.
   autumn: "#d0a83a"
   range: Altai, Sayan, Khangai and the north-facing slopes of the Mongolian forest steppe.
-  render: 'tree("spruce_log", "birch_leaves", straight(8, 3, 0), sprucef(U(1, 2), U(0, 1), U(2, 4)))'
-  sapling: spruce_sapling
-  stand_in: Birch leaves on a spruce trunk.
+  render: 'tree("elysium_flora:larch_log", "elysium_flora:larch_leaves", straight(8, 3, 0), sprucef(U(1, 2), U(0, 1), U(2, 4)))'
+  sapling: elysium_flora:larch_sapling
 
 japanese_larch:
   name: Japanese larch
@@ -37,9 +35,8 @@ japanese_larch:
   leaf_note: Blue-tinged light green deciduous needles.
   autumn: "#c8902e"
   range: Subalpine central Honshu; planted widely in Japan.
-  render: 'tree("spruce_log", "birch_leaves", straight(8, 3, 1), sprucef(U(1, 2), U(0, 1), U(2, 4)))'
-  sapling: spruce_sapling
-  stand_in: Birch leaves on a spruce trunk.
+  render: 'tree("elysium_flora:larch_log", "elysium_flora:larch_leaves", straight(8, 3, 1), sprucef(U(1, 2), U(0, 1), U(2, 4)))'
+  sapling: elysium_flora:larch_sapling
 
 siberian_pine:
   name: Siberian pine
@@ -338,9 +335,8 @@ japanese_beech:
   leaf: fresh_green
   leaf_note: Thin bright green wavy-edged leaves.
   range: Montane forest of Japan, especially the snowy Sea of Japan side.
-  render: 'tree("terrestria:rubber_log", "oak_leaves", fancy(7, 4, 0), fancyf(2, 4, 4), size=FANCY_SIZE)'
-  sapling: oak_sapling
-  stand_in: Pale oak log for the smooth grey bark.
+  render: 'tree("elysium_flora:beech_log", "elysium_flora:beech_leaves", fancy(7, 4, 0), fancyf(2, 4, 4), size=FANCY_SIZE)'
+  sapling: elysium_flora:beech_sapling
 
 amur_linden:
   name: Amur linden
@@ -440,8 +436,8 @@ siberian_elm:
   leaf: "#5e9440"
   leaf_note: Small rough dark green leaves.
   range: Sandy plains, steppe valleys and the North China Plain.
-  render: 'tree("oak_log", "oak_leaves", forking(4, 2, 1), blob(2, 2, 0))'
-  sapling: oak_sapling
+  render: 'tree("elysium_flora:elm_log", "elysium_flora:elm_leaves", forking(4, 2, 1), blob(2, 2, 0))'
+  sapling: elysium_flora:elm_sapling
 
 chinese_scholar_tree:
   name: Pagoda tree

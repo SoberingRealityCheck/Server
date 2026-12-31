@@ -119,6 +119,9 @@ public final class ElysiumFlora implements ModInitializer {
         });
 
         OwnWood.register("aspen", "latillas", "quaking_aspen", MapColor.SAND, MapColor.SAND, MapColor.COLOR_CYAN);
+        OwnWood.register("larch", "fretwork", "small_larch", MapColor.TERRACOTTA_BROWN, MapColor.COLOR_ORANGE, MapColor.COLOR_GREEN);
+        OwnWood.register("elm", "lattice", "small_elm", MapColor.COLOR_BROWN, MapColor.TERRACOTTA_YELLOW, MapColor.COLOR_RED);
+        OwnWood.register("beech", "carving", "small_beech", MapColor.STONE, MapColor.TERRACOTTA_WHITE, MapColor.COLOR_BROWN);
 
         MULTI_STEM = Registry.register(BuiltInRegistries.TRUNK_PLACER_TYPE, id("multi_stem"),
                 make(TrunkPlacerType.class, MultiStemTrunkPlacer.CODEC));

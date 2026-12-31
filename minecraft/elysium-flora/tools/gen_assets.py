@@ -497,6 +497,16 @@ TREES = {
     "quaking_aspen": tree(simple(f"{NS}:thin_aspen_log"), multi_stem(8, 4, 1, 0, 0.08, 0.0),
                           f"{NS}:aspen_leaves", {"type": "minecraft:blob_foliage_placer", "radius": 2, "offset": 0, "height": 4},
                           [stubs("thin_aspen_log", 0.25, 0.5, 1, 0.3)]),
+    # What a sapling of our own larch, elm and beech grows into.
+    "small_larch": tree(simple(f"{NS}:thin_larch_log"), multi_stem(8, 4, 1, 0, 0.03, 0.0),
+                        f"{NS}:larch_leaves", {"type": "minecraft:spruce_foliage_placer", "radius": uniform(1, 2), "offset": uniform(0, 1), "trunk_height": uniform(2, 3)},
+                        [stubs("thin_larch_log", 0.2, 0.2, 1, 0.1)]),
+    "small_elm": tree(simple(f"{NS}:thin_elm_log"), multi_stem(5, 3, uniform(1, 2), 0, 0.25, 0.4),
+                      f"{NS}:elm_leaves", {"type": "minecraft:blob_foliage_placer", "radius": 2, "offset": 0, "height": 3},
+                      [stubs("thin_elm_log", 0.3, 0.5, 1, 0.6)]),
+    "small_beech": tree(simple(f"{NS}:thin_beech_log"), multi_stem(6, 3, 1, 0, 0.05, 0.2),
+                        f"{NS}:beech_leaves", {"type": "minecraft:blob_foliage_placer", "radius": 2, "offset": 0, "height": 4},
+                        [stubs("thin_beech_log", 0.35, 0.3, 2, 0.2)]),
     # Grey alder / hazel clump: 3-5 thin stems from a 3x3 stool, each with its own small leaf clump.
     "alder_clump": tree(simple(f"{NS}:thin_oak_log"), multi_stem(4, 2, uniform(3, 5), 1, 0.35, 0.2),
                         "oak_leaves", {"type": "minecraft:blob_foliage_placer", "radius": 1, "offset": 0, "height": 2},

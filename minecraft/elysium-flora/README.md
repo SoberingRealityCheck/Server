@@ -12,9 +12,12 @@ The same for the flora mods' natural woods (22 blocks), each only where its mod 
 
 ## Our own woods
 
-For trees the pack has no wood for. Each is drawn from the real tree, and its worked blocks from one building tradition the other woods don't cover. `OwnWood.java` registers a wood, `tools/wood_art.py` draws it (`python3 tools/wood_art.py SHEET.png` to look at it), `tools/own_woods.py` writes its models, drops and recipes from vanilla birch's. No block may be renamed or removed once it is live.
+For trees the pack has no wood for. Each is drawn from the real tree, and its worked blocks from one building tradition the other woods don't cover. `OwnWood.java` registers a wood, `tools/wood_art.py` draws it (`python3 tools/wood_art.py aspen SHEET.png` to look at it), `tools/own_woods.py` writes its models, drops and recipes from vanilla birch's. No block may be renamed or removed once it is live.
 
-- **Aspen** (quaking aspen; northern New Mexico): bark with eyes and brows where branches fell, mixed at random on each side of a log, and now and then a sheep cut by a shepherd; planks of peeled poles (latillas) and a herringbone of them; a door and shutter in worn blue paint with turned spindles; a coyote fence of uneven poles. Not made yet: signs, shelf, boats.
+Style: vanilla's. Few close tones, soft clusters, one simple shape a block; the tradition shows in shapes and colors, not in fine detail. Set a new wood beside birch, oak and cherry in game before calling it done. The shader bleaches pale woods, so keep them greyer than they should look.
+
+- **Aspen** (quaking aspen; northern New Mexico): cream-green bark with an eye or scar where a branch fell, mixed at random on each side of a log; planks of peeled poles (latillas) and a herringbone of them; a sun-faded blue door and shutter with plain bars; a coyote fence of uneven poles.
+- **Larch, elm, beech**: first drafts, to be redrawn in the same style. Not made yet for any of the four: signs, shelf, boats.
 
 `elysium_flora:maple_leaves` and `red_maple_leaves` (for *Acer rubrum*, so it can turn red beside gold sugar maples): maple leaves the atlas can color by region and season. Both mods' own maple leaves are red, orange or yellow all year. They drop Wilder Wild's maple saplings.
 
