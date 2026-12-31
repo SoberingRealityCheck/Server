@@ -110,25 +110,43 @@ def thorn(k,w,h,rng):
         for x in range(a.shape[1]):
             if x%4==1 and h>1:a[-1,x,:3]=MOS[5]
     return a
+def rings(p):
+    """open mail like the game's own: every other pixel is a hole, solid along the top edge and over the shoulder"""
+    def g(k,w,h,rng):
+        a=p(k,w,h,rng).copy()
+        if k in'TD':return a
+        for y in range(1,a.shape[0]):
+            for x in range(a.shape[1]):
+                if (x+y)%2==0:a[y,x,3]=0
+        return a
+    return g
 def chain():
-    """Hermit, from the overgrown ruins: long shaggy habit worn over old mail, one arm bare to the rings, brambles for a belt, a cloth over the mouth."""
-    f=G(7);body(f,shirt=MOS[1:6],pants=MOS[0:5]);f.as_('H')                                      # only a cloth over nose and mouth: two halves meeting on the nose, a torn point, mail along the jaw
-    co=lambda c,m=3.6:cl(MOS,c,m,e=MOS[5])
-    for s in(1,-1):f.box('head',*((0,22.6,4.8,4.6,27,5.2) if s>0 else(-4.6,22.6,4.8,0,27,5.2)),co([0,1,1,2] if s>0 else [2,1,1,0],3.8),r=[('y',13*s)],piv=(0,25,5.2),faces='FRLTD')
-    f.box('head',-4.6,24.4,-4.5,4.6,26.8,4.4,lambda k,w,h,rng:roll(MOS,3.4)(k,w,h,rng),faces='RLB')
-    for s in(1,-1):f.box('head',*((4.45,23.3,-1.4,4.95,25,4.6) if s>0 else(-4.95,23.3,-1.4,-4.45,25,4.6)),mailp(cut=[0,1,0]),r=[('z',5*s)],piv=(s*4.6,25,0))
-    f.box('head',-1,24.8,-5.2,1,26.8,-4.5,roll(MOS,4.2));pn(f,'head',0,21.2,1.7,25.2,4.7,co([0,1]),rx=12,rz=7,back=True,t=.3);pn(f,'head',-1.5,22.4,0,25.2,4.7,co([1,0],3.2),rx=15,rz=-7,back=True,t=.3)
-    f.as_('C');th=thorn;coat(f,MOS,mid=3,lo=17,cut=(1,0,2,0,1))
-    ml=lambda c:mailp(cut=c)
-    f.box('body',-4.65,13,-2.7,4.65,24.3,2.75,ml(None));lb(f,'rarm',3.7,15.4,-2.7,8.8,24.8,2.75,ml([1,0,2,0,1]),rz=2);lb(f,'rarm',3.55,20.4,-2.85,9.1,24.9,3,ml([2,0,1,0,2,1]),rz=-7,piv=(5,25,0))
-    m=lambda c,mm=3.6:cl(MOS,c,mm,e=MOS[5])
-    tops(f,MOS,'l',4);lb(f,'larm',3.45,12.6,-3,9.2,21.8,3.4,m([4,1,0,3,0,2,1]),rz=6)
-    pn(f,'body',-3.6,14.4,4.9,24.4,3.1,m([5,3,2,0,1,0,2,0,1]),rx=4,rz=-7);pn(f,'body',-3.8,13.4,4.9,24.4,2.6,m([4,2,3,0,1,2,0,1,0]),rx=1,rz=-7,back=True,t=.3)
-    two(f,'arm',3.7,12.4,-2.6,8.6,15,2.6,roll(LEA,3));neck(f,MOS,3.8,True)
-    f.as_('L');baggy(f,MOS,2.4,.4)
-    two(f,'leg',-.2,7.6,-2.8,5,12.1,2.9,ml([2,0,1,3,0,1]),rz=3);panels(f,lambda c:m([v*2 for v in c],3.3),1.8,1.2,8)
-    f.box('body',-4.9,11.2,-3,4.9,12.6,3.2,th);f.box('body',-4.9,11.6,3.05,4.9,12.8,3.75,th,r=[('z',7)]);f.box('body',1.6,7.4,3.5,2.8,12,4.1,roll(STR,4),r=[('z',5)])
-    f.as_('B');wrapboots(f,LEA,MOS,4.4);return f
+    """Hermit, from the overgrown ruins, dressed to go unseen: one close layer of blackened mail over dark moss wool, tight sleeves and trousers, a short cowl on one shoulder, a bramble cord, a cloth over the mouth."""
+    f=G(7);body(f,shirt=SK,pants=SK);f.as_('H')                                      # only a cloth over nose and mouth: two halves meeting on the nose, a torn point, mail along the jaw
+    co=lambda c,m=3:cl(MOS,c,m,e=MOS[4])
+    for s in(1,-1):f.box('head',*((0,22.6,4.8,4.6,27,5.2) if s>0 else(-4.6,22.6,4.8,0,27,5.2)),co([0,1,0,1] if s>0 else [1,0,1,0],3),r=[('y',13*s)],piv=(0,25,5.2),faces='FRLTD')
+    f.box('head',-4.6,24.4,-4.5,4.6,26.8,4.4,lambda k,w,h,rng:roll(MOS,2.7)(k,w,h,rng),faces='RLB')
+    for s in(1,-1):f.box('head',*((4.45,23.3,-1.4,4.95,25,4.6) if s>0 else(-4.95,23.3,-1.4,-4.45,25,4.6)),mailp(cut=[0,1,0],mid=1.7),r=[('z',5*s)],piv=(s*4.6,25,0))
+    f.box('head',-1,24.8,-5.2,1,26.8,-4.5,roll(MOS,3.2));pn(f,'head',0,21.2,1.7,25.2,4.7,co([0,1],2.9),rx=12,rz=7,back=True,t=.3);pn(f,'head',-1.5,22.4,0,25.2,4.7,co([1,0],2.6),rx=15,rz=-7,back=True,t=.3)
+    f.as_('C');ml=lambda c=None,m=2:rings(mailp(cut=c,mid=m))       # open rings straight over the skin, as the old mail was
+    m=lambda c,mm=2.6:cl(MOS,c,mm,e=MOS[4])
+    f.box('body',-4.31,11.6,-2.31,4.31,14.6,2.31,cloth4(MOS,mid=2,folds=(.5,-.4,.3,-.5,.4,-.6,.2,0)))
+    lb(f,'larm',3.68,14.6,-2.33,8.33,24.33,2.33,cloth4(MOS,mid=2.2,folds=(.5,-.4,.3,-.6,.4)))
+    f.box('body',-4.36,13.6,-2.36,4.36,24.3,2.36,ml([0,1,0,2,1,0,0,1,0]))
+    lb(f,'rarm',3.66,15,-2.36,8.36,24.36,2.36,ml([1,0,2,0,1]))
+    two(f,'arm',3.6,12.4,-2.43,8.43,16,2.43,roll(LEA,2.6))
+    # the cowl: a slim roll at the neck, one flap over the left shoulder, a short point front and back
+    f.box('body',-4.3,22.7,-2.7,4.3,24.7,3,roll(MOS,2.5),r=[('x',7)],piv=(0,24,-2.5))
+    lb(f,'larm',3.55,19.4,-2.55,8.7,24.7,2.6,m([2,0,1,3,1]),rz=-3,piv=(5,24.6,0))
+    pn(f,'body',-.6,17.4,4.3,23.6,2.55,m([4,3,1,0,1]),rx=2,rz=-6);pn(f,'body',-.8,16.4,4.3,23.6,2.45,m([4,2,1,0,1]),rx=1,rz=-6,back=True,t=.3)
+    f.as_('L');wl=lambda:cloth4(MOS,mid=2,folds=(.5,-.4,.3,-.6,.4));lb(f,'lleg',-.05,1.2,-2.31,4.31,12.1,2.31,wl());lb(f,'rleg',-.05,1.2,-2.31,4.31,7.4,2.31,wl())
+    lb(f,'rleg',-.1,6.4,-2.37,4.37,12.1,2.37,ml([1,2,0,1]))
+    f.box('body',-4.5,11.2,-2.6,4.5,12.3,2.6,thorn)
+    pn(f,'lleg',.6,6.6,4.4,11.8,2.4,m([2,0,1,3],2.7),rx=4,rz=4);pn(f,'lleg',0,5.8,4.4,11.8,2.35,m([3,1,0,2],2.5),rx=4,rz=4,back=True,t=.3)
+    lb(f,'rleg',4.35,5.6,-.9,4.95,10.4,.6,form(LEA,mid=2.6,power=1.6),rz=1);lb(f,'rleg',4.3,10.2,-.6,5,11.8,.3,form(IRON,mid=2.6,power=1.6),rz=1)      # a knife, flat on the thigh
+    f.as_('B');two(f,'leg',-.08,0,-2.36,4.36,4.6,2.36,roll(LEA,2.4));two(f,'leg',-.12,0,-2.45,4.45,1.1,2.8,form(LEA,mid=2.3,power=1.4))
+    two(f,'leg',-.12,3.5,-2.44,4.45,4.6,2.44,roll(MOS,2.5));two(f,'leg',-.1,1.9,-2.41,4.41,2.9,2.41,roll(MOS,2.2))                                          # moss binding
+    return f
 def copper():
     """Coppersmith, from island workshops: a Greek crested helmet, a breastplate gone green, a key-hemmed drape thrown over one shoulder."""
     f=G(2);body(f,shirt=AEG[1:6],pants=LEA[1:6]);f.as_('H')
@@ -332,7 +350,7 @@ def adamant():
     f.as_('B');wrapboots(f,ADA,WINE,4.6);two(f,'leg',.4,.8,2.2,4.2,4.8,3.4,a([2,0,0,2]),rx=-5);return f
 NEW=[('Leather',leather),('Sturdy Leather',sturdy),('Chainmail',chain),('Copper',copper),('Iron',iron),('Gold',gold),('Diamond',diamond),('Electrum',electrum),('Adamant',adamant)]
 import v11
-leather.bare=True;sturdy.bare=True;gold.bare=True                                       # the player's own arms show
+leather.bare=True;sturdy.bare=True;gold.bare=True;chain.bare=True                                       # the player's own arms show
 SETS=dict(NEW+v11.SETS);DYE={'Leather':dict(H=[TAT],C=[TAT],L=[TAT],B=[TAT]),'Sturdy Leather':dict(H=[MUST],C=[MUST],L=[MUST],B=[OAT]),'Chainmail':dict(H=[MOS],C=[MOS],L=[MOS],B=[MOS]),
  'Copper':dict(H=[AEG],C=[AEG],L=[AEG],B=[AEG]),'Iron':dict(H=[OCH],C=[OCH],L=[OCH],B=[OCH]),'Gold':dict(H=[BONE],C=[BONE],L=[BONE],B=[BONE]),'Diamond':dict(H=[SLA],C=[SLA],L=[SLA],B=[SLA]),
  'Electrum':dict(H=[NIT],C=[NIT],L=[NIT],B=[NIT]),'Adamant':dict(H=[WINE],C=[WINE],L=[WINE],B=[WINE]),'Steel':dict(H=[IND],C=[IND],L=[IND],B=[IND]),
