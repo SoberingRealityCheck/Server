@@ -238,7 +238,7 @@ def silk(pal,mid=4,amp=1.1,per=5.5,lean=0,o=0,hem=None,keep=None,drop=None):
         return a
     return edge(p,hem) if hem is not None else p
 def electrum():
-    """Pilgrim, from the desert shrines: night-blue robe to the ankles, bell sleeves, a veil, and a pale metal moth spread over the chest."""
+    """Pilgrim, from the desert shrines: pale plate over a short night-blue robe, a veil, and a moth spread over the breastplate."""
     f=G(11);body(f,shirt=NIT[1:6],pants=NIT[0:5]);f.as_('H')
     cap(f,NIT,['34454343','45565443','4......3','3......3','3......3','45555554','34455443','.234432.'],side=silk(NIT,3.6,.8,6),x=4.6,y1=32.7,z=4.6)
     pn(f,'head',-4.4,22.2,4.4,27.2,4.7,silk(NIT,4,.8,5,hem=ELE[4],drop=[1,0,0,0,0,0,0,0,1]),rx=5)
@@ -250,9 +250,13 @@ def electrum():
     for s in(1,-1):
         for i,(x,y,a) in enumerate(((1,31.4,38),(2.7,32.8,14))):f.box('head',s*x-.5,y,4.7,s*x+.5,y+2.2,5.2,form(ELE,mid=5+i,power=1),r=[('z',-a*s)],piv=(s*x,y,5))
     f.as_('C')
-    f.box('body',-4.45,11.2,-2.45,4.45,24.3,2.45,silk(NIT,3.4,.8,6));two(f,'arm',3.85,16,-2.45,8.45,24.35,2.45,silk(NIT,3.4,.8,5));two(f,'arm',3.7,21.4,-2.75,8.7,24.9,2.8,silk(NIT,4,.8,5),rz=-5,piv=(5,25,0))
+    f.box('body',-4.45,11.2,-2.45,4.45,24.3,2.45,silk(NIT,3.4,.8,6));two(f,'arm',3.85,16,-2.45,8.45,24.35,2.45,silk(NIT,3.4,.8,5));two(f,'arm',3.75,21.4,-2.6,8.6,24.4,2.6,silk(NIT,4,.8,5))
     n=lambda c,m=3.8:silk(NIT,m,.9,5,hem=ELE[4],drop=c)
-    two(f,'arm',3.55,16.6,-2.8,8.9,21.8,2.9,silk(NIT,3.8,.8,5),rz=3);two(f,'arm',3.45,10.9,-3,9.4,17.3,3.5,n(None),rz=6)
+    two(f,'arm',3.5,16.4,-2.85,9,21.8,3,n(None),rz=4)
+    P=lambda c=None,m=3.1,se=():edge(form(ELE,seams=se,mid=m,power=2.4,hi=(.45,.32),cut=c),ELE[6])
+    two(f,'arm',3.75,12.3,-2.6,8.55,15.3,2.6,P(None,3.3));two(f,'arm',3.6,14.7,-2.8,8.9,17.4,2.85,P([1,0,0,0,1],3.7),rz=4)
+    # breastplate and back plate, a band darker than the wings on them, then two waist lames
+    f.box('body',-4.3,17,-2.8,4.3,23.4,2.95,P([2,1,0,0,0,0,0,1,2],1.7));f.box('body',-4.4,14.6,-2.75,4.4,17.6,2.85,P(None,2.9));f.box('body',-4.55,12.6,-2.85,4.55,15.2,2.95,P(None,2.5))
     f.box('body',-1,14.6,3,1,23,4,hand(['676','565','474','565','474','363'],ELE,form(ELE,mid=4)));
     WG=['77666.','676567','561176','561176','456765','.34554'];LW=['56665','56116','5611.','.455.','..3..']
     for s in(1,-1):
@@ -261,12 +265,11 @@ def electrum():
         f.box('body',*((.5,14.4,2.9,4.6,18.8,3.3) if s>0 else(-4.6,14.4,2.9,-.5,18.8,3.3)),w(LW),r=[('z',-10*s),('y',8*s)],piv=(s*.6,18,3.1),faces='FB')
         f.box('body',*((.1,17.6,-2.9,4.6,23,-2.5) if s>0 else(-4.6,17.6,-2.9,-.1,23,-2.5)),w(WG),r=[('z',8*s)],piv=(s*.4,20,-2.7),faces='FB')
         f.box('body',*((.1,13.8,-2.85,4,18.2,-2.45) if s>0 else(-4,13.8,-2.85,-.1,18.2,-2.45)),w(LW),r=[('z',-8*s)],piv=(s*.4,18,-2.7),faces='FB')
-    lb(f,'larm',3.5,20,-2.9,9.3,22.6,3.1,e([1,0,2,0,1,0],3.4),rz=8);lb(f,'larm',3.5,21.8,-3,9,24.9,3.2,e(),rz=-8,piv=(5,25,0));f.box('body',-4.7,22.8,-2.95,4.7,25,3.8,roll(NIT,3.9),r=[('x',7)],piv=(0,24,-2.9))
-    f.as_('L');baggy(f,NIT,2.6,.2);panels(f,lambda c:n(None),.7,.4,10)
-    for s in'lr':lb(f,s+'leg',4.3,.8,-2.8,4.7,12.2,2.8,n(None,3.6),rz=8)
-    f.box('body',-4.85,11,-2.95,4.85,13,3.2,e());pn(f,'tailf',-1.7,3.6,1.7,11.6,3.7,silk(NIT,4.8,.6,4,hem=ELE[5]),rx=9)
-    lb(f,'rleg',.7,7,-2.8,5.3,11.9,3.4,e([2,1,0,0,1]),rz=7)
-    f.as_('B');wrapboots(f,LEA,NIT,3.6);two(f,'leg',.4,.8,2.4,4.1,3.6,3.3,e(),rx=-4);return f
+    lb(f,'larm',3.6,18,-2.95,9.2,20.7,3.1,P([1,0,0,0,0,1],2.8),rz=9);lb(f,'larm',3.5,20,-2.95,9.3,22.6,3.15,P([0,0,1,1,0,0],3.2),rz=8);lb(f,'rarm',3.6,20.4,-2.9,8.9,22.6,3,P([1,0,0,0,0,1],2.9),rz=7);lb(f,'rarm',3.55,21.9,-2.95,8.7,24.9,3.1,e(),rz=-7,piv=(5,25,0));lb(f,'larm',3.5,21.8,-3,9,24.9,3.2,e(),rz=-8,piv=(5,25,0));f.box('body',-4.7,22.8,-2.95,4.7,25,3.8,roll(NIT,3.9),r=[('x',7)],piv=(0,24,-2.9))
+    f.as_('L');baggy(f,NIT,2.6,.2);panels(f,lambda c:n(None),5,4.6,10)
+    f.box('body',-4.85,11,-2.95,4.85,13,3.2,e());pn(f,'tailf',-1.7,4,1.7,11.6,3.7,silk(NIT,4.8,.6,4,hem=ELE[5]),rx=9)
+    for s in'lr':lb(f,s+'leg',1.4,6.2,-2.9,5.5,9.4,3.1,P([1,0,0,1],2.8),rz=9);lb(f,s+'leg',1.2,8.7,-2.85,5.2,12.1,3.2,P(None,3.6),rz=6)
+    f.as_('B');wrapboots(f,LEA,NIT,3.6);two(f,'leg',-.15,1.4,-2.55,4.2,4.4,2.6,P(None,2.9));two(f,'leg',.3,1.2,2.4,3.9,6.2,3.2,P([1,0,0,1],3.8),rx=-3);return f
 def adamant():
     """Old-world knight, from the ring: black ribbed plate with pointed arches, swept shoulders and a high collar, wine cloth in rags."""
     f=G(12);body(f,shirt=WINE[1:6],pants=WINE[0:5]);f.as_('H')
@@ -304,7 +307,7 @@ leather.bare=True;sturdy.bare=True                                       # the p
 SETS=dict(NEW+v11.SETS);DYE={'Leather':dict(H=[TAT],C=[TAT],L=[TAT],B=[TAT]),'Sturdy Leather':dict(H=[MUST],C=[MUST],L=[MUST],B=[OAT]),'Chainmail':dict(H=[MOS],C=[MOS],L=[MOS],B=[MOS]),
  'Copper':dict(H=[AEG],C=[AEG],L=[AEG],B=[AEG]),'Iron':dict(H=[OCH],C=[OCH],L=[OCH],B=[OCH]),'Gold':dict(H=[BONE],C=[BONE],L=[BONE],B=[BONE]),'Diamond':dict(H=[SLA],C=[SLA],L=[SLA],B=[SLA]),
  'Electrum':dict(H=[NIT],C=[NIT],L=[NIT],B=[NIT]),'Adamant':dict(H=[WINE],C=[WINE],L=[WINE],B=[WINE]),'Steel':dict(H=[IND],C=[IND],L=[IND],B=[IND]),
- 'Hepatizon':dict(H=[COT],C=[COT],L=[SAND],B=[OAT]),'Shakudo':dict(H=[SAGE],C=[OAT,BONE],L=[SAGE],B=[OAT])}
+ 'Hepatizon':dict(H=[COT],C=[COT],L=[SAND],B=[OAT]),'Shakudo':dict(H=[SAGE],C=[OAT,SAGE],L=[SAGE],B=[OAT])}
 if __name__=='__main__':
     import sys
     im=Image.new('RGB',(5*400,4*520),(203,205,196));pose(IDLE)

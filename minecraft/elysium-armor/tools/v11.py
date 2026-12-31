@@ -114,8 +114,8 @@ def hepatizon():
     f.as_('B');wrapboots(f,LEA,OAT,4.4);two(f,'leg',.5,1.2,2.5,4,4.2,3.4,sh([1,0,0,1]),rx=-5)
     return f
 def shakudo():
-    """Healer, the cloth one: half-cape on one arm, laced black plates on the other, full trousers, trailing sash."""
-    f=G(3);body(f,shirt=BONE[1:6],pants=SAGE[0:5]);f.as_('H')
+    """Healer: laced black plate nearly all over, a short beige drape on one shoulder, trailing sash."""
+    f=G(3);body(f,shirt=SHK[0:5],pants=SHK[0:5]);f.as_('H')
     f.box('head',-4.8,28.2,-4.8,4.8,33,4.9,hand(['35677542','24566431','12333210','67777776','5......5'],SHK,form(SHK,seams=(.5,),mid=3,power=4.4,hi=(.45,.3))))
     f.box('head',-3.3,32.8,-3.3,3.3,34,3.3,form(SHK,mid=3.6,power=3))
     ng=lambda:edge(form(SHK,mid=2.8,power=3.4),SHK[5])
@@ -124,24 +124,25 @@ def shakudo():
     f.box('head',-4.6,23.7,-4.6,4.6,26.8,4.9,roll(SAGE,3.4))
     f.box('head',-4.55,26,-4.65,4.55,28.6,1.4,roll(SAGE,2.8))
     for s in(1,-1):f.box('head',-.9+s*.3,30.6,5,.9+s*.3,35.2,5.45,form(SHK,mid=6,power=1,rim=False),r=[('z',-38*s)],piv=(0,31,5.2),faces='FBRLT')
-    f.as_('C');coat(f,BONE,mid=4,lo=14)
-    two(f,'arm',3.6,13.6,-2.9,9,18.6,3.1,cloth4(BONE,mid=4,folds=(.9,-.6,.4,-1)),rz=3)
+    f.as_('C');coat(f,SHK,mid=1.3,lo=14)
+    two(f,'arm',3.65,13.8,-2.6,8.6,18.6,2.7,cloth4(SHK,mid=1.4,folds=(.6,-.6,.4,-.8)))
     lc=lambda k,a:[a.__setitem__((y,slice(1,None,3),slice(0,3)),SAGE[4]) for y in range(1,a.shape[0],2)] if k in'FBRL' else None
     pl=lambda c=None,d=None:edge(form(SHK,mid=2.7,power=4.4 if d is None else 3.6,hi=(.42,.35),cut=c),SHK[5])
     f.box('body',-4.5,18.8,-2.8,4.5,22.6,3.1,pl());f.box('body',-4.4,16.2,-2.9,4.4,19.4,3.3,pl(d=lc));f.box('body',-4.3,13.6,-2.85,4.3,16.8,3.1,pl(d=lc))
     lb(f,'rarm',3.5,16.8,-2.85,9.4,19.6,3.1,pl([1,0,0,0,0,1],lc),rz=10);lb(f,'rarm',3.5,19.2,-2.95,9.3,22.2,3.2,pl(None,lc),rz=6);lb(f,'rarm',3.5,21.8,-3.05,9,24.9,3.3,pl(),rz=-9,piv=(5,25,0))
-    two(f,'arm',3.7,12.3,-2.6,8.6,15,2.6,pl())
+    two(f,'arm',3.65,12.3,-2.65,8.7,14.8,2.7,pl());two(f,'arm',3.6,14.4,-2.85,8.9,17,2.95,pl([1,0,0,0,0,1],lc),rz=4)
+    f.box('body',-3.6,20.2,2.9,3.6,23.4,3.6,form(SHK,mid=3.4,power=3,hi=(.45,.35)))
+    lb(f,'larm',3.5,16.8,-2.85,9.3,19.6,3.1,pl([1,0,0,0,0,1],lc),rz=10)
     oc=lambda c,m=4.1:cloth4(OAT,mid=m,cut=c,folds=(.9,-.5,.5,-1.1,.3,.8,-.8,.1))
     # half-cape: a shoulder slab, a long fall outside the arm, slanted fronts turned on the corner
-    lb(f,'larm',3.4,20.6,-2.95,9.1,25,3.2,oc(None,4.4),rz=-6,piv=(5,25,0));lb(f,'larm',3.4,12.2,-3,9.2,21.2,3.4,edge(oc([4,3,1,2,0,1,0]),OAT[6]),rz=6)
-    pn(f,'body',-3.4,16.4,4.8,24.4,3.35,edge(oc([4,3,2,2,1,0,0,1]),OAT[6]),rx=4,rz=-8);pn(f,'body',-3.4,15.4,4.8,24.4,2.7,edge(oc([4,3,2,2,1,0,0,1]),OAT[6]),rx=1,rz=-8,back=True,t=.3)
-    f.box('body',-5,22.4,-2.95,5,25.2,4.3,roll(OAT,4),r=[('x',10),('z',-4)],piv=(0,24,-2.9));f.box('body',-4.4,24.4,-2.8,4.4,26,4,roll(OAT,4.4,2),r=[('x',6),('z',3)],piv=(0,25,0))
-    f.as_('L');baggy(f,BONE,4,1.2)
+    lb(f,'larm',3.4,21.6,-2.95,9.1,25,3.2,oc(None,4.4),rz=-6,piv=(5,25,0));lb(f,'larm',3.4,18.6,-2.98,9.2,22.2,3.35,edge(oc([1,0,2,1,0,1,0]),OAT[6]),rz=8)
+    f.box('body',-5,22.4,-2.95,5,25.2,4.3,roll(SAGE,3.6),r=[('x',10),('z',-4)],piv=(0,24,-2.9));f.box('body',-4.4,24.4,-2.8,4.4,26,4,roll(OAT,4.4,2),r=[('x',6),('z',3)],piv=(0,25,0))
+    f.as_('L');baggy(f,SHK,1.5,.2)
     sg=lambda c,m=3.5:edge(cloth4(SAGE,mid=m,cut=c,folds=(.9,-.6,.5,-1,.2)),SAGE[5])
     pn(f,'lleg',.6,3,4.8,12.2,2.9,sg([0,2,0,1]),rx=11,rz=4);pn(f,'lleg',0,2.2,5,12.2,2.5,sg([1,0,2,0,3]),rx=8,rz=4,back=True);pn(f,'rleg',-4.8,4.6,-.2,12.2,2.5,sg([2,0,1,3,0]),rx=8,rz=-5,back=True)
-    lb(f,'rleg',.7,5.6,-2.9,5.7,8.8,3.5,pl([1,0,0,0,1],lc),rz=9);lb(f,'rleg',.7,8.4,-2.8,5.2,12,3.2,pl(None,lc),rz=6)
+    lb(f,'rleg',.7,5.6,-2.9,5.7,8.8,3.5,pl([1,0,0,0,1],lc),rz=9);lb(f,'rleg',.7,8.4,-2.8,5.2,12,3.2,pl(None,lc),rz=6);lb(f,'lleg',1.4,6.4,-2.85,5.6,9.2,2.8,pl([1,0,0,0,1],lc),rz=9);lb(f,'lleg',1.2,8.7,-2.75,5.2,12,2.75,pl(None,lc),rz=6)
     f.box('body',-4.75,11.1,-2.9,4.75,13.8,3.15,roll(SAGE,3.4));f.box('body',-3.6,10.4,3,-1.6,13.4,3.8,roll(SAGE,4.2));pn(f,'tailf',-3.4,6.4,-1.8,11.4,3.3,sg([1,0],4),rx=7,rz=-4)
-    f.as_('B');wrapboots(f,LEA,OAT,4.4);two(f,'leg',.5,1.2,2.5,4,4.2,3.4,pl([1,0,0,1]),rx=-5)
+    f.as_('B');wrapboots(f,LEA,OAT,4.4);two(f,'leg',-.12,1.5,-2.55,4.3,4.6,2.6,pl());two(f,'leg',.4,1.2,2.5,4,6,3.3,pl([1,0,0,1]),rx=-4)
     return f
 def flatcloak(f,pal=OCH):
     """placeholder cloak built to the same rule; the real one is made in its own thread"""
