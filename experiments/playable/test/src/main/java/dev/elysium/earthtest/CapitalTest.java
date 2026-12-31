@@ -1,5 +1,9 @@
 package dev.elysium.earthtest;
 
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.village.poi.PoiTypes;
+import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -69,16 +73,18 @@ public final class CapitalTest extends GearTest {
         int far = city ? 7 : 2, reach = city ? 340 : 110;
         // Three nations never fell: there it is people one meets, not the dead.
         boolean lives = Set.of("WagonCity", "HearthCity", "TwinCity").contains(kind);
-        Set<BlockPos> beds = new HashSet<>();
+        Set<BlockPos> beds = new HashSet<>(), bells = new HashSet<>();
         for (int i = -far; i <= far; i++) for (int k = -far; k <= far; k++) {
             BlockPos at = middle.offset(48 * i, 20, 48 * k);
             goTo(at);
             ticks(5);
             on(() -> { cubes().cubes().forEach(c -> c.blockEntities().forEach((pos, e) -> {
                 String id = id(e.getBlockState().getBlock());
-                if (id.endsWith("_bed")) beds.add(pos.immutable());
                 if (id.endsWith("trial_spawner") || id.startsWith("envelope:")) found.putIfAbsent(pos.immutable(), id);
-            })); return null; });
+            }));
+            // Beds and bells by the game's own list, which villagers go by.
+            if (lives) for (var kindOf : List.of(PoiTypes.HOME, PoiTypes.MEETING)) level().getPoiManager().getInRange(b -> b.is(kindOf), at, 60, PoiManager.Occupancy.ANY).forEach(b -> (kindOf == PoiTypes.HOME ? beds : bells).add(b.getPos().immutable()));
+            return null; });
         }
         log("found " + found);
         for (var b : on(() -> ((dev.elysium.earth.gen.EarthGenerator) cubes().generator()).buried(middle.getX(), middle.getZ(), city ? 350 : 130))) {
@@ -112,6 +118,8 @@ public final class CapitalTest extends GearTest {
                     on(() -> { for (Mob m : level().getEntitiesOfClass(Mob.class, new AABB(player.blockPosition()).inflate(60, 60, 60))) if (seen.add(m.getUUID())) {
                         count.merge(kind(m), 1, Integer::sum);
                         if (kind(m).startsWith("guardvillagers")) dressed.add(worn(m));
+                        if (m instanceof Villager v && v.getBrain().getMemory(MemoryModuleType.HOME).isPresent()) count.merge("with a bed", 1, Integer::sum);
+                        if (m instanceof Villager v && v.getBrain().getMemory(MemoryModuleType.MEETING_POINT).isPresent()) count.merge("who know the bell", 1, Integer::sum);
                     } return null; });
                 }
                 if (round == 0) { goTo(middle.above(20)); ticks(1200); }
@@ -120,7 +128,9 @@ public final class CapitalTest extends GearTest {
             log("   later " + after);
             int folk = before.getOrDefault("minecraft:villager", 0), soldiers = before.getOrDefault("guardvillagers:guard", 0);
             check("people live there", folk >= 20, folk);
-            check("with a bed each", beds.size() / 2 >= folk, beds.size() + " halves");
+            check("with a bed for each", beds.size() >= folk, beds.size() + " beds");
+            check("most have made one theirs", after.getOrDefault("with a bed", 0) >= folk / 2, after.getOrDefault("with a bed", 0) + " of " + folk);
+            check("a bell to meet at", !bells.isEmpty() && after.getOrDefault("who know the bell", 0) > 0, bells + ", known to " + after.getOrDefault("who know the bell", 0));
             check("soldiers look after them", soldiers >= 6, soldiers);
             check("in the kingdom's colors", dressed.stream().anyMatch(d -> d.contains("chest=")), dressed.stream().limit(6).toList());
             check("golems too", before.getOrDefault("minecraft:iron_golem", 0) >= 2, before);
