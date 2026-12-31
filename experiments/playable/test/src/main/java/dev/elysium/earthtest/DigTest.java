@@ -114,6 +114,6 @@ public final class DigTest extends SurvivalTest {
     /** What sort of place a find lies in. */
     private static String kind(Buried f) {
         String of = f.table().contains("/") ? f.table().substring(0, f.table().indexOf('/')) : f.table();
-        return switch (of) { case "sherd", "burnt", "left", "stayed", "old_world", "grave" -> "house"; default -> of; };
+        return switch (of) { case "sherd", "burnt", "left", "stayed", "old_world", "grave" -> "house"; case "town", "castle" -> of + f.table().substring(f.table().lastIndexOf('/')); default -> of; };
     }
 }

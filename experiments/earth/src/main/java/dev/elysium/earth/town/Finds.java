@@ -186,7 +186,7 @@ final class Finds {
 
     /** Open ground in a town, well away from any building, street or bridge: once a park or a yard. */
     private BlockPos park(int x0, int z0) {
-        for (int k = 0; k < 24; k++) {
+        for (int k = 0; k < 40; k++) {
             int x = x0 + (int) (noise.hash(x0 + k, z0, 141) * SQUARE), z = z0 + (int) (noise.hash(x0 + k, z0, 142) * SQUARE);
             if (towns.inside(x, z) < 1.5) continue;
             Tile t = towns.tile(0, x, z);
@@ -194,6 +194,8 @@ final class Finds {
             int at = t.at(x, z), y = ruins.ground(x, z);
             if (t.who != null && t.who[at] != 0 || t.edge != null && t.edge[at] != -128 && t.edge[at] > -24 || t.way != null && t.way[at] != 0 || t.deck != null && t.deck[at] != Short.MIN_VALUE
                     || t.under != null && t.under[at] != 0 || t.wreck(at) != null || ruins.wet(x, z)) continue;
+            // The engine only lays a cube that something of the town reaches.
+            if (towns.top(x >> 4 << 4, z >> 4 << 4, (x >> 4 << 4) + 15, (z >> 4 << 4) + 15) < y) continue;
             if (Math.abs(ruins.ground(x + 3, z) - y) <= 1 && Math.abs(ruins.ground(x - 3, z) - y) <= 1 && Math.abs(ruins.ground(x, z + 3) - y) <= 1 && Math.abs(ruins.ground(x, z - 3) - y) <= 1) return new BlockPos(x, y, z);
         }
         return null;
