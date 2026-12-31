@@ -85,12 +85,29 @@ Ruin c = RuinView.made(seed, seed * 0x9E3779B97F4A7C15L, EarthCastles.gloom(seed
             int loose = loose(c);
             hanging += loose;
             if (loose > 0) lost.append(" | hanging ").append(loose);
+            String shut = shut(c);
+            if (!shut.isEmpty()) lost.append(" | shut in").append(shut);
             int runs = runs(c);
             if (runs > 0) lost.append(" | water that would run ").append(runs);
             if (!lost.isEmpty()) System.out.println("seed " + seed + " cannot reach" + lost);
         }
         asked.forEach((name, n) -> System.out.println(name + ": " + n[0] + " of " + n[1]));
         System.out.println("blocks that hang on nothing: " + hanging);
+    }
+
+    /** Spawners with no place near them to stand up in. */
+    private static String shut(Ruin c) {
+        var at = new it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<BlockState>();
+        for (var cube : c.blocks().cubes().values()) for (var b : cube) at.put(BlockPos.asLong(b.x(), b.y() - c.base, b.z()), b.state());
+        java.util.function.Predicate<int[]> clear = p -> { BlockState s = at.get(BlockPos.asLong(p[0], p[1], p[2])); return s == null ? p[1] + c.base > c.dug(p[0], p[2]) : s.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty(); };
+        StringBuilder all = new StringBuilder();
+        for (var e : at.long2ObjectEntrySet()) {
+            if (!e.getValue().is(net.minecraft.world.level.block.Blocks.TRIAL_SPAWNER)) continue;
+            int x = BlockPos.getX(e.getLongKey()), y = BlockPos.getY(e.getLongKey()), z = BlockPos.getZ(e.getLongKey()), n = 0;
+            for (int i = -4; i <= 4; i++) for (int k = -4; k <= 4; k++) for (int j = -1; j <= 1; j++) if (clear.test(new int[]{x + i, y + j, z + k}) && clear.test(new int[]{x + i, y + j + 1, z + k}) && !clear.test(new int[]{x + i, y + j - 1, z + k})) n++;
+            if (n < 8) all.append(' ').append(x).append(',').append(y + c.base).append(',').append(z).append('(').append(n).append(')');
+        }
+        return all.toString();
     }
 
     /** Still water with nothing beside or under it to hold it. */
