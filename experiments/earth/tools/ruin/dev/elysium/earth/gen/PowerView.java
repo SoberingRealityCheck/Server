@@ -87,6 +87,7 @@ final class PowerView {
             @Override public boolean free(int x, int z) { return true; }
             @Override public boolean clear(int x, int z) { return true; }
             @Override public boolean older(int x, int z, int reach) { return false; }
+            @Override public boolean unbuilt(int x, int z) { return true; }
         }, noise);
     }
 }

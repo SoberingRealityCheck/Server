@@ -38,6 +38,8 @@ public final class EarthPower implements Built {
         boolean free(int x, int z);
         boolean clear(int x, int z);
         boolean older(int x, int z, int reach);
+        /** Whether nothing of the after age stands there. */
+        boolean unbuilt(int x, int z);
     }
 
     private static final int CELL = 1024, FARTHEST = 3, REACH = 260;
