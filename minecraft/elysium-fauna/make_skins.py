@@ -193,7 +193,7 @@ def spirit_bear(base):
 
 def glacier_bear(base):
     """The blue-grey glacier bear of the Yakutat and Glacier Bay ice."""
-    return recolour(base, lambda p: ((92, 98, 110), 30) if lum(p) < 75 and max(p[:3]) - min(p[:3]) < 30 and lum(p) > 6 else None)
+    return recolour(base, lambda p: ((97, 99, 105), 30) if lum(p) < 75 and max(p[:3]) - min(p[:3]) < 30 and lum(p) > 6 else None)
 
 
 def feral_hog(base):
