@@ -202,7 +202,7 @@ public final class FarSurvey {
 			if (chunk == null) continue;
 			RegionSummary region = terrain.getRegion(RegionPos.of(chunk.pos));
 			region.putSurveyed(chunk.pos, NetherSurvey.applies(level)
-				? NetherSurvey.record(layers, chunk.pos, i -> chunk.points[i].biome.value(), ChunkSummary.SURVEYED, region.surveyBiomes(), region.surveyBlocks())
+				? NetherSurvey.record(layers, chunk.pos, i -> chunk.points[i].biome.value(), null, ChunkSummary.SURVEYED, region.surveyBiomes(), region.surveyBlocks())
 				: new ChunkSummary(layers, floors(region, chunk.points)));
 			stored.add(chunk.pos);
 		}

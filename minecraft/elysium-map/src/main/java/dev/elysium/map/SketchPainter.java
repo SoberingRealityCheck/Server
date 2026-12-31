@@ -44,7 +44,8 @@ public final class SketchPainter {
 	/**
 	 * One chunk. trees is the share of it seen to be under trees, or -1 where nobody has looked. built has a bit per column
 	 * inside a building, as water does, and roof is the height of the tallest; city is for worlds that draw buildings elsewhere.
-	 * In the Nether water has the columns of ground, and line those of the frozen line.
+	 * In the Nether water has the columns of ground, built those of footing that rises out of the lava, and line those of the
+	 * frozen line.
 	 */
 	public record Patch(short[] height, long @Nullable [] water, float trees, Growth growth, boolean city, long @Nullable [] built, int roof, long @Nullable [] line) {
 		public Patch(short[] height, long @Nullable [] water, float trees, Growth growth, boolean city, long @Nullable [] built, int roof) {
@@ -561,11 +562,18 @@ public final class SketchPainter {
 				if (m <= 0) continue;
 				double u = originX + i + 0.5, v = originZ + j + 0.5;
 				double grain = noise(u, v, 1.6, 7) * 0.5 + noise(u, v, 4, 8) * 0.5;
+				float risen = 0;
 				if (wet[n] <= WET) {
+					// An island in the lava that is no part of the coast: the chalk is left thin, and its edge is a light pencil line
+					if (built != null) {
+						float at = built.at(u / scale, v / scale);
+						risen = clamp((at - 0.35) * 5);
+						ink(page, p, LINE, risen * (1 - risen) * 4 * 0.34f * clamp(0.8 + 0.7 * grain) * m);
+					}
 					// Chalk rubbed in flat, long strokes over it, and pressed harder along the shore
 					float stroke = clamp((Math.sin((v + u * 0.22 + noise(u, v, 38, 111) * 9) * Math.PI / 3.8) - 0.1) * 1.5) * clamp(0.7 + 0.9 * noise(u, v, 26, 112));
 					float edge = clamp(near[n] * 2.4);
-					ink(page, p, LAVA, (float) ((0.27 + 0.2 * stroke + 0.34 * edge) * (0.85 + 0.5 * grain) + 0.05 * noise(u, v, 60, 113)) * m);
+					ink(page, p, LAVA, (float) ((0.27 + 0.2 * stroke + 0.34 * edge) * (0.85 + 0.5 * grain) + 0.05 * noise(u, v, 60, 113)) * (1 - 0.6f * risen) * m);
 				} else {
 					// A little pencil dust, so that ground someone has seen is told from paper nobody has drawn on
 					ink(page, p, SHADE, (float) (0.10 + 0.05 * grain + 0.04 * noise(u, v, 60, 114)) * m);
@@ -663,11 +671,10 @@ public final class SketchPainter {
 		return false;
 	}
 
-	/** Clear of the coast, the Nether's biomes are drawn on ground, and these three on lava too: they rise out of it, and can be walked on. */
-	private static boolean footing(Growth growth, float ground) {
-		if (ground >= 0.9f) return true;
-		Glyph glyph = growth.trees == null ? null : growth.trees.glyphs[0];
-		return ground < 0.1f && (glyph == Glyph.FOLD || glyph == Glyph.STRATA || glyph == Glyph.BROADLEAF);
+	/** Whether one can stand here, clear of the coast: on the Nether's ground, or on something that rises out of its lava. */
+	private boolean footing(double x, double z) {
+		float ground = water.at(x, z);
+		return ground >= 0.9f || ground < 0.1f && built != null && built.at(x, z) > 0.7f;
 	}
 
 	private void scribble(float[] page, long cx, long cz, double detail) {
@@ -675,7 +682,7 @@ public final class SketchPainter {
 		double u = (cx + 0.15 + 0.7 * random.nextDouble()) * SCRIBBLE, v = (cz + 0.15 + 0.7 * random.nextDouble()) * SCRIBBLE;
 		Patch patch = patchAt(u, v);
 		Growth growth = patch != null ? patch.growth : far.growth(u / scale, v / scale);
-		if (growth == null || patch != null && (patch.city || built != null && builtNear(u, v)) || (nether ? !footing(growth, water.at(u / scale, v / scale)) || line.at(u / scale, v / scale) > 0.05f : water.at(u / scale, v / scale) > 0.15f)) return;
+		if (growth == null || patch != null && (patch.city || !nether && built != null && builtNear(u, v)) || (nether ? !footing(u / scale, v / scale) || line.at(u / scale, v / scale) > 0.05f : water.at(u / scale, v / scale) > 0.15f)) return;
 		float m = mask(u, v);
 		if (m < 0.6f) return;
 		m *= nether ? 0.55f : 0.88f; // the Nether's biomes are a tangle, and stay behind its coasts
@@ -888,7 +895,7 @@ public final class SketchPainter {
 			for (int j = -1; j <= 1; j++) {
 				double tu = u + i * 7, tv = v + j * 7;
 				Patch patch = patchAt(tu, tv);
-				if (patch == null || !patch.city && patch.built == null) continue;
+				if (patch == null || !patch.city && (nether || patch.built == null)) continue;
 				found++;
 				height = Math.max(height, patch.city ? 60 : patch.roof - broad.at(tu / scale, tv / scale));
 			}

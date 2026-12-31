@@ -51,20 +51,23 @@ final class NetherPage implements SketchPainter.Far {
 		var blocks = summary.terrain().getBlockPalette(pos);
 		var biomes = summary.terrain().getBiomePalette(pos);
 		Registry<Biome> registry = biomes.registry();
-		long[] ground = new long[4], line = new long[4];
-		int known = 0, grounds = 0, lines = 0, best = 0;
+		long[] ground = new long[4], line = new long[4], risen = new long[4];
+		int known = 0, grounds = 0, rises = 0, lines = 0, best = 0;
 		Map<Identifier, Integer> counts = new HashMap<>();
 		Identifier biome = null;
 		boolean city = false;
 		for (int i = 0; i < 256; i++) { // x * 16 + z
 			if (!floor.exists().get(i)) continue;
 			Block block = blocks.byId(floor.blocks()[i]);
-			if (block != NetherSurvey.GROUND && block != NetherSurvey.LAVA) return null;
+			if (block != NetherSurvey.GROUND && block != NetherSurvey.LAVA && block != NetherSurvey.RISEN) return null;
 			known++;
 			int bit = (i & 15) * 16 + (i >> 4); // z * 16 + x
 			if (block == NetherSurvey.GROUND) {
 				ground[bit >> 6] |= 1L << (bit & 63);
 				grounds++;
+			} else if (block == NetherSurvey.RISEN) {
+				risen[bit >> 6] |= 1L << (bit & 63);
+				rises++;
 			}
 			Identifier here = registry.getKey(biomes.byId(floor.biomes()[i]));
 			if (NetherSurvey.isLine(here)) {
@@ -82,7 +85,7 @@ final class NetherPage implements SketchPainter.Far {
 			}
 		}
 		count(pos.x(), pos.z(), known, grounds, lines);
-		return new Read(new SketchPainter.Patch(FLAT, grounds == 0 ? null : ground, -1, MapArt.nether(biome), city && !guess, null, 0, lines == 0 ? null : line), biome);
+		return new Read(new SketchPainter.Patch(FLAT, grounds == 0 ? null : ground, -1, MapArt.nether(biome), city && !guess, rises == 0 ? null : risen, 0, lines == 0 ? null : line), biome);
 	}
 
 	/** Enters a chunk into the averages, in place of what it had before. */
