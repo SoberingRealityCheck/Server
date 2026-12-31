@@ -1,7 +1,7 @@
 """python3 weapons.py <assets/elysium_armor> [sheet.png]: swords, tools and spears in the metal and cloth of each armor set.
 Rules: every kind of tool has one outline, the game's own, so it is known at a glance; a metal shows in its colours, grip and binding.
-A blade runs light to dark across its width with no dots; each part has its own dark rim, darkest at the lower right; the handle and what
-hangs from it (DECO) are the set's alone. Digits are the set's metal, 0 dark to 7 light, the ramp its armor uses. Written to items/worn/, which replaces an
+A blade runs light to dark across its width with no dots; each part has its own dark rim, darkest at the lower right; the handle
+(GRIP) and the one ornament on it (ORN) are the set's alone. Digits are the set's metal, 0 dark to 7 light, the ramp its armor uses. Written to items/worn/, which replaces an
 icon by the name of its item model. Spears keep the game's hand model: point at the top left, full length."""
 import sys,os,json
 from PIL import Image
@@ -59,119 +59,37 @@ def metal(s,lit=0,cut=None):
     """Across a blade: lit, middle, shaded."""
     m=s['metal'];t=s.get('tone',(7,5,4))
     return lambda d,q:m[t[0]] if q<lit else m[t[1]] if q==lit else m[t[2]]
-# What hangs from each set's pieces and how its handle is made: the part that is the set's alone (Clay, 2026-12-31).
-# Digits are the tie's cloth; letters are in the set's ink. Lines: right of the binding, left of it, at a sword's pommel, line to draw out on a long spear.
-G=lambda t:[l for l in t.split('\n')[1:]]
-DECO={
-'copper':dict(grip='mmccccccccbbwwwwwwwwwwww',ink={'p':COT[6],'q':COT[3]},right=G("""
-..54..
-.552..
-.5542.
-..552.
-..pqp.
-..p.q."""),left=G("""
-.55.
-5..2
-4.52
-.42."""),sword=G("""
-.......
-554....
-.25pq.."""),long=2),                                            # a sash tied in a bow, with a cream hem
-'iron':dict(grip='bbbwwccwwccwwccwwwwwwwww',ink={'p':BONE[6],'q':BONE[3],'c':OCH[1]},right=G("""
-.ccc..
-.c.c..
-.pqc..
-.pq.pq
-..p.pq
-.....p"""),left=[],sword=G("""
-.......
-cppq...
-..cpq.."""),long=0),                                            # two fangs on cords, strips of hide
-'golden':dict(grip='mmmkkmkkmkkmkkkkkkkkkkkk',ink={'g':GLD[6],'o':GLD[2],'h':GLD[4],'k':GLD[3]},right=G("""
-..o...
-..h...
-.ggh..
-gkkho.
-gkkho.
-.hoo.."""),left=[],sword=G("""
-.......
-.......
-......."""),long=0),                                            # a sun disc on a chain, rings of gold down a black handle
-'diamond':dict(grip='mmrrrrrrwwwwwwwwwwwwwwww',ink={'f':SNOW[6],'g':SNOW[4],'s':SNOW[2],'r':ROPE[4],'d':DIA[6],'D':DIA[3],'e':DIA[1]},right=G("""
-..ffg.
-.ffggs
-.gfgs.
-..r...
-..dD..
-..De.."""),left=G("""
-.ff.
-fffg
-.fgg"""),sword=G("""
-.fg....
-ffgs...
-.gs...."""),long=3),                                            # a collar of white fur, a shard on a rope, rope round the handle
-'steel':dict(grip='mmmccccccccccmmwwwwwwwww',ink={'p':STEEL[7],'q':STEEL[5]},right=G("""
-.55552
-.55p52
-.5pqp2
-.55q52
-.52.52
-.2...2"""),left=[],sword=G("""
-.......
-55p52..
-.5q5.2."""),long=3),                                            # a knight's pennon with a silver cross
-'hepatizon':dict(grip='mmccccrrccccwwwwwwwwwwww',ink={'t':TRQ[5],'u':TRQ[3],'p':COT[6],'q':COT[3],'x':LEA[1]},right=G("""
-.ttu..
-.54u..
-.54.54
-.54.54
-.pq.pq
-..x.px"""),left=[],sword=G("""
-.......
-t554pq.
-.u54pq."""),long=2),                                            # two feathers under turquoise beads
-'shakudo':dict(grip='mmxxxxxxxxxxxxwwwwwwwwww',ink={},right=G("""
-.5.....
-.55....
-.25554..5
-...255554
-.....224."""),left=[],sword=G("""
-........
-554...5.
-.255554."""),long=0),                                           # a scarf blown out behind, a sword wrap all the way up
-'electrum':dict(grip='mmmccccccmmcccccccccccccc',ink={'e':ELE[6],'f':ELE[4],'g':ELE[2],'n':NIT[2],'c':NIT[5]},right=G("""
-..c...
-e.c.e.
-eenef.
-fenfg.
-.fnf..
-.g.g.."""),left=[],sword=G("""
-...e.e.
-cceenf.
-...f.g."""),long=0),                                            # a moth on a thread
-'netherite':dict(grip='mmmcccccwwwwwwwwwwwwwwww',ink={'m':ADA[6],'n':ADA[2],'o':ADA[4]},right=G("""
-..m...
-..o...
-..m...
-.mmo..
-.mon..
-.onn.."""),left=G("""
-..55
-.552
-.52.
-52..
-.2.."""),sword=G("""
-.......
-mnmn...
-...mno."""),long=1),                                            # a small iron ball on a chain, a torn rag
+# How each set's handle is made, from the butt; letters are explained at shaft().
+GRIP={'copper': 'mmccccccccbbwwwwwwwwwwww',
+ 'iron': 'bbbwwccwwccwwccwwwwwwwww',
+ 'golden': 'mmmkkmkkmkkmkkkkkkkkkkkk',
+ 'diamond': 'mmrrrrrrwwwwwwwwwwwwwwww',
+ 'steel': 'mmmccccccccccmmwwwwwwwww',
+ 'hepatizon': 'mmccccrrccccwwwwwwwwwwww',
+ 'shakudo': 'mmxxxxxxxxxxxxwwwwwwwwww',
+ 'electrum': 'mmmccccccmmcccccccccccccc',
+ 'netherite': 'mmmcccccwwwwwwwwwwwwwwww'}
+# Ornaments sit on the handle under the head, in a tool's own pixels: row: (first column, pixels). mirror: repeated across the handle.
+ORN={
+'copper':dict(ink={'v':VER[5],'V':VER[3],'o':VER[1],'p':COT[6],'q':COT[3]},one={7:(6,'oo'),8:(6,'ovVo'),9:(6,'ovvVo'),10:(7,'oVVo'),11:(8,'oo'),12:(9,'52'),13:(9,'552'),14:(9,'52'),15:(8,'p2')}),
+'iron':dict(ink={'p':BONE[7],'P':BONE[5],'q':BONE[3],'o':BONE[0]},one={9:(9,'2'),10:(8,'4Po'),11:(8,'opPo'),12:(9,'opqo'),13:(10,'pqo'),14:(9,'oPqo'),15:(9,'qo')}),
+'golden':dict(ink={'r':GLD[1],'L':GLD[7],'g':GLD[5],'h':GLD[4],'k':GLD[2]},one={6:(4,'r'),7:(5,'hrrr'),8:(5,'rLgr'),9:(5,'rLkhr'),10:(5,'rghhr'),11:(6,'rrrh'),12:(10,'r')}),
+'diamond':dict(ink={'w':SNOW[6],'g':SNOW[4],'s':SNOW[2],'o':SNOW[0]},mirror={8:(8,'gs'),9:(7,'ggws'),10:(6,'gwgo'),11:(7,'gso'),12:(7,'o')}),
+'steel':dict(ink={'p':STEEL[7],'q':STEEL[5]},one={10:(8,'5551'),11:(7,'55p51'),12:(7,'5ppq1'),13:(7,'55q51'),14:(7,'51.51'),15:(7,'1...1')}),
+'hepatizon':dict(ink={'t':TRQ[5],'u':TRQ[2],'p':COT[6],'q':COT[3],'x':LEA[0]},one={9:(9,'u'),10:(8,'tu'),11:(8,'5p2'),12:(8,'55p2'),13:(9,'55p2'),14:(10,'ppxq'),15:(12,'x')}),
+'shakudo':dict(ink={},one={9:(9,'2'),10:(8,'541'),11:(8,'25541'),12:(9,'125554'),13:(11,'11245'),14:(14,'41')}),
+'electrum':dict(ink={'E':ELE[7],'e':ELE[5],'f':ELE[4],'n':NIT[2],'r':ELE[1]},mirror={9:(9,'r'),10:(8,'eEer'),11:(7,'eEnfr'),12:(6,'rfefr'),13:(7,'rer'),14:(8,'r')}),
+'netherite':dict(ink={'m':ADA[7],'M':ADA[5],'o':ADA[1]},mirror={10:(8,'o'),11:(7,'MMo'),12:(7,'omMo'),13:(8,'omo'),14:(9,'o')}),
 }
-def hang(p,s,k,x,y,where='right',long=0):
-    """Behind whatever is already drawn, so it never breaks the outline of the head or the handle."""
-    D=DECO[k];a=s['tie'];g=list(D[where])
-    if long:g[D['long']:D['long']+1]=[g[D['long']]]*(1+long)
-    for j,l in enumerate(g):
-        for i,c in enumerate(l):
-            if c!='.' and 0<=x+i<p.n and 0<=y+j<p.n and not p.im.getpixel((x+i,y+j))[3]:p.im.putpixel((x+i,y+j),tuple(a[int(c)] if c.isdigit() else D['ink'][c])+(255,))
+def wear(p,s,k,dx=0,dy=0):
+    O=ORN[k];a=s['tie']
+    def put(x,y,c):
+        x+=dx;y+=dy
+        if c!='.' and 0<=x<p.n and 0<=y<p.n:p.im.putpixel((x,y),tuple(a[int(c)] if c.isdigit() else O['ink'][c])+(255,))
+    for y,(x,l) in O.get('mirror',{}).items():
+        for i,c in enumerate(l):put(x+i,y,c);put(16-y,16-x-i,c)
+    for y,(x,l) in O.get('one',{}).items():
+        for i,c in enumerate(l):put(x+i,y,c)
 def shaft(p,s,lo,grip,top=99):
     """The handle from the butt. m metal, c cloth, b its band, w wood, k black, r rope (on hepatizon the red band), x a crossed wrap."""
     M=s['metal'];C=s['cloth'];wd=s.get('wd',0)
@@ -229,14 +147,15 @@ def sword(k):
             for x in range(16):
                 d,q=x-y,x+y-15
                 if d>=-3 and blade(d,q) and not blade(d-1,q-1):p.im.putpixel((x,y),m[7]+(255,))
-    shaft(p,s,-15,DECO[k]['grip'][:3]+DECO[k]['grip'][3:].replace('w','c'),-5)
+    shaft(p,s,-15,GRIP[k][:3]+GRIP[k][3:].replace('w','c'),-5)
+    if k in('hepatizon','shakudo'):wear(p,s,k,-1,0)
     p.part(up(guard),up(gc),(BONE[1],BONE[0]) if k=='iron' else (SNOW[1],SNOW[0]) if k=='diamond' else (VER[1],VER[0]) if k=='copper' else r)
-    hang(p,s,k,3,13,'sword')
+    if k in('golden','diamond','electrum'):wear(p,s,k,-1,0)
     return p.im
 def spear(k,n=16):
     s=SETS[k];p=Pic(n);m=s['metal'];T=n-1;t=s.get('tone',(7,5,4));L=10 if n==16 else 14
-    g=DECO[k]['grip'];g+=g[-1]*40
-    if n==32:g=g[:14]+g[-1]*10+DECO[k]['grip'][3:15].replace('w','c' if k not in('golden','shakudo') else 'w')+g[-1]*40
+    g=GRIP[k];g+=g[-1]*40
+    if n==32:g=g[:14]+g[-1]*10+GRIP[k][3:15].replace('w','c' if k not in('golden','shakudo') else 'w')+g[-1]*40
     shaft(p,s,-T,g,T-L+1)
     b=T-L;W=lambda d:2
     if k in('copper','hepatizon','diamond'):W=lambda d:3 if b+2<=d<=T-4 else 2
@@ -248,9 +167,7 @@ def spear(k,n=16):
     if k in('shakudo','electrum'):                          # a crossbar
         p.part(lambda d,q:abs(q)<=4 and b<=d<=b+2,lambda d,q:m[t[0] if q<0 else t[1]],rims(s))
     a=s['tie'];p.part(lambda d,q:abs(q)<=2 and b-3<=d<=b,lambda d,q:a[5 if q<1 else 4],(a[2],a[1]))
-    hang(p,s,k,*((9,8) if n==16 else (22,10,'right',2)))
-    if n==16:hang(p,s,k,6,4,'left')
-    else:hang(p,s,k,19,6,'left')
+    wear(p,s,k,*((2,-3) if n==16 else (15,0)))
     return p.im if n==16 else p.im.transpose(Image.FLIP_LEFT_RIGHT)
 # heads: 'y' 'z' 'x' the wood's dark, light, darkest
 HEAD={'axe':"""
@@ -287,8 +204,8 @@ HEAD={'axe':"""
 .........zx.1..."""}
 def tool(k,t):
     s=SETS[k];p=Pic(16,16);m=s['metal'];w=s['wood'];wd=s.get('wd',0);T=s.get('tone',(7,5,4))
-    shaft(p,s,-14,DECO[k]['grip'],4 if t=='shovel' else 9 if t!='axe' else 5)
-    a=s['tie'];p.part(lambda d,q:abs(q)<=1 and -3<=d<=0,lambda d,q:a[5 if (d//2)%2 else 4],(a[2],a[1]));hang(p,s,k,7,9);hang(p,s,k,3,7,'left')
+    shaft(p,s,-14,GRIP[k],4 if t=='shovel' else 9 if t!='axe' else 5)
+    a=s['tie'];p.part(lambda d,q:abs(q)<=1 and -3<=d<=0,lambda d,q:a[5 if (d//2)%2 else 4],(a[2],a[1]));wear(p,s,k)
     if t=='shovel':
         col=metal(s)
         p.part(lambda d,q:3<=d<=11 and abs(q)<=3 and d+abs(q)<=13,col,rims(s));return p.im
