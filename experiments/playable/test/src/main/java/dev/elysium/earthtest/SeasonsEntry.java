@@ -11,6 +11,7 @@ public final class SeasonsEntry implements ModInitializer, ClientModInitializer 
     }
     @Override public void onInitializeClient() {
         if (System.getProperty("earthtest.nethercam") != null) { new NetherCamera().start(); return; }
+        if (System.getProperty("earthtest.netherMap") != null) { new NetherMapCamera().start(); return; }
         if (System.getProperty("earthtest.look") != null) new SeasonsCamera().onInitializeClient();
     }
 }

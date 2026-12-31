@@ -354,6 +354,9 @@ def local_mod_jars() -> list[tuple[str, str, bytes]]:
 
 
 def write_mrpack(index: dict) -> None:
+    # not in git: it holds art that may not be passed on (see pack.yaml)
+    if not (OVERRIDES_DIR / "mods/elysium_north.jar").is_file():
+        raise BuildError("overrides/mods/elysium_north.jar is missing: run elysium-north/build.sh first")
     DIST_DIR.mkdir(exist_ok=True)
     if OUTPUT.exists():
         OUTPUT.unlink()

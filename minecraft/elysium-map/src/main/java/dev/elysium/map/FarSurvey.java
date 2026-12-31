@@ -166,9 +166,13 @@ public final class FarSurvey {
 		return biomes;
 	}
 
-	/** Only the biome is looked up here: {@link NetherSurvey} reads the ground itself when the chunk is stored. */
+	private static final int[] NETHER_FLOOR = {NetherSurvey.BIOME_QUART * 4, NetherSurvey.BIOME_QUART * 4};
+
+	/** Only biomes are looked up here: {@link NetherSurvey} reads the ground itself when the chunk is stored. */
 	private static Surveyed netherSurvey(ChunkGenerator generator, RandomState random, ChunkPos pos) {
-		return new Surveyed(pos, new Point[]{point(generator, random, pos.getMiddleBlockX(), pos.getMiddleBlockZ(), new int[]{40, 40})});
+		Point[] points = new Point[CELLS * CELLS]; // x * CELLS + z
+		for (int i = 0; i < points.length; i++) points[i] = point(generator, random, pos.getMinBlockX() + CELL * (i / CELLS), pos.getMinBlockZ() + CELL * (i % CELLS), NETHER_FLOOR);
+		return new Surveyed(pos, points);
 	}
 
 	private static int[] generatorColumn(ServerLevel level, ChunkGenerator generator, RandomState random, int x, int z) {
@@ -198,7 +202,7 @@ public final class FarSurvey {
 			if (chunk == null) continue;
 			RegionSummary region = terrain.getRegion(RegionPos.of(chunk.pos));
 			region.putSurveyed(chunk.pos, NetherSurvey.applies(level)
-				? NetherSurvey.record(layers, chunk.pos, chunk.points[0].biome.value(), region.surveyBiomes(), region.surveyBlocks())
+				? NetherSurvey.record(layers, chunk.pos, i -> chunk.points[i].biome.value(), null, ChunkSummary.SURVEYED, region.surveyBiomes(), region.surveyBlocks())
 				: new ChunkSummary(layers, floors(region, chunk.points)));
 			stored.add(chunk.pos);
 		}

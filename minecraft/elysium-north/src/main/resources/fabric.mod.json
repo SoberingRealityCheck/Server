@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "elysium_north",
+  "version": "${version}",
+  "name": "Elysium North",
+  "description": "Caribou, musk oxen and moose for the northern regions. Needed on both sides: it adds entities.",
+  "authors": ["Elysium pack", "Starfish Studios and crispytwig (moose, from Naturalist)", "the authors of Biodiverse (caribou and musk ox)"],
+  "license": "Code: MIT. Art: its authors'",
+  "environment": "*",
+  "entrypoints": {"main": ["dev.elysium.north.ElysiumNorth"], "client": ["dev.elysium.north.client.ElysiumNorthClient"]},
+  "depends": {"fabricloader": ">=0.19.0", "minecraft": "~26.2", "fabric-api": "*", "elysium_guide": "*"}
+}
