@@ -49,6 +49,8 @@ public final class Film implements ClientModInitializer {
             server.execute(() -> { hills(server.overworld()); core = mech(server.overworld(), new BlockPos(0, G, -40)); });
             cmd(server, "tp @a 7 -56 -33 145 5");
         }
+        if (System.getProperty("film.bot") != null) { bot(mc, server, System.getProperty("film.bot")); return; }
+        if (Boolean.getBoolean("film.remote")) { remote(mc, server); return; }
         if (Boolean.getBoolean("film.outside")) { outside(mc, server); return; }
         if (t == 70) shot(mc, "built");
         if (t == 75) cmd(server, "tp @a 0.5 " + (G + 9) + " -38 180 60");
@@ -70,6 +72,63 @@ public final class Film implements ClientModInitializer {
         if (t == 414) shot(mc, "pilot");
         if (t == 416) { say("RESULT PASS"); mc.stop(); }
         if (reel != null) { if (t % 2 == 0) Screenshot.grab(mc.gameDirectory, String.format("%s_%04d.png", reel, taken++), mc.gameRenderer.mainRenderTarget(), 1, m -> {}); }
+    }
+
+    boolean good = true; Vector3d mark; Vec3 stood; int slot;
+    void check(String what, boolean ok, Object detail) { good &= ok; say((ok ? "ok   " : "FAIL ") + what + " (" + detail + ")"); }
+    Vector3d mech(Minecraft mc) { return new Vector3d(SubLevelContainer.getContainer(mc.level).getSubLevel(mech).logicalPose().position()); }
+
+    /** The remote, a leg moved by hand, and leaving the seat with the walk key down, all through the client's own keys. */
+    void remote(Minecraft mc, IntegratedServer server) {
+        KeyMapping limb = KeyMapping.get("key.elysium_walkers.limb_2");
+        if (t == 75) cmd(server, "tp @a 0.5 " + (G + 9) + " -38 180 60");
+        if (t == 90) click(mc, core);
+        if (t == 105) {
+            for (SubLevel s : SubLevelContainer.getContainer(mc.level).getAllSubLevels()) if (mc.level.getBlockState(s.getPlot().getCenterBlock()).is(ElysiumWalkers.CONNECTOR)) { mech = s.getUniqueId(); core = s.getPlot().getCenterBlock(); }
+            cmd(server, "item replace entity @a weapon.mainhand with elysium_walkers:remote_controller");
+        }
+        if (t == 115) click(mc, core.offset(0, 0, 2));
+        if (t == 125) { check("the remote is paired", RemoteItem.paired(mc.player.getMainHandItem()) != null, mc.player.getMainHandItem()); cmd(server, "tp @a 12 " + G + " -30 120 0"); }
+        if (t == 145) { mc.gameMode.useItem(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND); mark = mech(mc); stood = mc.player.position(); mc.options.keyUp.setDown(true); }
+        if (t == 200) {
+            check("the remote walks the mech", mech(mc).distance(mark) > 5, mech(mc).distance(mark)); check("and not the player", mc.player.position().distanceTo(stood) < 0.2, mc.player.position().distanceTo(stood));
+            shot(mc, "remote"); mc.options.keyUp.setDown(false);
+        }
+        if (t == 220) { slot = mc.player.getInventory().getSelectedSlot(); limb.setDown(true); KeyMapping.click(com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM.getOrCreate(com.mojang.blaze3d.platform.InputConstants.KEY_2)); }
+        if (t == 250) { check("a leg lifts by remote", feet(server) == 1, feet(server) + " feet down"); check("the number key left the hand alone", mc.player.getInventory().getSelectedSlot() == slot, mc.player.getInventory().getSelectedSlot()); shot(mc, "limb"); limb.setDown(false); }
+        if (t == 270) { mc.gameMode.useItem(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND); stood = mc.player.position(); mark = mech(mc); mc.options.keyUp.setDown(true); }
+        if (t == 285) { mc.options.keyUp.setDown(false); check("switched off, the player walks again", mc.player.position().distanceTo(stood) > 1, mc.player.position().distanceTo(stood)); check("and the mech doesn't", mech(mc).distance(mark) < 1.5, mech(mc).distance(mark)); }
+        if (t == 290) { cmd(server, "clear @a"); Vector3d p = mech(mc); cmd(server, String.format("tp @a %.1f %.1f %.1f", p.x, p.y + 3, p.z + 3)); }
+        if (t == 296) click(mc, core.offset(0, 0, 2));
+        if (t == 305) { check("in the seat", mc.player.getVehicle() instanceof PilotSeat, mc.player.getVehicle()); mc.options.keyUp.setDown(true); }
+        if (t == 335) mc.options.keyShift.setDown(true);
+        if (t == 338) { mc.options.keyShift.setDown(false); mc.options.keyUp.setDown(false); }
+        if (t == 345) { check("out of the seat", !mc.player.isPassenger(), mc.player.position()); mark = mech(mc); }
+        if (t == 385) { check("it walks on alone", mech(mc).distance(mark) > 5, mech(mc).distance(mark)); shot(mc, "alone"); }
+        if (t == 390) { say("RESULT " + (good ? "PASS" : "FAIL")); mc.stop(); }
+    }
+
+    /** One body of the Zoo from the side: starts, walks, stops. A sixth of full speed, so that every tick of the game is a picture. */
+    void bot(Minecraft mc, IntegratedServer server, String kind) {
+        if (t == 60) {
+            cmd(server, "gamemode spectator @a"); cmd(server, "fill -14 " + G + " -56 14 " + (G + 16) + " -34 air");
+            server.execute(() -> { BlockPos c = kind.equals("old") ? Trial.build(server.overworld(), new BlockPos(0, G, -46), 2) : Zoo.build(server.overworld(), new BlockPos(0, G, -46), kind, 3); System.out.println("[film] " + Trial.use(server.overworld(), c)); });
+        }
+        if (t < 75) look(mc, new Vec3(14, G + 7, -40), new Vec3(0, G + 5, -46));
+        if (t == 90) {
+            for (SubLevel s : SubLevelContainer.getContainer(mc.level).getAllSubLevels()) if (mc.level.getBlockState(s.getPlot().getCenterBlock()).is(ElysiumWalkers.CONNECTOR)) { mech = s.getUniqueId(); core = s.getPlot().getCenterBlock(); }
+            cmd(server, "tick rate 6");
+        }
+        if (t > 90) {
+            Vector3d p = SubLevelContainer.getContainer(mc.level).getSubLevel(mech).logicalPose().position();
+            if (mark == null) mark = new Vector3d(p); else mark.lerp(p, 0.15);
+            int until = Integer.getInteger("film.until", 260);
+            if (t == 100 || t == until - 45) { int power = t == 100 ? 1 : 0; server.execute(() -> server.overworld().setBlockAndUpdate(core.north(), (power == 1 ? Blocks.REDSTONE_BLOCK : Blocks.AIR).defaultBlockState())); }
+            double far = Double.parseDouble(System.getProperty("film.far", "13")), a = 0.35 + (t - 90) * 0.002;
+            look(mc, new Vec3(mark.x + far * Math.cos(a), G + 4.5, mark.z + far * Math.sin(a)), new Vec3(mark.x, G + 4.2, mark.z));
+            Screenshot.grab(mc.gameDirectory, String.format("side_%04d.png", taken++), mc.gameRenderer.mainRenderTarget(), 1, m -> {});
+            if (t == until) { say("RESULT PASS"); mc.stop(); }
+        }
     }
 
     /** The same mech from outside, walked by redstone. */
@@ -107,7 +166,8 @@ public final class Film implements ClientModInitializer {
         Vector3d p = s.logicalPose().position(), up = s.logicalPose().orientation().transform(new Vector3d(0, 1, 0));
         return String.format("at %.1f %.1f %.1f, tilt %.0f, pilot %s", p.x, p.y - G, p.z, Math.toDegrees(Math.acos(Math.min(1, up.y))), mc.player.isPassenger());
     }
-    int feet(IntegratedServer s) { return s.overworld().getBlockEntity(core) instanceof ConnectorEntity e && e.gait() != null ? e.gait().planted() : -1; }
+    /** Asked on the server's own thread: from any other, block entities read as missing. */
+    int feet(IntegratedServer s) { return s.submit(() -> s.overworld().getBlockEntity(core) instanceof ConnectorEntity e && e.gait() != null ? e.gait().planted() : -1).join(); }
     void shot(Minecraft mc, String n) { Screenshot.grab(mc.gameDirectory, n + ".png", mc.gameRenderer.mainRenderTarget(), 1, m -> {}); }
     void click(Minecraft mc, BlockPos b) {
         var r = mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(b), Direction.UP, b, false));

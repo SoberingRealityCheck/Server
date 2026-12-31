@@ -47,7 +47,8 @@ final class Blueprint {
             }
             limbs.add(limb);
         }
-        if (limbs.stream().noneMatch(l -> l.size() > 1 && !feet(l).isEmpty())) throw new Wrong("no_legs");
+        // An arm with an elbow can drag a body along by itself.
+        if (limbs.stream().noneMatch(l -> l.size() > 1)) throw new Wrong("no_legs");
     }
 
     List<BlockPos> feet(List<Part> limb) {

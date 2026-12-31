@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "R": "minecraft:lever",
+    "S": "minecraft:resin_brick"
+  },
+  "pattern": [
+    "A",
+    "R",
+    "S"
+  ],
+  "result": {
+    "id": "elysium_walkers:remote_controller",
+    "count": 1
+  }
+}
