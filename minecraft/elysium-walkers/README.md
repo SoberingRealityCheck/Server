@@ -30,6 +30,7 @@ The body is held up by a push for the whole weight while any foot stands; the le
 - `test/run.py JAR SABLE_JAR`: flat, hills, stairs, cliff, rough land, falls, redstone lines. `SAVE=1` restarts in mid-stride.
 - `TEST=Hands test/run.py ...`: limbs by hand, poses, parking; `SAVE=1` restarts while parked with the arm posed.
 - `test/film.py OUT JAR SABLE_JAR`: a player drives one in the real client. `FILM=-Dfilm.remote=true`: the remote, limb keys, and leaving the seat.
+- `test/arena/build.sh OUT.jar`: a practice ground with a button for each mech; `install-mac.sh COMMIT` puts it on Clay's Mac.
 - `test/earth.sh FULL OUT`: five walkers on wild land in the 1:1 world with the whole pack, through a restart.
 
 ## Not there yet
