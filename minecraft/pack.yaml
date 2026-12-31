@@ -315,6 +315,12 @@ mods:
   # elysium-forage/build.sh and shipped as overrides/mods/elysium_forage.jar. It
   # needs the Field Guide and the atlas mod.
 
+  # Elysium Mounts is NOT listed here either. It is our own mod (a gallop,
+  # mounts with a mind of their own, their gear and prayers, an ostler, and elk to
+  # ride), built by
+  # elysium-mounts/build.sh and shipped as overrides/mods/elysium_mounts.jar (both
+  # sides: it adds an animal and items). It needs the Field Guide and Elysium Moments.
+
   # Elysium Food is NOT listed here either. It is our own mod (other mods' foods
   # heal the way Matcha's do), built by elysium-food/build.sh and shipped as
   # overrides/mods/elysium_food.jar (both sides: item components have to match).
