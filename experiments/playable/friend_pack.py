@@ -66,6 +66,7 @@ def pieces(data):
     return [{"size": e - b, "sha256": hashlib.sha256(data[b:e]).hexdigest()[:24]} for b, e in zip(starts, ends) if e > b]
 
 
+SHADERS = ("shaderpacks/Illuminate.zip", "shaderpacks/Intelluminate.zip")
 MODRINTH, SMALL, OWN = "https://cdn.modrinth.com/data/", 64_000, re.compile(r"(elysium|chunks3|earthgen).*\.jar")
 # Where a setting the player may change goes, for Default Options to put in place if it isn't there yet.
 FIRST = "config/defaultoptions/"
@@ -85,7 +86,7 @@ for f in sorted(files.rglob("*")):
         # One name in every version: Iris keeps a player's shader choice and settings by the name of the file.
         path = re.sub(r"^shaderpacks/Illuminate-[^/]*\.zip", "shaderpacks/Illuminate.zip", f.relative_to(files).as_posix())
         data = f.read_bytes()
-        if path == "shaderpacks/Illuminate.zip":
+        if path in SHADERS:
             data = steady(data)
         if path == "config/iris.properties":
             data = re.sub(rb"(?m)^shaderPack=Illuminate-.*\.zip$", b"shaderPack=Illuminate.zip", data)
@@ -103,7 +104,7 @@ if a.sign:
         row = {"path": path, "sha256": hashlib.sha256(data).hexdigest(), "size": len(data)}
         if len(data) < SMALL:
             row["inline"] = base64.b64encode(data).decode()
-        elif OWN.fullmatch(pathlib.PurePosixPath(path).name) or path == "shaderpacks/Illuminate.zip":
+        elif OWN.fullmatch(pathlib.PurePosixPath(path).name) or path in SHADERS:
             row["pieces"] = pieces(data)
         rows.append(row)
     needs = manifest["dependencies"]
