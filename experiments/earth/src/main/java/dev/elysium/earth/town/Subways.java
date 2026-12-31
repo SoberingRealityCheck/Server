@@ -216,6 +216,13 @@ final class Subways {
 
     private static boolean close(Station s, int cx, int cz) { return Math.abs((cx << 4) + 8 - s.x) < Exits.REACH + 16 && Math.abs((cz << 4) + 8 - s.z) < Exits.REACH + 16; }
 
+    /** How high a column is kept free of the sea that stands over its street, or nothing. */
+    int dry(int x, int z) {
+        int top = Towns.NOTHING;
+        for (Station s : stops(x, z)) if (stands(s) && close(s, x >> 4, z >> 4)) top = Math.max(top, built(s).drawing.dry(x, z));
+        return top;
+    }
+
     /** The highest block above ground in a column, or nothing. */
     int crown(int x, int z) {
         int top = Towns.NOTHING;
@@ -333,7 +340,7 @@ final class Subways {
         for (Station s : stationsNear(x, z, reach)) {
             Built b = built(s);
             StringBuilder t = new StringBuilder("station " + s.id + " line " + s.line + " at " + s.x + " " + s.bed + " " + s.z + " axis " + s.axis + " half " + s.half + (s.island ? " island" : " sides") + " decks " + s.decks.size() + " cubes " + b.drawing.size());
-            for (Exits.Flight f : b.exits.flights) t.append("\n  exit ").append(f.foot().toShortString()).append(' ').append(f.up()).append(" steps ").append(f.steps()).append(f.kind() == 0 ? " sidewalk" : f.kind() == 1 ? " building" : " open ground").append(f.choked() ? " choked" : "");
+            for (Exits.Flight f : b.exits.flights) t.append("\n  exit ").append(f.foot().toShortString()).append(' ').append(f.up()).append(" steps ").append(f.steps()).append(f.kind() == 0 ? " sidewalk" : f.kind() == 1 ? " building" : " open ground").append(f.sea() != Towns.NOTHING ? " island" : "").append(f.choked() ? " choked" : "");
             all.add(t.toString());
         }
         return all;

@@ -56,7 +56,7 @@ final class Station {
         island = half >= 34 && roll(2) < 0.4;
         spread = island ? 5 : 0;
         wide = 13.2 + 1.8 * roll(3);
-        high = Math.min(depth - 4, 14.5 + 2.5 * roll(4));
+        high = Math.min(depth - 3.5, 14.5 + 2.5 * roll(4));
         shape = 4 + 4 * roll(5);
         bay = 6 + (int) (roll(6) * 3);
         phase = bay / 2 + (roll(7) < 0.5 ? 0 : -(bay / 2));
@@ -100,7 +100,8 @@ final class Station {
         double U = u + 0.5, w = wide(U), k = Math.abs(v) / w;
         if (k >= 1 || Math.abs(U) > half) return -1;
         double top = 8.2 + (high - 8.2) * sweep(U), foot = Math.min(SPRING, top * 0.6), main = foot + (top - foot) * Math.sqrt(1 - Math.pow(k, 2.8));
-        if (bay(u) == 0) return main - 1;
+        // Ribs stand out from the vault, but lie flush in it where a ticket hall passes close below.
+        if (bay(u) == 0) return main - (deck(u) == null ? 1 : Math.clamp((k - 0.5) * 4, 0, 1));
         double cross = foot + (top - foot) * 0.8 * arch(u);
         double c = Math.max(main, cross);
         // Coffers: sunk panels between a grid of ribs.

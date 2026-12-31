@@ -21,7 +21,7 @@ public final class TownView {
     static BlockState LAND;
     static final int GROUND = Integer.getInteger("ground", 0), W = 960, H = 540;
 
-    /** -Dheights=FILE: "x0 z0 step wide high" and heights row by row, in place of flat ground. */
+    /** -Dtide=Y floods what lies lower. -Dheights=FILE: "x0 z0 step wide high" and heights row by row, in place of flat ground. */
     static float[] heights; static int hx, hz, hs, hw, hh;
     static double height(double x, double z) {
         if (heights == null) return GROUND;
@@ -44,7 +44,7 @@ public final class TownView {
             public double ground(int level, double x, double z) { return height(x, z); }
             public double smooth(double x, double z) { return height(x, z); }
             public int surfaceY(int x, int z) { return surface(made, x, z); }
-            public int waterY(int x, int z) { return Integer.getInteger("tide", Integer.MIN_VALUE); }
+            public int waterY(int x, int z) { int tide = Integer.getInteger("tide", Integer.MIN_VALUE); return heights != null && surface(made, x, z) >= tide ? Integer.MIN_VALUE : tide; }
             public boolean wet(double x, double z) { return Boolean.getBoolean("wet"); }
             public int tide(double x, double z) { return Integer.getInteger("tide", Integer.MIN_VALUE); }
             public dev.elysium.earth.town.Decay decay(double x, double z) { double[] at = dev.elysium.earth.WorldFrame.toLonLat(x, z); return dev.elysium.earth.town.Decay.at(at[0], at[1]); }

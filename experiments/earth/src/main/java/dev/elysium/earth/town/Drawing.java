@@ -26,9 +26,9 @@ final class Drawing {
     private final Long2ObjectOpenHashMap<char[]> cubes = new Long2ObjectOpenHashMap<>();
     private final Reference2IntOpenHashMap<BlockState> numbers = new Reference2IntOpenHashMap<>();
     private final List<BlockState> states = new ArrayList<>();
-    private final Long2IntOpenHashMap tops = new Long2IntOpenHashMap(), crowns = new Long2IntOpenHashMap();
+    private final Long2IntOpenHashMap tops = new Long2IntOpenHashMap(), crowns = new Long2IntOpenHashMap(), dry = new Long2IntOpenHashMap();
 
-    Drawing() { states.add(null); tops.defaultReturnValue(Towns.NOTHING); crowns.defaultReturnValue(Towns.NOTHING); }
+    Drawing() { states.add(null); tops.defaultReturnValue(Towns.NOTHING); crowns.defaultReturnValue(Towns.NOTHING); dry.defaultReturnValue(Towns.NOTHING); }
 
     private static long key(int cx, int cy, int cz) { return BlockPos.asLong(cx, cy, cz); }
     private static int in(int x, int y, int z) { return ((y & 15) << 4 | z & 15) << 4 | x & 15; }
@@ -108,6 +108,10 @@ final class Drawing {
     int top(int cx, int cz) { return tops.get(flat(cx, cz)); }
     /** The highest block in a column that is not air or a plant, or nothing. */
     int crown(int x, int z) { return crowns.get(flat(x, z)); }
+    /** Keeps water out of a column up to a height, as walls round it do. */
+    void dry(int x, int z, int y) { dry.put(flat(x, z), y); }
+    /** How high a column is kept dry, or nothing. */
+    int dry(int x, int z) { return dry.get(flat(x, z)); }
     int size() { return cubes.size(); }
     int kinds() { return states.size(); }
 }

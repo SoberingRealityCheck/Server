@@ -18,7 +18,7 @@ record Look(BlockState[] wall, BlockState[] vault, BlockState rib, BlockState pi
             // Glazed tile and brick
             new Look(all("calcite calcite white_concrete diorite"), all("bricks bricks granite"), b("polished_diorite"), b("polished_diorite"), b("polished_diorite_stairs"), b("polished_diorite_slab"), b("smooth_stone"), b("polished_andesite"), b("smooth_sandstone"), b("iron_bars"), b("polished_blackstone_bricks"), false),
             // Thin clay tile laid as vaults
-            new Look(all("smooth_sandstone sandstone smooth_sandstone"), all("mud_bricks mud_bricks packed_mud terracotta"), b("cut_sandstone"), b("chiseled_sandstone"), b("smooth_sandstone_stairs"), b("smooth_sandstone_slab"), b("polished_granite"), b("smooth_sandstone"), b("cut_sandstone"), b("sandstone_wall"), b("polished_granite"), false),
+            new Look(all("smooth_sandstone sandstone smooth_sandstone"), all("mud_bricks mud_bricks packed_mud terracotta"), b("cut_sandstone"), b("cut_sandstone"), b("smooth_sandstone_stairs"), b("smooth_sandstone_slab"), b("polished_granite"), b("smooth_sandstone"), b("cut_sandstone"), b("sandstone_wall"), b("polished_granite"), false),
             // Bare concrete in coffers
             new Look(all("light_gray_concrete smooth_stone light_gray_concrete stone"), all("light_gray_concrete light_gray_concrete smooth_stone"), b("smooth_stone"), b("polished_andesite"), b("polished_andesite_stairs"), b("smooth_stone_slab"), b("bricks"), b("bricks"), b("polished_granite"), b("polished_andesite"), b("gray_concrete"), true),
             // Marble hall

@@ -13,20 +13,24 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * A station's ways up. Passages leave the ticket halls on different sides, find their way round other tunnels, and climb to
  * the street: to sidewalks and squares, and into the ground floors of large buildings. They come up far from each other. The
- * first two are always clear from the platform to the open air; the others may be choked.
+ * first two are always clear from the platform to the open air; the others may be choked. Where the sea stands in the streets
+ * they come up through a stone island that keeps the water out.
  */
 final class Exits {
     static final int REACH = 110, SIZE = 2 * REACH + 1, SLOT = 8;
+    /** How deep the water in a street may be for an island. */
+    private static final int DEEPEST = 5;
     static final int SIDEWALK = 0, BUILDING = 1, GROUND = 2;
 
     /**
      * A flight of stairs, three wide. @param foot where it is walked at the bottom, one step before the first stair
-     * @param steps of one block each; the last is level with the ground
+     * @param steps of one block each; the last is level with the ground, or with the island's top
+     * @param sea the water's surface round the island, or {@link Towns#NOTHING} on dry land
      */
-    record Flight(BlockPos foot, Direction up, int steps, int kind, boolean choked, long seed) {}
+    record Flight(BlockPos foot, Direction up, int steps, int kind, boolean choked, long seed, int sea) {}
 
     private record Way(int[] from, byte[] step, float[] far) {}
-    private record Mouth(int x, int z, int dir, int kind, int ground, double worth) {}
+    private record Mouth(int x, int z, int dir, int kind, int ground, double worth, int sea) {}
 
     private final Towns towns;
     private final Towns.Land land;
@@ -101,7 +105,7 @@ final class Exits {
             int[] f = FOUR[best.dir];
             int steps = best.ground + 1 - level, k = chosen.size() - 1;
             boolean choked = k >= 2 && noise.hash(st.id, k, 571) < 0.4;
-            flights.add(new Flight(new BlockPos(best.x - f[0] * steps, level, best.z - f[1] * steps), WAYS[best.dir], steps, best.kind, choked, (long) (noise.hash(st.id, k, 572) * (1L << 53))));
+            flights.add(new Flight(new BlockPos(best.x - f[0] * steps, level, best.z - f[1] * steps), WAYS[best.dir], steps, best.kind, choked, (long) (noise.hash(st.id, k, 572) * (1L << 53)), best.sea));
             paths.add(path(way, flights.get(k).foot));
         }
         passages = paths;
@@ -171,9 +175,12 @@ final class Exits {
                 for (int dir = 0; dir < 4; dir++) {
                     double worth = kind == BUILDING ? inside(x, z, dir) : street(x, z, dir, kind);
                     if (worth < 0) continue;
-                    int ground = land.surfaceY(x, z), steps = ground + 1 - level;
-                    if (steps < 5 || steps > 34 || land.waterY(x, z) != Towns.NOTHING) continue;
-                    if (level(x, z, dir, ground, steps)) found.add(new Mouth(x, z, dir, kind, ground, worth - (kind == GROUND ? 40 : 0) + 6 * noise.hash(x, z, 573)));
+                    int ground = land.surfaceY(x, z), sea = land.waterY(x, z);
+                    boolean wet = sea != Towns.NOTHING;
+                    if (wet && (kind == BUILDING || sea - ground > DEEPEST)) continue;
+                    int top = wet ? sea + 1 : ground, steps = top + 1 - level;
+                    if (steps < 5 || steps > 34 || wet && ground - level < 5) continue;
+                    if (level(x, z, dir, ground, steps, wet)) found.add(new Mouth(x, z, dir, kind, top, worth - (kind == GROUND ? 40 : 0) - (wet ? 30 : 0) + 6 * noise.hash(x, z, 573), sea));
                 }
             }
         }
@@ -181,12 +188,12 @@ final class Exits {
     }
 
     /** Whether the ground is level round the opening, and the way down to the foot free. */
-    private boolean level(int x, int z, int dir, int ground, int steps) {
+    private boolean level(int x, int z, int dir, int ground, int steps, boolean wet) {
         int[] f = FOUR[dir];
         for (int k = 0; k <= steps + 1; k++) { int n = at(x - f[0] * k, z - f[1] * k); if (n < 0 || shut[n]) return false; }
         for (int k = -2; k <= SLOT - 2; k += 2) for (int o = -2; o <= 2; o += 2) {
             int a = x - f[0] * k + f[1] * o, b = z - f[1] * k + f[0] * o;
-            if (Math.abs(land.surfaceY(a, b) - ground) > (k <= 0 ? 0 : 1)) return false;
+            if (Math.abs(land.surfaceY(a, b) - ground) > (wet ? 2 : k <= 0 ? 0 : 1)) return false;
         }
         return true;
     }
@@ -272,11 +279,37 @@ final class Exits {
 
     private boolean own(int x, int z) { int u = st.u(x, z); return Math.abs(u) <= st.half && Math.abs(st.v(x, z)) < st.wide(u + 0.5); }
 
+    /** The ground as the stairs meet it: the street, or the top of the island where the street is under water. */
+    private int ground(Flight f, int x, int z) { int y = land.surfaceY(x, z); return f.sea == Towns.NOTHING ? y : Math.max(y, f.sea + 1); }
+
+    /** A stone island round the opening, round at the back, with steps down into the water before its mouth. */
+    private void island(Flight f, int dx, int dz, int sx, int sz) {
+        // From the first step under open sky, as flight() finds it, and back to where the arch is under the street.
+        int top = f.sea + 1, back = Math.max(1, top - 2 - level) - 1;
+        back -= Math.max(0, top - land.surfaceY(f.foot.getX() + dx * back, f.foot.getZ() + dz * back) - 1);
+        for (int i = back - 4; i <= f.steps + 4; i++) for (int o = -4; o <= 4; o++) {
+            double end = i < back ? Math.hypot(i - back, o) : i > f.steps ? Math.hypot((i - f.steps) * 0.7, o) : Math.abs(o);
+            if (end > 4.3) continue;
+            int x = f.foot.getX() + dx * i + sx * o, z = f.foot.getZ() + dz * i + sz * o, bed = land.surfaceY(x, z);
+            // Its rim is worn, and lies a step lower; two rows of steps lead down before the mouth.
+            boolean rim = end > 3.3, way = i > f.steps + 2 && Math.abs(o) < 3;
+            int high = way ? top - (i - f.steps - 3) : rim ? top - (grain(x, 0, z, 8) < 0.3 ? 2 : 1) : top;
+            for (int y = bed; y <= high; y++) {
+                if (d.get(x, y, z) != null) continue;
+                double q = grain(x, y, z, 9);
+                BlockState s = y == high && way ? Look.step(st.look.stairs(), f.up.getOpposite()) : y == high && !rim ? floor(x, z, end > 2.6) : q < 0.3 ? Blocks.MOSSY_STONE_BRICKS.defaultBlockState() : q < 0.45 ? Blocks.CRACKED_STONE_BRICKS.defaultBlockState() : q < 0.55 ? Blocks.COBBLESTONE.defaultBlockState() : Blocks.STONE_BRICKS.defaultBlockState();
+                d.set(x, y, z, s);
+            }
+            if (Math.abs(o) < 2 && i <= f.steps + 2) d.dry(x, z, f.sea);
+        }
+    }
+
     private void flight(Flight f, int n) {
         int dx = f.up.getStepX(), dz = f.up.getStepZ(), sx = -dz, sz = dx, first = -1;
         boolean built = f.kind == BUILDING;
+        if (f.sea != Towns.NOTHING) island(f, dx, dz, sx, sz);
         for (int i = 1; i <= f.steps + 2; i++) {
-            int cx = f.foot.getX() + dx * i, cz = f.foot.getZ() + dz * i, y = level - 1 + Math.min(i, f.steps), ground = land.surfaceY(cx, cz);
+            int cx = f.foot.getX() + dx * i, cz = f.foot.getZ() + dz * i, y = level - 1 + Math.min(i, f.steps), ground = ground(f, cx, cz);
             // Where the arch would come within a block of the street it is left open.
             boolean sky = y + 5 > ground;
             if (sky && first < 0) first = i;
@@ -300,17 +333,17 @@ final class Exits {
     private void surround(Flight f, int first, int dx, int dz, int sx, int sz, boolean built, double r) {
         int back = first - 1;
         // The sidewalk widens to go round it.
-        if (!built) for (int i = back - 2; i <= f.steps + 3; i++) for (int o = -4; o <= 4; o++) {
+        if (!built && f.sea == Towns.NOTHING) for (int i = back - 2; i <= f.steps + 3; i++) for (int o = -4; o <= 4; o++) {
             int x = f.foot.getX() + dx * i + sx * o, z = f.foot.getZ() + dz * i + sz * o;
             if (Math.abs(o) == 4 && (i < back || i > f.steps + 1)) continue;
             Tile t = towns.tile(0, x, z);
-            int at = t.level < 0 ? 0 : t.at(x, z), ground = land.surfaceY(x, z);
+            int at = t.level < 0 ? 0 : t.at(x, z), ground = ground(f, x, z);
             if (t.level < 0 || t.building(at) != null || t.way == null || t.way[at] != Tile.ROADWAY || d.get(x, ground, z) != null || Math.abs(o) < 2 && i >= back && i <= f.steps) continue;
             d.set(x, ground, z, grain(x, 0, z, 7) < 0.2 ? Blocks.COBBLESTONE.defaultBlockState() : Blocks.SMOOTH_STONE.defaultBlockState());
         }
         for (int i = back; i <= f.steps; i++) for (int o = -2; o <= 2; o++) {
             if (i > back && Math.abs(o) < 2) continue;
-            int x = f.foot.getX() + dx * i + sx * o, z = f.foot.getZ() + dz * i + sz * o, ground = land.surfaceY(x, z);
+            int x = f.foot.getX() + dx * i + sx * o, z = f.foot.getZ() + dz * i + sz * o, ground = ground(f, x, z);
             boolean corner = Math.abs(o) == 2 && (i == back || i == f.steps);
             d.set(x, ground, z, st.look.trim());
             d.set(x, ground + 1, z, corner ? st.look.pillar() : grain(x, 0, z, 3) < 0.12 ? Look.step(st.look.stairs(), f.up) : st.look.rail());
@@ -322,13 +355,13 @@ final class Exits {
         int from = r < 0.4 ? back : f.steps - 2;
         BlockState roof = r < 0.4 ? Palette.block("oxidized_cut_copper") : st.look.rib(), edge = r < 0.4 ? Palette.block("oxidized_cut_copper_stairs") : st.look.stairs(), slab = r < 0.4 ? Palette.block("oxidized_cut_copper_slab") : st.look.slab();
         Direction left = f.up.getClockWise();
-        int base = land.surfaceY(f.foot.getX() + dx * f.steps, f.foot.getZ() + dz * f.steps) + 4;
+        int base = ground(f, f.foot.getX() + dx * f.steps, f.foot.getZ() + dz * f.steps) + 4;
         for (int i = from; i <= f.steps; i++) {
             boolean post = i == from || i == f.steps || r < 0.4 && (i - from) % 4 == 0;
             for (int o = -2; o <= 2; o++) {
                 int x = f.foot.getX() + dx * i + sx * o, z = f.foot.getZ() + dz * i + sz * o;
                 if (Math.abs(o) == 2) {
-                    if (post) for (int h = land.surfaceY(x, z) + 2; h < base; h++) d.set(x, h, z, r < 0.4 ? Palette.block("oxidized_copper") : st.look.pillar());
+                    if (post) for (int h = ground(f, x, z) + 2; h < base; h++) d.set(x, h, z, r < 0.4 ? Palette.block("oxidized_copper") : st.look.pillar());
                     d.set(x, base, z, Look.step(edge, o < 0 ? left : left.getOpposite()));
                 } else if (grain(x, base, z, 4) < 0.85) d.set(x, base + (o == 0 ? 1 : 0), z, o == 0 ? slab : roof);
                 else if (o == 0) d.set(x, base, z, roof);
