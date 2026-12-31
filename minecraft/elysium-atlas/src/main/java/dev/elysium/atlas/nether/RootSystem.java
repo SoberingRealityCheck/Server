@@ -472,17 +472,18 @@ public final class RootSystem {
         }
     }
 
-    /** How far the cavern is opened at this column: 1 inside, falling to 0 over the outer fifth. */
+    /** How far the cavern is opened at this column: 1 inside, falling to 0 over the outer fifth and
+     * toward the edge of the forest country it lies in, whatever shape that has. */
     public double open(int bx, int bz) {
         double dx = bx - x, dz = bz - z, a = Math.atan2(dz, dx), p = (seed & 1023) / 163.0;
-        double d = Math.sqrt(dx * dx + dz * dz) / (radius * (1 + 0.09 * Math.sin(3 * a + p) + 0.06 * Math.sin(7 * a - p)));
-        return Math.max(0, Math.min(1, (1.08 - d) / 0.22));
+        double d = Math.sqrt(dx * dx + dz * dz) / (radius * (1 + 0.09 * Math.sin(3 * a + p) + 0.06 * Math.sin(7 * a - p)))
+                + 0.24 * (NetherLand.noise(bx / 27.0, bz / 27.0, 206) - 0.5) + 0.1 * (NetherLand.noise(bx / 8.0, bz / 8.0, 207) - 0.5);
+        return d >= 1.08 ? 0 : Math.min(1, (1.08 - d) / 0.22) * NetherLand.get().fade(NetherLand.Kind.ROOTS, bx, bz, 34);
     }
 
     /** First block of rock above the open cavern. */
     public double roof(int bx, int bz) {
-        double p = (seed >>> 10 & 1023) / 163.0;
-        return 112 + 5 * Math.sin(bx / 23.0 + p) * Math.sin(bz / 31.0 - p) + 3 * Math.sin((bx - bz) / 11.0 + p);
+        return 112 + 17 * (NetherLand.noise(bx / 43.0, bz / 43.0, 204) - 0.5) + 6 * (NetherLand.noise(bx / 13.0, bz / 13.0, 205) - 0.5);
     }
 
     /** Fills {@code out} (length HEIGHT) with this column's blocks. NONE leaves what the world has. */
@@ -529,7 +530,7 @@ public final class RootSystem {
     /** What depends on the finished column: the vines under the wood, and the heart's chest and lamps. */
     private void furnish(int bx, int bz, byte[] out) {
         // moss settles in patches on whatever faces up, and marks the ways
-        double damp = Math.sin(bx / 7.0 + Math.sin(bz / 9.0) * 2) + Math.sin(bz / 8.0 - Math.sin(bx / 13.0) * 2) + (hash(bx, bz, 7) - 0.5) * 1.2;
+        double damp = NetherLand.patch(bx, bz, 19, 208) + (hash(bx, bz, 7) - 0.5) * 1.2;
         if (damp > 0.5)
             for (int y = 40; y < 104; y++)
                 if ((out[y] == BARK || out[y] == PALE) && (out[y + 1] == NONE || out[y + 1] == AIR)) out[y] = MOSS;

@@ -37,23 +37,24 @@ public final class StarBirds {
     private static void tick(ServerLevel level) {
         if (level.dimension() != Level.NETHER || level.getGameTime() % INTERVAL != 0 || !NetherMap.active()) return;
         for (ServerPlayer player : level.players()) {
-            StarCaverns.Cavern c = StarCaverns.get().at(player.getBlockX(), player.getBlockZ());
+            boolean here = StarCaverns.inside(player.getBlockX(), player.getBlockZ()) > 30;
             AABB around = player.getBoundingBox().inflate(COUNT_RADIUS);
             var birds = level.getEntitiesOfClass(StarBird.class, around);
-            if (c != null && birds.size() < CAP) flock(level, c, player);
+            if (here && birds.size() < CAP) flock(level, player);
         }
         // birds left behind by everyone (spectators count: getNearestPlayer would skip them)
         for (var bird : level.getEntities(TYPE, b -> level.players().stream()
                 .noneMatch(pl -> pl.distanceToSqr(b) < 2.25 * COUNT_RADIUS * COUNT_RADIUS))) bird.discard();
     }
 
-    private static void flock(ServerLevel level, StarCaverns.Cavern c, ServerPlayer player) {
+    private static void flock(ServerLevel level, ServerPlayer player) {
         RandomSource random = level.getRandom();
         double angle = random.nextDouble() * Math.PI * 2, dist = 10 + random.nextDouble() * 55, radius = 9 + random.nextDouble() * 14;
         int x = (int) (player.getX() + dist * Math.cos(angle)), z = (int) (player.getZ() + dist * Math.sin(angle));
         // the whole circle stays under the sky and off the tower
-        if (c.depth(x, z) > 0.62 || Math.hypot(x - c.towerX(), z - c.towerZ()) < radius + 9 || !level.hasChunk(x >> 4, z >> 4)) return;
-        int low = StarCaverns.WATER + 12, high = c.ceiling(x, z) - 16;
+        double inside = StarCaverns.inside(x, z);
+        if (inside < 60 || StarCaverns.tower(x, z, radius + 9) != null || !level.hasChunk(x >> 4, z >> 4)) return;
+        int low = StarCaverns.WATER + 12, high = StarCaverns.sky(x, z, inside) - 16;
         if (high <= low) return;
         Vec3 home = new Vec3(x, low + random.nextInt(high - low), z);
         double phase = random.nextDouble() * Math.PI * 2;
