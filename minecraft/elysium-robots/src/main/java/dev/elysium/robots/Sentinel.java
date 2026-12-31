@@ -21,18 +21,20 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * A gun on a stalk that can't move from where it stands, so it makes up for that with what it carries and what it
- * learns. A heavy gun for somebody in the open: a sight line finds you, steadies, stops dead for a moment, and it fires
- * where it was pointing. A machine gun for somebody running about nearer to, missiles over the top for somebody in
+ * learns. A heavy gun for somebody in the open: its lamp blinks quicker and a whine climbs while it takes aim, then
+ * lamp, sound and barrel all stop dead, and most of a second later it fires where it was pointing. Whoever moves then is missed. A machine gun for somebody running about nearer to, missiles over the top for somebody in
  * cover, and charges dropped about its feet for somebody right under it. Out of rounds, it opens up to cool.
  */
 public class Sentinel extends Machine {
     public static final int WATCH = 0, TRACK = 1, LOCK = 2, FIRE = 3, VENT = 4, PULSE = 5, SPIN = 6, BURST = 7, POD = 8, SALVO = 9;
 
-    static final float LANCE_HIT = 14;
-    public static final int TRACK_TICKS = 28, LOCK_TICKS = 20, FIRE_TICKS = 7, VENT_TICKS = 72, PULSE_TICKS = 16,
-            SPIN_TICKS = 16, BURST_TICKS = 56, POD_TICKS = 22, SALVO_TICKS = 34;
-    private static final int MAGAZINE = 3, STILL = 6;
-    public static final double RANGE = 72;
+    static final float LANCE_HIT = 11;
+    public static final int TRACK_TICKS = 28, LOCK_TICKS = 36, FIRE_TICKS = 7, VENT_TICKS = 72, PULSE_TICKS = 16,
+            SPIN_TICKS = 16, BURST_TICKS = 56, POD_TICKS = 34, SALVO_TICKS = 44;
+    private static final int MAGAZINE = 3, MISSILES = 2, APART = 28;
+    /** How long it holds dead still before the heavy gun fires. */
+    public static final int STILL = 15;
+    public static final double RANGE = 56;
     private static final float TRACKING = 4.2f, LOCKED = 1.6f, HOSE = 1.5f, UP = -75, DOWN = 48;
     private static final float CLOSED = 0.5f, OPEN = 2, BEHIND = 1.5f, ENOUGH = 22;
     /** The head's height once it has risen, and how far in front of it the lance ends. */
@@ -41,13 +43,11 @@ public class Sentinel extends Machine {
     private static final java.util.List<Mind.Move> MOVES = java.util.List.of(
             new Mind.Move(TRACK, 0, m -> m.seen ? 0.8 * Mind.within(m.far, 7, RANGE, 4) * (m.guarding ? 0.6 : 1) : 0),
             new Mind.Move(SPIN, 90, m -> m.seen ? Mind.within(m.far, 3, 30, 5) * (0.5 + 3 * Math.min(0.2, Math.abs(m.circling)) + 0.4 * m.rushes) : 0),
-            new Mind.Move(POD, 170, m -> m.far < 6 ? 0 : m.hidden > 12 && m.hidden < 400 ? 1.1 : m.seen ? 0.25 + 0.45 * m.shoots + 0.4 * m.hides : 0),
+            new Mind.Move(POD, 320, m -> m.far < 6 ? 0 : m.hidden > 12 && m.hidden < 400 ? 1.1 : m.seen ? 0.25 + 0.45 * m.shoots + 0.4 * m.hides : 0),
             new Mind.Move(PULSE, 90, m -> m.above > 3 ? 0 : 1.3 * Mind.within(m.far, 0, 3.6, 1)));
 
     private Mind mind;
     private int shots, fired;
-    /** How far ahead of a runner it aims, learnt from where its shots went; 0 is straight at them. */
-    private float lead;
     private float opened;
     /** When it will know whether its missiles found them. */
     private long away;
@@ -103,20 +103,21 @@ public class Sentinel extends Machine {
                     if (age > TRACK_TICKS + 20 || target == null) rest(4);
                     return;
                 }
-                float off = swing(head, ahead(at), TRACKING, UP, DOWN);
+                float off = swing(head, at, TRACKING, UP, DOWN);
                 if (age >= TRACK_TICKS && off < 5) {
-                    playSound(ElysiumRobots.LOCK, 3, 1);
+                    playSound(ElysiumRobots.WIND, 4, 1);
                     act(LOCK);
                 }
             }
             case LOCK -> {
-                // it holds dead still for the last instant: that is the moment to move, or to have the shield up
-                if (sees && age < LOCK_TICKS - STILL) swing(head, ahead(at), LOCKED, UP, DOWN);
+                // it holds dead still at the end: that is the moment to move, or to have the shield up
+                if (sees && age < LOCK_TICKS - STILL) swing(head, at, LOCKED, UP, DOWN);
+                if (age == LOCK_TICKS - STILL) playSound(ElysiumRobots.SEAT, 4.5f, 1);
                 if (age >= LOCK_TICKS) fire(level, target);
             }
             case FIRE -> {
                 if (age < FIRE_TICKS) return;
-                if (shots >= MAGAZINE) vent(); else if (sees) { playSound(ElysiumRobots.LOCK, 2.5f, 1.15f); act(LOCK); } else rest(6);
+                if (shots >= MAGAZINE) vent(); else if (sees) { playSound(ElysiumRobots.WIND, 4, 1); act(LOCK); } else rest(6);
             }
             case SPIN -> {
                 if (sees) swing(head, at, TRACKING, UP, DOWN);
@@ -144,21 +145,21 @@ public class Sentinel extends Machine {
                 if (age >= POD_TICKS) { hits = 0; fired = 0; act(SALVO); }
             }
             case SALVO -> {
-                if (age % 8 == 1 && fired < 4 && target != null) {
+                if (age % APART == 1 && fired < MISSILES && target != null) {
                     double side = (fired % 2 == 0 ? 1 : -1) * (0.15 + 0.1 * random.nextDouble());
                     Vec3 from = head.add(Stance.turned(-0.75, 0.35, 0.3, aimYaw));
                     Missile m = new Missile(ElysiumRobots.MISSILE, level);
                     m.setOwner(this);
-                    m.send(from, Stance.turned(side, 0.75, 0.2, aimYaw), target, fired * 0.7);
+                    m.send(from, Stance.turned(side, 0.75, 0.2, aimYaw), target);
                     level.addFreshEntity(m);
                     level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, from.x, from.y, from.z, 3, 0.1, 0.1, 0.1, 0.03);
                     playSound(net.minecraft.sounds.SoundEvents.FIREWORK_ROCKET_LAUNCH, 3, 0.55f + random.nextFloat() * 0.15f);
                     fired++;
                 }
                 if (age >= SALVO_TICKS) {
-                    away = now + 60;
+                    away = now + 160;
                     shots++;
-                    if (shots >= MAGAZINE) vent(); else rest(30);
+                    if (shots >= MAGAZINE) vent(); else rest(60);
                 }
             }
             case VENT -> {
@@ -216,8 +217,6 @@ public class Sentinel extends Machine {
         act(VENT);
     }
 
-    /** Where to point for somebody on the move. */
-    private Vec3 ahead(Vec3 at) { return at.add(mind.target.getKnownMovement().multiply(1, 0, 1).scale(lead * STILL)); }
     private Vec3 gun() { return head().add(Stance.turned(0.75, 0, 0.2, aimYaw)).add(way().scale(1)); }
 
     /** Five spots about its foot, not quite where they were last time. */
@@ -250,14 +249,21 @@ public class Sentinel extends Machine {
         return level.clip(new ClipContext(start, start.add(way.scale(RANGE)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, from)).getLocation();
     }
 
-    /** Where the light ends, as the client draws it. */
-    public Vec3 lightEnd(Vec3 start, Vec3 way) {
-        Vec3 end = reach(level(), this, start, way);
-        if (act() == FIRE) return end;
-        for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, new AABB(start, end).inflate(0.5), e -> e != this && !e.isSpectator())) {
-            end = e.getBoundingBox().clip(start, end).orElse(end);
-        }
-        return end;
+    /** Where a shot ends, as the client draws it. */
+    public Vec3 lightEnd(Vec3 start, Vec3 way) { return reach(level(), this, start, way); }
+
+    /**
+     * How brightly its lamp burns: blinks that come quicker and quicker while it takes aim, then steady and full for as
+     * long as it holds still. 0 when the heavy gun is not in use.
+     */
+    public float lamp(float partial) {
+        float t = age(partial);
+        if (act() == TRACK) return (int) (t / 7) % 2 == 0 ? 0.45f : 0.1f;
+        if (act() != LOCK) return 0;
+        float wind = LOCK_TICKS - STILL;
+        if (t >= wind) return 1;
+        double turn = 2.5 * t / wind + 3.5 * t * t / (wind * wind);
+        return turn - Math.floor(turn) < 0.5 ? 0.35f + 0.3f * t / wind : 0.08f;
     }
 
     private void fire(ServerLevel level, LivingEntity target) {
@@ -275,8 +281,7 @@ public class Sentinel extends Machine {
             first = e;
         }
         if (first != null) {
-            first.hurtServer(level, source, LANCE_HIT);
-            fling(first, way.scale(0.7).add(0, 0.2, 0));
+            if (first.hurtServer(level, source, LANCE_HIT)) fling(first, way.scale(0.7).add(0, 0.2, 0));
             end = start.add(way.scale(Math.sqrt(near)));
         }
         level.sendParticles(ParticleTypes.EXPLOSION, end.x, end.y, end.z, 1, 0, 0, 0, 0);
@@ -284,8 +289,6 @@ public class Sentinel extends Machine {
         if (!level.getBlockState(struck).isAir()) level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, level.getBlockState(struck)), end.x, end.y, end.z, 30, 0.3, 0.3, 0.3, 0.2);
         sparks(level, end, 26, 0.15);
         boolean hit = first != null && first == target;
-        // missed somebody running: point further ahead next time; hit nothing by leading somebody who stops: less
-        if (!hit && target != null) lead = target.getKnownMovement().horizontalDistance() > 0.08 ? lead > 2 ? 0 : lead + 1.1f : 0;
         mind.tried(TRACK, hit);
         shots++;
         act(FIRE);

@@ -26,6 +26,7 @@ all can be changed in Key Binds. No power is needed.
 The body is pushed only as far as the feet that carry it could push it without tipping, plus 30% that no footing gives, so it stays up: with the weight behind
 a foot it slows, past it it runs on. Before a leg lifts, the weight goes over the others; it rises over a standing leg and dips when a foot lands.
 Legs take turns in 1, 2 or 3 groups. One leg hops. No legs: an arm with an elbow reaches out, grips and drags the body. A walker on its side for a second is raised again.
+A foot that finds no land in reach on a steep way down goes as far as there is footing. The more legs, the harder the body is held level.
 
 ## Building and testing
 `build.sh` writes `../create-mods/elysium_walkers.jar` (it needs Sable, so it ships only with Create). `tools/gen_assets.py` draws the art and writes the recipes.
@@ -33,6 +34,7 @@ Legs take turns in 1, 2 or 3 groups. One leg hops. No legs: an arm with an elbow
 - `TEST=Hands test/run.py ...`: limbs by hand, poses, parking; `SAVE=1` restarts while parked with the arm posed.
 - `TEST=Weight`: rise, sway, starts, stops and foot slide in numbers. `TEST=Menagerie`: the odd bodies of `Zoo.java` (hopper, arms, turret, insect, random balls of legs, one arm).
 - `test/film.py OUT JAR SABLE_JAR`: a player drives one in the real client. `FILM=-Dfilm.remote=true`: the remote, limb keys, and leaving the seat.
+  `FILM=-Dfilm.stand=true`: a player standing on a walking mech keeps their own legs still (needs the Sable of 31 December or later).
   `FILM=-Dfilm.bot=insect` films one body of the zoo from the side, one picture a tick.
 - `test/rejoin.py OUT SABLE_JAR JAR`: leaves the game while seated aboard and comes back. Without our jar the player is kicked at every join, on airships too:
   Sable's port keeps the saved seat of a structure that isn't loaded yet. `mixin/RejoinAboardMixin` lets them stand there instead.
