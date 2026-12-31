@@ -261,6 +261,21 @@ final class Exits {
         for (int n = 0; n < flights.size(); n++) flight(flights.get(n), n);
     }
 
+    /** Where lichen may grow on the ways up: at the foot of every open flight, half way up a long one, and here and there in the passages. */
+    void lit(Glow glow) {
+        for (int n = 0; n < flights.size(); n++) {
+            Flight f = flights.get(n);
+            int[] p = passages.get(n);
+            for (int c = 16 + 2 * (int) (12 * noise.hash(st.id, n, 576)); c + 1 < p.length; c += 24 + 2 * (int) (10 * noise.hash(st.id * 7L + n, c, 577)))
+                glow.from(p[c], level + 1, p[c + 1], WAYS[(int) (4 * noise.hash(st.id * 7L + n, c, 578))], 0.8);
+            if (f.choked) continue;
+            Direction side = noise.hash(st.id, n, 579) < 0.5 ? f.up.getClockWise() : f.up.getCounterClockWise();
+            glow.from(f.foot.getX(), level + 1, f.foot.getZ(), side, 1);
+            int half = f.steps / 2;
+            if (f.steps >= 10) glow.from(f.foot.getX() + f.up.getStepX() * half, level + half + 1, f.foot.getZ() + f.up.getStepZ() * half, side.getOpposite(), 0.9);
+        }
+    }
+
     private double grain(int x, int y, int z, int salt) { return noise.hash(x + 911L * y, z, 580 + salt); }
 
     private BlockState floor(int x, int z, boolean border) {
