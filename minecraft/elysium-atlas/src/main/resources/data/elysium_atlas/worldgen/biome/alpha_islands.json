@@ -26,7 +26,7 @@
     "grass_color": "#7ce03c",
     "foliage_color": "#55c927"
   },
-  "features": [["elysium_atlas:loose_rock"], [], [], [], [], [], [], [], [], ["elysium_atlas:folded_ground", "elysium_atlas:star_cavern", "elysium_atlas:spore_field", "elysium_atlas:slag_terraces", "elysium_atlas:great_roots", "elysium_atlas:alpha_islands"]],
+  "features": [["elysium_atlas:loose_rock"], [], [], [], [], [], [], [], [], ["elysium_atlas:folded_ground", "elysium_atlas:star_cavern", "elysium_atlas:spore_field", "elysium_atlas:slag_terraces", "elysium_atlas:great_roots", "elysium_atlas:alpha_islands"], ["elysium_atlas:loose_bits"]],
   "spawn_costs": {},
   "spawners": {
     "creature": [

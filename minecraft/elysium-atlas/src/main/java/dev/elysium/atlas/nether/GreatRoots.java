@@ -9,7 +9,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * ({@link HangingLand}). Clear of the hanging cities and the frozen line. A pure function of position.
  */
 public final class GreatRoots {
-    private static final int CELL = 420;
+    private static final int CELL = 640;
     private static final double CHANCE = 0.8;
 
     private static final GreatRoots INSTANCE = new GreatRoots();
@@ -57,7 +57,7 @@ public final class GreatRoots {
         NetherMap map = NetherMap.get();
         for (int attempt = 0; attempt < 12; attempt++) {
             h = StarCaverns.mix(h + attempt);
-            int radius = 120 + (int) ((h >>> 40 & 0xffff) % 80);
+            int radius = 165 + (int) ((h >>> 40 & 0xffff) % 75);
             int x = i * CELL + (int) (CELL * (0.1 + 0.8 * (h & 0xffff) / 65536.0));
             int z = j * CELL + (int) (CELL * (0.1 + 0.8 * (h >>> 16 & 0xffff) / 65536.0));
             if (!fits(map, x, z, radius)) continue;

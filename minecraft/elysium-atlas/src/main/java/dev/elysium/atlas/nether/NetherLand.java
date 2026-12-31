@@ -9,7 +9,7 @@ import java.util.zip.GZIPInputStream;
 /**
  * Which biome a part of the Nether is. The biomes are a tangle: each has a noise field of its own, read through a coordinate
  * space that is itself bent and swirled, and wherever its field is the strongest it wins, so they run between and through
- * each other in patches and tendrils of a hundred or two hundred blocks. What lies in the overworld above only leans on
+ * each other in patches and tendrils of two or three hundred blocks. What lies in the overworld above only leans on
  * them: roots do better under forest, folded ground under grassland, soul sand under desert, slag about cities, star caverns
  * under the deep sea and spore fields near its coast. Those two have floors of their own and stay on the sea's ground, so
  * land above is always lava below. The leanings are baked by experiments/earth/bake/bake_nether_land.py. Pure functions of
@@ -58,13 +58,13 @@ public final class NetherLand {
     }
 
     /** Size of the tangle: about how far it is from the middle of one patch to the next of the same field. */
-    private static final double SIZE = 190;
+    private static final double SIZE = 340;
     /** How much what lies above helps its own; a field's spread is 0.21. */
     private static final double LEAN = 0.17;
     /** Each kind's handicap. Plain is where the other mods' and vanilla's biomes go. */
     private static final double[] RATE = {0.03, 0, 0, 0, -0.03, -0.13, -0.09};
-    /** Blocks a lead is worth, set so that {@link #inside} is about 100 in the middle of a patch. */
-    private static final double WORTH = 430;
+    /** Blocks a lead is worth, set so that {@link #inside} is about 180 in the middle of a patch. */
+    private static final double WORTH = 770;
 
     /** What the fields come to at one column: the winner and its lead over the next. */
     private record Won(int x, int z, Kind kind, double lead) {}
@@ -79,15 +79,15 @@ public final class NetherLand {
 
     private Won weigh(int x, int z) {
         // a slow swirl, a middling one and a ragged edge
-        double wx = x + 120 * (noise(x / 170.0, z / 170.0, 1) - 0.5) + 52 * (noise(x / 48.0, z / 48.0, 2) - 0.5) + 13 * (noise(x / 13.0, z / 13.0, 3) - 0.5);
-        double wz = z + 120 * (noise(x / 170.0, z / 170.0, 4) - 0.5) + 52 * (noise(x / 48.0, z / 48.0, 5) - 0.5) + 13 * (noise(x / 13.0, z / 13.0, 6) - 0.5);
+        double wx = x + 215 * (noise(x / 305.0, z / 305.0, 1) - 0.5) + 80 * (noise(x / 80.0, z / 80.0, 2) - 0.5) + 13 * (noise(x / 13.0, z / 13.0, 3) - 0.5);
+        double wz = z + 215 * (noise(x / 305.0, z / 305.0, 4) - 0.5) + 80 * (noise(x / 80.0, z / 80.0, 5) - 0.5) + 13 * (noise(x / 13.0, z / 13.0, 6) - 0.5);
         double sea = sea(x, z);
         int best = 0;
         double first = -9, second = -9;
         for (int k = 0; k < KINDS.length; k++) {
             boolean wet = k == Kind.STAR.ordinal() || k == Kind.SPORE.ordinal();
             if (wet && sea <= 8) continue;
-            double s = noise(wx / SIZE, wz / SIZE, 10 + k) + 0.35 * (noise(wx / 61.0, wz / 61.0, 20 + k) - 0.5) + RATE[k] + LEAN * favour(wx, wz, k);
+            double s = noise(wx / SIZE, wz / SIZE, 10 + k) + 0.35 * (noise(wx / 110.0, wz / 110.0, 20 + k) - 0.5) + RATE[k] + LEAN * favour(wx, wz, k);
             if (wet) s -= 0.5 * Math.max(0, 1 - sea / 64);
             if (s > first) { second = first; first = s; best = k; }
             else if (s > second) second = s;
@@ -119,7 +119,7 @@ public final class NetherLand {
 
     public Kind at(int x, int z) { return won(x, z).kind; }
 
-    /** How far inside its patch a column is, 0 where the land is another kind: near the edge about blocks, some 100 in the middle. */
+    /** How far inside its patch a column is, 0 where the land is another kind: near the edge about blocks, some 180 in the middle. */
     public double inside(Kind kind, int x, int z) {
         Won w = won(x, z);
         return w.kind == kind ? Math.max(0.5, w.lead * WORTH) : 0;

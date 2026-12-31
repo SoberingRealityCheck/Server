@@ -35,7 +35,7 @@
   "effects": {
     "water_color": "#06050e"
   },
-  "features": [["elysium_atlas:loose_rock"], [], [], [], [], [], [], [], [], ["elysium_atlas:folded_ground", "elysium_atlas:star_cavern", "elysium_atlas:spore_field", "elysium_atlas:slag_terraces", "elysium_atlas:great_roots"]],
+  "features": [["elysium_atlas:loose_rock"], [], [], [], [], [], [], [], [], ["elysium_atlas:folded_ground", "elysium_atlas:star_cavern", "elysium_atlas:spore_field", "elysium_atlas:slag_terraces", "elysium_atlas:great_roots"], ["elysium_atlas:loose_bits"]],
   "has_precipitation": false,
   "spawn_costs": {"minecraft:enderman": {"charge": 1.0, "energy_budget": 0.12}},
   "spawners": {
