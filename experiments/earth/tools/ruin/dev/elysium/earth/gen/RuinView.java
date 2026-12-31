@@ -73,6 +73,8 @@ final class RuinView {
             case "kigume" -> new Kigume(0, 0, own, gloom, noise, decay, rise(noise), java.util.Map.of("elysium_mounts:elk", 1));
             case "twincity" -> new TwinCity(0, 0, own, gloom, noise, decay, rise(noise), java.util.Map.of("elysium_mounts:elk", 1));
             case "gatsaga" -> new Gatsaga(0, 0, own, gloom, noise, decay, rise(noise), 0.6 * seed, java.util.Map.of("minecraft:horse", 1));
+            case "pleyamar" -> new Pleyamar(0, 0, own, gloom, noise, decay, coast(noise), wet(noise), coastWay(noise), 0);
+            case "fancity" -> new FanCity(0, 0, own, gloom, noise, decay, coast(noise), wet(noise));
             case "saltcity" -> new SaltCity(0, 0, own, gloom, noise, decay, rise(noise), java.util.Map.of("minecraft:horse", 1));
             case "dig" -> new Dig(0, 0, own, Boolean.getBoolean("open"), noise, decay, (x, z) -> 0.35 * swells(noise).applyAsDouble(x, z));
             default -> new Castle(0, 0, own, gloom, noise, decay, hill(noise));
@@ -93,6 +95,14 @@ final class RuinView {
         double way = 2 * Math.PI * noise.hash(1, 0, 7), high = 12 + 22 * noise.hash(3, 0, 7);
         return (x, z) -> swells(noise).applyAsDouble(x, z) + high / (1 + Math.exp((90 - x * Math.cos(way) - z * Math.sin(way) + 40 * noise.at(x, z, 90, 8)) / 45));
     }
+
+    /** A slope to the sea, which stands at 0. */
+    static double coastWay(Noise noise) { return 2 * Math.PI * noise.hash(5, 0, 7); }
+    static DoubleBinaryOperator coast(Noise noise) {
+        double way = coastWay(noise), steep = 0.26 + 0.2 * noise.hash(6, 0, 7);
+        return (x, z) -> { double u = x * Math.cos(way) + z * Math.sin(way) + 90 + 26 * noise.at(x, z, 130, 8); return swells(noise).applyAsDouble(x, z) * Math.clamp(u / 60, 0, 1) + (u < 0 ? Math.max(-26, 0.16 * u - 2) : 1.5 + steep * u * (1 - 0.0011 * Math.min(400, u))); };
+    }
+    static DoubleBinaryOperator wet(Noise noise) { var land = coast(noise); return (x, z) -> land.applyAsDouble(x, z) < 0 ? 0 : -1e9; }
 
     /** A hill with a flat top, broader one way than the other, falling faster on some sides. */
     static DoubleBinaryOperator hill(Noise noise) {

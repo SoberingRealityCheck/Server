@@ -28,6 +28,9 @@ final class Masonry {
 
     Masonry(int base) { this.base = base; highest = base; }
 
+    /** How high water stands in a column, or NOTHING; null where there is none anywhere. Rooms below it are full of it. */
+    IntBinaryOperator water;
+
     void put(int x, int y, int z, BlockState state) { at.put(BlockPos.asLong(x, y - base, z), state); }
     BlockState get(int x, int y, int z) { return at.get(BlockPos.asLong(x, y - base, z)); }
 
@@ -90,6 +93,7 @@ final class Masonry {
         for (var e : at.long2ObjectEntrySet()) {
             int x = BlockPos.getX(e.getLongKey()), y = BlockPos.getY(e.getLongKey()) + base, z = BlockPos.getZ(e.getLongKey());
             BlockState state = e.getValue();
+            if (water != null && state.isAir() && y <= water.applyAsInt(x, z)) state = Blocks.WATER.defaultBlockState();
             cubes.computeIfAbsent(BlockPos.asLong(x >> 4, y >> 4, z >> 4), k -> new ArrayList<>()).add(new GateHall.Block(x, y, z, state));
             if (state.isAir()) continue;
             highest = Math.max(highest, y);

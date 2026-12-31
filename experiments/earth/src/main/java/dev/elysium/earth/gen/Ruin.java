@@ -120,6 +120,8 @@ abstract class Ruin {
     /** What it is like, for those who picture it. */
     abstract String plan();
     /** A place outside from which one would walk up, as x and z, and where one should be able to get to from there: for the walking test. */
+    /** How high the sea stands in a column, for one built in it. */
+    int sea(int px, int pz) { return Integer.MIN_VALUE; }
     int[] approach() { return new int[]{x, z}; }
     java.util.Map<String, int[]> landmarks() { return java.util.Map.of(); }
     /** Whether something may be set down in the open at a column: off the ways, and in nobody's house. */

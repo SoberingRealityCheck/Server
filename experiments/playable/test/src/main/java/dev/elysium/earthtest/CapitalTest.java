@@ -102,7 +102,7 @@ public final class CapitalTest extends GearTest {
             check("wardens stand in the court", !inward.isEmpty(), inward);
             check("a pack animal is on the road", !load.isEmpty(), load);
         });
-        if (kind.equals("FlowerCity") || kind.equals("TwinCity")) {
+        if (Set.of("FlowerCity", "TwinCity", "FanCity").contains(kind)) {
             if (kind.equals("FlowerCity")) section("the wrangler", () -> {
                 goTo(middle.above(12));
                 Set<String> led = new HashSet<>();

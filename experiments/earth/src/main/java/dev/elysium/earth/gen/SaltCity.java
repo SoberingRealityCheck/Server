@@ -136,7 +136,7 @@ final class SaltCity extends City {
         double[] in = {0};
         Pan p = pan(px, pz, in);
         if (p == null || in[0] < -7) return height;
-        if (in[0] > 0) return p.level - (p.wet ? in[0] > 3 ? 2 : 1 : 0);
+        if (in[0] > 0) return p.level - (p.wet ? 1 : 0);
         // A low ridge holds the brine; behind it the ground comes back.
         double ridge = in[0] > -2.6 && in[0] < -0.9 && noise.even(px, pz, 5, 870) < 0.72 ? 1 : 0, easy = Math.max(p.level + 0.51, Math.min(height, p.level + 0.51 - 0.75 * in[0]));
         return Math.round(easy) + ridge;
@@ -451,7 +451,7 @@ final class SaltCity extends City {
         if (w < 0) return mix < 0.28 ? STONE : mix < 0.5 ? ROUGH : mix < 0.68 ? GRAVEL : mix < 0.84 ? SALT : DIRT;
         double[] deep = {0};
         Pan p = pan(cx, cz, deep);
-        if (p != null && deep[0] > 0) return p.wet ? mix < 0.5 ? SALT : mix < 0.75 ? Blocks.CLAY.defaultBlockState() : ROUGH : Gatsaga.plates(noise, px, pz);
+        if (p != null && deep[0] > 0) return p.wet ? mix < 0.8 ? SALT : mix < 0.9 ? Blocks.CLAY.defaultBlockState() : ROUGH : Gatsaga.plates(noise, px, pz);
         if (p != null && deep[0] > -3) return mix < 0.6 ? SALT : mix < 0.85 ? ROUGH : POWDER;
         BlockState own = tombs.cover(px, pz);
         if (own != null) return own;

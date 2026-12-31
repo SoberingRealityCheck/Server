@@ -23,9 +23,9 @@ import net.minecraft.world.level.chunk.LevelChunkSection;
 
 /**
  * The capitals of the after age's kingdoms, one of each in a world. Each has a seat in the real country
- * (data/capitals.json); the seed picks the place among the best about it, heights for one and feet of mesas for another, on the coarse map, clear of towns,
+ * (data/capitals.json); the seed picks the place among the best about it, heights for one, feet of mesas for another and a slope down to the sea for a third, on the coarse map, clear of towns,
  * highways, castles and all else, and where nobody had been before there were capitals. So far {@link Almenar} is built, as a castle
- * alone, and {@link Tinahar}, {@link Mananthal}, {@link Kigume} and {@link Gatsaga} with the whole of their cities about them, {@link JarCity}, {@link FlowerCity}, {@link TwinCity} and {@link SaltCity}.
+ * alone, and {@link Tinahar}, {@link Mananthal}, {@link Kigume}, {@link Gatsaga} and {@link Pleyamar} with the whole of their cities about them, {@link JarCity}, {@link FlowerCity}, {@link TwinCity}, {@link SaltCity} and {@link FanCity}.
  *
  * <p>One can also be asked for, to be looked at: -Delysium.earth.capitals=x,z,seed;x,z,seed,tinahar
  */
@@ -53,7 +53,7 @@ public final class EarthCapitals implements Built {
 
     private record Seat(int x, int z, long seed, String of) {}
     /** One kingdom's: about where, how far from there at most, on what kind of place and how good, how far from castles, and how many places are tried. */
-    private record Realm(String of, int x, int z, int reach, boolean foot, double strong, int off, int tries, double room, long salt) {}
+    private record Realm(String of, int x, int z, int reach, String on, double strong, int off, int tries, double room, long salt) {}
     private final Land land;
     private final Noise noise;
     private final BiFunction<Integer, Integer, Decay> climate;
@@ -76,7 +76,7 @@ public final class EarthCapitals implements Built {
             double[] at = WorldFrame.toBlock(one.getAsJsonArray("seat").get(0).getAsDouble(), one.getAsJsonArray("seat").get(1).getAsDouble());
             // The first keeps the numbers it was drawn with before there were others.
             long salt = of.equals("almenar") ? 0 : of.hashCode() * 0x9E3779B97F4A7C15L;
-            realms.add(new Realm(of, (int) at[0], (int) at[1], one.get("reach").getAsInt(), one.get("on").getAsString().equals("foot"), one.get("strong").getAsDouble(), one.get("off").getAsInt(), one.get("tries").getAsInt(), one.has("room") ? one.get("room").getAsDouble() : 0, salt));
+            realms.add(new Realm(of, (int) at[0], (int) at[1], one.get("reach").getAsInt(), one.get("on").getAsString(), one.get("strong").getAsDouble(), one.get("off").getAsInt(), one.get("tries").getAsInt(), one.has("room") ? one.get("room").getAsDouble() : 0, salt));
         }
         for (String w : System.getProperty("elysium.earth.capitals", "").split(";")) {
             if (w.isBlank()) continue;
@@ -115,6 +115,7 @@ public final class EarthCapitals implements Built {
     private boolean room(Realm m, int x, int z) {
         if (m.room == 0) return true;
         Land.Sample s = samples.get();
+        if (m.on.equals("shore")) return bay(COARSE, x, z)[0] >= m.strong && slope(m, x, z, bay(COARSE, x, z)[1]);
         land.at(COARSE, x, z, s);
         double here = s.ground, all = 0;
         for (int k = 0; k < 24; k++) {
@@ -132,7 +133,62 @@ public final class EarthCapitals implements Built {
         return all >= m.room;
     }
 
-    private double worth(Realm m, int level, int x, int z) { return m.foot ? foot(level, x, z) : strength.at(level, x, z); }
+    /** The same for one by the sea, whose hill may be steeper: dry ground on the whole of the side away from the water. */
+    private boolean slope(Realm m, int x, int z, double sea) {
+        Land.Sample s = samples.get();
+        land.at(COARSE, x, z, s);
+        double here = s.ground, all = 0;
+        for (int k = -8; k <= 8; k++) {
+            double c = Math.cos(sea + Math.PI + k * 0.15), w = Math.sin(sea + Math.PI + k * 0.15), last = here;
+            for (int e = 20; e <= 300; e += 20) {
+                land.at(COARSE, x + e * c, z + e * w, s);
+                if (!Double.isNaN(s.water) || Math.abs(s.ground - last) > 15 || Math.abs(s.ground - here) > 120) break;
+                last = s.ground;
+                all += 20 / 17.0;
+            }
+        }
+        return all >= m.room;
+    }
+
+    private double worth(Realm m, int level, int x, int z) { return switch (m.on) { case "foot" -> foot(level, x, z); case "shore" -> bay(level, x, z)[0]; default -> strength.at(level, x, z); }; }
+
+    /**
+     * How good a place is that looks down on open water: how far the land rises behind it, less how uneven that is. The water has to
+     * begin between 50 and 130 blocks away and go on for a kilometer. With it the way to the water; below zero where there is none.
+     */
+    double[] bay(int level, int x, int z) {
+        Land.Sample s = samples.get();
+        double[] none = {-1, 0};
+        land.at(level, x, z, s);
+        if (!Double.isNaN(s.water)) return none;
+        double here = s.ground, best = -1, way = 0;
+        for (int k = 0; k < 16; k++) {
+            double c = Math.cos(k * Math.PI / 8), w = Math.sin(k * Math.PI / 8), rise = 0, uneven = 0, level0 = Double.NaN;
+            land.at(level, x + 50 * c, z + 50 * w, s);
+            if (!Double.isNaN(s.water)) continue;
+            boolean open = true;
+            for (int d : new int[]{130, 180, 260, 400, 650, 1000}) {
+                land.at(level, x + d * c, z + d * w, s);
+                open &= !Double.isNaN(s.water) && (Double.isNaN(level0) || Math.abs(s.water - level0) < 0.5);
+                level0 = s.water;
+                if (!open) break;
+            }
+            // The sea or a bay of it, and no lake.
+            if (!open || level0 > 20 || here < level0 + 5) continue;
+            double last = here;
+            for (int d = 40; d <= 240 && open; d += 40) {
+                land.at(level, x - d * c, z - d * w, s);
+                open = Double.isNaN(s.water);
+                uneven = Math.max(uneven, Math.max(0, last - s.ground) + Math.max(0, s.ground - last - 24));
+                last = s.ground;
+                rise = Math.max(rise, Math.min(70, s.ground - here));
+            }
+            // And dry to either hand.
+            for (int side = -1; side <= 1 && open; side += 2) { land.at(level, x - side * 150 * w - 60 * c, z + side * 150 * c - 60 * w, s); open = Double.isNaN(s.water); }
+            if (open && rise - 2 * uneven > best) { best = rise - 2 * uneven; way = k * Math.PI / 8; }
+        }
+        return new double[]{best, way};
+    }
 
     /**
      * How good a place is that wants high ground at its back: how far the land rises on its best side, with easy ground where it
@@ -165,6 +221,13 @@ public final class EarthCapitals implements Built {
         return best;
     }
 
+    private DoubleBinaryOperator water(int level) {
+        return (px, pz) -> {
+            Land.Sample s = samples.get();
+            land.at(level, px, pz, s);
+            return Double.isNaN(s.water) ? -1e9 : s.water;
+        };
+    }
     private DoubleBinaryOperator ground(int level) {
         return (px, pz) -> {
             Land.Sample s = samples.get();
@@ -192,6 +255,7 @@ public final class EarthCapitals implements Built {
                 case "mananthal" -> new FlowerCity(s.x, s.z, s.seed, 0, noise, decay, ground(level));
                 case "kigume" -> new TwinCity(s.x, s.z, s.seed, 0, noise, decay, ground(level), mounts);
                 case "gatsaga" -> new SaltCity(s.x, s.z, s.seed, 0, noise, decay, ground(level), mounts);
+                case "pleyamar" -> new FanCity(s.x, s.z, s.seed, 0, noise, decay, ground(level), water(level));
                 default -> throw new IllegalStateException("no capital " + s.of);
             };
             if (close) System.out.println("[capitals] " + s.x + " " + one.base + " " + s.z + " " + one.plan());

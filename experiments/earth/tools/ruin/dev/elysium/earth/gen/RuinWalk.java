@@ -102,6 +102,8 @@ Ruin c = RuinView.made(seed, seed * 0x9E3779B97F4A7C15L, EarthCastles.gloom(seed
             for (var d : net.minecraft.core.Direction.values()) {
                 if (d == net.minecraft.core.Direction.UP) continue;
                 BlockState by = at.get(BlockPos.asLong(x + d.getStepX(), y + d.getStepY(), z + d.getStepZ()));
+                // What the sea fills is its own.
+                if (by == null && y + d.getStepY() + c.base <= c.sea(x + d.getStepX(), z + d.getStepZ())) continue;
                 boolean open = by == null ? y + d.getStepY() + c.base > c.dug(x + d.getStepX(), z + d.getStepZ()) : by.canBeReplaced() && by.getFluidState().isEmpty();
                 if (open) { if (all++ < 4 && Boolean.getBoolean("name")) System.out.println("runs at " + x + " " + (y + c.base) + " " + z + " to " + d); }
             }
@@ -116,7 +118,7 @@ Ruin c = RuinView.made(seed, seed * 0x9E3779B97F4A7C15L, EarthCastles.gloom(seed
         for (var cube : c.blocks().cubes().values()) for (var b : cube) {
             if (b.state().isAir()) continue;
             long key = BlockPos.asLong(b.x(), b.y() - c.base, b.z());
-            if (b.y() <= c.dug(b.x(), b.z()) + 1) queue.enqueue(key); else left.add(key);
+            if (b.y() <= c.dug(b.x(), b.z()) + 1 || b.state().is(net.minecraft.world.level.block.Blocks.WATER) && b.y() <= c.sea(b.x(), b.z())) queue.enqueue(key); else left.add(key);
         }
         while (!queue.isEmpty()) {
             long at = queue.dequeueLong();

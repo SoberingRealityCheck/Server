@@ -47,6 +47,7 @@ abstract class City extends Ruin {
             synchronized (this) {
                 if (made != null) return made;
                 Masonry pile = new Masonry(top);
+                pile.water = flooded();
                 maker.accept(new Work(pile, RandomSource.create(seed)));
                 return made = pile.finish(City.this::dug);
             }
@@ -91,6 +92,14 @@ abstract class City extends Ruin {
 
     // The wall's line ----------------------------------------------------------------------------
 
+    /** What it takes for easy ground: the most its height may change in six blocks, and from the middle. */
+    protected double steepest() { return 3.4; }
+    protected double highest() { return 34; }
+    /** And under a house, from its floor. */
+    protected double uneven() { return 2.6; }
+    /** For one that stands in water: how high that stands by the column. */
+    protected java.util.function.IntBinaryOperator flooded() { return null; }
+
     /** Draws the wall's line. @param least how near it may come to the heart  @param far how far out it goes on easy ground, by the way */
     protected void reachOut(double least, java.util.function.DoubleUnaryOperator far) {
         double[] free = new double[ROUND];
@@ -99,7 +108,7 @@ abstract class City extends Ruin {
             double a = i * 2 * Math.PI / ROUND, most = far.applyAsDouble(a), d = least, last = eased.applyAsDouble(x + d * Math.cos(a), z + d * Math.sin(a));
             for (; d < most; d += 6) {
                 double there = eased.applyAsDouble(x + (d + 6) * Math.cos(a), z + (d + 6) * Math.sin(a));
-                if (Math.abs(there - last) > 3.4 || Math.abs(there - middle) > 34) break;
+                if (Math.abs(there - last) > steepest() || Math.abs(there - middle) > highest()) break;
                 last = there;
             }
             free[i] = Math.min(d, most);
@@ -166,7 +175,7 @@ abstract class City extends Ruin {
         double r = lot.reach();
         for (double u = -1; u <= 1; u += 0.5) for (double v = -1; v <= 1; v += 0.5) {
             double px = lot.x + u * lot.a * Math.cos(lot.turn) - v * lot.b * Math.sin(lot.turn), pz = lot.z + u * lot.a * Math.sin(lot.turn) + v * lot.b * Math.cos(lot.turn);
-            if (way(px, pz) < 1.2 || in(px, pz) < wall || !open(px, pz) || !level(px, pz, lot.floor, 2.6)) return false;
+            if (way(px, pz) < 1.2 || in(px, pz) < wall || !open(px, pz) || !level(px, pz, lot.floor, uneven())) return false;
         }
         for (Lot o : lots) {
             // Works need room about them to be worked in.
@@ -344,6 +353,7 @@ abstract class City extends Ruin {
 
     /** What lies thrown out behind a building, or null. */
     protected String heap(Lot o) { return null; }
+    @Override int sea(int px, int pz) { return flooded() == null ? Integer.MIN_VALUE : flooded().applyAsInt(px, pz); }
     @Override int[] approach() { double[] p = at(road(), rim(road()) + 9); return new int[]{(int) Math.floor(p[0]), (int) Math.floor(p[1])}; }
     @Override Map<String, int[]> landmarks() { Map<String, int[]> all = new java.util.LinkedHashMap<>(heart.landmarks()); all.putAll(marks); return all; }
     /** The heart's own, and what those who worked there threw out. */
