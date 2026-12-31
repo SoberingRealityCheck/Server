@@ -53,7 +53,7 @@ final class DamView {
             double[] mid, out;
             java.util.function.BiFunction<Integer, Integer, BlockState> face = (x, z) -> null;
             if (Boolean.getBoolean("crossing")) {
-                var found = new EarthCrossings(world, noise, own).crossings(mx - 100, mz - 100, mx + 100, mz + 100);
+                var found = new EarthCrossings(world, noise, (px, pz, r) -> false, own).crossings(mx - 100, mz - 100, mx + 100, mz + 100);
                 if (found.isEmpty()) { System.out.println("no crossing here"); continue; }
                 Overpass o = found.stream().min(java.util.Comparator.comparingDouble(c -> Math.hypot(c.x - mx, c.z - mz))).get();
                 keep = o;
@@ -102,7 +102,7 @@ final class DamView {
     /** Measures what stands at every x,z in the file -Dsurvey names, builds each keep and says which failed. */
     private static void survey(EarthPower.World world, Noise noise, long seed) throws java.io.IOException {
         var dams = new EarthDams(world, noise, seed);
-        var crossings = new EarthCrossings(world, noise, seed);
+        var crossings = new EarthCrossings(world, noise, (px, pz, r) -> false, seed);
         int places = 0, faced = 0, failed = 0;
         for (String line : java.nio.file.Files.readAllLines(Path.of(System.getProperty("survey")))) {
             String[] p = line.split(",");

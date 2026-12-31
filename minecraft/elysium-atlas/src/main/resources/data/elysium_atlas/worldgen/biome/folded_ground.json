@@ -36,20 +36,7 @@
     "foliage_color": "#74ac3c",
     "dry_foliage_color": "#a58a48"
   },
-  "features": [
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [
-      "elysium_atlas:folded_ground"
-    ]
-  ],
+  "features": [["elysium_atlas:loose_rock"], [], [], [], [], [], [], [], [], ["elysium_atlas:folded_ground", "elysium_atlas:star_cavern", "elysium_atlas:spore_field", "elysium_atlas:slag_terraces", "elysium_atlas:great_roots"], ["elysium_atlas:loose_bits"]],
   "has_precipitation": false,
   "spawn_costs": {},
   "spawners": {},

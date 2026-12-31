@@ -31,6 +31,9 @@ All take dye like leather armor and wash clean in a cauldron. No durability.
 - Other mods' models: `client/CloakApi.java` (`worn`, `hoodUp`, `breeze`). Room for armor: 1.2 pixels (`Shape.ARMOR`), 2.5 at the chest, 3 behind.
 - A raised hood takes its size from the shape of the helmet under it (`client/HoodFit.java`), read from Elysium Armor: the smallest that
   covers all of it but the face, with a peaked roof over a crest. New sets need no work here. Other helmets count as the game's own size.
+- On a mask or a visor, the scarf of the cape and the serape and the band of the cloak sit below its chin (`HoodFit.masked`, `Shape.scarf`).
+- Icons: one drawing for each piece, tinted by `client/ClothTint.java`, and one of each pattern over it, picked by `client/WeaveProperty.java`.
+- On a ship (Sable) the wearer's real speed through the air counts, and the cloth hangs calm in a closed cabin (`client/Ships.java`, `Body.java`).
 - What fits the slot: item tag `elysium_cloaks:back`.
 - Knobs: `Effects.java`, `LivingWind.SPEED`; cut and size in `Shape.java`.
 - `tools/gen_data.py` writes recipes, tags, models and names; `../tools/item_sprites.py` draws the icons.
