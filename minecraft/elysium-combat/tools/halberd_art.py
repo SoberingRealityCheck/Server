@@ -1,5 +1,5 @@
 """The halberds' pictures, in the colours, handles and rims of elysium-armor's weapons (its tools/weapons.py, PR 262): shakudo a glaive with
-a paper charm, hepatizon a bronze crescent with a coyote's tail, electrum an upright moon with a lantern. draw(metal, 16) is the icon,
+a hanging cloth, hepatizon a bronze bardiche with a woven cuff, electrum an upright moon with a veil. draw(metal, 16) is the icon,
 draw(metal, 32) the picture in the hand, point at the top left. d runs up the shaft, q across it, q<0 the side that faces the foe."""
 import math
 from PIL import Image
@@ -48,40 +48,45 @@ def shakudo(n):
     p.part(lambda d,q:abs(q)<=2 and b-4<=d<=b-1,lambda d,q:SAGE[5 if q<1 else 4],(SAGE[2],SAGE[1]))
     return p
 def hepatizon(n):
-    """A bronze crescent on the shaft, a short leaf point above it."""
-    p=Pic(n);T=n-1;m=T-(11 if n==16 else 17);r=8 if n==16 else 11;tip=5 if n==16 else 9
-    shaft(p,pole('hepatizon',n),T-tip)
-    p.part(lambda d,q:abs(q)<=(2 if d<T-2 else 1) and T-tip-1<=d and d+abs(q)<=T,lambda d,q:BRZ[7 if q<0 else 5 if q==0 else 4],(BRZ[2],BRZ[1]))
-    def face(d,q):
-        e=abs(d-m)
-        return math.hypot(e,q+1.2)<=r and q<=-1 and e+q*.12<=r*.86 and not math.hypot(e-r*.8,q-r*.02)<r*.62
-    p.part(lambda d,q:face(d,q) or(abs(d-m)<=2 and -2<=q<=3+(n==32)),lambda d,q:BRZ[7 if q<-r*.72 else 6 if q<-r*.5 else 5 if q<-1 else 4],(BRZ[2],BRZ[1]))
-    return p,m
+    """A bardiche: one broad bronze blade along the shaft, its edge a single long curve up to the point."""
+    p=Pic(n);T=n-1;L=20 if n==16 else 33;b=T-L;W=6 if n==16 else 8.5
+    shaft(p,pole('hepatizon',n),T-L*.35)
+    t=lambda d:(d-b)/L
+    outer=lambda d:W*math.sqrt(max(0,1-((t(d)-.36)/(.66 if t(d)>.36 else .5))**2))
+    inner=lambda d:min(-1,-outer(d)+2+t(d)*W*2.2)
+    back=lambda d:2 if t(d)<.72 else 2*(1-t(d))/.28
+    p.part(lambda d,q:b<=d<=T and -outer(d)<=q<=(back(d) if t(d)>.4 else inner(d)),lambda d,q:BRZ[7 if q<-outer(d)+2.2 else 6 if q<-outer(d)*.55 else 5 if q<-1 else 4],(BRZ[2],BRZ[1]))
+    return p
 def electrum(n):
     """An upright crescent moon with a point rising out of it."""
-    p=Pic(n);T=n-1;r=8.2 if n==16 else 10.5;c=T-(12 if n==16 else 15);s=r*.52
+    p=Pic(n);T=n-1;r=8.2 if n==16 else 10.5;c=T-(12 if n==16 else 15);s=r*(.44 if n==16 else .42)
     shaft(p,pole('electrum',n),c-r*.5)
-    moon=lambda d,q:math.hypot(d-c,q)<=r and math.hypot(d-c-s,q)>r*.79 and d<=c+r*.62
+    moon=lambda d,q:math.hypot(d-c,q)<=r and math.hypot(d-c-s,q)>r*.83 and d<=c+r*.7
     p.part(lambda d,q:abs(q)<=(2 if d<T-3 else 1) and c-r*.6<=d and d+abs(q)<=T,lambda d,q:ELE[6 if q<0 else 5 if q==0 else 4],(ELE[3],ELE[1]))
     p.part(moon,lambda d,q:ELE[7 if q<-1 else 6 if q<3 else 5],(ELE[3],ELE[1]))
     return p,c,r
+def hang(p,tops,drop,colour,rim):
+    """Cloth: from each (x, y) of tops it falls drop[i] pixels straight down."""
+    on={(x,y+j):(i,j) for i,(x,y) in enumerate(tops) for j in range(drop[i])}
+    for (x,y),(i,j) in on.items():
+        if 0<=x<p.n and 0<=y<p.n:
+            c=rim if any(a not in on for a in((x+1,y),)+((x-1,y),(x,y+1))*(p.n==32)) else colour(i,j)
+            p.im.putpixel((x,y),tuple(c)+(255,))
 def draw(k,n):
     big=n==32
-    if k=='shakudo':                                        # a paper charm on a cord
-        p=shakudo(n);o={'g':SAGE[7],'h':SAGE[6],'i':SAGE[4],'d':SAGE[0],'m':SHK[4],'c':SAGE[3]}
-        if big:p.dots(18,14,['cc','.c','.dddd','.dghid','.dmmmd','.dghid','.dgmmd','.dghid','.dmmmd','.dhhid','.ddddd'],o)
-        else:p.dots(8,9,['c','.ddd','.dmmd','.dghd','.dmmd','.dghd','.dddd'],o)
-    elif k=='hepatizon':                                    # a coyote's tail
-        p,m=hepatizon(n);o={'t':TRQ[5],'T':TRQ[3],'u':TRQ[1],'a':OCH[6],'b':OCH[4],'c':OCH[2],'w':COT[7],'v':COT[4],'x':LEA[0],'r':BRICK[5],'R':BRICK[2]}
-        if big:p.dots(22,8,['tT','Tu'],o);p.dots(17,14,['.rrR','.xrRx','.xabcx','.xaabcx','.xaabbcx','..xaabbcx','..xaabbcx','...xwwbcx','...xwwvcx','....xwwvx','.....xwx','......x'],o)
-        else:p.dots(9,4,['tT','Tu'],o);p.dots(7,9,['.rR','.xabx','.xaabx','..xabcx','..xabcx','..xwwvx','...xxx'],o)
-    else:                                                   # a lantern
-        p,c,r=electrum(n);o={'K':ELE[0],'e':ELE[4],'f':ELE[2],'W':ELE[7],'y':GLD[6],'o':GLD[4],'n':NIT[4]}
-        if big:p.dots(17,15,['n','.n','.KKK','KeefK','KKKKK','KWyoK','KWWyK','KyWyK','KKKKK','.KfK'],o)
-        else:p.dots(6,9,['.','.KKK','KeefK','KWyoK','KWWyK','KKKKK'],o)
+    if k=='shakudo':                                        # a cloth tied along the shaft, with a lilac hem
+        p=shakudo(n)
+        xs=range(13,21) if big else range(5,9)
+        hang(p,[(x,n-x+1) for x in xs],[6,8,8,9,9,9,7,7] if big else [3,4,3,3],lambda i,j:SHK[6] if big and j>=(6,8,8,9,9,9,7,7)[i]-3 else SAGE[6 if i%4==1 else 5 if i%4<3 else 4],SAGE[1])
+    elif k=='hepatizon':                                    # a woven cuff with a fringe
+        p=hepatizon(n);top,band=(0,'ccrrttttrrcc') if big else (-6,'crttrc')
+        ink={'c':COT,'r':BRICK,'t':TRQ}
+        p.part(lambda d,q:0<=top-d<len(band) and abs(q)<=2+big,lambda d,q:ink[band[top-d]][6 if q<0 else 5 if q==0 else 4],(LEA[1],LEA[0]))
+    else:                                                   # a night-blue veil hung from the moon's lower horn, with a pale hem
+        p,c,r=electrum(n);q=p.im.load();xs=range(20,26) if big else range(8,12);drop=[9,9,8,7,6,4] if big else [5,4,3,2]
+        low=[(x,1+max(y for y in range(n) if q[x,y][3])) for x in xs]
+        hang(p,low,drop,lambda i,j:ELE[6] if j>=drop[i]-(2 if big else 1) else NIT[6 if i%3==1 else 5 if i%3==2 else 4],NIT[1])
     px=p.im.load();on=lambda x,y:0<=x<n and 0<=y<n and px[x,y][3]>0
     for x,y in [(x,y) for x in range(n) for y in range(n) if on(x,y) and not(on(x-1,y) or on(x+1,y) or on(x,y-1) or on(x,y+1))]:
         px[x,y]=(0,0,0,0)                                   # rim corners that hang on by nothing
     return p.im if n==16 else p.im.transpose(Image.FLIP_LEFT_RIGHT)
-GLD=R('5e300a 9a550a b26411 d07b18 e9b115 fad64a fdf55f fffbd6')
-OCH=R('492d18 674021 88582d a7723e c18e54 d5aa75 e5c89d f3e2c9')
