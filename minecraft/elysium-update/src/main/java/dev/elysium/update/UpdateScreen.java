@@ -50,7 +50,7 @@ final class UpdateScreen extends Screen {
         var u = UpdateClient.update;
         switch (shown) {
             case FOUND -> {
-                lines.add(text("found", u.to().version(), size(u.bytes())));
+                lines.add(text("found", size(u.bytes())));
                 if (UpdateClient.problem != null) lines.add(text("problem", UpdateClient.problem));
                 if (launcher()) lines.add(text("launcher"));
                 else lines.add(text("keeps"));

@@ -69,7 +69,7 @@ public final class ElysiumUpdate implements ModInitializer {
         ServerConfigurationNetworking.registerGlobalReceiver(Version.TYPE, (answer, context) -> {
             var listener = context.packetListener();
             if (answer.serial == 0) LOG.warn("A player has a pack without a number; let in unchecked");
-            if (answer.serial != 0 && answer.serial < server.serial) listener.disconnect(Component.translatable("elysium_update.kick.update", server.version));
+            if (answer.serial != 0 && answer.serial < server.serial) listener.disconnect(Component.translatable("elysium_update.kick.update"));
             else ((FabricServerConfigurationPacketListenerImpl) listener).completeTask(TASK);
         });
     }

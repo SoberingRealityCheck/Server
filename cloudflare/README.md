@@ -74,6 +74,9 @@ uv run publish.py status
 - **Private.** The file has no address of its own. The right password gives a signed
   link that starts or resumes a download for 2 hours. The pack before stays, so running
   downloads can finish; older ones are deleted.
+- **Updates.** A pack signed by `release.py` also puts its files in the bucket one by one, only
+  the new ones each time. Installed packs read them from `/update/head` and `/update/file/SHA256`
+  with a key that is in every pack and opens nothing else. See `../minecraft/elysium-update`.
 - **Limits**, in `pack/wrangler.jsonc`: 10 wrong passwords an hour for one address, 5
   packs a day for one address, 25 packs a day for everyone together. Bytes are taken off
   the limit before they are sent, so broken-off downloads count in full.

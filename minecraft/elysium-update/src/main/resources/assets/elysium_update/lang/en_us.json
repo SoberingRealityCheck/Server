@@ -5,7 +5,7 @@
   "elysium_update.button.loading": "Downloading the update",
   "elysium_update.button.waiting": "Quit to install the update",
   "elysium_update.button.stuck": "The update didn't install",
-  "elysium_update.found": "Version %s is out. The download is %s.",
+  "elysium_update.found": "A new version of the pack is out. The download is %s.",
   "elysium_update.keeps": "Your settings, keybinds, maps and screenshots stay as they are.",
   "elysium_update.launcher": "This one needs a new version of Minecraft or Fabric, so it can't install itself. Get the full pack from the pack page.",
   "elysium_update.loading": "Downloaded %s of %s",
@@ -19,5 +19,5 @@
   "elysium_update.back": "Back",
   "elysium_update.again": "Try again",
   "elysium_update.looking": "Looking for a newer pack.",
-  "elysium_update.kick.update": "Your Elysium pack is out of date. The server is on %s.\n\nPress \"Elysium update available\" at the top right."
+  "elysium_update.kick.update": "Your Elysium pack is out of date. Press \"Elysium update available\" at the top left, and join again after the update."
 }
