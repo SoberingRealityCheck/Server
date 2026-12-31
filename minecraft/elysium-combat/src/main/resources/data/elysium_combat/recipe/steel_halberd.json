@@ -1,0 +1,80 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": "minecraft:netherite_upgrade_smithing_template",
+  "base": "minecraft:iron_spear",
+  "addition": "minecraft:resin_brick",
+  "result": {
+    "id": "minecraft:stone_spear",
+    "components": {
+      "minecraft:max_damage": 2000,
+      "minecraft:item_name": {
+        "translate": "item.elysium_combat.steel_halberd"
+      },
+      "minecraft:item_model": "elysium_combat:steel_halberd",
+      "minecraft:attribute_modifiers": [
+        {
+          "type": "minecraft:attack_damage",
+          "id": "attack_damage",
+          "amount": 5,
+          "operation": "add_value",
+          "slot": "mainhand"
+        },
+        {
+          "type": "minecraft:attack_speed",
+          "id": "attack_speed",
+          "amount": -3.3,
+          "operation": "add_value",
+          "slot": "mainhand"
+        }
+      ],
+      "minecraft:lore": [
+        {
+          "translate": "desc.kleispack.attack_damage",
+          "with": [
+            "6"
+          ],
+          "color": "dark_green",
+          "italic": false
+        },
+        {
+          "translate": "desc.kleispack.cooldown",
+          "with": [
+            "0.7"
+          ],
+          "color": "dark_green",
+          "italic": false
+        },
+        {
+          "translate": "desc.kleispack.repaired_with",
+          "color": "gray",
+          "italic": false
+        },
+        {
+          "translate": "item.minecraft.iron_ingot",
+          "color": "dark_gray",
+          "italic": false
+        }
+      ],
+      "minecraft:tooltip_display": {
+        "hidden_components": [
+          "minecraft:attribute_modifiers"
+        ]
+      },
+      "minecraft:repairable": {
+        "items": [
+          "minecraft:iron_ingot"
+        ]
+      },
+      "minecraft:enchantment_glint_override": false,
+      "minecraft:piercing_weapon": {
+        "deals_knockback": false,
+        "dismounts": true,
+        "sound": "minecraft:entity.player.attack.sweep",
+        "hit_sound": "minecraft:item.spear.hit"
+      },
+      "minecraft:custom_data": {
+        "elysium_combat:halberd": true
+      }
+    }
+  }
+}

@@ -1,21 +1,20 @@
 package dev.elysium.combat.mixin;
 
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import com.llamalad7.mixinextras.sugar.Local;
-import dev.elysium.combat.Spears;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import dev.elysium.combat.client.Sweeping;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
-import net.minecraft.world.entity.Avatar;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.ItemUseAnimation;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Held back for a throw, the arm goes up as with a trident. */
+/** Sweeping a halberd, the whole player turns once round with it. */
 @Mixin(AvatarRenderer.class)
 public class AvatarRendererMixin {
-    @ModifyExpressionValue(method = "getArmPose(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/client/model/HumanoidModel$ArmPose;",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;getUseAnimation()Lnet/minecraft/world/item/ItemUseAnimation;"))
-    private static ItemUseAnimation elysium$raise(ItemUseAnimation usual, @Local(argsOnly = true) Avatar who) {
-        return who instanceof LivingEntity e && Spears.throwing(e) ? ItemUseAnimation.TRIDENT : usual;
+    @Inject(method = "setupRotations(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;FF)V", at = @At("TAIL"))
+    private void elysium$turn(AvatarRenderState state, PoseStack pose, float body, float scale, CallbackInfo ci) {
+        if (Sweeping.on(state)) pose.mulPose(Axis.YP.rotationDegrees(Sweeping.turn(state.attackTime)));
     }
 }

@@ -3,50 +3,54 @@ package dev.elysium.combat.mixin;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.elysium.combat.Spears;
+import dev.elysium.combat.client.Sweeping;
 import dev.elysium.combat.client.Vaulting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.effects.SpearAnimations;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.KineticWeapon;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Where the spear itself goes in a throw and a vault. */
+/** Where the spear itself goes in a sweep and a vault. */
 @Mixin(SpearAnimations.class)
 public class SpearAnimationsMixin {
-    /** Your own view. Throw: up beside the head and drawn back. Vault: the point stays on its mark as you rise. */
+    /** Your own view of a vault: the point stays on its mark as you rise. */
     @Inject(method = "firstPersonUse", at = @At("HEAD"))
     private static void elysium$first(float hit, PoseStack pose, float held, HumanoidArm arm, ItemStack stack, CallbackInfo ci) {
         LocalPlayer p = Minecraft.getInstance().player;
         if (p == null) return;
         float partial = held - Mth.floor(held);
-        if (Spears.throwing(p)) {
-            float back = Mth.clamp(held / 10, 0, 1);
-            back = back * back * (3 - 2 * back);
-            float shake = back < 1 ? 0 : Mth.sin(held * 1.3F) * 0.003F;
-            pose.translate(0, 0.42F * back + shake, 0.35F * back);
-            pose.mulPose(Axis.XP.rotationDegrees(-6 * back));
-            return;
-        }
         float on = Vaulting.on(p.getId(), partial);
         if (on > 0) pose.mulPose(Axis.XP.rotationDegrees(on * Mth.clamp(Vaulting.pitch(p.getId(), partial) + p.getViewXRot(partial), -80, 10)));
     }
 
-    /** A throw takes the pose of the lowered spear at once, and never tires. */
-    @ModifyVariable(method = "firstPersonUse", at = @At("HEAD"), argsOnly = true, ordinal = 1)
-    private static float elysium$hold(float held, float hit, PoseStack pose, float again, HumanoidArm arm, ItemStack stack) {
+    /** A halberd's blow, your own view: levelled, once round the player, off to the left and back in from the right. */
+    @Inject(method = "firstPersonAttack", at = @At("HEAD"), cancellable = true)
+    private static void elysium$sweep(float swing, PoseStack pose, int side, HumanoidArm arm, CallbackInfo ci) {
         LocalPlayer p = Minecraft.getInstance().player;
-        KineticWeapon weapon = stack.get(DataComponents.KINETIC_WEAPON);
-        return p != null && weapon != null && Spears.throwing(p) ? Math.min(held * 2, weapon.delayTicks()) : held;
+        if (p == null || swing <= 0 || !Spears.halberd(p.getMainHandItem())) return;
+        float level = Sweeping.level(swing);
+        // from where the game puts the hand, back to the eye, and round it
+        pose.translate(-side * 0.56F, 0.52F, 0.72F);
+        pose.mulPose(Axis.YP.rotationDegrees(Sweeping.turn(swing)));
+        pose.translate(side * 0.56F, -0.52F + 0.3F * level, -0.72F);
+        pose.mulPose(Axis.XP.rotationDegrees(-66 * level));
+        ci.cancel();
+    }
+
+    /** The same from outside: the body turns (AvatarRendererMixin), the spear stands straight out from it. */
+    @Inject(method = "thirdPersonAttackItem", at = @At("HEAD"), cancellable = true)
+    private static void elysium$sweepSeen(ArmedEntityRenderState state, PoseStack pose, CallbackInfo ci) {
+        if (!(state instanceof AvatarRenderState who) || !Sweeping.on(who)) return;
+        pose.rotateAround(Axis.XN.rotationDegrees(80 * Sweeping.level(state.attackTime)), 0, -0.03125F, 0.125F);
+        ci.cancel();
     }
 
     @Inject(method = "thirdPersonUseItem", at = @At("HEAD"), cancellable = true)

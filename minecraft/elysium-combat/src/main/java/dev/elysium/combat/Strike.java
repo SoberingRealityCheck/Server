@@ -40,8 +40,31 @@ public final class Strike {
 
     private Strike() {}
 
+    /** How far a halberd reaches on every side, from the eye to the nearest part of a mob, and how far above the head and below the feet. */
+    private static final double ROUND = 3.5, HEIGHT = 0.5;
+
+    /** Everything a spear or halberd would hit. */
+    public static List<EntityHitResult> spear(Player p, AttackRange range) {
+        return Spears.halberd(p.getMainHandItem()) ? sweep(p) : jab(p, range);
+    }
+
+    /** Everyone around the player, except those behind a wall. */
+    private static List<EntityHitResult> sweep(Player p) {
+        Vec3 eye = p.getEyePosition();
+        List<EntityHitResult> hits = new ArrayList<>();
+        for (LivingEntity e : p.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(ROUND, HEIGHT, ROUND),
+                e -> e != p && fair(p, e) && !p.isAlliedTo(e) && PiercingWeapon.canHitEntity(p, e))) {
+            AABB box = e.getBoundingBox();
+            Vec3 near = new Vec3(Math.clamp(eye.x, box.minX, box.maxX), Math.clamp(eye.y - 0.4, box.minY, box.maxY), Math.clamp(eye.z, box.minZ, box.maxZ));
+            if (near.subtract(eye).horizontalDistance() > ROUND) continue;
+            Vec3 middle = box.getCenter();
+            if (stop(p, eye, near, false).distanceToSqr(near) < 1e-6 || stop(p, eye, middle, false).distanceToSqr(middle) < 1e-6) hits.add(new EntityHitResult(e, near));
+        }
+        return hits;
+    }
+
     /** Everything a jab hits, along the whole reach of the spear. */
-    public static List<EntityHitResult> jab(Player p, AttackRange range) {
+    private static List<EntityHitResult> jab(Player p, AttackRange range) {
         Vec3 look = p.getHeadLookAngle(), eye = p.getEyePosition();
         double reach = range.effectiveMaxRange(p) + Math.max(0, p.getKnownMovement().dot(look));
         Vec3 to = stop(p, eye, eye.add(look.scale(reach)), false);

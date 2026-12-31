@@ -271,9 +271,9 @@ mods:
   # overrides/mods/elysium_armor.jar (both sides: dyeing is a recipe).
 
   # Elysium Combat is NOT listed here either. It is our own mod (spear jabs,
-  # throwing and vaulting; melee blows that pass through grass and leaves),
+  # halberds and vaulting; melee blows that pass through grass and leaves),
   # built from elysium-combat/ with its build.sh and shipped as
-  # overrides/mods/elysium_combat.jar (both sides: it adds an entity).
+  # overrides/mods/elysium_combat.jar (both sides).
 
   # Elysium Cloaks is NOT listed here either. It is our own mod (a back slot for
   # elytra, gliders and cloaks; a cape, a cloak and a serape that move in Living

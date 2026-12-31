@@ -445,7 +445,7 @@ tree decorators for thin-trunk trees. Client + server.
 
 ### elysium-combat/
 
-Spear jabs worth using, throwing and pole vaulting, and melee blows that reach a mob through grass and leaves.
+Spear jabs worth using, halberds that sweep all round, pole vaulting, and melee blows that reach a mob through grass and leaves.
 
 - Rules, numbers and the build: `elysium-combat/README.md`. Writes `overrides/mods/elysium_combat.jar`.
 

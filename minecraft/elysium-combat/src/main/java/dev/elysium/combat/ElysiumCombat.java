@@ -4,30 +4,19 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MobCategory;
 
-/** Spears worth fighting with (jab, throw, pole vault), and melee weapons that reach through grass and leaves. */
+/** Spears worth fighting with (jab, halberd sweep, pole vault), and melee weapons that reach through grass and leaves. */
 public final class ElysiumCombat implements ModInitializer {
     public static final String ID = "elysium_combat";
-    public static EntityType<ThrownSpear> THROWN_SPEAR;
 
     public static Identifier id(String path) { return Identifier.fromNamespaceAndPath(ID, path); }
 
     @Override
     public void onInitialize() {
-        ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, id("thrown_spear"));
-        THROWN_SPEAR = Registry.register(BuiltInRegistries.ENTITY_TYPE, key,
-                EntityType.Builder.<ThrownSpear>of(ThrownSpear::new, MobCategory.MISC).sized(0.5F, 0.5F).eyeHeight(0.13F)
-                        .clientTrackingRange(6).updateInterval(20).noSummon().build(key));
         Jab.register();
 
         PayloadTypeRegistry.serverboundPlay().register(VaultPayload.TYPE, VaultPayload.CODEC);

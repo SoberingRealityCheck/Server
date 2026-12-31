@@ -29,9 +29,9 @@ public final class Jab {
             Map.entry("iron_spear", new Stats(6, 1.2)), Map.entry("steel_spear", new Stats(6, 1.05)),
             Map.entry("shakudo_spear", new Stats(6, 1.2)), Map.entry("hepatizon_spear", new Stats(6, 1.43)),
             Map.entry("diamond_spear", new Stats(7, 1.2)), Map.entry("electrum_spear", new Stats(7, 1.43)),
-            Map.entry("netherite_spear", new Stats(8, 1.2)));
-    /** A throw: half as hard again as a jab, since it leaves you without the spear. */
-    public static final float THROW = 1.5F;
+            Map.entry("netherite_spear", new Stats(8, 1.2)),
+            // halberds, slower still: they hit everyone around. The same figures are in tools/halberds.py
+            Map.entry("steel_halberd", new Stats(6, 0.7)), Map.entry("adamant_halberd", new Stats(7, 0.9)));
 
     private static final Identifier DAMAGE = ElysiumCombat.id("jab_damage"), SPEED = ElysiumCombat.id("jab_speed");
 

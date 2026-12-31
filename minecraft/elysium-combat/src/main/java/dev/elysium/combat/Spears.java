@@ -5,9 +5,9 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 
 /** What a spear is, and what someone is doing with one. */
 public final class Spears {
@@ -21,12 +21,14 @@ public final class Spears {
         return stack.is(ItemTags.SPEARS) && stack.has(DataComponents.PIERCING_WEAPON) && stack.has(DataComponents.KINETIC_WEAPON);
     }
 
-    public static boolean throwing(LivingEntity e) {
-        return e instanceof Player && e.isUsingItem() && ((Throwing) e).elysium$throwing() && is(e.getUseItem());
+    /** An axe on a spear's shaft: its blow goes all the way round. */
+    public static boolean halberd(ItemStack stack) {
+        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+        return data != null && is(stack) && data.copyTag().getBooleanOr(ElysiumCombat.ID + ":halberd", false);
     }
 
     /** Lowered for a charge. */
     public static boolean charging(LivingEntity e) {
-        return e.isUsingItem() && !((Throwing) e).elysium$throwing() && is(e.getUseItem());
+        return e.isUsingItem() && is(e.getUseItem());
     }
 }

@@ -1,5 +1,6 @@
 {
-  "entity.elysium_combat.thrown_spear": "Spear",
-  "tooltip.elysium_combat.throw": "%s + hold %s: throw",
+  "item.elysium_combat.steel_halberd": "Steel Halberd",
+  "item.elysium_combat.adamant_halberd": "Adamant Halberd",
+  "tooltip.elysium_combat.sweep": "Strikes everyone around you",
   "tooltip.elysium_combat.vault": "Sprint + hold %s, then %s: vault"
 }

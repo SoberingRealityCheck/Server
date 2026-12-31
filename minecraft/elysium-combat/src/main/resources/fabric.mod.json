@@ -3,7 +3,7 @@
   "id": "elysium_combat",
   "version": "${version}",
   "name": "Elysium Combat",
-  "description": "Spears that jab well, can be thrown and carry you over walls; weapons that reach through grass and leaves. Needed on both sides.",
+  "description": "Spears that jab well and carry you over walls, halberds that sweep all round; weapons that reach through grass and leaves. Needed on both sides.",
   "authors": ["Elysium pack"],
   "license": "MIT",
   "environment": "*",

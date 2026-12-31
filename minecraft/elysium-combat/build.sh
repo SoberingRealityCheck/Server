@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Compile the mod into ../overrides/mods/elysium_combat.jar (both sides: it adds an entity). Plain javac.
+# Compile the mod into ../overrides/mods/elysium_combat.jar (both sides). Plain javac.
 # Needs Java 25, MC_CP (the 26.2 client classes, fabric-loader, sponge-mixin, MixinExtras and the Fabric API modules)
 # and DC_API, the API jar inside Dynamic Crosshair (META-INF/jars/dynamiccrosshair-*-api.jar in the jar pack.yaml names).
 set -euo pipefail

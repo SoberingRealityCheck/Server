@@ -12,7 +12,6 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.ChatFormatting;
@@ -28,8 +27,8 @@ public final class ElysiumCombatClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        EntityRendererRegistry.register(ElysiumCombat.THROWN_SPEAR, ThrownSpearRenderer::new);
         ClientTickEvents.START_CLIENT_TICK.register(Vaulting::start);
+        ClientTickEvents.END_CLIENT_TICK.register(Sweeping::trail);
         ClientTickEvents.END_CLIENT_TICK.register(c -> ((QueuedJab) c).elysium$tickJab());
         ClientPlayNetworking.registerGlobalReceiver(VaultSeenPayload.TYPE, (payload, context) -> Vaulting.seen(payload));
         // a small arrow over the crosshair while jumping would be a vault
@@ -41,12 +40,12 @@ public final class ElysiumCombatClient implements ClientModInitializer {
         ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> { if (Spears.is(stack)) describe(stack, lines); });
     }
 
-    /** Matcha writes a spear's figures into its lore: show what a jab does now, and name the two moves. */
+    /** Matcha writes a spear's figures into its lore: show what a jab does now, and name its moves. */
     private static void describe(ItemStack stack, List<Component> lines) {
         Jab.Stats jab = Jab.of(stack);
         lines.replaceAll(line -> figures(line, jab));
-        Component use = Component.keybind("key.use"), jump = Component.keybind("key.jump"), sneak = Component.keybind("key.sneak");
-        lines.add(Component.translatable("tooltip.elysium_combat.throw", sneak, use).withStyle(ChatFormatting.GRAY));
+        Component use = Component.keybind("key.use"), jump = Component.keybind("key.jump");
+        if (Spears.halberd(stack)) lines.add(Component.translatable("tooltip.elysium_combat.sweep").withStyle(ChatFormatting.GRAY));
         lines.add(Component.translatable("tooltip.elysium_combat.vault", use, jump).withStyle(ChatFormatting.GRAY));
     }
 

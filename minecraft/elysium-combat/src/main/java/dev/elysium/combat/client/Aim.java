@@ -29,7 +29,7 @@ public final class Aim {
             return hit == null ? null : hit.getEntity();
         }
         Vec3 eye = p.getEyePosition();
-        return Strike.jab(p, p.getAttackRangeWith(p.getMainHandItem())).stream().filter(h -> h.getEntity() instanceof LivingEntity || h.getEntity().isAttackable())
+        return Strike.spear(p, p.getAttackRangeWith(p.getMainHandItem())).stream().filter(h -> h.getEntity() instanceof LivingEntity || h.getEntity().isAttackable())
                 .min(Comparator.comparingDouble(h -> eye.distanceToSqr(h.getLocation()))).map(EntityHitResult::getEntity).orElse(null);
     }
 }

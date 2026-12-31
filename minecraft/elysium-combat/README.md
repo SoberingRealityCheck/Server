@@ -7,8 +7,11 @@ Built jar: `../overrides/mods/elysium_combat.jar`, on client and server. For pla
   spear; spears made earlier get them too. The client rewrites the figures in the tooltip. The table goes by item model, which is
   how Matcha tells its alloys apart: a new spear needs a line, or gets 3 more damage than its item says. A click up to 6
   ticks early waits for the arm. The charge reads the attribute's base value, so it stays as it was.
-- **Throw** (`Throwing`, `ThrownSpear`): sneak + hold use half a second, let go. Half as hard again as a jab. It lies where it
-  lands until its owner fetches it.
+- **Halberds** (steel and adamant, `tools/halberds.py`): made as Matcha makes its claymores, an iron or diamond spear with a steel or
+  adamant alloy and the Smithing Upgrade Template. Every blow goes all the way round: everyone within 3.5 blocks is hit and thrown
+  back, but not through walls, and never your own pets, villagers or armor stands. 6 damage at 0.7 a second, and 7 at 0.9: a poor
+  duelling weapon beside a sword or claymore, and better from two enemies up. They charge and vault like any spear. A halberd is a
+  spear with `elysium_combat:halberd` in its custom data. `client/Sweeping.java` draws the turn from the arm's swing alone.
 - **Vault** (`Vault.java`, `client/Vaulting.java`): sprint with the spear lowered (hold use) and jump while looking at the
   ground or a wall just ahead. Rises 3.5 blocks. Falling back to where it began does no damage; falling further does.
   The client moves the player, the server checks and pays one durability.
@@ -18,4 +21,4 @@ Built jar: `../overrides/mods/elysium_combat.jar`, on client and server. For pla
 - **Crosshair** (`client/Crosshairs.java`): Dynamic Crosshair asks `Strike` too, so it can't disagree with the blow. A small
   arrow above it means that jumping now would vault.
 
-Test rig: `/mnt/project-files/spears/rig` (project files): `jab.py`, `plants.py`, `moves.py`, `vault.py`, `more.py`, `clips.py`.
+Test rig: `/mnt/project-files/spears/rig` (project files): `jab.py`, `plants.py`, `sweep.py`, `forge.py`, `vault.py`, `more.py`, `halberd_clip.py`.
