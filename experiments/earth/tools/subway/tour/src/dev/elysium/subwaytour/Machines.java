@@ -58,6 +58,8 @@ final class Machines {
     }
 
     private static String moving(ServerLevel level, BlockPos p, AbstractContraptionEntity e, Exception wrong) {
+        // A server catching up can push the planks out and set them down between two looks.
+        if (e == null && level.getBlockState(p.east(3)).is(net.minecraft.world.level.block.Blocks.OAK_PLANKS)) return "moves, and is done, with " + planks(level, p) + " planks";
         if (e == null) return "didn't move (" + (wrong == null ? "no reason given" : wrong.getClass().getSimpleName()) + "; planks at its front: " + planks(level, p) + ")";
         return "moves " + e.getContraption().getBlocks().values().stream().filter(b -> b.state().is(net.minecraft.world.level.block.Blocks.OAK_PLANKS)).count() + " of 3 planks";
     }
