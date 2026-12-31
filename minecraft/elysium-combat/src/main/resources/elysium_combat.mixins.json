@@ -1,0 +1,22 @@
+{
+  "required": true,
+  "package": "dev.elysium.combat.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "LivingEntityMixin",
+    "PiercingWeaponMixin"
+  ],
+  "client": [
+    "MinecraftMixin",
+    "MultiPlayerGameModeMixin",
+    "LocalPlayerMixin",
+    "HudMixin",
+    "SpearAnimationsMixin",
+    "AvatarRendererMixin",
+    "HumanoidModelMixin",
+    "PlayerTravelMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
