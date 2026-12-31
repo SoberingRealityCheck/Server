@@ -36,7 +36,7 @@ public final class ArmorModels {
     public record Shape(Identifier id, Map<EquipmentSlot, Map<Part, float[]>> pieces) {}
 
     /** A worn look: dye -1 is the designed cloth, trim "" is none. */
-    private record Dyed(Identifier shape, int color, String trim, int stitch) {}
+    private record Dyed(Identifier shape, int color, String trim, String pattern) {}
 
     private static final int KEPT = 96;
     private static final Map<Identifier, Shape> SHAPES = new HashMap<>();
@@ -49,8 +49,8 @@ public final class ArmorModels {
         }
     };
 
-    /** How a trim runs along an edge; a trim's pattern picks one. */
-    private static final boolean[][] STITCH = {{true}, {true, true, false}, {true, false}, {true, true, true, false, true, false}};
+    /** A pattern that paints fewer pixels than this on a piece (a brow band on a mouth mask) runs along its edges instead. */
+    private static final int ENOUGH = 10;
 
     private ArmorModels() {}
 
@@ -104,12 +104,12 @@ public final class ArmorModels {
     /** The texture of a set as designed. */
     public static Identifier plain(Shape shape) { return shape.id.withPath(p -> "textures/armor/" + p + ".png"); }
 
-    /** The same with its cloth in a dye and its edges in a trim's material; null for none. */
+    /** The same with its cloth in a dye and a trim's pattern laid over it; null for none. */
     public static Identifier look(Shape shape, DyedItemColor dye, ArmorTrim trim, ResourceKey<EquipmentAsset> asset) {
         if (dye == null && trim == null) return plain(shape);
         Dyed key = new Dyed(shape.id, dye == null ? -1 : dye.rgb() & 0xFFFFFF,
                 trim == null ? "" : trim.material().value().assets().assetId(asset).suffix(),
-                trim == null ? 0 : Math.floorMod(trim.pattern().value().assetId().hashCode(), STITCH.length));
+                trim == null ? "" : trim.pattern().value().assetId().toString());
         Identifier have = DYED.get(key);
         if (have != null) return have;
         ResourceManager manager = Minecraft.getInstance().getResourceManager();
@@ -117,14 +117,15 @@ public final class ArmorModels {
         try (InputStream a = manager.open(plain(shape)); InputStream b = manager.open(shape.id.withPath(p -> "textures/armor/" + p + "_cloth.png"));
              NativeImage mask = NativeImage.read(b)) {
             NativeImage image = NativeImage.read(a);
-            int[] shades = key.color < 0 ? null : Dye.shades(key.color), metal = trim == null ? null : palette(manager, key.trim);
-            boolean[] stitch = STITCH[key.stitch];
-            for (int y = 0; y < image.getHeight(); y++) for (int x = 0; x < image.getWidth(); x++) {
-                int c = mask.getPixel(x, y);
-                if (metal != null && (c >> 8 & 255) != 0 && stitch[(x + y) % stitch.length]) image.setPixel(x, y, metal[(x + y) % 3]);
-                else if (shades != null && (c & 255) != 0) image.setPixel(x, y, shades[(c >> 16 & 255) / 32]);
+            if (key.color >= 0) {
+                int[] shades = Dye.shades(key.color);
+                for (int y = 0; y < image.getHeight(); y++) for (int x = 0; x < image.getWidth(); x++) {
+                    int c = mask.getPixel(x, y);
+                    if ((c & 255) != 0) image.setPixel(x, y, shades[(c >> 16 & 255) / 32]);
+                }
             }
-            id = shape.id.withPath(p -> "worn/" + p + "_" + Integer.toHexString(key.color) + "_" + key.trim + "_" + key.stitch);
+            if (trim != null) trim(manager, shape, trim.pattern().value().assetId(), palette(manager, key.trim), mask, image);
+            id = shape.id.withPath(p -> "worn/" + p + "_" + Integer.toHexString(key.color) + "_" + key.trim + "_" + key.pattern.replace(':', '.'));
             Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(id::toString, image));
         } catch (IOException e) {
             ElysiumArmor.LOG.error("no dye or trim for {}", shape.id, e);
@@ -134,11 +135,48 @@ public final class ArmorModels {
         return id;
     }
 
-    /** The three brightest colours of a trim material, from whichever pack brings it. */
+    /** Lays the game's own drawing of a pattern over the metal of a shape: every pixel knows its place on the game's armor. */
+    private static void trim(ResourceManager manager, Shape shape, Identifier pattern, int[] metal, NativeImage mask, NativeImage image) throws IOException {
+        int[] key = palette(manager, "trim_palette");
+        if (metal == null || key == null) return;
+        int[] painted = new int[5];
+        try (InputStream a = manager.open(shape.id.withPath(p -> "textures/armor/" + p + "_trim.png")); NativeImage place = NativeImage.read(a);
+             NativeImage upper = drawing(manager, pattern, "humanoid"); NativeImage legs = drawing(manager, pattern, "humanoid_leggings")) {
+            for (int y = 0; y < image.getHeight(); y++) for (int x = 0; x < image.getWidth(); x++) {
+                int at = place.getPixel(x, y), piece = at & 7;
+                NativeImage from = piece == 3 ? legs : upper;
+                if ((at & 8) == 0 || from == null) continue;
+                int c = from.getPixel(at >> 16 & 255, at >> 8 & 255);
+                if (c >>> 24 == 0) continue;
+                image.setPixel(x, y, metal[nearest(key, c)]);
+                painted[piece]++;
+            }
+            for (int y = 0; y < image.getHeight(); y++) for (int x = 0; x < image.getWidth(); x++) {
+                int at = place.getPixel(x, y), piece = at & 7;
+                if ((at & 8) != 0 && painted[piece] < ENOUGH && (mask.getPixel(x, y) >> 8 & 255) != 0) image.setPixel(x, y, metal[(x + y) % 3]);
+            }
+        }
+    }
+
+    private static NativeImage drawing(ResourceManager manager, Identifier pattern, String layer) throws IOException {
+        Resource r = manager.getResource(pattern.withPath(p -> "textures/trims/entity/" + layer + "/" + p + ".png")).orElse(null);
+        if (r == null) return null;
+        try (InputStream in = r.open()) { return NativeImage.read(in); }
+    }
+
+    private static int nearest(int[] key, int c) {
+        int best = 0;
+        for (int i = 1; i < key.length; i++) if (Math.abs((key[i] & 255) - (c & 255)) < Math.abs((key[best] & 255) - (c & 255))) best = i;
+        return best;
+    }
+
+    /** A trim material's colours, light to dark, from whichever pack brings it. */
     private static int[] palette(ResourceManager manager, String suffix) throws IOException {
         for (Resource r : manager.listResources("textures/trims/color_palettes", i -> i.getPath().endsWith("/" + suffix + ".png")).values()) {
             try (InputStream in = r.open(); NativeImage p = NativeImage.read(in)) {
-                return new int[]{p.getPixel(1, 0) | 0xFF000000, p.getPixel(0, 0) | 0xFF000000, p.getPixel(2, 0) | 0xFF000000};
+                int[] all = new int[p.getWidth()];
+                for (int i = 0; i < all.length; i++) all[i] = p.getPixel(i, 0) | 0xFF000000;
+                return all;
             }
         }
         return null;

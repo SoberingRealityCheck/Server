@@ -228,12 +228,12 @@ def diamond():
     """Climber, from the high passes: a plain crystal bear mask in a fur hood, a coil of rope, cut blue shards on one shoulder, furred boots."""
     f=G(10);body(f,shirt=SLA[1:6],pants=SLA[0:5]);f.as_('H')
     fr=lambda c=(0,1,0,0):fur(SNOW,mid=4.3,cut=c);dm=lambda c=None,m=3.4,se=():edge(form(DIA,seams=se,mid=m,power=3.6,hi=(.45,.3),cut=c),DIA[6])
-    # a mask made the way Hepatizon's is: two halves folded on the nose, a torn outline, slanted dark eyes; blunt and broad where the coyote is narrow
+    # a mask made the way Hepatizon's is: two halves folded on the nose, a torn outline; blunt and broad where the coyote is narrow
     # around it a hood of slate fur with a thick white ruff
     f.box('head',-4.8,24,-4.9,4.8,32.8,4.4,lambda k,w,h,rng:cl(SLA,mid=2.4)('F',w,h,rng) if k=='F' else fur(SLA,mid=4,cut=(0,))(k,w,h,rng))
     f.box('head',-3.6,32.5,-4.2,3.6,33.8,3.4,fur(SLA,mid=4.6))
     f.box('head',-5.4,32,2.9,5.4,34.3,5,fr((0,1,0,0,1)),r=[('x',-5)],piv=(0,33,4));f.box('head',-4.6,22.6,3,4.6,24.4,5,fr((0,1,1,0)))
-    M_=['..4556','.44567','344567','4kk467','33kk57','233457','.33467','..3467','..2356','...245']
+    M_=['..3455','.34555','344566','4k4556','3kkkkk','334kkk','.3445k','..344k','..234k','...233']      # one dark visor: across the eyes, then down between the cheeks
     for s in(1,-1):
         g=lambda k,w,h,rng,s=s:hand(M_ if s<0 else [r[::-1] for r in M_],DIA,None,{'k':BLK})('F',w,h,rng) if k in'FB' else base(1,1)
         x0,x1=(0,5.5) if s>0 else(-5.5,0);f.box('head',x0,23.3,5.35,x1,33.1,5.8,g,r=[('y',17*s)],piv=(0,28,5.8),faces='FB')

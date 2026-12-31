@@ -12,8 +12,9 @@ dye recipes and the cauldron tag. Items, stats and ids are Matcha's, untouched.
 - **Mixing**: the belt belongs to the leggings and covers the chest's hem, collars stop below the jaw, boots stop at 4 px.
 - **Room under cloth**, in px from the bare body: helmet 2.2 at the sides and back, 3.2 on top; arms 2.1 outward and 1.4
   above the shoulder; chest 2.5 in front, 1.2 behind; upper legs 1.4 behind.
-- **Trims** colour the edges of plates and hems (green in `<set>_cloth.png`) with the trim material's own palette. The pattern
-  picks one of four stitches, since the game's pattern pictures only fit its own body-hugging shell.
+- **Trims** use the pattern's own drawing from whichever pack brings it. `<set>_trim.png` says where each pixel of a shape lies on
+  the game's armor (red u, green v, blue the piece) and whether a trim may go there: on a piece's metal, or all over a piece that has
+  next to none. A pattern that would hardly show on a piece runs along its edges instead (green in `<set>_cloth.png`).
 - **Icons**: Matcha's pack comes from the server and lies above all others, so `ItemLooks` swaps icons in code: `items/worn/`
   replaces one (Hepatizon and Shakudo in our metal colours), `items/dyed/` is laid over it once the item is dyed.
 - `tools/` holds the drawings: flat boxes and thin panels, tilted and overlapped, one texture pixel to a model pixel.
