@@ -126,23 +126,37 @@ final class CloakLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
                 if (t.onHead != onHead) continue;
                 float[] nx = new float[t.x.length], ny = new float[nx.length], nz = new float[nx.length];
                 Cloth.normals(t.rows, t.cols, t.x, t.y, t.z, nx, ny, nz);
+                if (t.onHead) {                                          // its two sides meet in one line behind
+                    for (int k = t.x.length - t.cols; k < t.x.length; k++) {
+                        nx[k] = ny[k] = 0;
+                        nz[k] = 1;
+                    }
+                }
+                for (int r = 0; r < t.rows; r++) {                       // both ends of a full ring face the same way
+                    int from = r * t.cols, end = from + t.cols - 1;
+                    if (t.onHead || t.x[from] != t.x[end] || t.z[from] != t.z[end]) continue;
+                    nx[from] = nx[end] = 0;
+                    ny[from] = ny[end] = (ny[from] + ny[end]) / 2;
+                    nz[from] = nz[end] = (nz[from] + nz[end]) / 2;
+                }
                 grid(t.rows, t.cols, t.x, t.y, t.z, nx, ny, nz, p.tops[i], 0);
             }
         }
 
         private void grid(int rows, int cols, float[] x, float[] y, float[] z, float[] nx, float[] ny, float[] nz, int top, int first) {
             float du = (float) Weave.CELL / p.width, dv = (float) Weave.CELL / p.height, v0 = (float) top / p.height;
+            float in = 0.02F / Math.max(p.width, p.height);          // never the dots outside the piece
             for (int r = first; r < rows - 1; r++) {
                 for (int c = 0; c < cols - 1; c++) {
                     int a = r * cols + c, b = a + 1, d = a + cols, e = d + 1;
-                    float u = c * du, v = v0 + r * dv;
+                    float u = c * du + in, v = v0 + r * dv + in;
                     point(x, y, z, nx, ny, nz, a, u, v, 1);
-                    point(x, y, z, nx, ny, nz, b, u + du, v, 1);
-                    point(x, y, z, nx, ny, nz, e, u + du, v + dv, 1);
-                    point(x, y, z, nx, ny, nz, d, u, v + dv, 1);
-                    point(x, y, z, nx, ny, nz, d, u, v + dv, -1);
-                    point(x, y, z, nx, ny, nz, e, u + du, v + dv, -1);
-                    point(x, y, z, nx, ny, nz, b, u + du, v, -1);
+                    point(x, y, z, nx, ny, nz, b, u + du - 2 * in, v, 1);
+                    point(x, y, z, nx, ny, nz, e, u + du - 2 * in, v + dv - 2 * in, 1);
+                    point(x, y, z, nx, ny, nz, d, u, v + dv - 2 * in, 1);
+                    point(x, y, z, nx, ny, nz, d, u, v + dv - 2 * in, -1);
+                    point(x, y, z, nx, ny, nz, e, u + du - 2 * in, v + dv - 2 * in, -1);
+                    point(x, y, z, nx, ny, nz, b, u + du - 2 * in, v, -1);
                     point(x, y, z, nx, ny, nz, a, u, v, -1);
                 }
             }

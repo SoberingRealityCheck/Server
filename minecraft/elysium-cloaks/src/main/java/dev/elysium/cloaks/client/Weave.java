@@ -51,7 +51,7 @@ final class Weave {
             case CLOAK -> cloak();
             case SERAPE -> serape();
         }
-        folds(0, 0, clothW, clothH, cloth.cut == Cut.SERAPE ? 0.8F : 1.15F, cloth.cut == Cut.SERAPE);
+        folds(0, 0, clothW, clothH, cloth.cut == Cut.SERAPE ? 0.8F : 1.4F, cloth.cut == Cut.SERAPE);
         if (cloth.cut == Cut.SERAPE) {
             fringe(true);
             fringe(false);
@@ -62,7 +62,7 @@ final class Weave {
         for (int i = 0; i < cloth.trims.length; i++) trim(cloth.trims[i], tops[i]);
         clasp(cloth.cut, tops[cloth.trims.length]);
         for (int y = 0; y < height - 4; y++) {
-            for (int x = 0; x < width; x++) set(x, y, scale(get(x, y), 0.86F + 0.14F * (wool[(y & 15) * 16 + (x & 15)] & 255) / 233F));
+            for (int x = 0; x < width; x++) set(x, y, scale(get(x, y), 0.93F + 0.07F * (wool[(y & 15) * 16 + (x & 15)] & 255) / 233F));
         }
     }
 
@@ -158,11 +158,11 @@ final class Weave {
      * straw rather than only darker and paler.
      */
     private void folds(int x0, int y0, int w, int h, float deep, boolean bothEnds) {
-        float a = rng.nextFloat() * 9, b = rng.nextFloat() * 9, tight = 0.85F + rng.nextFloat() * 0.35F;
+        float a = rng.nextFloat() * 9, b = rng.nextFloat() * 9, tight = 0.52F + rng.nextFloat() * 0.2F;
         for (int y = 0; y < h; y++) {
             float down = bothEnds ? Math.abs(y * 2F / h - 1) : (float) y / h;
             for (int x = 0; x < w; x++) {
-                float fold = (float) (Math.sin(x * tight + a + 1.1 * Math.sin(y * 0.33 + b)) + 0.5 * Math.sin(x * 0.41 + b));
+                float fold = (float) (Math.sin(x * tight + a + 0.7 * Math.sin(y * 0.17 + b)) + 0.45 * Math.sin(x * 0.29 + b));
                 float light = fold * deep * (0.45F + 0.9F * down) + 0.9F * deep * (0.55F - down);
                 set(x0 + x, y0 + y, shade(get(x0 + x, y0 + y), Math.clamp(Math.round(light), -2, 2)));
             }
@@ -232,8 +232,7 @@ final class Weave {
         float tone = t.ragged ? 0.94F : 1.04F;
         for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) set(x, top + y, scale(dye, tone));
         if (t.onHead) {
-            folds(0, top, w, h, 0.9F, false);
-            for (int x = 0; x < w; x++) set(x, top, shade(dye, -1));
+            hood(top, w, h);
         } else if (!t.ragged) {
             // rolled cloth: folds running round it
             float a = rng.nextFloat() * 9;
@@ -245,9 +244,25 @@ final class Weave {
                 }
             }
         }
-        if (t.ragged) folds(0, top, w, h, 1.15F, false);
+        if (t.ragged) folds(0, top, w, h, 1.35F, false);
         if (t.ragged) {
             tear(0, top, w, h, 1, 2);
+        }
+    }
+
+    /** Lit on the crown and dark towards the neck, with a hemmed brow and a few broad folds gathering towards the point behind. */
+    private void hood(int top, int w, int h) {
+        float a = rng.nextFloat() * 6, slant = 0.05F + rng.nextFloat() * 0.05F;
+        for (int y = 0; y < h; y++) {
+            float back = (float) y / h;
+            for (int x = 0; x < w; x++) {
+                float side = Math.abs(x + 0.5F - w / 2F) / (w / 2F);        // 0 on the crown, 1 at the jaw
+                float fold = (float) Math.sin(side * 8 + y / 3 * 3 * slant + (x < w / 2 ? a : a + 1.3F));
+                float light = 1.5F - 2.6F * side + fold * (0.5F + 0.9F * back) - 0.8F * back;
+                if (y == 0) light = 1.4F - side;
+                if (y == 1) light = -1.2F;
+                set(x, top + y, shade(get(x, top + y), Math.clamp(Math.round(light), -2, 2)));
+            }
         }
     }
 
