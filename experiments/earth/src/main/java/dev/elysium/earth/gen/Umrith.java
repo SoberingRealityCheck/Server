@@ -51,8 +51,8 @@ final class Umrith extends Ruin {
             halls.add(new Hall(way + (k + 0.5) * 2 * Math.PI / many + 0.05 * r.nextGaussian(), 51 + 3 * r.nextDouble(), 13 + 3 * r.nextDouble(), 15.5 + 2.5 * r.nextDouble(), stands ? 0.05 * r.nextGaussian() : (r.nextInt(3) > 0 ? 1 : -1) * (0.36 + 0.24 * r.nextDouble()), stands ? 0.35 + 0.6 * r.nextDouble() : 0.5 * r.nextDouble(), stands, stands ? r.nextInt(4) : 7 + r.nextInt(6), r.nextBoolean() ? 1 : -1));
         }
         int one = 1 + r.nextInt(2);
-        for (int k = 0; k < 2 + r.nextInt(2); k++) {
-            boolean good = k == 0;
+        for (int k = 0; k < 3; k++) {
+            boolean good = k < 2;
             towers.add(new Tower(way + (one + 2 * k) * 2 * Math.PI / many, 54, good ? 66 + 10 * r.nextDouble() : 30 + 26 * r.nextDouble(), (good ? 0.04 : 0.11) * r.nextGaussian(), (good ? 0.04 : 0.11) * r.nextGaussian(), new double[]{good ? 34 + 4 * r.nextDouble() : 0, good ? 14 + 8 * r.nextDouble() : 24 * r.nextDouble(), good ? 34 + 3 * r.nextDouble() : 0}, 6 * r.nextDouble()));
         }
     }
@@ -251,9 +251,10 @@ final class Umrith extends Ruin {
             rod(pile, hub, end, 1.8, 0.8, IRON);
         } else if (t.blades[k] > 4) {
             // This one lies in the grass.
-            double a = t.a + 0.5 + r.nextDouble(), l = t.blades[k] + 8;
+            // Outward, clear of the halls' steps.
+            double a = t.a - 0.7 + 1.4 * r.nextDouble(), l = t.blades[k] + 8;
             double ax = x + 0.5 + 66 * Math.cos(t.a), az = z + 0.5 + 66 * Math.sin(t.a);
-            rod(pile, new double[]{ax, floor + 1.5, az}, new double[]{ax + l * Math.cos(a + 1.2), floor + 2, az + l * Math.sin(a + 1.2)}, 1.9, 0.8, IRON);
+            rod(pile, new double[]{ax, floor + 1.5, az}, new double[]{ax + l * Math.cos(a), floor + 2, az + l * Math.sin(a)}, 1.9, 0.8, IRON);
         }
     }
 

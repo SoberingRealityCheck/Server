@@ -21,6 +21,8 @@ final class CapitalFind {
             EarthCastles castles = new EarthCastles(land, new Noise(seed), (px, pz) -> decay, (px, pz, r) -> true, (px, pz, r) -> true, (px, pz) -> 0, (k, px, pz, r) -> false, seed);
             var capitals = new EarthCapitals(land, new Noise(seed), (px, pz) -> decay, castles::strength, (px, pz, r) -> true, (px, pz, r) -> !castles.seated(px, pz, r), (k, px, pz, r) -> false, (px, pz, h) -> null, seed);
             System.out.println("seed " + seed + ": " + capitals.spots((int) seat[0], (int) seat[1], Integer.parseInt(a[3])) + " in " + (System.nanoTime() - start) / 1000000 + " ms");
+            var mills = capitals.windmills((int) seat[0] - 99999, (int) seat[1] - 99999, (int) seat[0] + 99999, (int) seat[1] + 99999);
+            if (!mills.isEmpty()) System.out.println("windmills " + mills.size() + " " + mills.stream().limit(400).map(m -> m[0] + "," + m[1]).toList());
         }
     }
 }

@@ -230,6 +230,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         @Override public boolean unbuilt(int x, int z) { return !gates.dug(x, z) && !courts.within(x, z, 10) && !workshops.within(x, z, 30) && !castles.within(x, z, 14) && !capitals.within(x, z, 14) && !masts.within(x, z, 14) && !tether.within(x, z, 20); }
         @Override public boolean older(int x, int z, int reach) { return EarthGenerator.this.older(kind, x, z, reach); }
         @Override public Kingdom whose(int x, int z) { return EarthGenerator.this.whose(x, z); }
+        @Override public List<int[]> more(int x0, int z0, int x1, int z1) { return capitals.windmills(x0, z0, x1, z1); }
         @Override public Kingdom rival(int x, int z) { return whose(x, z) == null ? null : Kingdom.rival(noise, x, z); }
     }
 

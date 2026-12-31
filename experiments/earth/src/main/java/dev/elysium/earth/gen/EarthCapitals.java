@@ -258,6 +258,48 @@ public final class EarthCapitals implements Built {
         return best;
     }
 
+    // The wind farm round Umrith -------------------------------------------------------------------
+
+    /** How far from the city its wind towers go on, and how near the first ones come: none can fall on a house. */
+    private static final int FARM = 3300, FIELD = 500;
+    private final ConcurrentHashMap<Long, List<int[]>> farms = new ConcurrentHashMap<>();
+
+    /**
+     * Wind towers of the old world that this country's map does not know, in a box: the wheel city was laid out in the midst of a great
+     * farm of them. They stand in rows across the wind, each on the best rise near its place, closer about the city than at the edges.
+     */
+    List<int[]> windmills(int x0, int z0, int x1, int z1) {
+        List<Seat> by = new ArrayList<>();
+        for (Seat s : wanted) if (s.of.equals("umrith")) by.add(s);
+        if (wanted.isEmpty()) for (Realm m : realms) if (m.of.equals("umrith") && m.x - m.reach - FARM <= x1 && m.x + m.reach + FARM >= x0 && m.z - m.reach - FARM <= z1 && m.z + m.reach + FARM >= z0) by.addAll(seat(m));
+        List<int[]> all = new ArrayList<>();
+        for (Seat s : by) if (by(s, x0, z0, x1, z1, FARM)) for (int[] w : Squares.of(farms, (long) s.x << 32 | s.z & 0xFFFFFFFFL, k -> farm(s))) if (w[0] >= x0 && w[0] <= x1 && w[1] >= z0 && w[1] <= z1) all.add(w);
+        return all;
+    }
+    private List<int[]> farm(Seat s) {
+        RandomSource r = RandomSource.create(s.seed ^ 0x57494E44L);
+        // The wind as the towers themselves have it: EarthPower.
+        double wind = EarthPower.wind(noise, s.x, s.z), c = Math.cos(wind), w = Math.sin(wind), row = 330 + 60 * r.nextDouble(), gap = 235 + 45 * r.nextDouble(), wave = 6.283 * r.nextDouble();
+        List<int[]> made = new ArrayList<>();
+        for (int i = (int) (-FARM / row); i <= FARM / row; i++) for (int j = (int) (-FARM / gap); j <= FARM / gap; j++) {
+            double v = (j + 0.5 * (i & 1)) * gap, u = i * row + 70 * Math.sin(v / 900 + wave + i);
+            double px = s.x + u * c - v * w + 16 * r.nextGaussian(), pz = s.z + u * w + v * c + 16 * r.nextGaussian(), luck = r.nextDouble();
+            double best = -1e9;
+            int bx = 0, bz = 0;
+            for (int k = 0; k < 9; k++) {
+                double qx = px + (k == 0 ? 0 : 40 * Math.cos(k * Math.PI / 4)), qz = pz + (k == 0 ? 0 : 40 * Math.sin(k * Math.PI / 4));
+                Land.Sample at = samples.get();
+                land.at(ROUGH, qx, qz, at);
+                if (Double.isNaN(at.water) && at.ground > best) { best = at.ground; bx = (int) qx; bz = (int) qz; }
+            }
+            double d = Math.hypot(bx - s.x, bz - s.z);
+            if (best < -1e8 || d < FIELD || d > FARM - 60 || luck > 1.25 - 0.9 * Math.pow(d / FARM, 2) || older.at("cities", bx, bz, 400)) continue;
+            int mx = bx, mz = bz;
+            if (made.stream().noneMatch(o -> Math.hypot(o[0] - mx, o[1] - mz) < 175)) made.add(new int[]{bx, bz});
+        }
+        return List.copyOf(made);
+    }
+
     private DoubleBinaryOperator water(int level) {
         return (px, pz) -> {
             Land.Sample s = samples.get();
