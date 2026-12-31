@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
  *   DamView TILES LON:LAT X,Z OUT.png COLUMNS SEED[;SEED]... [dist,height,turn,pitch]...
  * says what stands within 600 blocks of X,Z, walks the keep from the end of its street and counts what hangs on nothing,
  * and pictures it as {@link RuinView} does, with turn 0 looking at the drop. -Dreach and -Dtall as there.
+ * -Dsurvey=FILE instead tries every x,z in a file, one to a line, dams and crossings alike.
  * -Dcrossing=true does the same for the old highway crossing within 100 blocks, with turn 0 looking along the lower road.
  */
 final class DamView {
@@ -46,6 +47,7 @@ final class DamView {
                 @Override public boolean older(int x, int z, int reach) { return false; }
                 @Override public boolean unbuilt(int x, int z) { return true; }
             };
+            if (System.getProperty("survey") != null) { survey(world, noise, own); continue; }
             Ruin keep;
             double[] mid, out;
             java.util.function.BiFunction<Integer, Integer, BlockState> face = (x, z) -> null;
@@ -94,6 +96,23 @@ final class DamView {
         }
         if (count > 0) ImageIO.write(sheet, "png", new java.io.File(a[3]));
         System.exit(0);
+    }
+
+    /** Measures what stands at every x,z in the file -Dsurvey names, builds each keep and says which failed. */
+    private static void survey(EarthPower.World world, Noise noise, long seed) throws java.io.IOException {
+        var dams = new EarthDams(world, noise, seed);
+        var crossings = new EarthCrossings(world, noise, seed);
+        int places = 0, faced = 0, failed = 0;
+        for (String line : java.nio.file.Files.readAllLines(Path.of(System.getProperty("survey")))) {
+            String[] p = line.split(",");
+            int x = Integer.parseInt(p[0]), z = Integer.parseInt(p[1]);
+            places++;
+            try {
+                for (var d : dams.dams(x - 5, z - 5, x + 5, z + 5)) { faced++; if (d.keep() != null) walk(d.keep(), d.keep().blocks()); }
+                for (Overpass o : crossings.crossings(x - 5, z - 5, x + 5, z + 5)) walk(o, o.blocks());
+            } catch (RuntimeException broken) { failed++; System.out.println("FAILED at " + line + " " + broken + " " + broken.getStackTrace()[0]); }
+        }
+        System.out.println(places + " places, " + faced + " concrete dams, " + failed + " failed");
     }
 
     private static void walk(Ruin k, Masonry made) {
