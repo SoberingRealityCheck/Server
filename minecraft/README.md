@@ -424,6 +424,12 @@ tree decorators for thin-trunk trees. Client + server.
 - Rebuild with `elysium-flora/build.sh` (plain javac, needs Java 25). Writes `overrides/mods/elysium_flora.jar`.
   Not built yet: see its README.
 
+### elysium-armor/
+
+Our own shapes for Matcha's armor sets, with cloth that takes dye like leather. Client + server.
+
+- Source, how a set is drawn, and the build: `elysium-armor/README.md`. Writes `overrides/mods/elysium_armor.jar`.
+
 ### elysium-crafting/
 
 The Engineering Table (Create's recipes, out of the crafting table) and a recipe book that offers the variants you can make.
