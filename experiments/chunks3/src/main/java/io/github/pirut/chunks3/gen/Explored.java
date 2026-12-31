@@ -116,6 +116,39 @@ public final class Explored {
         return made >= 0 && made != edition;
     }
 
+    private final Map<String, Integer> since = new ConcurrentHashMap<>();
+
+    /**
+     * Whether a cube column was visited before this world's generator had a kind of thing, so that a new kind keeps out of
+     * places people know. The edition that first asks about a kind is written down (since.txt) and stands for good: what
+     * is built then stays through later editions.
+     */
+    public boolean older(String kind, int cx, int cz) {
+        if (!others || !known.contains(key(cx >> SHIFT, cz >> SHIFT))) { since(kind); return false; }
+        int made = region(cx, cz).edition(cx, cz);
+        return made >= 0 && made < since(kind);
+    }
+
+    private int since(String kind) {
+        Integer first = since.get(kind);
+        if (first != null) return first;
+        synchronized (since) {
+            Path file = directory.resolve("since.txt");
+            try {
+                List<String> lines = Files.exists(file) ? new ArrayList<>(Files.readAllLines(file)) : new ArrayList<>();
+                for (String line : lines) { int gap = line.lastIndexOf(' '); if (gap > 0) since.putIfAbsent(line.substring(0, gap), Integer.parseInt(line.substring(gap + 1))); }
+                if (since.containsKey(kind)) return since.get(kind);
+                lines.add(kind + " " + edition);
+                Files.createDirectories(directory);
+                Path fresh = directory.resolve("since.txt.tmp");
+                Files.write(fresh, lines);
+                Files.move(fresh, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            } catch (IOException failure) { throw new UncheckedIOException("Could not keep " + file, failure); }
+            since.put(kind, edition);
+            return edition;
+        }
+    }
+
     /** What the generator must keep to in a cube column, or null where it is free to make what it likes. */
     @Nullable Note note(int cx, int cz) {
         if (!others || !known.contains(key(cx >> SHIFT, cz >> SHIFT))) return null;

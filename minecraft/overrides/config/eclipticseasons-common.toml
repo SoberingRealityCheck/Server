@@ -8,3 +8,6 @@
 [Season]
 	# Season-change messages and calendars follow the climate of the biome you stand in (hot, cold, wet and dry lines).
 	BiomeBasedLocalCalendar = true
+[Weather]
+	# elysium_atlas keeps the clock and gives each region its own weather by season (RegionRain, WeatherClockMixin).
+	UseSolarWeather = false

@@ -6,11 +6,11 @@ import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.util.Mth;
 
 /** What the elk and the pronghorn share: four jointed legs that walk, and that gallop. */
-abstract class Beast<S extends LivingEntityRenderState> extends EntityModel<S> {
+public abstract class Beast<S extends LivingEntityRenderState> extends EntityModel<S> {
     protected final ModelPart body, neck, head, tail;
     private final ModelPart[] upper = new ModelPart[4], lower = new ModelPart[4];
 
-    Beast(Geo geo) {
+    protected Beast(Geo geo) {
         super(geo.root);
         body = geo.part("body");
         neck = geo.part("neck");

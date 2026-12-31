@@ -32,6 +32,7 @@
     - {type: minecraft:cow, weight: 4, group: [3, 7]}
     - {type: goat, weight: 2, group: [2, 3]}
     - {type: naturalist:turkey, weight: 3, group: [3, 5]}
+    - {type: elysium_mounts:elk, weight: 3, group: [3, 6]}
   rebase:
     terralith:highlands: minecraft:forest
     terralith:steppe: minecraft:forest
