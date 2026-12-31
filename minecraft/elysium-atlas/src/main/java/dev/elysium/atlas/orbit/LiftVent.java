@@ -129,16 +129,20 @@ public final class LiftVent extends BaseEntityBlock {
 
         private void wake(ServerLevel level, BlockPos pos, int height, List<Player> players) {
             RandomSource r = level.getRandom();
+            int hall = StationGen.hallAt(pos.getY() - Station.BASE);
+            if (hall < 0) return;
+            int within = StationGen.hallRadius(hall) - 2;          // past the wall a foe could never be reached
             List<EntityType<? extends Mob>> kind = List.of(
                     List.<EntityType<? extends Mob>>of(EntityTypes.ZOMBIE, EntityTypes.SKELETON),
                     List.<EntityType<? extends Mob>>of(EntityTypes.HUSK, EntityTypes.STRAY),
                     List.<EntityType<? extends Mob>>of(EntityTypes.SKELETON, EntityTypes.SPIDER),
                     List.<EntityType<? extends Mob>>of(EntityTypes.ZOMBIE, EntityTypes.HUSK))
-                    .get(Math.floorMod(pos.getY() * 31 + (int) level.getSeed(), 4));
+                    .get(Math.floorMod((int) level.getSeed() + hall, 4));       // neighbouring halls never match
             int wanted = 7 + r.nextInt(5) + 2 * (players.size() - 1);
             BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
             for (int tries = 0; tries < 4000 && foes.size() < wanted; tries++) {
-                p.set(r.nextInt(2 * REACH) - REACH, pos.getY() + 1, r.nextInt(2 * REACH) - REACH);
+                p.set(r.nextInt(2 * within + 1) - within, pos.getY() + 1, r.nextInt(2 * within + 1) - within);
+                if (p.getX() * p.getX() + p.getZ() * p.getZ() > within * within) continue;
                 if (!level.getBlockState(p.below()).isSolidRender() || !level.getBlockState(p).isAir()
                         || !level.getBlockState(p.above()).isAir()) continue;
                 // inside the hall: something overhead, and nobody standing right there

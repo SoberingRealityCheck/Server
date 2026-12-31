@@ -253,6 +253,8 @@ public class StationFightTest implements ModInitializer {
         AABB floor = new AABB(-95, vent.getY(), -95, 95, vent.getY() + lift.rise() - 4, 60);
         java.util.function.Supplier<List<Mob>> foes = () -> end().getEntitiesOfClass(Mob.class, floor, m -> m.entityTags().contains(LiftVent.FOE));
         check("coming in wakes the dead", until(200, () -> !foes.get().isEmpty()), on(() -> foes.get().size() + " foes"));
+        check("they all wake inside the hall", on(() -> foes.get().stream().allMatch(m -> Math.hypot(m.getX(), m.getZ()) <= 48)),
+                on(() -> foes.get().stream().map(m -> (int) Math.hypot(m.getX(), m.getZ())).toList()));
         ticks(100);
         check("still sealed while they stand", on(() -> !end().getBlockState(vent).getValue(LiftVent.OPEN)), on(() -> foes.get().size() + " foes"));
         on(() -> { foes.get().forEach(m -> m.kill(end())); return null; });

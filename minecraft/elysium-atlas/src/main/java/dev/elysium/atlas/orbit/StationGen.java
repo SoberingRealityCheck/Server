@@ -640,6 +640,15 @@ public final class StationGen {
     private static final Room DRAW = new Room(FLOOR_2, FLOOR_2 + 43, 58);
     private static final Room CONFESSION = new Room(FLOOR_3, DECK - 4, 90);
     private static final Room[] ROOMS = {DEPARTURES, DRAW, CONFESSION};
+
+    /** Which hall has its floor at this height, counting from the lowest, or -1 if none has. */
+    static int hallAt(int y) {
+        for (int i = 0; i < ROOMS.length; i++) if (Math.abs(ROOMS[i].floor - y) <= 2) return i;
+        return -1;
+    }
+
+    /** How far from the axis that hall's wall stands. */
+    static int hallRadius(int hall) { return ROOMS[hall].a; }
     private static final int WALL_THICK = 5, VENT_R = 5;
 
     private void interior() {
