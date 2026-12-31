@@ -74,7 +74,7 @@ GRIP={'copper': 'mmccccccccbbwwwwwwwwwwww',
 def ring(a,b,c):return {'m':{9:(7,a+a+c),10:(7,b+b+c),11:(7,c+c)}}
 INK={
 'copper':dict(v=VER[5],V=VER[3],o=VER[1],p=COT[6],q=COT[3]),
-'iron':dict(p=BONE[7],P=BONE[5],q=BONE[3],o=LEA[0],d=OCH[5]),
+'iron':dict(p=BONE[7],P=BONE[5],q=BONE[3],o=LEA[0],d=OCH[5],a=IRON[7],b=IRON[3]),
 'golden':dict(r=GLD[1],L=GLD[7],g=GLD[5],h=GLD[4],k=GLD[2]),
 'diamond':dict(w=SNOW[6],g=SNOW[4],s=SNOW[1],x=SLA[1],d=DIA[7],D=DIA[5],E=DIA[1],r=ROPE[5],R=ROPE[2],a=SLA[5],b=SLA[3],o=SLA[0]),
 'steel':dict(p=STEEL[7],P=STEEL[5],q=STEEL[4],o=STEEL[0]),
@@ -85,16 +85,16 @@ INK={
 }
 ORN={
 'copper':{'axe':{7:(6,'oo'),8:(6,'ovVo'),9:(6,'ovvVo'),10:(7,'oVVo'),11:(8,'oo'),12:(9,'52'),13:(9,'552'),14:(9,'52'),15:(8,'p2')},   # collar and sash
- 'mattock':{10:(8,'5541'),11:(8,'pppq'),12:(8,'5541'),13:(8,'pppq'),14:(8,'5.41')},           # striped cloth
+ 'mattock':{10:(8,'51'),11:(8,'551'),12:(8,'5451'),13:(8,'51.51'),14:(8,'p..pq')},           # a forked ribbon with cream tips
  'dolabra':{10:(8,'v'),11:(8,'o'),12:(8,'vo'),13:(8,'vVo'),14:(8,'Voo')},                    # a green copper drop
  'pickaxe':{12:(5,'51'),13:(5,'5541'),14:(6,'5541'),15:(8,'pq')},                       # a sash end at the butt
  'shovel':{'m':{10:(8,'551'),11:(8,'5.51'),12:(9,'441')},9:(7,'p')},                    # a bow
- 'hoe':{10:(9,'pq'),11:(8,'pqpqo'),12:(8,'pqpqo'),13:(9,'pqo'),14:(9,'oo')},             # a scallop shell
+ 'hoe':{'m':{8:(8,'vV'),10:(6,'vV')}},                                                       # two green copper bands
  'spear':{10:(8,'5541'),11:(8,'55554'),12:(8,'41.554'),13:(12,'pq')}},                   # a streamer
 
 'iron':{'axe':{9:(9,'do'),10:(8,'dPPo'),11:(8,'oppPo'),12:(9,'oppo'),13:(10,'pPo'),14:(9,'opqo'),15:(9,'oo')},                       # a tusk
  'mattock':{10:(8,'440'),11:(8,'4.40'),12:(7,'4.4.4'),13:(7,'p.4.4'),14:(9,'p.4'),15:(11,'p')}, # strips tipped with bone
- 'dolabra':{10:(8,'d'),11:(8,'4540'),12:(7,'455440'),13:(7,'454440'),14:(8,'0000')},         # a hide pouch
+ 'dolabra':{10:(8,'ab'),11:(8,'aab'),12:(8,'aaab'),13:(9,'aab'),14:(9,'aab'),15:(10,'oo')},  # a grey wolf's tail
  'pickaxe':{10:(8,'650'),11:(7,'66540'),12:(7,'640650'),13:(7,'540.640'),14:(7,'00..00')},# ochre cloth ends
  'shovel':{'m':{9:(7,'pq'),11:(5,'pq')}},                                               # two bone bands
  'spear':{10:(8,'dddd'),11:(8,'po.po'),12:(8,'po.po'),13:(8,'oqooqo'),14:(9,'o..o')},   # two claws on a cord
@@ -116,8 +116,8 @@ ORN={
  'dolabra':{10:(8,'51'),11:(7,'oppo'),12:(6,'op.opo'),13:(6,'oP.oPo'),14:(7,'oPPo'),15:(8,'oo')},            # a steel ring
  'pickaxe':{10:(8,'51'),11:(7,'5551'),12:(7,'5pp41'),13:(7,'5541'),14:(7,'51')},        # a pennant
  'shovel':{12:(5,'5'),13:(5,'551'),14:(4,'5415541'),15:(5,'41.141')},                   # ribbon ends at the butt
- 'hoe':{10:(8,'55PPo'),11:(8,'55PPo'),12:(8,'PP55o'),13:(8,'PP55o'),14:(9,'P5o'),15:(10,'o')}, # a small quartered shield
- 'spear':{9:(9,'55'),10:(8,'555554'),11:(8,'5ppppP4'),12:(8,'555541'),13:(8,'111')}},      # a knight's streamer
+ 'hoe':{7:(8,'pPo'),8:(7,'pPo'),9:(6,'pPo'),10:(5,'Pqo')},                                   # a steel sleeve
+ 'spear':{'m':{9:(9,'PPo'),10:(9,'opo'),11:(10,'o')}}},                                       # the lugs of a boar spear
 
 'hepatizon':{'axe':{9:(9,'u'),10:(8,'tu'),11:(8,'5p2'),12:(8,'55p2'),13:(9,'55p2'),14:(10,'ppxq'),15:(12,'x')},                         # a feather
  'mattock':{10:(8,'5'),11:(8,'BBB'),12:(7,'BbtbB'),13:(7,'BbTbB'),14:(8,'BBB')},             # turquoise set in bronze
@@ -159,8 +159,11 @@ def wear(p,s,k,t='axe',dx=0,dy=0):
     for y,v in O.items():
         if y!='m':
             for i,c in enumerate(v[1]):put(v[0]+i,y,c)
+WRAP={('copper','hoe'):'mmcccccc'+'w'*16,('copper','mattock'):'mmwwwwcccccccc'+'w'*10,('iron','dolabra'):'bbwwwwwwcccc'+'w'*12,
+ ('steel','hoe'):'mmcccccccc'+'w'*16,('steel','spear'):'mmcccccccc'+'w'*16,('golden','spear'):'mmmkkkkkkkkmm'+'k'*16}    # one plain wrap instead (Clay, 2026-12-31)
 def grip(k,t):
     """An axe has the set's full wrap, a pickaxe one in the middle, a shovel a short one at the end, a hoe two short ones."""
+    if (k,t) in WRAP:return WRAP[k,t]
     g=GRIP[k];w=g[-1] if k!='electrum' else 'w';c=g[2:]
     return {'axe':g,'pickaxe':g[:2]+w*3+c[1:9]+w*12,'shovel':g[:2]+c[:5]+w*18,'hoe':g[:2]+c[:3]+w*4+c[2:6]+w*12,'dolabra':g[:2]+w*2+c[:4]+w*16,'mattock':g[:2]+c[:2]+w*2+c[:2]+w*2+c[:2]+w*14}[t]
 def shaft(p,s,lo,grip,top=99):
@@ -226,8 +229,8 @@ def sword(k):
     return p.im
 def spear(k,n=16):
     s=SETS[k];p=Pic(n);m=s['metal'];T=n-1;t=s.get('tone',(7,5,4));L=10 if n==16 else 14
-    g=GRIP[k];g+=g[-1]*40
-    if n==32:g=g[:14]+g[-1]*10+GRIP[k][3:15].replace('w','c' if k not in('golden','shakudo') else 'w')+g[-1]*40
+    G=grip(k,'spear') if (k,'spear') in WRAP else GRIP[k];g=G+G[-1]*40
+    if n==32:g=g[:14]+g[-1]*10+G[3:15].replace('w','c' if k not in('golden','shakudo') else 'w')+g[-1]*40
     shaft(p,s,-T,g,T-L+1)
     b=T-L;W=lambda d:2
     if k in('copper','hepatizon','diamond'):W=lambda d:3 if b+2<=d<=T-4 else 2
