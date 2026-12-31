@@ -1,0 +1,20 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "made_hell_bound_book": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "matcha:blessing/hell_bound_book"
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "elysium_mounts:blessing/long_wind",
+      "elysium_mounts:blessing/wave_rider",
+      "elysium_mounts:blessing/kinship",
+      "elysium_mounts:blessing/warhorse",
+      "elysium_mounts:blessing/shelter"
+    ]
+  }
+}

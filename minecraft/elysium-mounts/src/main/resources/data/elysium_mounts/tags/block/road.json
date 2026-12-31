@@ -1,0 +1,17 @@
+{
+  "values": [
+    "minecraft:dirt_path",
+    {
+      "id": "elysium_atlas:dark_asphalt",
+      "required": false
+    },
+    {
+      "id": "elysium_atlas:worn_asphalt",
+      "required": false
+    },
+    {
+      "id": "elysium_atlas:bleached_asphalt",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+# Pictures of the leap, the water and the ostler. Meant for run.py --shader.
+go -548023 434667 1 0 10
+hud off
+do time set 30000
+do weather clear
+do gamerule spawn_mobs false
+do execute at @p run fill ~-15 ~30 ~-4 ~15 ~30 ~110 minecraft:grass_block
+do execute at @p run fill ~-15 ~27 ~40 ~15 ~30 ~90 minecraft:stone
+do execute at @p run fill ~-14 ~28 ~41 ~14 ~30 ~89 minecraft:water
+do execute at @p run fill ~-15 ~31 ~24 ~15 ~31 ~24 minecraft:oak_fence
+do execute as @a at @s run tp @s ~ ~31 ~ 0 10
+wait 10
+do execute at @p run summon minecraft:marker ~ ~ ~ {Tags:["start"]}
+do execute at @p run summon minecraft:horse ~ ~ ~1 {NoAI:1b,Rotation:[0f,0f],Tame:1b,Variant:3,ElysiumBags:1b,equipment:{saddle:{id:"minecraft:saddle"},feet:{id:"elysium_mounts:iron_horseshoes",components:{"minecraft:enchantments":{"elysium_mounts:wave_rider":1}}}},attributes:[{id:"minecraft:movement_speed",base:0.225},{id:"minecraft:jump_strength",base:0.7}]}
+do execute at @p run setblock ~-6 ~ ~2 minecraft:hay_block
+do execute at @p run summon minecraft:villager ~-5 ~ ~1
+wait 60
+watch minecraft:villager
+wait 10
+shot ostler-near
+watch none
+do data merge entity @e[type=minecraft:horse,limit=1,sort=nearest] {NoAI:0b}
+do ride @p mount @e[type=minecraft:horse,limit=1,sort=nearest]
+wait 40
+view back
+turn 0 10
+key key.forward on
+wait 14
+key key.forward off
+wait 12
+turn 115 6
+wait 3
+shot leap-0
+wait 3
+shot leap-1
+wait 3
+shot leap-2
+wait 3
+shot leap-3
+wait 3
+shot leap-4
+wait 3
+shot leap-5
+wait 3
+shot leap-6
+wait 3
+shot leap-7
+wait 3
+shot leap-8
+wait 3
+shot leap-9
+wait 3
+shot leap-10
+wait 3
+shot leap-11
+wait 10
+key key.sprint on
+wait 8
+key key.sprint off
+wait 12
+shot water-0
+wait 12
+shot water-1
+wait 12
+shot water-2
+wait 12
+shot water-3
+wait 12
+shot water-4
