@@ -299,6 +299,7 @@ public final class EarthCapitals implements Built {
                 case "kuparsaar" -> new StarCity(s.x, s.z, s.seed, 0, noise, decay, ground(level), water(level));
                 case "veillaye" -> new VigilCity(s.x, s.z, s.seed, 0, noise, decay, ground(level));
                 case "boukane" -> new HavenCity(s.x, s.z, s.seed, 0, noise, decay, ground(level), water(level));
+                case "azogar" -> new MirrorCity(s.x, s.z, s.seed, 0, noise, decay, ground(level));
                 case "bielden" -> new HollowCity(s.x, s.z, s.seed, 0, noise, decay, ground(level));
                 default -> throw new IllegalStateException("no capital " + s.of);
             };

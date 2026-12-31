@@ -88,6 +88,7 @@ final class RuinView {
             case "boukane" -> new Boukane(0, 0, own, gloom, noise, decay, bank(noise), wetBank(noise), coastWay(noise));
             case "havencity" -> new HavenCity(0, 0, own, gloom, noise, decay, bank(noise), wetBank(noise));
             case "azogar" -> new Azogar(0, 0, own, gloom, noise, decay, swells(noise), 1.1 * seed);
+            case "mirrorcity" -> new MirrorCity(0, 0, own, gloom, noise, decay, swells(noise));
             case "hollowcity" -> new HollowCity(0, 0, own, gloom, noise, decay, swells(noise));
             case "veillaye" -> new Veillaye(0, 0, own, gloom, noise, decay, swells(noise), 1.1 * seed);
             case "saltcity" -> new SaltCity(0, 0, own, gloom, noise, decay, rise(noise), java.util.Map.of("minecraft:horse", 1));

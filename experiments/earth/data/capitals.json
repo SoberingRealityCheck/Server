@@ -12,5 +12,6 @@
   "kuparsaar": {"seat": [-86.6, 45.3], "reach": 70000, "on": "lake", "strong": 7, "room": 230, "off": 1300, "tries": 1200},
   "bielden": {"seat": [-81.1, 37.8], "reach": 34000, "on": "foot", "strong": 3, "room": 215, "off": 1300, "tries": 900},
   "veillaye": {"seat": [-73.97, 41.35], "reach": 34000, "on": "foot", "strong": 3, "room": 300, "off": 1300, "tries": 900},
-  "boukane": {"seat": [-77.0, 20.3], "reach": 70000, "on": "haven", "strong": 7, "room": 230, "off": 1300, "tries": 1200}
+  "boukane": {"seat": [-77.0, 20.3], "reach": 70000, "on": "haven", "strong": 7, "room": 230, "off": 1300, "tries": 1200},
+  "azogar": {"seat": [-101.3, 21.0], "reach": 34000, "on": "foot", "strong": 3, "room": 290, "off": 1300, "tries": 900}
 }
