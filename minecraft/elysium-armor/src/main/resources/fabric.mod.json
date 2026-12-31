@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "elysium_armor",
+  "version": "${version}",
+  "name": "Elysium Armor",
+  "description": "Our own shapes for Matcha's armor sets, with cloth that takes dye. The shapes are drawn by the client; dyeing needs the mod on the server too.",
+  "authors": ["Elysium pack"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {"client": ["dev.elysium.armor.ElysiumArmorClient"]},
+  "mixins": [{"config": "elysium_armor.client.mixins.json", "environment": "client"}],
+  "depends": {"fabricloader": ">=0.19.0", "minecraft": "~26.2", "fabric-api": "*"}
+}

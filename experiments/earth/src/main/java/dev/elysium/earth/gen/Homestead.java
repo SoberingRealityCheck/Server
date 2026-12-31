@@ -27,8 +27,8 @@ final class Homestead extends Ruin {
     private final int[] well;
 
     /** @param toward the direction of the lane it stands by, in radians */
-    Homestead(int x, int z, double toward, Trade trade, long seed, double gloom, Noise noise, Decay decay, DoubleBinaryOperator land) {
-        super(x, z, WIDE, seed, gloom, noise, decay, land);
+    Homestead(int x, int z, double toward, Trade trade, long seed, double gloom, boolean lived, Noise noise, Decay decay, DoubleBinaryOperator land) {
+        super(x, z, WIDE, seed, gloom, lived, noise, decay, land);
         this.trade = trade; this.toward = toward;
         RandomSource r = RandomSource.create(seed ^ 0x484F4D45L);
         boolean alongX = Math.abs(Math.cos(toward)) < 0.707;
@@ -45,8 +45,10 @@ final class Homestead extends Ruin {
     }
 
     private Cottage house(RandomSource r, int hx, int hz, int length, int half, boolean alongX, int door, int eaves, Trade of) {
-        return new Cottage(hx, hz, (int) Math.round(eased(hx, hz)), length, half, alongX, r.nextBoolean() ? 1 : -1, eaves, Math.clamp(0.1 + 0.95 * r.nextDouble() - 0.25 * gloom, 0, 1), door, of);
+        return new Cottage(hx, hz, (int) Math.round(eased(hx, hz)), length, half, alongX, r.nextBoolean() ? 1 : -1, eaves, whole(r), door, of);
     }
+
+    private double whole(RandomSource r) { double roll = r.nextDouble(); return lived ? 1 : Math.clamp(0.1 + 0.95 * roll - 0.25 * gloom, 0, 1); }
 
     private double eased(double px, double pz) {
         double sum = 0;
@@ -140,14 +142,14 @@ final class Homestead extends Ruin {
                 pile.put(px, foot + k, pz, state);
             }
         }
-        if (noise.hash(well[0], well[1], 746) > 0.6) return;
+        if (!lived && noise.hash(well[0], well[1], 746) > 0.6) return;
         for (int side = -1; side <= 1; side += 2) for (int k = 2; k <= 3; k++) pile.put(well[0] + 2 * side, foot + k, well[1], LATH);
         for (int i = -2; i <= 2; i++) pile.put(well[0] + i, foot + 4, well[1], SPAR.setValue(RotatedPillarBlock.AXIS, net.minecraft.core.Direction.Axis.X));
     }
 
     /** The windmill: walls that lean in, a cap, and four sails of lath on spars, not all of them whole. */
     private void mill(Masonry pile, RandomSource r) {
-        double radius = mill[2], high = mill[3], face = mill[4], lost = mill[5] < 0.3 ? high * (0.55 + mill[5]) : 1e9;
+        double radius = mill[2], high = mill[3], face = mill[4], lost = mill[5] < 0.3 && !lived ? high * (0.55 + mill[5]) : 1e9;
         int foot = (int) Math.round(eased(mill[0], mill[1])), n = (int) radius + 4;
         double door = Math.atan2(z - mill[1], x - mill[0]);
         for (int px = (int) mill[0] - n; px <= mill[0] + n; px++) for (int pz = (int) mill[1] - n; pz <= mill[1] + n; pz++) {
@@ -174,11 +176,11 @@ final class Homestead extends Ruin {
         double c = Math.cos(face), s = Math.sin(face), hub = foot + high + 1.5, turned = r.nextDouble() * Math.PI / 2;
         for (double u = 0; u <= radius + 1.6; u += 0.2) for (int k = 0; k < 2; k++) pile.put((int) Math.floor(mill[0] + u * c), (int) hub + k - 1, (int) Math.floor(mill[1] + u * s), SPAR);
         for (int arm = 0; arm < 4; arm++) {
-            double a = turned + arm * Math.PI / 2, whole = r.nextInt(3) == 0 ? 0.25 + 0.4 * r.nextDouble() : 1, long_ = 11 + 0.15 * high;
+            double a = turned + arm * Math.PI / 2, whole = r.nextInt(3) == 0 && !lived ? 0.25 + 0.4 * r.nextDouble() : 1, long_ = 11 + 0.15 * high;
             for (double q = 0; q <= long_ * whole; q += 0.12) for (double lath = 0; lath <= (q < 2.5 ? 0 : 2.6); lath += 0.4) {
                 double across = q * Math.cos(a) - lath * Math.sin(a), up = q * Math.sin(a) + lath * Math.cos(a);
                 int px = (int) Math.floor(mill[0] + (radius + 1.4) * c - across * s), pz = (int) Math.floor(mill[1] + (radius + 1.4) * s + across * c), y = (int) Math.floor(hub + up);
-                if (lath > 0.7 && noise.even(px + pz, y, 3, 748) < 0.3 + 0.3 * (1 - whole)) continue;
+                if (lath > 0.7 && !lived && noise.even(px + pz, y, 3, 748) < 0.3 + 0.3 * (1 - whole)) continue;
                 BlockState there = pile.get(px, y, pz);
                 if (there == null || there.isAir() || there.is(LATH.getBlock())) pile.put(px, y, pz, lath < 0.5 ? SPAR : LATH);
             }

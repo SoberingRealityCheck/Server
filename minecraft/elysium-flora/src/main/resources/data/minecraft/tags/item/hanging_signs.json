@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "elysium_flora:aspen_hanging_sign",
+    "elysium_flora:larch_hanging_sign",
+    "elysium_flora:elm_hanging_sign",
+    "elysium_flora:beech_hanging_sign"
+  ]
+}

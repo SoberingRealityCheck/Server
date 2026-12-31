@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "elysium_flora:block/maple_leaves",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -10581446
+      }
+    ]
+  }
+}

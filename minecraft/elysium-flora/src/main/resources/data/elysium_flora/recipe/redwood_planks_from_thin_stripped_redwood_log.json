@@ -1,0 +1,20 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "terrestria"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "elysium_flora:thin_stripped_redwood_log"
+  ],
+  "result": {
+    "id": "terrestria:redwood_planks",
+    "count": 4
+  }
+}

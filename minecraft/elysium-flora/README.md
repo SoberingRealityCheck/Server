@@ -8,9 +8,29 @@ Status (2026-11-05): leaf tones compile and run on a headless 26.2 server; all 9
 
 `elysium_flora:thin_<log>` for oak, spruce, birch, jungle, acacia, dark oak, mangrove, cherry and their stripped logs (16 blocks). No pale oak.
 
-- 6 px core with arms to any of the six faces. A face joins another thin log or any `#minecraft:logs` block. On placement it also joins the clicked face if that is sturdy, and the bottom joins sturdy ground.
+The same for the flora mods' natural woods (22 blocks), each only where its mod is loaded: pine, fir, willow, mahogany, palm and dead wood of Biomes O' Plenty, maple and cypress of Wilder Wild, redwood, hemlock and yucca palm of Terrestria. To add one: `MOD_WOODS` in `ElysiumFlora.java` and in `tools/gen_assets.py`.
+
+## Our own woods
+
+For trees the pack has no wood for. Each is drawn from the real tree, and its worked blocks from one building tradition the other woods don't cover. `OwnWood.java` registers a wood, `tools/wood_art.py` draws it (`python3 tools/wood_art.py aspen SHEET.png` to look at it), `tools/own_woods.py` writes its models, drops and recipes from vanilla birch's. No block may be renamed or removed once it is live.
+
+Style: vanilla's. Few close tones, soft clusters, one simple shape a block; the tradition shows in shapes and colors, not in fine detail. Set a new wood beside birch, oak and cherry in game before calling it done. The shader bleaches pale woods, so keep them greyer than they should look.
+
+- **Aspen** (quaking aspen; northern New Mexico): cream-green bark with an eye or scar where a branch fell, mixed at random on each side of a log; planks of peeled poles (latillas) and a herringbone of them; a sun-faded blue door and shutter with plain bars; a coyote fence of uneven poles.
+- **Larch** (Siberian log houses): rust-brown bark flaking to cinnamon; planks are squared logs with moss in the seams; white sawn lace (fretwork); a green door and shutter with white trim; a fence of sawn pickets.
+- **Elm** (joinery of Shanxi and Beijing): bark in crossing ridges, chestnut wood; a paper-backed lattice; a worn red door, shutter and balustrade of straight bars.
+- **Beech** (carved chests of the Carpathians): smooth pewter bark, rosy wood; stained boards, door and shutter with a cut diamond; a woven wattle fence.
+
+Trapdoors are drawn from one quarter (`mirrored`), so they match whichever side they hinge on and in pairs. Signs, shelves and boats are vanilla birch's, recolored as the build runs (`own_woods.recolored`); the shelf takes the color of the door.
+
+`elysium_flora:maple_leaves` and `red_maple_leaves` (for *Acer rubrum*, so it can turn red beside gold sugar maples): maple leaves the atlas can color by region and season. Both mods' own maple leaves are red, orange or yellow all year. They drop Wilder Wild's maple saplings.
+
+- 6 px core with arms to any of the six faces. A face joins, without anyone placing it, another thin log, any `#minecraft:logs` block, sturdy ground below, and whatever is fixed to that face.
+- Holds what a fence post would not: lanterns, chains, bells and hanging signs below; lanterns, torches, candles, pots, signs, banners and carpets on top; torches, signs, banners, buttons, levers, ladders and tripwire hooks on the sides. The log grows a stub to them and takes it back when they go. Mod blocks: add them to the block tags `stands_on_thin_logs` or `hangs_from_thin_logs`.
+- Planks, stone, fences, walls, panes, bars and gates join on all sides when a **player** places the log or the block. Fences, walls and panes join back, on their straight sides. Soil, sand, snow and leaves (`not_joined_by_thin_logs`) join only where the player clicked.
+- Blocks that no player placed (worldgen, a falling tree, leaf decay) never make a log reach out sideways, so trees keep their shape. Keep it so: trees stand against cliffs and ruins.
 - 128 states per block (6 faces x waterlogged), about 2k in total. No block entity, no ticking.
-- Textures are the vanilla log's own side and top, cropped by UV. A free face shows end grain where the log runs through it (pole tips), bark otherwise.
+- Textures are the full log's own side and top, cropped by UV. A free face shows end grain where the log runs through it (pole tips), bark otherwise.
 - Axe strips it. Burns like a log. In `#minecraft:logs` (leaves next to it do not decay; fuel; charcoal), not in `#oak_logs` etc.
 
 Recipes, 1:1 both ways:
@@ -45,7 +65,7 @@ Regional species modelled offline and placed as structure templates, at about re
 
 Species so far (Geneva): `european_beech`, `silver_fir`, `sessile_oak`. Each has young, mature and old forms, three models each. `<species>` mixes the forms 1 : 4 : 1 (per model), `<species>_<form>` is one form. In game: `/place feature elysium_flora:european_beech`.
 
-To add a species, also give it shapes (below). Write one function in `tools/build_trees.py`, run it (needs numpy), then `build.sh`. The script removes leaves that would decay, floating parts, and anything beyond 15 blocks from the trunk or 34 high. `gen_assets.py` prints each species' mean crown area, which goes in the atlas plant database as `crown_area`.
+To add a species, also give it shapes (below). Write one function in `tools/build_trees.py`, with the wood and leaves `variants/db/woods.yaml` in the atlas names for its genus (the atlas build stops at any other), run it (needs numpy), then `build.sh`. The script removes leaves that would decay, floating parts, and anything beyond 15 blocks from the trunk or 34 high. `gen_assets.py` prints each species' mean crown area, which goes in the atlas plant database as `crown_area`.
 
 ## Shape variants and accents
 
@@ -111,6 +131,7 @@ Demo trees: `toned_oak` (sun cap + shade interior), `toned_aspen` (sun patches),
 - `src/main/java/dev/elysium/flora/`: `ElysiumFlora` (registration), `ThinLogBlock`, `LeafTone`, `worldgen/`, `client/` (tone colours), `mixin/` (`LeavesBlockMixin`; `client/BlockColorsMixin`, a `@WrapMethod` on `getTintSources` so the tone lands on top of the atlas's leaf tints).
 - `tools/gen_assets.py`: writes every JSON under `src/main/resources/assets` and `data` (blockstates, models, items, lang, loot, recipes, tags, test trees). Edit it, not the JSON.
 - `tools/build_trees.py`: writes the signature tree templates (`data/elysium_flora/structure/tree/`) and `tools/tree_models.json`.
+- `test/run.sh OLD_JAR WORK`: grows trees with an earlier jar, checks that they load and react the same with the new one, then places about 60 kinds of block on thin logs. About 35 s.
 - `build.sh`: plain javac like `elysium-atlas/build.sh`; writes `../overrides/mods/elysium_flora.jar`.
 
 ## To check in game

@@ -1,0 +1,7 @@
+{
+  "parent": "elysium_flora:block/template_thin_log_arm_south",
+  "textures": {
+    "side": "terrestria:block/stripped_redwood_log",
+    "end": "terrestria:block/stripped_redwood_log_top"
+  }
+}

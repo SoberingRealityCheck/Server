@@ -1,5 +1,5 @@
 {
-  "eaters": ["naturalist:deer", "naturalist:turkey", "naturalist:black_bear", "naturalist:boar", "naturalist:duck", "minecraft:rabbit", "minecraft:fox", "minecraft:goat"],
+  "eaters": ["naturalist:deer", "elysium_mounts:elk", "naturalist:turkey", "naturalist:black_bear", "naturalist:boar", "naturalist:duck", "minecraft:rabbit", "minecraft:fox", "minecraft:goat"],
   "plants": {
     "acorn": {
       "blocks": ["minecraft:oak_leaves"],

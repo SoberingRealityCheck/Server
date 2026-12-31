@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_dye",
+  "dye": "#minecraft:dyes",
+  "group": "serape_dyed",
+  "result": {
+    "id": "elysium_cloaks:serape"
+  },
+  "target": "elysium_cloaks:serape"
+}

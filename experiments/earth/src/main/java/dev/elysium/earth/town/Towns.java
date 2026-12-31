@@ -38,10 +38,18 @@ public final class Towns implements Built {
         /** The water's surface from the map alone, or {@link Integer#MIN_VALUE}. {@link #waterY} would wait for the very tile that asks. */
         int tide(double x, double z);
         Decay decay(double x, double z);
+        /** Whether something came down on whatever stood here and reached up to {@code top}, and left nothing of it. */
+        default boolean crushed(double x, double z, double top) { return false; }
+        /** How badly that shook the place, 0..1. */
+        default double shaken(double x, double z) { return 0; }
         /** The bare earth of desert country, which the wind carries into its ruins; null where turf covers the ground. */
         BlockState soil(int level, double x, double z);
         /** What the ecoregion here grows. */
         Flora flora(int level, double x, double z);
+        /** How near a gate to the Nether is: 0 far off, 1 beside it. */
+        default double dark(double x, double z) { return 0; }
+        /** Whether players had been within some metres of a place before this world had a kind of thing, which then keeps out. */
+        default boolean older(String kind, double x, double z, int reach) { return false; }
     }
 
     private static final int SIZE = Tile.SIZE, M = 12;
@@ -55,13 +63,18 @@ public final class Towns implements Built {
     private final long seed;
     private final TileCache<TownFiles.Block> blocks = new TileCache<>(24);
     private final TileCache<TownFiles.Far> fars = new TileCache<>(80);
-    private final TileCache<List<Wreck>> wrecks = new TileCache<>(24);
+    private final TileCache<Fates> fates = new TileCache<>(24);
     private final TileCache<Tile> tiles = new TileCache<>(72);
     private final Ruins ruins;
     private final Held held;
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
     private final Finds finds;
     private final TileCache<Finds.Found> found = new TileCache<>(64);
+
+    /** Whether people had been within so many blocks of a place before there was anything to brush out of the ground. */
+    public interface Known { boolean at(int x, int z, int reach); }
+    Known known = (x, z, reach) -> false;
+    public void known(Known by) { known = by; }
 
     public Towns(TileSource source, Land land, long seed) {
         files = new TownFiles(source);
@@ -148,9 +161,10 @@ public final class Towns implements Built {
             Building b = build(o, i, part ? whole : null);
             if (!part && b.height >= 45) {
                 Wreck k = wreck(b);
+                hold(b);
                 if (k != null && k.how == Wreck.How.SLUMPED) b.slumped = true; else if (k != null) b.stump = Math.max(1, k.stump);
             }
-            if (!part) { whole = b; stays = stays(b); }
+            if (!part) { whole = b; stays = stays(b) && !crushed(b, o, from, to); }
             if (!stays || !here) { if (!part && stays) settle(t, b, o, from, to); continue; }
             if (part) b.like(whole);
             else settle(t, b, o, from, to);
@@ -158,7 +172,7 @@ public final class Towns implements Built {
             spans.add(new int[]{from, to});
         }
         List<Wreck> over = new ArrayList<>();
-        for (Wreck k : wrecks(t.x0, t.z0)) if (k.near(t.x0 + SIZE * s / 2.0, t.z0 + SIZE * s / 2.0, SIZE * s / 2.0) && over.size() < 127) over.add(k);
+        for (Wreck k : fates(t.x0, t.z0).wrecks) if (k.near(t.x0 + SIZE * s / 2.0, t.z0 + SIZE * s / 2.0, SIZE * s / 2.0) && over.size() < 127) over.add(k);
         if (made.isEmpty() && over.isEmpty()) return;
         Integer[] order = new Integer[made.size()];
         Arrays.setAll(order, i -> i);
@@ -182,17 +196,30 @@ public final class Towns implements Built {
         t.who = who;
     }
 
-    /** The failed towers of a map cell. They are found from the cell's tall buildings alone, so every tile agrees on them. */
-    private List<Wreck> wrecks(int x, int z) {
+    /** The held towers that may reach into a square. */
+    List<Building> heldNear(int x0, int z0, int size) {
+        List<Building> out = new ArrayList<>();
+        for (int k = 0; k < 4; k++)
+            for (Building h : fates(k % 2 == 0 ? x0 - 128 : x0 + size + 128, k / 2 == 0 ? z0 - 128 : z0 + size + 128).holds)
+                if (h.cx > x0 - 128 && h.cz > z0 - 128 && h.cx < x0 + size + 128 && h.cz < z0 + size + 128 && !out.contains(h)) out.add(h);
+        return out;
+    }
+
+    /** The towers of a map cell that something befell. */
+    private record Fates(List<Wreck> wrecks, List<Building> holds) {}
+
+    /** The failed towers of a map cell, and those the after age held. They are found from the cell's tall buildings alone, so every tile agrees on them. */
+    private Fates fates(int x, int z) {
         int cx = Math.floorDiv(x, TownFiles.CELL), cz = Math.floorDiv(z, TownFiles.CELL);
-        return wrecks.get(0, cx, cz, () -> {
+        return fates.get(0, cx, cz, () -> {
             TownFiles.Far far = far(cx * TownFiles.CELL, cz * TownFiles.CELL);
             List<Wreck> found = new ArrayList<>();
-            if (far == null) return found;
+            if (far == null) return new Fates(found, List.of());
             Outlines o = far.tall();
             for (int i = 0; i < o.count; i++) {
                 if (o.part[i] != 0 || i + 1 < o.count && o.part[i + 1] != 0 || o.height[i] < 450) continue;
                 Building b = build(o, i, null);
+                if (crushed(b, o, o.start[i], o.start[i + 1])) continue;
                 settle(null, b, o, o.start[i], o.start[i + 1]);
                 int self = i;
                 int[][] near = new int[1][];
@@ -204,13 +231,62 @@ public final class Towns implements Built {
                 if (w.how == Wreck.How.SLUMPED) b.slumped = true; else b.stump = Math.max(1, w.stump);
                 found.add(w);
             }
-            return found;
+            List<Building> holds = holds(o, found);
+            found.removeIf(w -> holds.stream().anyMatch(w::is));
+            return new Fates(found, holds);
         });
+    }
+
+    /**
+     * The after age held the tallest tower of each city: one with none taller within {@link Hold#APART} metres, of those that
+     * a hall fits in. Masts and spires do not count. A tower that something fell on was given up, and one that players of an
+     * older world have been near stays as they saw it.
+     */
+    private List<Building> holds(Outlines o, List<Wreck> wrecks) {
+        List<Building> tall = new ArrayList<>(), holds = new ArrayList<>();
+        for (int i = 0; i < o.count; i++) if (o.part[i] == 0 && o.height[i] >= 10 * Hold.LEAST) { Building b = build(o, i, null); if (Hold.fits(b) && !bridgeTower(b) && !crushed(b, o, o.start[i], o.start[i + 1])) tall.add(b); }
+        tall.sort((a, b) -> above(a, b) ? -1 : 1);
+        for (int n = 0; n < tall.size(); n++) {
+            Building b = tall.get(n);
+            boolean highest = true;
+            for (int k = 0; k < n && highest; k++) highest = Math.hypot(tall.get(k).cx - b.cx, tall.get(k).cz - b.cz) > Hold.APART;
+            // Those just over the edge of the cell are read only where it matters.
+            int cx = Math.floorDiv((int) b.cx, TownFiles.CELL), cz = Math.floorDiv((int) b.cz, TownFiles.CELL);
+            for (int k = 0; k < 9 && highest; k++) {
+                int x = cx + k % 3 - 1, z = cz + k / 3 - 1;
+                double dx = Math.max(0, Math.max(x * (double) TownFiles.CELL - b.cx, b.cx - (x + 1.0) * TownFiles.CELL)), dz = Math.max(0, Math.max(z * (double) TownFiles.CELL - b.cz, b.cz - (z + 1.0) * TownFiles.CELL));
+                if (k == 4 || Math.hypot(dx, dz) > Hold.APART) continue;
+                TownFiles.Far far = far(x * TownFiles.CELL, z * TownFiles.CELL);
+                if (far == null) continue;
+                Outlines p = far.tall();
+                for (int i = 0; i < p.count && highest; i++) {
+                    if (p.part[i] != 0 || p.height[i] < 10 * b.height - 1 || Math.hypot(p.x[p.start[i]] / 2.0 - b.cx, p.z[p.start[i]] / 2.0 - b.cz) > Hold.APART + 200) continue;
+                    Building other = build(p, i, null);
+                    highest = !(Hold.fits(other) && !bridgeTower(other) && above(other, b) && Math.hypot(other.cx - b.cx, other.cz - b.cz) <= Hold.APART);
+                }
+            }
+            if (!highest) continue;
+            boolean struck = false, fallen = false;
+            for (Wreck w : wrecks) if (w.is(b)) fallen = true; else if (w.swept()) for (Wreck.Length l : w.lengths) struck |= Math.hypot(l.endX - b.cx, l.endZ - b.cz) < b.long_ / 2 + 30 || Math.hypot((l.endX + l.hx) / 2 - b.cx, (l.endZ + l.hz) / 2 - b.cz) < b.long_ / 2 + 30;
+            if (!struck && !land.older("holds", b.cx, b.cz, (int) (b.long_ / 2 + (fallen ? b.height : 400)))) { b.decay = land.decay(b.cx, b.cz); holds.add(b); }
+        }
+        return holds;
+    }
+
+    private static boolean above(Building a, Building b) { return a.height != b.height ? a.height > b.height : a.key > b.key; }
+
+    /** Gives a building its hall if it is one that was held. */
+    private void hold(Building b) {
+        if (b.height < Hold.LEAST - 1) return;
+        for (Building h : fates((int) b.cx, (int) b.cz).holds) if (Math.abs(b.height - h.height) < 0.2 && Math.abs(b.cx - h.cx) < 3 && Math.abs(b.cz - h.cz) < 3) {
+            b.decay = h.decay;
+            b.held(new Hold(b, noise, () -> land.dark(h.cx, h.cz)));
+        }
     }
 
     /** What became of a building, or null while it stands. Outlines in the far view are a little simpler, so their towers are known by place and height. */
     private Wreck wreck(Building b) {
-        for (Wreck k : wrecks((int) b.cx, (int) b.cz)) if (k.is(b)) return k;
+        for (Wreck k : fates((int) b.cx, (int) b.cz).wrecks) if (k.is(b)) return k;
         return null;
     }
 
@@ -248,7 +324,7 @@ public final class Towns implements Built {
 
     /** Neighbourhoods differ: some quarters have come down much further than the next. */
     private double worn(double x, double z, double density) {
-        return 0.62 + 0.3 * noise.at(x, z, 420, 1) + 0.14 * noise.at(x, z, 110, 2) - 0.22 * Math.min(1, density * 1.5);
+        return 0.62 + 0.3 * noise.at(x, z, 420, 1) + 0.14 * noise.at(x, z, 110, 2) - 0.22 * Math.min(1, density * 1.5) + 0.5 * land.shaken(x, z);
     }
 
     /** Most small houses at the edges of towns have left nothing to see; they go by the street rather than one by one. */
@@ -257,6 +333,19 @@ public final class Towns implements Built {
         if (b.kind != Building.HOUSE && b.kind != Building.SHED && b.kind != Building.SHOP || b.height > 11) return true;
         double share = b.density == 0 ? 0.75 : Math.min(1, 0.3 + 1.5 * b.density) * (b.kind == Building.SHED ? 0.5 : 1);
         return 0.6 * noise.even(b.cx, b.cz, 260, 3) + 0.4 * b.roll(40) < share;
+    }
+
+    /** Whether the fallen tether lies on any part of a building. Asked from the coarse map, so that near and far agree. */
+    private boolean crushed(Building b, Outlines o, int from, int to) {
+        if (land.shaken(b.cx, b.cz) == 0 && b.long_ < 90) return false;
+        double top = land.ground(2, b.cx, b.cz) + b.height;
+        if (land.crushed(b.cx, b.cz, top)) return true;
+        for (int i = from, j = to - 1; i < to; j = i++) {
+            double ax = o.x[j] / 2.0, az = o.z[j] / 2.0, dx = o.x[i] / 2.0 - ax, dz = o.z[i] / 2.0 - az;
+            int steps = 1 + (int) (Math.hypot(dx, dz) / 12);
+            for (int k = 0; k < steps; k++) if (land.crushed(ax + dx * k / steps, az + dz * k / steps, top)) return true;
+        }
+        return false;
     }
 
     private void settle(Tile t, Building b, Outlines o, int from, int to) {
@@ -283,6 +372,8 @@ public final class Towns implements Built {
         for (int k = from; k < to; k++) { lowX = Math.min(lowX, o.x[k] / 2.0); highX = Math.max(highX, o.x[k] / 2.0); lowZ = Math.min(lowZ, o.z[k] / 2.0); highZ = Math.max(highZ, o.z[k] / 2.0); }
         for (int j = 1; j < 8; j++) for (int i = 1; i < 8; i++) {
             double x = lowX + (highX - lowX) * i / 8, z = lowZ + (highZ - lowZ) * j / 8, d = room(o, from, to, x, z);
+            // In a hall they stand clear of the nave.
+            if (b.hold != null) { d = Math.min(d, b.hold.out(b.hold.p(b.u(x, z), b.v(x, z)), b.hold.q(b.u(x, z), b.v(x, z)))); if (d < 4) continue; }
             d = Math.min(d, 9) + 0.3 * noise.hash(b.key + i, j, 5);
             if (d > best) { best = d; b.coreX = (int) Math.floor(x); b.coreZ = (int) Math.floor(z); }
         }
@@ -434,6 +525,12 @@ public final class Towns implements Built {
         }
         int width = SIZE << 2 * t.level;
         if (highX / 2 + 12 < t.x0 || lowX / 2 - 12 > t.x0 + width || highZ / 2 + 12 < t.z0 || lowZ / 2 - 12 > t.z0 + width || length < 6) return;
+        // A bridge the tether came down on fell with it.
+        for (int k = from + 1; k < to; k++) {
+            double ax = o.x[k - 1] / 2.0, az = o.z[k - 1] / 2.0, dx = o.x[k] / 2.0 - ax, dz = o.z[k] / 2.0 - az;
+            int steps = 1 + (int) (Math.hypot(dx, dz) / 12);
+            for (int n = 0; n <= steps; n++) if (land.shaken(ax + dx * n / steps, az + dz * n / steps) > 0 && land.crushed(ax + dx * n / steps, az + dz * n / steps, land.ground(2, ax + dx * n / steps, az + dz * n / steps) + 12)) return;
+        }
         double[] end = new double[2];
         boolean grounded = true;
         for (int e = 0; e < 2; e++) {
@@ -701,6 +798,9 @@ public final class Towns implements Built {
     /** Where the stashes in the 2,048 m block of a place are. For checks. */
     public List<BlockPos> stashes(int x, int z) { return found(x, z).stashes().stream().map(Finds.Stash::at).toList(); }
 
+    /** What lies buried in cellars, lobbies, stations and parks in the 2,048 m block of a place. For checks. */
+    public List<dev.elysium.earth.gen.Buried> silt(int x, int z) { Finds.Found f = found(x, z); int bx = Math.floorDiv(x, TownFiles.BLOCK) * TownFiles.BLOCK, bz = Math.floorDiv(z, TownFiles.BLOCK) * TownFiles.BLOCK; return finds.buried(f, bx, bz, bx + TownFiles.BLOCK - 1, bz + TownFiles.BLOCK - 1); }
+
     // Built --------------------------------------------------------------------------------------
 
     @Override public int skyTop(int x, int z) {
@@ -755,12 +855,21 @@ public final class Towns implements Built {
             if (water >= y0) soak(column, y0, water, land.surfaceY(x0 + lx, z0 + lz));
             for (int ly = 0; ly < 16; ly++) if (column[ly] != null) section.setBlockState(lx, ly, lz, column[ly], false);
         }
+        for (Finds.Kept k : found(x0, z0).kept()) {
+            BlockPos at = k.at();
+            if (at.getX() >> 4 != cx || at.getY() >> 4 != cy || at.getZ() >> 4 != cz) continue;
+            section.setBlockState(at.getX() & 15, at.getY() & 15, at.getZ() & 15, k.state(), false);
+            blockEntities.add(k.tag().copy());
+        }
         for (Finds.Stash s : found(x0, z0).stashes()) {
             BlockPos at = s.at();
             if (at.getX() >> 4 != cx || at.getY() >> 4 != cy || at.getZ() >> 4 != cz) continue;
             section.setBlockState(at.getX() & 15, at.getY() & 15, at.getZ() & 15, s.box(), false);
             blockEntities.add(Finds.tag(s));
         }
+        List<dev.elysium.earth.gen.Buried> buried = finds.buried(found(x0, z0), x0, z0, x0 + 15, z0 + 15);
+        dev.elysium.earth.gen.Buried.spread(buried, noise, section, cx, cy, cz);
+        dev.elysium.earth.gen.Buried.lay(buried, noise, section, cx, cy, cz, blockEntities);
     }
 
     /** Below the water's surface air is water, open blocks hold water, and what grows on land is gone. */
@@ -773,6 +882,54 @@ public final class Towns implements Built {
             else if (s.is(Blocks.GRASS_BLOCK)) column[n] = Blocks.DIRT.defaultBlockState();
             else if (s.canBeReplaced() || s.is(Blocks.MOSS_CARPET)) column[n] = null;
         }
+    }
+
+    /** For checks: middle, ground floor and half the length of the hall in the tower at a place, or null. */
+    public int[] hall(int x, int z) {
+        Tile t = tile(0, x, z);
+        Building b = t.level < 0 ? null : t.building(t.at(x, z));
+        return b == null || b.whole.hold == null ? null : new int[]{(int) b.whole.cx, b.whole.base, (int) b.whole.cz, (int) (b.whole.long_ / 2) + 4};
+    }
+
+    /** For checks: whether a place is in a held tower. */
+    public boolean held(int x, int z) {
+        Tile t = tile(0, x, z);
+        Building b = t.level < 0 ? null : t.building(t.at(x, z));
+        return b != null && b.whole.hold != null;
+    }
+
+    /** For checks: middle, ground floor, half the length and height of each hall of the map cell of a place. */
+    public List<int[]> halls(int x, int z) {
+        List<int[]> out = new ArrayList<>();
+        for (Building h : fates(x, z).holds) {
+            int[] at = hall((int) h.cx, (int) h.cz);
+            if (at != null) out.add(new int[]{at[0], at[1], at[2], at[3], tile(0, at[0], at[2]).building(tile(0, at[0], at[2]).at(at[0], at[2])).whole.hold.high});
+        }
+        return out;
+    }
+
+    /** For checks: the chests and trial spawners of the hall in the tower with its middle there. */
+    public List<BlockPos> kept(int x, int z) {
+        List<BlockPos> out = new ArrayList<>();
+        for (int q = 0; q < 4; q++) for (Finds.Kept k : found(x + (q % 2 * 2 - 1) * 1024, z + (q / 2 * 2 - 1) * 1024).kept())
+            if (Math.abs(k.at().getX() - x) < 128 && Math.abs(k.at().getZ() - z) < 128) out.add(k.at());
+        return out;
+    }
+
+    /** For checks: the held towers of the map cell of a place, in words. */
+    public List<String> holds(int x, int z) {
+        List<String> out = new ArrayList<>();
+        for (Building h : fates(x, z).holds) {
+            Tile t = tile(0, (int) h.cx, (int) h.cz);
+            Building b = t.building(t.at((int) h.cx, (int) h.cz));
+            if (b == null || b.whole.hold == null) { out.add(String.format(java.util.Locale.ROOT, "tower %d %d of %.0f m has lost its hall", (int) h.cx, (int) h.cz, h.height)); continue; }
+            Hold k = b.whole.hold;
+            int[] door = k.at(k.mid() + k.halfP + 14, 0), in = k.at(k.mid() + k.halfP - 6, 2), hearth = k.at(k.round, 0);
+            StringBuilder s = new StringBuilder(String.format(java.util.Locale.ROOT, "tower %d %d of %.0f m, hall %.0f by %.0f and %d high, nave %.0f, gallery %d, gloom %.2f, floor %d, door towards %d %d, view from %d %d to the hearth at %d %d, stairs %d %d room %d", (int) h.cx, (int) h.cz, h.height, 2 * k.halfP, 2 * k.halfQ, k.high, 2 * k.nave, k.gallery, k.gloom(), b.base, door[0], door[1], in[0], in[1], hearth[0], hearth[1], b.whole.coreX, b.whole.coreZ, b.whole.coreRoom));
+            for (BlockPos at : kept((int) h.cx, (int) h.cz)) s.append("; kept ").append(at.toShortString());
+            out.add(s.toString());
+        }
+        return out;
     }
 
     /** For checks: the tunnel under a place and its floor. */

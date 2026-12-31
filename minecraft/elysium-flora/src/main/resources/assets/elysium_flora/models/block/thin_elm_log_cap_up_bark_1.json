@@ -1,0 +1,7 @@
+{
+  "parent": "elysium_flora:block/template_thin_log_cap_up_bark",
+  "textures": {
+    "side": "elysium_flora:block/elm_thin_deep",
+    "end": "elysium_flora:block/elm_log_top"
+  }
+}

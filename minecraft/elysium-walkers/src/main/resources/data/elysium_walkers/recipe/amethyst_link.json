@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "S": "minecraft:resin_brick",
+    "A": "minecraft:amethyst_shard",
+    "R": "minecraft:redstone"
+  },
+  "pattern": [
+    "A",
+    "R",
+    "S"
+  ],
+  "result": {
+    "id": "elysium_walkers:amethyst_link",
+    "count": 2
+  }
+}

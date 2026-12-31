@@ -31,6 +31,11 @@ The game side is `experiments/earth`, package `dev.elysium.earth.town`:
   ground, snapped with the top tilted, folded over, slumped to one corner, or right over and broken across what they
   hit. What moved is the upright tower turned as rigid lengths: a block is looked up where it stood, so any angle works.
   The chances are in `Wreck.of`. `TownView TILES - x z` lists those nearby.
+- `Hold` turns the tallest tower of each city (60 m or more, none taller within 10 km) into a vaulted hall of the after
+  age: nave, aisles, gallery, a loft over the door, battlement, cloths on the frame above. `Towns.holds` picks them, and
+  leaves out any that players had come near before there were halls (`Land.older`). Chests and trial spawners are in
+  `Finds.hall`; the log says `[halls]` with their places. The nearer a Nether gate, the blacker. `TownView` with
+  `-Dholds=true` lists them, `HallWalk` tries whether they can be walked.
 - `Held` takes away what decay leaves in the air: pieces of up to 1200 blocks that touch neither the ground nor anything
   larger, and plants without their ground. Everything that asks for a town's blocks goes through it.
 - `Rooms` divides floors into rooms and leaves a few things in them. No loot and no lights; loot is only in `Finds`.

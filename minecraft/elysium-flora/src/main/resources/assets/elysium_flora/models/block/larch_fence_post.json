@@ -1,0 +1,79 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "side": "elysium_flora:block/stripped_larch_log",
+    "post": "elysium_flora:block/stripped_larch_log",
+    "top": "elysium_flora:block/stripped_larch_log_top",
+    "particle": "elysium_flora:block/stripped_larch_log"
+  },
+  "elements": [
+    {
+      "from": [
+        6,
+        0,
+        6
+      ],
+      "to": [
+        10,
+        16,
+        10
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10,
+            0,
+            14,
+            16
+          ],
+          "texture": "#post"
+        },
+        "south": {
+          "uv": [
+            13,
+            0,
+            17,
+            16
+          ],
+          "texture": "#post"
+        },
+        "west": {
+          "uv": [
+            6,
+            0,
+            10,
+            16
+          ],
+          "texture": "#post"
+        },
+        "east": {
+          "uv": [
+            14,
+            0,
+            18,
+            16
+          ],
+          "texture": "#post"
+        },
+        "up": {
+          "uv": [
+            6,
+            6,
+            10,
+            10
+          ],
+          "texture": "#top"
+        },
+        "down": {
+          "uv": [
+            6,
+            6,
+            10,
+            10
+          ],
+          "texture": "#top"
+        }
+      }
+    }
+  ]
+}

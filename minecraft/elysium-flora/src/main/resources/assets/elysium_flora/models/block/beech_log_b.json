@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "north": "elysium_flora:block/beech_log_lichen",
+    "east": "elysium_flora:block/beech_log",
+    "south": "elysium_flora:block/beech_log",
+    "west": "elysium_flora:block/beech_log_fold",
+    "particle": "elysium_flora:block/beech_log",
+    "up": "elysium_flora:block/beech_log_top",
+    "down": "elysium_flora:block/beech_log_top"
+  }
+}

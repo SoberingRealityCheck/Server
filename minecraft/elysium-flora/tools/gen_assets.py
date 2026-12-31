@@ -1,7 +1,7 @@
 """Write elysium_flora's generated resources: blockstates, models, item definitions, lang, loot tables,
 recipes, tags and the test tree features. Run from anywhere; it writes into ../src/main/resources.
 
-Everything for a wood comes from its vanilla log: textures are the log's own side and top (cropped by UV),
+Everything for a wood comes from its full log, vanilla's or a flora mod's: textures are the log's own side and top (cropped by UV),
 so resource packs that retexture logs also retexture thin logs. Edit this script, not the JSON it writes.
 
     python3 tools/gen_assets.py
@@ -14,6 +14,8 @@ import zlib
 import shutil
 from pathlib import Path
 
+import own_woods
+
 NS = "elysium_flora"
 RES = Path(__file__).resolve().parent.parent / "src" / "main" / "resources"
 
@@ -22,11 +24,16 @@ WOODS = [("oak", "oak_planks"), ("spruce", "spruce_planks"), ("birch", "birch_pl
          ("jungle", "jungle_planks"), ("acacia", "acacia_planks"), ("dark_oak", "dark_oak_planks"),
          ("mangrove", "mangrove_planks"), ("cherry", "cherry_planks")]
 
+# The same for woods of the flora mods, by mod: ElysiumFlora.MOD_WOODS. The blocks exist only where that mod is loaded, so all
+# their data asks for it.
+MOD_WOODS = {"biomesoplenty": ["pine", "fir", "willow", "mahogany", "palm", "dead"], "wilderwild": ["maple", "cypress"],
+             "terrestria": ["redwood", "hemlock", "yucca_palm"]}
+
 DIRS = ["north", "south", "east", "west", "up", "down"]
 OPP = {"north": "south", "south": "north", "east": "west", "west": "east", "up": "down", "down": "up"}
 
-# Arms: 6 px square, 5 px long, from the core (5..11) to the block face. No end face: an arm only exists
-# when something is joined there, which covers it.
+# Arms: 6 px square, 5 px long, from the core (5..11) to the block face. The end shows where the arm holds something
+# narrower, such as a lantern; ThinLogBlock.skipRendering leaves it out where two thin logs meet.
 ARM_BOX = {
     "north": ([5, 5, 0], [11, 11, 5]), "south": ([5, 5, 11], [11, 11, 16]),
     "west": ([0, 5, 5], [5, 11, 11]), "east": ([11, 5, 5], [16, 11, 11]),
@@ -37,7 +44,7 @@ STRIP = [5, 0, 11, 5]
 
 
 def arm_faces(d):
-    faces = {}
+    faces = {d: {"uv": [5, 5, 11, 11], "texture": "#end", "cullface": d}}
     for f in DIRS:
         if f in (d, OPP[d]):
             continue
@@ -89,11 +96,15 @@ def blockstate(name):
     return {"multipart": parts}
 
 
-def thin_log(log, planks, lang):
+def needs(mod, obj):
+    return obj if mod == "minecraft" else {"fabric:load_conditions": [{"condition": "fabric:all_mods_loaded", "values": [mod]}], **obj}
+
+
+def thin_log(log, planks, lang, mod="minecraft"):
     name = f"thin_{log}"
     # Acacia is the grey twig on beeches; its orange end grain shows as bright dots in a crown, so it ends in bark.
     end = log if log == "acacia_log" else f"{log}_top"
-    tex = {"side": f"minecraft:block/{log}", "end": f"minecraft:block/{end}"}
+    tex = {"side": f"{mod}:block/{log}", "end": f"{mod}:block/{end}"}
     for d in DIRS:
         write(f"assets/{NS}/models/block/{name}_arm_{d}.json",
               {"parent": f"{NS}:block/template_thin_log_arm_{d}", "textures": tex})
@@ -107,23 +118,23 @@ def thin_log(log, planks, lang):
           {"model": {"type": "minecraft:model", "model": f"{NS}:block/{name}_item"}})
     lang[f"block.{NS}.{name}"] = "Thin " + log.replace("_", " ").title()
 
-    write(f"data/{NS}/loot_table/blocks/{name}.json", {
+    write(f"data/{NS}/loot_table/blocks/{name}.json", needs(mod, {
         "type": "minecraft:block", "random_sequence": f"{NS}:blocks/{name}",
         "pools": [{"rolls": 1.0, "bonus_rolls": 0.0, "conditions": [{"condition": "minecraft:survives_explosion"}],
-                   "entries": [{"type": "minecraft:item", "name": f"{NS}:{name}"}]}]})
+                   "entries": [{"type": "minecraft:item", "name": f"{NS}:{name}"}]}]}))
 
     # 1:1 both ways, side by side: one alone makes planks, and Matcha turns two stacked logs into sticks.
-    write(f"data/{NS}/recipe/{name}_from_{log}.json", {
+    write(f"data/{NS}/recipe/{name}_from_{log}.json", needs(mod, {
         "type": "minecraft:crafting_shaped", "category": "building", "group": "thin_logs",
-        "key": {"#": f"minecraft:{log}"}, "pattern": ["##"], "result": {"id": f"{NS}:{name}", "count": 2}})
-    write(f"data/{NS}/recipe/{log}_from_{name}.json", {
+        "key": {"#": f"{mod}:{log}"}, "pattern": ["##"], "result": {"id": f"{NS}:{name}", "count": 2}}))
+    write(f"data/{NS}/recipe/{log}_from_{name}.json", needs(mod, {
         "type": "minecraft:crafting_shaped", "category": "building", "group": "thin_logs",
-        "key": {"#": f"{NS}:{name}"}, "pattern": ["##"], "result": {"id": f"minecraft:{log}", "count": 2}})
+        "key": {"#": f"{NS}:{name}"}, "pattern": ["##"], "result": {"id": f"{mod}:{log}", "count": 2}}))
     # Same planks as a full log.
-    write(f"data/{NS}/recipe/{planks}_from_{name}.json", {
+    write(f"data/{NS}/recipe/{planks}_from_{name}.json", needs(mod, {
         "type": "minecraft:crafting_shapeless", "category": "building", "group": "planks",
-        "ingredients": [f"{NS}:{name}"], "result": {"id": f"minecraft:{planks}", "count": 4}})
-    return f"{NS}:{name}"
+        "ingredients": [f"{NS}:{name}"], "result": {"id": f"{mod}:{planks}", "count": 4}}))
+    return f"{NS}:{name}" if mod == "minecraft" else {"id": f"{NS}:{name}", "required": False}
 
 
 def tags(ids):
@@ -133,17 +144,66 @@ def tags(ids):
         # Item #logs and #logs_that_burn: fuel and charcoal. Not #oak_logs etc., which would add a planks recipe.
         write(f"data/minecraft/tags/item/{t}.json", {"replace": False, "values": ids})
     write("data/minecraft/tags/block/mineable/axe.json", {"replace": False, "values": ids})
+    # What a thin log reaches out to (ThinLogBlock.attaches knows lanterns, torches, chains, signs and buttons by class).
+    for t, values in {
+        "stands_on_thin_logs": ["#minecraft:candles", "#minecraft:flower_pots", "#minecraft:wool_carpets",
+                                "#minecraft:pressure_plates"],
+        "hangs_from_thin_logs": ["#minecraft:ceiling_hanging_signs", "minecraft:spore_blossom"],
+        "not_joined_by_thin_logs": ["#minecraft:substrate_overworld", "#minecraft:dirt", "#minecraft:sand", "#minecraft:leaves", "minecraft:gravel",
+                                    "minecraft:clay", "minecraft:farmland", "minecraft:dirt_path", "minecraft:snow_block",
+                                    "minecraft:powder_snow"],
+    }.items():
+        write(f"data/{NS}/tags/block/{t}.json", {"replace": False, "values": values})
+
+
+# --- maple leaves ----------------------------------------------------------------------------------
+def maple_texture(seed):
+    """Small five-pointed maple leaves lying over one another, sky between them. Grey: the atlas tints it by region and season, and
+    its mean is that of vanilla's oak leaves, so maples are as bright as oaks under the same colour."""
+    rng = random.Random(seed)
+    shape = ["..#..", "#.#.#", ".###.", "#####", "..#.."]
+    img = [[None] * 16 for _ in range(16)]
+    for shade in [.58] * 6 + [.8] * 4 + [1.0] * 4 + [1.25] * 3:                # deep leaves first, sunlit ones on top
+        ox, oy, turn = rng.randrange(16), rng.randrange(16), rng.randrange(4)
+        for y in range(5):
+            for x in range(5):
+                a, b = x, y
+                for _ in range(turn): a, b = b, 4 - a
+                if shape[b][a] == "#": img[(oy + y) % 16][(ox + x) % 16] = shade * (.8 if a == 2 and b > 1 else 1) * rng.uniform(.95, 1.05)
+    lit = [v for row in img for v in row if v is not None]; k = .566 * 255 / (sum(lit) / len(lit))
+    return [[(0, 0, 0, 0) if v is None else (min(255, round(v * k)),) * 3 + (255,) for v in row] for row in img]
+
+
+def maple_leaves(name, seed, lang):
+    """Maple leaves that take a colour; red maples have their own, to turn red beside sugar maples' gold. Both flora mods' maples are red, orange or yellow all year."""
+    png(f"assets/{NS}/textures/block/{name}.png", maple_texture(seed))
+    write(f"assets/{NS}/models/block/{name}.json", {"parent": "minecraft:block/leaves", "textures": {"all": f"{NS}:block/{name}"}})
+    write(f"assets/{NS}/blockstates/{name}.json", {"variants": {"": {"model": f"{NS}:block/{name}"}}})
+    write(f"assets/{NS}/items/{name}.json", {"model": {"type": "minecraft:model", "model": f"{NS}:block/{name}",
+                                                       "tints": [{"type": "minecraft:constant", "value": 0x5E8A3A - (1 << 24)}]}})
+    lang[f"block.{NS}.{name}"] = name.replace("_", " ").title()
+    whole = {"condition": "minecraft:any_of", "terms": [
+        {"condition": "minecraft:match_tool", "predicate": {"items": "minecraft:shears"}},
+        {"condition": "minecraft:match_tool", "predicate": {"predicates": {"minecraft:enchantments": [{"enchantments": "minecraft:silk_touch", "levels": {"min": 1}}]}}}]}
+    by_fortune = lambda chances: {"condition": "minecraft:table_bonus", "enchantment": "minecraft:fortune", "chances": chances}
+    broken = {"condition": "minecraft:inverted", "term": whole}
+    write(f"data/{NS}/loot_table/blocks/{name}.json", needs("wilderwild", {"type": "minecraft:block", "random_sequence": f"{NS}:blocks/{name}", "pools": [
+        {"rolls": 1.0, "bonus_rolls": 0.0, "conditions": [whole], "entries": [{"type": "minecraft:item", "name": f"{NS}:{name}"}]},
+        {"rolls": 1.0, "bonus_rolls": 0.0, "conditions": [broken, {"condition": "minecraft:survives_explosion"}, by_fortune([.05, .0625, .083333336, .1])],
+         "entries": [{"type": "minecraft:item", "name": f"wilderwild:{c}_maple_sapling"} for c in ("red", "orange", "yellow")]},
+        {"rolls": 1.0, "bonus_rolls": 0.0, "conditions": [broken, by_fortune([.02, .022222223, .025, .033333335, .1])],
+         "entries": [{"type": "minecraft:item", "name": "minecraft:stick", "functions": [
+             {"function": "minecraft:set_count", "add": False, "count": {"type": "minecraft:uniform", "min": 1.0, "max": 2.0}}, {"function": "minecraft:explosion_decay"}]}]}]}))
 
 
 # --- sagebrush ----------------------------------------------------------------------------------
 def png(path, pixels):
-    """A square RGBA PNG from rows of (r, g, b, a), with the standard library only."""
+    """An RGBA PNG from rows of (r, g, b, a), with the standard library only."""
     def chunk(tag, data): return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data))
-    n = len(pixels)
     raw = b"".join(b"\x00" + bytes(c for px in row for c in px) for row in pixels)
     p = RES / path
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", n, n, 8, 6, 0, 0, 0))
+    p.write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", len(pixels[0]), len(pixels), 8, 6, 0, 0, 0))
                   + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
 
 
@@ -180,6 +240,59 @@ def rabbit_texture(seed):
             if 0 <= x < 16 and y >= 0: img[y][x] = twig[max(0, min(3, int(k / 13 * 3.2 + rng.uniform(-.5, 1.1))))]
         if rng.random() < .16 and 0 <= x < 16 and y >= 0: img[y][x] = (255, 255, 250, 255)
     return img
+
+
+def palmetto_texture(seed):
+    """One saw palmetto fan: a bare stalk, then stiff blades spreading from its tip with sky between them."""
+    rng = random.Random(seed * 13)
+    img = [[(0, 0, 0, 0)] * 32 for _ in range(32)]
+    green = [(68, 92, 52, 255), (90, 118, 66, 255), (115, 143, 82, 255), (143, 164, 98, 255)]
+    dry = (168, 148, 92, 255)
+    def put(x, y, c):
+        if 0 <= round(x) < 32 and 0 <= round(y) < 32: img[round(y)][round(x)] = c
+    hub = 20 + rng.randint(-1, 1)
+    for y in range(hub, 32):
+        put(15, y, (104, 112, 62, 255)); put(16, y, (128, 134, 76, 255))
+    blades = 13
+    for i in range(blades):
+        a = math.radians(-105 + 210 * i / (blades - 1) + rng.uniform(-5, 5))
+        length = rng.uniform(14, 19) - 3 * abs(a) / 1.9
+        shade, old = rng.randint(1, 2), rng.random() < .12
+        for k in range(int(length * 2)):
+            t = k / (length * 2)
+            x = 15.5 + math.sin(a) * length * t
+            y = hub - math.cos(a) * length * t + 2.5 * t * t * abs(math.sin(a))      # the side blades sag
+            c = dry if old and t > .55 else green[min(3, max(0, shade + (1 if t > .7 else -1 if t < .3 else 0)))]
+            put(x, y, c)
+            if .12 < t < .68: put(x + math.cos(a), y + math.sin(a), green[shade - 1])   # blades are widest in the middle
+    return img
+
+
+def palmetto():
+    """A clump of fans leaning outward from one foot, about two blocks across: planes that reach past their own block."""
+    def fan(a, b, faces, axis=None, angle=0, origin=(8, 0, 8)):
+        e = {"from": a, "to": b, "shade": False, "faces": {f: {"uv": [0, 0, 16, 16], "texture": "#fan"} for f in faces}}
+        if axis: e["rotation"] = {"origin": list(origin), "axis": axis, "angle": angle}
+        return e
+    ns, we = ("north", "south"), ("west", "east")
+    layouts = [
+        [fan([-6, 0, 6], [18, 22, 6], ns, "x", -22.5), fan([0, 0, 11], [22, 19, 11], ns, "x", 45), fan([5, 0, -3], [5, 20, 19], we, "z", 22.5),
+         fan([12, 0, -4], [12, 17, 16], we, "z", -45), fan([-3, 0, 8], [19, 24, 8], ns, "y", 45)],
+        [fan([-3, 0, 4], [21, 18, 4], ns, "x", -45), fan([-5, 0, 10], [17, 23, 10], ns, "x", 22.5), fan([4, 0, -2], [4, 18, 18], we, "z", 45),
+         fan([11, 0, -2], [11, 22, 20], we, "z", -22.5), fan([-2, 0, 8], [18, 21, 8], ns, "y", -45)],
+    ]
+    for elements in layouts:                    # waist to chest high over the tall grass; the game allows -16 to 32
+        for e in elements:
+            for end in ("from", "to"):
+                x, y, z = e[end]
+                e[end] = [round(max(-16, min(32, 8 + (x - 8) * 1.4)), 2), round(min(32, y * 1.35), 2), round(max(-16, min(32, 8 + (z - 8) * 1.4)), 2)]
+    variants = []
+    for i, elements in enumerate(layouts):
+        png(f"assets/{NS}/textures/block/palmetto_{i}.png", palmetto_texture(i + 1))
+        write(f"assets/{NS}/models/block/palmetto_{i}.json", {"ambientocclusion": False,
+              "textures": {"fan": f"{NS}:block/palmetto_{i}", "particle": f"{NS}:block/palmetto_{i}"}, "elements": elements})
+        variants += [{"model": f"{NS}:block/palmetto_{i}", **({"y": y} if y else {})} for y in (0, 90, 180, 270)]
+    write(f"assets/{NS}/blockstates/palmetto.json", {"variants": {"": variants}})
 
 
 def red_earth_texture(seed):
@@ -327,7 +440,7 @@ def shrub(name, texture, tint=None):
 # --- test trees ---------------------------------------------------------------------------------
 def leaves(block):
     return {"type": "minecraft:simple_state_provider",
-            "state": {"Name": f"minecraft:{block}",
+            "state": {"Name": block if ":" in block else f"minecraft:{block}",
                       "Properties": {"distance": "7", "persistent": "false", "waterlogged": "false"}}}
 
 
@@ -390,9 +503,19 @@ TREES = {
                            "acacia_leaves", {"type": "minecraft:acacia_foliage_placer", "radius": 2, "offset": 0},
                            []),
     # Quaking aspen (Populus tremuloides): one tall straight pole, a small high crown, a few twigs below it.
-    "quaking_aspen": tree(simple(f"{NS}:thin_birch_log"), multi_stem(8, 4, 1, 0, 0.08, 0.0),
-                          "birch_leaves", {"type": "minecraft:blob_foliage_placer", "radius": 2, "offset": 0, "height": 4},
-                          [stubs("thin_birch_log", 0.25, 0.5, 1, 0.3)]),
+    "quaking_aspen": tree(simple(f"{NS}:thin_aspen_log"), multi_stem(8, 4, 1, 0, 0.08, 0.0),
+                          f"{NS}:aspen_leaves", {"type": "minecraft:blob_foliage_placer", "radius": 2, "offset": 0, "height": 4},
+                          [stubs("thin_aspen_log", 0.25, 0.5, 1, 0.3)]),
+    # What a sapling of our own larch, elm and beech grows into.
+    "small_larch": tree(simple(f"{NS}:thin_larch_log"), multi_stem(8, 4, 1, 0, 0.03, 0.0),
+                        f"{NS}:larch_leaves", {"type": "minecraft:spruce_foliage_placer", "radius": uniform(1, 2), "offset": uniform(0, 1), "trunk_height": uniform(2, 3)},
+                        [stubs("thin_larch_log", 0.2, 0.2, 1, 0.1)]),
+    "small_elm": tree(simple(f"{NS}:thin_elm_log"), multi_stem(5, 3, uniform(1, 2), 0, 0.25, 0.4),
+                      f"{NS}:elm_leaves", {"type": "minecraft:blob_foliage_placer", "radius": 2, "offset": 0, "height": 3},
+                      [stubs("thin_elm_log", 0.3, 0.5, 1, 0.6)]),
+    "small_beech": tree(simple(f"{NS}:thin_beech_log"), multi_stem(6, 3, 1, 0, 0.05, 0.2),
+                        f"{NS}:beech_leaves", {"type": "minecraft:blob_foliage_placer", "radius": 2, "offset": 0, "height": 4},
+                        [stubs("thin_beech_log", 0.35, 0.3, 2, 0.2)]),
     # Grey alder / hazel clump: 3-5 thin stems from a 3x3 stool, each with its own small leaf clump.
     "alder_clump": tree(simple(f"{NS}:thin_oak_log"), multi_stem(4, 2, uniform(3, 5), 1, 0.35, 0.2),
                         "oak_leaves", {"type": "minecraft:blob_foliage_placer", "radius": 1, "offset": 0, "height": 2},
@@ -547,10 +670,20 @@ def main():
     for wood, planks in WOODS:
         for log in (f"{wood}_log", f"stripped_{wood}_log"):
             ids.append(thin_log(log, planks, lang))
+    for mod, woods in MOD_WOODS.items():
+        for wood in woods:
+            for log in (f"{wood}_log", f"stripped_{wood}_log"):
+                ids.append(thin_log(log, f"{wood}_planks", lang, mod))
+    maples = {"maple_leaves": 5, "red_maple_leaves": 2}
+    for name, seed in maples.items(): maple_leaves(name, seed, lang)
+    for kind in ("block", "item"): write(f"data/minecraft/tags/{kind}/leaves.json", {"replace": False, "values": [f"{NS}:{name}" for name in maples]})
     tags(ids)
     for name, texture, tint in (("sagebrush", sage_texture, None), ("rabbitbrush", rabbit_texture, 0xA2B45C)):
         shrub(name, texture, tint)
         lang[f"block.{NS}.{name}"] = name.title()
+    shrub("palmetto", palmetto_texture)     # item and drops; its own wider model follows
+    palmetto()
+    lang[f"block.{NS}.palmetto"] = "Palmetto"
     ground("red_earth", red_earth_texture, 31, 2, ("dirt", "mineable/shovel"))       # dirt: trees and dry plants grow on it
     ground("red_rock", red_rock_texture, 51, 3, ("mineable/pickaxe",))
     ground("desert_earth", desert_earth_texture, 71, 3, ("dirt", "sand", "mineable/shovel"))       # sand: cacti stand on it
@@ -564,10 +697,11 @@ def main():
     lang[f"block.{NS}.desert_earth"] = "Desert Earth"; lang[f"block.{NS}.salt_crust"] = "Salt Crust"
     lang[f"block.{NS}.stony_desert"] = "Stony Desert"
     lang[f"block.{NS}.red_earth"] = "Red Earth"; lang[f"block.{NS}.red_rock"] = "Red Rock"
-    write("data/minecraft/tags/block/replaceable_by_trees.json", {"replace": False, "values": [f"{NS}:sagebrush", f"{NS}:rabbitbrush"]})
-    write(f"assets/{NS}/lang/en_us.json", dict(sorted(lang.items())))
+    write("data/minecraft/tags/block/replaceable_by_trees.json", {"replace": False, "values": [f"{NS}:sagebrush", f"{NS}:rabbitbrush", f"{NS}:palmetto"]})
     for name, feature in TREES.items():
         write(f"data/{NS}/worldgen/configured_feature/{name}.json", feature)
+    own_woods.generate(lang)
+    write(f"assets/{NS}/lang/en_us.json", dict(sorted(lang.items())))
     print("signature trees, mean crown area in blocks (crown_area in the atlas plant database):", signature_trees())
     print(f"{len(ids)} thin logs, {len(TREES)} test trees -> {RES}")
 

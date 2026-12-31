@@ -1,0 +1,128 @@
+# The horse's own mind: paces asked for by nudges and kept, a fence leapt, a drop balked at, a monster noticed, a pat. --with Check.java
+go -548023 434667 1 0 10
+do time set 24000
+do difficulty normal
+do gamerule spawn_mobs false
+do kill @e[type=!player]
+do execute at @p run fill ~-15 ~30 ~-4 ~15 ~30 ~130 minecraft:grass_block
+do execute as @a at @s run tp @s ~ ~31 ~ 0 10
+wait 10
+do execute at @p run summon minecraft:marker ~ ~ ~ {Tags:["start"]}
+do execute at @p run summon minecraft:horse ~ ~ ~1 {NoAI:1b,Rotation:[0f,0f],Tame:1b,equipment:{saddle:{id:"minecraft:saddle"}},attributes:[{id:"minecraft:movement_speed",base:0.225},{id:"minecraft:jump_strength",base:0.7}]}
+do execute at @p run fill ~-15 ~ ~34 ~15 ~ ~34 minecraft:oak_fence
+do execute at @p run fill ~ ~ ~62 ~ ~5 ~62 minecraft:oak_log
+wait 20
+do data merge entity @e[type=minecraft:horse,limit=1,sort=nearest] {NoAI:0b}
+do ride @p mount @e[type=minecraft:horse,limit=1,sort=nearest]
+wait 40
+turn 0 10
+call Check state
+key key.forward on
+wait 3
+key key.forward off
+wait 5
+key key.forward on
+wait 30
+call Check state
+wait 20
+call Check state
+key key.forward off
+wait 30
+call Check state
+key key.sprint on
+wait 6
+key key.sprint off
+wait 16
+key key.sprint on
+wait 6
+key key.sprint off
+wait 8
+call Check state
+wait 8
+call Check state
+wait 8
+call Check state
+wait 8
+call Check state
+wait 8
+call Check state
+shot leap
+wait 12
+call Check state
+wait 12
+call Check state
+wait 12
+call Check state
+wait 12
+call Check state
+wait 12
+call Check state
+wait 12
+call Check state
+key key.back on
+wait 3
+key key.back off
+wait 20
+call Check state
+key key.back on
+wait 14
+key key.back off
+wait 30
+call Check state
+do execute at @p run summon minecraft:husk ~4 ~ ~12 {NoAI:1b,Tags:["dummy"]}
+key key.forward on
+wait 3
+key key.forward off
+wait 5
+key key.forward on
+wait 30
+call Check state
+wait 20
+call Check state
+key key.forward off
+wait 15
+call Check state
+wait 15
+call Check state
+wait 15
+call Check state
+wait 15
+call Check state
+wait 15
+call Check state
+shot shy
+key key.elysium_mounts.whistle tap
+wait 15
+call Check state
+do kill @e[tag=dummy]
+turn 90 5
+wait 5
+key key.forward on
+wait 20
+call Check state
+wait 20
+call Check state
+wait 20
+call Check state
+wait 20
+call Check state
+wait 20
+call Check state
+wait 20
+call Check state
+wait 20
+call Check state
+wait 20
+call Check state
+wait 20
+call Check state
+wait 20
+call Check state
+key key.forward off
+wait 5
+key key.forward on
+wait 30
+call Check state
+wait 20
+call Check state
+key key.forward off

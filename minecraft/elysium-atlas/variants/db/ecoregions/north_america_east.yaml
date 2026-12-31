@@ -36,6 +36,7 @@
     - {type: rabbit, weight: 8, group: [1, 3]}
     - {type: naturalist:deer, weight: 3, group: [2, 4]}
     - {type: naturalist:snake, weight: 1, group: [1, 1]}
+    - {type: minecraft:horse, weight: 2, group: [3, 7]}
   why: "Wheatgrass, grama and needlegrass to the horizon; cottonwood only along creeks."
 
 397:
@@ -250,6 +251,7 @@
     - {type: fox, weight: 2, group: [1, 1]}
     - {type: frog, weight: 2, group: [1, 3]}
     - {type: rabbit, weight: 5, group: [1, 3]}
+    - {type: elysium_mounts:elk, weight: 2, group: [3, 6]}
   rebase:
     biomesoplenty:fir_clearing: minecraft:plains
     biomesoplenty:forested_field: minecraft:plains
@@ -612,6 +614,7 @@
     - {type: naturalist:deer, weight: 7, group: [2, 3]}
     - {type: naturalist:turkey, weight: 4, group: [3, 5]}
     - {type: fox, weight: 3, group: [1, 2]}
+    - {type: elysium_mounts:elk, weight: 1, group: [3, 6]}
   why: "Long blue ridges: chestnut oak and laurel on the crests, spruce and fir with grey dead spires on the highest peaks."
 
 330:
@@ -855,6 +858,7 @@
   - {type: "naturalist:duck", weight: 10, group: [3, 6]}
   - {type: "naturalist:turkey", weight: 3, group: [3, 5]}
   - {type: "naturalist:snake", weight: 2, group: [1, 1]}
+  - {type: minecraft:horse, weight: 1, group: [3, 7]}
   rebase: {"minecraft:swamp": minecraft:plains, "minecraft:sparse_jungle": minecraft:plains, "minecraft:jungle": minecraft:plains, "minecraft:forest": minecraft:plains, "wilderwild:rainforest": minecraft:plains, "wilderwild:old_growth_dark_forest": minecraft:plains, "wilderwild:dark_birch_forest": minecraft:plains, "wilderwild:sparse_forest": minecraft:plains, "biomesoplenty:subtropics": minecraft:plains, "biomesoplenty:lush_savanna": minecraft:plains, "biomesoplenty:bayou": minecraft:plains, "terralith:orchid_swamp": minecraft:plains, "terralith:tropical_jungle": minecraft:plains, "terralith:rocky_jungle": minecraft:plains, "terralith:jungle_mountains": minecraft:plains, "terralith:fractured_savanna": minecraft:plains, "wilderwild:arid_forest": minecraft:plains}
   remove_features: [minecraft:lake_lava_surface, "wilderwild:old_growth_dark_forest_vegetation", "wilderwild:rainforest_trees", "wilderwild:trees_flower_field", "wilderwild:trees_sparse_forest", "wilderwild:flower_rainforest_vanilla", "wilderwild:tall_flower_rainforest_vanilla"]
   why: Tawny salt marsh cut by creeks, with islands of tall loblolly pine.

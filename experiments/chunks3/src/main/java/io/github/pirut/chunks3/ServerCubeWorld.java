@@ -335,6 +335,21 @@ public final class ServerCubeWorld extends CubeWorld {
         return saved != null ? codec.read(saved).section() : generator.generate(x, y, z);
     }
 
+    /** Any thread; for checks. The land players have been to. */
+    public Explored explored() { return explored; }
+
+    /** Any thread; for checks. A cube as it is in the save and never changed by play, or null. */
+    @Nullable public LevelChunkSection untouched(int x, int y, int z) throws IOException {
+        CompoundTag saved = storage.read(CubeKey.pack(x, y, z));
+        return saved != null && Nbt.getBoolean(saved, CubeCodec.UNTOUCHED) ? codec.read(saved).section() : null;
+    }
+
+    /** Any thread. A cube as it is in the save if play changed it, or null. */
+    @Nullable public LevelChunkSection played(int x, int y, int z) throws IOException {
+        CompoundTag saved = storage.read(CubeKey.pack(x, y, z));
+        return saved != null && !Nbt.getBoolean(saved, CubeCodec.UNTOUCHED) ? codec.read(saved).section() : null;
+    }
+
     /** Any thread; for checks. The cube Ys saved in a cube column, lowest first. */
     public int[] savedIn(int cubeX, int cubeZ) throws IOException {
         return storage.savedIn(cubeX, cubeX, cubeZ, cubeZ).longStream().mapToInt(CubeKey::y).sorted().toArray();
@@ -1173,6 +1188,19 @@ public final class ServerCubeWorld extends CubeWorld {
         if (values != null && values.stamp == lightStamps.get(key)) return true;
         if (cubes.containsKey(key) && !lightPending.contains(key)) lightWanted.add(key);
         return false;
+    }
+
+    /**
+     * True once the light here can be trusted to keep the dead away: worked out, with every cube a lamp could shine in
+     * from loaded, except those shut in rock. Until then lamplight reads 0, and a lit village filled with skeletons
+     * seconds after it loaded.
+     */
+    public boolean lightSettled(BlockPos pos) {
+        if (!lightReady(pos)) return false;
+        int cx = pos.getX() >> 4, cy = pos.getY() >> 4, cz = pos.getZ() >> 4;
+        for (int dy = -1; dy <= 1; dy++) for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++)
+            if (!cubes.containsKey(CubeKey.pack(cx + dx, cy + dy, cz + dz)) && buried(cx + dx, cy + dy, cz + dz) != 1) return false;
+        return true;
     }
 
     private void staleLight(long key) {

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/leaves",
+  "textures": {
+    "all": "elysium_flora:block/aspen_leaves"
+  }
+}

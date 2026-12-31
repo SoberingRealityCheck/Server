@@ -1,0 +1,35 @@
+{
+ "type": "minecraft:archaeology",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:wheat_seeds",
+     "weight": 4
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:beetroot_seeds",
+     "weight": 3
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:melon_seeds",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:pumpkin_seeds",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:clay_ball",
+     "weight": 2
+    }
+   ]
+  }
+ ]
+}

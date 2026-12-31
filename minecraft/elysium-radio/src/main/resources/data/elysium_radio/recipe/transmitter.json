@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "T": "create:electron_tube",
+    "C": "create:copper_sheet",
+    "K": "create:andesite_casing",
+    "H": "create:shaft"
+  },
+  "pattern": [
+    "TTT",
+    "CKC",
+    " H "
+  ],
+  "result": {
+    "id": "elysium_radio:transmitter",
+    "count": 1
+  }
+}

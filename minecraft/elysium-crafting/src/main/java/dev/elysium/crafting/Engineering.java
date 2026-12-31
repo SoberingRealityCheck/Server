@@ -24,11 +24,11 @@ import net.minecraft.world.item.crafting.display.ShapelessCraftingRecipeDisplay;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
 
 /**
- * Which recipes belong to the Engineering Table. They stay ordinary crafting recipes, so mechanical crafters and
+ * Which recipes belong to which of our tables. They stay ordinary crafting recipes, so mechanical crafters and
  * vanilla's crafter still make them; only the crafting table and the player's own grid leave them out.
  *
- * <p>Any mod can add its recipes: data/ANY_NAMESPACE/engineering/ANY_NAME.json in its jar, {"tab": ["start of a recipe
- * id", ...]}. The longest start that fits a recipe decides. The tab "crafting" leaves a recipe at the crafting table.
+ * <p>Any mod can add its recipes: data/ANY_NAMESPACE/engineering/ANY_NAME.json in its jar, {"page": ["start of a recipe
+ * id", ...]}. The longest start that fits a recipe decides. The page "crafting" leaves a recipe at the crafting table.
  * Read from the jars at startup on both sides, so nothing has to be sent to players.
  */
 public final class Engineering {
@@ -36,7 +36,7 @@ public final class Engineering {
 
     private static final String STAYS = "crafting";
     private static final Map<String, String> RULES = new TreeMap<>();
-    private static final Map<Identifier, Optional<String>> TABS = new ConcurrentHashMap<>();
+    private static final Map<Identifier, Optional<String>> PAGES = new ConcurrentHashMap<>();
 
     private static final String COLOURS = "light_blue|light_gray|white|orange|magenta|yellow|lime|pink|gray|cyan|purple|blue|brown|green|red|black";
     private static final Pattern DYED = Pattern.compile("(?:" + COLOURS + ")_(.+?)(?:_from_.+|_clear)?");
@@ -46,9 +46,9 @@ public final class Engineering {
         for (ModContainer mod : FabricLoader.getInstance().getAllMods()) for (Path root : mod.getRootPaths()) {
             for (Path file : files(root.resolve("data"))) {
                 try {
-                    for (Map.Entry<String, JsonElement> tab : JsonParser.parseString(Files.readString(file)).getAsJsonObject().entrySet()) {
-                        if (!tab.getKey().equals(STAYS) && !ElysiumCrafting.TABS.containsKey(tab.getKey())) throw new IllegalArgumentException("no tab named " + tab.getKey());
-                        for (JsonElement start : (JsonArray) tab.getValue()) RULES.put(start.getAsString(), tab.getKey());
+                    for (Map.Entry<String, JsonElement> page : JsonParser.parseString(Files.readString(file)).getAsJsonObject().entrySet()) {
+                        if (!page.getKey().equals(STAYS) && Station.of(page.getKey()) == null) throw new IllegalArgumentException("no page named " + page.getKey());
+                        for (JsonElement start : (JsonArray) page.getValue()) RULES.put(start.getAsString(), page.getKey());
                     }
                 } catch (IOException | RuntimeException e) {
                     ElysiumCrafting.LOG.error("Skipping {} of {}", file, mod.getMetadata().getId(), e);
@@ -71,28 +71,34 @@ public final class Engineering {
         return found;
     }
 
-    /** The tab a recipe id is listed under, or nothing if it belongs to the crafting table. */
-    static Optional<String> tab(Identifier recipe) {
-        return TABS.computeIfAbsent(recipe, id -> {
-            String name = id.toString(), best = "", tab = STAYS;
+    /** The page a recipe id is listed under, or nothing if it belongs to the crafting table. */
+    static Optional<String> listed(Identifier recipe) {
+        return PAGES.computeIfAbsent(recipe, id -> {
+            String name = id.toString(), best = "", page = STAYS;
             for (Map.Entry<String, String> rule : RULES.entrySet()) {
-                if (name.startsWith(rule.getKey()) && rule.getKey().length() > best.length()) { best = rule.getKey(); tab = rule.getValue(); }
+                if (name.startsWith(rule.getKey()) && rule.getKey().length() > best.length()) { best = rule.getKey(); page = rule.getValue(); }
             }
-            return tab.equals(STAYS) ? Optional.empty() : Optional.of(tab);
+            return page.equals(STAYS) ? Optional.empty() : Optional.of(page);
         });
     }
 
-    /** Recipes worked out in code (dyeing a toolbox, copying a clipboard) have no page in the book, so they work at both tables. */
-    public static boolean fits(RecipeHolder<?> recipe, boolean engineeringTable) {
-        boolean listed = tab(recipe.id().identifier()).isPresent();
-        return engineeringTable ? listed : !listed || recipe.value().isSpecial();
+    /** The table that makes this, or null for the crafting table. */
+    public static Station station(RecipeHolder<?> recipe) { return listed(recipe.id().identifier()).map(Station::of).orElse(null); }
+
+    /**
+     * Whether a table takes a recipe; null is the crafting table and the player's own grid. Recipes worked out in code
+     * (dyeing a toolbox, copying a clipboard) have no page in the book, so those of ours work at the crafting table too.
+     */
+    public static boolean fits(RecipeHolder<?> recipe, Station at) {
+        Station own = station(recipe);
+        return own == at || at == null && recipe.value().isSpecial();
     }
 
-    /** Whether only the Engineering Table makes this. */
-    public static boolean only(RecipeHolder<?> recipe) { return !fits(recipe, false); }
+    /** Whether only one of our tables makes this. */
+    public static boolean only(RecipeHolder<?> recipe) { return !fits(recipe, null); }
 
     /** The page of the book for a recipe that {@link #only} we make. */
-    public static String page(RecipeHolder<?> recipe) { return tab(recipe.id().identifier()).orElseThrow(); }
+    public static String page(RecipeHolder<?> recipe) { return listed(recipe.id().identifier()).orElseThrow(); }
 
     /** One button in the book for all sixteen colours, or all ages of copper, however they are made. */
     public static String group(Identifier recipe, String own) {
@@ -105,9 +111,9 @@ public final class Engineering {
         return own;
     }
 
-    /** The same recipe, naming our table as the place to make it. */
-    public static RecipeDisplay here(RecipeDisplay display) {
-        SlotDisplay table = new SlotDisplay.ItemSlotDisplay(ElysiumCrafting.TABLE_ITEM);
+    /** The same recipe, naming its table as the place to make it. */
+    public static RecipeDisplay at(Station station, RecipeDisplay display) {
+        SlotDisplay table = new SlotDisplay.ItemSlotDisplay(station.item());
         return switch (display) {
             case ShapedCraftingRecipeDisplay d -> new ShapedCraftingRecipeDisplay(d.width(), d.height(), d.ingredients(), d.result(), table);
             case ShapelessCraftingRecipeDisplay d -> new ShapelessCraftingRecipeDisplay(d.ingredients(), d.result(), table);

@@ -36,7 +36,8 @@ public final class Probe implements ModInitializer {
                 if (survey != null) Survey.run(server, survey);
                 if (floating != null) Floating.run(server, floating);
                 if (joins != null) Joins.run(server, joins);
-                if (visit != null) for (String place : visit.split(";")) visit(server, place);
+                // Here the server's own thread may wait for map data, which it otherwise never does.
+                if (visit != null) for (String place : visit.split(";")) Patience.during(false, () -> { visit(server, place); return null; });
                 if (at != null) for (String place : at.split(";")) for (int pass = 0; pass < 2; pass++) probe(server, place, pass);
             } catch (RuntimeException | java.io.IOException failure) {
                 failure.printStackTrace();

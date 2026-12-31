@@ -1,0 +1,23 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "wilderwild"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "thin_logs",
+  "key": {
+    "#": "wilderwild:maple_log"
+  },
+  "pattern": [
+    "##"
+  ],
+  "result": {
+    "id": "elysium_flora:thin_maple_log",
+    "count": 2
+  }
+}

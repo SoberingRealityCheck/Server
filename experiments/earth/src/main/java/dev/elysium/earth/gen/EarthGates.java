@@ -85,6 +85,7 @@ public final class EarthGates implements Built, Gates.World {
     private final EarthNether nether;
     private final long seed;
     private final java.util.function.Supplier<Towns> towns;
+    private final java.util.function.Supplier<EarthTether> tether;
     private final BiFunction<Integer, Integer, Decay> climate;
     private final List<Placed> fixed = new ArrayList<>(), towards = new ArrayList<>();
     /** Warp stations. No gate stands within {@link #CLEAR} blocks of one; the nearest is a walk of some kilometres away. */
@@ -96,8 +97,8 @@ public final class EarthGates implements Built, Gates.World {
     private record Region(int i, int j, List<Placed> gates) {}
     private final ThreadLocal<Region> last = new ThreadLocal<>();
 
-    EarthGates(Land land, Noise noise, OldRoads roads, EarthNether nether, java.util.function.Supplier<Towns> towns, BiFunction<Integer, Integer, Decay> climate, List<Sites.Spot> stations, int[] arrival, long seed) {
-        this.land = land; this.noise = noise; this.roads = roads; this.nether = nether; this.towns = towns; this.climate = climate; this.seed = seed;
+    EarthGates(Land land, Noise noise, OldRoads roads, EarthNether nether, java.util.function.Supplier<Towns> towns, java.util.function.Supplier<EarthTether> tether, BiFunction<Integer, Integer, Decay> climate, List<Sites.Spot> stations, int[] arrival, long seed) {
+        this.land = land; this.noise = noise; this.roads = roads; this.nether = nether; this.towns = towns; this.tether = tether; this.climate = climate; this.seed = seed;
         this.stations = stations;
         RandomSource r = RandomSource.create(seed ^ 0x47415445L);
         for (Sites.Spot s : stations) for (int n = 0; n < 60; n++) {
@@ -216,6 +217,13 @@ public final class EarthGates implements Built, Gates.World {
         return true;
     }
 
+    /** How near the nearest gate is: 1 beside it, 0 from {@code reach} blocks away. */
+    double nearness(double x, double z, int reach) {
+        double near = reach;
+        for (Placed p : near((long) x - reach, (long) z - reach, (long) x + reach, (long) z + reach, 0)) near = Math.min(near, Math.hypot(p.gate.x() - x, p.gate.z() - z));
+        return 1 - near / reach;
+    }
+
     /** Gates whose place comes within {@code margin} of a box. */
     private List<Placed> near(long x0, long z0, long x1, long z1, int margin) {
         List<Placed> found = null;
@@ -280,7 +288,7 @@ public final class EarthGates implements Built, Gates.World {
             Arrays.sort(h);
             double ruins = 0;
             for (int k = 0; k < 9; k++) ruins += Math.clamp(towns.get().inside(x + (k % 3 - 1) * 60, z + (k / 3 - 1) * 60) - 0.6, 0, 1);
-            double score = wet * 60 + ruins * 40 + (h[44] - h[4]) + off / 60;
+            double score = wet * 60 + ruins * 40 + (tether.get().passes(x, z, GateHall.LAND + 70) ? 5000 : 0) + (h[44] - h[4]) + off / 60;
             if (score < least) { least = score; bx = x; bz = z; base = (int) Math.round(h[24]); }
         }
         return p.hall = new GateHall(bx, bz, base, r.nextLong(), noise, roads.nearest(bx, bz, 700), climate.apply(bx, bz), (x, z) -> land.surface(0, x, z));

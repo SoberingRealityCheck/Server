@@ -83,6 +83,18 @@ public final class Camera implements ClientModInitializer {
         log.append(line).append('\n');
     }
 
+    /** Ticks after a teleport to another dimension until its lack counts as stuck. */
+    private static final int STUCK = 1200;
+
+    /** Logs what every thread is doing. */
+    private static void stacks() {
+        for (var held : java.lang.management.ManagementFactory.getThreadMXBean().dumpAllThreads(true, true, 60)) {
+            StringBuilder line = new StringBuilder("STACK " + held.getThreadName() + " " + held.getThreadState() + (held.getLockName() == null ? "" : " on " + held.getLockName() + " held by " + held.getLockOwnerName()));
+            for (StackTraceElement at : held.getStackTrace()) line.append("\n    ").append(at);
+            TestMod.log(line.toString());
+        }
+    }
+
     private void finish(Minecraft mc) {
         if (done) return;
         done = true;
@@ -122,8 +134,12 @@ public final class Camera implements ClientModInitializer {
             }
             return;
         }
-        if (++worldTicks < 40) return;
         String who = mc.player.getGameProfile().name();
+        // Nothing may hurt the camera while the game warms up: the dead can't be teleported to another dimension, and a slime
+        // of the flat start world killed it about once in fifty starts.
+        if (worldTicks == 0) run(server, "gamemode spectator " + who);
+        if (mc.player.isDeadOrDying()) { if (worldTicks++ % 20 == 0) { note("the camera died, respawning"); mc.player.respawn(); } return; }
+        if (++worldTicks < 40) return;
         String dimension = TestMod.DIMENSION.identifier().toString();
         if (index == -1) {
             if (watchFile == null) TestMod.auditMixins();
@@ -145,9 +161,13 @@ public final class Camera implements ClientModInitializer {
             return;
         }
         if (!mc.level.dimension().equals(TestMod.DIMENSION)) {
-            if (ticks >= timeout) { note("FAIL never arrived in " + dimension); finish(mc); }
+            // Arriving takes some seconds. When it takes this long the server is waiting for something: say for what.
+            if (ticks == STUCK || ticks == STUCK * 3 / 2) stacks();
+            if (ticks >= Math.min(timeout, STUCK * 2)) { note("FAIL never arrived in " + dimension); finish(mc); }
             return;
         }
+        // A shot named arrive... is no picture: it asks only whether the place can be reached.
+        if (shots.get(index).get("name").getAsString().startsWith("arrive")) { note("arrived at " + shots.get(index).get("name").getAsString() + " after " + ticks + " ticks"); next(mc, server); return; }
         if (settled < 0) undrawn.begin();
         boolean there = mc.player.position().distanceToSqr(at.getX() + 0.5, at.getY(), at.getZ() + 0.5) < 4;
         boolean ready = there && TestMod.ENGINE.clientHasCube(at) && TestMod.ENGINE.clientPending() == 0

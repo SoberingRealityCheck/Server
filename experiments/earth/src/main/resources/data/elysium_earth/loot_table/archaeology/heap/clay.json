@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:archaeology",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:brick",
+     "weight": 5
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:clay_ball",
+     "weight": 4
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:flower_pot",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:decorated_pot",
+     "weight": 1
+    }
+   ]
+  }
+ ]
+}
