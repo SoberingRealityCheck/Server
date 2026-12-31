@@ -407,7 +407,8 @@ final class Station {
         if (!solid(u, v, top) && vault(u, v) > top) return;
         int h = Math.min(PLATFORM + 4, top - 2);
         if (h < PLATFORM + 3) return;
-        for (int a = -1; a <= 1; a++) if (open(u + a, v, h)) set(u + a, v, h, a == 0 ? colour : Palette.block("black_concrete"));
+        // Thin sheets of glass, an end of some broken off.
+        for (int a = -1; a <= 1; a++) if (open(u + a, v, h) && (a == 0 || noise.hash(id, salt, 542 + a) < 0.75)) set(u + a, v, h, a == 0 ? Look.glass(line) : Palette.block("black_stained_glass_pane"));
         BlockState chain = Palette.block("iron_chain").setValue(BlockStateProperties.AXIS, Direction.Axis.Y);
         for (int k = h + 1; k < top; k++) set(u, v, k, chain);
     }

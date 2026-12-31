@@ -6,6 +6,8 @@ import com.zurrtum.create.content.trains.entity.Train;
 import com.zurrtum.create.content.trains.station.StationBlockEntity;
 import com.zurrtum.create.content.trains.track.ITrackBlock;
 import com.zurrtum.create.content.trains.track.TrackPropagator;
+import io.github.pirut.chunks3.CubicLevel;
+import io.github.pirut.chunks3.client.ClientCubeWorld;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
@@ -24,7 +26,7 @@ final class Drive {
     private final BlockPos at;
     private final Direction way;
     private final int seconds;
-    private int ticks, moved, shots;
+    private int ticks, waited, moved, shots;
     private volatile Train train;
     private volatile String wrong;
     private volatile Vec3 seen;
@@ -39,6 +41,8 @@ final class Drive {
     boolean tick(Minecraft game, IntegratedServer server) {
         if (ticks == 0) Tour.command(server, "tp @a " + (at.getX() + way.getClockWise().getStepX() * -3) + " " + (at.getY() + 3) + " " + (at.getZ() + way.getClockWise().getStepZ() * -3) + " " + (way.toYRot() + 60) + " 20");
         ticks++;
+        // Not before the land is there and drawn, for two minutes at most.
+        if (ticks == 190 && waited++ < 2400 && !(CubicLevel.of(game.level) instanceof ClientCubeWorld cubes && Tour.here(cubes, at) && cubes.renderer().pendingCount() <= 4)) ticks--;
         if (ticks == 200) server.execute(() -> safe(() -> build(server.overworld())));
         if (ticks == 230) server.execute(() -> safe(() -> assemble(server.overworld())));
         if (ticks == 240 || ticks == 225) Screenshot.grab(game.gameDirectory, "train_" + ticks + ".png", game.gameRenderer.mainRenderTarget(), 1, s -> {});

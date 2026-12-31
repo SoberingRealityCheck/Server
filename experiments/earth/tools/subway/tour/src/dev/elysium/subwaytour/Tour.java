@@ -22,6 +22,7 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
  * Pictures along a list of places in a new single-player world, and a train driven down a line: -Dsubwaytour=FILE, one a line:
  *   look NAME x y z yaw pitch      a picture, once everything in view is drawn
  *   run COMMAND                    a server command
+ *   wait                           with this line the game stays open for lines added to the file later, up to one that says end
  *   train x y z dx dz SECONDS      builds a train on the track block at a place, facing (dx, dz), and drives it (Drive)
  */
 public final class Tour implements ClientModInitializer {
@@ -29,15 +30,19 @@ public final class Tour implements ClientModInitializer {
 
     private final String file = System.getProperty("subwaytour");
     private List<String> plan = List.of();
-    private int step = -1, ticks, still;
+    private int step = -1, ticks, still, before;
     private boolean asked, done;
     private String[] look;
     private Drive drive;
 
     @Override public void onInitializeClient() {
         if (file == null) return;
-        try { plan = Files.readAllLines(Path.of(file)).stream().map(String::strip).filter(s -> !s.isEmpty() && !s.startsWith("#")).toList(); } catch (java.io.IOException e) { throw new java.io.UncheckedIOException(e); }
+        read();
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
+    }
+
+    private void read() {
+        try { plan = Files.readAllLines(Path.of(file)).stream().map(String::strip).filter(s -> !s.isEmpty() && !s.startsWith("#")).toList(); } catch (java.io.IOException e) { throw new java.io.UncheckedIOException(e); }
     }
 
     private void tick(Minecraft game) {
@@ -65,26 +70,29 @@ public final class Tour implements ClientModInitializer {
                 command(server, "tp @a " + look[2] + " " + look[3] + " " + look[4] + " " + look[5] + " " + look[6]);
             ticks++;
             int waiting = cubes.renderer().pendingCount();
-            still = waiting <= 4 && here(cubes, game.player.blockPosition()) && Math.abs(game.player.getX() - Double.parseDouble(look[2])) < 3 ? still + 1 : 0;
-            if (ticks < 50 || still < 25 && ticks < 2400) return;
+            still = (waiting <= 4 || waiting >= before) && here(cubes, game.player.blockPosition()) && Math.abs(game.player.getX() - Double.parseDouble(look[2])) < 3 ? still + 1 : 0;
+            before = waiting;
+            if (ticks < 50 || still < (waiting <= 4 ? 25 : 60) && ticks < 2400) return;
             log("look " + look[1] + " after " + ticks + " ticks, " + waiting + " waiting");
             Screenshot.grab(game.gameDirectory, look[1] + ".png", game.gameRenderer.mainRenderTarget(), 1, s -> {});
             look = null;
             return;
         }
-        if (step >= plan.size()) { done = true; log("DONE"); game.stop(); return; }
+        if (step >= plan.size() && plan.contains("wait")) { if (++ticks % 40 == 0) read(); return; }
+        if (step >= plan.size() || plan.get(step).equals("end")) { done = true; log("DONE"); game.stop(); return; }
         String line = plan.get(step++);
         String[] a = line.split(" +");
         switch (a[0]) {
             case "look" -> { look = a; ticks = still = 0; command(server, "tp @a " + a[2] + " " + a[3] + " " + a[4] + " " + a[5] + " " + a[6]); }
             case "run" -> command(server, line.substring(4));
             case "train" -> drive = new Drive(Integer.parseInt(a[1]), Integer.parseInt(a[2]), Integer.parseInt(a[3]), Integer.parseInt(a[4]), Integer.parseInt(a[5]), Integer.parseInt(a[6]));
+            case "wait" -> log("waiting");
             default -> log("what is " + line);
         }
     }
 
     /** Whether the land two cubes round a place has reached the game: before that nothing waits to be drawn either. */
-    private static boolean here(ClientCubeWorld cubes, net.minecraft.core.BlockPos at) {
+    static boolean here(ClientCubeWorld cubes, net.minecraft.core.BlockPos at) {
         for (int x = -2; x <= 2; x++) for (int y = -1; y <= 1; y++) for (int z = -2; z <= 2; z++)
             if (cubes.cube(io.github.pirut.chunks3.CubeKey.pack((at.getX() >> 4) + x, (at.getY() >> 4) + y, (at.getZ() >> 4) + z)) == null) return false;
         return true;

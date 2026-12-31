@@ -34,6 +34,8 @@ record Look(BlockState[] wall, BlockState[] vault, BlockState rib, BlockState pi
         return LOOKS[(int) (r * LOOKS.length)];
     }
 
+    /** The same colour in glass, for thin signs. */
+    static BlockState glass(int line) { return b(COLOURS[Math.floorMod(line, COLOURS.length)] + "_stained_glass_pane"); }
     /** The line's own colour, faded: terracotta. */
     static BlockState colour(int line) { return b(COLOURS[Math.floorMod(line, COLOURS.length)] + "_terracotta"); }
 
