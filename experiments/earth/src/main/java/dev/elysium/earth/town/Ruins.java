@@ -154,6 +154,7 @@ final class Ruins {
         if (t.wreck(at) != null) wreck(t.wreck(at), b, x, z, y0, wide, out);
         if (t.deck != null && t.deck[at] != Short.MIN_VALUE) deck(t, at, x, z, y0, out);
         if (wide == 1 && t.under != null) under(t, at, x, z, y0, out);
+        if (wide == 1) towns.subways.column(x, z, y0, out);
     }
 
     private static boolean same(Tile t, int col, int row, Building b) {
