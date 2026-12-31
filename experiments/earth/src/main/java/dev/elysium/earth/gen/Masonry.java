@@ -136,6 +136,8 @@ final class Masonry {
             for (GateHall.Block b : cube.getValue()) {
                 int vx = Math.floorDiv(b.x() - x0, v), vy = Math.floorDiv(b.y() - y0, v), vz = Math.floorDiv(b.z() - z0, v);
                 if (vx < 0 || vz < 0 || vy < 0 || vx > 15 || vz > 15 || vy >= height || b.state().isAir() || b.state().is(Blocks.VINE)) continue;
+                // Dry grass and dead bushes would each look like a whole block from afar.
+                if (level > 0 && b.state().canBeReplaced() && b.state().getFluidState().isEmpty() && !b.state().is(Blocks.SNOW)) continue;
                 int key = (vy * 16 + vz) * 16 + vx;
                 full.computeIfAbsent(key, k -> new int[1])[0]++;
                 seen.putIfAbsent(key, b.state());
