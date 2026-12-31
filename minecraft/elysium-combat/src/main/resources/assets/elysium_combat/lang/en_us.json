@@ -1,0 +1,5 @@
+{
+  "entity.elysium_combat.thrown_spear": "Spear",
+  "tooltip.elysium_combat.throw": "%s + hold %s: throw",
+  "tooltip.elysium_combat.vault": "Sprint + hold %s, then %s: vault"
+}
