@@ -2,7 +2,7 @@
 """Make a release of the 1:1 world from the sources as they stand, and put it on the live server.
 
 usage: release.py [--shader ILLUMINATE.zip --intel-shader INTELLUMINATE.zip] [--world NAME] [--notes TEXT] [--serial N]
-                  [--deploy --friends PUBLISH.py --signature FILE]
+                  [--deploy --friends PUBLISH.py --signature FILE] [--adopt SAVE BASE]
 
 Without --deploy it only prepares: compiles, lays out the server and the client, fills the server's image folder and packs the
 friends' file. With --deploy it also deploys and wakes the server, and publishes the friends' file with --friends (publish.py of
@@ -32,6 +32,7 @@ ap.add_argument("--friends", type=pathlib.Path)
 ap.add_argument("--notes", default="", help="what is new, in a sentence or two for players")
 ap.add_argument("--serial", type=int, help="the number the signed list has; without it this is a new release")
 ap.add_argument("--signature", type=pathlib.Path, help="list.sig from minecraft/elysium-update/sign.py")
+ap.add_argument("--adopt", nargs=2, metavar=("SAVE", "BASE"), help="start from SAVE, made from BASE with cloudflare/put_save.py")
 ap.add_argument("--out", type=pathlib.Path, default=pathlib.Path("/tmp/release"))
 a = ap.parse_args()
 if a.shader and not a.intel_shader:
@@ -99,6 +100,8 @@ def server():
         if '"running": false' not in step_quiet(game):
             sys.exit("the server is running: see that nobody plays, then game.py sleep, which saves")
         step("deploy", sys.executable, "game.py", "deploy", cwd=game)
+        if a.adopt:  # refused if anybody has played since BASE was saved
+            step("changed save", sys.executable, "game.py", "adopt", *a.adopt, "made", cwd=game)
         step("wake", sys.executable, "game.py", "wake", cwd=game)
         start = time.time()
         while True:

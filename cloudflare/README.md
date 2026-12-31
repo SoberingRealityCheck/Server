@@ -32,7 +32,8 @@ uv run game.py            # lists every command
   `/function pregen:stop`. The server stays awake until the run ends.
 - **Saves.** Every 5 minutes and on every stop, to the R2 bucket
   `elysium-game-saves`. All saves of the last 24 hours are kept, then one a day for
-  30 days. `game.py saves` lists them and `game.py rollback KEY` goes back to one.
+  30 days. `game.py saves` lists them and `game.py rollback KEY` goes back to one. A save changed by hand goes in
+  with `put_save.py BASE DIR --send` and `game.py adopt KEY BASE`, which refuses if anybody has played since BASE; both saves are kept for good.
   After a crash the last finished save is used.
 - **Worlds.** `WORLD_NAME` in `game/wrangler.jsonc` picks the live world. A new
   name starts an empty one with its own saves and allowlist.
