@@ -51,6 +51,7 @@ public final class Film implements ClientModInitializer {
         }
         if (System.getProperty("film.bot") != null) { bot(mc, server, System.getProperty("film.bot")); return; }
         if (Boolean.getBoolean("film.remote")) { remote(mc, server); return; }
+        if (Boolean.getBoolean("film.stand")) { stand(mc, server); return; }
         if (Boolean.getBoolean("film.outside")) { outside(mc, server); return; }
         if (t == 70) shot(mc, "built");
         if (t == 75) cmd(server, "tp @a 0.5 " + (G + 9) + " -38 180 60");
@@ -129,6 +130,24 @@ public final class Film implements ClientModInitializer {
             Screenshot.grab(mc.gameDirectory, String.format("side_%04d.png", taken++), mc.gameRenderer.mainRenderTarget(), 1, m -> {});
             if (t == until) { say("RESULT PASS"); mc.stop(); }
         }
+    }
+
+    /** Somebody standing on the back of a walking mech: their own legs must be still until they walk. */
+    private double still, walked;
+    void stand(Minecraft mc, IntegratedServer server) {
+        if (t == 60) { cmd(server, "gamemode creative @a"); cmd(server, "fill -14 " + G + " -56 14 " + (G + 16) + " -34 air"); server.execute(() -> Trial.use(server.overworld(), Trial.build(server.overworld(), new BlockPos(0, G, -46), 4))); }
+        if (t == 90) {
+            for (SubLevel s : SubLevelContainer.getContainer(mc.level).getAllSubLevels()) if (mc.level.getBlockState(s.getPlot().getCenterBlock()).is(ElysiumWalkers.CONNECTOR)) { mech = s.getUniqueId(); core = s.getPlot().getCenterBlock(); }
+            Vector3d p = mech(mc);
+            mc.player.getAbilities().flying = false;
+            cmd(server, String.format(Locale.ROOT, "tp @a %.2f %.2f %.2f 0 20", p.x, p.y + 3, p.z));
+            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        }
+        if (t == 110) { mark = mech(mc); server.execute(() -> server.overworld().setBlockAndUpdate(core.north(), Blocks.REDSTONE_BLOCK.defaultBlockState())); }
+        if (t > 150 && t <= 190) still += mc.player.walkAnimation.speed() / 40;
+        if (t == 190) { shot(mc, "stand"); check("aboard a walking mech", mech(mc).distance(mark) > 5 && mech(mc).distance(new Vector3d(mc.player.getX(), mc.player.getY(), mc.player.getZ())) < 6, where(mc)); check("standing legs are still", still < 0.1, still); mc.options.keyUp.setDown(true); }
+        if (t > 193 && t <= 197) walked += mc.player.walkAnimation.speed() / 4;
+        if (t == 198) { mc.options.keyUp.setDown(false); check("walking legs walk", walked > 0.4, walked); say("RESULT " + (good ? "PASS" : "FAIL")); mc.stop(); }
     }
 
     /** The same mech from outside, walked by redstone. */

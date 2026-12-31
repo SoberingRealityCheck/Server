@@ -13,7 +13,7 @@
  "death.attack.elysium_robots.lance.player": "%1$s was seen from a long way off while fighting %2$s",
  "subtitles.elysium_robots.warn": "Machine takes aim",
  "subtitles.elysium_robots.lock": "Sentinel locks on",
- "subtitles.elysium_robots.lance": "Heavy gun fires",
+ "subtitles.elysium_robots.lance": "Lance fires",
  "subtitles.elysium_robots.cannon": "Cannon fires",
  "subtitles.elysium_robots.burst": "Shell bursts",
  "subtitles.elysium_robots.slam": "Something heavy lands",
@@ -40,5 +40,8 @@
  "subtitles.elysium_robots.swing": "Walker lifts a leg",
  "subtitles.elysium_robots.hum": "Force shield holds",
  "subtitles.elysium_robots.shatter": "Force shield breaks",
- "subtitles.elysium_robots.kindle": "Force shield returns"
+ "subtitles.elysium_robots.kindle": "Force shield returns",
+ "subtitles.elysium_robots.wind": "Sentinel takes aim",
+ "subtitles.elysium_robots.seat": "Sentinel holds still",
+ "subtitles.elysium_robots.whistle": "Missile closes in"
 }
