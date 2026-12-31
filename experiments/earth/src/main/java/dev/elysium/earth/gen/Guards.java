@@ -82,6 +82,19 @@ final class Guards {
         pile.tag(x, y + pole, z, tag);
     }
 
+    /** Someone who leads an animal: two beings, the second on the first's lead. */
+    static void led(Masonry pile, net.minecraft.util.RandomSource r, int[] at, int[] beside, int y, CompoundTag keeper, String animal) {
+        int[] id = {r.nextInt(), r.nextInt(), r.nextInt(), r.nextInt()};
+        CompoundTag pet = new CompoundTag(), held = new CompoundTag();
+        keeper.putIntArray("UUID", id);
+        keeper.putBoolean("PersistenceRequired", true);
+        held.putIntArray("UUID", id);
+        pet.putString("id", animal);
+        pet.put("leash", held);
+        pet.putBoolean("PersistenceRequired", true);
+        pile.live(at[0], y, at[1], keeper);
+        pile.live(beside[0], y, beside[1], pet);
+    }
     /** @param build scale, how firmly it stands, and speed; or null for an ordinary one */
     static void strong(CompoundTag one, float health, double[] build) {
         ListTag all = new ListTag();

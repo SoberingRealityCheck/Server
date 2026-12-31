@@ -25,7 +25,7 @@ import net.minecraft.world.level.chunk.LevelChunkSection;
  * The capitals of the after age's kingdoms, one of each in a world. Each has a seat in the real country
  * (data/capitals.json); the seed picks the place among the best about it, heights for one, feet of mesas for another and a slope down to the sea for a third, on the coarse map, clear of towns,
  * highways, castles and all else, and where nobody had been before there were capitals. So far {@link Almenar} is built, as a castle
- * alone, and {@link Tinahar}, {@link Mananthal}, {@link Kigume}, {@link Gatsaga} and {@link Pleyamar} with the whole of their cities about them, {@link JarCity}, {@link FlowerCity}, {@link TwinCity}, {@link SaltCity} and {@link FanCity}.
+ * alone, and {@link Tinahar}, {@link Mananthal}, {@link Kigume}, {@link Gatsaga}, {@link Pleyamar} and {@link Tealloch} with the whole of their cities about them, {@link JarCity}, {@link FlowerCity}, {@link TwinCity}, {@link SaltCity}, {@link FanCity} and {@link HearthCity}.
  *
  * <p>One can also be asked for, to be looked at: -Delysium.earth.capitals=x,z,seed;x,z,seed,tinahar
  */
@@ -256,6 +256,7 @@ public final class EarthCapitals implements Built {
                 case "kigume" -> new TwinCity(s.x, s.z, s.seed, 0, noise, decay, ground(level), mounts);
                 case "gatsaga" -> new SaltCity(s.x, s.z, s.seed, 0, noise, decay, ground(level), mounts);
                 case "pleyamar" -> new FanCity(s.x, s.z, s.seed, 0, noise, decay, ground(level), water(level));
+                case "tealloch" -> new HearthCity(s.x, s.z, s.seed, 0, noise, decay, ground(level));
                 default -> throw new IllegalStateException("no capital " + s.of);
             };
             if (close) System.out.println("[capitals] " + s.x + " " + one.base + " " + s.z + " " + one.plan());

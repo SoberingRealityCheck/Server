@@ -75,6 +75,8 @@ final class RuinView {
             case "gatsaga" -> new Gatsaga(0, 0, own, gloom, noise, decay, rise(noise), 0.6 * seed, java.util.Map.of("minecraft:horse", 1));
             case "pleyamar" -> new Pleyamar(0, 0, own, gloom, noise, decay, coast(noise), wet(noise), coastWay(noise), 0);
             case "fancity" -> new FanCity(0, 0, own, gloom, noise, decay, coast(noise), wet(noise));
+            case "tealloch" -> new Tealloch(0, 0, own, gloom, noise, decay, swells(noise), 1.1 * seed);
+            case "hearthcity" -> new HearthCity(0, 0, own, gloom, noise, decay, swells(noise));
             case "saltcity" -> new SaltCity(0, 0, own, gloom, noise, decay, rise(noise), java.util.Map.of("minecraft:horse", 1));
             case "dig" -> new Dig(0, 0, own, Boolean.getBoolean("open"), noise, decay, (x, z) -> 0.35 * swells(noise).applyAsDouble(x, z));
             default -> new Castle(0, 0, own, gloom, noise, decay, hill(noise));

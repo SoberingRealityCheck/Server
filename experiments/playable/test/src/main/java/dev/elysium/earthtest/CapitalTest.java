@@ -59,6 +59,11 @@ public final class CapitalTest extends GearTest {
         Map<BlockPos, String> found = new TreeMap<>();
         String kind = on(() -> ((dev.elysium.earth.gen.EarthGenerator) cubes().generator()).capitals().spots(middle.getX(), middle.getZ(), 100)).stream().map(c -> c.kind()).findFirst().orElse("none");
         log("it is " + kind);
+        if (kind.equals("none")) {
+            // Towns and roads can move one from where the maps alone would put it.
+            check("a capital stands there", false, "within 45 km: " + on(() -> ((dev.elysium.earth.gen.EarthGenerator) cubes().generator()).capitals().spots(middle.getX(), middle.getZ(), 45000)));
+            return;
+        }
         // A whole city is looked over from end to end.
         boolean city = kind.endsWith("City");
         int far = city ? 7 : 2, reach = city ? 340 : 110;
