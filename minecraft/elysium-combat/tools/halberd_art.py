@@ -1,5 +1,5 @@
 """The halberds' pictures, in the colours, handles and rims of elysium-armor's weapons (its tools/weapons.py, PR 262): shakudo a glaive with
-a hanging cloth, hepatizon a bronze bardiche with a woven cuff, electrum an upright moon with a veil. draw(metal, 16) is the icon,
+a hanging cloth, hepatizon a slim bronze point with swept-back wings and a woven cuff, electrum an upright moon with a veil. draw(metal, 16) is the icon,
 draw(metal, 32) the picture in the hand, point at the top left. d runs up the shaft, q across it, q<0 the side that faces the foe."""
 import math
 from PIL import Image
@@ -48,14 +48,18 @@ def shakudo(n):
     p.part(lambda d,q:abs(q)<=2 and b-4<=d<=b-1,lambda d,q:SAGE[5 if q<1 else 4],(SAGE[2],SAGE[1]))
     return p
 def hepatizon(n):
-    """A bardiche: one broad bronze blade along the shaft, its edge a single long curve up to the point."""
-    p=Pic(n);T=n-1;L=20 if n==16 else 33;b=T-L;W=6 if n==16 else 8.5
-    shaft(p,pole('hepatizon',n),T-L*.35)
-    t=lambda d:(d-b)/L
-    outer=lambda d:W*math.sqrt(max(0,1-((t(d)-.36)/(.66 if t(d)>.36 else .5))**2))
-    inner=lambda d:min(-1,-outer(d)+2+t(d)*W*2.2)
-    back=lambda d:2 if t(d)<.72 else 2*(1-t(d))/.28
-    p.part(lambda d,q:b<=d<=T and -outer(d)<=q<=(back(d) if t(d)>.4 else inner(d)),lambda d,q:BRZ[7 if q<-outer(d)+2.2 else 6 if q<-outer(d)*.55 else 5 if q<-1 else 4],(BRZ[2],BRZ[1]))
+    """A swift: a long narrow point and two thin wings curving back from it, the longer one towards the foe."""
+    p=Pic(n);T=n-1;big=n==32;L=26 if big else 15;b=T-L
+    shaft(p,pole('hepatizon',n),b+2)
+    def wing(pts,r0,r1):                                    # a curve through three points that thins from r0 to r1
+        path=[(*(sum(w*q[a] for w,q in zip(((1-t)**2,2*t*(1-t),t*t),pts)) for a in(0,1)),r0+(r1-r0)*t) for t in [i/40 for i in range(41)]]
+        def inside(d,q):
+            x,y=(d+q+n-1)/2,(q+n-1-d)/2;return any(math.hypot(x-a,y-c)<=r for a,c,r in path)
+        return inside
+    lit=lambda d,q:BRZ[7 if q<-5 else 6 if q<0 else 4]
+    p.part(wing([(24,7),(14,7),(6,17)],2.5,.8) if big else wing([(11,4),(6,3),(2,8)],1.5,.8),lit,(BRZ[3],BRZ[1]))
+    p.part(wing([(24,7),(24,13),(18,20)],2.2,.8) if big else wing([(11,4),(12,6),(10,9)],1.1,.6),lit,(BRZ[2],BRZ[1]))
+    p.part(lambda d,q:b<=d<=T and abs(q)<=(2 if d<T-(4 if n==16 else 7) else 1) and d+abs(q)<=T,lambda d,q:BRZ[7 if q<0 else 5 if q==0 else 4],(BRZ[2],BRZ[1]))
     return p
 def electrum(n):
     """An upright crescent moon with a point rising out of it."""
@@ -79,9 +83,9 @@ def draw(k,n):
         xs=range(13,21) if big else range(5,9)
         hang(p,[(x,n-x+1) for x in xs],[6,8,8,9,9,9,7,7] if big else [3,4,3,3],lambda i,j:SHK[6] if big and j>=(6,8,8,9,9,9,7,7)[i]-3 else SAGE[6 if i%4==1 else 5 if i%4<3 else 4],SAGE[1])
     elif k=='hepatizon':                                    # a woven cuff with a fringe
-        p=hepatizon(n);top,band=(0,'ccrrttttrrcc') if big else (-6,'crttrc')
+        p=hepatizon(n);top,band=(6,'ccrrttrrcc') if big else (-3,'crttrc')
         ink={'c':COT,'r':BRICK,'t':TRQ}
-        p.part(lambda d,q:0<=top-d<len(band) and abs(q)<=2+big,lambda d,q:ink[band[top-d]][6 if q<0 else 5 if q==0 else 4],(LEA[1],LEA[0]))
+        p.part(lambda d,q:0<=top-d<len(band) and abs(q)<=2,lambda d,q:ink[band[top-d]][6 if q<0 else 5 if q==0 else 4],(LEA[1],LEA[0]))
     else:                                                   # a night-blue veil hung from the moon's lower horn, with a pale hem
         p,c,r=electrum(n);q=p.im.load();xs=range(20,26) if big else range(8,12);drop=[9,9,8,7,6,4] if big else [5,4,3,2]
         low=[(x,1+max(y for y in range(n) if q[x,y][3])) for x in xs]
