@@ -28,6 +28,9 @@ quit                                  a small separate Java process swaps them i
   list are in the pack as Default Options, which are used only where there is no file yet.
 - **What it can't do.** A new Minecraft or Fabric Loader version belongs to the launcher. The
   button then says to get the full pack.
+- **The right shader.** Where Iris would refuse `Illuminate.zip` (no compute shaders or custom
+  images, as on a Mac with an Intel chip), `Intelluminate.zip` is opened in its place
+  (`SmallShader.java`). The choice in `iris.properties` stays as it is.
 
 ## Releasing
 

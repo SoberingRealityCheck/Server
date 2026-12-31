@@ -1,0 +1,7 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "dev.elysium.update.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["IrisPackMixin"]
+}
