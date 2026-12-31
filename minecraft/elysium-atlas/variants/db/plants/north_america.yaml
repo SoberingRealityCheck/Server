@@ -409,7 +409,7 @@ quaking_aspen:
   range: Montane forest of the Rockies and Mogollon Rim.
   render: 'ref("elysium_flora:rocky_mountain_aspen")'
   crown_area: 31
-  sapling: birch_sapling
+  sapling: elysium_flora:aspen_sapling
 
 # ---------------------------------------------------------------- dryland trees and palms
 honey_mesquite:

@@ -33,9 +33,9 @@ def thin(log): return "elysium_flora:thin_" + log.split(":")[1]
 
 
 def of(latin):
-    """The wood of a species by its genus, or None where the pack has none."""
-    genus = (latin or "").split(" ")[0]
-    return next((w for w in woods().values() if genus in w["genera"]), None)
+    """The wood of a species by its name or its genus, or None where the pack has none."""
+    names = (latin or "").split(" "); genus, species = names[0], " ".join(names[:2])
+    return next((w for w in woods().values() if species in w.get("species", ())), None) or next((w for w in woods().values() if genus in w["genera"]), None)
 
 
 @functools.cache
@@ -133,7 +133,7 @@ def fix(src, leaves_of):
     for f in sorted(text):
         if not f.endswith(".py"): continue
         for m in re.finditer(r"(?ms)^def (\w+)\(form, seed\):\n(.*?)(?=^\S)", text[f]):
-            name, body = m.groups(); latin = re.search(r'"""([A-Z][a-z]+) [a-z]+', body)
+            name, body = m.groups(); latin = re.search(r'"""([A-Z][a-z]+ [a-z]+)', body)
             w = of(latin.group(1)) if latin else None
             t = re.search(r'Tree\("([^"]+)", "([^"]+)", "([^"]+)"', body)
             if not w or not t: continue

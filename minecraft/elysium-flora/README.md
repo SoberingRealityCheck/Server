@@ -10,6 +10,12 @@ Status (2026-11-05): leaf tones compile and run on a headless 26.2 server; all 9
 
 The same for the flora mods' natural woods (22 blocks), each only where its mod is loaded: pine, fir, willow, mahogany, palm and dead wood of Biomes O' Plenty, maple and cypress of Wilder Wild, redwood, hemlock and yucca palm of Terrestria. To add one: `MOD_WOODS` in `ElysiumFlora.java` and in `tools/gen_assets.py`.
 
+## Our own woods
+
+For trees the pack has no wood for. Each is drawn from the real tree, and its worked blocks from one building tradition the other woods don't cover. `OwnWood.java` registers a wood, `tools/wood_art.py` draws it (`python3 tools/wood_art.py SHEET.png` to look at it), `tools/own_woods.py` writes its models, drops and recipes from vanilla birch's. No block may be renamed or removed once it is live.
+
+- **Aspen** (quaking aspen; northern New Mexico): bark with eyes and brows where branches fell, mixed at random on each side of a log, and now and then a sheep cut by a shepherd; planks of peeled poles (latillas) and a herringbone of them; a door and shutter in worn blue paint with turned spindles; a coyote fence of uneven poles. Not made yet: signs, shelf, boats.
+
 `elysium_flora:maple_leaves` and `red_maple_leaves` (for *Acer rubrum*, so it can turn red beside gold sugar maples): maple leaves the atlas can color by region and season. Both mods' own maple leaves are red, orange or yellow all year. They drop Wilder Wild's maple saplings.
 
 - 6 px core with arms to any of the six faces. A face joins another thin log or any `#minecraft:logs` block. On placement it also joins the clicked face if that is sturdy, and the bottom joins sturdy ground.

@@ -14,6 +14,8 @@ import zlib
 import shutil
 from pathlib import Path
 
+import own_woods
+
 NS = "elysium_flora"
 RES = Path(__file__).resolve().parent.parent / "src" / "main" / "resources"
 
@@ -429,7 +431,7 @@ def shrub(name, texture, tint=None):
 # --- test trees ---------------------------------------------------------------------------------
 def leaves(block):
     return {"type": "minecraft:simple_state_provider",
-            "state": {"Name": f"minecraft:{block}",
+            "state": {"Name": block if ":" in block else f"minecraft:{block}",
                       "Properties": {"distance": "7", "persistent": "false", "waterlogged": "false"}}}
 
 
@@ -492,9 +494,9 @@ TREES = {
                            "acacia_leaves", {"type": "minecraft:acacia_foliage_placer", "radius": 2, "offset": 0},
                            []),
     # Quaking aspen (Populus tremuloides): one tall straight pole, a small high crown, a few twigs below it.
-    "quaking_aspen": tree(simple(f"{NS}:thin_birch_log"), multi_stem(8, 4, 1, 0, 0.08, 0.0),
-                          "birch_leaves", {"type": "minecraft:blob_foliage_placer", "radius": 2, "offset": 0, "height": 4},
-                          [stubs("thin_birch_log", 0.25, 0.5, 1, 0.3)]),
+    "quaking_aspen": tree(simple(f"{NS}:thin_aspen_log"), multi_stem(8, 4, 1, 0, 0.08, 0.0),
+                          f"{NS}:aspen_leaves", {"type": "minecraft:blob_foliage_placer", "radius": 2, "offset": 0, "height": 4},
+                          [stubs("thin_aspen_log", 0.25, 0.5, 1, 0.3)]),
     # Grey alder / hazel clump: 3-5 thin stems from a 3x3 stool, each with its own small leaf clump.
     "alder_clump": tree(simple(f"{NS}:thin_oak_log"), multi_stem(4, 2, uniform(3, 5), 1, 0.35, 0.2),
                         "oak_leaves", {"type": "minecraft:blob_foliage_placer", "radius": 1, "offset": 0, "height": 2},
@@ -677,9 +679,10 @@ def main():
     lang[f"block.{NS}.stony_desert"] = "Stony Desert"
     lang[f"block.{NS}.red_earth"] = "Red Earth"; lang[f"block.{NS}.red_rock"] = "Red Rock"
     write("data/minecraft/tags/block/replaceable_by_trees.json", {"replace": False, "values": [f"{NS}:sagebrush", f"{NS}:rabbitbrush", f"{NS}:palmetto"]})
-    write(f"assets/{NS}/lang/en_us.json", dict(sorted(lang.items())))
     for name, feature in TREES.items():
         write(f"data/{NS}/worldgen/configured_feature/{name}.json", feature)
+    own_woods.generate(lang)
+    write(f"assets/{NS}/lang/en_us.json", dict(sorted(lang.items())))
     print("signature trees, mean crown area in blocks (crown_area in the atlas plant database):", signature_trees())
     print(f"{len(ids)} thin logs, {len(TREES)} test trees -> {RES}")
 

@@ -788,7 +788,7 @@ def ponderosa_pine(form, seed):
 def rocky_mountain_aspen(form, seed):
     """Populus tremuloides. Slim white stems in a tight clone of two or three, bare for most of their height, each with a
     small rounded crown of quivering leaves."""
-    t = Tree("minecraft:birch_log", "elysium_flora:thin_birch_log", "minecraft:birch_leaves", seed); r = t.rng
+    t = Tree("elysium_flora:aspen_log", "elysium_flora:thin_aspen_log", "elysium_flora:aspen_leaves", seed); r = t.rng
     H, stems, R = {"young": (9, 1, 1.7), "mature": (17, 2, 2.4), "old": (21, 3, 2.7)}[form]
     a0 = r.uniform(0, 6.28); t.log((0, 0, 0)); t.bark.add((0, 0, 0))
     for i in range(stems):

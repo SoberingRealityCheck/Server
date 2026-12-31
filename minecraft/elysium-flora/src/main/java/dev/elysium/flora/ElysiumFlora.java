@@ -118,6 +118,8 @@ public final class ElysiumFlora implements ModInitializer {
             content.insertAfter(Blocks.TERRACOTTA, redRock);
         });
 
+        OwnWood.register("aspen", "latillas", "quaking_aspen", MapColor.SAND, MapColor.SAND, MapColor.COLOR_CYAN);
+
         MULTI_STEM = Registry.register(BuiltInRegistries.TRUNK_PLACER_TYPE, id("multi_stem"),
                 make(TrunkPlacerType.class, MultiStemTrunkPlacer.CODEC));
         CONNECT = Registry.register(BuiltInRegistries.TREE_DECORATOR_TYPE, id("connect_thin_logs"),
@@ -171,7 +173,7 @@ public final class ElysiumFlora implements ModInitializer {
         return thinLog(BuiltInRegistries.BLOCK.getKey(log).getPath(), log, log.defaultMapColor());
     }
 
-    private static Block thinLog(String name, Block like, MapColor map) {
+    static Block thinLog(String name, Block like, MapColor map) {
         Identifier id = id("thin_" + name);
         Block block = Registry.register(BuiltInRegistries.BLOCK, id, new ThinLogBlock(
                 BlockBehaviour.Properties.ofFullCopy(like)
