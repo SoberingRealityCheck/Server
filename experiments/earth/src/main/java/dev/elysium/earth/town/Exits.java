@@ -56,10 +56,20 @@ final class Exits {
         // Where the streets leave too few places, any open ground will do, and closer together.
         if (few()) { flights.clear(); plan(true); }
         if (few()) { deepest = DROWNED; flights.clear(); plan(true); }
+        if (few()) { crowded = true; flights.clear(); plan(true); }
     }
 
     private boolean few() { return flights.stream().filter(f -> f.kind != BUILDING).count() < 2; }
     private int deepest = DEEPEST;
+    private boolean crowded;
+    private List<Station> others = List.of();
+
+    /** Whether a place is nearer to this station than to any other: two stations' stairs would come up in each other's way. */
+    private boolean ours(int x, int z) {
+        double own = Math.hypot(x - st.x, z - st.z);
+        for (Station o : others) if (Math.hypot(x - o.x, z - o.z) < own + 5) return false;
+        return true;
+    }
 
     private void plan(boolean anywhere) {
         for (int n = 0; n < shut.length; n++) {
@@ -168,12 +178,13 @@ final class Exits {
     /** Everywhere a flight could come up. */
     private List<Mouth> mouths(boolean anywhere) {
         List<Mouth> found = new ArrayList<>();
+        others = crowded ? List.of() : subways.stationsNear(st.x, st.z, 2 * REACH).stream().filter(o -> o != st && o.id != st.id).toList();
         for (int kind = SIDEWALK; kind <= GROUND; kind++) {
             // Bare ground only where a station has no two sidewalks.
             if (kind == GROUND && !anywhere && found.stream().filter(m -> m.kind == SIDEWALK).count() > 12) break;
             for (int j = -96; j <= 96; j += 2) for (int i = -96; i <= 96; i += 2) {
                 int x = st.x + i, z = st.z + j;
-                if (Math.hypot(i, j) > 96) continue;
+                if (Math.hypot(i, j) > 96 || !ours(x, z)) continue;
                 Tile t = towns.tile(0, x, z);
                 int at = t.at(x, z);
                 boolean built = t.building(at) != null, walk = t.way != null && (t.way[at] == Tile.SIDEWALK || t.way[at] == Tile.PLAZA);
@@ -186,7 +197,7 @@ final class Exits {
                     if (wet && (kind == BUILDING || sea - ground > deepest)) continue;
                     int top = wet ? sea + 1 : ground, steps = top + 1 - level;
                     if (steps < 5 || steps > LONGEST || wet && ground - level < 5) continue;
-                    if (level(x, z, dir, ground, steps, wet)) found.add(new Mouth(x, z, dir, kind, top, worth - (kind == GROUND ? 40 : 0) - (wet ? 30 : 0) + 6 * noise.hash(x, z, 573), sea));
+                    if (ours(x - FOUR[dir][0] * steps, z - FOUR[dir][1] * steps) && level(x, z, dir, ground, steps, wet)) found.add(new Mouth(x, z, dir, kind, top, worth - (kind == GROUND ? 40 : 0) - (wet ? 30 : 0) + 6 * noise.hash(x, z, 573), sea));
                 }
             }
         }

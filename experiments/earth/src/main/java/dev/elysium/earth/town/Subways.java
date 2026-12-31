@@ -77,7 +77,9 @@ final class Subways {
             for (String s : part[2].split(" ")) {
                 if (s.isEmpty()) continue;
                 String[] v = s.split(",");
-                Station st = new Station(noise, stations.size(), number, Integer.parseInt(v[0]), Integer.parseInt(v[1]), Integer.parseInt(v[2]), Integer.parseInt(v[3]), Integer.parseInt(v[4]), Integer.parseInt(v[5]));
+                int sx = Integer.parseInt(v[0]), sz = Integer.parseInt(v[1]);
+                // Told by its place, not its row: a city added later leaves every other station as it was.
+                Station st = new Station(noise, (sx * 73856093 ^ sz * 19349663) & 0x3FFFFFFF, number, sx, sz, Integer.parseInt(v[2]), Integer.parseInt(v[3]), Integer.parseInt(v[4]), Integer.parseInt(v[5]));
                 r.stations.add(st);
                 stations.add(st);
                 int b = Exits.REACH + 20;
