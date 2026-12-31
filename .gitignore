@@ -27,4 +27,5 @@ minecraft/elysium-crafting/.build/
 minecraft/elysium-melodies/.build/
 minecraft/elysium-fences/.build/
 
+.signing/
 __pycache__/
