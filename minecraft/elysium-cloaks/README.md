@@ -9,9 +9,14 @@ still work in the chest slot, and gliders in the hand (so a cloak and a glider c
 
 | Piece | Recipe | What it does |
 |---|---|---|
-| Traveler's Cape | 5 wool, string | walking or running with the wind behind you: up to 15% faster, never slower against it |
-| Mended Cloak | 6 wool, 2 leather or rabbit hide, string | creatures, hunting or shy, notice you from 75% of the distance, 50% sneaking (on top of vanilla's), no change sprinting |
-| Serape | 6 wool, 2 string | no freezing in powder snow; half a heart every 3 s within 5 blocks of a lit campfire, not within 5 s of a fight |
+| Wind Cape (`cape`) | 4 wind charges, feather, 3 wool | walking or running with the wind behind you: up to 15% faster, never slower against it |
+| Stealth Cloak (`cloak`) | 2 carbon fiber, 2 leather or rabbit hide, 4 wool | creatures, hunting or shy, notice you from 75% of the distance, 50% sneaking (on top of vanilla's), no change sprinting |
+| Hearth Serape (`serape`) | Stabilized Estus, 2 Estus Ash, 6 wool | no freezing in powder snow; half a heart every 3 s within 5 blocks of a lit campfire, not within 5 s of a fight |
+
+Wind charges come from breezes and chests in trial chambers, carbon fiber from old robots and city stashes. The recipe book
+shows each recipe to whoever first holds its wind charge, carbon fiber or Estus Ash. Not used, since Matcha turns them into
+something else: phantom membrane (Hepatizon ingots; phantoms don't spawn), blaze powder (Raw Estus), breeze rods, magma cream
+and rabbit's feet (food). Sculk and echo shards lie only under a few of the largest cities.
 
 All take dye like leather armor and wash clean in a cauldron. No durability.
 

@@ -2,12 +2,13 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "S": "minecraft:string",
+    "A": "minecraft:glowstone_dust",
+    "E": "minecraft:blaze_rod",
     "W": "#minecraft:wool"
   },
   "pattern": [
     "WWW",
-    "S S",
+    "AEA",
     "WWW"
   ],
   "result": {

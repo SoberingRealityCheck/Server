@@ -1,4 +1,12 @@
 {
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "elysium_gear"
+      ]
+    }
+  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_it": {
@@ -6,7 +14,7 @@
       "conditions": {
         "items": [
           {
-            "items": "#minecraft:wool"
+            "items": "elysium_gear:carbon_fiber"
           }
         ]
       }

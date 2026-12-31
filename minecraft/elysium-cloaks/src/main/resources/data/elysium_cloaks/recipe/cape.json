@@ -2,13 +2,14 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "S": "minecraft:string",
+    "C": "minecraft:wind_charge",
+    "F": "minecraft:feather",
     "W": "#minecraft:wool"
   },
   "pattern": [
-    " S ",
+    "CFC",
     "WWW",
-    "W W"
+    "C C"
   ],
   "result": {
     "id": "elysium_cloaks:cape"

@@ -8,12 +8,18 @@ from PIL import Image
 RES = Path(__file__).resolve().parents[1] / "src/main/resources"
 ID = "elysium_cloaks"
 # colour of undyed cloth: keep in step with Cut.java
+# "learn": holding this shows the recipe in the book. "mod": left out without that mod.
 PIECES = {
-    "cape": dict(undyed=0xB9A98C, name="Traveler's Cape", lore="Faster with the wind at your back", rows=[" S ", "WWW", "W W"]),
-    "cloak": dict(undyed=0x6E5440, name="Mended Cloak", lore="Creatures notice you later, later still when sneaking", rows=["LSL", "WWW", "WWW"]),
-    "serape": dict(undyed=0xB98A46, name="Serape", lore="Keeps out the cold, and mends you beside a campfire", rows=["WWW", "S S", "WWW"]),
+    "cape": dict(undyed=0xB9A98C, name="Wind Cape", lore="Faster with the wind at your back",
+                 rows=["CFC", "WWW", "C C"], learn="C"),
+    "cloak": dict(undyed=0x6E5440, name="Stealth Cloak", lore="Creatures notice you later, later still when sneaking",
+                  rows=["LBL", "WBW", "W W"], learn="B", mod="elysium_gear"),
+    "serape": dict(undyed=0xB98A46, name="Hearth Serape", lore="Keeps out the cold, and mends you beside a campfire",
+                   rows=["WWW", "AEA", "WWW"], learn="A"),
 }
-KEYS = {"W": "#minecraft:wool", "S": "minecraft:string", "L": f"#{ID}:cloak_leather"}
+# Matcha gives some items another name: blaze rods are Stabilized Estus and glowstone dust is Estus Ash
+KEYS = {"W": "#minecraft:wool", "L": f"#{ID}:cloak_leather", "C": "minecraft:wind_charge", "F": "minecraft:feather",
+        "B": "elysium_gear:carbon_fiber", "E": "minecraft:blaze_rod", "A": "minecraft:glowstone_dust"}
 SLOT = """
 ................
 .....bbbbbb.....
@@ -56,12 +62,13 @@ def main():
         write(f"assets/{ID}/models/item/{p}.json", {"parent": "minecraft:item/generated",
               "textures": {"layer0": f"{ID}:item/{p}", "layer1": f"{ID}:item/{p}_overlay"}})
         used = sorted(set("".join(d["rows"])) - {" "})
-        write(f"data/{ID}/recipe/{p}.json", {"type": "minecraft:crafting_shaped", "category": "equipment",
+        only = {"fabric:load_conditions": [{"condition": "fabric:all_mods_loaded", "values": [d["mod"]]}]} if "mod" in d else {}
+        write(f"data/{ID}/recipe/{p}.json", only | {"type": "minecraft:crafting_shaped", "category": "equipment",
               "key": {k: KEYS[k] for k in used}, "pattern": d["rows"], "result": {"id": item}})
         write(f"data/{ID}/recipe/{p}_dyed.json", {"type": "minecraft:crafting_dye", "dye": "#minecraft:dyes",
               "group": f"{p}_dyed", "result": {"id": item}, "target": item})
-        for recipe, has in ((p, "#minecraft:wool"), (f"{p}_dyed", item)):
-            write(f"data/{ID}/advancement/recipes/{recipe}.json", {
+        for recipe, has in ((p, KEYS[d["learn"]]), (f"{p}_dyed", item)):
+            write(f"data/{ID}/advancement/recipes/{recipe}.json", (only if recipe == p else {}) | {
                 "parent": "minecraft:recipes/root",
                 "criteria": {
                     "has_it": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": has}]}},

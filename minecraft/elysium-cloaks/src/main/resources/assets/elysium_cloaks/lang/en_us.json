@@ -1,8 +1,8 @@
 {
-  "item.elysium_cloaks.cape": "Traveler's Cape",
+  "item.elysium_cloaks.cape": "Wind Cape",
   "item.elysium_cloaks.cape.lore": "Faster with the wind at your back",
-  "item.elysium_cloaks.cloak": "Mended Cloak",
+  "item.elysium_cloaks.cloak": "Stealth Cloak",
   "item.elysium_cloaks.cloak.lore": "Creatures notice you later, later still when sneaking",
-  "item.elysium_cloaks.serape": "Serape",
+  "item.elysium_cloaks.serape": "Hearth Serape",
   "item.elysium_cloaks.serape.lore": "Keeps out the cold, and mends you beside a campfire"
 }
