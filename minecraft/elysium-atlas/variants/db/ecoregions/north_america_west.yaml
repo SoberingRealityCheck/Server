@@ -88,6 +88,14 @@
     outcrops: some
     soil: {gravel: few, podzol: few}
   why: "Sitka spruce and western hemlock from the shore to the treeline, then alpine heath."
+  fauna:   # Sitka blacktails, Admiralty's brown bears, coast wolves.
+    - {type: naturalist:black_bear, weight: 4, group: [1, 2]}
+    - {type: naturalist:deer, weight: 5, group: [1, 3]}
+    - {type: naturalist:bear, weight: 3, group: [1, 2]}
+    - {type: minecraft:goat, weight: 2, group: [2, 5]}
+    - {type: minecraft:wolf, weight: 2, group: [3, 5]}
+    - {type: elysium_north:moose, weight: 1, group: [1, 2]}
+    - {type: crittersandcompanions:otter, weight: 2, group: [1, 3]}
 
 365:
   name: Haida Gwaii Forest
@@ -101,6 +109,10 @@
     outcrops: few
     soil: {moss_block: few}
   why: "Sitka spruce, western hemlock and red cedar on the islands; deep moss."
+  fauna:   # Haida Gwaii: its own large black bear, river otters, and deer brought from the mainland.
+    - {type: naturalist:deer, weight: 6, group: [1, 3]}
+    - {type: naturalist:black_bear, weight: 5, group: [1, 2]}
+    - {type: crittersandcompanions:otter, weight: 2, group: [1, 3]}
 
 359:
   name: Redwood Coast
@@ -915,6 +927,7 @@
     - {type: wolf, weight: 1, group: [2, 4]}
     - {type: goat, weight: 2, group: [2, 3]}
     - {type: elysium_mounts:elk, weight: 4, group: [3, 6]}
+    - {type: elysium_north:moose, weight: 2, group: [1, 2]}
   remove_features: ["minecraft:lake_lava_surface"]
   why: "Dense mixed conifer under banded peaks, beargrass meadows near the treeline."
 
@@ -970,6 +983,7 @@
     - {type: "naturalist:black_bear", weight: 2, group: [1, 2]}
     - {type: "wolf", weight: 1, group: [2, 4]}
     - {type: elysium_mounts:elk, weight: 6, group: [3, 6]}
+    - {type: elysium_north:moose, weight: 2, group: [1, 2]}
   remove_features: ["minecraft:lake_lava_surface"]
   why: "Lodgepole stands and old burns on a high volcanic plateau, sagebrush valleys, hot springs and geysers."
 
@@ -1116,6 +1130,15 @@
     outcrops: some
     soil: {podzol: few}
   why: "Spruce-fir and lodgepole across the interior ranges."
+  fauna:   # Skeena and Omineca.
+    - {type: elysium_north:moose, weight: 5, group: [1, 2]}
+    - {type: naturalist:bear, weight: 2, group: [1, 2]}
+    - {type: naturalist:black_bear, weight: 3, group: [1, 2]}
+    - {type: naturalist:deer, weight: 2, group: [1, 3]}
+    - {type: minecraft:goat, weight: 2, group: [2, 5]}
+    - {type: elysium_north:caribou, weight: 1, group: [2, 5]}
+    - {type: minecraft:wolf, weight: 2, group: [3, 5]}
+    - {type: minecraft:rabbit, weight: 2, group: [1, 3]}
 
 345:
   name: Rocky Mountain Foothills
@@ -1137,6 +1160,15 @@
     outcrops: few
     soil: {gravel: few}
   why: "Lodgepole and aspen on the foothills, spruce and fir up toward the Rockies."
+  fauna:   # Rocky Mountain foothills.
+    - {type: elysium_mounts:elk, weight: 4, group: [3, 6]}
+    - {type: naturalist:deer, weight: 4, group: [1, 3]}
+    - {type: elysium_north:moose, weight: 3, group: [1, 2]}
+    - {type: naturalist:bear, weight: 2, group: [1, 2]}
+    - {type: naturalist:black_bear, weight: 2, group: [1, 2]}
+    - {type: minecraft:wolf, weight: 1, group: [3, 5]}
+    - {type: minecraft:rabbit, weight: 2, group: [1, 3]}
+    - {type: minecraft:fox, weight: 1, group: [1, 2]}
 
 355:
   name: Fraser Plateau
@@ -1154,6 +1186,15 @@
     outcrops: few
     soil: {gravel: few}
   why: "Dry Douglas fir and lodgepole forest broken by grassland."
+  fauna:   # Fraser Plateau: moose at every lake, mule deer, Itcha-Ilgachuz caribou.
+    - {type: elysium_north:moose, weight: 5, group: [1, 2]}
+    - {type: naturalist:deer, weight: 4, group: [1, 3]}
+    - {type: naturalist:black_bear, weight: 3, group: [1, 2]}
+    - {type: minecraft:wolf, weight: 1, group: [3, 5]}
+    - {type: minecraft:rabbit, weight: 2, group: [1, 3]}
+    - {type: elysium_north:caribou, weight: 1, group: [2, 5]}
+    - {type: naturalist:bear, weight: 1, group: [1, 2]}
+    - {type: naturalist:duck, weight: 1, group: [2, 5]}
 
 380:
   name: Northern Cordillera
@@ -1175,3 +1216,11 @@
     outcrops: some
     soil: {gravel: few}
   why: "White spruce and subalpine fir in the northern ranges, shrub tundra above."
+  fauna:   # Spatsizi and Muskwa: mountain caribou, Stone's sheep, for which the goat stands in.
+    - {type: minecraft:goat, weight: 4, group: [2, 5]}
+    - {type: elysium_north:caribou, weight: 4, group: [3, 6]}
+    - {type: elysium_north:moose, weight: 4, group: [1, 2]}
+    - {type: naturalist:bear, weight: 2, group: [1, 2]}
+    - {type: naturalist:black_bear, weight: 1, group: [1, 2]}
+    - {type: elysium_mounts:elk, weight: 1, group: [3, 6]}
+    - {type: minecraft:wolf, weight: 2, group: [3, 5]}
