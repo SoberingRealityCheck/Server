@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Make a release of the 1:1 world from the sources as they stand, and put it on the live server.
 
-usage: release.py [--shader ILLUMINATE.zip --intel-shader INTELLUMINATE.zip] [--world NAME] [--deploy] [--friends PUBLISH.py] [--notes TEXT]
+usage: release.py [--shader ILLUMINATE.zip --intel-shader INTELLUMINATE.zip] [--world NAME] [--notes TEXT] [--serial N]
+                  [--deploy --friends PUBLISH.py --signature FILE] [--adopt SAVE BASE]
 
 Without --deploy it only prepares: compiles, lays out the server and the client, fills the server's image folder and packs the
 friends' file. With --deploy it also deploys and wakes the server, and publishes the friends' file with --friends (publish.py of
@@ -11,6 +12,9 @@ Both shaders are built in one Illuminate checkout, with tools/build.py --better-
 unless the deploy itself had begun. Every release has a number, which the server and the friends' pack both hold: the server turns
 away a pack with a lower one, and that pack then offers --notes and the update. Clay's profile on the Mac has to change with the
 server: its Update button does it, or tell whoever swaps it to take the pack's config/elysium-update along with the jars.
+Installed packs take an update only with Clay's signature, so a release has two runs. The first, without --deploy, prints the
+release's number and where the list to sign is. The second gets that number with --serial, the same --notes and the signature, and
+stops before it touches the server if the signature doesn't fit what it built. See minecraft/elysium-update/README.md.
 """
 import argparse, concurrent.futures, io, json, pathlib, re, subprocess, sys, time, zipfile
 
@@ -26,10 +30,15 @@ ap.add_argument("--world")
 ap.add_argument("--deploy", action="store_true")
 ap.add_argument("--friends", type=pathlib.Path)
 ap.add_argument("--notes", default="", help="what is new, in a sentence or two for players")
+ap.add_argument("--serial", type=int, help="the number the signed list has; without it this is a new release")
+ap.add_argument("--signature", type=pathlib.Path, help="list.sig from minecraft/elysium-update/sign.py")
+ap.add_argument("--adopt", nargs=2, metavar=("SAVE", "BASE"), help="start from SAVE, made from BASE with cloudflare/put_save.py")
 ap.add_argument("--out", type=pathlib.Path, default=pathlib.Path("/tmp/release"))
 a = ap.parse_args()
 if a.shader and not a.intel_shader:
     ap.error("--shader needs --intel-shader: players on an Intel Mac pick that one")
+if a.deploy and a.friends and not (a.serial and a.signature and a.shader):
+    ap.error("--friends needs --shader, --serial and --signature: installed packs take only what Clay has signed")
 began = time.time()
 
 
@@ -78,7 +87,7 @@ version = f"{world}-{commit[:7]}"  # one world lives through several builds
 friends = a.out / f"elysium-friends-{version}.mrpack"
 address = (FILES / "private/server-address.txt").read_text().strip()
 # Counted from the clock, so going back to an older commit is a new release too, and players follow.
-serial = int(time.time())
+serial = a.serial or int(time.time())
 check = a.out / "server/files/config/elysium-update/server.json"
 check.parent.mkdir(parents=True, exist_ok=True)
 check.write_text(json.dumps({"serial": serial, "version": version, "page": (FILES / "private/pack-page.txt").read_text().strip()}))
@@ -91,6 +100,8 @@ def server():
         if '"running": false' not in step_quiet(game):
             sys.exit("the server is running: see that nobody plays, then game.py sleep, which saves")
         step("deploy", sys.executable, "game.py", "deploy", cwd=game)
+        if a.adopt:  # refused if anybody has played since BASE was saved
+            step("changed save", sys.executable, "game.py", "adopt", *a.adopt, "made", cwd=game)
         step("wake", sys.executable, "game.py", "wake", cwd=game)
         start = time.time()
         while True:
@@ -110,12 +121,26 @@ def pack():
     if not a.shader:
         print("       no friends' pack: it needs --shader", flush=True)
         return
-    step("friends' pack", sys.executable, "experiments/playable/friend_pack.py", a.out, friends, "--server", f"Elysium={address}", "--version", version, "--sign", FILES / "private", "--serial", serial, "--notes", a.notes)
+    step("friends' pack", sys.executable, "experiments/playable/friend_pack.py", a.out, friends, "--server", f"Elysium={address}", "--version", version, "--updates", FILES / "private", "--serial", serial, "--notes", a.notes)
+    to_sign = friends.with_name(friends.name + ".list.json")
+    if a.signature:
+        sys.path.insert(0, str(REPO / "minecraft/elysium-update"))
+        from signature import fits
+        by = fits(to_sign.read_bytes(), a.signature.read_text())
+        if not by:
+            sys.exit("the signature doesn't fit this pack: other sources, notes or number than the one signed, or another key than the mod's")
+        print(f"       signed with the {by} key", flush=True)
+    else:
+        print(f"       to sign: {to_sign}, then --serial {serial}", flush=True)
 
 
-together(server, pack)
+if a.deploy:
+    pack()  # stops here if the signature is wrong
+    server()
+else:
+    together(server, pack)
 if a.deploy and a.friends and a.shader:  # only once the server it belongs to is up
     folder = a.friends.resolve().parent
-    step("publish", "uv", "run", "publish.py", "pack", friends, "--version", version, "--world", world, cwd=folder)
+    step("publish", "uv", "run", "publish.py", "pack", friends.resolve(), "--version", version, "--world", world, "--signature", a.signature.resolve(), cwd=folder)
     step("names", "uv", "run", "publish.py", "allow", cwd=folder)
 print(f"{time.time() - began:5.0f} s  in all: {commit}, world {world}, {'live' if a.deploy else 'prepared in ' + str(a.out)}")

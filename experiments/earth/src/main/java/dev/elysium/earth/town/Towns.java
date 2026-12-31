@@ -73,6 +73,8 @@ public final class Towns implements Built {
     private final Finds finds;
     private final TileCache<Finds.Found> found = new TileCache<>(64);
 
+    final Subways subways;
+
     /** Whether people had been within so many blocks of a place before there was anything to brush out of the ground. */
     public interface Known { boolean at(int x, int z, int reach); }
     Known known = (x, z, reach) -> false;
@@ -86,6 +88,7 @@ public final class Towns implements Built {
         ruins = new Ruins(this, land, noise);
         held = new Held(this, ruins, land);
         finds = new Finds(this, ruins, held, noise);
+        subways = new Subways(this, land, noise);
     }
 
     // Where towns are ----------------------------------------------------------------------------
@@ -689,7 +692,7 @@ public final class Towns implements Built {
                 int x = t.x0 + at % SIZE, z = t.z0 + at / SIZE;
                 boolean hall = false;
                 if (deep) for (int m = 0; m < block.mark().length && !hall; m++) if (block.mark()[m] == 0) hall = Math.hypot(block.markX()[m] / 2.0 - x, block.markZ()[m] / 2.0 - z) < 55;
-                if (d > (hall ? 6 : half)) return;
+                if (d > (hall ? 6 : half) || deep && subways.covers(x, z)) return;
                 under(t);
                 if (t.under[at] == Tile.HALL && !hall) return;
                 t.under[at] = (byte) (hall ? Tile.HALL : Tile.BORE);
@@ -719,7 +722,7 @@ public final class Towns implements Built {
             if (step > 3 && floor + step > land.ground(1, px, z0) + 1) break;
             for (int dz = -1; dz <= 1; dz++) {
                 int col = px - t.x0, row = z0 + dz - t.z0;
-                if (col < 0 || row < 0 || col >= SIZE || row >= SIZE) continue;
+                if (col < 0 || row < 0 || col >= SIZE || row >= SIZE || subways.covers(px, z0 + dz)) continue;
                 under(t);
                 t.under[row * SIZE + col] = Tile.STAIRS;
                 t.floor[row * SIZE + col] = (short) (floor + step);
@@ -810,10 +813,12 @@ public final class Towns implements Built {
 
     @Override public int skyTop(int x, int z) {
         Tile t = tile(0, x, z);
-        if (t.who == null && t.deck == null && t.wreck == null) return NOTHING;
-        int at = t.at(x, z), known = t.sky.getPlain(at);
+        int over = t.level < 0 ? NOTHING : subways.crown(x, z);
+        if (over != NOTHING && over <= land.surfaceY(x, z)) over = NOTHING;
+        if (t.sky == null && over == NOTHING) return NOTHING;
+        int at = t.at(x, z), known = t.sky == null ? Tile.UNKNOWN : t.sky.getPlain(at);
         if (known != Tile.UNKNOWN) return known;
-        int top = ruins.top(t, at), found = NOTHING;
+        int top = Math.max(over, ruins.top(t, at)), found = NOTHING;
         if (top != NOTHING) {
             BlockState[] column = new BlockState[16];
             int ground = land.surfaceY(x, z);
@@ -823,7 +828,7 @@ public final class Towns implements Built {
                 for (int i = 15; i >= 0 && found == NOTHING; i--) if (y0 + i > ground && column[i] != null && CubeLight.opacity(column[i]) > 0 && held.at(x, y0 + i, z) != null) found = y0 + i;
             }
         }
-        t.sky.setPlain(at, found);
+        if (t.sky != null) t.sky.setPlain(at, found);
         return found;
     }
 
@@ -839,6 +844,7 @@ public final class Towns implements Built {
                 if (level == 0 && t.under != null && t.under[at] != 0) top = Math.max(top, t.floor[at] + 8);
             }
         }
+        if (level == 0) top = Math.max(top, subways.top(x0, z0, x1, z1));
         // Two more, for the wild plants that lose their ground to it.
         return top == NOTHING ? NOTHING : top + 2;
     }
@@ -857,9 +863,13 @@ public final class Towns implements Built {
                 if (half || !held.spares(wild, x0 + lx, y0 + ly, z0 + lz)) column[ly] = AIR;
             }
             int water = land.waterY(x0 + lx, z0 + lz);
-            if (water >= y0) soak(column, y0, water, land.surfaceY(x0 + lx, z0 + lz));
+            if (water >= y0) soak(column, y0, water, Math.max(land.surfaceY(x0 + lx, z0 + lz), subways.dry(x0 + lx, z0 + lz)));
             for (int ly = 0; ly < 16; ly++) if (column[ly] != null) section.setBlockState(lx, ly, lz, column[ly], false);
         }
+        subways.tagged(cx, cy, cz, (at, tag) -> {
+            BlockState there = section.getBlockState(at.getX() & 15, at.getY() & 15, at.getZ() & 15);
+            if (there.hasBlockEntity()) blockEntities.add(tag.copy());
+        });
         for (Finds.Kept k : found(x0, z0).kept()) {
             BlockPos at = k.at();
             if (at.getX() >> 4 != cx || at.getY() >> 4 != cy || at.getZ() >> 4 != cz) continue;
@@ -950,6 +960,8 @@ public final class Towns implements Built {
         if (t.level >= 0) held.column(x, y0, z, out);
     }
 
+    /** For tools: the subway stations near a place. */
+    public List<String> subways(int x, int z, int reach) { return subways.describe(x, z, reach); }
     @Override public void far(int level, int x0, int y0, int z0, int height, Voxels out) {
         ruins.far(level, x0, y0, z0, height, out);
     }

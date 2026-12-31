@@ -19,6 +19,7 @@
     uv run game.py saves                  every save, newest first
     uv run game.py keep KEY               never thin out this save
     uv run game.py rollback KEY           use an older save at the next start
+    uv run game.py adopt KEY BASE [WHY]   use a save made with put_save.py, if BASE is still the newest
 
 Uses the same key as job.py.
 """
@@ -26,7 +27,7 @@ import json, os, re, subprocess, sys, time, uuid
 
 from job import ENDED, HERE, TOKEN, account, api
 
-OPS = {"status", "allow", "disallow", "wake", "sleep", "console", "log", "probe", "saves", "rollback", "where", "place", "crashes", "keep"}
+OPS = {"status", "allow", "disallow", "wake", "sleep", "console", "log", "probe", "saves", "rollback", "where", "place", "crashes", "keep", "adopt"}
 
 
 def call(acct: str, op: str, args: list[str]):

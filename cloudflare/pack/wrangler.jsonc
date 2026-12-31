@@ -32,6 +32,8 @@
 		"PACKS_PER_DAY": "25",
 		// Whole packs per UTC day for one internet address.
 		"PACKS_PER_ADDRESS": "5",
+		// How long packs with an earlier update key can still update.
+		"OLD_KEY_DAYS": "90",
 		// Wrong passwords per hour for one internet address.
 		"WRONG_PER_HOUR": "10",
 		// How long a download link can start or resume a download.
@@ -40,7 +42,6 @@
 		"REQUESTS_PER_ADDRESS": "10",
 		"MOST_WAITING": "100"
 	}
-	// Secrets: PASSWORD (what friends type), OWNER_PASSWORD (opens /requests), UPDATE_KEY
-	// (in every pack since updates; publish.py pack sets it from the pack it publishes) and
+	// Secrets: PASSWORD (what friends type), OWNER_PASSWORD (opens /requests) and
 	// LINK_KEY (random, signs the links).
 }

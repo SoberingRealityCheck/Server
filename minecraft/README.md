@@ -443,6 +443,12 @@ tree decorators for thin-trunk trees. Client + server.
 - Rebuild with `elysium-flora/build.sh` (plain javac, needs Java 25). Writes `overrides/mods/elysium_flora.jar`.
   Not built yet: see its README.
 
+### elysium-combat/
+
+Spear jabs worth using, halberds that sweep all round, pole vaulting, and melee blows that reach a mob through grass and leaves.
+
+- Rules, numbers and the build: `elysium-combat/README.md`. Writes `overrides/mods/elysium_combat.jar`.
+
 ### elysium-armor/
 
 Our own shapes for Matcha's armor sets, with cloth that takes dye like leather. Client + server.
