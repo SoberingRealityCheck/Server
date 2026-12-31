@@ -37,6 +37,11 @@ record Meadow(float height, float cards, float width, float lean, float bleach, 
         return new Meadow(Math.min(1.9F, Math.max(0.5F, height * by)), cards, width, lean, bleach, straw, seedHeads, tone, cover, snow);
     }
 
+    /** Walked on: fewer tufts, lower and narrower, and no longer closing over the ground. The lean is in blocks, so it shrinks with the height or short blades would lie flat. */
+    Meadow trodden(float left, float high) {
+        return new Meadow(height * high, cards * left, width * lerp(0.7F, 1F, high), lean * Math.min(1F, high * 1.2F), bleach, straw, seedHeads, tone, cover * left, snow);
+    }
+
     /** Pressed down by the snow lying in it, 0 to 1. */
     Meadow snowed(float by) {
         return new Meadow(height * lerp(1F, 0.72F, by), cards, width, lerp(lean, Math.min(0.45F, lean * 1.4F), by), bleach, straw, seedHeads, tone, cover, by);

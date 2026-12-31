@@ -127,7 +127,7 @@ final class Rings {
     }
 
     private static boolean grassy(LevelChunkSection section) {
-        return !section.hasOnlyAir() && section.maybeHas(s -> s.is(Blocks.GRASS_BLOCK) || s.is(Blocks.SHORT_GRASS) || s.is(Blocks.TALL_GRASS));
+        return !section.hasOnlyAir() && section.maybeHas(s -> Worn.ground(s) || s.is(Blocks.SHORT_GRASS) || s.is(Blocks.TALL_GRASS));
     }
 
     /** What Chunks3 offers other mods, or null without it. */
