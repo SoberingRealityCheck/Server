@@ -20,7 +20,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 
 /**
- * -Delysium.earth.joins=visit;PLACES, look;PLACES;FOLDER, find;PLACES or audit;FILE, with PLACES as name,x,z,cubes/name,x,z,cubes...: what a changed map or
+ * -Delysium.earth.joins=visit;PLACES, look;PLACES;FOLDER, find;PLACES audit;FILE or changes;FILE, with PLACES as name,x,z,cubes/name,x,z,cubes...: what a changed map or
  * generator does to a world that was played in. "visit" saves the land within so many cubes of each place as a player's visit
  * would. "find" lists the ruins about each place. "look", in a later start with other tiles or another build, writes FOLDER/name.bin: every block about the edge of
  * that land as a player would find it, and the far view of it. tools/joins.py runs both and judges the result.
@@ -36,6 +36,8 @@ final class Joins {
         String[] parts = set.split(";");
         for (ServerLevel level : server.getAllLevels()) {
             if (!(CubicLevel.of(level) instanceof ServerCubeWorld world) || !(world.generator() instanceof EarthGenerator gen)) continue;
+            if (parts[0].equals("whole")) { whole(gen, Path.of(parts[1]), Path.of(parts[2])); continue; }
+            if (parts[0].equals("changes")) { changes(world, gen, Path.of(parts[1])); continue; }
             if (parts[0].equals("audit")) { audit(world, gen, Path.of(parts[1])); continue; }
             for (String place : parts[1].split("/")) {
                 String[] p = place.split(",");
@@ -162,6 +164,72 @@ final class Joins {
         Files.write(out, lines);
         System.out.printf("[earth] joins: made %d columns beside visited land%n", beside.size());
     }
+
+    /** Reads cube columns, "x z" a line, and writes them with every column of the ruins that stand in them, and of the ruins in those. */
+    private static void whole(EarthGenerator gen, Path in, Path out) throws IOException {
+        gen.remember(null);
+        java.util.Set<Long> all = ConcurrentHashMap.newKeySet();
+        for (String line : Files.readAllLines(in)) { String[] w = line.split(" "); all.add(io.github.pirut.chunks3.CubeKey.column(Integer.parseInt(w[0]), Integer.parseInt(w[1]))); }
+        java.util.List<Long> next = java.util.List.copyOf(all);
+        while (!next.isEmpty()) {
+            java.util.Set<Long> more = ConcurrentHashMap.newKeySet();
+            next.parallelStream().forEach(column -> {
+                for (int tries = 0; ; tries++) {
+                    try {
+                        for (var whole : gen.wholes(io.github.pirut.chunks3.CubeKey.columnX(column), io.github.pirut.chunks3.CubeKey.columnZ(column))) for (long each : whole.columns()) if (!all.contains(each)) more.add(each);
+                        return;
+                    } catch (RuntimeException failure) {
+                        if (!gen.missingData(failure) || tries > 200) throw failure;
+                        try { Thread.sleep(1000); } catch (InterruptedException stop) { return; }
+                    }
+                }
+            });
+            all.addAll(more);
+            next = java.util.List.copyOf(more);
+        }
+        Files.write(out, all.stream().map(c -> io.github.pirut.chunks3.CubeKey.columnX(c) + " " + io.github.pirut.chunks3.CubeKey.columnZ(c)).toList());
+        System.out.printf("[earth] joins: %d columns with whole ruins%n", all.size());
+    }
+
+    /**
+     * What play changed: for each saved cube that differs from what the generator makes there, a line "cube x y z edited", then one for each kind
+     * of change: the block that was made, the block that is there, and the places (y * 256 + z * 16 + x within the cube).
+     */
+    private static void changes(ServerCubeWorld world, EarthGenerator gen, Path out) throws IOException {
+        var visited = world.explored().visited();
+        gen.remember(null);
+        visited.sort(java.util.Comparator.comparingInt((io.github.pirut.chunks3.gen.Explored.Visited v) -> v.x() >> 4).thenComparingInt(v -> v.z() >> 4));
+        try (var file = new java.io.PrintWriter(new java.io.OutputStreamWriter(new java.util.zip.GZIPOutputStream(Files.newOutputStream(out)), java.nio.charset.StandardCharsets.UTF_8))) {
+            visited.parallelStream().forEach(v -> {
+                for (int y : saved(world, v.x(), v.z())) {
+                    LevelChunkSection was = null, now = null;
+                    boolean edited;
+                    for (int tries = 0; ; tries++) {
+                        try { edited = world.untouched(v.x(), y, v.z()) == null; now = world.peek(v.x(), y, v.z()); was = gen.generate(v.x(), y, v.z()); break; }
+                        catch (IOException failure) { throw new java.io.UncheckedIOException(failure); }
+                        catch (RuntimeException failure) {
+                            if (!gen.missingData(failure) || tries > 200) throw failure;
+                            try { Thread.sleep(1000); } catch (InterruptedException stop) { return; }
+                        }
+                    }
+                    java.util.Map<String, StringBuilder> kinds = new java.util.TreeMap<>();
+                    for (int b = 0; b < 4096; b++) {
+                        BlockState a = was.getBlockState(b & 15, b >> 8, b >> 4 & 15), c = now.getBlockState(b & 15, b >> 8, b >> 4 & 15);
+                        if (a != c) kinds.computeIfAbsent(name(a) + " " + name(c), k -> new StringBuilder()).append(' ').append(b);
+                    }
+                    if (kinds.isEmpty() && !edited) continue;
+                    StringBuilder text = new StringBuilder("cube " + v.x() + " " + y + " " + v.z() + " " + (edited ? 1 : 0) + "\n");
+                    kinds.forEach((kind, places) -> text.append(kind).append(places).append('\n'));
+                    synchronized (file) { file.print(text); }
+                }
+            });
+        }
+        System.out.printf("[earth] joins: compared %d columns%n", visited.size());
+    }
+    private static int[] saved(ServerCubeWorld world, int x, int z) {
+        try { return world.savedIn(x, z); } catch (IOException failure) { throw new java.io.UncheckedIOException(failure); }
+    }
+    private static String name(BlockState state) { return state.toString().replace("Block{", "").replace("}", "").replace(" ", ""); }
 
     private static String audit(ServerCubeWorld world, EarthGenerator gen, io.github.pirut.chunks3.gen.Explored.Visited v) throws IOException {
         int ground = 0, water = 0, sky = 0, most = Integer.MIN_VALUE;
