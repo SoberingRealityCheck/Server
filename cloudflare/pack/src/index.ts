@@ -53,6 +53,8 @@ interface Update {
 	list: string;
 	/** Of the unpacked list, made with a key that isn't on Cloudflare. */
 	signature: string;
+	/** SHA-256 of the key that is in this pack. */
+	key: string;
 	/** Files Modrinth doesn't have, SHA-256 to size, each at files/SHA-256 in the bucket. */
 	files: Record<string, number>;
 }
@@ -150,8 +152,31 @@ export class Gate extends DurableObject<Env> {
 		return { ok: true, pack };
 	}
 
+	/** Hashes of the update keys that open something, and until when. The current pack's has no end. */
+	private keys(): Record<string, number | null> {
+		return this.ctx.storage.kv.get<Record<string, number | null>>("keys") ?? {};
+	}
+
+	opens(key: string): boolean {
+		const keys = this.keys();
+		const until = Object.hasOwn(keys, key) ? keys[key] : 0;
+		return until === null || until! > Date.now();
+	}
+
+	/** A key that isn't in the new pack goes on for a while, so that packs with it can still update to the new one. */
+	private renew(key: string): void {
+		const end = Date.now() + Number(this.env.OLD_KEY_DAYS) * 86_400_000;
+		const old = Object.entries(this.keys()).map(([k, until]) => [k, until ?? end] as const);
+		this.ctx.storage.kv.put("keys", Object.fromEntries([...old.filter(([k, until]) => k !== key && until > Date.now()), [key, null]]));
+	}
+
+	dropOldKeys(): void {
+		this.ctx.storage.kv.put("keys", Object.fromEntries(Object.entries(this.keys()).filter(([, until]) => until === null)));
+	}
+
 	/** Makes a pack current. The one before stays, so running downloads can finish. */
 	publish(pack: Pack): Pack[] {
+		if (pack.update) this.renew(pack.update.key);
 		const packs = [pack, ...this.packs().filter((p) => p.sha256 !== pack.sha256)].slice(0, 2);
 		this.ctx.storage.kv.put("packs", packs);
 		return packs;
@@ -232,7 +257,8 @@ export class Gate extends DurableObject<Env> {
 			this.ctx.storage.sql.exec<{ answer: string; n: number }>("SELECT answer, COUNT(*) AS n FROM person GROUP BY answer").toArray().map((row) => [row.answer, row.n]),
 		);
 		const packs = this.packs().map(({ update, ...pack }) => ({ ...pack, release: update?.serial ?? null }));
-		return { packs, requests, packsSentToday: Number(this.count(day, "sent").toFixed(2)), wrongPasswordsToday: wrong };
+		const updateKeys = Object.values(this.keys()).map((until) => (until === null ? "current" : new Date(until).toISOString()));
+		return { packs, updateKeys, requests, packsSentToday: Number(this.count(day, "sent").toFixed(2)), wrongPasswordsToday: wrong };
 	}
 }
 
@@ -497,7 +523,7 @@ export default class extends WorkerEntrypoint<Env> {
 		const who = address(request);
 		if (!(await this.env.UPDATES.limit({ key: who })).success) return plain("Too many requests", 429, { "retry-after": "60" });
 		const given = /^Bearer ([0-9a-f]{64})$/.exec(request.headers.get("authorization") ?? "")?.[1] ?? "";
-		if (!this.env.UPDATE_KEY || !this.env.LINK_KEY || !(await same(this.env, given, this.env.UPDATE_KEY))) return plain("Not allowed", 403);
+		if (!given || !(await gate(this.env).opens(hex(await crypto.subtle.digest("SHA-256", text.encode(given)))))) return plain("Not allowed", 403);
 		if (!sha256) return json((await gate(this.env).head()) ?? {});
 		const size = await gate(this.env).part(sha256);
 		if (size === null) return plain("Not found", 404);
@@ -550,6 +576,7 @@ type Order =
 	| { op: "status" }
 	| { op: "allow" }
 	| { op: "withdraw" }
+	| { op: "drop-old-update-keys" }
 	| { op: "publish"; upload: string; pieces: number; version: string; world: string; file: string; size: number; sha256: string; update?: Update };
 
 /** What publish.py asks for. The API takes at most 300 MB at once, so a pack arrives in pieces. */
@@ -599,6 +626,9 @@ export class Admin extends WorkflowEntrypoint<Env, Order> {
 				const names = (await gate(this.env).people()).filter((p) => p.answer === "approved").map((p) => p.name);
 				if (names.length) await tellServer(this.env, "allow", names);
 			});
+		}
+		if (order.op === "drop-old-update-keys") {
+			await step.do("drop old update keys", async () => gate(this.env).dropOldKeys());
 		}
 		if (order.op === "withdraw") {
 			await step.do("withdraw", async () => {

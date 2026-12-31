@@ -32,7 +32,8 @@ uv run game.py            # lists every command
   `/function pregen:stop`. The server stays awake until the run ends.
 - **Saves.** Every 5 minutes and on every stop, to the R2 bucket
   `elysium-game-saves`. All saves of the last 24 hours are kept, then one a day for
-  30 days. `game.py saves` lists them and `game.py rollback KEY` goes back to one.
+  30 days. `game.py saves` lists them and `game.py rollback KEY` goes back to one. A save changed by hand goes in
+  with `put_save.py BASE DIR --send` and `game.py adopt KEY BASE`, which refuses if anybody has played since BASE; both saves are kept for good.
   After a crash the last finished save is used.
 - **Worlds.** `WORLD_NAME` in `game/wrangler.jsonc` picks the live world. A new
   name starts an empty one with its own saves and allowlist.
@@ -74,9 +75,10 @@ uv run publish.py status
 - **Private.** The file has no address of its own. The right password gives a signed
   link that starts or resumes a download for 2 hours. The pack before stays, so running
   downloads can finish; older ones are deleted.
-- **Updates.** A pack signed by `release.py` also puts its files in the bucket one by one, only
+- **Updates.** A pack made by `release.py` and signed by Clay also puts its files in the bucket one by one, only
   the new ones each time. Installed packs read them from `/update/head` and `/update/file/SHA256`
-  with a key that is in every pack and opens nothing else. See `../minecraft/elysium-update`.
+  with a key that is in every pack and opens nothing else. After a change of that key the one before
+  works for 90 more days. See `../minecraft/elysium-update`.
 - **Limits**, in `pack/wrangler.jsonc`: 10 wrong passwords an hour for one address, 5
   packs a day for one address, 25 packs a day for everyone together. Bytes are taken off
   the limit before they are sent, so broken-off downloads count in full.
