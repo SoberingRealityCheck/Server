@@ -1,0 +1,79 @@
+const $ = (id) => document.getElementById(id);
+const problems = {
+	wrong: "That isn't the owner password.",
+	blocked: "Too many wrong tries. Wait an hour, then try again.",
+	slow: "Too many tries at once. Wait a minute, then try again.",
+	changed: "They have just changed that name. Reload the page to see the new one.",
+	server: "The game server didn't confirm the change, so nothing was saved. Try again.",
+};
+const GROUPS = ["waiting", "approved", "declined"];
+
+async function post(path, body = "") {
+	try {
+		const response = await fetch(`/requests/${path}`, { method: "POST", body });
+		return { status: response.status, ...(await response.json()) };
+	} catch {
+		return { error: "network" };
+	}
+}
+
+function button(label, person, answer, plain) {
+	const made = document.createElement("button");
+	made.textContent = label;
+	if (plain) made.className = "plain";
+	made.setAttribute("aria-label", `${label} ${person.name}`);
+	made.addEventListener("click", async () => {
+		for (const other of document.querySelectorAll("section button")) other.disabled = true;
+		$("message").textContent = `Saving ${person.name}…`;
+		show(await post("decide", JSON.stringify({ name: person.name, answer })));
+	});
+	return made;
+}
+
+function row(person) {
+	const made = document.createElement("div");
+	made.className = "person";
+	const about = document.createElement("div");
+	const name = document.createElement("strong");
+	name.textContent = person.name;
+	const rest = document.createElement("span");
+	const day = new Date(person.asked).toLocaleDateString(undefined, { dateStyle: "medium" });
+	rest.textContent = `${person.real}, ${day}${person.checked ? "" : ". The name couldn't be looked up, so check its spelling."}`;
+	if (person.was) rest.textContent += person.proven ? ` Changed from ${person.was}.` : ` Says this replaces ${person.was}. If so, decline that one.`;
+	about.append(name, rest);
+	made.append(about);
+	if (person.answer !== "approved") made.append(button("Approve", person, "approved"));
+	if (person.answer !== "declined") made.append(button(person.answer === "approved" ? "Remove" : "Decline", person, "declined", true));
+	if (person.answer === "declined") made.append(button("Delete", person, "deleted", true));
+	return made;
+}
+
+function show(result) {
+	if (result.status === 401) {
+		$("message").textContent = "";
+		for (const group of GROUPS) $(group).hidden = true;
+		$("door").hidden = false;
+		$("password").focus();
+		return;
+	}
+	if (result.error) {
+		$("message").textContent = problems[result.error] ?? "Something went wrong. Reload the page and try again.";
+		for (const other of document.querySelectorAll("button")) other.disabled = false;
+		return;
+	}
+	$("door").hidden = true;
+	for (const group of GROUPS) {
+		const people = result.people.filter((person) => person.answer === group);
+		$(group).hidden = !people.length;
+		$(group).replaceChildren($(group).querySelector("h2"), ...people.map(row));
+	}
+	$("message").textContent = result.people.some((person) => person.answer === "waiting") ? "" : "No requests are waiting.";
+}
+
+$("door").addEventListener("submit", async (event) => {
+	event.preventDefault();
+	const result = await post("open", $("password").value);
+	show(result.error ? result : await post("list"));
+});
+
+post("list").then(show);

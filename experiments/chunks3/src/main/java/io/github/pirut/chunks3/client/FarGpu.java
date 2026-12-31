@@ -5,6 +5,7 @@ import com.mojang.blaze3d.opengl.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import io.github.pirut.chunks3.far.Far;
 import java.nio.FloatBuffer;
+import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -237,8 +238,32 @@ final class FarGpu {
 
     void free(@Nullable Allocation allocation) {
         if (allocation == null) return;
-        allocation.arena.release(allocation.range);
+        if (NO_WAITS) freed.add(allocation);
+        else allocation.arena.release(allocation.range);
         quadBytes -= allocation.size * 16L;
+    }
+
+    /**
+     * Whether changing what the GPU reads never waits for the frames it is still drawing.
+     * {@code -Dchunks3.far.noWaits=false} changes it in place, as before.
+     */
+    private static final boolean NO_WAITS = !"false".equals(System.getProperty("chunks3.far.noWaits"));
+    /** Faces freed since the last frame began, and those freed before it by the fence the GPU passes once it is done with them. */
+    private List<Allocation> freed = new ArrayList<>();
+    private final java.util.ArrayDeque<Leaving> leaving = new java.util.ArrayDeque<>();
+
+    private record Leaving(long fence, List<Allocation> faces) {}
+
+    /** At the start of a frame: lets go of freed faces' room once every frame that could draw them is done. */
+    void frame() {
+        while (!leaving.isEmpty() && GL32C.glClientWaitSync(leaving.peek().fence, 0, 0) != GL32C.GL_TIMEOUT_EXPIRED) {
+            Leaving done = leaving.poll();
+            GL32C.glDeleteSync(done.fence);
+            for (Allocation allocation : done.faces) allocation.arena.release(allocation.range);
+        }
+        if (freed.isEmpty()) return;
+        leaving.add(new Leaving(GL32C.glFenceSync(GL32C.GL_SYNC_GPU_COMMANDS_COMPLETE, 0), freed));
+        freed = new ArrayList<>();
     }
 
     // Drawing ------------------------------------------------------------------------------------
@@ -257,6 +282,8 @@ final class FarGpu {
         }
         if (program == null) return false;
         uploadLooks();
+        looks.refresh();
+        columns.refresh();
         this.modelView = modelView;
         this.projection = projection;
         this.camera = camera;
@@ -668,6 +695,9 @@ final class FarGpu {
         for (Arena arena : arenas) arena.close();
         arenas.clear();
         columns.close();
+        for (Leaving left : leaving) GL32C.glDeleteSync(left.fence);
+        leaving.clear();
+        freed.clear();
         looks.close();
         closePack();
         for (Program[] programs : new Program[][] {vanilla, vanillaGround})
@@ -703,6 +733,8 @@ final class FarGpu {
      * read zeros or junk for its place and scale and drew as stretched, slanted sheets.
      */
     private static final class TextureBuffer {
+        /** Whether what a buffer that grows holds has changed since the GPU was given it (see {@link #refresh}). */
+        private boolean stale;
         final int format;
         int buffer, texture, capacity;
         /** What the buffer holds, for one that grows; null for a fixed-size one (the face arenas). */
@@ -755,20 +787,62 @@ final class FarGpu {
 
         /** Writes ints starting at a texel. */
         void upload(int texel, int[] data) {
+            if (NO_WAITS && contents != null) {
+                System.arraycopy(data, 0, contents, texel * 4, data.length);
+                stale = true;
+                return;
+            }
             IntBuffer ints = MemoryUtil.memAllocInt(data.length);
             try {
                 ints.put(data).flip();
                 if (contents != null) System.arraycopy(data, 0, contents, texel * 4, data.length);
-                GL15C.glBindBuffer(GL31C.GL_COPY_WRITE_BUFFER, buffer);
-                GL15C.glBufferSubData(GL31C.GL_COPY_WRITE_BUFFER, texel * 16L, ints);
-                GL15C.glBindBuffer(GL31C.GL_COPY_WRITE_BUFFER, 0);
+                write(texel, ints);
             } finally {
                 MemoryUtil.memFree(ints);
             }
         }
 
+        /**
+         * Writes faces no draw still running reads: a range is handed out again only once the GPU is
+         * done with the frames that drew it (see {@link FarGpu#frame}), so the driver need not wait for them.
+         */
+        private void write(int texel, IntBuffer ints) {
+            GL15C.glBindBuffer(GL31C.GL_COPY_WRITE_BUFFER, buffer);
+            ByteBuffer mapped = NO_WAITS && contents == null ? GL30C.glMapBufferRange(GL31C.GL_COPY_WRITE_BUFFER, texel * 16L, ints.remaining() * 4L,
+                    GL30C.GL_MAP_WRITE_BIT | GL30C.GL_MAP_INVALIDATE_RANGE_BIT | GL30C.GL_MAP_UNSYNCHRONIZED_BIT) : null;
+            boolean written = false;
+            if (mapped != null) {
+                MemoryUtil.memCopy(MemoryUtil.memAddress(ints), MemoryUtil.memAddress(mapped), ints.remaining() * 4L);
+                // False when the driver lost what was written, which it then has to be given again.
+                written = GL15C.glUnmapBuffer(GL31C.GL_COPY_WRITE_BUFFER);
+            }
+            if (!written) GL15C.glBufferSubData(GL31C.GL_COPY_WRITE_BUFFER, texel * 16L, ints);
+            GL15C.glBindBuffer(GL31C.GL_COPY_WRITE_BUFFER, 0);
+        }
+
+        /**
+         * Gives the GPU all a buffer that grows holds, if it has changed, before a draw. As new storage:
+         * changing a few texels in place made the driver wait until the frame before was done with them,
+         * 12 to 24 ms at a time on Apple's OpenGL, and the whole table is only some hundred kilobytes.
+         */
+        void refresh() {
+            if (!stale) return;
+            stale = false;
+            IntBuffer ints = MemoryUtil.memAllocInt(contents.length);
+            try {
+                ints.put(contents).flip();
+                GL15C.glBindBuffer(GL31C.GL_COPY_WRITE_BUFFER, buffer);
+                GL15C.glBufferData(GL31C.GL_COPY_WRITE_BUFFER, ints, GL15C.GL_STREAM_DRAW);
+                GL15C.glBindBuffer(GL31C.GL_COPY_WRITE_BUFFER, 0);
+            } finally {
+                MemoryUtil.memFree(ints);
+            }
+            attach();
+        }
+
         /** Uploads texels first up to end from what a buffer that grows holds. */
         void uploadRange(int first, int end) {
+            if (NO_WAITS) { stale = true; return; }
             IntBuffer ints = MemoryUtil.memAllocInt((end - first) * 4);
             try {
                 ints.put(contents, first * 4, (end - first) * 4).flip();

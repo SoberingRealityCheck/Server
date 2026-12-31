@@ -344,6 +344,12 @@ public final class ServerCubeWorld extends CubeWorld {
         return saved != null && Nbt.getBoolean(saved, CubeCodec.UNTOUCHED) ? codec.read(saved).section() : null;
     }
 
+    /** Any thread. A cube as it is in the save if play changed it, or null. */
+    @Nullable public LevelChunkSection played(int x, int y, int z) throws IOException {
+        CompoundTag saved = storage.read(CubeKey.pack(x, y, z));
+        return saved != null && !Nbt.getBoolean(saved, CubeCodec.UNTOUCHED) ? codec.read(saved).section() : null;
+    }
+
     /** Any thread; for checks. The cube Ys saved in a cube column, lowest first. */
     public int[] savedIn(int cubeX, int cubeZ) throws IOException {
         return storage.savedIn(cubeX, cubeX, cubeZ, cubeZ).longStream().mapToInt(CubeKey::y).sorted().toArray();

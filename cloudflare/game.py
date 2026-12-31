@@ -61,6 +61,9 @@ def main() -> int:
             if time.time() > until:
                 raise SystemExit("deployed, but the old version still answers: do not wake it yet")
             time.sleep(5)
+        if code == 0:
+            # A new world has an empty allowlist. This also works before the pack is published.
+            subprocess.run([sys.executable, HERE / "publish.py", "allow"], check=False)
         return code
     out = call(acct, op, args)
     print(out if isinstance(out, str) else json.dumps(out, indent=2))
