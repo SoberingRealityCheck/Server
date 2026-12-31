@@ -51,9 +51,10 @@ def main() -> int:
     if op == "deploy":
         env = {**os.environ, "CLOUDFLARE_API_TOKEN": TOKEN, "CLOUDFLARE_ACCOUNT_ID": acct, "WRANGLER_SEND_METRICS": "false"}
         build = time.strftime("%Y%m%dT%H%M%S", time.gmtime())
-        code = subprocess.run(["npx", "wrangler", "deploy", "--var", f"BUILD:{build}"], cwd=HERE / "game", env=env).returncode
+        # Without "immediate" the world's object may keep its old code for 5 minutes, and the questions below keep it busy.
+        code = subprocess.run(["npx", "wrangler", "deploy", "--var", f"BUILD:{build}", "--durable-objects-code-update-mode", "immediate"], cwd=HERE / "game", env=env).returncode
         world = re.search(r'"WORLD_NAME": "([^"]+)"', (HERE / "game" / "wrangler.jsonc").read_text())[1]
-        # For a minute or two commands can still reach the old version. It would wake the old world, or the old mods.
+        # Until the new version answers, a command could still reach the old one. It would wake the old world, or the old mods.
         until = time.time() + 600
         while code == 0:
             now = call(acct, "status", [])

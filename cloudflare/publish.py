@@ -109,7 +109,7 @@ def update(acct: str, path: Path, signature: str | None) -> dict | None:
         return {"serial": made["serial"], "list": name, "signature": signature, "key": hashlib.sha256(key.encode()).hexdigest(), "files": files}
 
 
-def publish(acct: str, path: Path, version: str, world: str | None, signature: str | None = None) -> dict:
+def publish(acct: str, path: Path, version: str, world: str | None, signature: str | None = None, hold: Path | None = None) -> dict:
     if not re.fullmatch(r"[A-Za-z0-9._-]{1,40}", version):
         raise SystemExit("A version is letters, digits, dots, dashes and underscores")
     if world:
@@ -125,6 +125,10 @@ def publish(acct: str, path: Path, version: str, world: str | None, signature: s
             put(acct, f"upload/{upload}/{pieces}", data)
             pieces += 1
             print(f"{size / 1e6:.0f} MB sent", file=sys.stderr, flush=True)
+    if hold:
+        print("uploaded; waiting for the server", file=sys.stderr, flush=True)
+        while not hold.exists():
+            time.sleep(1)
     return admin(acct, {"op": "publish", "upload": upload, "pieces": pieces, "version": version, "world": world or "",
                         "file": f"elysium-{version}.mrpack", "size": size, "sha256": whole.hexdigest(),
                         **({"update": files} if files else {})})
@@ -157,6 +161,7 @@ def main() -> int:
     one.add_argument("--signature", type=Path)
     one.add_argument("--world")
     one.add_argument("--any-world", action="store_true")
+    one.add_argument("--hold", type=Path, help="upload now, but show the pack only once this file exists")
     a = p.parse_args()
     acct = account()
     if a.op == "deploy":
@@ -177,7 +182,7 @@ def main() -> int:
         print(f"https://{a.name}")
         return 0
     if a.op == "pack":
-        out = publish(acct, a.file, a.version, None if a.any_world else a.world or a.version, a.signature.read_text().strip() if a.signature else None)
+        out = publish(acct, a.file, a.version, None if a.any_world else a.world or a.version, a.signature.read_text().strip() if a.signature else None, a.hold)
     else:
         out = admin(acct, {"op": a.op})
     print(json.dumps(out, indent=2))
