@@ -96,7 +96,7 @@ public final class EarthCrossings implements Built {
         if (decks.isEmpty()) return null;
         long own = seed ^ (m.x * 0x9E3779B97F4A7C15L + m.z * 0xC2B2AE3D27D4EB4FL);
         boolean held = noise.hash(m.x, m.z, 460) < HELD && world.unbuilt(m.x, m.z);
-        Overpass made = Overpass.over(m.x, m.z, m.turn, skew, List.copyOf(decks), List.copyOf(unders), held, own, EarthCastles.gloom(own), noise, world.decay(m.x, m.z), (px, pz) -> world.land(0, px, pz));
+        Overpass made = Overpass.over(m.x, m.z, m.turn, skew, List.copyOf(decks), List.copyOf(unders), held, own, EarthCastles.gloom(own, world.dark(m.x, m.z)), noise, world.decay(m.x, m.z), (px, pz) -> world.land(0, px, pz));
         System.out.println("[crossings] " + m.x + " " + m.z + " " + made.plan());
         return made;
     }

@@ -72,12 +72,26 @@ public class DomainTest extends GearTest {
         if (items < 0) sum[1]++; else if (items == 0) sum[2]++; else sum[3] += items;
     }
 
+    /** Whether nothing stands between a spawner and the eyes of someone there: it only wakes for who it sees. */
+    private boolean sees(BlockPos feet, BlockPos spawner) {
+        var hit = level().clip(new net.minecraft.world.level.ClipContext(net.minecraft.world.phys.Vec3.atBottomCenterOf(feet).add(0, 1.62, 0), net.minecraft.world.phys.Vec3.atCenterOf(spawner),
+                net.minecraft.world.level.ClipContext.Block.VISUAL, net.minecraft.world.level.ClipContext.Fluid.NONE, net.minecraft.world.phys.shapes.CollisionContext.empty()));
+        return hit.getBlockPos().equals(spawner) || hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS;
+    }
+
+    /** The blocks next to a place, layer by layer from below. */
+    private String around(BlockPos at) {
+        StringBuilder all = new StringBuilder();
+        for (BlockPos p : BlockPos.betweenClosed(at.offset(-2, -1, -2), at.offset(2, 2, 2))) if (!level().getBlockState(p).isAir()) all.append(p.subtract(at).toShortString()).append(' ').append(id(level().getBlockState(p).getBlock())).append("; ");
+        return all.toString();
+    }
+
     /** Somewhere to stand within a few blocks of a spawner, in sight of it. */
     private BlockPos beside(BlockPos spawner) {
         return on(() -> {
             for (int reach = 2; reach <= 5; reach++) for (BlockPos p : BlockPos.betweenClosed(spawner.offset(-reach, -1, -reach), spawner.offset(reach, 1, reach)))
                 if (level().getBlockState(p).isAir() && level().getBlockState(p.above()).isAir() && level().getBlockState(p.below()).isSolid()
-                        && Math.max(Math.abs(p.getX() - spawner.getX()), Math.abs(p.getZ() - spawner.getZ())) == reach) return p.immutable();
+                        && Math.max(Math.abs(p.getX() - spawner.getX()), Math.abs(p.getZ() - spawner.getZ())) == reach && sees(p, spawner)) return p.immutable();
             return null;
         });
     }
@@ -99,6 +113,7 @@ public class DomainTest extends GearTest {
         run("gamemode survival");
         boolean woke = until(300, () -> state(spawner) == TrialSpawnerState.ACTIVE);
         check(where + " wakes for a player", woke, on(() -> state(spawner)));
+        if (!woke) log("   player at " + on(() -> player.position() + " " + player.gameMode() + " health " + player.getHealth() + ", about the spawner: " + around(spawner)));
         Set<String> kinds = new java.util.TreeSet<>();
         int[] fallen = {0};
         boolean paid = woke && until(1600, () -> {

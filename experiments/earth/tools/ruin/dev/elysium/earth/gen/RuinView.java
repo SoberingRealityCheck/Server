@@ -36,7 +36,7 @@ final class RuinView {
             Noise noise = new Noise(seed);
             DoubleBinaryOperator land = hill(noise);
             long start = System.nanoTime();
-            double gloom = at.length > 3 ? Double.parseDouble(at[3]) : EarthCastles.gloom(seed);
+            double gloom = at.length > 3 ? Double.parseDouble(at[3]) : EarthCastles.gloom(seed, Double.parseDouble(System.getProperty("dark", "0")));
             long own = seed * 0x9E3779B97F4A7C15L;
             Ruin castle = made(seed, own, gloom, noise, decay);
             land = castle.land;

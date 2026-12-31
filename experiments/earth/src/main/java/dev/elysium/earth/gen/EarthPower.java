@@ -34,6 +34,8 @@ public final class EarthPower implements Built {
         /** The water over a place, or NaN. */
         double water(int level, double x, double z);
         Decay decay(int x, int z);
+        /** How near a gate to the Nether is: 0 out of its reach, 1 beside it. */
+        double dark(int x, int z);
         /** Whether nothing else has a claim: as far as the coarse maps tell, and looking closely. */
         boolean free(int x, int z);
         boolean clear(int x, int z);

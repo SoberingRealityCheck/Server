@@ -216,6 +216,13 @@ public final class EarthGates implements Built, Gates.World {
         return true;
     }
 
+    /** How near the nearest gate is: 1 beside it, 0 from {@code reach} blocks away. */
+    double nearness(double x, double z, int reach) {
+        double near = reach;
+        for (Placed p : near((long) x - reach, (long) z - reach, (long) x + reach, (long) z + reach, 0)) near = Math.min(near, Math.hypot(p.gate.x() - x, p.gate.z() - z));
+        return 1 - near / reach;
+    }
+
     /** Gates whose place comes within {@code margin} of a box. */
     private List<Placed> near(long x0, long z0, long x1, long z1, int margin) {
         List<Placed> found = null;

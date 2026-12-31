@@ -37,7 +37,10 @@ public final class EarthCastles implements Built {
     private static final JsonObject DATA = read();
     private static final int APART = DATA.get("apart").getAsInt();
     private static final double SHARE = DATA.get("share").getAsDouble(), STRONG = DATA.get("strong").getAsDouble(),
-            FADED = DATA.getAsJsonArray("gloom").get(0).getAsDouble(), BLACK = DATA.getAsJsonArray("gloom").get(1).getAsDouble();
+            GATE = DATA.getAsJsonObject("gloom").get("gate").getAsDouble();
+    private static final int IN_SIGHT = 4000;
+    /** How far a gate to the Nether darkens the land. */
+    static final int SHADOW = DATA.getAsJsonObject("gloom").get("reach").getAsInt();
     /** The widest a castle gets; how far from it what belongs to it may reach; and tiles of this level tell how strong a place is. */
     private static final int GROUND = Castle.WIDE, AFIELD = 1000, BEYOND = 1500, COARSE = 2, ROUGH = 3, TRIES = 160;
     /** Voxels read from tiles as fine as this are near enough for all of a domain; up to {@link #COARSE}, for the castle. */
@@ -68,6 +71,10 @@ public final class EarthCastles implements Built {
     private final BiFunction<Integer, Integer, Decay> climate;
     /** What a castle asks of its place, which must follow from the coarse map; and what all else about it asks, on the detailed one. */
     private final Free high, free;
+    /** How near a gate is, from 0 to 1; and whether players had been about before gates darkened domains. */
+    private final DoubleBinaryOperator dark;
+    private final Free older;
+    private final ConcurrentHashMap<Seat, Double> glooms = new ConcurrentHashMap<>();
     private final long seed;
     /** Where a castle stands. */
     private record Seat(int x, int z, long seed) {}
@@ -79,8 +86,8 @@ public final class EarthCastles implements Built {
     private final ThreadLocal<Region> last = new ThreadLocal<>(), lastAfar = new ThreadLocal<>();
     private static final int REGION = 512;
 
-    EarthCastles(Land land, Noise noise, BiFunction<Integer, Integer, Decay> climate, Free high, Free free, long seed) {
-        this.land = land; this.noise = noise; this.climate = climate; this.high = high; this.free = free; this.seed = seed;
+    EarthCastles(Land land, Noise noise, BiFunction<Integer, Integer, Decay> climate, Free high, Free free, DoubleBinaryOperator dark, Free older, long seed) {
+        this.land = land; this.noise = noise; this.climate = climate; this.high = high; this.free = free; this.dark = dark; this.older = older; this.seed = seed;
         for (String one : System.getProperty("elysium.earth.castles", "").split(";")) {
             if (one.isBlank()) continue;
             String[] p = one.trim().split(",");
@@ -110,8 +117,21 @@ public final class EarthCastles implements Built {
         return steep > 24 ? -1 : fall + 0.8 * Math.min(worst, 20) - 0.7 * steep;
     }
 
-    /** How dark a castle has gone, of any seed. */
-    static double gloom(long seed) { return FADED + (BLACK - FADED) * RandomSource.create(seed ^ 0x474C4F4FL).nextDouble(); }
+    private static double roll(String range, long seed) {
+        var of = DATA.getAsJsonObject("gloom").getAsJsonArray(range);
+        double low = of.get(0).getAsDouble(), high = of.get(1).getAsDouble();
+        return low + (high - low) * RandomSource.create(seed ^ 0x474C4F4FL).nextDouble();
+    }
+
+    /** How dark a ruin of any seed has gone: the nearer a gate to the Nether, from 0, out of its reach, to 1, the darker. */
+    static double gloom(long seed, double dark) { return Math.clamp(roll("alone", seed) + GATE * dark, 0, 1); }
+
+    /** The same all over a domain, near and far. One in sight of land visited before gates mattered stays as it was. */
+    private double gloom(Seat s) {
+        Double known = glooms.get(s);
+        if (known == null) glooms.put(s, known = older.at(s.x, s.z, IN_SIGHT) ? roll("before", s.seed) : gloom(s.seed, dark.applyAsDouble(s.x, s.z)));
+        return known;
+    }
 
     /** Whether a voxel read from tiles of a level shows any of this. */
     static boolean shows(int tiles) { return tiles <= COARSE; }
@@ -134,7 +154,8 @@ public final class EarthCastles implements Built {
         for (int level = CLOSE; level <= COARSE; level++) land.fetch(level, seat.x - reach, seat.z - reach, seat.x + reach, seat.z + reach);
         climate.apply(seat.x, seat.z);
         free.fetch(seat.x, seat.z, reach);
-        return domains.computeIfAbsent(seat, s -> raise(s.x, s.z, s.seed));
+        double gloom = gloom(seat);
+        return domains.computeIfAbsent(seat, s -> raise(s.x, s.z, s.seed, gloom));
     }
 
     /** The castle as the far view draws it. */
@@ -143,14 +164,14 @@ public final class EarthCastles implements Built {
         if (known != null) return known;
         land.fetch(COARSE, seat.x - GROUND, seat.z - GROUND, seat.x + GROUND, seat.z + GROUND);
         climate.apply(seat.x, seat.z);
-        return outlines.computeIfAbsent(seat, s -> List.of(new Castle(s.x, s.z, s.seed, gloom(s.seed), noise, climate.apply(s.x, s.z), ground(COARSE))));
+        double gloom = gloom(seat);
+        return outlines.computeIfAbsent(seat, s -> List.of(new Castle(s.x, s.z, s.seed, gloom, noise, climate.apply(s.x, s.z), ground(COARSE))));
     }
 
     /** A castle and what belongs to it, the castle first. */
-    private List<Ruin> raise(int x, int z, long seed) {
+    private List<Ruin> raise(int x, int z, long seed, double gloom) {
         Decay decay = climate.apply(x, z);
         DoubleBinaryOperator ground = ground(CLOSE);
-        double gloom = gloom(seed);
         List<Ruin> domain = new ArrayList<>();
         Castle castle = new Castle(x, z, seed, gloom, noise, decay, ground);
         domain.add(castle);

@@ -45,6 +45,7 @@ final class DamView {
                 @Override public boolean free(int x, int z) { return true; }
                 @Override public boolean clear(int x, int z) { return true; }
                 @Override public boolean older(int x, int z, int reach) { return false; }
+                @Override public double dark(int x, int z) { return Double.parseDouble(System.getProperty("dark", "0")); }
                 @Override public boolean unbuilt(int x, int z) { return true; }
             };
             if (System.getProperty("survey") != null) { survey(world, noise, own); continue; }

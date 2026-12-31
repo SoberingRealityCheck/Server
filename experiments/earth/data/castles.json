@@ -1,9 +1,9 @@
 {
-  "about": "Castles of the after age: one in a square of this many blocks, if the roll allows and any height in it is strong enough. strong is blocks the land falls away about it, on the whole. gloom is the range drawn from: 0 faded and overgrown, 1 black and lost. domain is how often a castle has each of what belongs to it, where the ground near by allows.",
+  "about": "Castles of the after age: one in a square of this many blocks, if the roll allows and any height in it is strong enough. strong is blocks the land falls away about it, on the whole. gloom runs from 0, faded and overgrown, to 1, black and lost: drawn from alone where no gate to the Nether is within reach, and up to gate darker the nearer one is; before is the range of domains near land visited when gates did not matter yet. domain is how often a castle has each of what belongs to it, where the ground near by allows.",
   "apart": 18000,
   "share": 0.85,
   "strong": 26,
-  "gloom": [0, 1],
+  "gloom": {"alone": [0, 0.55], "gate": 0.8, "reach": 20000, "before": [0, 1]},
   "domain": {"village": 0.85, "battlefield": 0.8, "hall": 0.75},
   "country": {"about": "how many cottages stand along the lanes near the village, and how many farms out among the fields", "cottages": [6, 11], "farms": [3, 6]}
 }

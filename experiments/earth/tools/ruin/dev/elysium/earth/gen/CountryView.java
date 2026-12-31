@@ -21,7 +21,7 @@ final class CountryView {
         String[] at = a[1].split(":");
         Decay decay = Decay.at(Double.parseDouble(at[0]), Double.parseDouble(at[1]));
         Land land = new Land(new TileSource.Folder(Path.of(a[0])), 0, 1, (px, pz) -> 0.5);
-        var castles = new EarthCastles(land, new Noise(1), (px, pz) -> decay, (px, pz, r) -> true, (px, pz, r) -> true, 1);
+        var castles = new EarthCastles(land, new Noise(1), (px, pz) -> decay, (px, pz, r) -> true, (px, pz, r) -> true, (px, pz) -> Double.parseDouble(System.getProperty("dark", "0")), (px, pz, r) -> false, 1);
         int[] mid = java.util.Arrays.stream(System.getProperty("elysium.earth.castles").split(",")).mapToInt(Integer::parseInt).toArray();
         int reach = Integer.parseInt(a[3]), side = 2 * reach;
         long start = System.nanoTime();

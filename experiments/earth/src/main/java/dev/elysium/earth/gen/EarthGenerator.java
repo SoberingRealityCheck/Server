@@ -160,7 +160,8 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
                 (x, z, reach) -> clearOfAll(x, z, reach) && !castles().seated(x, z, reach), seed);
         add(workshops);
         castles = new EarthCastles(land, noise, (x, z) -> corner(Math.floorDiv(x + PLACE / 2, PLACE), Math.floorDiv(z + PLACE / 2, PLACE)).decay, this::clearOfAll,
-                (x, z, reach) -> clearOfAll(x, z, reach) && workshops.about(x - reach - 100, z - reach - 100, x + reach + 100, z + reach + 100).isEmpty(), seed);
+                (x, z, reach) -> clearOfAll(x, z, reach) && workshops.about(x - reach - 100, z - reach - 100, x + reach + 100, z + reach + 100).isEmpty(),
+                (x, z) -> gates.nearness(x, z, EarthCastles.SHADOW), (x, z, reach) -> older("gloom", x, z, reach), seed);
         add(castles);
         power = new EarthPower(new PowerLand("power"), noise);
         add(power);
@@ -186,6 +187,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
             return s.water;
         }
         @Override public Decay decay(int x, int z) { return townLand.decay(x, z); }
+        @Override public double dark(int x, int z) { return gates.nearness(x, z, EarthCastles.SHADOW); }
         @Override public boolean free(int x, int z) { return towns.inside(x, z) < 0.8 && !sites.within(x, z, 60); }
         @Override public boolean clear(int x, int z) {
             return roads.nearest(x, z, 14) == null && unbuilt(x, z);
@@ -281,10 +283,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         }
         @Override public boolean older(String kind, double x, double z, int reach) { return EarthGenerator.this.older(kind, (int) x, (int) z, reach); }
         @Override public double dark(double x, double z) {
-            int reach = 6000;
-            double near = reach;
-            for (var gate : gates.about((int) x - reach, (int) z - reach, (int) x + reach, (int) z + reach)) near = Math.min(near, Math.hypot(gate.x() - x, gate.z() - z));
-            return 1 - near / reach;
+            return gates.nearness(x, z, 6000);
         }
         @Override public Decay decay(double x, double z) { return corner(Math.floorDiv((int) Math.floor(x) + PLACE / 2, PLACE), Math.floorDiv((int) Math.floor(z) + PLACE / 2, PLACE)).decay; }
         @Override public BlockState soil(int level, double x, double z) {
