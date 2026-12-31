@@ -1,0 +1,11 @@
+{
+  "values": [
+    "elysium_cloaks:cape",
+    "elysium_cloaks:cloak",
+    "elysium_cloaks:serape",
+    {
+      "id": "reliable_gliders:glider",
+      "required": false
+    }
+  ]
+}

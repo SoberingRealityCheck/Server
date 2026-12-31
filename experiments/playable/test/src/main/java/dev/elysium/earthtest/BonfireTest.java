@@ -149,6 +149,7 @@ public final class BonfireTest extends SurvivalTest {
         });
 
         section("through the gate", () -> {
+            run("gamemode creative @a");       // four blocks south of the tear may be rock
             BlockPos tear = on(() -> Gates.world().tear(first[0]));
             goTo(tear.south(4));
             passes("in", tear);
@@ -237,6 +238,24 @@ public final class BonfireTest extends SurvivalTest {
             check("a bone chars for one Estus Ash", has(ReturnBone.CHARRED) && on(() -> player.getInventory().countItem(Items.GLOWSTONE_DUST)) == 2, on(() -> player.getMainHandItem()));
             use(fire, new ItemStack(Items.BONE));
             check("only one bone", on(() -> player.getInventory().countItem(ReturnBone.CHARRED)) == 1, "");
+            var keeper = player;
+            var line = wire;            // join() moves this to the newcomer
+            for (String name : new String[] {"Friend", "Stranger"}) {
+                player = join(name);
+                run("gamemode survival " + name);
+                goTo(fire.offset(0, 0, 2));
+                on(() -> {
+                    player.getInventory().clearContent();
+                    player.getInventory().setItem(5, new ItemStack(Items.GLOWSTONE_DUST, 3));          // not slot 0: the bone goes there
+                    return null;
+                });
+                use(fire, new ItemStack(Items.BONE));
+                check(name + " can char a bone too", has(ReturnBone.CHARRED), on(() -> player.getMainHandItem()) + " ash " + on(() -> player.getInventory().countItem(Items.GLOWSTONE_DUST)) + " at " + on(player::blockPosition) + " fire " + at(fire));
+                var gone = player;
+                on(() -> { server.getPlayerList().remove(gone); return null; });
+            }
+            player = keeper;
+            wire = line;
             BlockPos away = fire.offset(0, 0, 300);
             goTo(new BlockPos(away.getX(), on(() -> cubes().generator().surfaceY(away.getX(), away.getZ())) + 2, away.getZ()));
             int slot = on(() -> player.getInventory().findSlotMatchingItem(new ItemStack(ReturnBone.CHARRED)) );
@@ -318,7 +337,8 @@ public final class BonfireTest extends SurvivalTest {
                 return null;
             });
             pick.run();
-            ticks(60);
+            until(1200, () -> player.distanceToSqr(Vec3.atBottomCenterOf(other)) < 12);          // held until the land is ready
+            ticks(20);
             check("picking one goes there", from(other) < 3.5, from(other));
             check("for one Stabilized Estus", on(() -> player.getInventory().countItem(Items.BLAZE_ROD)) == 1, on(() -> player.getInventory().getItem(20)));
             goTo(fire.offset(0, 0, 2));

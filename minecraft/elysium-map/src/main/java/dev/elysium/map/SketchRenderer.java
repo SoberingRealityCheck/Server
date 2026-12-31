@@ -13,14 +13,13 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.level.Level;
 
 /**
  * Keeps {@link SketchPainter}'s squares as textures. A square is painted on a background thread when first seen, and
  * again when the land under it changes; drawing the map is then a handful of textured quads.
  */
 public final class SketchRenderer {
-	private static final int SHEET = 256, KEPT = 96, REPAINT_MILLIS = 1500, AT_ONCE = 3;
+	private static final int SHEET = 256, KEPT = 256, REPAINT_MILLIS = 1500, AT_ONCE = 4;
 
 	private record Key(double scale, long x, long z) {
 	}
@@ -31,7 +30,7 @@ public final class SketchRenderer {
 		boolean painting;
 	}
 
-	private static final ExecutorService WORKER = Executors.newSingleThreadExecutor(task -> {
+	private static final ExecutorService WORKER = Executors.newFixedThreadPool(2, task -> {
 		Thread thread = new Thread(task, "Elysium map sketch");
 		thread.setDaemon(true);
 		return thread;
@@ -67,6 +66,10 @@ public final class SketchRenderer {
 				if (sheet.painted >= 0 && !sheet.painting && painting < AT_ONCE && now - sheet.paintedAt > REPAINT_MILLIS && stale(surface, sheet, scale, x, z)) {
 					paint(surface, sheet, scale, x, z);
 				}
+				if (sheet.painted < 0) {
+					standIn(context, guiScale, scale, x, z, zeroX, zeroZ);
+					continue;
+				}
 				if (sheet.id == null) continue;
 				context.pose().pushMatrix();
 				context.pose().translate((float) ((zeroX + x * SHEET) / guiScale), (float) ((zeroZ + z * SHEET) / guiScale));
@@ -79,6 +82,30 @@ public final class SketchRenderer {
 		while (SHEETS.size() > KEPT) {
 			release(oldest.next());
 			oldest.remove();
+		}
+	}
+
+	/** Until a square is painted, what the next closer and wider zooms have of it is stretched over its place. */
+	private static void standIn(GuiGraphicsExtractor context, double guiScale, double scale, long x, long z, long zeroX, long zeroZ) {
+		float left = (float) ((zeroX + x * SHEET) / guiScale), top = (float) ((zeroZ + z * SHEET) / guiScale), pixel = (float) (1 / guiScale);
+		Sheet wide = SHEETS.get(new Key(scale / 2, Math.floorDiv(x, 2L), Math.floorDiv(z, 2L)));
+		if (wide != null && wide.id != null) {
+			context.pose().pushMatrix();
+			context.pose().translate(left, top);
+			context.pose().scale(2 * pixel, 2 * pixel);
+			int half = SHEET / 2;
+			context.blit(RenderPipelines.GUI_TEXTURED, wide.id, 0, 0, Math.floorMod(x, 2L) * half, Math.floorMod(z, 2L) * half, half, half, SHEET, SHEET);
+			context.pose().popMatrix();
+			return;
+		}
+		for (int n = 0; n < 4; n++) {
+			Sheet close = SHEETS.get(new Key(scale * 2, 2 * x + (n & 1), 2 * z + (n >> 1)));
+			if (close == null || close.id == null) continue;
+			context.pose().pushMatrix();
+			context.pose().translate(left + (n & 1) * SHEET / 2 * pixel, top + (n >> 1) * SHEET / 2 * pixel);
+			context.pose().scale(pixel / 2, pixel / 2);
+			context.blit(RenderPipelines.GUI_TEXTURED, close.id, 0, 0, 0, 0, SHEET, SHEET, SHEET, SHEET);
+			context.pose().popMatrix();
 		}
 	}
 
@@ -97,11 +124,11 @@ public final class SketchRenderer {
 		sheet.painting = true;
 		painting++;
 		long stamp = surface.stamp();
-		boolean tall = CubicWorld.is(Level.OVERWORLD);
+		SketchPainter.Page page = surface.page();
 		WORKER.execute(() -> {
 			int[] pixels = null;
 			try {
-				pixels = SketchPainter.paint(surface::patch, surface.marks(), scale, x * SHEET, z * SHEET, SHEET, tall);
+				pixels = SketchPainter.paint(surface::patch, surface.far(), surface.marks(), scale, x * SHEET, z * SHEET, SHEET, page);
 			} catch (Throwable e) {
 				Surveyor.LOGGER.error("[Elysium Map] Sketching the map failed", e);
 			}

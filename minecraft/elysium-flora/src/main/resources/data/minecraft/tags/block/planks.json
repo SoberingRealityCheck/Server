@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "elysium_flora:aspen_planks",
+    "elysium_flora:larch_planks",
+    "elysium_flora:elm_planks",
+    "elysium_flora:beech_planks"
+  ]
+}

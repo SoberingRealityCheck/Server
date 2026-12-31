@@ -17,7 +17,7 @@
     western_hemlock: {elevation: [0, 1100]}
     western_red_cedar: {elevation: [0, 900]}
   # Grass: mossy clearings and estuary meadows between the woods.
-  grass: {cover: [0.35, 0.60], height: [0.40, 0.65], lean: [0.12, 0.30], straw: [0.08, 0.22], seed_heads: [0.08, 0.20], patchy: [0.30, 0.55]}
+  grass: {cover: [0.35, 0.60], height: [0.40, 0.65], lean: [0.12, 0.30], straw: [0.08, 0.22], seed_heads: [0.08, 0.20], patchy: [0.30, 0.55], seasons: {straw: {late_autumn: 0.2, early_winter: 0.25, mid_winter: 0.25, late_winter: 0.2, early_spring: 0.0}}}   # rain keeps it green all winter
   ground_surface:
     geology: Coast Mountains granite and diorite.
     rock: [andesite, stone]
@@ -33,6 +33,7 @@
   - {type: 'naturalist:black_bear', weight: 3, group: [1, 2]}
   - {type: 'wolf', weight: 1, group: [2, 4]}
   - {type: 'naturalist:snail', weight: 4, group: [1, 3]}
+  - {type: elysium_mounts:elk, weight: 2, group: [3, 6]}
   why: 'Fjord coast: hemlock, cedar and Douglas fir to the waterline, ferns and salal below.'
 
 351:
@@ -41,8 +42,8 @@
   tree_cover: 0.88
   trees: {western_hemlock: 3, sitka_spruce: 3, western_red_cedar: 2, coast_douglas_fir: 2, bigleaf_maple: 1.2, red_alder: 1.5}
   shrubs: {vine_maple: 1}
-  shrub_density: 0.35
-  ground: {sword_fern: 4, forest_mosses: 2.5, salal: 1.5, red_huckleberry: 0.6, bluejoint: 0.3}
+  shrub_density: 0.8
+  ground: {sword_fern: 4, forest_mosses: 2.5, salal: 2.5, red_huckleberry: 1, bluejoint: 0.3}
   ground_density: 12
   flower_density: 0.4
   flowers: {skunk_cabbage: 0.6, fireweed: 0.3}
@@ -51,12 +52,12 @@
     bigleaf_maple: {elevation: [160, 600]}
     red_alder: {water: riparian}
   # Grass: lush wet clearings and headlands.
-  grass: {cover: [0.12, 0.30], height: [0.42, 0.70], lean: [0.14, 0.32], straw: [0.08, 0.22], seed_heads: [0.08, 0.20], patchy: [0.25, 0.50]}
+  grass: {cover: [0.12, 0.30], height: [0.42, 0.70], lean: [0.14, 0.32], straw: [0.08, 0.22], seed_heads: [0.08, 0.20], patchy: [0.25, 0.50], seasons: {straw: {late_autumn: 0.2, early_winter: 0.25, mid_winter: 0.25, late_winter: 0.2, early_spring: 0.0}}}   # rain keeps it green all winter
   ground_surface:
     geology: Coast Range sandstone and basalt.
     rock: [stone, smooth_basalt]
     outcrops: few
-    soil: {podzol: some, moss_block: some}
+    soil: {moss_block: many, podzol: few}
   micro: {fallen_logs: 0.018, trails: 0.004}
   also: ['biomesoplenty:cold_desert', 'biomesoplenty:highland', 'biomesoplenty:lush_desert', 'biomesoplenty:moor', 'biomesoplenty:muskeg', 'minecraft:badlands', 'minecraft:desert', 'minecraft:eroded_badlands', 'minecraft:meadow', 'minecraft:savanna', 'minecraft:wooded_badlands', 'terralith:ancient_sands', 'terralith:arid_highlands', 'terralith:ashen_savanna', 'terralith:basalt_cliffs', 'terralith:cold_shrubland', 'terralith:desert_canyon', 'terralith:desert_spires', 'terralith:gravel_desert', 'terralith:lush_desert', 'terralith:rocky_mountains', 'terralith:rocky_shrubland', 'terralith:savanna_badlands', 'terralith:savanna_slopes', 'terralith:siberian_taiga', 'terralith:tropical_jungle', 'terralith:white_mesa', 'terralith:wintry_forest', 'terralith:wintry_lowlands', 'terrestria:dunes', 'wilderwild:arid_savanna']
   rebase: {'biomesoplenty:cold_desert': 'minecraft:forest', 'biomesoplenty:highland': 'minecraft:forest', 'biomesoplenty:lush_desert': 'minecraft:forest', 'biomesoplenty:moor': 'minecraft:forest', 'biomesoplenty:muskeg': 'minecraft:forest', 'minecraft:badlands': 'minecraft:forest', 'minecraft:desert': 'minecraft:forest', 'minecraft:eroded_badlands': 'minecraft:forest', 'minecraft:meadow': 'minecraft:forest', 'minecraft:savanna': 'minecraft:forest', 'minecraft:wooded_badlands': 'minecraft:forest', 'terralith:ancient_sands': 'minecraft:forest', 'terralith:arid_highlands': 'minecraft:forest', 'terralith:ashen_savanna': 'minecraft:forest', 'terralith:basalt_cliffs': 'minecraft:forest', 'terralith:cold_shrubland': 'minecraft:forest', 'terralith:desert_canyon': 'minecraft:forest', 'terralith:desert_spires': 'minecraft:forest', 'terralith:forested_highlands': 'minecraft:forest', 'terralith:gravel_desert': 'minecraft:forest', 'terralith:haze_mountain': 'minecraft:forest', 'terralith:lush_desert': 'minecraft:forest', 'terralith:rocky_mountains': 'minecraft:forest', 'terralith:rocky_shrubland': 'minecraft:forest', 'terralith:savanna_badlands': 'minecraft:forest', 'terralith:savanna_slopes': 'minecraft:forest', 'terralith:siberian_taiga': 'minecraft:forest', 'terralith:stony_spires': 'minecraft:forest', 'terralith:temperate_highlands': 'minecraft:forest', 'terralith:tropical_jungle': 'minecraft:forest', 'terralith:white_cliffs': 'minecraft:forest', 'terralith:white_mesa': 'minecraft:forest', 'terralith:windswept_spires': 'minecraft:forest', 'terralith:wintry_forest': 'minecraft:forest', 'terralith:wintry_lowlands': 'minecraft:forest', 'terrestria:dunes': 'minecraft:forest', 'wilderwild:arid_savanna': 'minecraft:forest'}
@@ -67,6 +68,7 @@
   - {type: 'naturalist:black_bear', weight: 2, group: [1, 2]}
   - {type: 'naturalist:snail', weight: 6, group: [1, 3]}
   - {type: 'frog', weight: 3, group: [1, 3]}
+  - {type: elysium_mounts:elk, weight: 3, group: [3, 6]}
   why: 'Temperate rain forest: moss-hung maples, giant spruce and hemlock, nurse logs and deep ferns.'
 
 360:
@@ -86,6 +88,14 @@
     outcrops: some
     soil: {gravel: few, podzol: few}
   why: "Sitka spruce and western hemlock from the shore to the treeline, then alpine heath."
+  fauna:   # Sitka blacktails, Admiralty's brown bears, coast wolves.
+    - {type: naturalist:black_bear, weight: 4, group: [1, 2]}
+    - {type: naturalist:deer, weight: 5, group: [1, 3]}
+    - {type: naturalist:bear, weight: 3, group: [1, 2]}
+    - {type: minecraft:goat, weight: 2, group: [2, 5]}
+    - {type: minecraft:wolf, weight: 2, group: [3, 5]}
+    - {type: elysium_north:moose, weight: 1, group: [1, 2]}
+    - {type: crittersandcompanions:otter, weight: 2, group: [1, 3]}
 
 365:
   name: Haida Gwaii Forest
@@ -99,6 +109,10 @@
     outcrops: few
     soil: {moss_block: few}
   why: "Sitka spruce, western hemlock and red cedar on the islands; deep moss."
+  fauna:   # Haida Gwaii: its own large black bear, river otters, and deer brought from the mainland.
+    - {type: naturalist:deer, weight: 6, group: [1, 3]}
+    - {type: naturalist:black_bear, weight: 5, group: [1, 2]}
+    - {type: crittersandcompanions:otter, weight: 2, group: [1, 3]}
 
 359:
   name: Redwood Coast
@@ -114,27 +128,29 @@
   tree_density: 0.6   # at full density the groves are too dark to see
   shrubs: {coyote_brush: 3, vine_maple: 0.5}
   shrub_cover: 0.12
-  ground: {sword_fern: 5, salal: 2, red_huckleberry: 1.2, pacific_rhododendron: 0.8, forest_mosses: 1, bluejoint: 0.3}
-  ground_density: 4   # waist-high ferns and berry bushes fill the floor between the trunks
+  ground: {sword_fern: 5, salal: 2, red_huckleberry: 1.2, pacific_rhododendron: 0.2, forest_mosses: 1, bluejoint: 0.3}
+  ground_density: 11   # waist-high ferns and berry bushes fill the floor between the trunks
   flowers: {lupine: 0.2, california_poppy: 0.2}
   niches:
     vine_maple: {water: riparian}
     coast_redwood: {elevation: [0, 750]}
     red_alder: {water: riparian}
   # Grass: open bald ridges above the redwoods.
-  grass: {cover: [0.55, 0.80], height: [0.35, 0.60], lean: [0.14, 0.34], straw: [0.40, 0.65], seed_heads: [0.05, 0.18], patchy: [0.15, 0.35]}
+  grass: {cover: [0.25, 0.50], height: [0.35, 0.60], lean: [0.14, 0.34], straw: [0.03, 0.15], seed_heads: [0.02, 0.08], patchy: [0.15, 0.35], seasons: {straw: {late_autumn: 0.05, early_winter: 0.1, mid_winter: 0.1, late_winter: 0.1, early_spring: 0.0}}}   # rain keeps it green all winter
   ground_surface:
     geology: "Franciscan sandstone, shale and chert."
     rock: [stone, andesite]
     outcrops: few
-    soil: {podzol: many, coarse_dirt: few}
+    top: podzol   # needle litter; the 1:1 generator turns it to grass where satellites see few trees
+    soil: {grass_block: some, moss_block: few}
   micro: {fallen_logs: 0.02, trails: 0.005}
   terrain: {roughness: 0.3, cliffs: 0.3}
-  fauna:   # Roosevelt elk stand in as deer; banana slug is on the wishlist
+  fauna:   # Roosevelt elk; banana slug is on the wishlist
     - {type: naturalist:deer, weight: 6, group: [3, 5]}
     - {type: naturalist:black_bear, weight: 2, group: [1, 1]}
     - {type: fox, weight: 2, group: [1, 1]}
     - {type: naturalist:duck, weight: 2, group: [2, 3]}
+    - {type: elysium_mounts:elk, weight: 4, group: [3, 6]}
   remove_features: ["minecraft:patch_pumpkin", "minecraft:patch_melon", "minecraft:lake_lava_surface"]
   why: "The tallest forest on Earth, in the fog."
 
@@ -151,7 +167,7 @@
   patches:
     trees: {size: 96, share: 0.75, outside: 0.05}
   # Grass: gravel prairies, tan by late summer.
-  grass: {cover: [0.50, 0.75], height: [0.32, 0.55], lean: [0.10, 0.28], straw: [0.30, 0.50], seed_heads: [0.08, 0.20], patchy: [0.25, 0.45]}
+  grass: {cover: [0.50, 0.75], height: [0.32, 0.55], lean: [0.10, 0.28], straw: [0.30, 0.50], seed_heads: [0.08, 0.20], patchy: [0.25, 0.45], seasons: {straw: {late_autumn: 0.15, early_winter: 0.2, mid_winter: 0.2, late_winter: 0.2, early_spring: 0.0}}}   # rain keeps it green all winter
   ground_surface:
     geology: Glacial outwash and till.
     soil: {coarse_dirt: few, podzol: some}
@@ -237,6 +253,7 @@
   - {type: 'naturalist:black_bear', weight: 3, group: [1, 2]}
   - {type: 'rabbit', weight: 2, group: [1, 2]}
   - {type: 'fox', weight: 1, group: [1, 1]}
+  - {type: elysium_mounts:elk, weight: 3, group: [3, 6]}
   why: 'Douglas fir and hemlock low, true firs and beargrass high, on volcanic slopes.'
 
 358:
@@ -277,6 +294,7 @@
   - {type: 'naturalist:black_bear', weight: 3, group: [1, 2]}
   - {type: 'wolf', weight: 1, group: [2, 3]}
   - {type: 'fox', weight: 1, group: [1, 1]}
+  - {type: elysium_mounts:elk, weight: 2, group: [3, 6]}
   why: 'Wet conifer valleys under granite spires, larch and meadow at the top.'
 
 354:
@@ -314,6 +332,7 @@
   - {type: 'rabbit', weight: 4, group: [1, 3]}
   - {type: 'naturalist:snake', weight: 2, group: [1, 1]}
   - {type: 'naturalist:black_bear', weight: 1, group: [1, 1]}
+  - {type: elysium_mounts:elk, weight: 2, group: [3, 6]}
   why: 'Open ponderosa pine and larch in the rain shadow, bunchgrass and balsamroot below.'
 
 357:
@@ -345,6 +364,7 @@
   - {type: 'naturalist:black_bear', weight: 3, group: [1, 2]}
   - {type: 'naturalist:snake', weight: 2, group: [1, 1]}
   - {type: 'fox', weight: 1, group: [1, 1]}
+  - {type: elysium_mounts:elk, weight: 2, group: [3, 6]}
   why: 'The most varied conifer forest in the West, madrone and manzanita on serpentine.'
 
 366:
@@ -419,7 +439,7 @@
     geology: "Pale limestone and quartzite ranges with scree and cliff bands."
     rock: [stone, andesite]
     outcrops: some
-    soil: {gravel: some, coarse_dirt: some}
+    soil: {"elysium_flora:stony_desert": many}
   micro: {boulders: 0.01, trails: 0.004}
   terrain: {roughness: 0.45, cliffs: 0.6}
   fauna:
@@ -427,6 +447,8 @@
     - {type: rabbit, weight: 6, group: [1, 2]}
     - {type: goat, weight: 3, group: [2, 4]}
     - {type: naturalist:vulture, weight: 1, group: [1, 1]}
+    - {type: elysium_mounts:elk, weight: 1, group: [3, 6]}
+    - {type: minecraft:horse, weight: 3, group: [3, 7]}
   remove_features: ["minecraft:patch_melon", "minecraft:lake_lava_surface", "minecraft:patch_pumpkin", "minecraft:brown_mushroom_normal", "minecraft:red_mushroom_normal", "minecraft:brown_mushroom_taiga", "minecraft:red_mushroom_taiga", "biomesoplenty:toadstool_normal"]
   why: "Islands of forest above the sagebrush; the oldest trees on Earth stand on the bare white ridges."
 
@@ -621,7 +643,7 @@
     trees: {size: 64, share: 0.4, outside: 0.04}
   ground: {creosote_bush: 3, white_bursage: 2, brittlebush: 1.5, big_galleta: 0.7, mormon_tea: 0.3, dead_brush: 0.5}   # brittlebush holds the rocky slopes creosote leaves
   ground_density: 0.8
-  flowers: {desert_marigold: 1, california_poppy: 1.5}
+  flowers: {woolly_desert_marigold: 1, mexican_gold_poppy: 1.5}
   flower_density: 0.5
   cactus: {tree_cholla: 1, plains_prickly_pear: 0.6, narrowleaf_yucca: 1}
   cactus_density: 0.4
@@ -633,7 +655,7 @@
     rock: [dripstone_block, tuff]   # brown terracotta grades to maroon
     outcrops: some
     top: elysium_flora:desert_earth   # tan desert floor; vanilla terracottas read pink here
-    soil: {gravel: some, dripstone_block: few, coarse_dirt: few}   # dripstone in patches only: over a flat it tiles into stripes; photos: hue 16 to 24, low saturation; rooted dirt and packed mud read orange, sand white or lemon
+    soil: {"elysium_flora:stony_desert": some, "elysium_flora:granite_sand": few, dripstone_block: few}   # dripstone in patches only: over a flat it tiles into stripes; photos: hue 16 to 24, low saturation; rooted dirt and packed mud read orange, sand white or lemon
     banks: {blocks: [sand, sandstone], distance: 6}
   micro: {boulders: 0.008, trails: 0.003}
   terrain: {roughness: 0.3, cliffs: 0.4}
@@ -643,6 +665,7 @@
     - {type: rabbit, weight: 6, group: [1, 2]}
     - {type: naturalist:vulture, weight: 3, group: [1, 2]}
     - {type: goat, weight: 1, group: [2, 3]}
+    - {type: minecraft:donkey, weight: 3, group: [2, 4]}
   remove_features: ["minecraft:patch_melon", "minecraft:lake_lava_surface", "minecraft:patch_pumpkin", "minecraft:brown_mushroom_normal", "minecraft:red_mushroom_normal", "minecraft:brown_mushroom_taiga", "minecraft:red_mushroom_taiga", "biomesoplenty:toadstool_normal"]
   why: "Creosote flats and Joshua tree woodland between bare dark mountains."
 
@@ -672,7 +695,7 @@
     rock: [stone, tuff]
     outcrops: none   # alluvial basins: rock shows on the ranges, where the slope brings it out
     top: elysium_flora:desert_earth   # pale silt between the sagebrush
-    soil: {grass_block: many, coarse_dirt: few, gravel: few}
+    soil: {grass_block: many, "elysium_flora:stony_desert": few}
     banks: {blocks: [sand, coarse_dirt], distance: 5}
   micro: {boulders: 0.004, trails: 0.004}
   terrain: {roughness: 0.3, cliffs: 0.3}
@@ -682,6 +705,9 @@
     - {type: naturalist:snake, weight: 4, group: [1, 1]}
     - {type: naturalist:lizard, weight: 6, group: [1, 2]}
     - {type: naturalist:vulture, weight: 2, group: [1, 2]}
+    - {type: elysium_mounts:elk, weight: 1, group: [3, 6]}
+    - {type: minecraft:donkey, weight: 1, group: [2, 4]}
+    - {type: minecraft:horse, weight: 3, group: [3, 7]}
   remove_features: ["minecraft:patch_melon", "minecraft:lake_lava_surface", "minecraft:patch_pumpkin", "minecraft:brown_mushroom_normal", "minecraft:red_mushroom_normal", "minecraft:brown_mushroom_taiga", "minecraft:red_mushroom_taiga", "biomesoplenty:toadstool_normal"]
   why: "Basin and range: silver sagebrush to the horizon, pale playas, juniper climbing the mountain fronts."
 
@@ -716,6 +742,7 @@
   - {type: 'naturalist:lizard', weight: 4, group: [1, 2]}
   - {type: 'naturalist:deer', weight: 2, group: [2, 4]}
   - {type: 'naturalist:vulture', weight: 2, group: [1, 2]}
+  - {type: minecraft:horse, weight: 1, group: [3, 7]}
   why: 'Silver sagebrush over black basalt, with rimrock above the rivers.'
 
 438:
@@ -757,6 +784,7 @@
     - {type: rabbit, weight: 8, group: [1, 3]}
     - {type: naturalist:vulture, weight: 2, group: [1, 2]}
     - {type: naturalist:snake, weight: 2, group: [1, 1]}
+    - {type: minecraft:horse, weight: 4, group: [3, 7]}
   remove_features: ["minecraft:lake_lava_surface"]
   why: "Sagebrush and wheatgrass on wind-swept basins."
 
@@ -832,6 +860,8 @@
     - {type: fox, weight: 1, group: [1, 1]}
     - {type: rabbit, weight: 5, group: [1, 3]}
     - {type: naturalist:snake, weight: 1, group: [1, 1]}
+    - {type: elysium_mounts:elk, weight: 3, group: [3, 6]}
+    - {type: minecraft:horse, weight: 2, group: [3, 7]}
   rebase:
     terralith:stony_spires: minecraft:plains
     biomesoplenty:fir_clearing: minecraft:plains
@@ -896,6 +926,8 @@
     - {type: naturalist:black_bear, weight: 3, group: [1, 2]}
     - {type: wolf, weight: 1, group: [2, 4]}
     - {type: goat, weight: 2, group: [2, 3]}
+    - {type: elysium_mounts:elk, weight: 4, group: [3, 6]}
+    - {type: elysium_north:moose, weight: 2, group: [1, 2]}
   remove_features: ["minecraft:lake_lava_surface"]
   why: "Dense mixed conifer under banded peaks, beargrass meadows near the treeline."
 
@@ -946,10 +978,12 @@
     banks: {blocks: [andesite, coarse_dirt], distance: 1}
   micro: {boulders: 0.004, fallen_logs: 0.008, trails: 0.007}
   fauna:
-    - {type: "naturalist:deer", weight: 10, group: [3, 7]}       # elk
+    - {type: "naturalist:deer", weight: 5, group: [3, 7]}
     - {type: "minecraft:cow", weight: 8, group: [4, 9]}          # bison (cow_variant elysium_atlas:bison)
     - {type: "naturalist:black_bear", weight: 2, group: [1, 2]}
     - {type: "wolf", weight: 1, group: [2, 4]}
+    - {type: elysium_mounts:elk, weight: 6, group: [3, 6]}
+    - {type: elysium_north:moose, weight: 2, group: [1, 2]}
   remove_features: ["minecraft:lake_lava_surface"]
   why: "Lodgepole stands and old burns on a high volcanic plateau, sagebrush valleys, hot springs and geysers."
 
@@ -1001,11 +1035,12 @@
     terralith:stony_spires: terralith:forested_highlands
   micro: {boulders: 0.004, fallen_logs: 0.004, trails: 0.006}
   terrain: {cliffs: 1.2}
-  fauna:   # elk is Naturalist's deer; moose is on the wishlist; the goat is the mountain goat
+  fauna:   # moose is on the wishlist; the goat is the mountain goat
     - {type: naturalist:deer, weight: 10, group: [2, 5]}
     - {type: goat, weight: 3, group: [2, 4]}
     - {type: naturalist:black_bear, weight: 1, group: [1, 1]}
     - {type: rabbit, weight: 4, group: [1, 3]}
+    - {type: elysium_mounts:elk, weight: 4, group: [3, 6]}
   remove_features: ["minecraft:lake_lava_surface"]
   why: "Sagebrush and oak-maple foothills, aspen and Douglas fir above, spruce-fir under grey crags."
 
@@ -1040,6 +1075,7 @@
   - {type: 'naturalist:black_bear', weight: 1, group: [1, 1]}
   - {type: 'wolf', weight: 1, group: [2, 4]}
   - {type: 'naturalist:turkey', weight: 2, group: [2, 4]}
+  - {type: elysium_mounts:elk, weight: 4, group: [3, 6]}
   why: 'Ponderosa pine and larch on basalt plateaus, grass canyons below.'
 
 362:
@@ -1094,6 +1130,15 @@
     outcrops: some
     soil: {podzol: few}
   why: "Spruce-fir and lodgepole across the interior ranges."
+  fauna:   # Skeena and Omineca.
+    - {type: elysium_north:moose, weight: 5, group: [1, 2]}
+    - {type: naturalist:bear, weight: 2, group: [1, 2]}
+    - {type: naturalist:black_bear, weight: 3, group: [1, 2]}
+    - {type: naturalist:deer, weight: 2, group: [1, 3]}
+    - {type: minecraft:goat, weight: 2, group: [2, 5]}
+    - {type: elysium_north:caribou, weight: 1, group: [2, 5]}
+    - {type: minecraft:wolf, weight: 2, group: [3, 5]}
+    - {type: minecraft:rabbit, weight: 2, group: [1, 3]}
 
 345:
   name: Rocky Mountain Foothills
@@ -1115,6 +1160,15 @@
     outcrops: few
     soil: {gravel: few}
   why: "Lodgepole and aspen on the foothills, spruce and fir up toward the Rockies."
+  fauna:   # Rocky Mountain foothills.
+    - {type: elysium_mounts:elk, weight: 4, group: [3, 6]}
+    - {type: naturalist:deer, weight: 4, group: [1, 3]}
+    - {type: elysium_north:moose, weight: 3, group: [1, 2]}
+    - {type: naturalist:bear, weight: 2, group: [1, 2]}
+    - {type: naturalist:black_bear, weight: 2, group: [1, 2]}
+    - {type: minecraft:wolf, weight: 1, group: [3, 5]}
+    - {type: minecraft:rabbit, weight: 2, group: [1, 3]}
+    - {type: minecraft:fox, weight: 1, group: [1, 2]}
 
 355:
   name: Fraser Plateau
@@ -1132,6 +1186,15 @@
     outcrops: few
     soil: {gravel: few}
   why: "Dry Douglas fir and lodgepole forest broken by grassland."
+  fauna:   # Fraser Plateau: moose at every lake, mule deer, Itcha-Ilgachuz caribou.
+    - {type: elysium_north:moose, weight: 5, group: [1, 2]}
+    - {type: naturalist:deer, weight: 4, group: [1, 3]}
+    - {type: naturalist:black_bear, weight: 3, group: [1, 2]}
+    - {type: minecraft:wolf, weight: 1, group: [3, 5]}
+    - {type: minecraft:rabbit, weight: 2, group: [1, 3]}
+    - {type: elysium_north:caribou, weight: 1, group: [2, 5]}
+    - {type: naturalist:bear, weight: 1, group: [1, 2]}
+    - {type: naturalist:duck, weight: 1, group: [2, 5]}
 
 380:
   name: Northern Cordillera
@@ -1153,3 +1216,11 @@
     outcrops: some
     soil: {gravel: few}
   why: "White spruce and subalpine fir in the northern ranges, shrub tundra above."
+  fauna:   # Spatsizi and Muskwa: mountain caribou, Stone's sheep, for which the goat stands in.
+    - {type: minecraft:goat, weight: 4, group: [2, 5]}
+    - {type: elysium_north:caribou, weight: 4, group: [3, 6]}
+    - {type: elysium_north:moose, weight: 4, group: [1, 2]}
+    - {type: naturalist:bear, weight: 2, group: [1, 2]}
+    - {type: naturalist:black_bear, weight: 1, group: [1, 2]}
+    - {type: elysium_mounts:elk, weight: 1, group: [3, 6]}
+    - {type: minecraft:wolf, weight: 2, group: [3, 5]}

@@ -1,0 +1,39 @@
+{
+ "name": "Baja California Desert",
+ "scree": [
+  34,
+  42
+ ],
+ "rock": [
+  42,
+  52
+ ],
+ "soil_holds": 42,
+ "rocks": {
+  "layout": "patches",
+  "size": 260,
+  "joint": 60,
+  "blocks": [
+   "elysium_flora:pale_granite",
+   "elysium_flora:weathered_granite"
+  ]
+ },
+ "scree_blocks": [
+  "elysium_flora:weathered_granite",
+  "elysium_flora:granite_sand",
+  "elysium_flora:pale_granite"
+ ],
+ "facing": {
+  "min_slope": 10,
+  "north": {
+   "trees": 0.8,
+   "shrubs": 1.2
+  },
+  "south": {
+   "trees": 1.2,
+   "shrubs": 0.9
+  }
+ },
+ "sources": [],
+ "guesses": "all numbers"
+}

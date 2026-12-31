@@ -22,17 +22,29 @@ public final class Recorder {
     private static final int KEEP = 100;   // ticks the glass may be lowered without starting over
     private static final int SETTLE = 100; // ticks in a region before it counts, so borders do not flicker
 
+    private static final int WATCH = 40;   // ticks of further watching for each other part of a study
+    private static final int GLIMPSE = 6;  // ticks a report of a drawn bird stays good
+
     private static final class Watch {
         Spyglass.Sighting target;
-        int held, lost, eco, stayed, sent = -1;
+        int studied, held, lost, eco, stayed, sent = -1;
         String place = "";
         int placed;
         boolean done, shown;
+        Net.Glimpse glimpse;
+        int glimpsed;
     }
 
     private static final Map<UUID, Watch> WATCHES = new HashMap<>();
 
     static void forget(ServerPlayer player) { WATCHES.remove(player.getUUID()); }
+
+    /** The player's own game says a bird or insect that only it draws is in the glass. */
+    static void glimpse(ServerPlayer player, Net.Glimpse p) {
+        Watch w = WATCHES.computeIfAbsent(player.getUUID(), u -> new Watch());
+        w.glimpse = p;
+        w.glimpsed = player.tickCount;
+    }
 
     static void tick(MinecraftServer server) {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
@@ -89,7 +101,7 @@ public final class Recorder {
         }
         if (player.tickCount % STEP != 0) return;
         Progress progress = ((AttachmentTarget) player).getAttachedOrCreate(ElysiumGuide.PROGRESS);
-        Spyglass.Sighting seen = Spyglass.look(player, progress, w.target);
+        Spyglass.Sighting seen = Spyglass.look(player, progress, w.target, player.tickCount - w.glimpsed <= GLIMPSE ? w.glimpse : null);
         if (seen != null && w.target != null && seen.species().id().equals(w.target.species().id())) {
             w.target = seen;
             w.lost = 0;
@@ -99,6 +111,7 @@ public final class Recorder {
             if (w.shown) { w.shown = false; send(player, Net.Focus.NONE); }
             w.target = seen;
             w.held = 0;
+            w.studied = 0;
             w.lost = 0;
             w.done = false;
             if (seen == null) return;
@@ -108,10 +121,30 @@ public final class Recorder {
         if (!w.done && (w.held += STEP) >= HOLD) {
             w.done = true;
             if (!known) ((AttachmentTarget) player).setAttached(ElysiumGuide.PROGRESS, progress.withSpecies(s.id(), seen.eco()));
-            send(player, new Net.Captured(s.id(), !known, seen.distance(), seen.extent(), seen.entity(), seen.point()));
+            send(player, new Net.Captured(s.id(), !known, 0, seen.distance(), seen.extent(), seen.entity(), seen.point()));
+        } else if (w.done && known) {
+            study(player, w, seen, progress);
         }
         w.shown = true;
         send(player, new Net.Focus(s.id(), s.animal(), known || w.done, Math.min(w.held, HOLD), HOLD, seen.entity(), seen.point(), seen.size()));
+    }
+
+    /** Staying on an animal teaches more of it, a part at a time. */
+    private static void study(ServerPlayer player, Watch w, Spyglass.Sighting seen, Progress progress) {
+        if (seen.entity() < 0) return;
+        Study study = Study.of(seen.species());
+        int have = progress.parts(seen.species().id());
+        w.studied += STEP;
+        Entity e = player.level().getEntity(seen.entity());
+        if (e == null || w.studied % WATCH != 0) return;
+        int earned = 0;
+        // What it is doing first: that may be over in a moment.
+        for (int part : Study.order(study).reversed())
+            if (earned == 0 && (part >= Study.ALSO || (study.parts() & part) != 0) && (have & part) == 0 && study.shows(part, e)) earned = part;
+        if (earned == 0) return;
+        ((AttachmentTarget) player).setAttached(ElysiumGuide.PROGRESS, progress.withParts(seen.species().id(), earned));
+        Study.learned(player, study, earned);
+        send(player, new Net.Captured(seen.species().id(), false, earned, seen.distance(), seen.extent(), seen.entity(), seen.point()));
     }
 
     private static void send(ServerPlayer player, net.minecraft.network.protocol.common.custom.CustomPacketPayload p) {

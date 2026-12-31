@@ -14,7 +14,6 @@ loblolly_pine:
   render: 'ref("elysium_flora:loblolly_pine")'
   crown_area: 101
   sapling: spruce_sapling
-  stand_in: Elysium model, spruce wood and vanilla spruce leaves.
 
 shortleaf_pine:
   name: Shortleaf pine
@@ -24,7 +23,7 @@ shortleaf_pine:
   leaf_note: Dark yellow-green needles, short (7-11 cm), in twos and threes.
   range: Ozarks, drier ridges of the Piney Woods.
   look: Smaller pine with a narrow, pointed crown.
-  render: 'tree("spruce_log", "spruce_leaves", straight(8, 3, 1), pinef(2, U(3, 4)))'
+  render: 'tree("biomesoplenty:pine_log", "biomesoplenty:pine_leaves", straight(8, 3, 1), pinef(2, U(3, 4)))'
   sapling: spruce_sapling
 
 longleaf_pine:
@@ -38,7 +37,6 @@ longleaf_pine:
   render: 'ref("elysium_flora:longleaf_pine")'
   crown_area: 64
   sapling: spruce_sapling
-  stand_in: Elysium model, spruce wood under Biomes O' Plenty pine leaves.
 
 ponderosa_pine:
   name: Ponderosa pine
@@ -49,7 +47,7 @@ ponderosa_pine:
   range: Mogollon Rim, Rockies, Sierra Madre.
   look: Open park-like pine with orange plated bark.
   render: 'ref("elysium_flora:ponderosa_pine")'
-  fallen_log: {terrestria:redwood_log: 1, minecraft:acacia_log: 2}      # cinnamon plates that weather to silver grey
+  fallen_log: {biomesoplenty:pine_log: 1, biomesoplenty:dead_log: 2}      # bark first, then silver grey
   crown_area: 100
   sapling: spruce_sapling
 
@@ -78,7 +76,6 @@ ashe_juniper:
   look: Dense dark 'cedar' brakes of small, shrubby, cone-shaped trees (4-8 m).
   render: 'ref("elysium_flora:ashe_juniper")'
   crown_area: 40
-  stand_in: Elysium model, spruce wood under Wilder Wild cypress leaves.
   sapling: oak_sapling
 
 one_seed_juniper:
@@ -90,7 +87,7 @@ one_seed_juniper:
   leaf_note: Yellow-green to grey-green scale leaves.
   range: Desert and plateau slopes, Trans-Pecos to the southern Rockies.
   look: Low rounded juniper.
-  render: 'tree("spruce_log", "spruce_leaves", straight(1, 1, 0), bushf(2, 2, 1))'
+  render: 'tree("wilderwild:cypress_log", "wilderwild:cypress_leaves", straight(1, 1, 0), bushf(2, 2, 1))'
   sapling: spruce_sapling
 
 eastern_red_cedar:
@@ -105,7 +102,6 @@ eastern_red_cedar:
   render: 'ref("elysium_flora:eastern_red_cedar")'
   crown_area: 21
   sapling: spruce_sapling
-  stand_in: Elysium model, spruce wood under Wilder Wild cypress leaves.
 
 bald_cypress:
   name: Bald cypress
@@ -121,7 +117,6 @@ bald_cypress:
   render: 'ref("elysium_flora:bald_cypress")'
   crown_area: 100
   sapling: wilderwild:cypress_sapling
-  stand_in: Elysium model, spruce wood under Biomes O' Plenty cypress leaves.
 
 douglas_fir:
   name: Rocky Mountain Douglas fir
@@ -154,9 +149,8 @@ subalpine_fir:
   leaf_note: Dark blue-green flat needles with white stomatal lines.
   range: Treeline of the Rockies.
   look: Narrow spire.
-  render: 'tree("spruce_log", "spruce_leaves", straight(7, 3, 1), sprucef(U(1, 2), 0, U(1, 2)))'   # region pass 2026-12-22: narrow spire with branches almost to the ground
+  render: 'tree("biomesoplenty:fir_log", "biomesoplenty:fir_leaves", straight(7, 3, 1), sprucef(U(1, 2), 0, U(1, 2)))'   # region pass 2026-12-22: narrow spire with branches almost to the ground
   sapling: spruce_sapling
-  stand_in: Spruce blocks.
 
 # ---------------------------------------------------------------- oaks and broadleaves
 live_oak:
@@ -233,7 +227,7 @@ shin_oak:
   leaf_note: Small blue-green to grey-green leaves.
   range: Limestone of the Hill Country and north-central Texas.
   look: Knee-high thickets.
-  render: 'tree("oak_log", "acacia_leaves", straight(1, 0, 0), bushf(2, 1, 0))'
+  render: 'tree("oak_log", "dark_oak_leaves", straight(1, 0, 0), bushf(2, 1, 0))'
   sapling: oak_sapling
 
 cenizo:
@@ -376,7 +370,7 @@ cedar_elm:
   range: Creek bottoms of central and north Texas.
   render: 'ref("elysium_flora:cedar_elm")'
   crown_area: 97
-  sapling: oak_sapling
+  sapling: elysium_flora:elm_sapling
   stand_in: Elysium model, oak wood under mangrove leaves.
 
 cottonwood:
@@ -415,7 +409,7 @@ quaking_aspen:
   range: Montane forest of the Rockies and Mogollon Rim.
   render: 'ref("elysium_flora:rocky_mountain_aspen")'
   crown_area: 31
-  sapling: birch_sapling
+  sapling: elysium_flora:aspen_sapling
 
 # ---------------------------------------------------------------- dryland trees and palms
 honey_mesquite:
@@ -775,6 +769,22 @@ desert_marigold:
   render: 'flowers("wilderwild:marigold", "short_dry_grass", weights=[1, 2])'
   stand_in: Wilder Wild marigold.
 
+woolly_desert_marigold:
+  name: Woolly desert marigold
+  latin: Baileya pleniradiata
+  form: flower
+  range: Sandy flats and washes of the Mojave and Sonoran deserts.
+  render: 'flowers("wilderwild:marigold", "short_dry_grass", weights=[1, 2])'
+  stand_in: Wilder Wild marigold.
+
+mexican_gold_poppy:   # an annual that is over by May, unlike the California poppy of the coast
+  name: Mexican gold poppy
+  latin: Eschscholzia californica subsp. mexicana
+  form: flower
+  clump: {size: 24, share: 0.3, outside: 0.05}
+  range: Desert slopes of Arizona, Sonora and the Mojave.
+  render: 'flowers("biomesoplenty:orange_cosmos")'
+
 drummond_phlox:
   name: Drummond phlox
   latin: Phlox drummondii
@@ -1047,7 +1057,7 @@ tall_hickory:
   leaf_note: Compound leaves, clear gold in autumn.
   range: Upland oak woods across the eastern half.
   look: Straight narrow hickory with its crown held high.
-  render: 'tree("oak_log", "oak_leaves", straight(9, 3, 2), blob(2, 4, 0))'
+  render: 'tree("oak_log", "birch_leaves", straight(9, 3, 2), blob(2, 4, 0))'
   sapling: oak_sapling
 
 # Central prairies (388, 392, 395, 387)
@@ -1120,7 +1130,7 @@ coyote_willow:
   leaf_note: Very narrow grey-green leaves.
   range: Sandbars and banks across the West.
   look: Dense thin-stemmed thickets at the water's edge.
-  render: 'tree("oak_log", "oak_leaves", straight(1, 1, 0), bushf(2, 2, 1))'
+  render: 'tree("biomesoplenty:willow_log", "biomesoplenty:willow_leaves", straight(1, 1, 0), bushf(2, 2, 1))'
   sapling: oak_sapling
 bigtooth_maple:
   name: Bigtooth maple
@@ -1130,7 +1140,7 @@ bigtooth_maple:
   leaf_note: Small lobed leaves; scarlet in autumn.
   range: Canyons of the Wasatch and the Southwest.
   look: Small many-crowned maple of the foothill canyons.
-  render: 'tree("oak_log", "jungle_leaves", straight(3, 2, 0), blob(2, 3, 0))'
+  render: 'tree("wilderwild:maple_log", "elysium_flora:maple_leaves", straight(3, 2, 0), blob(2, 3, 0))'
   crown_area: 21
   sapling: oak_sapling
 blackbrush:
@@ -1279,4 +1289,3 @@ mossy_cypress:
   render: 'ref("elysium_flora:mossy_cypress")'
   crown_area: 100
   sapling: wilderwild:cypress_sapling
-  stand_in: Elysium model, spruce wood under Biomes O' Plenty cypress leaves.

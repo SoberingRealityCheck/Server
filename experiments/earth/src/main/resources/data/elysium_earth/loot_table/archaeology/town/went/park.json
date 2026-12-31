@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:archaeology",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:name_tag",
+     "weight": 3
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:bone",
+     "weight": 3
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:lead",
+     "weight": 3
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:copper_nugget",
+     "weight": 2
+    }
+   ]
+  }
+ ]
+}

@@ -33,7 +33,8 @@ public final class EarthWorkshops implements Built {
     private static final int APART = DATA.get("apart").getAsInt();
     private static final double SHARE = DATA.get("share").getAsDouble(), LONELY = DATA.get("lonely").getAsDouble(), FLAT = DATA.get("flat").getAsDouble();
     /** Half the width of the ground looked at, and the tile levels to judge it by. */
-    private static final int GROUND = 21, COARSE = 1, ROUGH = 3, TRIES = 20, REGION = 512, FARTHEST = 3;
+    static final int COARSE = 1;
+    private static final int GROUND = 21, ROUGH = 3, TRIES = 20, REGION = 512, FARTHEST = 3;
 
     private static JsonObject read() {
         try (var in = new InputStreamReader(EarthWorkshops.class.getResourceAsStream("/elysium_earth/workshops.json"), StandardCharsets.UTF_8)) {
@@ -102,7 +103,7 @@ public final class EarthWorkshops implements Built {
     }
 
     private List<Workshop> square(int i, int j) {
-        return squares.computeIfAbsent((long) i << 32 | j & 0xFFFFFFFFL, key -> {
+        return Squares.of(squares, (long) i << 32 | j & 0xFFFFFFFFL, key -> {
             RandomSource r = RandomSource.create(seed ^ HashCommon.mix(key * 0x9E3779B97F4A7C15L + 0x574F524BL));
             if (r.nextDouble() >= SHARE) return List.of();
             boolean lonely = r.nextDouble() < LONELY;
@@ -228,8 +229,9 @@ public final class EarthWorkshops implements Built {
         for (Workshop c : over(cx << 4, cz << 4, (cx << 4) + 15, (cz << 4) + 15)) c.place(section, cx, cy, cz, blockEntities);
     }
 
+    @Override public int farthest() { return FARTHEST; }
+
     @Override public void far(int level, int x0, int y0, int z0, int height, Voxels out) {
-        if (level > FARTHEST) return;
         int wide = 16 << level;
         for (Workshop c : over(x0, z0, x0 + wide - 1, z0 + wide - 1)) c.far(level, x0, y0, z0, height, out);
     }

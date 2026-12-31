@@ -81,6 +81,7 @@ public final class CubeRenderer {
     private final LongOpenHashSet dirty = new LongOpenHashSet();
     private final Long2IntOpenHashMap dirtySince = new Long2IntOpenHashMap();
     private final Long2IntOpenHashMap versions = new Long2IntOpenHashMap();
+    private final OpenSky skies;
     private final LongOpenHashSet building = new LongOpenHashSet();
     /** Cubes whose current contents have a mesh (or need none), so far terrain can leave them out. */
     private final LongOpenHashSet compiled = new LongOpenHashSet();
@@ -118,7 +119,10 @@ public final class CubeRenderer {
         boolean empty() { for (CubeBuffer buffer : buffers) if (buffer != null) return false; return true; }
     }
 
-    CubeRenderer(ClientCubeWorld world) { this.world = world; }
+    CubeRenderer(ClientCubeWorld world) {
+        this.world = world;
+        this.skies = new OpenSky(world, this::lightChanged);
+    }
 
     public int meshCount() { return meshes.size(); }
     /** Cube meshes in the most recently rendered view, including retained transition meshes. */
@@ -135,6 +139,14 @@ public final class CubeRenderer {
     }
     /** Cubes whose current contents are drawn here; read only. */
     LongOpenHashSet compiledCubes() { return compiled; }
+
+    /** Whether every cube about a block is here and drawn as it now is, so that a loading screen can go. */
+    public boolean drawnAround(BlockPos pos, int wide, int high) {
+        int cx = pos.getX() >> 4, cy = pos.getY() >> 4, cz = pos.getZ() >> 4;
+        for (int dy = -high; dy <= high; dy++) for (int dz = -wide; dz <= wide; dz++) for (int dx = -wide; dx <= wide; dx++)
+            if (!compiled.contains(CubeKey.pack(cx + dx, cy + dy, cz + dz))) return false;
+        return true;
+    }
 
     /** Counts up whenever a cube is compiled again or stops being drawn, so far terrain re-masks only then. */
     int compiledVersion() { return compiledVersion; }
@@ -156,7 +168,10 @@ public final class CubeRenderer {
         }
     }
 
-    void cubeArrived(long key) { markAround(CubeKey.x(key), CubeKey.y(key), CubeKey.z(key), false); }
+    void cubeArrived(long key) {
+        skies.stale(CubeKey.x(key), CubeKey.z(key));
+        markAround(CubeKey.x(key), CubeKey.y(key), CubeKey.z(key), false);
+    }
 
     void drop(long key) {
         dirty.remove(key);
@@ -198,6 +213,7 @@ public final class CubeRenderer {
         int cx = pos.getX() >> 4, cy = pos.getY() >> 4, cz = pos.getZ() >> 4;
         boolean lighting = old.getLightEmission() != state.getLightEmission()
                 || old.getLightDampening() != state.getLightDampening();
+        skies.stale(cx, cz);
         if (lighting) { markAround(cx, cy, cz, true); return; }
         markDirty(CubeKey.pack(cx, cy, cz));
         int lx = pos.getX() & 15, ly = pos.getY() & 15, lz = pos.getZ() & 15;
@@ -210,6 +226,11 @@ public final class CubeRenderer {
     public void refresh(int cx, int cy, int cz) { markDirty(CubeKey.pack(cx, cy, cz)); }
 
     void topsChanged(int cubeX, int cubeZ, int[] old, int[] now) {
+        skies.stale(cubeX, cubeZ);
+        lightChanged(cubeX, cubeZ, old, now);
+    }
+
+    private void lightChanged(int cubeX, int cubeZ, int[] old, int[] now) {
         if (old == null) { firstTops(cubeX, cubeZ); return; }
         int low = Integer.MAX_VALUE, high = Integer.MIN_VALUE;
         for (int i = 0; i < 256; i++) {
@@ -251,6 +272,7 @@ public final class CubeRenderer {
     public void tick() {
         ticks++;
         retire();
+        skies.tick(ticks);
         if (FarLeaves.FROM > 0 && ticks % 5 == 0) {
             Vec3 camera = Minecraft.getInstance().gameRenderer.mainCamera().position();
             for (Mesh mesh : meshes.values()) {
@@ -311,6 +333,9 @@ public final class CubeRenderer {
     @SuppressWarnings("unchecked")
     private void submit(long key, Vec3 camera) {
         Cube center = world.cube(key);
+        int[][] skies = new int[9][];
+        // First, as a column found to have changed marks the cubes around it dirty, this one too.
+        if (center != null && !center.isEmpty()) for (int i = 0; i < 9; i++) skies[i] = this.skies.column(center.x + i % 3 - 1, center.z + i / 3 - 1);
         dirty.remove(key);
         dirtySince.remove(key);
         if (center == null) return;
@@ -330,20 +355,10 @@ public final class CubeRenderer {
             int[] column = world.columnTops(x + dx, z + dz);
             tops[(dz + 1) * 3 + (dx + 1)] = column == null ? null : column.clone();
         }
-        // Past the edge of the loaded cubes the ground carries on at the height it has here. Read as open sky, daylight
-        // came in sideways there and lit lake beds in a pale band around the player.
-        int[] own = tops[4];
-        if (own != null) for (int i = 0; i < 9; i++) {
-            if (tops[i] != null) continue;
-            int[] column = new int[256];
-            for (int c = 0; c < 256; c++) {
-                int cx = i % 3 == 0 ? 0 : i % 3 == 2 ? 15 : c & 15, cz = i / 3 == 0 ? 0 : i / 3 == 2 ? 15 : c >> 4;
-                column[c] = own[cz << 4 | cx];
-            }
-            tops[i] = column;
-        }
+        carryOn(tops);
+        carryOn(skies);
         int version = versions.get(key);
-        CubeMesher.Snapshot snapshot = new CubeMesher.Snapshot(key, version, x, y, z, states, biomes, tops,
+        CubeMesher.Snapshot snapshot = new CubeMesher.Snapshot(key, version, x, y, z, states, biomes, tops, skies,
                 (float) camera.x, (float) camera.y, (float) camera.z,
                 world.client().cardinalLighting(), Minecraft.getInstance().options.ambientOcclusion().get(),
                 Minecraft.getInstance().options.cutoutLeaves().get(), FarLeaves.light(x, y, z, camera),
@@ -361,6 +376,23 @@ public final class CubeRenderer {
                 built.add(new CubeMesher.Built(key, -1, List.of(), null, false, false, MovingTextures.NONE));
             }
         });
+    }
+
+    /**
+     * Past the edge of the loaded cubes the ground carries on at the height it has here. Read as open sky, daylight came
+     * in sideways there and lit lake beds in a pale band around the player.
+     */
+    private static void carryOn(int[][] tops) {
+        int[] own = tops[4];
+        if (own != null) for (int i = 0; i < 9; i++) {
+            if (tops[i] != null) continue;
+            int[] column = new int[256];
+            for (int c = 0; c < 256; c++) {
+                int cx = i % 3 == 0 ? 0 : i % 3 == 2 ? 15 : c & 15, cz = i / 3 == 0 ? 0 : i / 3 == 2 ? 15 : c >> 4;
+                column[c] = own[cz << 4 | cx];
+            }
+            tops[i] = column;
+        }
     }
 
     /** Uploads finished meshes: a few every frame, and more while an eighth of the last frame's time lasts. */
@@ -388,6 +420,7 @@ public final class CubeRenderer {
                 if (buffer == null) buffer = mesh.buffers[layer.index()] = new CubeBuffer();
                 buffer.upload(layer.mesh(), layer.extended());
                 buffer.casting = layer.casting();
+                buffer.groups = layer.groups();
                 layer.memory().close();
                 MemoryUtil.memFree(layer.extended());
                 present[layer.index()] = true;
@@ -526,13 +559,29 @@ public final class CubeRenderer {
         List<DynamicUniforms.ChunkSectionInfo> infos = new ArrayList<>();
         List<DynamicUniforms.Transform> transforms = new ArrayList<>();
         List<RenderPass.Draw<GpuBufferSlice[]>> draws = new ArrayList<>();
-        int sequential = 0;
+        int[] sequential = {0};
+        int lit = shadow ? FaceGroups.lit(modelView) : 0;
         for (int n = 0; n < from.size(); n++) {
             Mesh mesh = from.get(backToFront ? from.size() - 1 - n : n);
             CubeBuffer buffer = mesh.buffers[layer];
             if (!drawable(buffer, pack, shadow)) continue;
             int count = shadow ? buffer.casting : buffer.indexCount;
-            int slot = draws.size();
+            FaceGroups groups = buffer.groups;
+            int slot = pack ? transforms.size() : infos.size(), before = draws.size();
+            if (groups == null) {
+                if (buffer.indices == null) sequential[0] = Math.max(sequential[0], count);
+                draws.add(new RenderPass.Draw<>(0, buffer.vertices, buffer.indices, buffer.indexType, 0, count, 0,
+                        (slices, uploader) -> uploader.upload(uniform, slices[slot])));
+            } else {
+                int seen = shadow ? lit : groups.seenFrom(camera.x - mesh.x, camera.y - mesh.y, camera.z - mesh.z);
+                groups.ranges(seen, shadow, (first, quads) -> {
+                    // The quad indices are the same for every quad, so a run starts at its first vertex, not its first index.
+                    sequential[0] = Math.max(sequential[0], quads * 6);
+                    draws.add(new RenderPass.Draw<>(0, buffer.vertices, null, null, 0, quads * 6, first * 4,
+                            (slices, uploader) -> uploader.upload(uniform, slices[slot])));
+                });
+            }
+            if (draws.size() == before) continue;
             if (pack) {
                 transforms.add(new DynamicUniforms.Transform(new Matrix4f(modelView), new Vector4f(1, 1, 1, 1),
                         new Vector3f((float) (mesh.x - camera.x), (float) (mesh.y - camera.y), (float) (mesh.z - camera.z)),
@@ -540,15 +589,13 @@ public final class CubeRenderer {
             } else {
                 infos.add(new DynamicUniforms.ChunkSectionInfo(modelView, mesh.x, mesh.y, mesh.z, 1.0F, width, height));
             }
-            if (buffer.indices == null) sequential = Math.max(sequential, count);
-            draws.add(new RenderPass.Draw<>(0, buffer.vertices, buffer.indices, buffer.indexType, 0, count, 0,
-                    (slices, uploader) -> uploader.upload(uniform, slices[slot])));
         }
+        if (draws.isEmpty()) return;
         GpuBufferSlice[] slices = pack
                 ? RenderSystem.getDynamicUniforms().writeTransforms(transforms.toArray(new DynamicUniforms.Transform[0]))
                 : RenderSystem.getDynamicUniforms().writeChunkSections(infos.toArray(new DynamicUniforms.ChunkSectionInfo[0]));
         RenderSystem.AutoStorageIndexBuffer quads = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
-        GpuBuffer quadIndices = sequential == 0 ? null : quads.getBuffer(sequential);
+        GpuBuffer quadIndices = sequential[0] == 0 ? null : quads.getBuffer(sequential[0]);
         RenderTarget target = (type == ChunkSectionLayer.TRANSLUCENT ? ChunkSectionLayerGroup.TRANSLUCENT : ChunkSectionLayerGroup.OPAQUE).outputTarget();
         RenderPipeline pipeline = !pack || type == ChunkSectionLayer.TRANSLUCENT ? type.pipeline()
                 : type == ChunkSectionLayer.SOLID ? RenderPipelines.SOLID_BLOCK : RenderPipelines.CUTOUT_BLOCK;
@@ -559,7 +606,7 @@ public final class CubeRenderer {
             pass.setPipeline(pipeline);
             // The sampler the game drew its own sections of this group with.
             pass.bindTexture("Sampler0", atlas, CubicClient.LevelFrame.sampler);
-            pass.drawMultipleIndexed(draws, quadIndices, sequential == 0 ? null : quads.type(), List.of(uniform), slices);
+            pass.drawMultipleIndexed(draws, quadIndices, sequential[0] == 0 ? null : quads.type(), List.of(uniform), slices);
         }
     }
 

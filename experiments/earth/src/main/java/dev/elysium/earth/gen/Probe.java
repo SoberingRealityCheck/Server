@@ -2,10 +2,12 @@ package dev.elysium.earth.gen;
 
 import io.github.pirut.chunks3.CubicLevel;
 import io.github.pirut.chunks3.ServerCubeWorld;
+import io.github.pirut.chunks3.far.Far;
 import io.github.pirut.chunks3.gen.CubeGenerator;
 import io.github.pirut.chunks3.gen.FarColumn;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.stream.IntStream;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -17,11 +19,14 @@ import net.minecraft.world.level.chunk.LevelChunkSection;
 /**
  * -Delysium.earth.probe=x,z[;x,z...]: on the first tick, generates a patch of cube columns, 6 x 6 or -Delysium.earth.probe.size, at each place from the
  * tree tops to 400 blocks down, prints what it is made of by depth and how long that and the far view take, and stops.
+ *
+ * <p>-Delysium.earth.visit=x,z[;x,z...]: makes every column of the far view a player at each place would see, as a first visit
+ * does. With tiles from a web service its log then tells what a visit fetches.
  */
 public final class Probe implements ModInitializer {
     @Override public void onInitialize() {
-        String at = System.getProperty("elysium.earth.probe"), survey = System.getProperty("elysium.earth.survey"), map = System.getProperty("elysium.earth.map"), floating = System.getProperty("elysium.earth.floating");
-        if (at == null && survey == null && map == null && floating == null) return;
+        String at = System.getProperty("elysium.earth.probe"), survey = System.getProperty("elysium.earth.survey"), map = System.getProperty("elysium.earth.map"), floating = System.getProperty("elysium.earth.floating"), joins = System.getProperty("elysium.earth.joins"), visit = System.getProperty("elysium.earth.visit");
+        if (at == null && survey == null && map == null && floating == null && joins == null && visit == null) return;
         boolean[] done = new boolean[1];
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             if (done[0]) return;
@@ -30,6 +35,9 @@ public final class Probe implements ModInitializer {
                 if (map != null) Survey.maps(server, map);
                 if (survey != null) Survey.run(server, survey);
                 if (floating != null) Floating.run(server, floating);
+                if (joins != null) Joins.run(server, joins);
+                // Here the server's own thread may wait for map data, which it otherwise never does.
+                if (visit != null) for (String place : visit.split(";")) Patience.during(false, () -> { visit(server, place); return null; });
                 if (at != null) for (String place : at.split(";")) for (int pass = 0; pass < 2; pass++) probe(server, place, pass);
             } catch (RuntimeException | java.io.IOException failure) {
                 failure.printStackTrace();
@@ -76,6 +84,27 @@ public final class Probe implements ModInitializer {
                 start = System.nanoTime();
                 for (int i = 0; i < count; i++) gen.farColumn(far, Math.floorDiv(x, width) + i % 6 + 3, Math.floorDiv(z, width) + i / 6 + 3, new FarColumn());
                 say(String.format("far level %d: %.2f ms a column", far, (System.nanoTime() - start) / 1e6 / count));
+            }
+        }
+    }
+
+    private static void visit(MinecraftServer server, String place) {
+        String[] p = place.split(",");
+        int x = Integer.parseInt(p[0]), z = Integer.parseInt(p[1]);
+        for (ServerLevel level : server.getAllLevels()) {
+            if (!(CubicLevel.of(level) instanceof ServerCubeWorld world) || !(world.generator() instanceof EarthGenerator)) continue;
+            CubeGenerator gen = world.generator();
+            // Coarse levels first, as the far view asks for them.
+            for (int far = Far.MAX_LEVEL; far >= Far.MIN_LEVEL; far--) {
+                int width = 16 << far, side = 2 * Far.OUTER, level0 = far;
+                long start = System.nanoTime();
+                IntStream.range(0, side * side).parallel().forEach(i -> {
+                    int cx = Math.floorDiv(x, width) - Far.OUTER + i % side, cz = Math.floorDiv(z, width) - Far.OUTER + i / side;
+                    // A tile still on its way: ask again, as the engine does.
+                    for (int tries = 0; ; tries++) try { gen.farColumn(level0, cx, cz, new FarColumn()); return; }
+                    catch (RuntimeException failure) { if (!gen.missingData(failure) || tries > 200) throw failure; }
+                });
+                say(String.format("visit %s far level %d: %d columns in %.1f s", place, far, side * side, (System.nanoTime() - start) / 1e9));
             }
         }
     }

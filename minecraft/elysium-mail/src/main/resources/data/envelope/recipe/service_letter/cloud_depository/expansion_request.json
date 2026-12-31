@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "service_letters",
+  "ingredients": [
+    "envelope:letter_and_quill",
+    "envelope:address_tag",
+    "minecraft:copper_ingot",
+    "minecraft:diamond"
+  ],
+  "result": {
+    "components": {
+      "envelope:letter_content": {
+        "text": {
+          "translate": "letter.envelope.cloud_depository.expansion_request.message"
+        }
+      },
+      "envelope:mail_address_tag": {
+        "type": "service",
+        "definition": "envelope:cloud_depository"
+      },
+      "envelope:service_letter_meaning": "envelope:cloud_depository/expansion_request"
+    },
+    "count": 1,
+    "id": "envelope:service_letter"
+  }
+}

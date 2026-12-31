@@ -40,7 +40,7 @@ PHASE = {
     "cold": dict(early_spring="winter", mid_spring="winter", late_spring="spring", early_summer="spring",
                  mid_summer="summer", late_summer="summer", early_autumn="early_autumn", mid_autumn="autumn",
                  late_autumn="late_autumn", early_winter="winter", mid_winter="winter", late_winter="winter"),
-    "mid": dict(early_spring=("winter", "spring"), mid_spring="spring", late_spring=("spring", "summer"),
+    "mid": dict(early_spring="winter", mid_spring="spring", late_spring=("spring", "summer"),
                 early_summer="summer", mid_summer="summer", late_summer="summer", early_autumn="early_autumn",
                 mid_autumn="autumn", late_autumn="late_autumn", early_winter="winter", mid_winter="winter", late_winter="winter"),
     "warm": dict(early_spring="spring", mid_spring=("spring", "summer"), late_spring="summer", early_summer="summer",
@@ -149,8 +149,9 @@ def wet_from(eid):
     return (month - 2) % 12
 
 
-def moves(eid, prof, leaves_of):
-    """{species: (from, to)} for evergreens that share a leaf block with deciduous species in this region."""
+def moves(eid, prof, leaves_of, choices=None):
+    """{species: (from, to)} for evergreens that share a leaf block with deciduous species in this region. choices(species) names the
+    leaf blocks of its own wood, or None where any will do."""
     P = db.plants(); ever = {}
     for L in ("trees", "shrubs") + tuple(db.TINT_LAYERS):
         for p, wt in (prof.get(L) or {}).items():
@@ -165,11 +166,16 @@ def moves(eid, prof, leaves_of):
         for p in evs:
             if P[p]["kind"] != "tree" or len(leaves_of(p)) != 1: continue   # only inline single-leaf features can be rewritten
             conifer = any(k in p for k in CONIFER)
-            to = "biomesoplenty:pine_leaves" if conifer else "minecraft:dark_oak_leaves"
-            if to in used_dec: to = "biomesoplenty:fir_leaves" if conifer else "minecraft:mangrove_leaves"
-            if to in used_dec: continue
-            out[p] = (lb, to)
+            own = choices and choices(p)
+            to = next((b for b in own or (("biomesoplenty:pine_leaves", "biomesoplenty:fir_leaves") if conifer
+                                          else ("minecraft:dark_oak_leaves", "minecraft:mangrove_leaves")) if b not in used_dec), None)
+            if to: out[p] = (lb, to)
     return out
+
+
+def hand_blocks(eid):
+    """The leaf blocks a region has a hand-authored palette for."""
+    return {k for k, v in (_load()["hand"].get(eid) or {}).items() if k != "grass" and isinstance(v, dict)}
 
 
 def expand(pal, subs):
@@ -188,7 +194,16 @@ def expand(pal, subs):
     return out
 
 
-def palettes(eid, prof, leaves_of):
+def wintry(pal, phase, winter):
+    """A hand palette for grass that says nothing of January and February: blending on to spring would green them a month or
+    two early. Where winters are cold grass stays as in mid winter through January and has only begun to turn in February."""
+    if phase == "warm" and winter != "snow" or phase == "tropical" or "all" in pal or "mid_winter" not in pal: return pal
+    spring = next((pal[s] for s in SUB[1:6] if s in pal), None)
+    if spring is None: return pal
+    return {"late_winter": pal["mid_winter"], "early_spring": mix(pal.get("late_winter", pal["mid_winter"]), spring, .15), **pal}
+
+
+def palettes(eid, prof, leaves_of, choices=None):
     """({block or "grass": [colour or "bare"] * 12 or 6}, tropical, moves) for one region."""
     P = db.plants(); ph, w, gw = classes(eid)
     hand = _load()["hand"].get(eid)
@@ -197,7 +212,7 @@ def palettes(eid, prof, leaves_of):
     tropical = ph == "tropical" or (hand or {}).get("regime") == "tropical"
     if tropical and ph != "tropical": ph = "tropical"
     subs = TROP if tropical else SUB; pmap = PHASE[ph]
-    mv = moves(eid, prof, leaves_of)
+    mv = moves(eid, prof, leaves_of, choices)
     out = {}
     grass = [(grass_track(g, gw), wt) for g, wt in (prof.get("ground") or {}).items() if P[g]["form"] == "grass" and wt > 0]
     if grass: out["grass"] = [mean([(key_at(t, pmap[s]), wt) for t, wt in grass]) for s in subs]
@@ -214,6 +229,6 @@ def palettes(eid, prof, leaves_of):
         if None not in v: out[lb] = v
     for k, v in (hand or {}).items():
         if k == "regime" or not isinstance(v, dict): continue
-        e = expand(v, subs)
+        e = expand(wintry(v, ph, gw) if k == "grass" else v, subs)
         if e and (k == "grass" or k in out): out[k] = e
     return {k: [needles(k, c) for c in v] for k, v in out.items()}, tropical, mv

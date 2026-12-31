@@ -16,6 +16,102 @@
     "elysium_flora:thin_mangrove_log",
     "elysium_flora:thin_stripped_mangrove_log",
     "elysium_flora:thin_cherry_log",
-    "elysium_flora:thin_stripped_cherry_log"
+    "elysium_flora:thin_stripped_cherry_log",
+    {
+      "id": "elysium_flora:thin_pine_log",
+      "required": false
+    },
+    {
+      "id": "elysium_flora:thin_stripped_pine_log",
+      "required": false
+    },
+    {
+      "id": "elysium_flora:thin_fir_log",
+      "required": false
+    },
+    {
+      "id": "elysium_flora:thin_stripped_fir_log",
+      "required": false
+    },
+    {
+      "id": "elysium_flora:thin_willow_log",
+      "required": false
+    },
+    {
+      "id": "elysium_flora:thin_stripped_willow_log",
+      "required": false
+    },
+    {
+      "id": "elysium_flora:thin_mahogany_log",
+      "required": false
+    },
+    {
+      "id": "elysium_flora:thin_stripped_mahogany_log",
+      "required": false
+    },
+    {
+      "id": "elysium_flora:thin_palm_log",
+      "required": false
+    },
+    {
+      "id": "elysium_flora:thin_stripped_palm_log",
+      "required": false
+    },
+    {
+      "id": "elysium_flora:thin_dead_log",
+      "required": false
+    },
+    {
+      "id": "elysium_flora:thin_stripped_dead_log",
+      "required": false
+    },
+    {
+      "id": "elysium_flora:thin_maple_log",
+      "required": false
+    },
+    {
+      "id": "elysium_flora:thin_stripped_maple_log",
+      "required": false
+    },
+    {
+      "id": "elysium_flora:thin_cypress_log",
+      "required": false
+    },
+    {
+      "id": "elysium_flora:thin_stripped_cypress_log",
+      "required": false
+    },
+    {
+      "id": "elysium_flora:thin_redwood_log",
+      "required": false
+    },
+    {
+      "id": "elysium_flora:thin_stripped_redwood_log",
+      "required": false
+    },
+    {
+      "id": "elysium_flora:thin_hemlock_log",
+      "required": false
+    },
+    {
+      "id": "elysium_flora:thin_stripped_hemlock_log",
+      "required": false
+    },
+    {
+      "id": "elysium_flora:thin_yucca_palm_log",
+      "required": false
+    },
+    {
+      "id": "elysium_flora:thin_stripped_yucca_palm_log",
+      "required": false
+    },
+    "elysium_flora:thin_aspen_log",
+    "elysium_flora:thin_stripped_aspen_log",
+    "elysium_flora:thin_larch_log",
+    "elysium_flora:thin_stripped_larch_log",
+    "elysium_flora:thin_elm_log",
+    "elysium_flora:thin_stripped_elm_log",
+    "elysium_flora:thin_beech_log",
+    "elysium_flora:thin_stripped_beech_log"
   ]
 }

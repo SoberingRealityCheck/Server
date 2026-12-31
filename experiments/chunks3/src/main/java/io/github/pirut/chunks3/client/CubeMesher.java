@@ -66,16 +66,19 @@ final class CubeMesher {
     static final List<ChunkSectionLayer> LAYERS = List.of(ChunkSectionLayer.values());
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
 
-    /** Copied on the client thread; the worker only reads it. */
+    /** Copied on the client thread; the worker only reads it. {@code skies}: the tops as {@link OpenSky} has them, to light it by. */
     record Snapshot(long key, int version, int cx, int cy, int cz,
                     @Nullable PalettedContainer<BlockState>[] states, @Nullable PalettedContainerRO<Holder<Biome>>[] biomes,
-                    @Nullable int[][] tops, float camX, float camY, float camZ, CardinalLighting cardinalLighting,
+                    @Nullable int[][] tops, @Nullable int[][] skies, float camX, float camY, float camZ, CardinalLighting cardinalLighting,
                     boolean ambientOcclusion, boolean cutoutLeaves, boolean farLeaves, Map<BlockPos, BlockEntity> blockEntities,
                     @Nullable Object2IntMap<BlockState> shaderIds) {}
 
     /** {@code extended}: the vertices again in a shader pack's format, or null without a pack. */
-    /** @param casting how many of the indices, from the first, cast shadows */
-    record Layer(int index, MeshData mesh, ByteBufferBuilder memory, @Nullable ByteBuffer extended, int casting) {}
+    /**
+     * @param casting how many of the indices, from the first, cast shadows
+     * @param groups  the quads by the way they face, or null when they are in the order built
+     */
+    record Layer(int index, MeshData mesh, ByteBufferBuilder memory, @Nullable ByteBuffer extended, int casting, @Nullable FaceGroups groups) {}
     /** {@code leaves}: whether there are any, and {@code farLeaves}: whether they are meshed as {@link FarLeaves} does. {@code moving}: see {@link MovingTextures}. */
     record Built(long key, int version, List<Layer> layers, byte[] light, boolean leaves, boolean farLeaves, List<TextureAtlasSprite> moving) {
         void free() { for (Layer layer : layers) { layer.mesh.close(); layer.memory.close(); MemoryUtil.memFree(layer.extended); } }
@@ -89,7 +92,7 @@ final class CubeMesher {
     private static final boolean SKIP_BURIED = !"false".equals(System.getProperty("chunks3.cubes.skipBuried"));
 
     static Built build(Snapshot s) {
-        CubeLight.Field field = CubeLight.light(s.states, s.tops, s.cy, CubeLight.FAST_LIGHT);
+        CubeLight.Field field = CubeLight.light(s.states, s.skies, s.cy, CubeLight.FAST_LIGHT);
         View view = new View(s, field);
         NearShaders.skipExtension(true);
         FarLeaves.meshing(s.farLeaves);
@@ -187,9 +190,11 @@ final class CubeMesher {
             if (LAYERS.get(i) == ChunkSectionLayer.TRANSLUCENT) {
                 mesh.sortQuads(memory[i], VertexSorting.byDistance(s.camX - x0, s.camY - y0, s.camZ - z0));
             }
+            // Translucent quads are sorted by distance instead.
+            FaceGroups groups = spans == null || !FaceGroups.ON || LAYERS.get(i) == ChunkSectionLayer.TRANSLUCENT ? null : new FaceGroups();
             ByteBuffer extended = spans == null ? null
-                    : NearShaders.extend(mesh.vertexBuffer(), mesh.drawState().vertexCount(), spans[i]);
-            layers.add(new Layer(i, mesh, memory[i], extended, spans == null ? 0 : NearShaders.casting(spans[i]) / 4 * 6));
+                    : NearShaders.extend(mesh.vertexBuffer(), mesh.drawState().vertexCount(), spans[i], groups);
+            layers.add(new Layer(i, mesh, memory[i], extended, spans == null ? 0 : NearShaders.casting(spans[i]) / 4 * 6, groups));
         }
         return layers;
     }

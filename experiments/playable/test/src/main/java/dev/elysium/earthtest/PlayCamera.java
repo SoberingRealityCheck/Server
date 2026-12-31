@@ -16,6 +16,7 @@ import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.levelgen.WorldOptions;
@@ -25,13 +26,15 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
  * -Dearthtest.new=NAME: makes a new world from the title screen as a player would, says where it starts and how long the land
  * takes, then visits -Dearthtest.places=name,x,z,up,yaw,pitch;... For each it logs the loading time and the frame rate over
  * -Dearthtest.seconds (20) and takes a picture into screenshots/. Ends in RESULT PASS and closes the game; with
- * -Dearthtest.stay=true it leaves the game open.
+ * -Dearthtest.stay=true it leaves the game open. -Dearthtest.end=yaw,pitch;... is for worlds that start in the End: it looks round
+ * there instead.
  */
 public final class PlayCamera implements ClientModInitializer {
     private static final int LONGEST = Integer.getInteger("earthtest.wait", 6000), SECONDS = Integer.getInteger("earthtest.seconds", 20);
 
     private final String name = System.getProperty("earthtest.new");
     private final String[] places = System.getProperty("earthtest.places", "").isBlank() ? new String[0] : System.getProperty("earthtest.places").split(";");
+    private static final String[] LOOKS = System.getProperty("earthtest.end", "").isBlank() ? new String[0] : System.getProperty("earthtest.end").split(";");
     private final long[] frames = new long[SECONDS * 1000];
     private int step = -1, ticks, still, frame;
     private long since, measuring;
@@ -56,6 +59,7 @@ public final class PlayCamera implements ClientModInitializer {
         }
         IntegratedServer server = game.getSingleplayerServer();
         if (game.level == null || game.player == null || server == null) return;
+        if (LOOKS.length > 0 && game.level.dimension() == Level.END) { look(game); return; }
         if (!(CubicLevel.of(game.level) instanceof ClientCubeWorld cubes)) {
             SurvivalTest.log("FAIL the new world is not the Earth: " + game.level.dimensionType());
             end(game, false);
@@ -107,6 +111,18 @@ public final class PlayCamera implements ClientModInitializer {
 
     private String label() { return step == 0 ? "start" : places[step - 1].split(",")[0]; }
     private long millis() { return (System.nanoTime() - since) / 1_000_000; }
+
+    /** Where a mod that starts players in the End has put them: a picture in each direction asked for, as they stand. */
+    private void look(Minecraft game) {
+        int at = ++ticks - 400;
+        if (at < 0 || at % 100 != 0 && at % 100 != 60) return;
+        String[] way = LOOKS[Math.min(at / 100, LOOKS.length - 1)].split(",");
+        if (at / 100 >= LOOKS.length) { end(game, true); return; }
+        if (at % 100 == 0) { game.player.setYRot(Float.parseFloat(way[0])); game.player.setXRot(Float.parseFloat(way[1])); return; }
+        SurvivalTest.log("in the End at " + game.player.blockPosition().toShortString() + " on " + game.level.getBlockState(game.player.blockPosition().below()) + ", "
+                + game.level.getMaxY() + " high, holding " + game.player.getMainHandItem() + ", health " + game.player.getHealth() + ", seeing " + game.level.getChunkSource().getLoadedChunksCount() + " chunks");
+        Screenshot.grab(game.gameDirectory, "end_" + at / 100 + ".png", game.gameRenderer.mainRenderTarget(), 1, saved -> {});
+    }
 
     private void report(Minecraft game) {
         if (frame > 2) {

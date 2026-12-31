@@ -31,6 +31,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BiFunction;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
@@ -227,13 +228,15 @@ public class AtlasScreen extends GuiComponent implements AtlasRenderer {
 
 		this.player = Minecraft.getInstance().player;
 		this.dim = Minecraft.getInstance().level.dimension();
+		boolean tallWorld = dev.elysium.map.CubicWorld.is(Level.OVERWORLD);
 		updateAtlasData();
+		// The zoom first, because a position is kept in pixels.
+		if (tallWorld ? !zoomKept || zoomKeptIn != dim : !AntiqueAtlas.CONFIG.keepZoom) resetZoom();
+		zoomKept = tallWorld;
+		zoomKeptIn = dim;
 		if (!AntiqueAtlas.CONFIG.keepOffset) {
 			playerBookmark.setSelected(true);
 			setMapPosition(player.getBlockX(), player.getBlockZ());
-		}
-		if (!AntiqueAtlas.CONFIG.keepZoom) {
-			resetZoom();
 		}
 	}
 
@@ -360,6 +363,7 @@ public class AtlasScreen extends GuiComponent implements AtlasRenderer {
 			return markerModal.mouseClicked(event, doubled);
 		}
 		if (super.mouseClicked(event, doubled)) return true;
+		if (mouseState > GLFW.GLFW_MOUSE_BUTTON_2 && control(k -> k.matchesMouse(event))) return true; // Left and right belong to the map itself.
 
 		// If clicked on the map, start dragging
 		if (state.is(NORMAL) && hoveredLandmark != null && hoveredLandmark.contains(LandmarkComponentTypes.POS) && !hoveredLandmark.owner().equals(WorldLandmarks.GLOBAL) && SurveyorClient.canModify(hoveredLandmark.owner()) && mouseState == GLFW.GLFW_MOUSE_BUTTON_2) {
@@ -425,7 +429,7 @@ public class AtlasScreen extends GuiComponent implements AtlasRenderer {
 					if ((newScale / (double) oldScale) >= 1) break;
 				}
 			} else if (oldScale < newScale) {
-				while (zoomOut(false, (1 << AntiqueAtlas.CONFIG.maxTileChunks))) {
+				while (zoomOut(false, (1 << AntiqueAtlas.CONFIG.widestTile))) {
 					oldScale *= 2;
 					if ((newScale / (double) oldScale) <= 1) break;
 				}
@@ -438,26 +442,35 @@ public class AtlasScreen extends GuiComponent implements AtlasRenderer {
 
 	@Override
 	public boolean keyPressed(KeyEvent event) {
-		if ((AntiqueAtlasKeybindings.ATLAS_KEYMAPPING.matches(event) && this.markerModal.getParent() == null)) {
+		if (event.key() == GLFW.GLFW_KEY_ESCAPE) {
 			onClose();
 			return true;
 		}
-		switch (event.key()) {
-			case GLFW.GLFW_KEY_UP -> navigateMap(0, NAVIGATE_STEP);
-			case GLFW.GLFW_KEY_DOWN -> navigateMap(0, -NAVIGATE_STEP);
-			case GLFW.GLFW_KEY_LEFT -> navigateMap(NAVIGATE_STEP, 0);
-			case GLFW.GLFW_KEY_RIGHT -> navigateMap(-NAVIGATE_STEP, 0);
-			case GLFW.GLFW_KEY_EQUAL, GLFW.GLFW_KEY_KP_ADD -> zoomIn(true, (16 << AntiqueAtlas.CONFIG.maxTilePixels));
-			case GLFW.GLFW_KEY_MINUS, GLFW.GLFW_KEY_KP_SUBTRACT -> zoomOut(true, (1 << AntiqueAtlas.CONFIG.maxTileChunks));
-			case GLFW.GLFW_KEY_TAB -> {
-				List<ResourceKey<Level>> regKeys = AntiqueAtlas.CONFIG.dimensions.getOrder(minecraft.getConnection());
-				if (regKeys.contains(dim)) changeDim(regKeys.get((regKeys.size() + regKeys.indexOf(dim) + 1) % regKeys.size()));
-			}
-			case GLFW.GLFW_KEY_ESCAPE -> onClose();
+		if (markerModal.getParent() != null) return super.keyPressed(event); // The keys are for writing the marker's name.
+		if (control(k -> k.matches(event))) return true;
+		switch (event.key()) { // The number pad works too, whatever the keys are set to.
+			case GLFW.GLFW_KEY_KP_ADD -> zoomIn(true, (16 << AntiqueAtlas.CONFIG.maxTilePixels));
+			case GLFW.GLFW_KEY_KP_SUBTRACT -> zoomOut(true, (1 << AntiqueAtlas.CONFIG.widestTile));
 			default -> {
 				return super.keyPressed(event);
 			}
 		}
+		return true;
+	}
+
+	/** Does what the pressed key or mouse button is set to do. False if it is set to nothing here. */
+	private boolean control(Predicate<KeyMapping> pressed) {
+		if (pressed.test(AntiqueAtlasKeybindings.ATLAS_KEYMAPPING)) onClose();
+		else if (pressed.test(AntiqueAtlasKeybindings.NORTH)) navigateMap(0, NAVIGATE_STEP);
+		else if (pressed.test(AntiqueAtlasKeybindings.SOUTH)) navigateMap(0, -NAVIGATE_STEP);
+		else if (pressed.test(AntiqueAtlasKeybindings.WEST)) navigateMap(NAVIGATE_STEP, 0);
+		else if (pressed.test(AntiqueAtlasKeybindings.EAST)) navigateMap(-NAVIGATE_STEP, 0);
+		else if (pressed.test(AntiqueAtlasKeybindings.ZOOM_IN)) zoomIn(true, (16 << AntiqueAtlas.CONFIG.maxTilePixels));
+		else if (pressed.test(AntiqueAtlasKeybindings.ZOOM_OUT)) zoomOut(true, (1 << AntiqueAtlas.CONFIG.widestTile));
+		else if (pressed.test(AntiqueAtlasKeybindings.NEXT_DIMENSION)) {
+			List<ResourceKey<Level>> regKeys = AntiqueAtlas.CONFIG.dimensions.getOrder(minecraft.getConnection());
+			if (regKeys.contains(dim)) changeDim(regKeys.get((regKeys.size() + regKeys.indexOf(dim) + 1) % regKeys.size()));
+		} else return false;
 		return true;
 	}
 
@@ -468,7 +481,7 @@ public class AtlasScreen extends GuiComponent implements AtlasRenderer {
 		if (markerModal.getParent() == null && dy != 0) {
 			int direction = scrollSteps.step(dy, System.currentTimeMillis());
 			if (direction == 0) return true;
-			if ((direction > 0 ? zoomIn(true, (16 << AntiqueAtlas.CONFIG.maxTilePixels)) : zoomOut(true, 1 << AntiqueAtlas.CONFIG.maxTileChunks)) && (isMouseOverMap || isDragging)) { // Keep mouse over the same block.
+			if ((direction > 0 ? zoomIn(true, (16 << AntiqueAtlas.CONFIG.maxTilePixels)) : zoomOut(true, 1 << AntiqueAtlas.CONFIG.widestTile)) && (isMouseOverMap || isDragging)) { // Keep mouse over the same block.
 				double xOffset = (getGuiX() + MAP_BORDER_WIDTH + (double) mapWidth / 2 - mouseX) * direction;
 				double yOffset = (getGuiY() + MAP_BORDER_HEIGHT + (double) mapHeight / 2 - mouseY) * direction;
 				if (Math.abs(xOffset) > 5 || Math.abs(yOffset) > 5) { // Stay centered if mouse is roughly in the center (e.g. on a centered player pin)
@@ -556,6 +569,10 @@ public class AtlasScreen extends GuiComponent implements AtlasRenderer {
 		updateScaleBookmark();
 	}
 
+	private dev.elysium.map.PlaceNames.Place placeAt(int x, int z) {
+		return dim == Level.OVERWORLD ? worldAtlasData.surface().placeAt(x, z) : worldAtlasData.places().at(x >> 4, z >> 4);
+	}
+
 	public void navigateMap(int dx, int dy) {
 		mapOffsetX += dx;
 		mapOffsetY += dy;
@@ -568,8 +585,8 @@ public class AtlasScreen extends GuiComponent implements AtlasRenderer {
 	}
 
 	public void setMapPosition(int x, int z) {
-		mapOffsetX = (int) (-x * getPixelsPerBlock());
-		mapOffsetY = (int) (-z * getPixelsPerBlock());
+		mapOffsetX = -x * getPixelsPerBlock();
+		mapOffsetY = -z * getPixelsPerBlock();
 	}
 
 	public void setTargetPosition(ColumnPos pos) {
@@ -589,8 +606,9 @@ public class AtlasScreen extends GuiComponent implements AtlasRenderer {
 		int tileSizeBlocks = (tileChunks * 16 * 16) / tilePixels;
 		int defaultTileSizeBlocks = 16;
 		int rulerSizeBlocks = (int) (tileSizeBlocks / getEffectiveScale());
+		boolean metres = dev.elysium.map.CubicWorld.is(Level.OVERWORLD) && dim == Level.OVERWORLD;
 		resetScaleBookmark.setLabel(Component.literal(
-			rulerSizeBlocks == 16 | rulerSizeBlocks >= 32 ? "%dc".formatted(rulerSizeBlocks / 16) : "%db".formatted(rulerSizeBlocks)).withStyle(
+			metres ? rulerSizeBlocks < 1000 ? "%dm".formatted(rulerSizeBlocks) : "%dkm".formatted(Math.round(rulerSizeBlocks / 1000.0)) : rulerSizeBlocks == 16 | rulerSizeBlocks >= 32 ? "%dc".formatted(rulerSizeBlocks / 16) : "%db".formatted(rulerSizeBlocks)).withStyle(
 			tileSizeBlocks < defaultTileSizeBlocks ? ChatFormatting.DARK_RED : tileSizeBlocks == defaultTileSizeBlocks ? ChatFormatting.BLACK : ChatFormatting.DARK_BLUE
 		));
 	}
@@ -627,8 +645,28 @@ public class AtlasScreen extends GuiComponent implements AtlasRenderer {
 		return true;
 	}
 
+	/** Chunks to a tile when the map of a world one block to the metre is first opened: about 25 km across the page. */
+	private static final int OPENING_TILE = 32;
+	/** Whether such a world's zoom is one the player left it at. */
+	private static boolean zoomKept;
+	/** Where that was: 200 blocks of the overworld are one of the Nether's, so a zoom for one is no use in the other. */
+	private static ResourceKey<Level> zoomKeptIn;
+	/** The same for the Nether: about 1,200 blocks across the page. */
+	private static final int OPENING_TILE_NETHER = 4;
+
+	/** Forgets the zoom, on leaving a world. */
+	public static void forgetZoom() {
+		zoomKept = false;
+	}
+
 	@SuppressWarnings("StatementWithEmptyBody")
 	public void resetZoom() {
+		if (dim != Level.END && dev.elysium.map.CubicWorld.is(Level.OVERWORLD)) {
+			int opening = dim == Level.NETHER ? OPENING_TILE_NETHER : OPENING_TILE;
+			while (tileChunks > opening) zoomIn(false, 16);
+			while (tileChunks < opening) zoomOut(false, opening);
+			return;
+		}
 		if (zoomIn(true, 8)) {
 			while (zoomIn(false, 8)) ;
 		} else if (zoomOut(true, 1)) {
@@ -673,7 +711,8 @@ public class AtlasScreen extends GuiComponent implements AtlasRenderer {
 		}
 		context.pose().pushMatrix();
 		context.pose().translate(getGuiX(), getGuiY());
-		float markerScale = getEffectiveScale() * (tilePixels / 16.0F);
+		// Marks shrink as the map zooms out, to half their size at 128 chunks a tile.
+		float markerScale = getEffectiveScale() * (tilePixels / 16.0F) * Math.max(0.5F, 1 - (31 - Integer.numberOfLeadingZeros(tileChunks)) / 14.0F);
 
 		Map<UUID, PlayerSummary> friends = AntiqueAtlas.getOrderedFriends();
 
@@ -748,7 +787,7 @@ public class AtlasScreen extends GuiComponent implements AtlasRenderer {
 				boolean hovering = hoveredLandmark == landmark && markerModal.getParent() == null;
 				boolean editable = !landmark.owner().equals(WorldLandmarks.GLOBAL) && SurveyorClient.canModify(landmark.owner());
 				BiFunction<Double, Double, Float> alpha = (x, y) -> state.is(PLACING_MARKER) || (state.is(DELETING_MARKER) && !editable) || (hovering && x <= MAP_BORDER_WIDTH || x >= mapWidth + MAP_BORDER_WIDTH || y <= MAP_BORDER_HEIGHT || y >= mapHeight + MAP_BORDER_HEIGHT) ? 0.5f : 1.0f;
-				renderMarker(context, landmark, texture, alpha, editable, hovering, markerScale);
+				if (!worldAtlasData.isSketched(landmark)) renderMarker(context, landmark, texture, alpha, editable, hovering, markerScale);
 			});
 		}
 
@@ -792,8 +831,8 @@ public class AtlasScreen extends GuiComponent implements AtlasRenderer {
 		// The running head of the page: the place under the cursor, or else where the player stands.
 		if (markerModal.getParent() == null) {
 			dev.elysium.map.PlaceNames.Place place = isMouseOverMap
-				? worldAtlasData.places().at(screenXToWorldX(mouseX) >> 4, screenYToWorldZ(mouseY) >> 4)
-				: dim.equals(player.level().dimension()) ? worldAtlasData.places().at(player.chunkPosition().x(), player.chunkPosition().z()) : null;
+				? placeAt(screenXToWorldX(mouseX), screenYToWorldZ(mouseY))
+				: dim.equals(player.level().dimension()) ? placeAt(player.getBlockX(), player.getBlockZ()) : null;
 			if (place != null && !Minecraft.getInstance().hasAltDown()) {
 				context.centeredText(font, place.name, getGuiX() + bookWidth / 2, getGuiY() - 11, 0xFFF2E2BC);
 			}

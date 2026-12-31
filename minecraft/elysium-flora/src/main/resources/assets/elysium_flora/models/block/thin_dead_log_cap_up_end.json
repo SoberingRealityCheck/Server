@@ -1,0 +1,7 @@
+{
+  "parent": "elysium_flora:block/template_thin_log_cap_up_end",
+  "textures": {
+    "side": "biomesoplenty:block/dead_log",
+    "end": "biomesoplenty:block/dead_log_top"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "elysium_flora:block/template_thin_log_cap_south_bark",
+  "textures": {
+    "side": "elysium_flora:block/beech_thin_fold",
+    "end": "elysium_flora:block/beech_log_top"
+  }
+}

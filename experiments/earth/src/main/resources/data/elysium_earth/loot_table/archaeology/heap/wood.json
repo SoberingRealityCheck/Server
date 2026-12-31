@@ -1,0 +1,45 @@
+{
+ "type": "minecraft:archaeology",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:stick",
+     "weight": 4
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:feather",
+     "weight": 3
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:flint",
+     "weight": 3
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:arrow",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:stone_axe",
+     "weight": 2,
+     "functions": [
+      {
+       "function": "minecraft:set_damage",
+       "damage": {
+        "type": "minecraft:uniform",
+        "min": 0.1,
+        "max": 0.5
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

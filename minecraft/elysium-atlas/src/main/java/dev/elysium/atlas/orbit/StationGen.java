@@ -923,6 +923,25 @@ public final class StationGen {
     }
 
     /** Where the old world took its power: chains down into a gold basin, and eight tanks piped to it. */
+    /**
+     * Two rings of catwalk over the works, carried by beams from the wall: what the lineman swings under. None crosses
+     * the south bearing, where the vent up stands.
+     */
+    private void gantry(Room r) {
+        int y = r.floor + 13;
+        for (int x = -r.a; x <= r.a; x++)
+            for (int z = -r.a; z <= r.a; z++) {
+                double d = Math.hypot(x, z), deg = Math.floorMod((long) Math.round(Math.toDegrees(Math.atan2(z, x))), 360L);
+                double spoke = Math.abs(deg / 45 - Math.round(deg / 45)) * Math.PI / 4 * d;
+                boolean south = Math.abs(deg - 90) < 22;
+                boolean ring = Math.abs(d - 22) < 1.6 || Math.abs(d - 46) < 1.6;
+                boolean beam = !south && spoke < 1.2 && d > 22 && d <= r.a;
+                if (south && d > 24 && d < 40) continue;                    // clear of the lift's well
+                if (ring || beam) blk(x, y, z, ring && Math.abs(d - Math.round(d / 22) * 22) < 0.5 ? TRIM : TILE);
+                if (beam && d % 8 < 1) blk(x, y + 1, z, SLAB_LOW);
+            }
+    }
+
     private void draw(Room r) {
         int spring = r.floor + 28;
         shell(r, spring, 16);
@@ -973,6 +992,7 @@ public final class StationGen {
             }
             for (int y = 1; y < 9; y++) blk((int) Math.round(13 * Math.cos(a)), r.floor + y, (int) Math.round(13 * Math.sin(a)), WALL);
         }
+        gantry(r);
         // great wheels on the four walls
         for (int side = 0; side < 4; side++) {
             int cy = r.floor + 16;

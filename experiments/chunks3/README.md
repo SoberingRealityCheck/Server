@@ -27,5 +27,37 @@ Quick loop: `-Dchunks3test.watch=FILE` keeps the test game open after its shots;
 Runs on an Apple M4 Pro without shaders (about 190 fps at 2560x1440). Left out: most hooks into other mods.
 
 Sable and Create Aeronautics (airships) work in cubic levels (`compat/SableCompat`, `mixin/compat/Sable*` and
-`Simulated*`). While Sable is installed a cubic level reports Y -64 to 319, the room its ship plots need. Air pressure
+`Simulated*`). While Sable is installed a cubic level reports Y -64 to 319, the room its ship plots need. Create asks the level
+for that range before it takes a block up, so `compat/CreateAssemblyMixin` answers with the cubes' own: without it no train,
+piston or bearing could be assembled above 319. Air pressure
 falls by the real atmosphere's scale height, 8.4 km (`dimension_physics` data).
+
+## Changing the generator or the map under a world
+
+A world keeps the land players visited. Each visited 16 by 16 column has a note of its ground, water and sky top
+(`explored/` in the dimension's folder, `gen/Explored.java`), with the edition that made it: a checksum of the mods and
+datapacks and the map's version. The generator keeps to the notes, so rock, air and the far view made later fit the saved
+ground. New land leans to meet land of another edition over 48 to 192 blocks. Treetops, and ruins of up to 256 columns that
+a player saw one end of, are saved whole once players have left.
+
+A new kind of ruin or landform would appear in a line across land that players know. Its rule can ask `older("kind", x, z,
+reach)`: whether a column within reach was visited before the world first had that kind. The first edition with it is noted in
+`explored/since.txt`, and visited places stay without it for good.
+
+Check it with `experiments/earth/tools/joins.py` (raised, lowered and slightly different maps).
+
+Before a release that changes the generator, plants, structures or the map, run `experiments/earth/tools/audit.py` on a copy of
+the live save, once with the live build and once with the new one (`--before`). It takes about eight minutes a run and says what
+would come out differently inside visited land (which stays as saved) and up to 192 blocks beside it. "Not kept as noted" must be 0,
+"tops not in the save" near 0. In a cloud thread, `cloudflare/earth/nearby.py` stands in for the tile service.
+
+When trees change their wood, those cut by the edge of visited land would come out in two woods. `retree.py` in the same folder
+gives the trees of visited land the new wood too, block for block, on a stopped world's files: run `audit.py --changes` on one copy of
+the save with the live build and with the new one, `sites.py` if a list of builds is needed, `retree.py plan`, then `retree.py apply` on the newest save. What players placed, cut or
+planted is left alone, and `--undo` turns the trees back on any later save. `sites.py` lists where players have built. `remake.py`
+forgets visited land outside a list of columns, so that all of it is made again; that loses its animals and dropped items.
+
+Not to be changed in a world meant to last: its seed, the map projection and Y scale, the sea level (`sea_level.txt`), and
+the names of blocks and biomes, as saved cubes lose what they can't find. Not covered: the Nether, a river that moves
+sideways (it ends in a bank), towns, sunken courts, gates and workshops whose place or height changes near visited land,
+colours and plants (they change in a line), and land visited before the notes existed.

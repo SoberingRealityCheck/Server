@@ -9,7 +9,7 @@ ashe_juniper_shrub:
   leaf_note: Dark green to grey-green scale leaves.
   range: Edwards Plateau (Hill Country).
   look: Low multi-stemmed cedar brush.
-  render: 'tree("spruce_log", "wilderwild:cypress_leaves", straight(1, 1, 0), bushf(2, 2, 1))'
+  render: 'tree("wilderwild:cypress_log", "wilderwild:cypress_leaves", straight(1, 1, 0), bushf(2, 2, 1))'
   sapling: spruce_sapling
 agarita:
   name: Agarita
@@ -186,7 +186,7 @@ alligator_juniper:
   leaf_note: Blue-grey to grey-green scale leaves.
   range: Sierra Madre Occidental and Madrean woodlands.
   look: Stout juniper with checkered bark.
-  render: 'tree("spruce_log", "spruce_leaves", forking(2, 1, 1), blob(2, 2, 0))'
+  render: 'tree("wilderwild:cypress_log", "terrestria:cypress_leaves", forking(2, 1, 1), blob(2, 2, 0))'
   sapling: spruce_sapling
 
 mexican_pinyon:
@@ -199,7 +199,7 @@ mexican_pinyon:
   leaf_note: Short olive to dark green needles.
   range: Mexican highlands and the sky islands.
   look: Small round nut pine.
-  render: 'tree("spruce_log", "spruce_leaves", straight(3, 2, 0), blob(2, 3, 0))'
+  render: 'tree("biomesoplenty:pine_log", "biomesoplenty:pine_leaves", straight(3, 2, 0), blob(2, 3, 0))'
   sapling: spruce_sapling
 
 arizona_cypress:
@@ -211,7 +211,7 @@ arizona_cypress:
   leaf_note: Grey-green scale leaves.
   range: Canyon bottoms of the Sierra Madre and sky islands.
   look: Narrow conical canyon tree.
-  render: 'tree("spruce_log", "spruce_leaves", straight(8, 3, 0), sprucef(U(1, 2), U(1, 2), U(2, 3)))'
+  render: 'tree("wilderwild:cypress_log", "biomesoplenty:cypress_leaves", straight(8, 3, 0), sprucef(U(1, 2), U(1, 2), U(2, 3)))'
   sapling: spruce_sapling
 
 pointleaf_manzanita:
@@ -357,7 +357,7 @@ ocote_pine:
   leaf_note: Stiff mid to dark green needles, mostly in threes.
   range: Pine-oak forests of the Sierra Madre Oriental and the other Mexican highlands.
   look: Medium pine with a rounded crown on a shorter trunk.
-  render: 'tree("spruce_log", "spruce_leaves", straight(6, 2, 0), blob(3, 3, 0))'
+  render: 'tree("biomesoplenty:pine_log", "biomesoplenty:pine_leaves", straight(6, 2, 0), blob(3, 3, 0))'
   sapling: spruce_sapling
 
 witch_hazel:
@@ -403,4 +403,4 @@ fraser_fir:
   render: 'ref("elysium_flora:fraser_fir")'
   crown_area: 35
   sapling: biomesoplenty:fir_sapling
-  stand_in: Elysium model, spruce wood, Biomes O' Plenty fir leaves; about 1 in 7 is a dead grey snag.
+  stand_in: "Elysium model; about 1 in 7 is a dead grey snag."

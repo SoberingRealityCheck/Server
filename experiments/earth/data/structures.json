@@ -3,6 +3,8 @@
   "surface": 0.4,
   "ancient_cities_about": "The deep dark and one ancient city lie under each metro area of at least this many people (metros.json, published figures), so that players can look the places up.",
   "ancient_cities_from": 5000000,
+  "gone_about": "Villages with people are rare finds here (castles.json, haven), so these sets are left out, but for places within sight of land visited before that was decided. There they keep their share below.",
+  "gone": ["minecraft:villages", "terralith:rare_village", "joshie:village_ocean"],
   "keep": {
     "minecraft:villages": 0.6,
     "terralith:rare_village": 0.5,

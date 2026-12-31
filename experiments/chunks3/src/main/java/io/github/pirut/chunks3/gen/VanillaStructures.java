@@ -105,6 +105,8 @@ final class VanillaStructures {
         default boolean wants(Holder<StructureSet> set) { return true; }
         /** Whether a set's structure may start in a chunk its placement chose; {@code deep} ones lie at fixed depths. */
         default boolean keeps(Holder<StructureSet> set, boolean deep, int chunkX, int chunkZ) { return true; }
+        /** Whether a chunk column was visited before the world's generator or map changed. */
+        default boolean old(int cx, int cz) { return false; }
         int ground(int x, int z);
         int water(int x, int z);
         Holder<Biome> biome(int x, int y, int z);
@@ -154,6 +156,8 @@ final class VanillaStructures {
     private final ConcurrentHashMap<Long, Optional<Start>> starts = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<Long, List<Start>> columns = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<Long, CompletableFuture<Long2ObjectOpenHashMap<Patch>>> overlays = new ConcurrentHashMap<>();
+    /** Structures laid out before. Pieces remember what they placed (a temple its chests), so the next layout needs new ones. */
+    private final Set<Long> laidOut = ConcurrentHashMap.newKeySet();
     /** Copies of deep starts moved to real heights, for vanilla's checks of what lies inside a structure. */
     private final ConcurrentHashMap<Long, StructureStart> realStarts = new ConcurrentHashMap<>();
     @Nullable private Frame view;
@@ -391,7 +395,7 @@ final class VanillaStructures {
         StringBuilder text = new StringBuilder();
         long cube = SectionPos.asLong(x >> 4, y >> 4, z >> 4);
         for (Start start : column(x >> 4, z >> 4)) {
-            Long2ObjectOpenHashMap<Patch> overlay = overlay(start);
+            Long2ObjectOpenHashMap<Patch> overlay = known(() -> overlay(start), new Long2ObjectOpenHashMap<>());
             int blocks = 0, entities = 0;
             for (Patch patch : overlay.values()) { blocks += patch.at.length; entities += patch.entities.size(); }
             Patch here = overlay.get(cube);
@@ -534,7 +538,44 @@ final class VanillaStructures {
                 }
             box = new BoundingBox(box.minX(), Math.min(box.minY(), low - 48), box.minZ(), box.maxX(), Math.max(box.maxY(), high + 32), box.maxZ());
         }
+        if (!kind.deep && cut(box)) return null;
         return new Start(kind.index, chunkX, chunkZ, made, frame, box);
+    }
+
+    /**
+     * Whether a box lies partly in land visited before a change. Whatever stood there then was saved whole
+     * ({@link #wholes}), so this one is new, and only the part outside that land would be built.
+     */
+    private boolean cut(BoundingBox box) {
+        int old = 0, all = 0;
+        for (int z = box.minZ() >> 4; z <= box.maxZ() >> 4; z++) for (int x = box.minX() >> 4; x <= box.maxX() >> 4; x++) {
+            all++;
+            if (host.old(x, z)) old++;
+        }
+        return old > 0 && old < all;
+    }
+
+    /** The highest block of the surface structures over a chunk column, or the lowest int. */
+    int top(int cx, int cz) {
+        int top = Integer.MIN_VALUE;
+        for (Start start : column(cx, cz)) if (!kinds.get(start.kind).deep) top = Math.max(top, start.reach.maxY());
+        return top;
+    }
+
+    /** The surface structures reaching a chunk column. */
+    List<CubeGenerator.Whole> wholes(int cx, int cz) {
+        List<CubeGenerator.Whole> found = new ArrayList<>();
+        for (Start start : column(cx, cz)) {
+            if (kinds.get(start.kind).deep) continue;
+            it.unimi.dsi.fastutil.longs.LongArrayList covered = new it.unimi.dsi.fastutil.longs.LongArrayList();
+            for (int z = start.reach.minZ() >> 4; z <= start.reach.maxZ() >> 4; z++) for (int x = start.reach.minX() >> 4; x <= start.reach.maxX() >> 4; x++)
+                covered.add(io.github.pirut.chunks3.CubeKey.column(x, z));
+            BoundingBox box = start.start.getBoundingBox().moved(0, start.frame.shift, 0);
+            // Those that drop onto the ground only as they are placed don't know their height; they stand within what is saved with the ground.
+            boolean placed = Math.abs(box.getCenter().getY() - host.ground(box.getCenter().getX(), box.getCenter().getZ())) < 128;
+            found.add(new CubeGenerator.Whole(covered, placed ? box.minY() >> 4 : Integer.MAX_VALUE, placed ? box.maxY() >> 4 : Integer.MIN_VALUE));
+        }
+        return found;
     }
 
     /**
@@ -580,8 +621,14 @@ final class VanillaStructures {
             if (future == null) {
                 future = mine;
                 try {
-                    mine.complete(build(start));
+                    mine.complete(build(laidOut.add(key) ? start : anew(start)));
                 } catch (RuntimeException | LinkageError e) {
+                    if (host.missingData(e)) {
+                        // Land still downloading: nobody gets a cube without the structure, and whoever asked tries again.
+                        overlays.remove(key, mine);
+                        mine.completeExceptionally(e);
+                        throw e;
+                    }
                     LOGGER.warn("Cubic world: structure {} failed to place at chunk {}, {}",
                             level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getKey(start.start.getStructure()), start.chunkX, start.chunkZ, e);
                     mine.complete(new Long2ObjectOpenHashMap<>());
@@ -589,6 +636,12 @@ final class VanillaStructures {
             }
         }
         return future.join();
+    }
+
+    /** The same start with pieces that have placed nothing yet: the seed decides them, so they come out alike. */
+    private Start anew(Start start) {
+        Start made = makeStart(kinds.get(start.kind), start.chunkX, start.chunkZ);
+        return made == null ? start : made;
     }
 
     private Long2ObjectOpenHashMap<Patch> build(Start start) {

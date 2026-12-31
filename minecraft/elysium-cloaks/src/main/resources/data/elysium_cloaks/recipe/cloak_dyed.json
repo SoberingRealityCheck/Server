@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_dye",
+  "dye": "#minecraft:dyes",
+  "group": "cloak_dyed",
+  "result": {
+    "id": "elysium_cloaks:cloak"
+  },
+  "target": "elysium_cloaks:cloak"
+}

@@ -34,3 +34,13 @@ species:
     title: Lizard
     text: >-
       Basks on warm rock in the morning and slips into cracks when you come near.
+  "elysium_moments:pronghorn":
+    title: Pronghorn
+    latin: Antilocapra americana
+    text: >-
+      It keeps to the open flats between the mesas, where nothing can come near unseen.
+  "elysium_moments:crane":
+    title: Sandhill crane
+    latin: Antigone canadensis
+    text: >-
+      Tall and grey with a bare red crown. It comes down from the north to winter along the Rio Grande, and feeds in the open fields by day.

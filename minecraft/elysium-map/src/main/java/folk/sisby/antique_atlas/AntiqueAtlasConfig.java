@@ -51,9 +51,9 @@ public class AntiqueAtlasConfig extends WrappedConfig {
 
 	@Comment("The maximum number of chunks to represent as a tile, as a power of 2")
 	@Comment("Effectively the 'minimum zoom'")
-	@Comment("0: 1x1 chunk = 1 tile | 6: 64x64 chunks = 1 tile")
-	@IntegerRange(min = 0, max = 9)
-	public int maxTileChunks = 7;
+	@Comment("0: 1x1 chunk = 1 tile | 6: 64x64 chunks = 1 tile | 12: 4096x4096 chunks = 1 tile, a third of North America on a page")
+	@IntegerRange(min = 0, max = 13)
+	public int widestTile = 12;
 
 	@Comment("The maximum size to render a tile at, as a power of 2 multiplier")
 	@Comment("Effectively the 'maximum zoom'")
@@ -96,6 +96,15 @@ public class AntiqueAtlasConfig extends WrappedConfig {
 			.put("minecraft:the_end", 0)
 			.build();
 
+		/** In a world one block to the metre a block of the Nether is 200 of the overworld, whatever an older file says. */
+		private int scale(String dimension) {
+			if (dev.elysium.map.CubicWorld.is(Level.OVERWORLD)) {
+				if (dimension.equals("minecraft:overworld")) return 200;
+				if (dimension.equals("minecraft:the_nether")) return 1;
+			}
+			return scales.get(dimension);
+		}
+
 		public List<ResourceKey<Level>> getOrder(ClientPacketListener handler) {
 			List<ResourceKey<Level>> dims = new ArrayList<>(SurveyorClient.getSummaries(handler).keySet().stream().sorted(Comparator.comparing(ResourceKey::toString)).toList());
 			dims.removeIf(WorldAtlasData::isEmpty);
@@ -109,7 +118,7 @@ public class AntiqueAtlasConfig extends WrappedConfig {
 			dims.removeIf(WorldAtlasData::isEmpty);
 			scales.keySet().removeIf(v -> handler.levels().stream().noneMatch(d -> d.identifier().toString().equals(v)));
 			dims.stream().filter(dim -> !scales.containsKey(dim.identifier().toString())).forEach(dim -> scales.put(dim.identifier().toString(), 0));
-			return dims.stream().collect(Collectors.toMap(k -> k, k -> scales.get(k.identifier().toString())));
+			return dims.stream().collect(Collectors.toMap(k -> k, k -> scale(k.identifier().toString())));
 		}
 	}
 }

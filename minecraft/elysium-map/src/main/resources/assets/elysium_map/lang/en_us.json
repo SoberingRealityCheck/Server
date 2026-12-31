@@ -1,6 +1,11 @@
 {
 	"item.elysium_map.atlas": "Atlas",
 	"message.elysium_map.no_atlas": "You need an atlas to open the map",
+	"map.elysium_map.castle": "Fallen castle",
+	"map.elysium_map.village": "Walled village",
+	"map.elysium_map.hall": "Great hall",
+	"map.elysium_map.battlefield": "Battlefield",
 	"biome.elysium_atlas.ice_line": "Ice Line",
-	"biome.elysium_atlas.hanging_city": "Hanging City"
+	"biome.elysium_atlas.hanging_city": "Hanging City",
+	"biome.elysium_atlas.folded_ground": "Folded Ground"
 }

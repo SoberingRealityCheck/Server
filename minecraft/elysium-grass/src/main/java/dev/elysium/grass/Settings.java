@@ -13,14 +13,16 @@ final class Settings {
     float density = 1.0F;
     /** Blocks from the camera at which the last tufts are gone. */
     int distance = 96;
-    /** Let grass hang over the open sides of grass blocks, so steps read as slopes. */
-    boolean steps = true;
     /** Fewer, wider tufts beyond a third of the distance. */
     boolean wideFar = true;
     /** Thin tufts out as one over the distance. Off: the older, slower fall. */
     boolean taper = true;
     /** Share of tufts kept where grass closes over the ground, each a little wider to make up for it. */
     float closed = 0.7F;
+    /** Cut each tuft's picture to its outline, so less that is clear gets drawn. Off: whole squares, to compare. */
+    boolean trim = true;
+    /** Share of a tuft's height left out at the foot past the nearest ring where grass closes over the ground, since nearer grass hides it. */
+    float raise = 0F;
     /** Solid blades a tuft in the nearest ring, in place of a see-through picture. 0: pictures everywhere. */
     int stems = 0;
     /** Draw short and tall grass plants as taller bunches of the same blades, where tufts grow. */
@@ -71,6 +73,7 @@ final class Settings {
         s.density = Math.clamp(s.density, 0.0F, 4.0F);
         s.distance = Math.clamp(s.distance, 16, 256);
         s.closed = Math.clamp(s.closed, 0.3F, 1.0F);
+        s.raise = Math.clamp(s.raise, 0F, 0.5F);
         s.stems = Math.clamp(s.stems, 0, 32);
         return s;
     }

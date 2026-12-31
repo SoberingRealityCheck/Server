@@ -1,6 +1,11 @@
 package dev.elysium.atlas.nether;
 
 import com.mojang.serialization.MapCodec;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
@@ -42,7 +47,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.Set;
 import java.util.function.Function;
 
-/** The slag terraces' own blocks. All can be carried home but the crust, which only breaks. */
+/** The slag terraces' own blocks. All can be carried home; the crust and the metal seams need silk touch. */
 public final class SlagBlocks {
     private SlagBlocks() {}
 
@@ -106,13 +111,28 @@ public final class SlagBlocks {
         }
     }
 
-    /** A skin over a burnt-out hollow. Walk on it and it gives way a moment later; sneak and it holds. */
+    /**
+     * A skin over a burnt-out hollow. Walk on it and it gives way a moment later; sneak and it holds. What fell in crusts
+     * over again by itself, so a way across is never lost to those who come after.
+     */
     public static final class Crust extends Block {
-        Crust(Properties p) { super(p); }
+        /** Fallen in: nothing to see or stand on until it has closed again. */
+        public static final BooleanProperty OPEN = BooleanProperty.create("open");
+        private static final int CLOSES = 900;
+
+        Crust(Properties p) {
+            super(p);
+            registerDefaultState(stateDefinition.any().setValue(OPEN, false));
+        }
+
+        @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(OPEN); }
+        @Override protected RenderShape getRenderShape(BlockState state) { return state.getValue(OPEN) ? RenderShape.INVISIBLE : RenderShape.MODEL; }
+        @Override protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) { return state.getValue(OPEN) ? Shapes.empty() : Shapes.block(); }
+        @Override protected boolean canBeReplaced(BlockState state, BlockPlaceContext context) { return state.getValue(OPEN) || super.canBeReplaced(state, context); }
 
         @Override
         public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
-            if (level instanceof ServerLevel && !entity.isSteppingCarefully() && entity instanceof LivingEntity
+            if (level instanceof ServerLevel && !state.getValue(OPEN) && !entity.isSteppingCarefully() && entity instanceof LivingEntity
                     && !level.getBlockTicks().hasScheduledTick(pos, this)) {
                 level.scheduleTick(pos, this, 8);
                 level.playSound(null, pos, SoundEvents.TUFF_BREAK, SoundSource.BLOCKS, 0.8f, 0.6f);
@@ -121,10 +141,19 @@ public final class SlagBlocks {
 
         @Override
         protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-            level.destroyBlock(pos, false);
+            if (state.getValue(OPEN)) {
+                // not while anyone is in the gap
+                if (level.getEntities((Entity) null, new AABB(pos).inflate(0.3, 1, 0.3), e -> e instanceof LivingEntity).isEmpty()) level.setBlock(pos, defaultBlockState(), 3);
+                else level.scheduleTick(pos, this, 60);
+                return;
+            }
+            level.levelEvent(2001, pos, Block.getId(state));      // the sound and dust of a block breaking
+            level.setBlock(pos, state.setValue(OPEN, true), 3);
+            level.scheduleTick(pos, this, CLOSES + random.nextInt(400));
             for (Direction d : Direction.Plane.HORIZONTAL) {     // the break spreads, unevenly
                 BlockPos next = pos.relative(d);
-                if (level.getBlockState(next).is(this) && random.nextFloat() < 0.4f && !level.getBlockTicks().hasScheduledTick(next, this))
+                BlockState there = level.getBlockState(next);
+                if (there.is(this) && !there.getValue(OPEN) && random.nextFloat() < 0.4f && !level.getBlockTicks().hasScheduledTick(next, this))
                     level.scheduleTick(next, this, 3 + random.nextInt(6));
             }
         }

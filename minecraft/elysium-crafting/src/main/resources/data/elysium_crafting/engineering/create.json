@@ -1,0 +1,58 @@
+{
+  "machines": [
+    "create:crafting/kinetics/",
+    "create:white_sail",
+    "create:crafting/schematics/",
+    "create:crafting/curiosities/",
+    "create:crafting/appliances/",
+    "elysium_crafting:aviation_station",
+    "elysium_crafting:mech_workshop",
+    "simulated:"
+  ],
+  "logistics": [
+    "create:crafting/logistics/",
+    "create:crafting/kinetics/filter",
+    "create:crafting/kinetics/package_filter",
+    "create:crafting/kinetics/attribute_filter",
+    "create:crafting/appliances/filter_clear",
+    "create:crafting/appliances/package_filter_clear",
+    "create:crafting/appliances/attribute_filter_clear"
+  ],
+  "building": [
+    "create:",
+    "create:crafting/copper/",
+    "create:crafting/palettes/"
+  ],
+  "parts": [
+    "create:crafting/materials/"
+  ],
+  "gadgets": [
+    "elysium_gear:",
+    "elysium_sentry:"
+  ],
+  "airships": [
+    "aeronautics:"
+  ],
+  "flight": [
+    "simulated:steering_wheel",
+    "simulated:throttle_lever",
+    "simulated:altitude_sensor",
+    "simulated:gimbal_sensor",
+    "simulated:velocity_sensor",
+    "simulated:navigation_table",
+    "simulated:white_symmetric_sail"
+  ],
+  "vehicles": [
+    "offroad:"
+  ],
+  "crafting": [
+    "create:crafting/appliances/book",
+    "create:crafting/appliances/dough",
+    "create:crafting/appliances/item_frame",
+    "create:crafting/appliances/name_tag",
+    "create:crafting/appliances/slime_ball",
+    "create:crafting/curiosities/cake",
+    "create:crafting/curiosities/minecart_coupling",
+    "elysium_gear:glider_upgrade_template_copy"
+  ]
+}

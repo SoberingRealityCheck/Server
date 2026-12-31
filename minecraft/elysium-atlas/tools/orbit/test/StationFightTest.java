@@ -271,6 +271,10 @@ public class StationFightTest implements ModInitializer {
                 check("inside the hall", on(() -> foes.get().stream().allMatch(m -> Math.hypot(m.getX(), m.getZ()) <= radius)),
                         on(() -> foes.get().stream().map(m -> (int) Math.hypot(m.getX(), m.getZ())).toList()));
                 float before = on(() -> (float) player.getStats().getValue(net.minecraft.stats.Stats.CUSTOM.get(net.minecraft.stats.Stats.DAMAGE_RESISTED)));
+                boolean linemen = on(() -> foes.get().stream().anyMatch(m -> m.getType().toShortString().equals("lineman")));
+                if (linemen) check("a lineman gets up onto the catwalks", until(300, () -> foes.get().stream()
+                        .anyMatch(m -> m.getType().toShortString().equals("lineman") && m.getY() > v.getY() + 5)),
+                        on(() -> foes.get().stream().filter(m -> m.getType().toShortString().equals("lineman")).map(m -> (int) (m.getY() - v.getY())).toList()));
                 ticks(300);
                 float after = on(() -> (float) player.getStats().getValue(net.minecraft.stats.Stats.CUSTOM.get(net.minecraft.stats.Stats.DAMAGE_RESISTED)));
                 check("they attack", after > before, before + " -> " + after);

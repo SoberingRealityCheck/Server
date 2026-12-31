@@ -31,6 +31,7 @@ public final class ElysiumGuide implements ModInitializer {
     @Override
     public void onInitialize() {
         Guide.load();
+        Study.load();
         ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, id("guidebook"));
         Registry.register(BuiltInRegistries.ITEM, key, new GuidebookItem(new Item.Properties().setId(key).stacksTo(1)));
         PROGRESS = AttachmentRegistry.create(id("progress"), b -> b.persistent(Progress.CODEC).copyOnDeath()
@@ -39,6 +40,7 @@ public final class ElysiumGuide implements ModInitializer {
         LEARNED = AttachmentRegistry.create(id("learned"), b -> b.persistent(Learned.CODEC).copyOnDeath());
         PayloadTypeRegistry.clientboundPlay().registerLarge(Net.Pages.TYPE, Net.Pages.CODEC, 8 << 20);
         PayloadTypeRegistry.serverboundPlay().register(Net.Read.TYPE, Net.Read.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(Net.Glimpse.TYPE, Net.Glimpse.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Net.Focus.TYPE, Net.Focus.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Net.Captured.TYPE, Net.Captured.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Net.Here.TYPE, Net.Here.CODEC);
@@ -48,6 +50,7 @@ public final class ElysiumGuide implements ModInitializer {
         ServerLifecycleEvents.SERVER_STARTED.register(Workshop::load);
         ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resources, success) -> { Workshop.load(server); Apprentice.reload(); });
         ServerPlayNetworking.registerGlobalReceiver(Net.Read.TYPE, (p, ctx) -> Apprentice.read(ctx.player()));
+        ServerPlayNetworking.registerGlobalReceiver(Net.Glimpse.TYPE, (p, ctx) -> Recorder.glimpse(ctx.player(), p));
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
             Recorder.forget(handler.getPlayer());
             Apprentice.forget(handler.getPlayer());

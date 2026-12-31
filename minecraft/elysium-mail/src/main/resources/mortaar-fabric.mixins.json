@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "package": "io.github.mortuusars.mortaar.fabric.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "minVersion": "0.8",
+  "client": [
+    "item_application.FabricAbstractContainerScreenMixin"
+  ],
+  "mixins": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

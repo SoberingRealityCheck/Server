@@ -23,6 +23,8 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -49,7 +51,7 @@ public class SurvivalTest implements ModInitializer {
     EmbeddedChannel wire;
 
     /** Whether this is the test to run: others that build on it have a switch of their own. */
-    boolean wanted() { return System.getProperty("earthtest.shops") == null && !Boolean.getBoolean("earthtest.machines") && !Boolean.getBoolean("earthtest.surface") && !Boolean.getBoolean("geartest") && !Boolean.getBoolean("earthtest.map") && System.getProperty("earthtest.seasons") == null && System.getProperty("earthtest.court") == null && System.getProperty("earthtest.far") == null && System.getProperty("earthtest.town") == null && System.getProperty("earthtest.join") == null && !Boolean.getBoolean("earthtest.bonfire") && System.getProperty("earthtest.travel") == null && System.getProperty("earthtest.town") == null; }
+    boolean wanted() { return System.getProperty("earthtest.capital") == null && !Boolean.getBoolean("earthtest.latelight") && System.getProperty("earthtest.homes") == null && System.getProperty("earthtest.nether") == null && System.getProperty("earthtest.lethe") == null && !Boolean.getBoolean("timbertest") && !Boolean.getBoolean("earthtest.nearspawn") && !Boolean.getBoolean("earthtest.weather") && !Boolean.getBoolean("earthtest.daylight") && !Boolean.getBoolean("earthtest.newcomer") && !Boolean.getBoolean("earthtest.goto") && System.getProperty("earthtest.spawns") == null && System.getProperty("earthtest.shops") == null && System.getProperty("earthtest.dig") == null && System.getProperty("earthtest.masts") == null && !Boolean.getBoolean("earthtest.machines") && !Boolean.getBoolean("earthtest.surface") && !Boolean.getBoolean("geartest") && !Boolean.getBoolean("earthtest.map") && System.getProperty("earthtest.seasons") == null && System.getProperty("earthtest.court") == null && System.getProperty("earthtest.domain") == null && System.getProperty("earthtest.far") == null && System.getProperty("earthtest.town") == null && System.getProperty("earthtest.join") == null && !Boolean.getBoolean("earthtest.bonfire") && !Boolean.getBoolean("earthtest.passage") && System.getProperty("earthtest.travel") == null && System.getProperty("earthtest.villages") == null && System.getProperty("earthtest.power") == null; }
 
     /** What the player reports each tick instead of standing still, while a test moves them. */
     volatile Runnable moves;
@@ -233,7 +235,7 @@ public class SurvivalTest implements ModInitializer {
         BlockPos pad = on(() -> { cubes().loadAround(base); return new BlockPos(base.getX(), level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, base.getX(), base.getZ()) + 1, base.getZ()); });
         run("gamemode creative");
         goTo(pad);
-        pad(pad, 12, 12);
+        pad(pad, 12, 40);           // clear of the crowns of tall trees about it
 
         section("heights and light", () -> {
             check("getHeight is the floor's top", on(() -> level().getHeight(Heightmap.Types.MOTION_BLOCKING, pad.getX(), pad.getZ())) == pad.getY(), pad);
@@ -259,6 +261,18 @@ public class SurvivalTest implements ModInitializer {
             on(() -> { level().setBlockAndUpdate(crop.below(), Blocks.FARMLAND.defaultBlockState().setValue(net.minecraft.world.level.block.FarmlandBlock.MOISTURE, 7)); level().setBlockAndUpdate(crop, Blocks.WHEAT.defaultBlockState()); return null; });
             run("gamerule random_tick_speed 3000");
             check("wheat grows by random ticks", until(400, () -> level().getBlockState(crop).is(Blocks.WHEAT) && level().getBlockState(crop).getValue(net.minecraft.world.level.block.CropBlock.AGE) > 2), at(crop));
+            BlockPos vine = pad.offset(6, 3, 6);
+            for (Block berries : List.of(Blocks.CAVE_VINES, Blocks.CAVE_VINES_PLANT)) {
+                set(vine.above(), Blocks.STONE);
+                on(() -> level().setBlock(vine, berries.defaultBlockState().setValue(net.minecraft.world.level.block.CaveVines.BERRIES, true), 2));
+                String picked = on(() -> {
+                    try { net.minecraft.world.level.block.CaveVines.use(null, level().getBlockState(vine), level(), vine); } catch (RuntimeException e) { return e.toString(); }
+                    return level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new AABB(vine).inflate(3)).stream().map(e -> e.getItem().toString()).toList().toString();
+                });
+                check("glow berries can be picked", picked.contains("glow_berries"), picked);
+                run("kill @e[type=item]");
+            }
+            set(vine, Blocks.AIR); set(vine.above(), Blocks.AIR);
             BlockPos sapling = pad.offset(8, 0, 8);
             on(() -> { level().setBlockAndUpdate(sapling.below(), Blocks.DIRT.defaultBlockState()); level().setBlockAndUpdate(sapling, Blocks.OAK_SAPLING.defaultBlockState()); return null; });
             check("sapling grows into a tree", until(600, () -> level().getBlockState(sapling).is(Blocks.OAK_LOG)), at(sapling));
@@ -278,6 +292,30 @@ public class SurvivalTest implements ModInitializer {
             run("summon item " + (hopper.getX() + 0.5) + " " + (hopper.getY() + 1.2) + " " + (hopper.getZ() + 0.5) + " {Item:{id:\"minecraft:diamond\",count:3}}");
             check("hopper fills a chest", until(100, () -> level().getBlockEntity(hopper.below()) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity chest
                     && chest.countItem(net.minecraft.world.item.Items.DIAMOND) == 3), "3 diamonds");
+        });
+
+        section("in water and lava", () -> {
+            BlockPos tank = pad.offset(-8, 0, 5), feet = tank.offset(1, 0, 1);
+            String box = (tank.getX() - 1) + " " + tank.getY() + " " + (tank.getZ() - 1) + " " + (tank.getX() + 3) + " " + (tank.getY() + 3) + " " + (tank.getZ() + 3);
+            String inside = tank.getX() + " " + tank.getY() + " " + tank.getZ() + " " + (tank.getX() + 2) + " " + (tank.getY() + 2) + " " + (tank.getZ() + 2);  // under a lid, or it runs out
+            run("fill " + box + " minecraft:glass");
+            run("fill " + inside + " minecraft:water");
+            goTo(feet);
+            check("a player is in water", until(40, player::isInWater), at(feet));
+            check("with their head under", until(40, player::isUnderWater), on(player::getEyePosition));
+            check("a sprint there becomes a swim", on(() -> { player.getAbilities().flying = false; player.setSprinting(true); player.updateSwimming(); return player.isSwimming(); }), on(player::getPose));
+            on(() -> { player.setSprinting(false); player.updateSwimming(); return null; });
+            goTo(pad);
+            check("and is dry again outside", until(40, () -> !player.isInWater()), at(pad));
+            var cow = on(() -> EntityTypes.COW.spawn(level(), feet, EntitySpawnReason.COMMAND));
+            check("a cow floats up", until(200, () -> cow.getY() > feet.getY() + 1), on(cow::position));
+            on(() -> { cow.discard(); return null; });
+            run("fill " + inside + " minecraft:air");  // lava let into water turns to obsidian
+            run("fill " + inside + " minecraft:lava");
+            var other = on(() -> EntityTypes.COW.spawn(level(), feet, EntitySpawnReason.COMMAND));
+            check("lava burns", until(100, () -> other.isInLava() && other.getHealth() < other.getMaxHealth()), on(other::getHealth) + " in " + at(feet));
+            on(() -> { other.discard(); return null; });
+            run("fill " + box + " minecraft:air");
         });
 
         section("mining and building", () -> {

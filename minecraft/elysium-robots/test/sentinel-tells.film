@@ -1,0 +1,21 @@
+# What a sentinel's heavy gun and its missile look like from where they are aimed: a man-high view, 24 blocks off.
+hud off
+do gamemode spectator @a
+do gamerule spawn_mobs false
+do gamerule advance_time false
+do time set 3500
+hills 4 1.2
+wait 60
+cam 6.5 -57.2 2.2 -14 -57 0
+wait 120
+put prey minecraft:villager 4.5 0.5 90 noai tough
+put sentinel elysium_robots:sentinel -18.5 0.5 -90
+fov 70
+reel gun 60 2
+do kill @e[type=elysium_robots:sentinel]
+wait 30
+put still elysium_robots:sentinel -18.5 0.5 -90 noai
+cam 13 -57.2 6 -6 -51 -1
+wait 30
+missile still prey
+reel missile 64 2

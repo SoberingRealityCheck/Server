@@ -8,5 +8,7 @@
  {"region": 346, "below": 2100, "latitude": [33.7, 37], "use": 429,
   "why": "Foothills of the Sandias, the Mogollon Rim and the San Francisco Peaks: pinon-juniper and grama below about 2,100 m, ponderosa above"},
  {"region": 346, "below": 1650, "latitude": [31, 33.7], "use": 428,
-  "why": "Foot of the Sacramento, Guadalupe and Gila ranges: desert scrub runs up to the first junipers"}
+  "why": "Foot of the Sacramento, Guadalupe and Gila ranges: desert scrub runs up to the first junipers"},
+ {"region": 359, "below": 300, "latitude": [37.88, 38.38], "longitude": [-123.1, -122.7], "use": 425,
+  "why": "Point Reyes and the Marin and Tomales hills: coastal prairie and scrub, tan from June, with trees only in the draws. The redwoods stand east and north of it"}
 ]

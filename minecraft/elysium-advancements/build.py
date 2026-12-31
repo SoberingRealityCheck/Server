@@ -21,7 +21,7 @@ import icons
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / "overrides" / "mods" / "elysium_advancements.jar"
 BIOMES = HERE.parent / "elysium-atlas" / "src" / "main" / "resources" / "data" / "elysium" / "worldgen" / "biome"
-VERSION = "0.4.0"
+VERSION = "0.6.1"
 NS = "elysium"
 TAB = "field"  # ids are elysium:field/<key>
 
@@ -108,6 +108,33 @@ def region(name):
     return crit("location", player=[me(location={"biomes": f"#{NS}:region/{name}"})])
 
 
+# --- grass ------------------------------------------------------------------
+# What Matcha makes tinder from, with two sticks. Only a hoe or shears bring them home.
+TINDER = ["minecraft:short_grass", "minecraft:fern", "minecraft:bush"]
+
+
+def turf():
+    """The game's own table for grass blocks, plus a handful of grass when dug with a hoe.
+
+    Most of the tall grass in sight is drawn on the grass block by elysium_grass and is no block of its own, so
+    this is what a hoe finds when a player swings at it. It never fails, unlike a real plant, which gives wheat seeds
+    one time in eight."""
+    hoe = {"condition": "minecraft:match_tool", "predicate": {"items": "#minecraft:hoes"}}
+    silk = {"condition": "minecraft:match_tool", "predicate": {"predicates": {"minecraft:enchantments": [
+        {"enchantments": "minecraft:silk_touch", "levels": {"min": 1}}]}}}
+
+    def item(name, *conditions):
+        return {"type": "minecraft:item", "name": name, **({"conditions": list(conditions)} if conditions else {})}
+
+    def first_of(*children, conditions=()):
+        return {"rolls": 1, "entries": [{"type": "minecraft:alternatives", "children": list(children)}],
+                **({"conditions": list(conditions)} if conditions else {})}
+
+    return {"type": "minecraft:block", "random_sequence": "minecraft:blocks/grass_block", "pools": [
+        first_of(item("minecraft:grass_block", silk), item("minecraft:dirt", {"condition": "minecraft:survives_explosion"})),
+        first_of(item("minecraft:short_grass"), conditions=[hoe])]}
+
+
 # --- icons ------------------------------------------------------------------
 # An icon is an item id, or one of these. Both only change how a sheet of paper is drawn, so a missing
 # mod or picture costs the icon and not the advancement.
@@ -147,6 +174,21 @@ ADVANCEMENTS = [
     ("trail/field_guide", "trail/atlas",
      "Dedicated Journalist", "Craft the Field Guide from a book and a feather",
      "elysium_guide:guidebook", "task", ["elysium_guide"], {"guide": crafted("elysium_guide:guidebook")}),
+
+    # Off the Atlas and not the Field Guide, so it shows from the start: Matcha's first fire needs it.
+    ("trail/touch_grass", "trail/atlas",
+     "Touch Grass", "Break tall grass with a hoe, then craft it with two sticks to start a fire",
+     "minecraft:tall_grass", "task", [], {"grass": has(TINDER)}),
+
+    # Offering Estus turns the campfire into its own block before the game asks what the ash was used on.
+    ("trail/bonfire", "trail/touch_grass",
+     "Bonfire Lit",
+     "Use Estus Ash on a lit campfire, then touch it with an empty hand to respawn there",
+     drawn("bonfire"), "goal", ["elysium_atlas"],
+     {"kindled": crit("item_used_on_block", location=[
+         {"condition": "minecraft:location_check",
+          "predicate": {"block": {"blocks": "elysium_atlas:kindled_campfire"}}},
+         {"condition": "minecraft:match_tool", "predicate": {"items": "#elysium_atlas:kindling"}}])}),
 
     # On the trail
     ("trail/under_the_stars", START,
@@ -336,6 +378,8 @@ def files() -> dict[str, dict | bytes]:
             adv["display"]["hidden"] = True
         adv["criteria"] = criteria
         out[f"{data}/advancement/{TAB}/{key}.json"] = adv
+
+    out["data/minecraft/loot_table/blocks/grass_block.json"] = turf()
 
     assets = f"assets/{NS}"
     for name in icons.ICONS:

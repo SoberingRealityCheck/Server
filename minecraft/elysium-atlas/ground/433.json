@@ -8,7 +8,7 @@
   "joint": 30,
   "blocks": ["minecraft:granite", "minecraft:dripstone_block", "minecraft:light_gray_terracotta", "minecraft:tuff", "minecraft:smooth_basalt"]
  },
- "scree_blocks": ["minecraft:gravel", "elysium_flora:desert_earth", "minecraft:gravel"],
+ "scree_blocks": ["elysium_flora:stony_desert", "elysium_flora:desert_earth", "elysium_flora:stony_desert"],
  "badlands": {
   "gullied": [4, 9],
   "max_slope": 22,
@@ -21,7 +21,7 @@
  "wet": {
   "distance": 12,
   "rise": 2,
-  "blocks": ["minecraft:sand", "minecraft:gravel"]
+  "blocks": ["minecraft:sand", "elysium_flora:granite_sand"]
  },
  "facing": {
   "min_slope": 12,

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_sign_rot_3",
+  "textures": {
+    "all": "elysium_flora:block/elm_sign",
+    "particle": "elysium_flora:block/elm_planks"
+  }
+}

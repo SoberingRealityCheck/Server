@@ -73,10 +73,16 @@ public final class SeasonPalettes {
         if (colour(biome, state.getBlock(), level) == bare) return 1F;
         int sub = now(level).sub();
         if (r.wetFrom() >= 0 || sub > 0 && sub < 9 || !brown(p[10]) || brown(p[4])) return 0F; // in leaf now, or no autumn at all
-        return sub == 9 ? SHED_EARLY : SHED;
+        return sub == 9 ? SHED_EARLY : grey(p[10]) ? 1F : SHED;
     }
 
     private static boolean brown(int c) { return c != -1 && (c >> 16 & 255) > (c >> 8 & 255); }
+
+    /** Some regions give bare crowns a grey of their own instead of "bare". Dead leaves are a stronger brown: beech is 0.38. */
+    private static boolean grey(int c) {
+        int r = c >> 16 & 255, b = c & 255;
+        return r - b < 0.25F * r;
+    }
 
     private static Region region(Holder<Biome> h) {
         if (regions == null) load();

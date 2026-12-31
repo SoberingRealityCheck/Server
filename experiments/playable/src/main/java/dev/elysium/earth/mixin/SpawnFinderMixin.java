@@ -12,15 +12,13 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Players joining for the first time, or dying without a bed, land on the cubes' ground. */
+/** Players joining for the first time land on the cubes' ground. See {@link RespawnFinderMixin} for those who die without a bed. */
 @Mixin(PlayerSpawnFinder.class)
 abstract class SpawnFinderMixin {
     @Inject(method = "findSpawn", at = @At("HEAD"), cancellable = true)
     private static void elysium$onEarth(ServerLevel level, BlockPos spawn, CallbackInfoReturnable<CompletableFuture<Vec3>> info) {
         ServerCubeWorld cubes = EarthSpawn.cubes(level);
         if (cubes == null) return;
-        // The login thread waits for the land, not the game.
-        if (!level.getServer().isSameThread()) EarthSpawn.ready(cubes, spawn.getX(), spawn.getZ(), 16);
-        info.setReturnValue(level.getServer().submit(() -> EarthSpawn.near(level, cubes, spawn)));
+        info.setReturnValue(EarthSpawn.find(level, cubes, spawn));
     }
 }

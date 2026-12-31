@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "#elysium_forage:aspen_logs",
+    "minecraft:potion"
+  ],
+  "result": {
+    "id": "elysium_forage:bark_tea",
+    "count": 1
+  }
+}

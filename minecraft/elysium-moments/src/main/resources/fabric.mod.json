@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "elysium_moments",
+  "version": "${version}",
+  "name": "Elysium Moments",
+  "description": "Rare sightings with real natural history behind them: a bull elk bugling at an autumn dawn, a pronghorn herd wheeling as one, hundreds of cranes leaving their winter roost. Needed on both sides: it adds entities.",
+  "authors": ["Elysium pack"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.elysium.moments.ElysiumMoments"],
+    "client": ["dev.elysium.moments.client.ElysiumMomentsClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.0",
+    "fabric-api": "*",
+    "minecraft": "~26.2",
+    "elysium_atlas": "*",
+    "elysium_guide": ">=0.2.0"
+  }
+}

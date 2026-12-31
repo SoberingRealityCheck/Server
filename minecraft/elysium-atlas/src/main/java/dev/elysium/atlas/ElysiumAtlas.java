@@ -82,6 +82,10 @@ public final class ElysiumAtlas implements ModInitializer {
         Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "star_cavern"),
                 new dev.elysium.atlas.nether.StarCavernFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
         dev.elysium.atlas.nether.SporeBlocks.register();
+        Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "loose_rock"),
+                new dev.elysium.atlas.nether.LooseRockFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
+        Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "loose_bits"),
+                new dev.elysium.atlas.nether.LooseBitsFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
         Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "spore_field"),
                 new dev.elysium.atlas.nether.SporeFieldFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
         Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "great_roots"),
@@ -100,6 +104,7 @@ public final class ElysiumAtlas implements ModInitializer {
                 new dev.elysium.atlas.nether.SlagFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
         dev.elysium.atlas.nether.StarBirds.register();
         dev.elysium.atlas.nether.Lethe.register();
+        dev.elysium.atlas.nether.NetherBiomeSource.spread();
         ServerLifecycleEvents.SERVER_STARTING.register(server -> {
             Variants.bind(server.registryAccess());
             boolean on = usesAtlas(server);

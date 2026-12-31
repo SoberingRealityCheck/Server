@@ -19,7 +19,7 @@ import net.minecraft.world.phys.AABB;
 /**
  * The station's last stand: what the old world's machines throw at whoever climbs it. Each fighting hall has three
  * waves, and the last of the upper hall is the showdown. The machines come from their own mods
- * (elysium-sentry, elysium-robots); without one of them a vanilla stand-in fights in its place.
+ * (elysium-sentry, elysium-robots, elysium-robots-next); without one of them a vanilla stand-in fights in its place.
  */
 final class Showdown {
     /** A machine, where in the hall it appears (a share of the radius) and how many, for one player and per extra. */
@@ -29,7 +29,8 @@ final class Showdown {
         DRONE("elysium_sentry:drone", EntityTypes.SKELETON),
         SENTINEL("elysium_robots:sentinel", EntityTypes.STRAY),
         WALKER("elysium_robots:walker", EntityTypes.RAVAGER),
-        MITE("elysium_robots:mite", EntityTypes.SILVERFISH);
+        MITE("elysium_robots:mite", EntityTypes.SILVERFISH),
+        LINEMAN("elysium_robots:lineman", EntityTypes.SPIDER);
 
         final Identifier id;
         final EntityType<? extends Mob> standIn;
@@ -54,10 +55,10 @@ final class Showdown {
                     List.of(squad(Kind.SENTINEL, 0.8, 3, 0.5), squad(Kind.DRONE, 0.4, 2, 0.5)),
                     List.of(squad(Kind.WALKER, 0.5, 1, 0.5), squad(Kind.MITE, 0.6, 2, 0.5), squad(Kind.DRONE, 0.4, 2, 0.5))),
             List.of(    // the draw: the works that fed on the captive, and everything guarding them
-                    List.of(squad(Kind.SENTINEL, 0.8, 3, 0.5), squad(Kind.DRONE, 0.5, 3, 1)),
+                    List.of(squad(Kind.SENTINEL, 0.8, 3, 0.5), squad(Kind.LINEMAN, 0.38, 1, 0.5), squad(Kind.DRONE, 0.5, 1, 1)),
                     List.of(squad(Kind.WALKER, 0.5, 2, 0.5), squad(Kind.MITE, 0.6, 2, 0.5)),
-                    List.of(squad(Kind.WALKER, 0.55, 2, 0.5), squad(Kind.SENTINEL, 0.82, 4, 0.5),
-                            squad(Kind.DRONE, 0.4, 3, 1), squad(Kind.MITE, 0.3, 3, 0.5))));
+                    List.of(squad(Kind.WALKER, 0.55, 2, 0.5), squad(Kind.SENTINEL, 0.82, 3, 0.5), squad(Kind.LINEMAN, 0.38, 2, 0.5),
+                            squad(Kind.DRONE, 0.4, 1, 1), squad(Kind.MITE, 0.3, 3, 0.5))));
 
     static int waves(int hall) { return HALLS.get(hall).size(); }
 

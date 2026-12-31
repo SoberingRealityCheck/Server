@@ -474,15 +474,24 @@ block with deciduous species in a region, the evergreen is moved to an evergreen
 (`<plant>__<block>` features). Cherry leaves stay untinted. The season comes from Ecliptic Seasons, two solar terms to a subseason; tropical regions
 are mid wet at midsummer. Without Ecliptic the palettes show mid summer.
 
-## Regional rain
+## Regional weather
 
-Ecliptic Seasons runs one rain timer for the whole overworld. `RegionRain` decides which regions take part in each
-rain: per day-long window (24000 ticks) a variant region is wet or dry, wet with the chance in
-`region_rain.json` for that month (`bake/region_rain.py`). `RegionRainMixin` gates `Level.precipitationAt` on both
-sides (region looked up from `ecoregions.bin`) and scales the client's rain level (sky darkening, sound, shader `rainStrength`), eased over five seconds at
-borders. Server and client compute the same answer from game time and position. It only acts in worlds with variant
-biomes. Ecliptic's snow depth is per biome: a sitting-out region's variant biomes stop taking the parent's
-weather, so snow stays frozen there. Biomes without a region (rivers, caves, shores) build it up on every storm.
+The overworld has one clock: 10 to 25 minutes of a wet spell, then 8 to 40 dry (`WeatherClockMixin`; Ecliptic Seasons'
+own clock is off, `UseSolarWeather = false`, because with our 3,000 biomes it left about 6 to 9% of the time wet, with
+hardly any thunder). During a wet spell `RegionRain.draw` gives each region rain or snow, a thunderstorm, a dust storm,
+a dry thunderstorm (lightning, no rain, bolts that set nothing alight) or nothing. A region draws again every 15 minutes
+at its own moment, with the month's odds from `region_weather.json` (`bake/region_weather.py`, which explains them).
+Rain also draws a strength, and one storm in four is a bad one: very dark, with monsters out by day. The rest only
+look and sound the part, or a Gulf Coast summer would have monsters every afternoon. Server and client compute the same answer from game time and position, so nothing is sent.
+It only acts in worlds with variant biomes.
+
+The game asks the whole world for its weather, so anything local has to ask `RegionRain.at(level, pos)`: precipitation,
+monsters by day, burning undead, sleeping in a storm, lightning and Channeling do. `level.isThundering()` is true on the
+server only after `/weather thunder`, which turns all rain into thunderstorms; on a client both answer for the player.
+Ecliptic's snow depth is per biome: a variant gains snow only when its own region gets some. Biomes without a region
+(rivers, caves, shores) build it up in every wet spell.
+
+`-Dearthtest.weather=true` (experiments/playable) counts a simulated year.
 
 ## Distant Horizons SeedGen
 
@@ -580,6 +589,9 @@ open ocean on the overworld), at most one per 640-block cell. Near Austin the cl
   ruins, fallen stars (froglights to mine), shrine chests, and one spiral-stair tower that reaches the low stars.
   The sky comes down to the floor all round, with four gates through it.
 - A few endermen spawn on the cavern floor (the biome's spawn list, capped by spawn cost); they shy from the Lethe.
+- Glow squids live in the Lethe, 6 to 8 round a player (`GlowSquidMixin` lifts vanilla's plain-water, depth and darkness rules
+  there). Illuminate 0.8.4 lets their glow through the ink. Count them: `experiments/playable/run.py` with
+  `EARTH_JVM=-Dearthtest.lethe=-12500,0`; picture them: `look.py` with `-Dearthtest.nethercam.mob=glow_squid`.
 - `nether/StarBird`, `StarBirds`: glowing birds in flocks, at most 18 near a player, only inside a cavern. No goals,
   pathfinding or collision, never saved, no cost elsewhere.
 - Illuminate 0.5.3 or later is needed for the sky to stay black and the Lethe to be drawn as water.
@@ -641,7 +653,7 @@ terrain, over the lava sea, under a sky made of blocks (`nether/AlphaIslands`, `
 ## Bonfires (0.27.0)
 
 Offering a lit campfire one item of the tag `elysium_atlas:kindling` (Matcha's Estus Ash, `minecraft:glowstone_dust`)
-turns it into `elysium_atlas:kindled_campfire`: the same campfire with a gold flame, whose gold dust drifts towards the
+turns it into `elysium_atlas:kindled_campfire`: the same campfire with a taller flame that glows gold under Illuminate, whose gold dust drifts towards the
 nearest gate nobody has woken. Nothing in the game says so.
 
 - `bonfire/Bonfire.java` has the offering (`kindle`, the one place to add an anchor later) and the lean, sixteen ways,
@@ -662,13 +674,28 @@ nearest gate nobody has woken. Nothing in the game says so.
 - `bonfire/Ships.java`: no bonfire aboard a Create Aeronautics ship; one built into a ship becomes a plain campfire.
 - `tools/estus_items.py` draws the three Estus items and the two bones (pack `elysium-estus`).
 - Putting the fire out and lighting it again keeps it kindled. Breaking it gives back a plain campfire.
-- `tools/gold_flame.py CLIENT.jar` makes the textures from vanilla's.
+- `tools/gold_flame.py CLIENT.jar` makes the taller model and the ember sprite. Flame and log textures are vanilla's.
 - Illuminate lists the block beside `campfire` in `block.properties`.
 - Test: `experiments/playable/run.py` with `-Dearthtest.bonfire=true`.
+
+### Long journeys: `travel/Passage`
+
+Gates, bonfire travel, the return bone, the fall from the End and `/atlas goto` ask `Passage` to move someone. In the 1:1 world
+`elysium_earth`'s `Keeping` answers, and also catches every other long teleport of a player (`/tp`, End portals, mods):
+
+- Whoever goes to land that isn't made yet stays where they are behind a loading screen, frozen, unseen, untouchable and no target,
+  and is moved once the far side is ready. A mount and everyone on it wait together. They stay kept until their own game has drawn
+  the land. "Turn back" is offered after ten seconds, and after two minutes (`-Delysium.passage.patience`, in ticks) they are let go.
+- Because the body never leaves before the way is open, whoever disconnects, or a server that stops, leaves them where they were.
+- A `Way` is asked every tick and must never wait; it answers `LATER`, open or shut.
+- Respawning gets its land ready from the moment of death, and waits on the death screen if it isn't.
+- Without a keeper (the 15 m world) everything goes at once, as before.
+- Tests, with an empty `EARTH_TILES` folder and a tile service that answers slowly: `run.py` with `-Dearthtest.passage=true
+  -Delysium.passage.patience=600`; in the real client, `-Dearthtest.join=x,z -Dearthtest.only=behind` with `look.py --join`.
 
 ## Flickering flames
 
 `client/FlameLight.java` finds the torches, lanterns, candles, campfires and fires near the camera (cubic world
 included) and hands their places and flicker to any shader program declaring `elysiumFlames`; Illuminate's
 `lib/light/flicker.glsl` reads them. Firelight does the same for the game's own shaders, but cannot see the cubic
-world or reach a shader pack's lighting. Bonfires hold still on purpose.
+world or reach a shader pack's lighting. Bonfires flicker like any campfire.

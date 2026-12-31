@@ -1,5 +1,5 @@
 {
   "performance": {
-    "animate_only_visible_textures": false
+    "animate_only_visible_textures": true
   }
 }

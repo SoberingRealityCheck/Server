@@ -1,0 +1,25 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "create"
+      ]
+    }
+  ],
+  "type": "create:splashing",
+  "ingredient": "crittersandcompanions:acorn",
+  "results": [
+    {
+      "id": "minecraft:enderman_spawn_egg",
+      "count": 1,
+      "components": {
+        "!minecraft:entity_data": {},
+        "minecraft:custom_data": {
+          "version": 1
+        }
+      },
+      "chance": 0.5
+    }
+  ]
+}

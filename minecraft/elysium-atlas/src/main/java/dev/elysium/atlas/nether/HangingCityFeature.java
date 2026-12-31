@@ -112,6 +112,13 @@ public final class HangingCityFeature extends Feature<NoneFeatureConfiguration> 
             {Blocks.DARK_PRISMARINE, Blocks.PRISMARINE_BRICKS, Blocks.POLISHED_DEEPSLATE},
             {Blocks.NETHER_BRICKS, Blocks.RED_NETHER_BRICKS, Blocks.POLISHED_DEEPSLATE}};
 
+    /** How far in from its footprint a building stands {@code k} blocks down. */
+    private static int inset(Kind kind, int k, int height, int w, int d) {
+        if (kind == Kind.STEPPED) return k > height * 2 / 3 ? 4 : k > height / 3 ? 2 : 0;
+        if (kind == Kind.SPIRE) return Math.max(0, k % 14 < 2 || k < 8 ? Math.min(w, d) / 2 - 4 : Math.min(w, d) / 2 - 2);
+        return 0;
+    }
+
     private void tower(WorldGenLevel level, BlockPos.MutableBlockPos p, HangingCities.City c, int x, int z) {
         int gx = x - c.x() + 2, gz = z - c.z() + 2;
         int lx = Math.floorDiv(gx, LOT), lz = Math.floorDiv(gz, LOT), u = Math.floorMod(gx, LOT) - STREET, v = Math.floorMod(gz, LOT) - STREET;
@@ -147,7 +154,7 @@ public final class HangingCityFeature extends Feature<NoneFeatureConfiguration> 
             // a floor in twelve still has its lights on
             boolean lit = hash(sx + floor * 101, sz, 36) < 0.085;
             boolean window = k % STOREY >= 2 && k % STOREY <= 4;
-            boolean edge, post;
+            boolean edge, post, joint = false;
             int along, side;
             if (kind == Kind.ROUND) {
                 double r = Math.hypot(cu, cv), outer = Math.min(w, d) / 2.0;
@@ -158,10 +165,11 @@ public final class HangingCityFeature extends Feature<NoneFeatureConfiguration> 
                 post = edge && along % 5 == 0;
             } else {
                 // stepped towers narrow twice on the way down; spires are a needle with collars
-                int inset = kind == Kind.STEPPED ? (k > length * 2 / 3 ? 4 : k > length / 3 ? 2 : 0) : 0;
-                if (kind == Kind.SPIRE) inset = (k % 14 < 2 || k < 8) ? Math.min(w, d) / 2 - 4 : Math.min(w, d) / 2 - 2;
-                inset = Math.max(0, inset);
-                if (u < inset || v < inset || u >= w - inset || v >= d - inset) continue;
+                int inset = inset(kind, k, height, w, d), over = inset(kind, k - 1, height, w, d), under = inset(kind, k + 1, height, w, d);
+                int in = Math.min(Math.min(u, w - 1 - u), Math.min(v, d - 1 - v));
+                if (in < inset) continue;
+                // a wide part closes over the narrower one next to it, or the two would not touch
+                joint = in <= Math.max(over, under) && Math.max(over, under) > inset;
                 boolean eu = u == inset || u == w - 1 - inset, ev = v == inset || v == d - 1 - inset;
                 edge = eu || ev;
                 along = eu ? v : u;
@@ -169,7 +177,9 @@ public final class HangingCityFeature extends Feature<NoneFeatureConfiguration> 
                 post = kind == Kind.SPIRE ? eu && ev : (u - inset) % 4 == 0 && (v - inset) % 4 == 0 || eu && ev;
             }
             BlockState s = null;
-            if (post) {
+            if (joint) {
+                s = frame;
+            } else if (post) {
                 s = column;
             } else if (ledge) {
                 // ring beams mostly survive; the slabs inside mostly do not

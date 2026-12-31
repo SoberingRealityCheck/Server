@@ -1,0 +1,13 @@
+{
+  "values": [
+    "minecraft:birch_log",
+    {
+      "id": "elysium_flora:thin_birch_log",
+      "required": false
+    },
+    {
+      "id": "biomesoplenty:willow_log",
+      "required": false
+    }
+  ]
+}

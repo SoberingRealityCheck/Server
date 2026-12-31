@@ -25,6 +25,9 @@ public interface Loader {
     /** The game folder: config, saves and the Earth data cache live under it. */
     Path gameDir();
 
+    /** The installed mods, one a line and in a fixed order, so that another answer means another version of something. */
+    default List<String> mods() { return List.of(); }
+
     /** Whether this is the game client (true in singleplayer too), not a dedicated server. */
     boolean isClient();
 

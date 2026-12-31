@@ -51,6 +51,8 @@ public final class Gates {
         List<Gate> about(int x0, int z0, int x1, int z1);
         /** About how high the ground at a gate is. May read maps: not for the server thread. */
         int height(Gate gate);
+        /** The lowest block of a gate's tear, worked out if need be. May read finer maps: not for the server thread. */
+        BlockPos findTear(Gate gate);
         /** For each warp station the gate nearest to it, some kilometres off. */
         List<Gate> nearStations();
         /** The lowest block of a gate's tear, or null while its land is not known. */
@@ -182,9 +184,10 @@ public final class Gates {
         awake = record.awake;
         open(level, tear);
         flare(level, tear);
-        // Whoever looked for the gate has found it: the sky over it clears, and the map has it.
+        // Whoever looked for the gate has found it: the sky over it clears, and the map has it. The other end is marked
+        // once somebody comes there.
         GateSky.refresh();
-        mark(level.getServer(), gate);
+        MapMarks.gate(level, gate, tear);
     }
 
     /** Opens a tear block and all that hang together with it, and sets its hearths burning. */
@@ -204,33 +207,31 @@ public final class Gates {
         for (BlockPos hearth : cold(level, from)) level.setBlock(hearth, Bonfire.burning(level.getBlockState(hearth)), 2);
     }
 
-    /** Opens tears that were written asleep though their gate was woken from the other side. */
+    /** Opens tears that were written asleep though their gate was woken from the other side, and marks them on the map. */
     public static void tick(MinecraftServer server) {
         World w = world;
         if (w == null || server.getTickCount() % 20 != 0) return;
-        if (awake == null) {
-            awake = Record.of(server).awake;
-            for (long key : awake) for (Gate g : w.halts((int) (key >> 32), (int) key, (int) (key >> 32), (int) key)) mark(server, g);
-        }
+        if (awake == null) awake = Record.of(server).awake;
         GateSky.tick(server, w);
         if (awake.isEmpty()) return;
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             ServerLevel level = player.level();
             BlockPos at = player.blockPosition();
             if (level.dimension() == Level.NETHER) {
-                for (Gate g : w.halts(at.getX() - 48, at.getZ() - 48, at.getX() + 48, at.getZ() + 48)) if (isAwake(g)) openAt(level, haltTear(g));
+                for (Gate g : w.halts(at.getX() - 48, at.getZ() - 48, at.getX() + 48, at.getZ() + 48)) if (isAwake(g)) {
+                    openAt(level, haltTear(g));
+                    MapMarks.gate(level, g, haltTear(g));
+                }
             } else if (level.dimension() == Level.OVERWORLD) {
                 Gate g = w.at(at.getX(), at.getZ());
                 BlockPos tear = g == null || !isAwake(g) ? null : w.tear(g);
                 if (tear != null) {
                     openAt(level, tear);
-                    mark(server, g);
+                    MapMarks.gate(level, g, tear);
                 }
             }
         }
     }
-
-    private static void mark(MinecraftServer server, Gate g) { MapMarks.gate(server, g, world.tear(g), haltTear(g)); }
 
     private static void openAt(ServerLevel level, BlockPos tear) {
         if (!level.isLoaded(tear)) return;

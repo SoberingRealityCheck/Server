@@ -12,8 +12,8 @@
  "textures": {
   "particle": "minecraft:block/campfire_log",
   "log": "minecraft:block/campfire_log",
-  "fire": "elysium_atlas:block/kindled_campfire_fire",
-  "lit_log": "elysium_atlas:block/kindled_campfire_log_lit"
+  "fire": "minecraft:block/campfire_fire",
+  "lit_log": "minecraft:block/campfire_log_lit"
  },
  "elements": [
   {

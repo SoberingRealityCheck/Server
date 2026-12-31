@@ -79,6 +79,7 @@ public final class ElysiumGear implements ModInitializer {
                 .getEntities(HOOK, h -> h.owner() == context.player()).forEach(GrappleHook::discard));
 
         Enchantments.register();
+        CarbonLeather.register();
 
         // downed robots give up some carbon fiber; thinking machines are only found in stashes
         LootTableEvents.MODIFY.register((key, table, source, registries) -> {

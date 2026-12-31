@@ -50,6 +50,7 @@ import net.minecraft.world.level.chunk.PalettedContainer;
  */
 public final class FarServer {
     private static final int SEND_PER_TICK = 64, CACHE = 8192;
+    private final io.github.pirut.chunks3.gen.Explored explored;
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
 
     private final CubeGenerator generator;
@@ -127,7 +128,8 @@ public final class FarServer {
         volatile int bx, bz;
     }
 
-    public FarServer(CubeGenerator generator, CubeStorage storage, CubeCodec codec, Registry<Biome> biomes) {
+    public FarServer(CubeGenerator generator, CubeStorage storage, CubeCodec codec, io.github.pirut.chunks3.gen.Explored explored, Registry<Biome> biomes) {
+        this.explored = explored;
         this.generator = generator;
         this.storage = storage;
         this.codec = codec;
@@ -226,16 +228,26 @@ public final class FarServer {
         }
     }
 
+    /** Any thread; for checks. A far column as players would be sent it. */
+    public FarColumn peek(int level, int columnX, int columnZ) {
+        try { return column(level, columnX, columnZ); }
+        catch (IOException failure) { throw new java.io.UncheckedIOException(failure); }
+    }
+
+    private FarColumn column(int level, int columnX, int columnZ) throws IOException {
+        FarColumn column = new FarColumn();
+        generator.farColumn(level, columnX, columnZ, column);
+        if (level <= Far.EDIT_LEVELS) foldSavedCubes(level, columnX, columnZ, column);
+        else foldBuilds(level, columnX, columnZ, column);
+        return column;
+    }
+
     private CubePayloads.FarColumnData make(long key, boolean useCache) throws IOException {
         if (useCache) {
             CubePayloads.FarColumnData cached = cache.get(key);
             if (cached != null) return cached;
         }
-        int level = Far.level(key);
-        FarColumn column = new FarColumn();
-        generator.farColumn(level, Far.x(key), Far.z(key), column);
-        if (level <= Far.EDIT_LEVELS) foldSavedCubes(level, Far.x(key), Far.z(key), column);
-        else foldBuilds(level, Far.x(key), Far.z(key), column);
+        FarColumn column = column(Far.level(key), Far.x(key), Far.z(key));
         List<byte[]> sections = new ArrayList<>(column.sections.size());
         for (LevelChunkSection section : column.sections) sections.add(section == null ? new byte[0] : CubeCodec.sectionBytes(section));
         CubePayloads.FarColumnData data = new CubePayloads.FarColumnData(key, column.bottom, sections, column.drops);
@@ -253,7 +265,7 @@ public final class FarServer {
         int minX = columnX * cubes, minZ = columnZ * cubes;
         for (long key : storage.savedIn(minX, minX + cubes - 1, minZ, minZ + cubes - 1)) {
             CompoundTag tag = storage.read(key);
-            // Cubes saved just as generated already match the far terrain made from the generator.
+            // Cubes saved just as generated already match the far terrain made from the generator, or come next.
             if (tag == null || Nbt.getBoolean(tag, CubeCodec.UNTOUCHED)) continue;
             LevelChunkSection cube = codec.read(tag).section();
             int voxelY = (CubeKey.y(key) * 16) >> level, sectionIndex = (voxelY >> 4) - column.bottom;
@@ -271,11 +283,49 @@ public final class FarServer {
                 if (here != state && !(waterOrAir(here) && waterOrAir(state))) target.setBlockState(baseX + x, baseY + y, baseZ + z, state, false);
             }
         }
+        for (int i = 0; i < cubes * cubes; i++) {
+            int x = minX + i % cubes, z = minZ + i / cubes;
+            if (explored.foreign(x, z)) foldOldGround(level, x, z, minX, minZ, column);
+        }
         for (int i = 0; i < column.sections.size(); i++) {
             LevelChunkSection section = column.sections.get(i);
             if (section == null) continue;
             section.recalcBlockCounts();
             if (section.hasOnlyAir()) column.sections.set(i, null);
+        }
+    }
+
+    /**
+     * Over ground visited before the generator changed, shows the plants and ruins that are in the save rather than those it
+     * would put there now. The ground itself is right already, as the generator keeps to it.
+     */
+    private void foldOldGround(int level, int cubeX, int cubeZ, int minX, int minZ, FarColumn column) throws IOException {
+        int perCube = 16 >> level, v = 1 << level, baseX = (cubeX - minX) * perCube, baseZ = (cubeZ - minZ) * perCube;
+        int[] ground = new int[perCube * perCube];
+        int low = Integer.MAX_VALUE, high = ((column.bottom + column.sections.size() << 4) << level) - 1 >> 4;
+        for (int z = 0; z < perCube; z++) for (int x = 0; x < perCube; x++) {
+            int bx = (cubeX << 4) + (x << level) + (v >> 1), bz = (cubeZ << 4) + (z << level) + (v >> 1);
+            int top = Math.max(generator.surfaceY(bx, bz), generator.waterY(bx, bz));
+            ground[z * perCube + x] = top;
+            low = Math.min(low, top);
+        }
+        for (int cy = low >> 4; cy <= high; cy++) {
+            CompoundTag tag = storage.read(CubeKey.pack(cubeX, cy, cubeZ));
+            if (tag != null && !Nbt.getBoolean(tag, CubeCodec.UNTOUCHED)) continue;
+            LevelChunkSection cube = tag == null ? null : codec.read(tag).section();
+            for (int y = 0; y < perCube; y++) {
+                int voxelY = ((cy << 4) >> level) + y, index = (voxelY >> 4) - column.bottom;
+                if (index < 0 || index >= column.sections.size()) continue;
+                LevelChunkSection target = column.sections.get(index);
+                if (target == null && cube == null) continue;
+                for (int z = 0; z < perCube; z++) for (int x = 0; x < perCube; x++) {
+                    if (voxelY << level <= ground[z * perCube + x]) continue;
+                    BlockState state = cube == null ? AIR : downsample(cube, x << level, y << level, z << level, v);
+                    if (target == null) { if (state.isAir()) continue; target = section(column, index); }
+                    BlockState here = target.getBlockState(baseX + x, voxelY & 15, baseZ + z);
+                    if (here != state && !(waterOrAir(here) && waterOrAir(state))) target.setBlockState(baseX + x, voxelY & 15, baseZ + z, state, false);
+                }
+            }
         }
     }
 
@@ -365,6 +415,8 @@ public final class FarServer {
             for (int y = y0 + size - 1; y >= y0; y--) {
                 BlockState state = cube.getBlockState(x, y, z);
                 if (state.isAir()) continue;
+                // A voxel of one block would draw a flower or a torch as a whole cube.
+                if (size == 1 && state.getFluidState().isEmpty() && state.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, net.minecraft.core.BlockPos.ZERO).isEmpty()) continue;
                 // Plants and waterlogged blocks under water read as water from afar.
                 boolean isWater = state.getFluidState().is(FluidTags.WATER);
                 if (isWater) water = Math.max(water, y);

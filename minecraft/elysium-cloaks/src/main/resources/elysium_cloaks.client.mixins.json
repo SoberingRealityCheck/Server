@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.elysium.cloaks.client.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["SelectPropertiesAccessor", "TintSourcesAccessor", "AvatarRendererMixin", "AvatarStateMixin", "CapeLayerMixin", "ContainerScreenMixin", "CreativeScreenMixin", "InventoryScreenMixin", "SlotPlace", "WingsLayerMixin"],
+  "injectors": {"defaultRequire": 1}
+}

@@ -1,6 +1,8 @@
-# Borrowed sounds
+# Borrowed work
 
-| File | Source | Licence |
+| What | Source | License |
 |---|---|---|
-| `coo_city.ogg`, `coo_wood.ogg` | [Pigeons!](https://modrinth.com/mod/pigeons) by EndeRaptoR (`pigeon_sound`, `wood_pigeon_sound`) | MIT |
+| Model, animation, textures, coos, hurt and death sounds, color chances, sitting and seed eating | [Envelope](https://modrinth.com/mod/envelope) by mortuusars and ceit.wonders | GPL-3.0 |
 | `flap.ogg` | [World Alive](https://modrinth.com/mod/world_alive) by pigcart (`bird_default_flap`) | MIT |
+
+Because of Envelope's part, this mod as a whole is GPL-3.0 (`LICENSE`).

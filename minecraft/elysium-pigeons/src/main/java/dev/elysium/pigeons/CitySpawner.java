@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -18,7 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Now and then puts a small flock of pigeons on a rooftop near a player in the atlas city biomes. They are meant to
+ * Now and then puts a small flock of pigeons on a rooftop near a player in a ruined city (see {@link City}). They are meant to
  * be an occasional find: few per area, and nearly always on a roof well above the street. Pigeons with no player
  * nearby are removed, so a city never fills up with saved birds.
  */
@@ -31,7 +32,7 @@ public final class CitySpawner {
     private static final int COLUMNS = 48, MIN_DIST = 24, MAX_DIST = 64;
     private static final int COUNT_RADIUS = 96, CAP = 6, DESPAWN_DIST = 128;
     private static final int FLOCK_MIN = 2, FLOCK_MAX = 4;
-    /** A roof is the top of a column at least this far above the lowest sampled column. */
+    /** A roof is the top of a column at least this far above the ground, or above the lowest sampled column where that is unknown. */
     private static final int ROOF_HEIGHT = 12;
     /** Share of flocks that may sit anywhere with footing, street and upper floors included. */
     private static final float STRAY = 0.05f;
@@ -50,17 +51,18 @@ public final class CitySpawner {
             if (e == null || e.getType() != ElysiumPigeons.PIGEON || e.hasCustomName()) continue;
             boolean near = false;
             for (ServerPlayer p : level.players())
-                if (p.distanceToSqr(e) < (double) DESPAWN_DIST * DESPAWN_DIST) { near = true; break; }
+                if (Math.hypot(p.getX() - e.getX(), p.getZ() - e.getZ()) < DESPAWN_DIST) { near = true; break; }     // towers are taller than that
             if (!near) gone.add((SmallBird) e);
         }
         gone.forEach(Entity::discard);
     }
 
     private static void trySpawn(ServerLevel level, ServerPlayer player) {
-        AABB around = player.getBoundingBox().inflate(COUNT_RADIUS, 256, COUNT_RADIUS);
+        AABB around = player.getBoundingBox().inflate(COUNT_RADIUS, 512, COUNT_RADIUS);
         int have = level.getEntitiesOfClass(SmallBird.class, around, b -> b.getType() == ElysiumPigeons.PIGEON).size();
         if (have >= CAP) return;
 
+        City city = City.of(level);
         RandomSource random = level.getRandom();
         List<BlockPos> columns = new ArrayList<>(COLUMNS);
         int street = Integer.MAX_VALUE;
@@ -71,7 +73,7 @@ public final class CitySpawner {
             int z = (int) Math.floor(player.getZ() + Math.sin(angle) * dist);
             if (!level.hasChunk(x >> 4, z >> 4)) continue;
             BlockPos top = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), z);
-            if (!level.isPositionEntityTicking(top) || !inCity(level, top)) continue;
+            if (!level.isPositionEntityTicking(top) || !city.at(top)) continue;
             columns.add(top);
             street = Math.min(street, top.getY());
         }
@@ -79,24 +81,25 @@ public final class CitySpawner {
 
         // Higher roofs are likelier: weight by height above the street.
         boolean stray = random.nextFloat() < STRAY;
-        List<BlockPos> perches = new ArrayList<>();
+        record Perch(BlockPos at, int street, int weight) {}
+        List<Perch> perches = new ArrayList<>();
         int total = 0;
         for (BlockPos top : columns) {
-            if (!perch(level, top) || (!stray && top.getY() - street < ROOF_HEIGHT)) continue;
-            perches.add(top);
-            total += weight(top, street);
+            if (!perch(level, top)) continue;
+            int foot = city.street(top);
+            if (foot == City.UNKNOWN) foot = street;
+            int height = top.getY() - foot;
+            if (!stray && height < ROOF_HEIGHT) continue;
+            perches.add(new Perch(top, foot, Math.max(1, height)));
+            total += Math.max(1, height);
         }
         if (perches.isEmpty()) return;
 
         int pick = random.nextInt(total);
         int i = 0;
-        while ((pick -= weight(perches.get(i), street)) >= 0) i++;
+        while ((pick -= perches.get(i).weight()) >= 0) i++;
         int size = FLOCK_MIN + random.nextInt(FLOCK_MAX - FLOCK_MIN + 1);
-        flock(level, perches.get(i), Math.min(CAP - have, size), stray ? Integer.MIN_VALUE : street + ROOF_HEIGHT);
-    }
-
-    private static int weight(BlockPos perch, int street) {
-        return Math.max(1, perch.getY() - street);
+        flock(level, perches.get(i).at(), Math.min(CAP - have, size), stray ? Integer.MIN_VALUE : perches.get(i).street() + ROOF_HEIGHT);
     }
 
     /** Spawns up to {@code size} pigeons on the roof around the anchor, none below {@code floor}, as one flock. */
@@ -119,19 +122,13 @@ public final class CitySpawner {
         }
     }
 
-    /** Room for a bird at {@code pos}, on something it can stand on. */
+    /** Room for a bird at {@code pos}, on something it can stand on that is no tree. */
     private static boolean perch(ServerLevel level, BlockPos pos) {
         if (!level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()) return false;
         if (!level.getBlockState(pos.above()).getCollisionShape(level, pos.above()).isEmpty()) return false;
+        if (level.getBlockState(pos.below()).is(BlockTags.LOGS) || level.getBlockState(pos.below()).is(BlockTags.LEAVES)) return false;
         FluidState here = level.getFluidState(pos), below = level.getFluidState(pos.below());
         return here.isEmpty() && below.isEmpty()
                 && level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP);
-    }
-
-    private static boolean inCity(ServerLevel level, BlockPos pos) {
-        return level.getBiome(pos).unwrapKey().map(k -> {
-            String id = k.identifier().toString();
-            return id.equals("elysium_atlas:ruined_city") || id.equals("elysium_atlas:drowned_city");
-        }).orElse(false);
     }
 }

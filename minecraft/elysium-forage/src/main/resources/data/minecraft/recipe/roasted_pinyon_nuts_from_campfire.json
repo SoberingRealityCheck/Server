@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "cookingtime": 100,
+  "experience": 0.35,
+  "ingredient": "elysium_forage:pinyon_cone",
+  "result": {
+    "id": "elysium_forage:roasted_pinyon_nuts",
+    "count": 2
+  }
+}

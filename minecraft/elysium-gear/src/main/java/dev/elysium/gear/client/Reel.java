@@ -144,7 +144,7 @@ final class Reel {
     }
 
     /** The way the move keys point, flat and relative to where you face; zero with none held. */
-    private static Vec3 wish(LocalPlayer p) {
+    static Vec3 wish(LocalPlayer p) {
         var keys = p.input.keyPresses;
         int ahead = (keys.forward() ? 1 : 0) - (keys.backward() ? 1 : 0);
         int side = (keys.left() ? 1 : 0) - (keys.right() ? 1 : 0);
@@ -215,6 +215,9 @@ final class Reel {
         Vec3 v = p.getDeltaMovement();
         p.setDeltaMovement(carried.x, v.y, carried.z);
     }
+
+    /** On the rope or under a glider: nothing else should move the player. */
+    static boolean busy(LocalPlayer p) { return attached || gliding(p); }
 
     /** Opening a glider hands the speed over to it. */
     private static boolean gliding(LocalPlayer p) {

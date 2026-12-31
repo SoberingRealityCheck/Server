@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Lay out our full pack for the 1:1 world, from a built client .mrpack, as folders that run.py can use.
 
-usage: assemble.py PACK.mrpack OUT [--shader ILLUMINATE.zip] [--client-mod JAR ...] [--create DIR] [--sounds ZIP] [--client-only]
+usage: assemble.py PACK.mrpack OUT [--shader ILLUMINATE.zip] [--intel-shader INTELLUMINATE.zip] [--client-mod JAR ...] [--create DIR] [--sounds ZIP] [--client-only]
 --shader      an Illuminate newer than the pack's, set up for 1 m a block (0.7.21 or later)
+--intel-shader  the small shader for Macs with an Intel chip, which can't run Illuminate. It lies beside Illuminate to be picked
+              in the game; Illuminate stays the one in use
 --client-mod  mods to add on the client only, such as minecraft/client-overrides/mods/elysium_grass.jar from its branch
 --sounds      the machine creatures' sounds from minecraft/tools/machine_sounds.py (holds game audio: never in the repository)
---create      adds Create, the airships and their Matcha metals; without it the pack has none of them. A world made with it
+--create      adds Create, the airships, their Matcha metals and our own mods built on Create (minecraft/create-mods); without it the pack has none of them. A world made with it
               needs it from then on. DIR holds the files of CREATE below; the art is private, so none are in this repository
 Writes OUT/server/{mods,files,packs} and OUT/client/{mods,files}. Mods that minecraft/build.py has downloaded already are
 linked from its cache; others go to OUT/cache.
@@ -39,6 +41,7 @@ ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDe
 ap.add_argument("pack", type=pathlib.Path)
 ap.add_argument("out", type=pathlib.Path)
 ap.add_argument("--shader", type=pathlib.Path)
+ap.add_argument("--intel-shader", type=pathlib.Path)
 ap.add_argument("--client-mod", type=pathlib.Path, nargs="*", default=[])
 ap.add_argument("--create", type=pathlib.Path)
 ap.add_argument("--sounds", type=pathlib.Path)
@@ -134,6 +137,12 @@ if "server" in SIDES:
     # Voice chat opens its own UDP port; -1 shares the game's number, so two test servers can run at once.
     (out / "server/files/config/voicechat").mkdir(parents=True, exist_ok=True)
     (out / "server/files/config/voicechat/voicechat-server.properties").write_text("port=-1\n")
+# Our own datapacks as this checkout has them: the pack file only has those it was built with.
+for packs in [out / side / kind for side, kind in (("server", "packs"), ("client", "files/global_packs/required_data")) if side in SIDES]:
+    shutil.copytree(REPO / "minecraft/server-overrides/world/datapacks", packs, dirs_exist_ok=True, ignore=shutil.ignore_patterns(".gitkeep"))
+# not in git: it holds art that may not be passed on (see minecraft/pack.yaml)
+if not (REPO / "minecraft/overrides/mods/elysium_north.jar").is_file():
+    sys.exit("minecraft/overrides/mods/elysium_north.jar is missing: copy it from the project folder or run minecraft/elysium-north/build.sh")
 # Our own mods as this checkout has them, which may be newer than the pack's, and the 1:1 world itself. The atlas mod holds
 # the generator's plants and rules, so clients need it too.
 def ours(side):
@@ -144,7 +153,7 @@ def ours(side):
 world = [REPO / "experiments" / j for j in ("chunks3/.build/chunks3.jar", "playable/.build/earthgen.jar", "playable/.build/elysium_earth.jar")]
 for side in SIDES:
     mods = out / side / "mods"
-    for jar in ours(side):
+    for jar in [*ours(side), *(sorted((REPO / "minecraft/create-mods").glob("*.jar")) if a.create else ())]:
         (mods / jar.name).unlink(missing_ok=True)
         shutil.copy(jar, mods / jar.name)
     # Mods of nothing but data and assets, which the pack zips up from their folders.
@@ -160,8 +169,8 @@ for side in SIDES:
         else:
             print("not built, so not in", side, "mods:", jar)
 # Our own resource packs likewise: green conifer needles over Matcha's brown ones, for one.
-for ours_pack in (REPO / "minecraft/client-overrides/global_packs/required_resources").iterdir():
-    shutil.copytree(ours_pack, out / "client/files/global_packs/required_resources" / ours_pack.name, dirs_exist_ok=True)
+for folder in ("global_packs/required_resources", "resourcepacks"):
+    shutil.copytree(REPO / "minecraft/client-overrides" / folder, out / "client/files" / folder, dirs_exist_ok=True)
 for jar in a.client_mod:
     shutil.copy(jar, out / "client/mods" / jar.name)
 for pattern, file in create.items():
@@ -189,6 +198,11 @@ if a.shader:
     (packs / f"{a.shader.name}.txt").write_text("ILL_WORLD_METRES_PER_BLOCK=1\nILL_EARTH_FRAME=0\n")
     iris = out / "client/files/config/iris.properties"
     iris.write_text("".join(f"shaderPack={a.shader.name}\n" if l.startswith("shaderPack=") else l + "\n" for l in iris.read_text().splitlines()))
+if a.intel_shader:
+    # Always by this name: Iris keeps a player's choice and settings by the name of the file.
+    packs = out / "client/files/shaderpacks"
+    packs.mkdir(parents=True, exist_ok=True)
+    shutil.copy(a.intel_shader, packs / "Intelluminate.zip")
 # Wind grows with height, by a scale made for mountains 384 blocks high: here it would blow at full strength everywhere inland.
 wind = out / "client/files/config/livingwind-clientedition-wind-fabric.json"
 settings = json.loads(wind.read_text())

@@ -20,4 +20,9 @@ species:
   naturalist:deer:
     title: Deer
     text: Deer browse the forest edge and open ground, mostly at dawn and dusk.
+  "elysium_moments:pronghorn":
+    title: Pronghorn
+    latin: Antilocapra americana
+    text: >-
+      Once almost as common as bison on this prairie, and now rare in its east.
 departures: []

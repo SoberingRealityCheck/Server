@@ -208,6 +208,11 @@ def configure() -> None:
         "motd=Elysium", "difficulty=normal", "max-players=8", "view-distance=10", "simulation-distance=8",
         # The supervisor handles sleeping and hanging itself.
         "pause-when-empty-seconds=-1", "max-tick-time=-1",
+        # Gliders, thermals and the grapple hold players up; vanilla kicks anyone who stays up for four seconds.
+        "allow-flight=true",
+        # The allowlist is the guard. Vanilla's spawn protection silently stops everyone but operators from using a block
+        # within 16 of the world spawn, where the first campfires are.
+        "spawn-protection=0",
         # Lets the pregen datapack use Chunksmith, which only operators may.
         "function-permission-level=4", ""]))
 
@@ -269,6 +274,23 @@ def save(game: Game, store: Store, reason: str) -> None:
         if paused:
             game.type("cs continue")
     store.upload(now, changed, reason)
+
+
+def report_crash(game: Game, hung: bool) -> None:
+    """Send what is known about a crash to R2 (game.py crashes): the disk goes with the container."""
+    try:
+        if hung and game.running:
+            game.proc.send_signal(signal.SIGQUIT)  # Java prints what every thread is doing
+            time.sleep(5)
+        written = sorted((SERVER / "crash-reports").glob("*.txt"), key=lambda p: p.stat().st_mtime)
+        parts = [p.read_bytes()[:200_000] for p in written[-1:]]
+        parts += [p.read_bytes()[:100_000] for p in SERVER.glob("hs_err_pid*.log")]  # Java itself fell over
+        with LOG.open("rb") as log:
+            log.seek(max(0, LOG.stat().st_size - 400_000))
+            parts.append(log.read())
+        print("crash kept as " + request("PUT", "crashes/" + ("hung" if hung else "crashed"), b"\n\n========\n\n".join(parts)).decode(), flush=True)
+    except (OSError, SystemExit) as e:  # a lost report must not keep the server down
+        print(f"could not keep the crash report: {e}", flush=True)
 
 
 class Console(threading.Thread):
@@ -340,6 +362,7 @@ def main() -> int:
             warm_up(game)
     except TimeoutError as e:
         # Nothing was played, so there is nothing to save.
+        report_crash(game, game.running)
         game.proc.kill()
         print(f"the server did not start: {e}", flush=True)
         return 1
@@ -370,6 +393,7 @@ def main() -> int:
     if not game.running or hung:
         # The files may be half written. The last save stays the newest.
         print("the server " + ("hung" if hung else "crashed") + "; keeping the last save", flush=True)
+        report_crash(game, hung)
         game.proc.kill()
         return 1
 

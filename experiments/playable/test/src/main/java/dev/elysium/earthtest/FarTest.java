@@ -104,6 +104,29 @@ public final class FarTest extends SurvivalTest {
 
     private static long ms(long start) { return (System.nanoTime() - start) / 1_000_000; }
 
+    /** Which code answers the live level's biomes, and how long one answer takes. */
+    private void timeBiomes() {
+        on(() -> {
+            var source = net.minecraft.world.level.biome.BiomeManager.class.getDeclaredField("noiseBiomeSource");
+            source.setAccessible(true);
+            log("     biomes come from " + source.get(level().getBiomeManager()).getClass().getName());
+            var random = new java.util.Random(1);
+            for (int round = 0; round < 3; round++) {
+                BlockPos[] at = new BlockPos[20000];
+                for (int i = 0; i < at.length; i++) at[i] = guests.get(i % guests.size()).pad.offset(random.nextInt(128) - 64, random.nextInt(64) - 40, random.nextInt(128) - 64);
+                long start = System.nanoTime(); int seen = 0;
+                for (BlockPos pos : at) seen += level().getBiome(pos).hashCode() & 1;
+                long blended = System.nanoTime();
+                for (BlockPos pos : at) seen += level().getNoiseBiome(pos.getX() >> 2, pos.getY() >> 2, pos.getZ() >> 2).hashCode() & 1;
+                long plain = System.nanoTime();
+                for (BlockPos pos : at) seen += level().getBlockState(pos).hashCode() & 1;
+                long block = System.nanoTime();
+                log("     a biome takes " + (blended - start) / at.length + " ns, unblended " + (plain - blended) / at.length + " ns, a block " + (block - plain) / at.length + " ns" + (seen < 0 ? "!" : ""));
+            }
+            return null;
+        });
+    }
+
     private BlockPos ground(BlockPos at) {
         var land = cubes().generator(); // off the server thread, which must not wait for downloads
         return Land.await(land, () -> at.atY(Math.max(land.surfaceY(at.getX(), at.getZ()), land.waterY(at.getX(), at.getZ())) + 1));
@@ -141,6 +164,12 @@ public final class FarTest extends SurvivalTest {
                 check(guest.name + " is where they were", on(() -> guest.player.isAlive() && near(guest.player, guest.pad, 16)), on(guest.player::blockPosition));
             }
             log("     a tick takes " + on(() -> server.getAverageTickTimeNanos() / 1_000_000) + " ms with everyone apart, the slowest took " + slowest / 1_000_000 + " ms");
+            timeBiomes();
+            // Once the land in sight is made, what is left is what the server pays for good. Making land ahead of time saves only the rest.
+            for (int minute = 1; minute <= Integer.getInteger("earthtest.far.minutes", 4); minute++) {
+                ticks(1200);
+                log("     " + minute + " min later a tick takes " + on(() -> server.getAverageTickTimeNanos() / 1_000_000) + " ms");
+            }
             for (Guest guest : guests) { player = guest.player; run("gamemode creative"); }
             noon();
         });
@@ -170,7 +199,7 @@ public final class FarTest extends SurvivalTest {
         BlockPos pad = guest.pad;
         long start = System.nanoTime();
         check("the land is lit", until(1200, () -> cubes().lightReady(pad)), ms(start) + " ms");
-        check("sky light", on(() -> level().getBrightness(LightLayer.SKY, pad)) == 15, on(() -> level().getBrightness(LightLayer.SKY, pad)));
+        check("sky light", on(() -> level().getBrightness(LightLayer.SKY, pad)) == 15, on(() -> { StringBuilder b = new StringBuilder().append(level().getBrightness(LightLayer.SKY, pad)); for (int up = 0, n = 0; up < 96 && n < 4; up++) { var there = level().getBlockState(pad.above(up)); if (!there.isAir()) { n++; b.append(", ").append(up).append(" above: ").append(there.getBlock()); } } return b; }));
         set(pad.offset(5, 0, 5), Blocks.TORCH);
         long lit = System.nanoTime();
         check("a torch lights", until(1200, () -> level().getBrightness(LightLayer.BLOCK, pad.offset(5, 0, 7)) == 12), on(() -> level().getBrightness(LightLayer.BLOCK, pad.offset(5, 0, 7))) + " after " + ms(lit) + " ms");

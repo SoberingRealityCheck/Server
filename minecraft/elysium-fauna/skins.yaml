@@ -6,10 +6,11 @@
 #     name:    common name, shown to players
 #     latin:   the animal it is painted from
 #     texture: a painted skin (make_skins.py); left out = Naturalist's own texture
+#     winter:  rabbits only: the coat from early November to early April; white: regions where it wears that one all year
 #     range:   {RESOLVE ecoregion id: weight}
 #
 # Cow, pig and wolf use Minecraft's variants: weights are ignored (equal chance among matching skins).
-# Rabbit has none and is swapped on the client by Entity Texture Features.
+# Rabbit has none and is swapped on the client by Entity Texture Features, by weight.
 #
 # Weights are relative among the skins of one species in one region, chosen once when the animal spawns.
 # To thin a skin out toward the edge of its range, give it a lower weight there beside its neighbour.
@@ -21,78 +22,115 @@ deer:
     name: Virginia white-tailed deer
     latin: Odocoileus virginianus virginianus
     texture: deer_whitetail_eastern
-    range: {363: 10, 332: 10, 384: 10, 390: 6, 401: 3}
+    range: {363: 10, 332: 10, 384: 10, 390: 6, 401: 3, 329: 10, 330: 10, 331: 10, 336: 10, 337: 10, 340: 10, 341: 10, 393: 10, 399: 10, 1399: 10, 581: 10, 387: 6, 388: 7, 392: 10, 342: 5}
   whitetail_northern:
     name: Northern white-tailed deer
     latin: Odocoileus virginianus borealis
     texture: deer_whitetail_northern
-    range: {338: 10, 328: 10, 334: 10, 347: 10, 335: 10}
+    range: {338: 10, 328: 10, 334: 10, 347: 10, 335: 10, 333: 10, 339: 10, 342: 5, 343: 10, 344: 10, 370: 10, 376: 7, 377: 10, 386: 7, 397: 10, 387: 4, 388: 3, 378: 5, 345: 4, 394: 4, 395: 7, 1396: 3, 2396: 4, 396: 3, 361: 5, 362: 5, 354: 2, 348: 2, 398: 4, 349: 1, 350: 2, 355: 2, 430: 1, 353: 1}
   whitetail_texas:
     name: Texas white-tailed deer
     latin: Odocoileus virginianus texanus
     texture: deer_whitetail_texas
-    range: {391: 10, 437: 10, 401: 7, 390: 4, 389: 7}
+    range: {391: 10, 437: 10, 401: 7, 390: 4, 389: 7, 436: 10, 327: 7}
   mule:
     name: Mule deer
     latin: Odocoileus hemionus
     texture: deer_mule
-    range: {389: 3, 402: 10, 396: 10, 353: 7, 367: 5}
+    range: {389: 3, 402: 10, 396: 10, 353: 7, 367: 5, 429: 10, 430: 10, 346: 6, 326: 4, 356: 10, 368: 10, 354: 8, 362: 5, 394: 6, 395: 4, 398: 6, 434: 10, 422: 10, 423: 10, 424: 10, 425: 10, 366: 10, 1396: 8, 2396: 7, 376: 3, 345: 6, 378: 5, 386: 3, 348: 8, 361: 5, 1367: 10, 544: 10, 556: 10, 350: 8, 355: 8, 352: 4, 358: 2, 357: 2}
   elk:
     name: Elk
     latin: Cervus canadensis
     texture: deer_elk
-    range: {367: 7, 353: 4}
+    replaced_by: elysium_mounts:elk   # its own animal since Elysium Mounts; old deer with this skin turn into it
+    # as the elysium_mounts:elk lines in elysium-atlas/variants/db/ecoregions; for the Field Guide's pages
+    range: {367: 7, 353: 4, 331: 1, 341: 1, 346: 4, 348: 4, 349: 2, 351: 3, 352: 3, 354: 2, 356: 1, 357: 2, 358: 2, 359: 4, 361: 4, 368: 4, 386: 2, 394: 3, 429: 1, 430: 1, 1367: 3}
+  blacktail:
+    name: Black-tailed deer
+    latin: Odocoileus hemionus columbianus
+    texture: deer_blacktail
+    range: {349: 9, 350: 2, 351: 10, 352: 6, 357: 8, 358: 8, 359: 10, 360: 10, 364: 10, 365: 10, 403: 10}
+  coues:
+    name: Coues deer
+    latin: Odocoileus virginianus couesi
+    texture: deer_coues
+    range: {346: 4, 324: 10, 326: 6, 545: 10}
+  whitetail_tropical:
+    name: Central American white-tailed deer
+    latin: Odocoileus virginianus truei
+    texture: deer_whitetail_tropical
+    range: {327: 3, 559: 10, 521: 10, 522: 10, 527: 10, 528: 10, 534: 10, 541: 10, 547: 10, 550: 10, 551: 10, 553: 10, 557: 10, 558: 10, 564: 10, 573: 10, 450: 10, 451: 10, 452: 10, 453: 10, 458: 10, 487: 10, 494: 10, 501: 10, 502: 10, 506: 10, 510: 10, 514: 10, 515: 10, 519: 10}
+  axis:
+    name: Axis deer
+    latin: Axis axis
+    texture: deer_axis
+    range: {640: 10}
 
 turkey:
   eastern:
     name: Eastern wild turkey
     latin: Meleagris gallopavo silvestris
     texture: turkey_eastern
-    range: {363: 10, 332: 10, 384: 10, 338: 10, 328: 10, 334: 10, 347: 10}
+    range: {363: 10, 332: 10, 384: 10, 338: 10, 328: 10, 334: 10, 347: 10, 329: 10, 330: 10, 331: 10, 336: 10, 337: 10, 339: 10, 340: 10, 341: 10, 342: 10, 343: 10, 387: 10, 388: 10, 393: 10, 399: 10, 1399: 10, 397: 10, 392: 4}
   rio_grande:
     name: Rio Grande wild turkey
     latin: Meleagris gallopavo intermedia
     texture: turkey_rio_grande
-    range: {391: 10, 390: 10, 389: 10, 437: 10, 401: 10}
+    range: {391: 10, 390: 10, 389: 10, 437: 10, 401: 10, 392: 7, 423: 10, 403: 10, 327: 4}
   merriams:
     name: Merriam's wild turkey
     latin: Meleagris gallopavo merriami
     texture: turkey_merriams
-    range: {353: 10, 367: 10, 396: 10}
+    range: {353: 10, 367: 10, 396: 10, 346: 10, 348: 10, 1367: 10, 326: 10}
+  ocellated:
+    name: Ocellated turkey
+    latin: Meleagris ocellata
+    texture: turkey_ocellated
+    range: {494: 10, 519: 10, 551: 10}
 
 vulture:
   turkey_vulture:       # Naturalist's texture already has the red head
     name: Turkey vulture
     latin: Cathartes aura
-    range: {363: 6, 332: 7, 384: 6, 401: 7}
+    range: {363: 6, 332: 7, 384: 6, 401: 7, 341: 7, 356: 10, 385: 10, 389: 9, 392: 10, 398: 10, 402: 10, 403: 10, 422: 10, 423: 10, 425: 10, 426: 10, 427: 8, 428: 9, 429: 10, 430: 10, 431: 10, 432: 8, 433: 10, 434: 10, 435: 10, 438: 10, 521: 6, 522: 5, 527: 5, 528: 5, 532: 10, 535: 10, 541: 5, 543: 10, 548: 6, 554: 10, 530: 10, 600: 10, 605: 5, 607: 10, 610: 7}
   black_vulture:
     name: Black vulture
     latin: Coragyps atratus
     texture: vulture_black
-    range: {363: 4, 332: 3, 384: 4, 401: 3}
+    range: {363: 4, 332: 3, 384: 4, 401: 3, 341: 3, 389: 1, 427: 2, 428: 1, 435: 1, 432: 2, 521: 4, 522: 5, 527: 5, 528: 5, 541: 5, 548: 4, 605: 5, 610: 3}
 
 black_bear:
   black:                # Naturalist's texture is the black phase
     name: American black bear
     latin: Ursus americanus
-    range: {363: 10, 367: 7, 353: 4, 338: 10, 328: 10}
+    range: {363: 10, 367: 7, 353: 4, 338: 10, 328: 10, 326: 4, 327: 10, 329: 10, 330: 10, 331: 10, 333: 10, 340: 10, 341: 10, 344: 10, 345: 7, 346: 5, 348: 6, 349: 9, 350: 6, 351: 10, 352: 8, 354: 5, 355: 8, 357: 6, 358: 9, 359: 9, 360: 8, 361: 6, 362: 6, 364: 10, 365: 10, 366: 3, 368: 4, 370: 10, 371: 10, 372: 10, 373: 10, 374: 10, 375: 10, 376: 8, 377: 10, 378: 10, 379: 10, 380: 9, 381: 10, 382: 10, 383: 10, 386: 9, 399: 10, 1399: 10, 420: 4, 421: 10, 424: 4}
   cinnamon:
     name: Cinnamon black bear
     latin: Ursus americanus cinnamomum
     texture: black_bear_cinnamon
-    range: {367: 3, 353: 6}
+    range: {367: 3, 353: 6, 326: 6, 345: 3, 346: 5, 348: 4, 350: 4, 352: 2, 354: 5, 355: 2, 357: 4, 358: 1, 359: 1, 361: 4, 362: 4, 366: 7, 368: 6, 376: 2, 386: 1, 424: 6}
+  spirit:
+    name: Kermode (spirit) bear
+    latin: Ursus americanus kermodei
+    texture: black_bear_spirit
+    range: {349: 1}
+  glacier:
+    name: Glacier bear
+    latin: Ursus americanus emmonsii
+    texture: black_bear_glacier
+    range: {360: 2, 420: 6}
 
 boar:
   feral_hog:
     name: Feral hog
     latin: Sus scrofa
     texture: boar_feral
-    range: {363: 10, 332: 10, 390: 10}
+    range: {363: 10, 332: 10, 390: 10, 337: 10, 340: 10, 341: 10, 399: 10, 1399: 10, 423: 10, 425: 10, 468: 10, 555: 10, 623: 10, 636: 10}
   javelina:             # the wishlist animal, on the boar's model
     name: Javelina (collared peccary)
     latin: Pecari tajacu
     texture: boar_javelina
-    range: {437: 10}
+    range: {428: 10, 437: 10, 324: 10, 435: 10, 436: 10, 450: 10, 451: 10, 452: 10, 453: 10, 494: 10, 501: 10, 502: 10, 510: 10, 514: 10, 519: 10, 522: 10, 534: 10, 545: 10, 547: 10, 454: 10, 461: 10, 470: 10, 471: 10, 553: 10, 557: 10, 558: 10}
 
 cow:
   longhorn:
@@ -118,29 +156,52 @@ wolf:
     name: Northern Rocky Mountain wolf
     latin: Canis lupus occidentalis
     texture: wolf_rocky
-    range: {367: 1}
+    range: {367: 1, 326: 1, 333: 1, 344: 1, 345: 1, 348: 1, 349: 1, 350: 1, 355: 1, 358: 1, 361: 1, 370: 1, 371: 1, 372: 1, 373: 1, 374: 1, 375: 1, 376: 1, 377: 1, 378: 1, 379: 1, 380: 1, 381: 1, 382: 1, 383: 1, 360: 1, 369: 1, 404: 1, 405: 1, 407: 1, 408: 1, 410: 1, 411: 1, 416: 1, 419: 1, 421: 1}
   rocky_black:          # about half of Yellowstone's wolves are black
     name: Black-phase Rocky Mountain wolf
     latin: Canis lupus occidentalis
     texture: wolf_black
-    range: {367: 1}
+    range: {367: 1, 345: 1, 350: 1, 361: 1, 371: 1, 372: 1, 375: 1, 378: 1, 380: 1, 381: 1, 416: 1, 419: 1}
+  arctic:
+    name: Arctic wolf
+    latin: Canis lupus arctos
+    texture: wolf_arctic
+    range: {412: 10, 413: 10, 414: 10, 415: 10}
 
 rabbit:
   jackrabbit:
     name: Black-tailed jackrabbit
     latin: Lepus californicus
     texture: rabbit_jack
-    range: {401: 10, 389: 10, 402: 10, 438: 10}
+    range: {401: 10, 389: 10, 402: 10, 438: 10, 385: 6, 392: 4, 388: 2, 422: 4, 423: 5, 424: 3, 425: 3, 426: 7, 427: 6, 429: 5, 430: 7, 432: 6, 433: 8, 434: 7, 435: 6, 356: 5, 398: 4, 395: 4, 1396: 4, 396: 4, 2396: 3, 521: 6, 607: 8, 354: 3, 403: 3}
   cottontail:
     name: Mountain cottontail
     latin: Sylvilagus nuttallii
     texture: rabbit_cottontail
-    range: {353: 10, 396: 10}
+    range: {353: 10, 396: 10, 368: 10, 354: 7, 362: 10, 394: 10, 398: 6, 434: 3, 430: 3, 350: 3, 356: 5, 1396: 6, 2396: 7, 366: 4}
   eastern_cottontail:
     name: Eastern cottontail
     latin: Sylvilagus floridanus
     texture: rabbit_cottontail_eastern
-    range: {334: 10, 335: 10, 347: 10}
+    range: {334: 10, 335: 10, 347: 10, 343: 10, 387: 10, 388: 8, 392: 6, 395: 6, 397: 10, 401: 4, 339: 10, 344: 2, 333: 2, 386: 2, 605: 10, 610: 4, 521: 4, 427: 2, 559: 10}
+  desert_cottontail:
+    name: Desert cottontail
+    latin: Sylvilagus audubonii
+    texture: rabbit_desert
+    range: {385: 4, 389: 4, 402: 5, 422: 6, 423: 5, 424: 7, 425: 7, 426: 3, 427: 2, 429: 5, 432: 4, 433: 2, 435: 4, 607: 2, 438: 3}
+  snowshoe:
+    name: Snowshoe hare
+    latin: Lepus americanus
+    texture: rabbit_snowshoe
+    winter: rabbit_snowshoe_winter
+    range: {333: 8, 335: 4, 344: 8, 345: 10, 350: 7, 355: 10, 364: 10, 366: 6, 370: 10, 371: 10, 372: 10, 373: 10, 374: 10, 375: 10, 376: 10, 377: 10, 378: 10, 379: 10, 381: 10, 382: 10, 383: 10, 386: 8, 405: 10, 352: 10, 353: 4, 369: 5, 416: 5, 419: 5, 421: 5}
+  arctic_hare:
+    name: Arctic hare
+    latin: Lepus arcticus
+    texture: rabbit_arctic
+    winter: rabbit_arctic_winter
+    white: [412, 417]   # Ellesmere and northern Greenland, where it stays white
+    range: {369: 5, 404: 10, 406: 10, 407: 10, 408: 10, 409: 10, 410: 10, 411: 10, 412: 10, 413: 10, 414: 10, 415: 10, 416: 5, 417: 10, 419: 5, 421: 5}
 
 snake:
   western_diamondback:
@@ -148,94 +209,134 @@ snake:
     latin: Crotalus atrox
     texture: snake_diamondback
     rattles: true
-    range: {428: 10, 437: 10, 389: 7}
+    range: {428: 10, 437: 10, 389: 7, 324: 5, 392: 2, 426: 5, 427: 4, 431: 6, 432: 4, 433: 5, 435: 6, 436: 8, 521: 4, 534: 3, 544: 5, 610: 4}
   prairie_rattlesnake:
     name: Prairie rattlesnake
     latin: Crotalus viridis
     texture: snake_prairie
     rattles: true
-    range: {402: 10, 396: 10, 438: 6, 389: 3, 428: 2}
+    range: {402: 10, 396: 10, 438: 6, 389: 3, 428: 2, 429: 7, 392: 2, 394: 6, 395: 5, 1396: 10}
   bullsnake:
     name: Bullsnake
     latin: Pituophis catenifer sayi
     texture: snake_bullsnake
-    range: {402: 7, 396: 7, 438: 4, 389: 5, 428: 4, 437: 5}
+    range: {402: 7, 396: 7, 438: 4, 389: 5, 428: 4, 437: 5, 324: 3, 343: 3, 354: 6, 357: 6, 385: 6, 392: 4, 394: 6, 395: 7, 422: 5, 424: 5, 426: 4, 427: 5, 429: 7, 430: 6, 431: 4, 432: 5, 433: 5, 434: 6, 435: 4, 436: 5, 362: 6, 1396: 7, 521: 4, 559: 5, 610: 4}
   texas_coral_snake:
     name: Texas coral snake
     latin: Micrurus tener
     texture: naturalist:entity/snake/coral_snake
-    range: {437: 1}
+    range: {437: 1, 436: 1, 399: 1, 1399: 1, 581: 1}
   timber_rattlesnake:
     name: Timber rattlesnake
     latin: Crotalus horridus
     texture: snake_timber
     rattles: true
-    range: {347: 4}
+    range: {347: 4, 330: 4, 336: 4, 337: 3, 343: 2, 392: 2, 399: 2, 1399: 2}
   northern_pine_snake:
     name: Northern pine snake
     latin: Pituophis melanoleucus
     texture: snake_pine
-    range: {347: 6}
+    range: {347: 6, 399: 3, 1399: 3, 330: 2}
+  black_rat_snake:
+    name: Black rat snake
+    latin: Pantherophis obsoletus
+    texture: snake_black_rat
+    range: {330: 4, 336: 6, 337: 5, 343: 3, 392: 2, 393: 10, 399: 3, 1399: 3, 581: 2}
+  garter_snake:
+    name: Common garter snake
+    latin: Thamnophis sirtalis
+    texture: snake_garter
+    range: {343: 4, 394: 2, 395: 2, 354: 2, 357: 3, 362: 2, 422: 2, 424: 2, 434: 1, 336: 2, 337: 2, 330: 2, 347: 2, 581: 2, 392: 2, 429: 1}
+  boa:
+    name: Boa constrictor
+    latin: Boa imperator
+    texture: snake_boa
+    range: {324: 3, 450: 10, 453: 10, 454: 10, 458: 10, 461: 10, 470: 10, 471: 10, 489: 10, 494: 10, 501: 10, 502: 10, 510: 10, 514: 10, 515: 10, 519: 10, 522: 10, 527: 10, 528: 10, 534: 10, 547: 10, 548: 10, 550: 10, 551: 10, 564: 10, 605: 10, 613: 10, 614: 10, 617: 10}
+  west_indian_boa:
+    name: West Indian boa
+    latin: Chilabothrus
+    texture: snake_boa_dark
+    range: {459: 10, 468: 10, 472: 10, 495: 10, 517: 10, 530: 10, 532: 10, 535: 10, 543: 10, 552: 10, 554: 10, 579: 10, 612: 10}
 
 lizard:
   fence_lizard:
     name: Eastern fence lizard
     latin: Sceloporus undulatus
     texture: lizard_fence
-    range: {347: 10}
+    range: {347: 10, 340: 7, 392: 3, 399: 5, 1399: 5}
   collared_lizard:
     name: Eastern collared lizard
     latin: Crotaphytus collaris
     texture: lizard_collared
-    range: {402: 4, 428: 6}
+    range: {402: 4, 428: 6, 429: 4, 392: 5, 340: 3, 427: 3}
   horned_lizard:
     name: Texas horned lizard
     latin: Phrynosoma cornutum
     texture: lizard_horned
-    range: {402: 6, 428: 4}
+    range: {402: 6, 428: 4, 432: 4, 427: 4}
   whiptail:
     name: Little striped whiptail
     latin: Aspidoscelis inornatus
     texture: lizard_whiptail
-    range: {402: 3, 428: 5}
+    range: {402: 3, 428: 5, 432: 4, 427: 4, 429: 4, 610: 5, 605: 5, 521: 5, 522: 4}
   western_fence_lizard:
     name: Western fence lizard
     latin: Sceloporus occidentalis
     texture: lizard_fence
-    range: {424: 10, 422: 10, 430: 4}
+    range: {424: 10, 422: 10, 430: 4, 434: 6}
   great_basin_collared_lizard:
     name: Great Basin collared lizard
     latin: Crotaphytus bicinctores
     texture: lizard_collared
-    range: {430: 3, 433: 4, 435: 2}
+    range: {430: 3, 433: 4, 435: 2, 434: 2}
   desert_horned_lizard:
     name: Desert horned lizard
     latin: Phrynosoma platyrhinos
     texture: lizard_horned
-    range: {430: 4, 433: 5, 435: 4}
+    range: {430: 4, 433: 5, 435: 4, 434: 5, 426: 4}
   tiger_whiptail:
     name: Tiger whiptail
     latin: Aspidoscelis tigris
     texture: lizard_whiptail
-    range: {430: 3, 433: 6, 435: 6, 426: 10, 431: 10, 607: 10}
+    range: {430: 3, 433: 6, 435: 6, 426: 10, 431: 10, 607: 10, 422: 5, 424: 3, 324: 5, 429: 2, 544: 6, 533: 10, 434: 1}
+  anole:
+    name: Green anole
+    latin: Anolis carolinensis
+    texture: lizard_anole
+    range: {399: 5, 1399: 5}
+  brown_anole:
+    name: West Indian anole
+    latin: Anolis
+    texture: lizard_anole
+    range: {449: 10, 459: 10, 468: 10, 471: 10, 472: 10, 475: 10, 495: 10, 517: 10, 530: 10, 532: 10, 535: 10, 537: 10, 543: 10, 548: 10, 552: 10, 554: 10, 555: 10, 580: 10, 599: 10, 600: 10, 612: 10, 613: 10, 614: 10, 458: 10, 551: 5, 541: 5, 547: 5, 527: 4}
+  spiny_lizard:
+    name: Mexican spiny lizard
+    latin: Sceloporus
+    texture: lizard_fence
+    range: {324: 5, 432: 4, 427: 3, 521: 5, 522: 6, 528: 10, 534: 10, 545: 10, 550: 10, 551: 5, 541: 5, 547: 5, 527: 6, 558: 10, 605: 5, 610: 5, 544: 4}
+  plateau_lizard:
+    name: Prairie and plateau lizard
+    latin: Sceloporus consobrinus
+    texture: lizard_fence
+    range: {429: 6, 428: 3, 402: 2}
 
 duck:
   mottled_duck:
     name: Mottled duck
     latin: Anas fulvigula
     texture: duck_mottled
-    range: {384: 10}
+    range: {384: 10, 581: 10, 337: 2}
   whistling_duck:
     name: Black-bellied whistling duck
     latin: Dendrocygna autumnalis
     texture: duck_whistling
-    range: {384: 6}
+    range: {384: 6, 489: 10, 564: 10, 573: 10, 579: 10, 580: 10, 581: 3, 612: 10, 613: 10, 614: 10, 617: 10, 337: 2}
   american_black_duck:
     name: American black duck
     latin: Anas rubripes
     texture: duck_black
-    range: {338: 6, 335: 5, 334: 3}
+    range: {338: 6, 335: 5, 334: 3, 333: 5, 344: 3, 393: 5, 382: 5, 377: 2, 342: 2, 343: 1}
   mallard:              # Naturalist's texture is the mallard
     name: Mallard
     latin: Anas platyrhynchos
-    range: {338: 4, 335: 5, 334: 7}
+    range: {338: 4, 335: 5, 334: 7, 333: 5, 342: 8, 343: 10, 344: 7, 337: 10, 355: 10, 359: 10, 364: 10, 375: 10, 376: 10, 377: 8, 381: 10, 382: 5, 385: 10, 386: 10, 387: 10, 388: 10, 393: 5, 395: 10, 397: 10, 384: 3, 409: 10, 2396: 10, 581: 1}

@@ -1,13 +1,14 @@
 {
   "schemaVersion": 1,
   "id": "elysium_camp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "name": "Elysium Surveyor's Camp",
-  "description": "An abandoned surveyor's camp beside the spawn point, with a Lootr barrel that gives each player the makings of an Atlas and a Field Guide.",
+  "description": "An abandoned surveyor's camp beside the spawn point, with a Lootr barrel that gives each player the makings of an Atlas and a Field Guide; and a sleeping bag to craft.",
   "authors": ["Elysium pack"],
   "license": "MIT",
   "environment": "*",
-  "entrypoints": {"main": ["dev.elysium.camp.ElysiumCamp"]},
+  "entrypoints": {"main": ["dev.elysium.camp.ElysiumCamp"], "client": ["dev.elysium.camp.client.ElysiumCampClient"]},
+  "mixins": ["elysium_camp.mixins.json"],
   "depends": {"fabricloader": ">=0.19.0", "minecraft": "~26.2", "fabric-api": "*"},
   "recommends": {"woolshapes": "*", "lootr": "*", "elysium_map": "*", "elysium_guide": "*"}
 }

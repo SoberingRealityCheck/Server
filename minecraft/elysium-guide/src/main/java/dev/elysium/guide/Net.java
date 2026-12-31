@@ -29,16 +29,19 @@ public final class Net {
         public Type<Focus> type() { return TYPE; }
     }
 
-    /** The spyglass has held long enough on a species: take its photograph. isNew is false for a retake. */
-    public record Captured(String species, boolean isNew, float distance, float extent, int entity, Vec3 point)
+    /**
+     * The spyglass has held long enough on a species: take its photograph. isNew is false for a retake.
+     * earned holds the parts of its study just learned.
+     */
+    public record Captured(String species, boolean isNew, int earned, float distance, float extent, int entity, Vec3 point)
             implements CustomPacketPayload {
         public static final Type<Captured> TYPE = new Type<>(Identifier.fromNamespaceAndPath("elysium_guide", "captured"));
         public static final StreamCodec<FriendlyByteBuf, Captured> CODEC = CustomPacketPayload.codec(
                 (p, b) -> {
-                    b.writeUtf(p.species); b.writeBoolean(p.isNew); b.writeFloat(p.distance); b.writeFloat(p.extent);
+                    b.writeUtf(p.species); b.writeBoolean(p.isNew); b.writeVarInt(p.earned); b.writeFloat(p.distance); b.writeFloat(p.extent);
                     b.writeVarInt(p.entity); Vec3.STREAM_CODEC.encode(b, p.point);
                 },
-                b -> new Captured(b.readUtf(), b.readBoolean(), b.readFloat(), b.readFloat(), b.readVarInt(), Vec3.STREAM_CODEC.decode(b)));
+                b -> new Captured(b.readUtf(), b.readBoolean(), b.readVarInt(), b.readFloat(), b.readFloat(), b.readVarInt(), Vec3.STREAM_CODEC.decode(b)));
         public Type<Captured> type() { return TYPE; }
     }
 
@@ -56,6 +59,18 @@ public final class Net {
         public static final StreamCodec<FriendlyByteBuf, Welcome> CODEC = CustomPacketPayload.codec(
                 (p, b) -> b.writeIdentifier(p.place), b -> new Welcome(b.readIdentifier()));
         public Type<Welcome> type() { return TYPE; }
+    }
+
+    /**
+     * A creature another mod only draws on this player's screen is near the middle of the glass: its page's id, where it is and
+     * its rough size. Sent every few ticks while zoomed; the server checks that it could be there.
+     */
+    public record Glimpse(String species, Vec3 point, float size) implements CustomPacketPayload {
+        public static final Type<Glimpse> TYPE = new Type<>(Identifier.fromNamespaceAndPath("elysium_guide", "glimpse"));
+        public static final StreamCodec<FriendlyByteBuf, Glimpse> CODEC = CustomPacketPayload.codec(
+                (p, b) -> { b.writeUtf(p.species, 64); Vec3.STREAM_CODEC.encode(b, p.point); b.writeFloat(p.size); },
+                b -> new Glimpse(b.readUtf(64), Vec3.STREAM_CODEC.decode(b), b.readFloat()));
+        public Type<Glimpse> type() { return TYPE; }
     }
 
     /** The book was opened: the client asks for its workshop pages. */

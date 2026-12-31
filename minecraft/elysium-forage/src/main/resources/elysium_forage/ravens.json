@@ -1,0 +1,13 @@
+{
+  "likes": {"plant": 30, "keepsake": 28, "shiny": 18, "old_world": 20},
+  "treasure": 0.04,
+  "dull": ["minecraft:short_grass", "minecraft:tall_grass", "minecraft:short_dry_grass", "minecraft:tall_dry_grass", "minecraft:dead_bush", "minecraft:bush"],
+  "saplings": {
+    "Quercus": "minecraft:oak_sapling", "Pinus": "biomesoplenty:pine_sapling", "Picea": "minecraft:spruce_sapling",
+    "Abies": "biomesoplenty:fir_sapling", "Pseudotsuga": "biomesoplenty:fir_sapling", "Tsuga": "terrestria:hemlock_sapling",
+    "Populus": "minecraft:birch_sapling", "Betula": "minecraft:birch_sapling", "Acer": "biomesoplenty:red_maple_sapling",
+    "Prunus": "minecraft:cherry_sapling", "Taxodium": "wilderwild:cypress_sapling", "Salix": "wilderwild:willow_sapling",
+    "Vachellia": "minecraft:acacia_sapling", "Prosopis": "minecraft:acacia_sapling", "Yucca": "terrestria:yucca_palm_sapling",
+    "Sequoia": "terrestria:redwood_sapling", "Sabal": "biomesoplenty:palm_sapling", "Swietenia": "biomesoplenty:mahogany_sapling"
+  }
+}

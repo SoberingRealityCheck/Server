@@ -40,13 +40,29 @@ public final class GreatRootsFeature extends Feature<NoneFeatureConfiguration> {
         for (int z = z0; z < z0 + 16; z++)
             for (int x = x0; x < x0 + 16; x++) {
                 RootSystem roots = GreatRoots.get().at(x, z);
+                if (roots == null || roots.open(x, z) <= 0.4) {
+                    HangingLand.column(level, p, x, z, true);
+                    if (NetherLand.get().fade(NetherLand.Kind.ROOTS, x, z, 50) > hash(x >> 1, z >> 1, 7)) ground(level, p, x, z);
+                }
                 if (roots == null) continue;
                 any = true;
                 if (roots.open(x, z) > 0.4) {
                     ground(level, p, x, z);
                     ceiling(level, p, (int) roots.roof(x, z), x, z);
                 }
+            }
+        for (RootSystem roots : GreatRoots.get().reaching(x0 + 8, z0 + 8)) any |= grow(level, p, roots, column, x0, z0);
+        return any;
+    }
+
+    /** The wood itself, which stops at no border; the frozen line and the cities are left clear. */
+    private static boolean grow(WorldGenLevel level, BlockPos.MutableBlockPos p, RootSystem roots, byte[] column, int x0, int z0) {
+        boolean any = false;
+        for (int z = z0; z < z0 + 16; z++)
+            for (int x = x0; x < x0 + 16; x++) {
+                if (IceLine.get().nearest(x, z) != null || HangingCities.get().at(x, z) != null) continue;
                 if (!roots.column(x, z, column)) continue;
+                any = true;
                 for (int y = RootSystem.HEIGHT - 1; y > 0; y--) {          // top down: vines need what they hang from
                     byte m = column[y];
                     if (m == RootSystem.NONE) continue;
@@ -98,8 +114,7 @@ public final class GreatRootsFeature extends Feature<NoneFeatureConfiguration> {
         BlockState there = level.getBlockState(p.set(x, y, z));
         if (there.isAir() || KEEP.contains(there.getBlock()) || !there.getFluidState().isEmpty()) return;
         double r = hash(x, z, 1);
-        double patch = Math.sin(x / 9.0 + Math.sin(z / 13.0) * 2) + Math.sin(z / 11.0 - Math.sin(x / 17.0) * 2)
-                + 0.6 * Math.sin((x + z) / 29.0) + (r - 0.5) * 0.8;
+        double patch = NetherLand.patch(x, z, 26, 200) + (r - 0.5) * 0.8;
         Block top = patch > 1.1 ? Blocks.MOSS_BLOCK : patch > 0.2 ? Blocks.ROOTED_DIRT
                 : patch > -0.8 ? Blocks.COARSE_DIRT : patch > -1.5 ? Blocks.MUD : Blocks.SOUL_SOIL;
         level.setBlock(p, top.defaultBlockState(), 2);
@@ -117,7 +132,7 @@ public final class GreatRootsFeature extends Feature<NoneFeatureConfiguration> {
             BlockState there = level.getBlockState(p.set(x, y, z));
             if (there.isAir()) continue;
             if (KEEP.contains(there.getBlock()) || there.is(GreatRootsBlocks.ROOT) || there.is(GreatRootsBlocks.HEART) || !level.getBlockState(p.set(x, y - 1, z)).isAir()) return;
-            double patch = Math.sin(x / 8.0 + Math.sin(z / 11.0) * 2) + Math.sin(z / 10.0) + (hash(x, z, 3) - 0.5);
+            double patch = NetherLand.patch(x, z, 21, 202) + (hash(x, z, 3) - 0.5);
             double knot = hash(Math.floorDiv(x, 5), Math.floorDiv(z, 5), 4);
             boolean glow = knot < 0.07 && hash(x, z, 5) < 0.45;
             Block skin = glow ? Blocks.SHROOMLIGHT : patch > 0.3 ? GreatRootsBlocks.ROOT : patch > -1.1 ? Blocks.ROOTED_DIRT : Blocks.COARSE_DIRT;

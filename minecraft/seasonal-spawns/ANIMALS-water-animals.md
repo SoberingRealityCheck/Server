@@ -1,6 +1,6 @@
 ## Water animals
 
-Rules are in `server-overrides/config/elysium-seasonal-spawns/water-animals.rules`.
+Rules are in `overrides/config/elysium-seasonal-spawns/water-animals.rules`.
 
 Two kinds of rule live here. Some follow the seasons. Some fix a habitat, where the game or a mod puts an animal in water it does not live in. Habitat rows are flat across the year on purpose.
 

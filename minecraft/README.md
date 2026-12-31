@@ -275,6 +275,41 @@ with no setting to turn on. A resource pack would be a toggle to find.
 Untested in game. The river volume and region are guesses. So is the empty
 `rain` rule. If rain still doubles up, the override is not winning.
 
+### elysium-melodies/
+
+A client fix for Immersive Melodies: once a tune had played, quitting hung for about 18 seconds and wrote a crash report,
+because the thread that times the notes never ended. Remove it together with that mod. `build.sh` writes
+`client-overrides/mods/elysium_melodies.jar`.
+
+What else we change in the two cozy mods (Joy of Painting, Immersive Melodies):
+
+- World datapack `z-painting` keeps 16 of the painting mod's recipes, one per canvas size, and hides the other ways to join
+  canvases and all glass canvases.
+- World datapack `z-music` keeps 20 folk and classical tunes. Players can still upload their own MIDI files.
+- `overrides/config/immersive_melodies.json` stops monsters from carrying instruments.
+- They are two datapacks on purpose. A pack's `filter` applies every path rule to every namespace it names, so in one pack
+  the rule for canvas recipes also removed the instruments. Each has a file under `data/`, because Global Packs skips a
+  datapack without that folder in single player.
+
+### elysium-fences/
+
+A small partner to Diagonal Fences (both sides):
+
+- Every fence joins diagonally, with no switch (Clay, 2026-12-30). Diagonal Fences alone only looks at fences a player places.
+  `Joining` goes over fences as their land loads (old and generated ones, chunks and 1:1 cubes) and at the end of any tick in
+  which one is set or has a neighbour change. Loading writes straight into the section and does not count as an edit.
+- A fence without a diagonal rail is the ordinary block, so it keeps the snow round its post. One with a rail has no snow property.
+  With it the diagonal fences would be 189,000 block states instead of 21,000, measured at 100 MB more memory in the client and
+  in the server. Clay (2026-12-30): not worth it. It would also need their shapes shared between woods, or the game starts five
+  minutes slower (0c700ffff has both).
+- The 1:1 engine meshes cubes itself and left out snow lying in the same block as a fence, wall or plant. `CubeMesherMixin` draws it.
+- Diagonal Fences only accepts fences with vanilla's five properties. Wilder Wild adds a sixth to every fence, the snow, so on its
+  own the mod does nothing in our pack and says nothing about it. A mixin leaves that property out of the count.
+- With Diagonal Fences gone, saved diagonal fences load as the ordinary fence of the same wood. Never take both out at once.
+
+`build.sh` writes `overrides/mods/elysium_fences.jar`. `test/run.sh` checks standing fences, new ones and the removal in a flat
+world, `test/cubes.sh` the same on the 1:1 world's cubes.
+
 ### elysium-soundscape/
 
 Our own client mod for the small sounds between the big ones. Nothing in the
@@ -359,20 +394,20 @@ only on macOS and have nothing to do with emissive light:
 
 ### seasonal-spawns/
 
-A small server-side mod. Animals (land, insects, bats, fish and other
+A small mod, in every copy of the pack so that single-player follows the same rules. Animals (land, insects, bats, fish and other
 water animals, not monsters) spawn at different rates by season and by
 biome, from plain text rule files. A second setting gives each
 player a cap on how many land animals their area holds, by biome and
 season (`capacity.rules`). Needs Ecliptic Seasons for the calendar and works
-with Respawning Animals.
+with Respawning Animals. Land animals come as rare, dense herds (`density.properties`).
 
 - Source and docs: `seasonal-spawns/`. Start with its `README.md`.
-- The rules you edit: `server-overrides/config/elysium-seasonal-spawns/*.rules`.
+- The rules you edit: `overrides/config/elysium-seasonal-spawns/*.rules`.
   Every rule has a reason, a confidence label and sources.
 - Why each animal has its numbers, with real range and seasonal
   behaviour: `seasonal-spawns/ANIMALS.md`.
-- The built jar is checked in at `server-overrides/mods/elysium-seasonal-spawns.jar`
-  so only the server gets it. `build.py` does not build it. Rebuild with
+- The built jar is checked in at `overrides/mods/elysium-seasonal-spawns.jar`
+  so servers and players both get it. `build.py` does not build it. Rebuild with
   `seasonal-spawns/build.sh` (plain javac, needs Java 25). Changing a
   `.rules` file does not need a rebuild.
 - Check the rules without a game: `seasonal-spawns/build.sh test` prints
@@ -408,17 +443,49 @@ tree decorators for thin-trunk trees. Client + server.
 - Rebuild with `elysium-flora/build.sh` (plain javac, needs Java 25). Writes `overrides/mods/elysium_flora.jar`.
   Not built yet: see its README.
 
+### elysium-combat/
+
+Spear jabs worth using, halberds that sweep all round, pole vaulting, and melee blows that reach a mob through grass and leaves.
+
+- Rules, numbers and the build: `elysium-combat/README.md`. Writes `overrides/mods/elysium_combat.jar`.
+
+### elysium-armor/
+
+Our own shapes for Matcha's armor sets, with cloth that takes dye like leather. Client + server.
+
+- Source, how a set is drawn, and the build: `elysium-armor/README.md`. Writes `overrides/mods/elysium_armor.jar`.
+
+### elysium-crafting/
+
+Three stations for Create's recipes, out of the crafting table (Engineering Bench, Aviation Station, Mech Workshop), and a recipe book that offers the variants you can make.
+Client + server.
+
+- Source, how a mod adds its recipes, and the build: `elysium-crafting/README.md`. Writes `overrides/mods/elysium_crafting.jar`.
+- `tools/recipe_check.py MODS_DIR PACKS_DIR` lists crafting recipes that hide each other. The `z-recipe-fixes` world datapack holds
+  our fixes for other people's: 4 recipes that were hidden, 65 slab recipes that were there twice, Matcha's fried egg, and
+  Matcha's "Three in One?" advancement.
+
+### elysium-mail/
+
+Mail by pigeon: our port of Envelope (GPL-3.0) to 26.2 and the 1:1 world. Mod id `envelope`. Client + server.
+
+- Source, changes and tests: `elysium-mail/README.md`. No trip takes longer than about 20 minutes; both numbers are settings.
+- Rebuild with `elysium-mail/build.sh` (plain javac, needs Java 25). Writes `overrides/mods/elysium_mail.jar`.
+
 ### elysium-pigeons/
 
-Small flocks of pigeons on the rooftops of the atlas city biomes (`ruined_city`, `drowned_city`). Client + server.
+Small flocks of pigeons on the rooftops of the ruined cities: the towns of the 1:1 world, or the atlas city biomes
+(`ruined_city`, `drowned_city`) elsewhere. Client + server.
 
-- A pigeon is Birds and Flocks' cloud dove (model and behaviour) with its own entity id and texture.
+- A pigeon is Birds and Flocks' cloud dove (flight, flocking, flying off from anyone who walks up) with its own entity id and the
+  look, voice, sitting and seed eating of Envelope's pigeon. GPL-3.0 because of that part.
 - Rarity is set by the constants at the top of `CitySpawner.java`: every 10 s a player has a 1 in 4 chance of a new
   flock of 2-4, up to 6 birds within 96 blocks. 95% of flocks go on open roofs at least 12 blocks above the street.
   Pigeons with no player within 128 blocks are removed.
-- Rebuild with `elysium-pigeons/build.sh` (plain javac, needs Java 25). Writes `overrides/mods/elysium_pigeons.jar`.
-  Depends on Birds and Flocks 0.1.7 exactly; repaint the texture with `tools/gen_texture.py`.
-- Perched birds coo now and then and flying birds flap (`PigeonSounds.java`; sound sources in `CREDITS.md`).
+- Hand-fed seeds win one over, one time in four (`Befriending.java`): it becomes the mail mod's pigeon in the same color.
+- Rebuild with `elysium-pigeons/build.sh` (plain javac, needs Java 25) after `elysium-mail/build.sh`. Writes
+  `overrides/mods/elysium_pigeons.jar`. Depends on Birds and Flocks 0.1.7 exactly.
+- Perched birds coo now and then and flying birds flap (`PigeonSounds.java`; sources in `CREDITS.md`).
 
 ### elysium-advancements/
 
@@ -451,6 +518,18 @@ go in `custom.glsl`; the author's `star_maker.html` in the same folder
 is an editor for them. `STAR_SEED` in `config.glsl` sets everyone's sky.
 
 `server-overrides/` works the same way but only the server gets it.
+
+**elysium-river-birds** (`client-overrides/global_packs/required_resources/`)
+replaces two of World Alive's bird files and the volume of Naturalist's duck.
+World Alive draws its birds on the player's side, about 50 at once
+(`maxBirds`), so none of the spawn rules on the server reach them. It lists
+seagulls for every river, and where nothing else lives, as in dry country,
+ducks and gulls fill all 50 places. Ours keep gulls to beaches and salt
+water, make ducks occasional small groups (`spawnChance`, `maxCount`), and
+make calls rarer (`songChance`, a chance each tick) and quieter. `soundRange`
+does nothing in 26.2: the game takes the reach, 16 blocks, from
+`sounds.json`. A file replaces the mod's whole file, so compare them when
+World Alive is updated.
 
 ### Structure rarity
 

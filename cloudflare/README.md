@@ -5,8 +5,10 @@ Several Workers live here:
 - **`elysium-game`** (`game/`, `game.py`): the game server players join.
 - **`elysium-jobs`** (`src/`, `job.py`, `bake.py`): one-off jobs, such as atlas and city
   bakes and the speed test.
+- **`elysium-pack`** (`pack/`, `publish.py`): the page where friends download the
+  client pack with a password.
 
-Both use the key described under "Set up once".
+All use the key described under "Set up once".
 
 ## Game server
 
@@ -30,7 +32,8 @@ uv run game.py            # lists every command
   `/function pregen:stop`. The server stays awake until the run ends.
 - **Saves.** Every 5 minutes and on every stop, to the R2 bucket
   `elysium-game-saves`. All saves of the last 24 hours are kept, then one a day for
-  30 days. `game.py saves` lists them and `game.py rollback KEY` goes back to one.
+  30 days. `game.py saves` lists them and `game.py rollback KEY` goes back to one. A save changed by hand goes in
+  with `put_save.py BASE DIR --send` and `game.py adopt KEY BASE`, which refuses if anybody has played since BASE; both saves are kept for good.
   After a crash the last finished save is used.
 - **Worlds.** `WORLD_NAME` in `game/wrangler.jsonc` picks the live world. A new
   name starts an empty one with its own saves and allowlist.
@@ -54,6 +57,47 @@ uv run game.py            # lists every command
   gives each player's datagrams to the Worker, which carries them over TCP to
   `container/voice_bridge.py`, which puts them back into UDP (`game/src/voice.ts`).
   Voice never wakes a sleeping server. Worker UDP is in public beta.
+
+## Pack download page
+
+```
+browser -> Worker -> Gate (Durable Object: counts and limits) -> private R2 bucket
+```
+
+```bash
+uv run game.py deploy                                       # the server first
+uv run publish.py pack CLIENT.mrpack --version WORLD_NAME   # then the pack that matches it
+uv run publish.py status
+```
+
+- **Matches the server.** `pack` refuses unless the live world is the one named by
+  `--version`. It checks the stored file's hash before friends see it.
+- **Private.** The file has no address of its own. The right password gives a signed
+  link that starts or resumes a download for 2 hours. The pack before stays, so running
+  downloads can finish; older ones are deleted.
+- **Updates.** A pack made by `release.py` and signed by Clay also puts its files in the bucket one by one, only
+  the new ones each time. Installed packs read them from `/update/head` and `/update/file/SHA256`
+  with a key that is in every pack and opens nothing else. After a change of that key the one before
+  works for 90 more days. See `../minecraft/elysium-update`.
+- **Limits**, in `pack/wrangler.jsonc`: 10 wrong passwords an hour for one address, 5
+  packs a day for one address, 25 packs a day for everyone together. Bytes are taken off
+  the limit before they are sent, so broken-off downloads count in full.
+- **Cost.** R2 doesn't charge for download traffic. At the daily limit a month is under
+  a million R2 reads, $0.36 at most. Requests that are refused still run the Worker, at
+  $0.30 a million after the 10 million a month that are included.
+- **Requests to join.** After the password, friends can ask to join with their Minecraft
+  name and real name. `/requests` lists them behind the owner's own password, for Approve
+  and Decline. Approve adds the name to the live world's allowlist without waking the
+  server. A new world gets all approved names again from `game.py deploy` and
+  `publish.py pack`, or by hand from `publish.py allow`. Real names are only in the
+  Durable Object and on that page. The browser that sent a request holds a key to correct
+  it. A changed Minecraft name waits for approval again, and the old one comes off the
+  allowlist.
+- **Password.** `publish.py password` sets it and ends every link already given out.
+  Friends who had it need the new one. `owner-password` does the same for
+  `/requests`. Neither is ever in this repo.
+- **Address.** `publish.py address NAME`. A Worker's web address can't share a hostname
+  with Spectrum applications, so it can't be the name the game server is on.
 
 ## Atlas and city bakes
 
