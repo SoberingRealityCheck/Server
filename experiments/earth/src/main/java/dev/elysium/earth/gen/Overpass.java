@@ -201,6 +201,20 @@ final class Overpass extends Perched {
     }
     private String where(double s, double n) { double[] p = point(s, n); return (int) Math.floor(p[0]) + " " + (int) Math.floor(p[1]); }
     private int[] spot(double s, double n, int y) { double[] p = point(s, n); return new int[]{(int) Math.floor(p[0]) - x, y, (int) Math.floor(p[1]) - z}; }
+    /** A spot on the ground below, between two rows of columns that still carry their span, with the most room and at least so much; or null. */
+    int[] shelter(double least) {
+        int[] best = null;
+        for (int i = 0; i < decks.size(); i++) for (int k = 0; k + 1 < stands[i].length; k++) {
+            Deck d = decks.get(i);
+            if (k == fallen[i] || stands[i][k + 1] - stands[i][k] < 10) continue;
+            double[] p = point((stands[i][k] + stands[i][k + 1]) / 2 + d.n * skew, d.n);
+            double ground = land.applyAsDouble(p[0], p[1]), room = d.y((stands[i][k] + stands[i][k + 1]) / 2 + d.n * skew) - ground;
+            if (room < least) continue;
+            least = room;
+            best = new int[]{(int) Math.floor(p[0]), (int) Math.floor(ground), (int) Math.floor(p[1])};
+        }
+        return best;
+    }
     @Override int[] approach() { int[] p = main == null ? spot(decks.getFirst().s0 - 6, decks.getFirst().n, 0) : spot(from - 3, road, 0); return new int[]{p[0], p[2]}; }
     @Override Map<String, int[]> landmarks() {
         Map<String, int[]> found = new LinkedHashMap<>();
