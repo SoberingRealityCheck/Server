@@ -231,8 +231,9 @@ public class AtlasScreen extends GuiComponent implements AtlasRenderer {
 		boolean tallWorld = dev.elysium.map.CubicWorld.is(Level.OVERWORLD);
 		updateAtlasData();
 		// The zoom first, because a position is kept in pixels.
-		if (tallWorld ? !zoomKept : !AntiqueAtlas.CONFIG.keepZoom) resetZoom();
+		if (tallWorld ? !zoomKept || zoomKeptIn != dim : !AntiqueAtlas.CONFIG.keepZoom) resetZoom();
 		zoomKept = tallWorld;
+		zoomKeptIn = dim;
 		if (!AntiqueAtlas.CONFIG.keepOffset) {
 			playerBookmark.setSelected(true);
 			setMapPosition(player.getBlockX(), player.getBlockZ());
@@ -648,6 +649,10 @@ public class AtlasScreen extends GuiComponent implements AtlasRenderer {
 	private static final int OPENING_TILE = 32;
 	/** Whether such a world's zoom is one the player left it at. */
 	private static boolean zoomKept;
+	/** Where that was: 200 blocks of the overworld are one of the Nether's, so a zoom for one is no use in the other. */
+	private static ResourceKey<Level> zoomKeptIn;
+	/** The same for the Nether: about 1,200 blocks across the page. */
+	private static final int OPENING_TILE_NETHER = 4;
 
 	/** Forgets the zoom, on leaving a world. */
 	public static void forgetZoom() {
@@ -656,9 +661,10 @@ public class AtlasScreen extends GuiComponent implements AtlasRenderer {
 
 	@SuppressWarnings("StatementWithEmptyBody")
 	public void resetZoom() {
-		if (dim == Level.OVERWORLD && dev.elysium.map.CubicWorld.is(dim)) {
-			while (tileChunks > OPENING_TILE) zoomIn(false, 16);
-			while (tileChunks < OPENING_TILE) zoomOut(false, OPENING_TILE);
+		if (dim != Level.END && dev.elysium.map.CubicWorld.is(Level.OVERWORLD)) {
+			int opening = dim == Level.NETHER ? OPENING_TILE_NETHER : OPENING_TILE;
+			while (tileChunks > opening) zoomIn(false, 16);
+			while (tileChunks < opening) zoomOut(false, opening);
 			return;
 		}
 		if (zoomIn(true, 8)) {

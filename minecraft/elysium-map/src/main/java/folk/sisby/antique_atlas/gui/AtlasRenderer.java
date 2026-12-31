@@ -234,7 +234,7 @@ public interface AtlasRenderer {
 	}
 
 	default void renderTiles(GuiGraphicsExtractor context, float alpha) {
-		boolean sketch = AntiqueAtlas.CONFIG.sketchMap && dim() == Level.OVERWORLD;
+		boolean sketch = worldAtlasData().isSketch();
 		if (sketch) dev.elysium.map.SketchRenderer.render(this, context);
 		int mapStartChunkX = MathUtil.roundToBase(screenXToWorldX(bookX()) >> 4, tileChunks()) - 2 * tileChunks();
 		int mapStartChunkZ = MathUtil.roundToBase(screenYToWorldZ(bookY()) >> 4, tileChunks()) - 2 * tileChunks();
