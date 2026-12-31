@@ -22,3 +22,7 @@ dye recipes and the cauldron tag. Items, stats and ids are Matcha's, untouched.
   It prints where a set leaves the room above. `v11.py` has Steel, Hepatizon and Shakudo, `v12.py` the other nine, `v13.py` Carbon Leather
   (from `elysium-gear`; its carbon is drawn over v12's Leather, so change both).
   `icons.py` writes the icons, `coplanar.py` finds faces that would flicker.
+- **Weapons and tools** follow their set too, pictures only: `tools/weapons.py src/main/resources/assets/elysium_armor` draws them in the
+  armor's own metal and cloth colours into `items/worn/`. Names, numbers and swings stay Matcha's. A spear keeps the game's hand model, its
+  point at the top left and its full length: `elysium-combat` counts on that. A one-sided blade has its edge on the upper left, which is
+  the side that faces a foe.
