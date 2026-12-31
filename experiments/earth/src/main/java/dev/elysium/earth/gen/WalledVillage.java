@@ -168,6 +168,25 @@ final class WalledVillage extends Ruin {
     }
     @Override protected boolean black(int px, int y, int pz) { return gloom > 0.6 && noise.even(px + pz * 0.6, y * 0.55 + pz * 0.8, 15, 704) > 1.5 - 0.85 * gloom; }
 
+    /** Rubbish heaps behind a few of the houses where a trade was followed: what each threw out. */
+    @Override protected List<Buried> buried() {
+        RandomSource r = RandomSource.create(seed ^ 0x46494E44L);
+        List<Cottage> of = new ArrayList<>();
+        for (Cottage h : houses) if (h.trade() != Trade.HOME) of.add(h);
+        List<Buried> all = new ArrayList<>();
+        for (int want = 3 + r.nextInt(3); all.size() < want && !of.isEmpty(); ) {
+            Cottage h = of.remove(r.nextInt(of.size()));
+            for (int tries = 0; tries < 12; tries++) {
+                int back = -h.door() * (h.half() + 3 + r.nextInt(3)), side = r.nextInt(2 * h.length() - 3) - h.length() + 2;
+                int px = h.x() + (h.alongX() ? side : back), pz = h.z() + (h.alongX() ? back : side);
+                if (!open(px, pz)) continue;
+                all.add(new Buried(px, dug(px, pz), pz, "heap/" + h.trade().heap()));
+                break;
+            }
+        }
+        return all;
+    }
+
     @Override protected Masonry build() {
         RandomSource r = RandomSource.create(seed ^ 0x574C4CL);
         Masonry pile = new Masonry(base);

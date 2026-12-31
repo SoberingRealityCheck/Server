@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.DoubleBinaryOperator;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -38,8 +37,6 @@ final class Dig extends Ruin {
             return Math.hypot(dx - along * Math.cos(way), dz - along * Math.sin(way)) - radius;
         }
     }
-    /** A brushable block, and the table its find comes from. */
-    record Find(int x, int y, int z, String table) {}
 
     private static final double WALL = 1.25;
     private static final BlockState DIRT = Blocks.DIRT.defaultBlockState(), COARSE = Blocks.COARSE_DIRT.defaultBlockState(), GRAVEL = Blocks.GRAVEL.defaultBlockState(), STRAW = Blocks.DIRT_PATH.defaultBlockState(),
@@ -57,7 +54,7 @@ final class Dig extends Ruin {
     private final double slump, lip, deep;
     /** Direction of the outer door, from the first room. */
     private final double door;
-    private final List<Find> finds = new ArrayList<>();
+    private final List<Buried> finds = new ArrayList<>();
 
     /** Whether the rooms are drawn as if dug out to the floor, for pictures. */
     private final boolean open;
@@ -176,7 +173,7 @@ final class Dig extends Ruin {
     @Override protected boolean black(int px, int y, int pz) { return false; }
     @Override String plan() { return "buried house " + end.id() + ", rooms " + rooms.stream().map(o -> o.use.id()).toList() + " floor " + floor + " line " + line + " old floor " + old + " graves " + graves.length + " slump at " + (int) Math.toDegrees(slump) + " lip " + (int) lip; }
     /** Every brushable block, in the order the seed laid them. */
-    List<Find> finds() { blocks(); return finds; }
+    List<Buried> finds() { blocks(); return finds; }
 
     @Override protected Masonry build() {
         RandomSource r = RandomSource.create(seed ^ 0x46494E44L);
@@ -246,12 +243,9 @@ final class Dig extends Ruin {
     private boolean find(Masonry pile, int px, int y, int pz, String table) {
         if (y >= turf(px, pz) || pile.get(px, y, pz) != null && pile.get(px, y, pz).is(Blocks.SUSPICIOUS_GRAVEL)) return false;
         pile.put(px, y, pz, Blocks.SUSPICIOUS_GRAVEL.defaultBlockState());
-        CompoundTag tag = new CompoundTag();
-        tag.putString("id", "minecraft:brushable_block");
-        tag.putString("LootTable", "elysium_earth:archaeology/" + table);
-        tag.putLong("LootTableSeed", (long) (noise.hash(px * 31L + y, pz, 809) * Long.MAX_VALUE));
-        pile.tag(px, y, pz, tag);
-        finds.add(new Find(px, y, pz, table));
+        Buried found = new Buried(px, y, pz, table);
+        pile.tag(px, y, pz, found.tag(noise));
+        finds.add(found);
         return true;
     }
 }

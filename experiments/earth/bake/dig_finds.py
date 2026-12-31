@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write the loot tables of buried houses (gen/Dig.java) to src/main/resources/data/elysium_earth/loot_table/archaeology.
+"""Write the loot tables of buried houses (gen/Dig.java) and of the few finds in other ruins (gen/Buried.java) to src/main/resources/data/elysium_earth/loot_table/archaeology.
 
 A table is what one brushable block may hold, as item: weight. What a house's rooms hold follows from how it ended, so
 that its finds agree with each other. "!" marks a thing found worn; "#" an item tag.
@@ -26,6 +26,21 @@ FINDS = {
     "grave": {"bone": 4, "gold_nugget": 3, "emerald": 2, "poppy": 3, "name_tag": 1},
     # Parts of the old world stay lucky finds: stashes and buried computers are where they come from.
     "old_world": {"glass_pane": 5, "iron_nugget": 5, "quartz": 3, "redstone": 3, "clock": 1, "#elysium_atlas:old_world_common": 1},
+    # A battlefield: those who came fell in the ditch, those who held it behind the bank.
+    "battlefield/ditch": {"arrow": 5, "bone": 4, "iron_nugget": 4, "stone_sword!": 2, "leather_helmet!": 2, "iron_spear!": 1, "goat_horn": 1},
+    "battlefield/bank": {"arrow": 4, "bone": 4, "iron_nugget": 3, "shield!": 2, "bow!": 2, "flint": 2, "emerald": 1},
+    # Rubbish heaps in a village: what each trade threw out.
+    "heap/forge": {"iron_nugget": 5, "charcoal": 4, "flint": 3, "bucket": 1, "copper_nugget": 3},
+    "heap/cloth": {"string": 5, "white_wool": 3, "leather": 3, "shears!": 2, "bone": 2},
+    "heap/paper": {"paper": 4, "feather": 4, "ink_sac": 3, "book": 1, "map": 1},
+    "heap/wood": {"stick": 4, "feather": 3, "flint": 3, "arrow": 2, "stone_axe!": 2},
+    "heap/clay": {"brick": 5, "clay_ball": 4, "flower_pot": 2, "decorated_pot": 1},
+    "heap/wax": {"candle": 4, "honeycomb": 4, "glass_bottle": 4, "dried_kelp": 1},
+    "heap/kitchen": {"bone": 5, "bowl": 4, "glass_bottle": 3, "brick": 2, "wheat_seeds": 2},
+    # Thrown into the water of a court, with a wish.
+    "offering": {"gold_nugget": 5, "emerald": 3, "candle": 2, "amethyst_shard": 3, "lapis_lazuli": 3, "bell": 1},
+    # Silt in the cellars of old world towns.
+    "silt": {"glass_pane": 4, "iron_nugget": 4, "copper_nugget": 3, "quartz": 3, "redstone": 3, "clock": 1, "compass": 1, "#elysium_atlas:old_world_common": 1},
 }
 
 

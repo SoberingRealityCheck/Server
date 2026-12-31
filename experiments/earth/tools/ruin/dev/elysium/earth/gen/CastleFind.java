@@ -18,7 +18,7 @@ final class CastleFind {
             String[] p = a[i].split(":");
             int x = Integer.parseInt(p[0]), z = Integer.parseInt(p[1]);
             Decay decay = Decay.at(Double.parseDouble(p[2]), Double.parseDouble(p[3]));
-            var castles = new EarthCastles(new Land(new TileSource.Folder(Path.of(a[0])), 0, seed, (px, pz) -> 0.5), new Noise(seed), (px, pz) -> decay, (px, pz, r) -> true, (px, pz, r) -> true, seed);
+            var castles = new EarthCastles(new Land(new TileSource.Folder(Path.of(a[0])), 0, seed, (px, pz) -> 0.5), new Noise(seed), (px, pz) -> decay, (px, pz, r) -> true, (px, pz, r) -> true, (px, pz, r) -> false, seed);
             long start = System.nanoTime();
             int found = castles.about(x, z, reach).size();
             System.out.println("about " + a[i] + ": " + found + " in " + (System.nanoTime() - start) / 1000000 + " ms");

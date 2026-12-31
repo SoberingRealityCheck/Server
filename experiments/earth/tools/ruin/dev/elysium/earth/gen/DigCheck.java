@@ -24,9 +24,9 @@ final class DigCheck {
             var finds = dig.finds();
             ends.merge(dig.end.id(), 1, Integer::sum);
             counts.merge(String.format("%02d", finds.size()), 1, Integer::sum);
-            var sherds = finds.stream().map(Dig.Find::table).filter(t -> t.startsWith("sherd/")).map(t -> t.substring(6)).collect(Collectors.toCollection(java.util.TreeSet::new));
+            var sherds = finds.stream().map(Buried::table).filter(t -> t.startsWith("sherd/")).map(t -> t.substring(6)).collect(Collectors.toCollection(java.util.TreeSet::new));
             String wrong = sherds.equals(new java.util.TreeSet<>(java.util.List.of(dig.end.pot))) ? "" : " sherds " + sherds;
-            for (Dig.Find f : finds) {
+            for (Buried f : finds) {
                 BlockState below = dig.blocks().get(f.x(), f.y() - 1, f.z());
                 if (f.y() >= dig.dug(f.x(), f.z())) wrong += " bare " + f;
                 // Under the old floor there is rock.

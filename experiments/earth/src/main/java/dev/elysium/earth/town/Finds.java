@@ -1,5 +1,6 @@
 package dev.elysium.earth.town;
 
+import dev.elysium.earth.gen.Buried;
 import dev.elysium.earth.gen.Noise;
 import dev.elysium.earth.town.TownFiles.Outlines;
 import java.util.ArrayList;
@@ -23,8 +24,8 @@ final class Finds {
     record Stash(BlockPos at, BlockState box, String table, long seed) {}
     /** A building with guards: the middle of its foot, how far out they circle and how high it stands. */
     record Guarded(BlockPos foot, int radius, int height) {}
-    record Found(List<Stash> stashes, List<Guarded> guarded) {}
-    static final Found NONE = new Found(List.of(), List.of());
+    record Found(List<Stash> stashes, List<Guarded> guarded, List<Buried> silt) {}
+    static final Found NONE = new Found(List.of(), List.of(), List.of());
 
     private final Towns towns;
     private final Ruins ruins;
@@ -37,6 +38,8 @@ final class Finds {
     Found in(TownFiles.Block block, int bx, int bz) {
         Outlines o = block.houses();
         int x0 = bx * TownFiles.BLOCK, z0 = bz * TownFiles.BLOCK;
+        double[] deepest = new double[4];
+        int[][] low = new int[4][];
         double[] best = new double[4], tallest = new double[4];
         int[][] pick = new int[4][], tall = new int[4][];
         for (int i = 0; i < o.count; i++) {
@@ -49,15 +52,23 @@ final class Finds {
             // Tall buildings are likelier, but any may hold one.
             double score = Math.pow(noise.hash(x, z, 120), 1 / (1 + Math.min(1600, o.height[i]) / 160.0));
             if (score > best[q]) { best[q] = score; pick[q] = new int[]{x, z}; }
+            double cellar = noise.hash(x, z, 134);
+            if (cellar > deepest[q]) { deepest[q] = cellar; low[q] = new int[]{x, z}; }
             if (o.height[i] >= 550 && o.height[i] > tallest[q]) { tallest[q] = o.height[i]; tall[q] = new int[]{x, z}; }
         }
         List<Stash> stashes = new ArrayList<>();
         List<Guarded> guarded = new ArrayList<>();
+        List<Buried> silt = new ArrayList<>();
         for (int q = 0; q < 4; q++) {
             long i = 2L * bx + q % 2, j = 2L * bz + q / 2;
             if (pick[q] != null && noise.hash(i, j, 121) < 0.42 && towns.inside(pick[q][0], pick[q][1]) > 1) {
                 Stash s = stash(pick[q][0], pick[q][1], i, j);
                 if (s != null && Math.floorDiv(s.at.getX(), TownFiles.BLOCK) == bx && Math.floorDiv(s.at.getZ(), TownFiles.BLOCK) == bz) stashes.add(s);
+            }
+            if (low[q] != null && noise.hash(i, j, 135) < 0.6 && towns.inside(low[q][0], low[q][1]) > 1) {
+                BlockPos at = cellar(low[q][0], low[q][1], i, j);
+                if (at != null && Math.floorDiv(at.getX(), TownFiles.BLOCK) == bx && Math.floorDiv(at.getZ(), TownFiles.BLOCK) == bz && !towns.known.at(at.getX(), at.getZ(), 24)
+                        && stashes.stream().noneMatch(s -> s.at.closerThan(at, 3))) silt.add(new Buried(at.getX(), at.getY(), at.getZ(), "silt"));
             }
             if (tall[q] != null && noise.hash(i, j, 122) < 0.4) {
                 Tile t = towns.tile(0, tall[q][0], tall[q][1]);
@@ -65,7 +76,18 @@ final class Finds {
                 if (b != null && b.stump == 0) guarded.add(new Guarded(new BlockPos((int) b.cx, b.base, (int) b.cz), (int) (b.whole.long_ / 2) + 12, (int) Math.min(190, b.whole.height)));
             }
         }
-        return new Found(List.copyOf(stashes), List.copyOf(guarded));
+        return new Found(List.copyOf(stashes), List.copyOf(guarded), List.copyOf(silt));
+    }
+
+    /** A block in the floor of the lowest cellar of a building, where silt has settled in a corner; null where there is none. */
+    private BlockPos cellar(int mx, int mz, long i, long j) {
+        Tile t = towns.tile(0, mx, mz);
+        if (t.level < 0) return null;
+        Building b = t.building(t.at(mx, mz));
+        if (b == null || b.whole.cellars == 0) return null;
+        b = b.whole;
+        Nook nook = nook(t, b, -b.cellars * b.storey, i + 7, j);
+        return nook == null ? null : nook.at.below();
     }
 
     private Stash stash(int mx, int mz, long i, long j) {

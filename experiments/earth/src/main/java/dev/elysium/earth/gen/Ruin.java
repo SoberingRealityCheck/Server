@@ -89,6 +89,22 @@ abstract class Ruin {
         };
     }
 
+    /** What lies in the ground here to be brushed out: a few finds, drawn apart so that nothing else is reshuffled. */
+    protected List<Buried> buried() { return List.of(); }
+    private volatile List<Buried> finds;
+    /** The same, or nothing in a place people knew before there was any of it. */
+    final List<Buried> finds(EarthCastles.Free known) {
+        List<Buried> all = finds;
+        if (all != null) return all;
+        all = buried();
+        return finds = all.isEmpty() || known.at(x, z, wide) ? List.of() : List.copyOf(all);
+    }
+    /** Those with nothing built in or over them. */
+    final List<Buried> uncovered(EarthCastles.Free known) {
+        List<Buried> all = finds(known);
+        return all.isEmpty() ? all : all.stream().filter(b -> blocks().get(b.x(), b.y(), b.z()) == null && !blocks().solid(b.x(), b.y() + 1, b.z())).toList();
+    }
+
     Masonry blocks() {
         Masonry known = made;
         if (known != null) return known;

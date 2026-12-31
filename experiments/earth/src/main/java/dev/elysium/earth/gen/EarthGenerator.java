@@ -148,6 +148,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         deepCities = new DeepCities(noise, STRUCTURES.get("ancient_cities_from").getAsDouble());
         townLand = new TownLand();
         towns = new Towns(tiles, townLand, seed);
+        towns.known(this::knownBeforeDigs);
         add(towns);
         tors = new Tors(noise, new TorPlace());
         add(new DeepMinds(deepCities, noise, this::surfaceY));
@@ -155,15 +156,17 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         add(gates);
         tether = new EarthTether(land, noise, (x, z) -> corner(Math.floorDiv(x + PLACE / 2, PLACE), Math.floorDiv(z + PLACE / 2, PLACE)).decay, sites, (x, z, reach) -> older("tether", x, z, reach), seed);
         courts = new EarthCourts(land, noise, (x, z) -> corner(Math.floorDiv(x + PLACE / 2, PLACE), Math.floorDiv(z + PLACE / 2, PLACE)).decay,
-                this::free, seed);
+                this::free, this::knownBeforeDigs, seed);
         add(courts);
         workshops = new EarthWorkshops(land, noise, roads, (x, z) -> corner(Math.floorDiv(x + PLACE / 2, PLACE), Math.floorDiv(z + PLACE / 2, PLACE)).decay,
                 (x, z, reach) -> clearOfAll(x, z, reach) && !castles().seated(x, z, reach), seed);
         add(workshops);
-        digs = new EarthDigs(land, noise, (x, z) -> corner(Math.floorDiv(x + PLACE / 2, PLACE), Math.floorDiv(z + PLACE / 2, PLACE)).decay);
+        digs = new EarthDigs(land, noise, (x, z) -> corner(Math.floorDiv(x + PLACE / 2, PLACE), Math.floorDiv(z + PLACE / 2, PLACE)).decay,
+                (x, z, reach) -> clearOfAll(x, z, reach) && workshops.about(x - reach - 60, z - reach - 60, x + reach + 60, z + reach + 60).isEmpty() && !castles().within(x, z, reach) && !masts().within(x, z, reach + 20),
+                (x, z, reach) -> castles().seated(x, z, reach), this::knownBeforeDigs, seed);
         add(digs);
         castles = new EarthCastles(land, noise, (x, z) -> corner(Math.floorDiv(x + PLACE / 2, PLACE), Math.floorDiv(z + PLACE / 2, PLACE)).decay, this::clearOfAll,
-                (x, z, reach) -> clearOfAll(x, z, reach) && workshops.about(x - reach - 100, z - reach - 100, x + reach + 100, z + reach + 100).isEmpty(), seed);
+                (x, z, reach) -> clearOfAll(x, z, reach) && workshops.about(x - reach - 100, z - reach - 100, x + reach + 100, z + reach + 100).isEmpty(), this::knownBeforeDigs, seed);
         add(castles);
         add(tether);
         masts = new EarthMasts(land, noise, (x, z) -> corner(Math.floorDiv(x + PLACE / 2, PLACE), Math.floorDiv(z + PLACE / 2, PLACE)).decay,
@@ -178,6 +181,9 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         return roads.nearest(x, z, reach + 40) == null && !sites.within(x, z, reach + 100) && gates.about(x - 1500, z - 1500, x + 1500, z + 1500).isEmpty() && !tether.within(x, z, reach) && !openSea(x, z);
     }
 
+    /** Whether people had been here before there was anything to brush out of the ground: there all stays as it was. */
+    private boolean knownBeforeDigs(int x, int z, int reach) { return older("digs", x, z, reach); }
+
     /** Whether a workshop or a castle may stand here: out of the towns, off the highways, and in no court, gate or site. */
     private boolean clearOfAll(int x, int z, int reach) {
         for (int k = 0; k < 9; k++) if (towns.inside(x + (k % 3 - 1) * reach, z + (k / 3 - 1) * reach) > 0.15) return false;
@@ -187,7 +193,16 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
 
     /** Where the workshops of the after age stand. */
     public EarthWorkshops workshops() { return workshops; }
-    /** The buried houses asked for. */
+    /** Everything to be brushed out of the ground within so many blocks: in buried houses, castles' villages and battlefields, courts and cellars. */
+    public java.util.List<Buried> buried(int x, int z, int reach) {
+        java.util.List<Buried> all = new java.util.ArrayList<>(digs.finds(x, z, reach));
+        all.addAll(castles.finds(x, z, reach));
+        all.addAll(courts.finds(x, z, reach));
+        for (int bz = z - reach >> 11; bz <= z + reach >> 11; bz++) for (int bx = x - reach >> 11; bx <= x + reach >> 11; bx++) all.addAll(towns.silt(bx << 11, bz << 11));
+        return all;
+    }
+
+    /** Where the buried houses lie. */
     public EarthDigs digs() { return digs; }
 
     /** Where the radio towers of the old world stand. */

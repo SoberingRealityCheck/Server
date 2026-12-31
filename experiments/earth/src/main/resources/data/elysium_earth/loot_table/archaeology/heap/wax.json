@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:archaeology",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:candle",
+     "weight": 4
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:honeycomb",
+     "weight": 4
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:glass_bottle",
+     "weight": 4
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:dried_kelp",
+     "weight": 1
+    }
+   ]
+  }
+ ]
+}
