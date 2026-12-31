@@ -69,7 +69,7 @@ public final class Wardrobe {
             entry.cloth = new Cloth(cut, who.getId(), armored, up, fit);
         }
         Minecraft mc = Minecraft.getInstance();
-        if (mc.gameRenderer.mainCamera().position().distanceToSqr(who.position()) < FAR * FAR) entry.cloth.tick(entry.body);
+        if (mc.gameRenderer.mainCamera().position().distanceToSqr(entry.body.last) < FAR * FAR) entry.cloth.tick(entry.body);
     }
 
     /** Fills in what a frame needs. */

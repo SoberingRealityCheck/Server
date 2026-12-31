@@ -60,10 +60,15 @@ def main():
         item = f"{ID}:{p}"
         lang[f"item.{ID}.{p}"] = d["name"]
         lang[f"item.{ID}.{p}.lore"] = d["lore"]
-        write(f"assets/{ID}/items/{p}.json", {"model": {"type": "minecraft:model", "model": f"{ID}:item/{p}",
-              "tints": [{"type": "minecraft:dye", "default": d["undyed"] - (1 << 24)}]}})
-        write(f"assets/{ID}/models/item/{p}.json", {"parent": "minecraft:item/generated",
-              "textures": {"layer0": f"{ID}:item/{p}", "layer1": f"{ID}:item/{p}_overlay"}})
+        looks = [p, f"{p}_down"] if p == "cloak" else [p]
+        for look in looks:
+            write(f"assets/{ID}/models/item/{look}.json", {"parent": "minecraft:item/generated",
+                  "textures": {"layer0": f"{ID}:item/{look}", "layer1": f"{ID}:item/{look}_overlay"}})
+        models = [{"type": "minecraft:model", "model": f"{ID}:item/{look}",
+                   "tints": [{"type": "minecraft:dye", "default": d["undyed"] - (1 << 24)}]} for look in looks]
+        write(f"assets/{ID}/items/{p}.json", {"model": models[0] if len(models) == 1 else {
+              "type": "minecraft:condition", "property": "minecraft:has_component", "component": f"{ID}:hood_down",
+              "on_true": models[1], "on_false": models[0]}})
         used = sorted(set("".join(d["rows"])) - {" "})
         only = {"fabric:load_conditions": [{"condition": "fabric:all_mods_loaded", "values": [d["mod"]]}]} if "mod" in d else {}
         write(f"data/{ID}/recipe/{p}.json", only | {"type": "minecraft:crafting_shaped", "category": "equipment",
@@ -83,7 +88,8 @@ def main():
     write(f"assets/{ID}/lang/en_us.json", lang)
     tag(ID, "back", ours + ["minecraft:elytra", {"id": "reliable_gliders:glider", "required": False}])
     tag(ID, "cloak_leather", ["minecraft:leather", "minecraft:rabbit_hide"])
-    tag("minecraft", "cauldron_can_remove_dye", ours)
+    # the glider mod has a recipe to dye it but none to wash it
+    tag("minecraft", "cauldron_can_remove_dye", ours + [{"id": "reliable_gliders:glider", "required": False}])
     tag("minecraft", "freeze_immune_wearables", [f"{ID}:serape"])
 
     icon = Image.new("RGBA", (16, 16))
