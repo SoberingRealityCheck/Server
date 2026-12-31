@@ -1,0 +1,18 @@
+# A walker crosses rough ground to somebody, shelling on the way, and stamps on them.
+hud off
+do gamemode spectator @a
+do gamerule spawn_mobs false
+do gamerule advance_time false
+do time set 3000
+hills 11 2.6
+wait 60
+cam -16 -46 -16 -6 -55 0
+put walker elysium_robots:walker -14.5 0.5 -90
+put prey minecraft:villager 12.5 0.5 90 noai tough
+wait 20
+watch walker 5 2.5 -7
+wait 3
+reel march 130 1
+watch walker -5 3.5 -6
+reel fight 130 1
+tell
