@@ -53,6 +53,8 @@ final class Masonry {
         net.minecraft.nbt.ListTag at = new net.minecraft.nbt.ListTag();
         for (double d : new double[]{x + 0.5, y, z + 0.5}) at.add(net.minecraft.nbt.DoubleTag.valueOf(d));
         being.put("Pos", at);
+        // Whoever rides it is added to the world at a place of its own.
+        for (net.minecraft.nbt.Tag rider : being.getListOrEmpty("Passengers")) if (rider instanceof CompoundTag one) one.put("Pos", at.copy());
         beings.computeIfAbsent(BlockPos.asLong(x >> 4, y >> 4, z >> 4), k -> new ArrayList<>()).add(being);
     }
 

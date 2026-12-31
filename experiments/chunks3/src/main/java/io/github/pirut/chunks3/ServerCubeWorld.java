@@ -1163,7 +1163,7 @@ public final class ServerCubeWorld extends CubeWorld {
             if (!Mc.canSpawnIn(server, new ChunkPos(cube.x, cube.z))) continue;
             for (CompoundTag tag : unplacedEntities.remove(key)) {
                 Entity entity = Mc.loadEntity(tag, server);
-                if (entity != null) server.addFreshEntity(entity);
+                if (entity != null) server.addFreshEntityWithPassengers(entity);
             }
             cube.markUnsaved();
         }
