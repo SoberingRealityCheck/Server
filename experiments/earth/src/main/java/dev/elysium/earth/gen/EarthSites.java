@@ -98,7 +98,7 @@ final class EarthSites implements Built, Sites.World {
     private final List<String> ships = new ArrayList<>();
     private final List<Sites.Spot> spots;
     private final ConcurrentHashMap<Long, Placed[]> scattered = new ConcurrentHashMap<>();
-    private final ConcurrentHashMap<String, Shape> shapes = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<String, Behind<Shape>> shapes = new ConcurrentHashMap<>();
     private final ThreadLocal<Land.Sample> samples = ThreadLocal.withInitial(Land.Sample::new);
 
     EarthSites(Land land, HolderGetter<Block> blocks, long seed) {
@@ -218,7 +218,7 @@ final class EarthSites implements Built, Sites.World {
         return new int[]{about.getAsJsonArray("size").get(0).getAsInt(), about.getAsJsonArray("size").get(1).getAsInt(), about.getAsJsonArray("anchor").get(1).getAsInt()};
     }
 
-    private Shape shape(String name) { return shapes.computeIfAbsent(name, this::load); }
+    private Shape shape(String name) { return shapes.computeIfAbsent(name, n -> new Behind<>(n, () -> load(n))).get(); }
 
     private Shape load(String name) {
         boolean dense = Sites.class.getResource("/data/elysium_atlas/sites/" + name + ".vox") != null;

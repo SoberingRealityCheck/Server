@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Lay out our full pack for the 1:1 world, from a built client .mrpack, as folders that run.py can use.
 
-usage: assemble.py PACK.mrpack OUT [--shader ILLUMINATE.zip] [--client-mod JAR ...] [--create DIR] [--sounds ZIP] [--client-only]
+usage: assemble.py PACK.mrpack OUT [--shader ILLUMINATE.zip] [--intel-shader INTELLUMINATE.zip] [--client-mod JAR ...] [--create DIR] [--sounds ZIP] [--client-only]
 --shader      an Illuminate newer than the pack's, set up for 1 m a block (0.7.21 or later)
+--intel-shader  the small shader for Macs with an Intel chip, which can't run Illuminate. It lies beside Illuminate to be picked
+              in the game; Illuminate stays the one in use
 --client-mod  mods to add on the client only, such as minecraft/client-overrides/mods/elysium_grass.jar from its branch
 --sounds      the machine creatures' sounds from minecraft/tools/machine_sounds.py (holds game audio: never in the repository)
 --create      adds Create, the airships, their Matcha metals and our own mods built on Create (minecraft/create-mods); without it the pack has none of them. A world made with it
@@ -39,6 +41,7 @@ ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDe
 ap.add_argument("pack", type=pathlib.Path)
 ap.add_argument("out", type=pathlib.Path)
 ap.add_argument("--shader", type=pathlib.Path)
+ap.add_argument("--intel-shader", type=pathlib.Path)
 ap.add_argument("--client-mod", type=pathlib.Path, nargs="*", default=[])
 ap.add_argument("--create", type=pathlib.Path)
 ap.add_argument("--sounds", type=pathlib.Path)
@@ -192,6 +195,11 @@ if a.shader:
     (packs / f"{a.shader.name}.txt").write_text("ILL_WORLD_METRES_PER_BLOCK=1\nILL_EARTH_FRAME=0\n")
     iris = out / "client/files/config/iris.properties"
     iris.write_text("".join(f"shaderPack={a.shader.name}\n" if l.startswith("shaderPack=") else l + "\n" for l in iris.read_text().splitlines()))
+if a.intel_shader:
+    # Always by this name: Iris keeps a player's choice and settings by the name of the file.
+    packs = out / "client/files/shaderpacks"
+    packs.mkdir(parents=True, exist_ok=True)
+    shutil.copy(a.intel_shader, packs / "Intelluminate.zip")
 # Wind grows with height, by a scale made for mountains 384 blocks high: here it would blow at full strength everywhere inland.
 wind = out / "client/files/config/livingwind-clientedition-wind-fabric.json"
 settings = json.loads(wind.read_text())

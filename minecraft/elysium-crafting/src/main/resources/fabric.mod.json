@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
   "id": "elysium_crafting",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "name": "Elysium Crafting",
-  "description": "An Engineering Table that takes Create's recipes out of the crafting table, and a recipe book that offers the variant you can make.",
+  "description": "An Engineering Bench, an Aviation Station and a Mech Workshop that take Create's recipes out of the crafting table, and a recipe book that offers the variant you can make.",
   "authors": ["Elysium pack"],
   "license": "MIT",
   "environment": "*",
   "entrypoints": {
     "main": ["dev.elysium.crafting.ElysiumCrafting"],
     "client": ["dev.elysium.crafting.client.ElysiumCraftingClient"],
-    "jei_mod_plugin": ["dev.elysium.crafting.client.jei.EngineeringJei"]
+    "jei_mod_plugin": ["dev.elysium.crafting.client.jei.StationsJei"]
   },
   "accessWidener": "elysium_crafting.accesswidener",
   "mixins": ["elysium_crafting.mixins.json", {"config": "elysium_crafting.client.mixins.json", "environment": "client"}],
