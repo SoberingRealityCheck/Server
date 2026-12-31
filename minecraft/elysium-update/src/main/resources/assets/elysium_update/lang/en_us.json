@@ -1,9 +1,9 @@
 {
   "elysium_update.title": "Elysium update",
   "elysium_update.button.none": "",
-  "elysium_update.button.found": "Elysium update available",
+  "elysium_update.button.found": "Update available",
   "elysium_update.button.loading": "Downloading the update",
-  "elysium_update.button.waiting": "Quit to install the update",
+  "elysium_update.button.waiting": "Quit to install update",
   "elysium_update.button.stuck": "The update didn't install",
   "elysium_update.found": "A new version of the pack is out. The download is %s.",
   "elysium_update.keeps": "Your settings, keybinds, maps and screenshots stay as they are.",
@@ -19,5 +19,5 @@
   "elysium_update.back": "Back",
   "elysium_update.again": "Try again",
   "elysium_update.looking": "Looking for a newer pack.",
-  "elysium_update.kick.update": "Your Elysium pack is out of date. Press \"Elysium update available\" at the top left, and join again after the update."
+  "elysium_update.kick.update": "Your Elysium pack is out of date. Press \"Update available\" at the top left, and join again after the update."
 }

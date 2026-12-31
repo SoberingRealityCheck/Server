@@ -46,7 +46,7 @@ public final class UpdateClient implements ClientModInitializer {
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
             if (!(screen instanceof TitleScreen || screen instanceof DisconnectedScreen)) return;
             look();
-            Button button = Button.builder(Component.empty(), b -> client.setScreenAndShow(new UpdateScreen(screen))).bounds(4, 4, 150, 20).build();
+            Button button = Button.builder(Component.empty(), b -> client.setScreenAndShow(new UpdateScreen(screen))).bounds(4, 4, 120, 20).build();
             label(button);
             Screens.getWidgets(screen).add(button);
             ScreenEvents.afterTick(screen).register(s -> label(button));

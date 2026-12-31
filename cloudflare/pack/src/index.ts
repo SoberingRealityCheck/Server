@@ -2,6 +2,7 @@
  * The client pack download page.
  *
  *   browser -> GET /         the page (page/)
+ *           -> GET /guide    how to update an installed pack, open to anyone
  *           -> POST /unlock  the password; answers with a signed link
  *           -> GET /get/...  the file, streamed from a private R2 bucket
  *           -> POST /ask     a request to join the server
@@ -18,6 +19,11 @@
  * - Publishing has no web address. Only the account's API key can start Admin.
  */
 import { DurableObject, WorkerEntrypoint, WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep } from "cloudflare:workers";
+import guide from "../page/guide.html";
+import guideInstallation from "../page/guide-installation.jpg";
+import guideInstance from "../page/guide-instance.jpg";
+import guideTitle from "../page/guide-title.jpg";
+import guideUpdate from "../page/guide-update.jpg";
 import icon from "../page/icon.png";
 import html from "../page/index.html";
 import mesa from "../page/mesa.jpg";
@@ -300,6 +306,11 @@ const plain = (body: string, status: number, headers = {}) => new Response(`${bo
 
 const PAGE: Record<string, [type: string, body: string | ArrayBuffer]> = {
 	"/": ["text/html; charset=utf-8", html],
+	"/guide": ["text/html; charset=utf-8", guide],
+	"/guide-installation.jpg": ["image/jpeg", guideInstallation],
+	"/guide-instance.jpg": ["image/jpeg", guideInstance],
+	"/guide-title.jpg": ["image/jpeg", guideTitle],
+	"/guide-update.jpg": ["image/jpeg", guideUpdate],
 	"/page.css": ["text/css; charset=utf-8", css],
 	"/page.js": ["text/javascript; charset=utf-8", script],
 	"/requests": ["text/html; charset=utf-8", requestsHtml],
