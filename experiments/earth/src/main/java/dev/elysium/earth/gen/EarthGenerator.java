@@ -161,7 +161,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         add(workshops);
         castles = new EarthCastles(land, noise, (x, z) -> corner(Math.floorDiv(x + PLACE / 2, PLACE), Math.floorDiv(z + PLACE / 2, PLACE)).decay, this::clearOfAll,
                 (x, z, reach) -> clearOfAll(x, z, reach) && workshops.about(x - reach - 100, z - reach - 100, x + reach + 100, z + reach + 100).isEmpty(),
-                (x, z) -> gates.nearness(x, z, EarthCastles.SHADOW), (x, z, reach) -> older("gloom", x, z, reach), seed);
+                (x, z) -> gates.nearness(x, z, EarthCastles.SHADOW), this::older, seed);
         add(castles);
         power = new EarthPower(new PowerLand("power"), noise);
         add(power);

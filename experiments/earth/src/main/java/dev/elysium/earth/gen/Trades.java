@@ -26,7 +26,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
  */
 final class Trades {
     private static final BlockState HAY = Blocks.HAY_BLOCK.defaultBlockState(), LOG = Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState(), FENCE = Blocks.SPRUCE_FENCE.defaultBlockState(),
-            TOP = Blocks.SPRUCE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, net.minecraft.world.level.block.state.properties.SlabType.TOP), ASHES = Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, false),
+            TOP = Blocks.SPRUCE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, net.minecraft.world.level.block.state.properties.SlabType.TOP), ASHES = Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, false), FIRE = Blocks.CAMPFIRE.defaultBlockState(),
             WATER = Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3);
     private static final Block[] BEDS = {bed("brown"), bed("gray"), bed("green"), bed("light_gray"), bed("red")};
 
@@ -38,10 +38,14 @@ final class Trades {
     private final Cottage h;
     /** The share of things that are gone. */
     private final double lost;
+    /** Whether someone lives there; the fire they cook on, or what is left of it; and how many beds there are. */
+    private final boolean kept;
+    private final BlockState hearth;
+    private int beds;
 
     private Trades(Ruin of, Masonry pile, RandomSource r, Cottage h) {
         this.of = of; this.pile = pile; this.r = r; this.h = h;
-        lost = 0.1 + 0.35 * (1 - h.whole());
+        kept = h.kept(of); lost = kept ? 0 : 0.1 + 0.35 * (1 - h.whole()); hearth = kept ? FIRE : ASHES;
     }
 
     /** Furnishes a house and its yard. @param stocked whether a chest with something in it was left */
@@ -114,6 +118,7 @@ final class Trades {
             Direction head = toDoor().getOpposite();
             int fx = px(t, b + 1), fz = pz(t, b + 1), hx = px(t, b), hz = pz(t, b), y = h.floor() + 1;
             if (gone() || h.outside(hx + 0.5, hz + 0.5) > -1.01 || !bare(pile.get(hx, y, hz)) || !bare(pile.get(fx, y, fz))) continue;
+            beds++;
             BlockState bed = BEDS[r.nextInt(BEDS.length)].defaultBlockState().setValue(BedBlock.FACING, head);
             for (int part = 0; part < 2; part++) {
                 int px = part == 0 ? fx : hx, pz = part == 0 ? fz : hz;
@@ -125,13 +130,54 @@ final class Trades {
         }
     }
 
+    private BlockState candle() { return Blocks.CANDLE.defaultBlockState().setValue(BlockStateProperties.LIT, kept); }
+
+    /** Whoever sleeps there: one for each bed, those with a trade first, then a child or two. */
+    private void people() {
+        String[] work = switch (h.trade()) {
+            case SMITH -> new String[]{"toolsmith", "armorer", "weaponsmith"};
+            case BAKER -> new String[]{"butcher"};
+            case INN, BREWER, APOTHECARY -> new String[]{"cleric"};
+            case WEAVER, SHEPHERD -> new String[]{"shepherd"};
+            case COOPER -> new String[]{"fisherman"};
+            case CHANDLER, TANNER -> new String[]{"leatherworker"};
+            case FLETCHER -> new String[]{"fletcher"};
+            case MASON -> new String[]{"mason"};
+            case SCRIBE -> new String[]{"librarian", "cartographer"};
+            case FARM, MILLER, HOME -> new String[]{"farmer"};
+            default -> new String[]{};
+        };
+        String from = of.decay.dust() > 0.45 ? "desert" : of.decay.green() > 0.5 ? "plains" : "taiga";
+        for (int n = 0; n < beds; n++) {
+            CompoundTag tag = Ruin.being("villager", r), data = new CompoundTag();
+            data.putString("type", "minecraft:" + from);
+            data.putString("profession", "minecraft:" + (n < work.length ? work[n] : "none"));
+            data.putInt("level", 1);
+            tag.put("VillagerData", data);
+            // One who has traded before keeps the trade they have.
+            if (n < work.length) tag.putInt("Xp", 1 + r.nextInt(8));
+            else if (r.nextInt(3) > 0) tag.putInt("Age", -6000 - r.nextInt(18000));
+            pile.live(px(n & 1, h.half() - 2), h.floor() + 1, pz(n & 1, h.half() - 2), tag);
+        }
+    }
+
+    /** Animals in a fold. */
+    private void flock(int[] at, String kind, int n) {
+        for (int i = 0; i < n && at != null; i++) {
+            int t = at[0] + r.nextInt(3) - 1, b = at[1] + r.nextInt(3) - 1;
+            CompoundTag tag = Ruin.being(kind, r);
+            if (r.nextInt(4) == 0) tag.putInt("Age", -12000);
+            pile.live(px(t, b), ground(t, b) + 1, pz(t, b), tag);
+        }
+    }
+
     /** A table with a bench either side. */
     private void table(int t, int b) {
         if (!in(t, b, 1, TOP)) return;
         in(t + 1, b, 1, TOP);
         if (!gone()) in(t - 1, b, 1, stair(Blocks.SPRUCE_STAIRS, toHearth().getOpposite()));
         if (!gone()) in(t + 2, b, 1, stair(Blocks.SPRUCE_STAIRS, toHearth()));
-        if (r.nextInt(3) == 0) in(t, b, 2, Blocks.CANDLE.defaultBlockState());
+        if (r.nextInt(3) == 0) in(t, b, 2, candle());
     }
 
     /** Barrels along the gable, some on others. */
@@ -147,9 +193,9 @@ final class Trades {
         for (int i = -reach - 1; i <= reach + 1; i++) for (int j = -reach - 1; j <= reach + 1; j++) {
             boolean edge = Math.max(Math.abs(i), Math.abs(j)) > reach;
             int px = px(at[0] + i, at[1] + j), pz = pz(at[0] + i, at[1] + j), y = ground(at[0] + i, at[1] + j);
-            if (edge) { if (of.noise.even(px, pz, 4, 731) > 0.45) out(at[0] + i, at[1] + j, 1, Blocks.COBBLESTONE_SLAB.defaultBlockState()); continue; }
+            if (edge) { if (of.noise.even(px, pz, 4, 731) > (kept ? 0.05 : 0.45)) out(at[0] + i, at[1] + j, 1, Blocks.COBBLESTONE_SLAB.defaultBlockState()); continue; }
             if (Math.floorMod(j, 3) == 2) { pile.put(px, y, pz, Blocks.DIRT_PATH.defaultBlockState()); continue; }
-            if (of.noise.even(px, pz, 5, 732) < 0.25 + 0.3 * of.gloom) { pile.put(px, y, pz, Blocks.COARSE_DIRT.defaultBlockState()); continue; }
+            if (of.noise.even(px, pz, 5, 732) < (kept ? 0 : 0.25 + 0.3 * of.gloom)) { pile.put(px, y, pz, Blocks.COARSE_DIRT.defaultBlockState()); continue; }
             pile.put(px, y, pz, Blocks.FARMLAND.defaultBlockState());
             pile.put(px, y + 1, pz, ((CropBlock) grown[Math.floorMod(Math.floorDiv(j, 3) + (int) (of.seed & 3), 3)]).getStateForAge(4 + r.nextInt(4)));
         }
@@ -161,7 +207,7 @@ final class Trades {
         int[] at = yard(reach);
         if (at == null) return;
         int foot = ground(at[0], at[1]);
-        double open = r.nextDouble() * 6.28, broken = r.nextInt(3) == 0 ? 0.6 : 2;
+        double open = r.nextDouble() * 6.28, broken = r.nextInt(3) == 0 && !kept ? 0.6 : 2;
         for (int i = -reach; i <= reach; i++) for (int j = -reach; j <= reach; j++) for (int k = -1; k <= reach + 2; k++) {
             double d = Math.hypot(Math.hypot(i, j), Math.max(0, k - 1) * 0.85);
             int px = px(at[0] + i, at[1] + j), pz = pz(at[0] + i, at[1] + j);
@@ -170,7 +216,7 @@ final class Trades {
             boolean hollow = d < radius - 1.1 && k > 0 || k > 0 && k < 3 && ahead > 0 && aside < 0.7;
             // A smoke hole.
             if (i == 0 && j == 0 && k > 1) hollow = true;
-            pile.put(px, foot + k, pz, hollow ? k == 1 && i == 0 && j == 0 ? ASHES : AIR : of.noise.hash(px + k, pz, 734) < 0.12 ? of.stone.rubble() : skin);
+            pile.put(px, foot + k, pz, hollow ? k == 1 && i == 0 && j == 0 ? hearth : AIR : of.noise.hash(px + k, pz, 734) < 0.12 ? of.stone.rubble() : skin);
         }
     }
 
@@ -195,7 +241,7 @@ final class Trades {
 
     /** The hearth of a house where people lived. */
     private void hearth() {
-        in(h.length() - 3, 0, 1, ASHES);
+        in(h.length() - 3, 0, 1, hearth);
         if (!gone()) in(h.length() - 3, -2, 1, Blocks.CAULDRON.defaultBlockState());
     }
 
@@ -209,9 +255,9 @@ final class Trades {
                     int px = px(t, h.half()), pz = pz(t, h.half());
                     if (!bare(pile.get(px, h.floor() + k, pz)) && Math.floorMod(t, 4) != 0) pile.put(px, h.floor() + k, pz, AIR);
                 }
-                in(end, 0, 1, ASHES);
+                in(end, 0, 1, hearth);
                 in(end, 2, 1, furnace(Blocks.BLAST_FURNACE, away)); in(end, -2, 1, furnace(Blocks.BLAST_FURNACE, away));
-                in(end - 3, 0, 1, facing(r.nextInt(3) == 0 ? Blocks.DAMAGED_ANVIL : Blocks.CHIPPED_ANVIL, toDoor()));
+                in(end - 3, 0, 1, facing(kept ? Blocks.ANVIL : r.nextInt(3) == 0 ? Blocks.DAMAGED_ANVIL : Blocks.CHIPPED_ANVIL, toDoor()));
                 in(end - 3, -3, 1, WATER);
                 in(end - 5, back, 1, Blocks.SMITHING_TABLE.defaultBlockState());
                 in(end - 6, back, 1, Blocks.GRINDSTONE.defaultBlockState().setValue(BlockStateProperties.ATTACH_FACE, net.minecraft.world.level.block.state.properties.AttachFace.FLOOR));
@@ -257,7 +303,7 @@ final class Trades {
             }
             case BREWER -> {
                 for (int t = end; t > end - 6; t -= 2) in(t, back, 1, r.nextInt(3) == 0 ? WATER : Blocks.CAULDRON.defaultBlockState());
-                in(end, 0, 1, ASHES);
+                in(end, 0, 1, hearth);
                 in(-3, back, 1, Blocks.BREWING_STAND.defaultBlockState());
                 barrels(5);
                 heap(barrel(toDoor()), 3); heap(HAY, 2);
@@ -272,7 +318,7 @@ final class Trades {
             }
             case CHANDLER -> {
                 hearth();
-                for (int t = -3; t <= 3; t++) if (in(t, back, 1, TOP) && !gone()) in(t, back, 2, Blocks.CANDLE.defaultBlockState().setValue(BlockStateProperties.CANDLES, 1 + r.nextInt(4)));
+                for (int t = -3; t <= 3; t++) if (in(t, back, 1, TOP) && !gone()) in(t, back, 2, candle().setValue(BlockStateProperties.CANDLES, 1 + r.nextInt(4)));
                 in(end - 2, 1, 1, Blocks.CAULDRON.defaultBlockState());
                 in(2 - h.length(), 0, 1, Blocks.HONEYCOMB_BLOCK.defaultBlockState()); in(2 - h.length(), 1, 1, Blocks.HONEYCOMB_BLOCK.defaultBlockState());
                 barrels(2);
@@ -300,12 +346,12 @@ final class Trades {
                 for (int i = 0; i < 2 * h.half() - 3; i++) if (in(2 - h.length(), back + i, 1, Blocks.BOOKSHELF.defaultBlockState()) && !gone()) in(2 - h.length(), back + i, 2, r.nextInt(3) == 0 ? facing(Blocks.CHISELED_BOOKSHELF, toHearth()) : Blocks.BOOKSHELF.defaultBlockState());
                 beds(1);
             }
-            case HOME -> { hearth(); table(-1, 0); beds(1 + r.nextInt(3)); barrels(r.nextInt(3)); if (!gone()) garden(2 + r.nextInt(2)); }
-            case FARM -> { hearth(); table(-1, 0); beds(2); barrels(2); garden(4); heap(HAY, 3); in(end, 3, 1, Blocks.COMPOSTER.defaultBlockState()); }
+            case HOME -> { hearth(); table(-1, 0); beds(1 + r.nextInt(3)); barrels(r.nextInt(3)); if (!gone()) garden(2 + r.nextInt(2)); if (kept) in(end, 3, 1, Blocks.COMPOSTER.defaultBlockState()); }
+            case FARM -> { hearth(); table(-1, 0); beds(2); barrels(2); garden(4); heap(HAY, 3); in(end, 3, 1, Blocks.COMPOSTER.defaultBlockState()); if (kept) fold(4, r.nextBoolean() ? "cow" : "pig"); }
             case SHEPHERD -> {
                 hearth(); beds(1); in(-3, back, 1, facing(Blocks.LOOM, toDoor()));
                 rack(Ruin.named("white_wool"));
-                fold(4 + r.nextInt(2));
+                fold(4 + r.nextInt(2), "sheep");
             }
             case BEEKEEPER -> {
                 hearth(); beds(1); barrels(2); table(-1, 0);
@@ -341,6 +387,10 @@ final class Trades {
             }
             case MILLER -> { hearth(); beds(2); barrels(4); heap(HAY, 3); in(end, 3, 1, Blocks.COMPOSTER.defaultBlockState()); }
         }
+        if (kept) {
+            if (beds == 0) beds(h.trade() == Trade.SMITH ? 3 : 1);
+            people();
+        }
         if (stocked) for (int t = -h.length() + 3; t < h.length() - 3; t++) if (in(t, back, 1, Blocks.CHEST.defaultBlockState())) {
             of.store(pile, r, px(t, back), h.floor() + 1, pz(t, back), Blocks.CHEST.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, toDoor()), "chest", h.trade().chest());
             break;
@@ -348,16 +398,20 @@ final class Trades {
     }
 
     /** A round fold of dry stone with a gap for the flock. */
-    private void fold(int radius) {
+    private void fold(int radius, String kind) {
         int[] at = yard(radius + 1);
         if (at == null) return;
         double gap = r.nextDouble() * 6.28;
         for (int i = -radius - 1; i <= radius + 1; i++) for (int j = -radius - 1; j <= radius + 1; j++) {
             double d = Math.hypot(i, j), a = Math.atan2(j, i);
             int px = px(at[0] + i, at[1] + j), pz = pz(at[0] + i, at[1] + j);
-            if (Math.abs(d - radius) > 0.6 || Math.abs(Math.atan2(Math.sin(a - gap), Math.cos(a - gap))) * radius < 1.6) continue;
-            double stands = 2.6 * of.noise.even(px, pz, 5, 735);
+            // A kept fold is shut with hurdles.
+            boolean mouth = Math.abs(Math.atan2(Math.sin(a - gap), Math.cos(a - gap))) * radius < 1.6;
+            if (Math.abs(d - radius) > (kept ? 0.75 : 0.6) || mouth && !kept) continue;
+            if (mouth) { out(at[0] + i, at[1] + j, 1, HAY); out(at[0] + i, at[1] + j, 2, HAY); continue; }
+            double stands = kept ? 2 : 2.6 * of.noise.even(px, pz, 5, 735);
             for (int k = 0; k < 2; k++) if (k == 0 || stands > 0.9) out(at[0] + i, at[1] + j, k + 1, of.worn(px, k, pz));
         }
+        if (kept) flock(at, kind, 3 + r.nextInt(4));
     }
 }

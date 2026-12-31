@@ -5,5 +5,6 @@
   "strong": 26,
   "gloom": {"alone": [0, 0.55], "gate": 0.8, "reach": 20000, "before": [0, 1]},
   "domain": {"village": 0.85, "battlefield": 0.8, "hall": 0.75},
-  "country": {"about": "how many cottages stand along the lanes near the village, and how many farms out among the fields", "cottages": [6, 11], "farms": [3, 6]}
+  "country": {"about": "how many cottages stand along the lanes near the village, and how many farms out among the fields", "cottages": [6, 11], "farms": [3, 6]},
+  "haven": {"about": "villages where people still live: at most one in a square of apart blocks, by share, and none within off blocks of land visited before there were any. The rest as for country", "apart": 36000, "share": 0.8, "off": 1200, "cottages": [7, 12], "farms": [4, 7]}
 }
