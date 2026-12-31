@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "S": "minecraft:resin_brick"
+  },
+  "pattern": [
+    " C ",
+    "S S",
+    "S S"
+  ],
+  "result": {
+    "id": "elysium_walkers:limb_positioner",
+    "count": 1
+  }
+}

@@ -7,6 +7,7 @@ import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -42,18 +43,29 @@ public final class Gait {
     private double yaw, forward, sideways, turning, hull, charge, airborne, lowPitch, lowRoll, floor = Double.NaN, leanPitch, leanRoll, sway, lying, rising, alone;
     private int turnOf;
     private Drive drive = Drive.STILL, orders = Drive.STILL;
+    private Drive drive0 = Drive.STILL;
     private int ordered;
+    private double saved;
 
     /** What the pilot, or the redstone on the connector's sides, asks for. */
     public record Drive(double ahead, double left, boolean run, boolean jump, PilotPayload keys) {
         public static final Drive STILL = new Drive(0, 0, false, false, PilotPayload.NONE);
     }
 
-    Gait(ServerLevel level, BlockPos core, Vector3d fore, List<Limb> limbs) {
+    private final UUID name;
+    /** Those that can be moved by hand, in the order of their keys: arms first, then legs, each from the front left. */
+    private final List<Limb> handy;
+    private ServerPlayer pilot;
+    private Drive cruise;
+
+    Gait(ServerLevel level, BlockPos core, Vector3d fore, List<Limb> limbs, UUID name, double hull) {
+        this.name = name;
+        this.hull = hull;
         this.level = level;
         this.core = core;
         this.fore = fore;
         this.side = new Vector3d(0, 1, 0).cross(fore, new Vector3d()); // the walker's left
+        handy = limbs.stream().sorted(Comparator.<Limb>comparingInt(l -> l.foot == null ? 0 : 1).thenComparingDouble(l -> Math.round(-l.joint[0].dot(fore))).thenComparingDouble(l -> -l.joint[0].dot(side))).limit(PilotPayload.LIMBS).toList();
         legs = new ArrayList<>(limbs.stream().filter(l -> l.foot != null).toList());
         size = Math.max(1.5, legs.stream().mapToDouble(l -> l.length).average().orElse(3));
         // Neighbours along a side and across it take turns, which is a stride on two legs, a trot on four and a tripod on six.
@@ -89,20 +101,45 @@ public final class Gait {
         for (Limb l : legs) { l.planted = false; l.swinging = false; }
     }
 
-    /** Once a tick: who is driving, and does the land still hold under each foot. */
-    void look(ServerSubLevel body) {
+    /** Fully lowered, a walker locks its legs until it is raised. */
+    public boolean parked() { return hull <= -0.349 * size; }
+    double hull() { return hull; }
+
+    /** Once a tick: who is driving, and does the land still hold under each foot. True if something worth saving changed. */
+    boolean look(ServerSubLevel body) {
         double ahead = 0, left = 0;
         Direction front = Direction.getNearest((int) fore.x, 0, (int) fore.z, Direction.NORTH);
         ahead += signal(front.getOpposite()) - signal(front);
         left += signal(front.getClockWise()) - signal(front.getCounterClockWise());
         drive = ordered-- > 0 ? orders : new Drive(ahead, left, false, false, PilotPayload.NONE);
-        for (ServerPlayer p : level.players())
+        ServerPlayer before = pilot;
+        Drive last = drive0;
+        pilot = null;
+        for (ServerPlayer p : level.players()) {
+            PilotPayload far = RemoteItem.from(p, name);
+            if (far != null && p.distanceToSqr(Sable.HELPER.projectOutOfSubLevel(level, net.minecraft.world.phys.Vec3.atCenterOf(core))) < RemoteItem.RANGE * RemoteItem.RANGE) {
+                drive = new Drive((far.has(PilotPayload.AHEAD) ? 1 : 0) - (far.has(PilotPayload.BACK) ? 1 : 0), (far.has(PilotPayload.LEFT) ? 1 : 0) - (far.has(PilotPayload.RIGHT) ? 1 : 0), far.has(PilotPayload.RUN), far.has(PilotPayload.JUMP), far);
+                pilot = p;
+            }
             if (p.getVehicle() instanceof PilotSeat seat && Sable.HELPER.getVehicleSubLevel(p) == body) {
                 Input in = p.getLastClientInput();
                 drive = new Drive((in.forward() ? 1 : 0) - (in.backward() ? 1 : 0), (in.left() ? 1 : 0) - (in.right() ? 1 : 0), in.sprint(), in.jump(), seat.keys);
+                pilot = p;
                 break;
             }
+        }
+        // Whoever leaves the seat with a walk key down leaves the walker walking, until someone takes over.
+        if (pilot != null) { cruise = null; drive0 = drive; }
+        else if (before != null && before.isAlive() && !before.isRemoved() && RemoteItem.PRESSED.get(before) == null && last.ahead != 0 && !last.keys.remote()) {
+            cruise = new Drive(last.ahead, 0, last.run, false, new PilotPayload(last.keys.gear(), false, false, false, 0, 0, 0, new org.joml.Vector3f(), 0));
+            before.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.elysium_walkers.walks_on"));
+        }
+        if (pilot == null && cruise != null && drive.ahead == 0 && drive.left == 0) drive = cruise;
+        if (pilot != null && parked() && (drive.ahead != 0 || drive.left != 0)) pilot.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.elysium_walkers.locked"));
         for (Limb l : legs) if (l.planted && Double.isNaN(ground(l, l.at.x, l.at.z, l.at.y, 0.3, 0.3, false))) l.planted = false;
+        boolean moved = Math.abs(hull - saved) > 0.05 || handy.stream().anyMatch(l -> l.held);
+        if (moved) saved = hull;
+        return moved;
     }
 
     private double signal(Direction from) { return level.getSignal(core.relative(from), from) / 15.0; }
@@ -119,6 +156,21 @@ public final class Gait {
         double pace = 2.1 * Math.sqrt(size) * GEARS[keys.gear() - 1] * (drive.run ? 1.5 : 1);
         double ahead = Mth.clamp(drive.ahead, -1, 1) * (drive.ahead < 0 ? 0.6 : 1) * pace, across = 0, turn = 0;
         if (keys.crab()) across = Mth.clamp(drive.left, -1, 1) * 0.6 * pace; else turn = Mth.clamp(drive.left, -1, 1) * Math.min(1.6, 2.6 / Math.sqrt(size));
+        if (parked()) ahead = across = turn = 0;
+        for (int i = 0; i < handy.size(); i++) {
+            Limb l = handy.get(i);
+            boolean now = keys.limb() == i + 1 && rising <= 0;
+            // A leg only lets go of the ground while another stands.
+            if (now && !l.held && l.foot != null && l.planted && planted() < 2) now = false;
+            if (now && l.foot != null) { l.planted = false; l.swinging = false; }
+            if (l.held && !now && l.foot == null) l.settle();
+            l.held = now;
+            if (!now) continue;
+            Vector3d root = pose.transformPosition(ConnectorEntity.middle(core).add(l.joint[0]), new Vector3d());
+            Vector3d to = root.fma(0.95 * l.length, new Vector3d(keys.aim()).normalize());
+            if (l.foot != null) l.at.lerp(to, Math.min(1, 8 * dt)); else l.at.set(to);
+        }
+        if (parked()) for (Limb l : legs) l.locked = l.planted; else for (Limb l : legs) l.locked = false;
         forward = ease(forward, ahead, 2.2 * Math.sqrt(size) * 1.5, dt);
         sideways = ease(sideways, across, 2.2 * Math.sqrt(size) * 1.5, dt);
         turning = ease(turning, turn, 5, dt);
@@ -130,9 +182,11 @@ public final class Gait {
         Vector3d go = new Vector3d(head).mul(forward).fma(sideways, flank);
         // The body may not outrun its feet: past a point they hold it back, and then pull it home.
         Vector3d ahead0 = new Vector3d();
-        for (Limb l : legs) ahead0.add(heart).sub(l.at).add(new Vector3d(l.foot).rotateY(yaw));
-        ahead0.div(legs.size()).y = 0;
+        int free = 0;
+        for (Limb l : legs) if (!l.held) { ahead0.add(heart).sub(l.at).add(new Vector3d(l.foot).rotateY(yaw)); free++; }
+        ahead0.div(Math.max(1, free)).y = 0;
         double gone = ahead0.length(), over = gone - 0.35 * size;
+        if (go.lengthSquared() < 1e-6 && free > 1) go.fma(-1.5, ahead0); // standing still, it settles over its feet
         if (over > 0) {
             ahead0.div(gone);
             double out = go.dot(ahead0);
@@ -166,6 +220,7 @@ public final class Gait {
         int standing = 0, reachable = 0;
         double under = 0;
         for (Limb l : legs) {
+            if (l.held) { continue; }
             Vector3d home = new Vector3d(l.foot).rotateY(yaw).add(heart);
             double level0 = heart.y + l.foot.y + 0.1 * size - hull;
             Vector3d hip = pose.transformPosition(ConnectorEntity.middle(core).add(l.joint[0]), new Vector3d());
@@ -193,10 +248,11 @@ public final class Gait {
                 double off = Math.hypot(l.at.x - home.x, l.at.z - home.z), far = l.at.distance(hip);
                 boolean due = fast > 0.15 || Math.abs(turning) > 0.05 ? off > 0.12 * fast * beat + 0.03 : off > 0.13 * size;
                 boolean strained = far > 1.02 * l.length + Math.abs(l.foot.y - l.end().y()) && off > 0.25 * size;
+                if (l.locked) { under += l.at.y - l.foot.y; standing++; continue; }
                 boolean mine = due && l.group == turnOf;
                 // Never the last foot on the ground, unless the others have found nothing for a second.
                 alone = planted() < 2 && legs.size() > 1 ? alone + dt / legs.size() : 0;
-                if (mine && !busy && (planted() > 1 || alone > 1) || strained && !stepping && planted() > 1) { lift(l, home, go, heart, beat, level0); stepping |= l.swinging; busy |= l.swinging && !mine; }
+                if (mine && !busy && (planted() > 1 || alone > 1 && handy.stream().noneMatch(h -> h.held)) || strained && !stepping && planted() > 1) { lift(l, home, go, heart, beat, level0); stepping |= l.swinging; busy |= l.swinging && !mine; }
             }
             if (l.planted) { standing++; }
             under += (l.swinging ? l.to.y : l.at.y) - l.foot.y;
@@ -208,7 +264,7 @@ public final class Gait {
         // ---- jumping
         if (airborne > 0) airborne -= dt;
         if (standing > 0 && airborne <= 0) {
-            if (drive.jump) charge = Math.min(1, charge + dt * 1.2);
+            if (drive.jump && !parked()) charge = Math.min(1, charge + dt * 1.2);
             else if (charge > 0.08) {
                 double high = (0.35 + 0.9 * charge) * size;
                 handle.addLinearAndAngularVelocity(new Vector3d(0, Math.sqrt(2 * gravity.length() * high) - speed.y, 0), new Vector3d());
@@ -222,7 +278,7 @@ public final class Gait {
 
         // ---- body
         if (standing > 0 || rising > 0) {
-            double land = rising > 0.8 ? bed - legs.getFirst().foot.y : under / legs.size();
+            double land = rising > 0.8 ? bed - legs.getFirst().foot.y : under / Math.max(1, legs.stream().filter(l -> !l.held).count());
             floor = Double.isNaN(floor) ? land : floor + (land - floor) * Math.min(1, 7 * dt);
             yaw += turning * dt;
             slope(dt);
@@ -251,6 +307,7 @@ public final class Gait {
         } else floor = Double.NaN;
 
         for (Limb l : legs) reach(pose, l);
+        for (Limb l : handy) if (l.foot == null && l.held) l.reach(pose.transformPosition(ConnectorEntity.middle(core).add(l.joint[0]), new Vector3d()), stands, l.at, stands);
     }
 
     private void reach(Pose3d pose, Limb l) {
@@ -324,6 +381,8 @@ public final class Gait {
 
     /** Leans the body along with the slope its feet stand on. */
     private void slope(double dt) {
+        List<Limb> legs = this.legs.stream().filter(l -> !l.held).toList();
+        if (legs.isEmpty()) return;
         double n = legs.size(), f0 = 0, s0 = 0, h0 = 0;
         for (Limb l : legs) { f0 += l.foot.dot(fore) / n; s0 += l.foot.dot(side) / n; h0 += (l.swinging ? l.to.y : l.at.y) / n; }
         double fh = 0, ff = 0, sh = 0, ss = 0;

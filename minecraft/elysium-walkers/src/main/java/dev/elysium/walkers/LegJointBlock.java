@@ -37,6 +37,11 @@ public final class LegJointBlock extends Block {
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(MODE); }
     @Override protected VoxelShape getShape(BlockState s, BlockGetter level, BlockPos pos, CollisionContext c) { return SHAPE; }
 
+    /** Our tools act on this block themselves. */
+    @Override protected InteractionResult useItemOn(net.minecraft.world.item.ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
+        return stack.is(ElysiumWalkers.POSITIONER) ? InteractionResult.PASS : super.useItemOn(stack, state, level, pos, player, hand, hit);
+    }
+
     @Override protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!player.mayBuild()) return InteractionResult.PASS;
         if (!level.isClientSide()) {
