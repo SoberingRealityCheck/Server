@@ -86,6 +86,27 @@ final class Battlefield extends Ruin {
     @Override String plan() { return "battlefield gloom " + (int) (100 * gloom) + " breaches " + breaches.length + " pits " + pits.length + " mounds " + mounds.length + " toward " + (int) Math.toDegrees(Math.atan2(s, c)); }
     @Override protected boolean black(int px, int y, int pz) { return false; }
 
+    /** In the pits about the breaches, where most fell, and at the foot of a mound. */
+    @Override protected java.util.List<Buried> buried() {
+        RandomSource r = RandomSource.create(seed ^ 0x46494E44L);
+        java.util.List<Buried> all = new java.util.ArrayList<>();
+        // Clear of the stone that may lie in a pit's middle.
+        for (int i = 0, want = 3 + r.nextInt(3), first = r.nextInt(pits.length); i < pits.length && all.size() < want; i++) {
+            double[] p = pits[(first + i) % pits.length];
+            double a = r.nextDouble() * 2 * Math.PI, d = Math.max(3, p[2] * (0.5 + 0.35 * r.nextDouble()));
+            find(all, p[0] + d * Math.cos(a), p[1] + d * Math.sin(a), "battlefield/" + (p[1] < 7 ? "ditch" : "bank"));
+        }
+        double[] m = mounds[r.nextInt(mounds.length)];
+        double a = r.nextDouble() * 2 * Math.PI;
+        find(all, m[0] + (m[2] + 0.2) * Math.cos(a), m[1] + (m[2] + 0.2) / 1.3 * Math.sin(a), "grave");
+        return all;
+    }
+
+    private void find(java.util.List<Buried> all, double u, double v, String table) {
+        int bx = px(u, v), bz = pz(u, v);
+        if (all.stream().allMatch(b -> Math.hypot(b.x() - bx, b.z() - bz) > 3)) all.add(new Buried(bx, dug(bx, bz), bz, table));
+    }
+
     @Override protected Masonry build() {
         RandomSource r = RandomSource.create(seed ^ 0x53494547L);
         Masonry pile = new Masonry(base);

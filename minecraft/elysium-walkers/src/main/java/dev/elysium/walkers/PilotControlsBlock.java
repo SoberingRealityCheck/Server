@@ -45,6 +45,11 @@ public final class PilotControlsBlock extends HorizontalDirectionalBlock {
 
     @Override protected VoxelShape getCollisionShape(BlockState s, BlockGetter level, BlockPos pos, CollisionContext c) { return SEAT; }
 
+    /** Our tools act on this block themselves. */
+    @Override protected InteractionResult useItemOn(net.minecraft.world.item.ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
+        return stack.is(ElysiumWalkers.REMOTE) ? InteractionResult.PASS : super.useItemOn(stack, state, level, pos, player, hand, hit);
+    }
+
     @Override protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (player.isShiftKeyDown() || player.isPassenger()) return InteractionResult.PASS;
         if (level instanceof ServerLevel server) {

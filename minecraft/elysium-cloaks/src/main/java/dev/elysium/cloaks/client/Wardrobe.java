@@ -57,18 +57,20 @@ public final class Wardrobe {
         ItemStack back = BackSlot.get(who);
         Cut cut = CloakItem.cut(back);
         boolean armored = !who.getItemBySlot(EquipmentSlot.CHEST).isEmpty() || !who.getItemBySlot(EquipmentSlot.LEGS).isEmpty();
-        boolean helmet = !who.getItemBySlot(EquipmentSlot.HEAD).isEmpty();
         entry.body.tick(level, who, armored);
         if (cut == null) {
             entry.cloth = null;
             return;
         }
-        if (entry.cloth == null || entry.cloth.cut != cut || entry.cloth.armored != armored || entry.cloth.helmet != helmet
-                || entry.cloth.hoodUp != CloakItem.hoodUp(back)) {
-            entry.cloth = new Cloth(cut, who.getId(), armored, CloakItem.hoodUp(back), helmet);
+        boolean up = CloakItem.hoodUp(back);
+        HoodFit fit = HoodFit.over(who.getItemBySlot(EquipmentSlot.HEAD));
+        if (cut != Cut.CLOAK && !fit.masked()) fit = HoodFit.BARE;
+        if (entry.cloth == null || entry.cloth.cut != cut || entry.cloth.armored != armored || !entry.cloth.fit.equals(fit)
+                || entry.cloth.hoodUp != up) {
+            entry.cloth = new Cloth(cut, who.getId(), armored, up, fit);
         }
         Minecraft mc = Minecraft.getInstance();
-        if (mc.gameRenderer.mainCamera().position().distanceToSqr(who.position()) < FAR * FAR) entry.cloth.tick(entry.body);
+        if (mc.gameRenderer.mainCamera().position().distanceToSqr(entry.body.last) < FAR * FAR) entry.cloth.tick(entry.body);
     }
 
     /** Fills in what a frame needs. */

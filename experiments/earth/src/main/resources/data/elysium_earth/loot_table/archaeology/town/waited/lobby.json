@@ -1,0 +1,35 @@
+{
+ "type": "minecraft:archaeology",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:candle",
+     "weight": 3
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:clock",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:white_dye",
+     "weight": 3
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:paper",
+     "weight": 3
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:glass_pane",
+     "weight": 3
+    }
+   ]
+  }
+ ]
+}

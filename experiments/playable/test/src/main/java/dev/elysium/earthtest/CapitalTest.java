@@ -67,6 +67,16 @@ public final class CapitalTest extends GearTest {
             })); return null; });
         }
         log("found " + found);
+        for (var b : on(() -> ((dev.elysium.earth.gen.EarthGenerator) cubes().generator()).buried(middle.getX(), middle.getZ(), 130))) {
+            BlockPos at = new BlockPos(b.x(), b.y(), b.z());
+            goTo(at.above(3));
+            check("a find of " + b.table() + " lies there", on(() -> id(level().getBlockState(at).getBlock())).contains("suspicious_gravel"), at.toShortString() + " " + on(() -> level().getBlockState(at)));
+        }
+        section("the riders", () -> {
+            Set<String> who = new HashSet<>();
+            boolean there = until(400, () -> { for (Mob m : level().getEntitiesOfClass(Mob.class, new AABB(middle).inflate(110))) if (m.getVehicle() != null) who.add(worn(m) + " at " + m.blockPosition().subtract(middle).toShortString()); return !who.isEmpty(); });
+            check("someone rides on the path", there, who);
+        });
         List<BlockPos> spawners = found.entrySet().stream().filter(e -> e.getValue().endsWith("spawner")).map(Map.Entry::getKey).toList(), boxes = found.entrySet().stream().filter(e -> e.getValue().endsWith("mailbox")).map(Map.Entry::getKey).toList();
         check("five trial spawners", spawners.size() == 5, spawners.size());
         check("two mailboxes", boxes.size() == 2, boxes);
@@ -75,9 +85,9 @@ public final class CapitalTest extends GearTest {
             BlockPos camp = boxes.get(lower ? 0 : 1), lamp = boxes.get(lower ? 1 : 0);
             section("the camp", () -> {
                 goTo(camp.above(6));
-                ticks(100);
+                ticks(600);
                 Map<String, Integer> who = new TreeMap<>();
-                on(() -> { for (Mob m : level().getEntitiesOfClass(Mob.class, new AABB(camp).inflate(16))) who.merge(kind(m) + (m.isPersistenceRequired() ? " kept" : ""), 1, Integer::sum); return null; });
+                on(() -> { for (Mob m : level().getEntitiesOfClass(Mob.class, new AABB(camp).inflate(16))) who.merge(kind(m) + " " + m.blockPosition().subtract(camp).toShortString() + (m.isPersistenceRequired() ? " kept" : ""), 1, Integer::sum); return null; });
                 check("animals in the pen", who.keySet().stream().anyMatch(k -> k.endsWith("kept")), who);
                 log("   camp box " + on(() -> level().getBlockEntity(camp).saveWithoutMetadata(level().registryAccess())));
                 log("   lamp box " + on(() -> level().getBlockState(lamp) + " " + (level().getBlockEntity(lamp) == null ? null : level().getBlockEntity(lamp).saveWithoutMetadata(level().registryAccess()))));

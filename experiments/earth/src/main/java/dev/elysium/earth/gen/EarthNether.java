@@ -58,6 +58,7 @@ final class EarthNether implements NetherMap.Overworld {
 
     @Override public InputStream lines() throws IOException { return open("lines.bin.gz"); }
     @Override public InputStream cities() throws IOException { return open("cities.tsv.gz"); }
+    @Override public InputStream land() throws IOException { return open("land.gz"); }
 
     @Override public double ground(int x, int z) {
         int i = Math.floorDiv(x, SIZE) - tx0, j = Math.floorDiv(z, SIZE) - tz0;

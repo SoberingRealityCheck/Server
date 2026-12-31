@@ -1,7 +1,7 @@
 """python3 game.py <assets/elysium_armor>: write every set as a game model, and say where one leaves the room agreed with elysium-cloaks."""
 import sys,numpy as np
 from export import export,quads
-from v12 import SETS,DYE
+from v13 import SETS,DYE
 D=sys.argv[1]
 for n,fn in SETS.items():
     export(n.lower().replace(' ','_'),fn,DYE[n],D,{'H':33.2} if n=='Sturdy Leather' else {})

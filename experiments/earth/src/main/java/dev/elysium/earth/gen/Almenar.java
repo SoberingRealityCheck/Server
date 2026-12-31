@@ -262,7 +262,7 @@ final class Almenar extends Ruin {
         double d = Math.hypot(px - x, pz - z);
         return Math.clamp((d - rim() - 9) / 26, 0, 1) * Math.clamp((aside(px + 0.5, pz + 0.5) - 3) / 6, 0, 1) * Math.clamp((Math.hypot(px + 0.5 - penX, pz + 0.5 - penZ) - pen - 2) / 5, 0, 1);
     }
-    @Override boolean covers(int px, int pz) { return Math.hypot(px - x, pz - z) < rim() + 6; }
+    @Override boolean covers(int px, int pz) { return Math.hypot(px - x, pz - z) < rim() + 6 || Math.hypot(px + 0.5 - penX, pz + 0.5 - penZ) < pen + 2; }
     @Override int summit() { return top + (int) (crown(end * span) + spike) + 24; }
     @Override int summit(int x0, int z0, int x1, int z1) {
         double dx = Math.max(0, Math.max(x0 - x, x - x1)), dz = Math.max(0, Math.max(z0 - z, z - z1));
@@ -290,15 +290,15 @@ final class Almenar extends Ruin {
         return all;
     }
 
-    /** Where the ground should give something up to a brush, for {@code Ruin.buried()} once the ruins have it: the choked well, the
-     *  foot of the mast, and the scree under the spire. */
-    List<int[]> digs() {
-        List<int[]> all = new ArrayList<>();
+    /** The choked well and the foot of the old mast, then the scree under what fell, and the heap below the camp. */
+    @Override protected List<Buried> buried() {
+        List<Buried> all = new ArrayList<>();
+        String from = "castle/" + fate() + "/";
         double[] at = {inner - 4, 5.5, rim() + 16, rim() + 24}, to = {wellAt, wellAt + Math.PI, fell + 0.2, fell - 0.15};
-        for (int k = 0; k < at.length; k++) {
-            int px = (int) Math.floor(x + 0.5 + at[k] * Math.cos(to[k])), pz = (int) Math.floor(z + 0.5 + at[k] * Math.sin(to[k]));
-            all.add(new int[]{px, dug(px, pz), pz});
-        }
+        String[] table = {from + "well", "old_world", from + "hall", from + "hall"};
+        for (int k = 0; k < at.length; k++) all.add(find(x + 0.5 + at[k] * Math.cos(to[k]), z + 0.5 + at[k] * Math.sin(to[k]), table[k]));
+        // Thrown out behind the pen, away from the path.
+        for (int k = -1; k <= 1; k += 2) all.add(find(penX + (pen + 2.5) * Math.cos(penWay + Math.PI + 0.4 * k), penZ + (pen + 2.5) * Math.sin(penWay + Math.PI + 0.4 * k), from + "pit"));
         return all;
     }
 
@@ -653,12 +653,13 @@ final class Almenar extends Ruin {
         for (int px = mx - w; px <= mx + w; px++) for (int pz = mz - w; pz <= mz + w; pz++) {
             double dx = px + 0.5 - penX, dz = pz + 0.5 - penZ, d = Math.hypot(dx, dz), a = Math.atan2(dz, dx), f = fence(a);
             if (d > f) continue;
-            // The outermost cells inside the line, joined side to side.
+            // The outermost cells inside the line, corners too, so that each rail has the next one beside it.
             boolean edge = false;
-            for (Direction to : WAYS) { double ex = dx + to.getStepX(), ez = dz + to.getStepZ(); edge |= Math.hypot(ex, ez) > fence(Math.atan2(ez, ex)); }
+            for (int k = 0; k < 9; k++) { double ex = dx + k % 3 - 1, ez = dz + k / 3 - 1; edge |= Math.hypot(ex, ez) > fence(Math.atan2(ez, ex)); }
             int y = dug(px, pz) + 1;
             if (edge) {
-                boolean post = noise.hash(px, pz, 641) < 0.16;
+                // Higher where the hay lies: an elk would climb it and step over.
+                boolean post = noise.hash(px, pz, 641) < 0.16 || Math.abs(Math.IEEEremainder(a - penWay - Math.PI, 2 * Math.PI)) < 1.25;
                 pile.put(px, y, pz, RAIL);
                 if (post) pile.put(px, y + 1, pz, RAIL);
                 // In a straight stretch only, so that it closes.
@@ -750,38 +751,48 @@ final class Almenar extends Ruin {
     private static final String[][] PARTS = {{"head", "helmet"}, {"chest", "chestplate"}, {"legs", "leggings"}, {"feet", "boots"}};
 
     private enum Keeper { LAMPLIGHTER, ARCHER, WATCHER, CAPTAIN, GIANT }
-    /** One sort that a spawner may send, on foot or (animal not null) riding. */
-    private record Post(Keeper who, String animal, int weight) {}
+    /** One sort that a spawner may send. */
+    private record Post(Keeper who, int weight) {}
 
     /**
      * Its keepers froze at their posts, all of them strays in blue. Lamplighters and archers hold the court, with one giant of
-     * them; watchers with gliders the highest whole cell; the captain the lamp. On the path up, where the ground is open, some ride what
-     * lives about the place.
+     * them; watchers with gliders the highest whole cell; the captain the lamp. On the path up, where the ground is open, one or two
+     * ride what lives about the place.
      */
     private void guards(Masonry pile, RandomSource r) {
         double a = wellAt + Math.PI, g = wellAt + Math.PI * (0.5 + 0.2 * r.nextDouble());
-        keepers(pile, r, about(a, inner - 5, 0), top + 1, 3 + r.nextInt(2), 2, List.of(new Post(Keeper.LAMPLIGHTER, null, 2), new Post(Keeper.ARCHER, null, 3)));
-        keepers(pile, r, about(g, inner - 5, 0), top + 1, 1, 1, List.of(new Post(Keeper.GIANT, null, 1)));
+        keepers(pile, about(a, inner - 5, 0), top + 1, 3 + r.nextInt(2), 2, List.of(new Post(Keeper.LAMPLIGHTER, 2), new Post(Keeper.ARCHER, 3)));
+        keepers(pile, about(g, inner - 5, 0), top + 1, 1, 1, List.of(new Post(Keeper.GIANT, 1)));
         cells.stream().filter(Cell::whole).max(java.util.Comparator.comparingInt(Cell::floor)).ifPresent(c ->
-                keepers(pile, r, new int[]{(int) Math.floor(c.cx), (int) Math.floor(c.cz)}, c.floor + 1, 2, 1, List.of(new Post(Keeper.WATCHER, null, 1))));
+                keepers(pile, new int[]{(int) Math.floor(c.cx), (int) Math.floor(c.cz)}, c.floor + 1, 2, 1, List.of(new Post(Keeper.WATCHER, 1))));
         double e = angle((end + 0.02) * span), d = inner(lamp - top) + thickness(lamp - top) - 0.9;
-        keepers(pile, r, about(e, d, shift(lamp - top)), lamp + 1, 1, 1, List.of(new Post(Keeper.CAPTAIN, null, 1)));
-        List<Post> riders = new ArrayList<>();
-        mounts.forEach((animal, weight) -> riders.add(new Post(Keeper.ARCHER, animal, weight)));
-        riders.add(new Post(Keeper.ARCHER, null, riders.isEmpty() ? 1 : 2));
+        keepers(pile, about(e, d, shift(lamp - top)), lamp + 1, 1, 1, List.of(new Post(Keeper.CAPTAIN, 1)));
         double[] on = path(PATH * (0.35 + 0.2 * r.nextDouble()));
         int[] at = {(int) Math.floor(on[0]), (int) Math.floor(on[1])};
-        keepers(pile, r, at, dug(at[0], at[1]) + 1, 2, 1, riders);
+        keepers(pile, at, dug(at[0], at[1]) + 1, 2 + r.nextInt(2), 1, List.of(new Post(Keeper.ARCHER, 2), new Post(Keeper.LAMPLIGHTER, 1)));
+        // Riders are there from the start and come but once: a trial spawner would wait for the animal's death too, before it paid.
+        if (mounts.isEmpty()) return;
+        List<String> animals = new ArrayList<>();
+        mounts.forEach((animal, weight) -> { for (int k = 0; k < weight; k++) animals.add(animal); });
+        for (int n = 1 + r.nextInt(2); n > 0; n--) {
+            CompoundTag rider = keeper(Keeper.ARCHER);
+            rider.putBoolean("PersistenceRequired", true);
+            CompoundTag mount = Mounts.under(animals.get(r.nextInt(animals.size())), rider, r);
+            mount.putBoolean("PersistenceRequired", true);
+            double[] p = path(rim() + 10 + n * 16 + 6 * r.nextDouble());
+            int px = (int) Math.floor(p[0]), pz = (int) Math.floor(p[1]);
+            pile.live(px, dug(px, pz) + 1, pz, mount);
+        }
     }
     private int[] about(double angle, double d, double s) { return new int[]{(int) Math.floor(x + 0.5 + s * leanX + d * Math.cos(angle)), (int) Math.floor(z + 0.5 + s * leanZ + d * Math.sin(angle))}; }
 
-    private static void keepers(Masonry pile, RandomSource r, int[] at, int y, int all, int atOnce, List<Post> posts) {
+    private static void keepers(Masonry pile, int[] at, int y, int all, int atOnce, List<Post> posts) {
         CompoundTag tag = dev.elysium.atlas.site.StationSpawners.tag("stray", all, atOnce, "elysium_atlas:spawners/gate");
         tag.putString("id", "minecraft:trial_spawner");
         net.minecraft.nbt.ListTag choices = new net.minecraft.nbt.ListTag();
         for (Post p : posts) {
             CompoundTag choice = new CompoundTag(), data = new CompoundTag(), who = keeper(p.who);
-            data.put("entity", p.animal == null ? who : Mounts.under(p.animal, who, r));
+            data.put("entity", who);
             choice.putInt("weight", p.weight);
             choice.put("data", data);
             choices.add(choice);

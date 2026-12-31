@@ -27,6 +27,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -49,8 +50,46 @@ public final class ConnectorEntity extends BlockEntity implements BlockEntitySub
     private List<Limb> limbs;
     private GenericConstraintHandle[][] held;
     private Gait gait;
+    /** Whether each limb was carried by its motors in the last step. */
+    private boolean[] firm;
 
     public ConnectorEntity(BlockPos pos, BlockState state) { super(ElysiumWalkers.CONNECTOR_ENTITY, pos, state); }
+
+    private static final Map<Level, Set<ConnectorEntity>> ALL = new java.util.WeakHashMap<>();
+    /** What a remote knows this walker by; it stays the same however often it is put together. */
+    private UUID name = UUID.randomUUID();
+    private double hull;
+
+    public UUID name() { return name; }
+
+    /** The standing walker that the block at {@code pos} is part of, or null. */
+    static ConnectorEntity holding(Level level, BlockPos pos) {
+        SubLevel at = Sable.HELPER.getContaining(level, pos);
+        if (at != null) for (ConnectorEntity e : ALL.getOrDefault(level, Set.of()))
+            if (e.walking() && !e.isRemoved() && (at == Sable.HELPER.getContaining(level, e.worldPosition) || e.built.stream().anyMatch(b -> b.parts().contains(at.getUniqueId())))) return e;
+        return null;
+    }
+
+    /** The limb positioner's work. Returns what to tell the player. */
+    public String position(BlockPos pos, double by) {
+        SubLevel at = Sable.HELPER.getContaining(level, pos);
+        if (limbs != null) for (Limb l : limbs) {
+            int part = l.built.parts().indexOf(at.getUniqueId());
+            if (part < 0) continue;
+            setChanged();
+            if (level.getBlockState(pos).getBlock() instanceof LegJointBlock) return l.nudge(part, by) ? "bent" : "bent_out";
+            if (l.foot != null) return "legs_stand";
+            l.holds = !l.holds;
+            if (l.holds) l.settle();
+            return l.holds ? "arm_holds" : "arm_swings";
+        }
+        return "no_limb";
+    }
+
+    @Override public void setLevel(Level level) {
+        super.setLevel(level);
+        if (!level.isClientSide()) ALL.computeIfAbsent(level, l -> java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>())).add(this);
+    }
 
     public boolean walking() { return !built.isEmpty(); }
     public Gait gait() { return gait; }
@@ -78,16 +117,23 @@ public final class ConnectorEntity extends BlockEntity implements BlockEntitySub
             }
             made.add(new Limb.Built(limb.stream().map(p -> assemble(level, p.joint(), p.blocks()).getUniqueId()).toList(),
                     limb.stream().map(p -> Vec3.atLowerCornerOf(p.joint().subtract(worldPosition))).toList(),
-                    limb.stream().map(p -> p.mode().ordinal()).toList(), sole, half));
+                    limb.stream().map(p -> p.mode().ordinal()).toList(), sole, half, tip(limb.getLast()), sole.isEmpty() && tip(limb.getLast()).y >= limb.getFirst().joint().getY() - worldPosition.getY(), List.of()));
         }
         BlockPos was = worldPosition;
         ServerSubLevel body = assemble(level, was, plan.body);
         if (level.getBlockEntity(body.getPlot().getCenterBlock()) instanceof ConnectorEntity core) {
             core.built = List.copyOf(made);
+            core.name = name;
             core.setChanged();
         }
         level.playSound(null, was, net.minecraft.sounds.SoundEvents.PISTON_EXTEND, net.minecraft.sounds.SoundSource.BLOCKS, 0.8F, 0.6F);
         return Component.translatable("message.elysium_walkers.standing", made.stream().filter(b -> !b.foot().isEmpty()).count());
+    }
+
+    /** The block furthest from the last joint, which is what a hand or a tool is fixed to. */
+    private Vec3 tip(Blueprint.Part last) {
+        BlockPos far = last.blocks().stream().max(java.util.Comparator.comparingDouble(p -> p.distSqr(last.joint()))).orElse(last.joint());
+        return Vec3.atLowerCornerOf((far.equals(last.joint()) ? far.below() : far).subtract(worldPosition));
     }
 
     private static ServerSubLevel assemble(ServerLevel level, BlockPos anchor, Set<BlockPos> blocks) {
@@ -185,7 +231,8 @@ public final class ConnectorEntity extends BlockEntity implements BlockEntitySub
             limbs = built.stream().map(b -> new Limb(b, fore)).toList();
             held = new GenericConstraintHandle[limbs.size()][];
             for (int i = 0; i < held.length; i++) held[i] = new GenericConstraintHandle[limbs.get(i).joint.length];
-            gait = new Gait(server, worldPosition, fore, limbs);
+            gait = new Gait(server, worldPosition, fore, limbs, name, hull);
+            firm = new boolean[limbs.size()];
             // After a restart the walker may be in mid-stride: begin with every foot where it is.
             for (Limb limb : limbs) {
                 int last = limb.joint.length - 1;
@@ -209,19 +256,24 @@ public final class ConnectorEntity extends BlockEntity implements BlockEntitySub
                             new GenericConstraintConfiguration(here, middle(part.getPlot().getCenterBlock()), NONE, NONE, EnumSet.of(ConstraintJointAxis.LINEAR_X, ConstraintJointAxis.LINEAR_Y, ConstraintJointAxis.LINEAR_Z)));
                     if (held[i][j] == null) return;
                     held[i][j].setContactsEnabled(false);
-                    boolean arm = limb.foot == null;
-                    for (ConstraintJointAxis axis : ConstraintJointAxis.ANGULAR) held[i][j].setMotor(axis, 0, arm ? 4 : STIFF, arm ? 3 : DAMP, false, 0);
-                }
-                if (limb.foot != null) held[i][j].setFrame1(here, limb.turn[j]);
+                    motors(held[i][j], limb.firm());
+                } else if (limb.firm() != firm[i]) motors(held[i][j], limb.firm());
+                if (limb.firm()) held[i][j].setFrame1(here, limb.turn[j]);
                 before = part;
                 origin.set(limb.joint[j]);
             }
         }
+        for (int i = 0; i < firm.length; i++) firm[i] = limbs.get(i).firm();
         gait.step(body, handle, mass, DimensionPhysicsData.getGravity(server), dt, whole);
     }
 
+    /** A limb that works is carried by its motors; an arm that hangs only has some friction. */
+    private static void motors(GenericConstraintHandle joint, boolean firm) {
+        for (ConstraintJointAxis axis : ConstraintJointAxis.ANGULAR) joint.setMotor(axis, 0, firm ? STIFF : 4, firm ? DAMP : 3, false, 0);
+    }
+
     @Override public void sable$tick(ServerSubLevel body) {
-        if (gait != null) gait.look(body);
+        if (gait != null && gait.look(body)) setChanged();
     }
 
     private void letGo() {
@@ -237,11 +289,16 @@ public final class ConnectorEntity extends BlockEntity implements BlockEntitySub
 
     @Override protected void saveAdditional(ValueOutput out) {
         super.saveAdditional(out);
-        if (!built.isEmpty()) out.store("limbs", Limb.Built.CODEC.listOf(), built);
+        out.store("name", net.minecraft.core.UUIDUtil.CODEC, name);
+        if (built.isEmpty()) return;
+        out.store("limbs", Limb.Built.CODEC.listOf(), limbs == null ? built : limbs.stream().map(Limb::saved).toList());
+        out.putDouble("hull", gait == null ? hull : gait.hull());
     }
 
     @Override protected void loadAdditional(ValueInput in) {
         super.loadAdditional(in);
+        in.read("name", net.minecraft.core.UUIDUtil.CODEC).ifPresent(n -> name = n);
+        hull = in.getDoubleOr("hull", 0);
         built = in.read("limbs", Limb.Built.CODEC.listOf()).orElse(List.of());
         limbs = null;
     }

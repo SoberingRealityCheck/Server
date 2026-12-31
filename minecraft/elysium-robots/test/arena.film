@@ -1,0 +1,50 @@
+# The practice ground (film.py --arena): press each button, look round, die, ring the bell.
+wait 200
+where
+shot home
+# Walker
+do tp @a -6.5 -53 220.5 180 30
+wait 8
+press -6 -52 218
+wait 40
+where
+shot walker_start
+wait 100
+shot walker_later
+do kill @a
+wait 80
+where
+# Sentinel, then the bell
+do tp @a -4.5 -53 218.5 180 30
+wait 8
+press -4 -52 216
+wait 90
+where
+shot sentinel
+do kill @e[type=elysium_robots:sentinel]
+wait 25
+shot done
+do tp @a 3.5 -56 45.5 180 30
+wait 8
+press 3 -57 43
+wait 20
+where
+# all of them
+do gamemode spectator @a
+do execute as @a run gamemode survival
+do tp @a 0.5 -53 216.5 180 30
+wait 8
+press 0 -52 214
+wait 30
+do gamemode spectator @a
+cam 0 -30 52 0 -58 -8
+wait 100
+shot all
+# the spectated fight
+do gamemode survival @a
+do tp @a 2.5 -53 217.5 180 30
+wait 8
+press 2 -52 215
+wait 60
+shot watch
+where

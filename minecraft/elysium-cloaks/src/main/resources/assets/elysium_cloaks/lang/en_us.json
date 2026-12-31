@@ -4,5 +4,7 @@
   "item.elysium_cloaks.cloak": "Stealth Cloak",
   "item.elysium_cloaks.cloak.lore": "Creatures notice you later, later still when sneaking",
   "item.elysium_cloaks.serape": "Hearth Serape",
-  "item.elysium_cloaks.serape.lore": "Keeps out the cold, and mends you beside a campfire"
+  "item.elysium_cloaks.serape.lore": "Keeps out the cold, and mends you beside a campfire",
+  "gui.elysium_cloaks.hood_lower": "Lower hood",
+  "gui.elysium_cloaks.hood_raise": "Raise hood"
 }

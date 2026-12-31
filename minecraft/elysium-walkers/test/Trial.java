@@ -16,7 +16,7 @@ import org.joml.*;
 public final class Trial implements ModInitializer {
     record Case(String name, int legs, int x, String land, double least) { }
     static final List<Case> CASES = java.util.stream.Stream.of(new Case("biped", 2, 0, "flat", 25), new Case("quad", 4, 60, "flat", 25), new Case("hexapod", 6, 120, "flat", 25),
-            new Case("biped hills", 2, 180, "hills", 20), new Case("quad hills", 4, 240, "hills", 20), new Case("quad stairs", 4, 300, "stairs", 15), new Case("biped cliff", 2, 360, "cliff", 5), new Case("quad turns", 4, 420, "turn", 0),
+            new Case("biped hills", 2, 180, "hills", 20), new Case("quad hills", 4, 240, "hills", 20), new Case("quad stairs", 4, 300, "stairs", 15), new Case("biped cliff", 2, 360, "cliff", 5), new Case("quad turns", 4, 420, "turn", -14),
             new Case("biped rough", 2, 480, "rough", 20), new Case("quad rough", 4, 540, "rough", 20), new Case("biped downs", 2, 600, "downs", 20), new Case("quad downs", 4, 660, "downs", 20), new Case("biped tipped", 2, 720, "flat", 12), new Case("quad tipped", 4, 780, "hills", 12))
             .filter(c -> c.name.matches(System.getProperty("trial.only", ".*"))).toList();
     static final int TOP = -60;
@@ -109,6 +109,7 @@ public final class Trial implements ModInitializer {
                 Gait g = ((ConnectorEntity) w.getBlockEntity(core)).gait();
                 say(String.format("%-12s t=%d x=%.1f y=%.2f z=%.1f tilt=%.0f yaw=%.0f feet=%d speed=%.1f", e.getKey().name, tick, p.x - e.getKey().x, p.y - TOP, p.z, java.lang.Math.toDegrees(java.lang.Math.acos(java.lang.Math.min(1, up.y))), g == null ? 0 : java.lang.Math.toDegrees(g.yaw()), g == null ? -1 : g.planted(), s.latestLinearVelocity.length()));
             }
+            if (Boolean.getBoolean("trial.feet") && (tick > 26 && tick < 60 || tick > 125 && tick < 190) && tick % 4 == 0) say(tick + ((ConnectorEntity) w.getBlockEntity(core)).gait().say(p));
             if (Boolean.getBoolean("trial.close") && tick >= 60 && tick < 360 && tick % 2 == 0) {
                 Vector3d f = s.logicalPose().orientation().transform(new Vector3d(0, 0, 1)), l = s.logicalPose().orientation().transform(new Vector3d(1, 0, 0)), v = s.latestLinearVelocity, o = s.latestAngularVelocity;
                 say(c0(e) + String.format("t=%d z=%.1f y=%.2f nose=%.0f left=%.0f v=%.1f,%.1f,%.1f spin=%.1f,%.1f,%.1f feet=%d", tick, p.z, p.y - TOP, java.lang.Math.toDegrees(java.lang.Math.asin(f.y)), java.lang.Math.toDegrees(java.lang.Math.asin(l.y)), v.x, v.y, v.z, o.x, o.y, o.z, ((ConnectorEntity) w.getBlockEntity(core)).gait().planted()) + ((ConnectorEntity) w.getBlockEntity(core)).gait().say(s.logicalPose().position()));

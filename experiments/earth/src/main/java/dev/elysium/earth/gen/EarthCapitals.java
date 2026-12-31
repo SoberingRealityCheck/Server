@@ -151,7 +151,10 @@ public final class EarthCapitals implements Built {
         return false;
     }
     BlockState ground(boolean close, int x, int z) {
-        for (Ruin c : over(close, x, z, x, z, 0)) return c.cover(x, z);
+        for (Ruin c : over(close, x, z, x, z, 0)) {
+            BlockState patch = close ? Buried.patch(c.shown(NEW), noise, x, z) : null;
+            return patch != null ? patch : c.cover(x, z);
+        }
         return null;
     }
     double trees(boolean close, int x, int z) {
@@ -159,6 +162,10 @@ public final class EarthCapitals implements Built {
         for (Ruin c : over(close, x, z, x, z, 0)) share = Math.min(share, c.trees(x, z));
         return share;
     }
+
+    /** A capital never stands where people had been, so all that lies buried in it does too. */
+    private static final EarthCastles.Free NEW = (x, z, reach) -> false;
+    List<Buried> finds(int x, int z, int reach) { return over(true, x - reach, z - reach, x + reach, z + reach, 0).stream().flatMap(c -> c.uncovered(NEW).stream()).toList(); }
 
     /** Those in a box, for maps and tests: their middle and floor, and how far they reach. */
     public List<EarthCastles.Spot> spots(int x, int z, int reach) {
@@ -180,7 +187,12 @@ public final class EarthCapitals implements Built {
         return false;
     }
     @Override public void place(LevelChunkSection section, int cx, int cy, int cz, List<CompoundTag> blockEntities, List<CompoundTag> entities) {
-        for (Ruin c : over(true, cx << 4, cz << 4, (cx << 4) + 15, (cz << 4) + 15, 0)) { c.place(section, cx, cy, cz, blockEntities); c.beings(cx, cy, cz, entities); }
+        for (Ruin c : over(true, cx << 4, cz << 4, (cx << 4) + 15, (cz << 4) + 15, 0)) {
+            c.place(section, cx, cy, cz, blockEntities);
+            Buried.spread(c.floors(NEW), noise, section, cx, cy, cz);
+            Buried.lay(c.uncovered(NEW), noise, section, cx, cy, cz, blockEntities);
+            c.beings(cx, cy, cz, entities);
+        }
     }
     @Override public int farthest() { return FARTHEST; }
     @Override public void far(int level, int x0, int y0, int z0, int height, Voxels out) {
