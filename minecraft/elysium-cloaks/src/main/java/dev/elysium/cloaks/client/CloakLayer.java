@@ -159,7 +159,7 @@ final class CloakLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 
         private void clasp(Cloth cloth) {
             boolean cape = cloth.cut == Cut.CAPE;
-            float grow = cloth.armored ? 0.9F : 0, s = cape ? 1.6F : 2, x0 = cape ? 2.4F - s : -s, y0 = (cape ? 0.4F : 0.7F) - grow * 0.7F, z = (cape ? -5.3F : -5.2F) - grow;
+            float grow = cloth.armored ? Trim.ARMOR : 0, s = cape ? 1.6F : 2, x0 = cape ? 2.4F - s : -s, y0 = (cape ? 0.4F : 0.7F) - grow * 0.7F, z = (cape ? -5.3F : -5.2F) - grow;
             float v0 = (float) p.tops[p.tops.length - 1] / p.height, v1 = v0 + 4F / p.height, u1 = 4F / p.width;
             vertex(x0, y0, z, u1, v0, 0, 0, -1, -1);
             vertex(x0, y0 + 2 * s, z, u1, v1, 0, 0, -1, -1);

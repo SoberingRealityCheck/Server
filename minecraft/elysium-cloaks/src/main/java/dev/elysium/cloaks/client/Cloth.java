@@ -28,7 +28,7 @@ final class Cloth {
     Cloth(Cut cut, int weave, boolean armored, boolean hoodUp) {
         this.hoodUp = hoodUp;
         this.armored = armored;
-        float grow = armored ? 0.9F : 0;
+        float grow = armored ? Trim.ARMOR : 0;
         this.cut = cut;
         this.weave = weave;
         shape = Shape.of(cut, weave, grow);
@@ -73,7 +73,7 @@ final class Cloth {
     private void steps(Body body, boolean still) {
         float dt = 0.05F / STEPS, drag = 0.985F;
         Vector3f p = new Vector3f(), air = new Vector3f();
-        float hug = body.armored ? 1.1F : 0.4F;
+        float hug = body.armored ? Trim.ARMOR + 0.2F : 0.4F;
         for (int step = 1; step <= STEPS; step++) {
             float t = still ? 1 : step / (float) STEPS;
             body.airBefore.lerp(body.air, t, air);
@@ -144,7 +144,7 @@ final class Cloth {
             if (shape.held[i]) continue;
             body.back.transformPosition(p.set(x[i], y[i], z[i]));
             float dx = shape.outX[i], dz = shape.outZ[i];
-            float hx = p.y < 12.5F ? 8.2F : 4.2F, room = hx * Math.abs(dx) + (2.1F + hug) * Math.abs(dz);
+            float hx = p.y < 12.5F ? armored ? 10 : 8.2F : armored ? 5.4F : 4.2F, room = hx * Math.abs(dx) + (2.1F + hug) * Math.abs(dz);
             room += Math.min(body.reach(p.x, p.y, dz > 0) , 8) * Math.abs(dz);
             float in = room - (p.x * dx + p.z * dz);
             boolean moved = in > 0;
@@ -155,7 +155,7 @@ final class Cloth {
             // and under the mantle, where there is one
             float side = (float) Math.pow(Math.abs(dx), 1.7), behind = (float) Math.pow(Math.abs(dz), 1.7);
             float under = cut == Cut.CLOAK && p.y < 7.4F ? 9.5F * side + 4.1F * behind + (dz > 0 ? 0.5F * dz : 0) : cut == Cut.CAPE && p.y < 3.5F ? 3.5F : 99;
-            float over = p.x * dx + p.z * dz - under - (armored ? 0.9F : 0);
+            float over = p.x * dx + p.z * dz - under - (armored ? Trim.ARMOR : 0);
             if (over > 0 && in <= 0) {
                 p.x -= dx * over;
                 p.z -= dz * over;

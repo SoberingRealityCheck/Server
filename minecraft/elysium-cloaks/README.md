@@ -22,7 +22,7 @@ All take dye like leather armor and wash clean in a cauldron. No durability.
   It hangs from `client/Shape.java`, keeps off the body in `Body.java`, and moves in Living Wind's wind (`LivingWind.java`;
   a light breeze without that mod).
 - The tailwind is worked out on the client too, since only clients know the wind.
-- Other mods' models: `client/CloakApi.java` (`worn`, `hoodUp`, `breeze`). Room for armor under the cloth: 1 pixel.
+- Other mods' models: `client/CloakApi.java` (`worn`, `hoodUp`, `breeze`). Room for armor under the cloth: 1.2 pixels (`Trim.ARMOR`), and under the loose hood 6.3 from the centre at the sides and back, 4 above the head.
 - What fits the slot: item tag `elysium_cloaks:back`.
 - Knobs: `Effects.java`, `Tailwind.java`, `LivingWind.SPEED`; cut and size in `Shape.java` and `Trim.java`.
 - `tools/gen_data.py` writes recipes, tags, models and names; `../tools/item_sprites.py` draws the icons.
