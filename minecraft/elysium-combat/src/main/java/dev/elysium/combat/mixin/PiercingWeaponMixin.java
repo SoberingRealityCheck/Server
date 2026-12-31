@@ -31,8 +31,8 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(PiercingWeapon.class)
 public class PiercingWeaponMixin {
-    /** How hard a halberd throws people back, in blocks a tick: with a stab, and with a sweep. */
-    private static final double STAB = 0.8, SWEEP = 0.45;
+    /** How hard a halberd throws people back, in blocks a tick: with a stab (which also lifts them a little), and with a sweep. */
+    private static final double STAB = 1.15, LIFT = 0.18, SWEEP = 0.45;
 
     @WrapOperation(method = "attack", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/projectile/ProjectileUtil;getHitEntitiesAlong(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/item/component/AttackRange;Ljava/util/function/Predicate;Lnet/minecraft/world/level/ClipContext$Block;)Lcom/mojang/datafixers/util/Either;"))
     private Either<BlockHitResult, Collection<EntityHitResult>> elysium$jab(Entity attacker, AttackRange range, Predicate<Entity> matching,
@@ -55,9 +55,9 @@ public class PiercingWeaponMixin {
         boolean round = sweep.get();
         boolean hit = original.call(attacker, slot, target, round ? damage * Sweep.SHARE : damage, hurts, shoves, dismounts);
         if (hit && attacker instanceof Player p && target instanceof LivingEntity e && Spears.halberd(p.getMainHandItem())) {
-            Vec3 away = e.position().subtract(p.position()).horizontal().normalize()
-                    .scale((round ? SWEEP : STAB) * (1 - e.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE)));
-            e.push(away.x, 0, away.z);
+            double gives = 1 - e.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);
+            Vec3 away = e.position().subtract(p.position()).horizontal().normalize().scale((round ? SWEEP : STAB) * gives);
+            e.push(away.x, round ? 0 : LIFT * gives, away.z);
             e.hurtMarked = true;
             if (!round) p.level().playSound(null, e.getX(), e.getY(), e.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 1, 0.7F);
         }
