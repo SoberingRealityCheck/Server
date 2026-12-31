@@ -9,7 +9,7 @@ still work in the chest slot, and gliders in the hand (so a cloak and a glider c
 
 | Piece | Recipe | What it does |
 |---|---|---|
-| Wind Cape (`cape`) | 4 wind charges, feather, 3 wool | walking or running with the wind behind you: up to 15% faster, never slower against it |
+| Wind Cape (`cape`) | 4 wind charges, feather, 3 wool | sprinting 10% faster, jumps 1.44 blocks high instead of 1.25, and Feather Falling I that adds to the boots' |
 | Stealth Cloak (`cloak`) | 2 carbon fiber, 2 leather or rabbit hide, 4 wool | creatures, hunting or shy, notice you from 75% of the distance, 50% sneaking (on top of vanilla's), no change sprinting |
 | Hearth Serape (`serape`) | Stabilized Estus, 2 Estus Ash, 6 wool | no freezing in powder snow; half a heart every 3 s within 5 blocks of a lit campfire, not within 5 s of a fight |
 
@@ -28,10 +28,9 @@ All take dye like leather armor and wash clean in a cauldron. No durability.
   strips of two to four panels hinged end to end, moved every tick on the client (`client/Cloth.java`) by Living Wind's wind
   (`LivingWind.java`; a light breeze without that mod), only for players drawn lately and within 64 blocks.
 - Dyes are faded (`Weave.faded`); the armour's cloth uses the same colours.
-- The tailwind is worked out on the client too, since only clients know the wind.
 - Other mods' models: `client/CloakApi.java` (`worn`, `hoodUp`, `breeze`). Room for armor: 1.2 pixels (`Shape.ARMOR`), 2.5 at the chest, 3 behind. The hood is close to a bare head, and over a helmet leaves 2.3 at the sides and back and 3.4 on top.
 - What fits the slot: item tag `elysium_cloaks:back`.
-- Knobs: `Effects.java`, `Tailwind.java`, `LivingWind.SPEED`; cut and size in `Shape.java`.
+- Knobs: `Effects.java`, `LivingWind.SPEED`; cut and size in `Shape.java`.
 - `tools/gen_data.py` writes recipes, tags, models and names; `../tools/item_sprites.py` draws the icons.
 - For tests, `-Delysium.cloaks.wind=x,z` fixes the wind (blocks a second).
 - Build with `build.sh`.

@@ -15,10 +15,7 @@ public final class ElysiumCloaksClient implements ClientModInitializer {
         LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
             if (renderer instanceof AvatarRenderer<?> players) helper.register(new CloakLayer(players));
         });
-        ClientTickEvents.END_CLIENT_TICK.register(mc -> {
-            Tailwind.tick(mc);
-            Wardrobe.tick(mc);
-        });
+        ClientTickEvents.END_CLIENT_TICK.register(Wardrobe::tick);
         ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(ElysiumCloaks.id("woven"),
                 (ResourceManagerReloadListener) manager -> CloakLayer.repaint());
     }

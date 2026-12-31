@@ -10,7 +10,7 @@ ID = "elysium_cloaks"
 # colour of undyed cloth: keep in step with Cut.java
 # "learn": holding this shows the recipe in the book. "mod": left out without that mod.
 PIECES = {
-    "cape": dict(undyed=0xB9A98C, name="Wind Cape", lore="Faster with the wind at your back",
+    "cape": dict(undyed=0xB9A98C, name="Wind Cape", lore="Sprint faster, jump higher and land softer",
                  rows=["CFC", "WWW", "C C"], learn="C"),
     "cloak": dict(undyed=0x6E5440, name="Stealth Cloak", lore="Creatures notice you later, later still when sneaking",
                   rows=["LBL", "WBW", "W W"], learn="B", mod="elysium_gear"),
