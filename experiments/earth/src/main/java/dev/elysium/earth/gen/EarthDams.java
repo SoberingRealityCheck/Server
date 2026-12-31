@@ -215,6 +215,8 @@ public final class EarthDams implements Built {
         if (Boolean.getBoolean("dams.tell")) System.out.println("  crest " + (int) length + " high " + high + " steep " + (steepness.isEmpty() ? 0 : steepness.get(steepness.size() / 2)) + " at " + steepness.size() + " of " + m);
         if (steepness.size() < 8) return null;
         double steep = steepness.get(steepness.size() / 2);
+        // Before looking for the wall: a gentle bank has none.
+        if (high < FACED || steep < (STUFF[d] == 1 ? 0.6 : 0.85)) return null;
         int first, end, tall;
         // Where it runs into the valley's side, which lies easier, the ground is only ground.
         double wall = Math.max(0.6, 0.55 * steep);
@@ -227,7 +229,6 @@ public final class EarthDams implements Built {
         while (end < m - 2 && Math.max(falls[end + 1], falls[end + 2]) >= wall) end++;
         for (int i = 0; i < m; i++) toe[i] = Math.min(toe[i], half + 4 + high / wall);
         for (int i = 0; i < m; i++) if (i < first || i > end) toe[i] = Double.NaN;
-        if (high < FACED || steep < (STUFF[d] == 1 ? 0.6 : 0.85)) return null;
         int cx = (int) x[m / 2], cz = (int) z[m / 2];
         if (world.older(cx, cz, (int) (length / 2) + 200)) return null;
         DamKeep keep = null;
