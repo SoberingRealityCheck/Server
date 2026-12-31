@@ -199,7 +199,7 @@ public final class FarTest extends SurvivalTest {
         BlockPos pad = guest.pad;
         long start = System.nanoTime();
         check("the land is lit", until(1200, () -> cubes().lightReady(pad)), ms(start) + " ms");
-        check("sky light", on(() -> level().getBrightness(LightLayer.SKY, pad)) == 15, on(() -> level().getBrightness(LightLayer.SKY, pad)));
+        check("sky light", on(() -> level().getBrightness(LightLayer.SKY, pad)) == 15, on(() -> { StringBuilder b = new StringBuilder().append(level().getBrightness(LightLayer.SKY, pad)); for (int up = 0, n = 0; up < 96 && n < 4; up++) { var there = level().getBlockState(pad.above(up)); if (!there.isAir()) { n++; b.append(", ").append(up).append(" above: ").append(there.getBlock()); } } return b; }));
         set(pad.offset(5, 0, 5), Blocks.TORCH);
         long lit = System.nanoTime();
         check("a torch lights", until(1200, () -> level().getBrightness(LightLayer.BLOCK, pad.offset(5, 0, 7)) == 12), on(() -> level().getBrightness(LightLayer.BLOCK, pad.offset(5, 0, 7))) + " after " + ms(lit) + " ms");

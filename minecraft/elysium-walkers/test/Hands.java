@@ -83,10 +83,11 @@ public final class Hands implements ModInitializer {
         if (tick == 250) check("a leg lifts by hand", core.gait().planted() == 3 && tilt() < 25, core.gait().planted() + " feet down, tilt " + tilt());
         if (tick == 290) check("and steps back down", core.gait().planted() == 4 && tilt() < 12, core.gait().planted() + " feet down, tilt " + tilt());
         if (tick >= 300 && tick < 380) order(0, false, true, 0, new Vector3f());
-        if (tick == 380) { check("parks", core.gait().parked(), body.logicalPose().position().y + 60 + " high"); z = body.logicalPose().position().z;
+        if (tick == 380) { check("parks", core.gait().parked() && body.logicalPose().position().y + 60 < 4.8, body.logicalPose().position().y + 60 + " high"); z = body.logicalPose().position().z;
             if (SAVE == 1) { Vector3d p = points(w); java.nio.file.Files.writeString(KEPT, arm + " " + body.getUniqueId() + " " + p.x + " " + p.y + " " + p.z); System.out.println("[trial] RESULT " + (good ? "PASS" : "FAIL")); w.getServer().halt(false); return; }
         }
         if (tick >= 380 && tick < 430) order(1, false, false, 0, new Vector3f());
+        if (tick > 380 && tick < 432 && tick % 10 == 0 && Boolean.getBoolean("talk")) System.out.println("[trial] parked tilt " + tilt() + core.gait().say(body.logicalPose().position()));
         if (tick == 430) check("stays parked when told to walk", java.lang.Math.abs(body.logicalPose().position().z - z) < 0.3 && tilt() < 8, body.logicalPose().position().z - z + ", tilt " + tilt());
         if (tick >= 430 && tick < 540) order(tick < 480 ? 0 : 1, tick < 480, false, 0, new Vector3f());
         if (tick == 540) { check("walks again once raised", body.logicalPose().position().z - z > 4, body.logicalPose().position().z - z + ""); System.out.println("[trial] RESULT " + (good ? "PASS" : "FAIL")); w.getServer().halt(false); }
