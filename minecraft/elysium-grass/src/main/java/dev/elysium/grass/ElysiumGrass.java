@@ -81,9 +81,12 @@ public final class ElysiumGrass implements ClientModInitializer {
     }
 
     private static BlockStateModel grass(BlockStateModel model, ModelModifier.AfterBakeBlock.Context context) {
-        Material.Baked[] blades = new Material.Baked[4];
-        for (int i = 0; i < blades.length; i++) blades[i] = sprite(context, "blades_" + i);
-        return new GrassModel(model, blades, sprite(context, "thatch"), sprite(context, "stems"),
+        Material.Baked[] blades = new Material.Baked[4], tufts = new Material.Baked[4];
+        for (int i = 0; i < blades.length; i++) {
+            blades[i] = sprite(context, "blades_" + i);
+            tufts[i] = sprite(context, "tuft_" + i);
+        }
+        return new GrassModel(model, blades, tufts, sprite(context, "thatch"), sprite(context, "stems"),
                 vanilla(context, "snow"), vanilla(context, "grass_block_snow"));
     }
 
