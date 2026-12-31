@@ -37,6 +37,8 @@ final class Finds {
     }
     /** How far from its site a find may lie. */
     private static final int SITE = 56;
+    /** The same for a station, whose stairs come up streets away. */
+    private static final int STATION = 170;
     static final Found NONE = new Found(List.of(), List.of(), List.of(), List.of());
 
     private final Towns towns;
@@ -172,7 +174,8 @@ final class Finds {
     List<Buried> buried(Found in, int x0, int z0, int x1, int z1) {
         List<Buried> all = null;
         for (Site s : in.sites) {
-            if (s.x < x0 - SITE || s.z < z0 - SITE || s.x > x1 + SITE || s.z > z1 + SITE) continue;
+            int reach = s.kind.equals("station") ? STATION : SITE;
+            if (s.x < x0 - reach || s.z < z0 - reach || s.x > x1 + reach || s.z > z1 + reach) continue;
             var lies = s.lies;
             if (lies == null) s.lies = lies = java.util.Optional.ofNullable(look(s, in.stashes));
             if (lies.isPresent()) (all == null ? all = new ArrayList<>(2) : all).add(lies.get());
@@ -232,8 +235,26 @@ final class Finds {
         return new BlockPos(x, y, z);
     }
 
+    /** The same where trains can run: the passage floor before stairs that are choked. Null if the nearest station has none, or too far off. */
+    private BlockPos choked(int mx, int mz) {
+        BlockState[] c = new BlockState[16];
+        BlockPos best = null;
+        double most = -1;
+        for (Exits.Flight f : towns.subways.flights(mx, mz, 120)) if (f.choked()) for (int i = 1; i <= 8; i++) for (int o = -1; o <= 1; o++) {
+            Direction side = f.up().getClockWise();
+            BlockPos p = f.foot().relative(f.up(), -i).relative(side, o).below();
+            if (Math.abs(p.getX() - mx) > STATION - 8 || Math.abs(p.getZ() - mz) > STATION - 8) continue;
+            held.column(p.getX(), p.getY() - 1, p.getZ(), c);
+            if (!solid(c[1]) || !clear(c[2]) || c[2] == null || !clear(c[3])) continue;
+            double score = noise.hash(p.getX(), p.getZ(), 143) - 0.05 * i;
+            if (score > most) { most = score; best = p; }
+        }
+        return best;
+    }
+
     /** The floor at the foot of a station's stairs, where the street has washed down. */
     private BlockPos station(int mx, int mz) {
+        if (towns.subways.covers(mx, mz)) return choked(mx, mz);
         int low = Integer.MAX_VALUE, sx = 0, sz = 0;
         for (int dz = -44; dz <= 44; dz++) for (int dx = -44; dx <= 48; dx++) {
             Tile t = towns.tile(0, mx + dx, mz + dz);
