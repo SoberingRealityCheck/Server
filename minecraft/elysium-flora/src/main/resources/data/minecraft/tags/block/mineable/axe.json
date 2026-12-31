@@ -104,6 +104,18 @@
     {
       "id": "elysium_flora:thin_stripped_yucca_palm_log",
       "required": false
-    }
+    },
+    "elysium_flora:thin_aspen_log",
+    "elysium_flora:thin_stripped_aspen_log",
+    "elysium_flora:aspen_latillas",
+    "elysium_flora:thin_larch_log",
+    "elysium_flora:thin_stripped_larch_log",
+    "elysium_flora:larch_fretwork",
+    "elysium_flora:thin_elm_log",
+    "elysium_flora:thin_stripped_elm_log",
+    "elysium_flora:elm_lattice",
+    "elysium_flora:thin_beech_log",
+    "elysium_flora:thin_stripped_beech_log",
+    "elysium_flora:beech_carving"
   ]
 }

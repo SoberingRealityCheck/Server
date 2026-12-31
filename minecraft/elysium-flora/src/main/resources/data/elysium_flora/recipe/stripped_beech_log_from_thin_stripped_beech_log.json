@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "thin_logs",
+  "key": {
+    "#": "elysium_flora:thin_stripped_beech_log"
+  },
+  "pattern": [
+    "##"
+  ],
+  "result": {
+    "id": "elysium_flora:stripped_beech_log",
+    "count": 2
+  }
+}

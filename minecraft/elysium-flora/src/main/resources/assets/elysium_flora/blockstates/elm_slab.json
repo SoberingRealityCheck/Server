@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "elysium_flora:block/elm_slab"
+    },
+    "type=double": {
+      "model": "elysium_flora:block/elm_planks"
+    },
+    "type=top": {
+      "model": "elysium_flora:block/elm_slab_top"
+    }
+  }
+}

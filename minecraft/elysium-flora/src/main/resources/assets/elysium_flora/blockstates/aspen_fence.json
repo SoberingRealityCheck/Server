@@ -1,0 +1,97 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "elysium_flora:block/aspen_fence_post"
+      }
+    },
+    {
+      "when": {
+        "north": "true"
+      },
+      "apply": [
+        {
+          "model": "elysium_flora:block/aspen_fence_side_0"
+        },
+        {
+          "model": "elysium_flora:block/aspen_fence_side_1"
+        },
+        {
+          "model": "elysium_flora:block/aspen_fence_side_2"
+        },
+        {
+          "model": "elysium_flora:block/aspen_fence_side_3"
+        }
+      ]
+    },
+    {
+      "when": {
+        "east": "true"
+      },
+      "apply": [
+        {
+          "model": "elysium_flora:block/aspen_fence_side_0",
+          "y": 90
+        },
+        {
+          "model": "elysium_flora:block/aspen_fence_side_1",
+          "y": 90
+        },
+        {
+          "model": "elysium_flora:block/aspen_fence_side_2",
+          "y": 90
+        },
+        {
+          "model": "elysium_flora:block/aspen_fence_side_3",
+          "y": 90
+        }
+      ]
+    },
+    {
+      "when": {
+        "south": "true"
+      },
+      "apply": [
+        {
+          "model": "elysium_flora:block/aspen_fence_side_0",
+          "y": 180
+        },
+        {
+          "model": "elysium_flora:block/aspen_fence_side_1",
+          "y": 180
+        },
+        {
+          "model": "elysium_flora:block/aspen_fence_side_2",
+          "y": 180
+        },
+        {
+          "model": "elysium_flora:block/aspen_fence_side_3",
+          "y": 180
+        }
+      ]
+    },
+    {
+      "when": {
+        "west": "true"
+      },
+      "apply": [
+        {
+          "model": "elysium_flora:block/aspen_fence_side_0",
+          "y": 270
+        },
+        {
+          "model": "elysium_flora:block/aspen_fence_side_1",
+          "y": 270
+        },
+        {
+          "model": "elysium_flora:block/aspen_fence_side_2",
+          "y": 270
+        },
+        {
+          "model": "elysium_flora:block/aspen_fence_side_3",
+          "y": 270
+        }
+      ]
+    }
+  ]
+}

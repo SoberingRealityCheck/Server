@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "elysium_flora:aspen_pressure_plate",
+    "elysium_flora:larch_pressure_plate",
+    "elysium_flora:elm_pressure_plate",
+    "elysium_flora:beech_pressure_plate"
+  ]
+}

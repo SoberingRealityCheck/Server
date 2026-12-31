@@ -1,0 +1,136 @@
+{
+  "variants": {
+    "axis=y": [
+      {
+        "model": "elysium_flora:block/aspen_wood_a",
+        "weight": 36
+      },
+      {
+        "model": "elysium_flora:block/aspen_wood_a",
+        "y": 90,
+        "weight": 36
+      },
+      {
+        "model": "elysium_flora:block/aspen_wood_a",
+        "y": 180,
+        "weight": 36
+      },
+      {
+        "model": "elysium_flora:block/aspen_wood_a",
+        "y": 270,
+        "weight": 36
+      },
+      {
+        "model": "elysium_flora:block/aspen_wood_b",
+        "weight": 30
+      },
+      {
+        "model": "elysium_flora:block/aspen_wood_b",
+        "y": 90,
+        "weight": 30
+      },
+      {
+        "model": "elysium_flora:block/aspen_wood_b",
+        "y": 180,
+        "weight": 30
+      },
+      {
+        "model": "elysium_flora:block/aspen_wood_b",
+        "y": 270,
+        "weight": 30
+      },
+      {
+        "model": "elysium_flora:block/aspen_wood_c",
+        "weight": 30
+      },
+      {
+        "model": "elysium_flora:block/aspen_wood_c",
+        "y": 90,
+        "weight": 30
+      },
+      {
+        "model": "elysium_flora:block/aspen_wood_c",
+        "y": 180,
+        "weight": 30
+      },
+      {
+        "model": "elysium_flora:block/aspen_wood_c",
+        "y": 270,
+        "weight": 30
+      }
+    ],
+    "axis=x": [
+      {
+        "model": "elysium_flora:block/aspen_wood_a",
+        "x": 90,
+        "y": 90,
+        "weight": 36
+      },
+      {
+        "model": "elysium_flora:block/aspen_wood_a",
+        "x": 90,
+        "y": 270,
+        "weight": 36
+      },
+      {
+        "model": "elysium_flora:block/aspen_wood_b",
+        "x": 90,
+        "y": 90,
+        "weight": 30
+      },
+      {
+        "model": "elysium_flora:block/aspen_wood_b",
+        "x": 90,
+        "y": 270,
+        "weight": 30
+      },
+      {
+        "model": "elysium_flora:block/aspen_wood_c",
+        "x": 90,
+        "y": 90,
+        "weight": 30
+      },
+      {
+        "model": "elysium_flora:block/aspen_wood_c",
+        "x": 90,
+        "y": 270,
+        "weight": 30
+      }
+    ],
+    "axis=z": [
+      {
+        "model": "elysium_flora:block/aspen_wood_a",
+        "x": 90,
+        "weight": 36
+      },
+      {
+        "model": "elysium_flora:block/aspen_wood_a",
+        "x": 90,
+        "y": 180,
+        "weight": 36
+      },
+      {
+        "model": "elysium_flora:block/aspen_wood_b",
+        "x": 90,
+        "weight": 30
+      },
+      {
+        "model": "elysium_flora:block/aspen_wood_b",
+        "x": 90,
+        "y": 180,
+        "weight": 30
+      },
+      {
+        "model": "elysium_flora:block/aspen_wood_c",
+        "x": 90,
+        "weight": 30
+      },
+      {
+        "model": "elysium_flora:block/aspen_wood_c",
+        "x": 90,
+        "y": 180,
+        "weight": 30
+      }
+    ]
+  }
+}
