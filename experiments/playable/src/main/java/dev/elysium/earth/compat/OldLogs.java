@@ -83,6 +83,8 @@ public final class OldLogs {
         for (int i = 0; i < THREADS; i++) threads.add(thread(() -> {
             for (int at = next.getAndIncrement(); at < columns.size() && !stopping; at = next.getAndIncrement()) {
                 var column = columns.get(at);
+                // Saved regions read here stay in memory until a save lets go of the idle ones, and with nobody online nothing else does.
+                if (at > 0 && at % 1024 == 0) server.execute(world::save);
                 try {
                     for (int y : world.savedIn(column.x(), column.z())) {
                         LevelChunkSection saved = world.played(column.x(), y, column.z());
@@ -91,7 +93,7 @@ public final class OldLogs {
                         if (saved.maybeHas(state -> state.is(BlockTags.LOGS))) wooded.add(key);
                         if (saved.maybeHas(OldLogs::peoples) && livedIn(saved, gen, column.x(), y, column.z())) lived.add(key);
                     }
-                } catch (Exception failure) {
+                } catch (Exception | Error failure) {  // out of memory too: a column nobody read must not pass for one without logs
                     if (failed.getAndIncrement() == 0) failure.printStackTrace();
                 }
             }
@@ -109,7 +111,7 @@ public final class OldLogs {
                     if (saved.getBlockState(b & 15, b >> 8, b >> 4 & 15).is(BlockTags.LOGS)) found.add(new BlockPos((cx << 4) + (b & 15), (cy << 4) + (b >> 8), (cz << 4) + (b >> 4 & 15)));
                 }
             }
-        } catch (Exception failure) {
+        } catch (Exception | Error failure) {
             failure.printStackTrace();
             return;
         }
