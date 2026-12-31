@@ -8,6 +8,8 @@ import java.util.Map;
 import java.util.function.DoubleBinaryOperator;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.Identifier;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 
 import net.minecraft.util.RandomSource;
@@ -65,6 +67,9 @@ final class Almenar extends Ruin {
     private final int[] courses;
     private final double wellAt;
 
+    /** The keepers' camp beside the path: the middle of its pen, the floor there, its radius, and the way to the path. */
+    private double penX, penZ, penWay, pen;
+    private int penY;
     /** The wild animals about it that can carry a keeper, by weight. */
     private final Map<String, Integer> mounts;
 
@@ -147,6 +152,16 @@ final class Almenar extends Ruin {
             double[] p = path(s);
             road[s] = h = s < rim() + 1 ? top : Math.clamp(land.applyAsDouble(p[0], p[1]), h - 0.62, h + 0.62);
         }
+        // On the flatter side of the path, some way below the crag.
+        double least = 1e9, wide = 5 + 1.2 * r.nextDouble();
+        for (int s = 72; s <= 88; s += 4) for (int side = -1; side <= 1; side += 2) {
+            double[] p = path(s), q = path(s + 1);
+            double along = Math.atan2(q[1] - p[1], q[0] - p[0]), out = along + side * Math.PI / 2, d = wide + 4, uneven = 0;
+            for (int k = 0; k < 8; k++) uneven += Math.abs(land.applyAsDouble(p[0] + d * Math.cos(out) + wide * Math.cos(k * Math.PI / 4), p[1] + d * Math.sin(out) + wide * Math.sin(k * Math.PI / 4)) - road[s]);
+            if (uneven >= least) continue;
+            least = uneven; penX = p[0] + d * Math.cos(out); penZ = p[1] + d * Math.sin(out); penWay = out + Math.PI; penY = (int) Math.round(road[s]);
+        }
+        pen = wide;
     }
 
     // Shape --------------------------------------------------------------------------------------
@@ -218,6 +233,9 @@ final class Almenar extends Ruin {
             double over = road[(int) d] - h, bank = Math.max(0, aside - 2.6);
             h += Math.signum(over) * Math.max(0, Math.abs(over) - bank * (over > 0 ? 1.1 : 1.8));
         }
+        // The camp stands on a shelf of its own.
+        double off = Math.hypot(cx - penX, cz - penZ) - pen - 3.4;
+        if (pen > 0 && off < 12) h = off <= 0 ? penY : h + Math.signum(penY - h) * Math.max(0, Math.abs(penY - h) - off * 0.9);
         return Math.round(h);
     }
 
@@ -242,16 +260,21 @@ final class Almenar extends Ruin {
 
     @Override double trees(int px, int pz) {
         double d = Math.hypot(px - x, pz - z);
-        return Math.clamp((d - rim() - 9) / 26, 0, 1) * Math.clamp((aside(px + 0.5, pz + 0.5) - 3) / 6, 0, 1);
+        return Math.clamp((d - rim() - 9) / 26, 0, 1) * Math.clamp((aside(px + 0.5, pz + 0.5) - 3) / 6, 0, 1) * Math.clamp((Math.hypot(px + 0.5 - penX, pz + 0.5 - penZ) - pen - 2) / 5, 0, 1);
     }
     @Override boolean covers(int px, int pz) { return Math.hypot(px - x, pz - z) < rim() + 6; }
     @Override int summit() { return top + (int) (crown(end * span) + spike) + 24; }
     @Override int summit(int x0, int z0, int x1, int z1) {
         double dx = Math.max(0, Math.max(x0 - x, x - x1)), dz = Math.max(0, Math.max(z0 - z, z - z1));
-        return Math.hypot(dx, dz) < far + 14 ? summit() : NOTHING;
+        if (Math.hypot(dx, dz) < far + 14) return summit();
+        double cx = Math.max(0, Math.max(x0 - penX, penX - x1)), cz = Math.max(0, Math.max(z0 - penZ, penZ - z1));
+        return Math.hypot(cx, cz) < pen + 5 ? penY + 9 : NOTHING;
     }
     private static final int NOTHING = io.github.pirut.chunks3.gen.Built.NOTHING;
     @Override protected boolean black(int px, int y, int pz) { return false; }
+    /** Dead as the place is, its animals live. */
+    @Override void beings(int cx, int cy, int cz, List<CompoundTag> entities) { blocks().beings(cx, cy, cz, entities); }
+
     @Override int[] approach() { double[] p = path(PATH - 14); return new int[]{(int) Math.floor(p[0]), (int) Math.floor(p[1])}; }
 
     @Override Map<String, int[]> landmarks() {
@@ -261,6 +284,7 @@ final class Almenar extends Ruin {
         double a = angle(end * span), d = inner(lamp - top) + 1.5, s = shift(lamp - top);
         all.put("landing", new int[]{(int) Math.floor(x + 0.5 + s * leanX + d * Math.cos(a)), lamp + 1, (int) Math.floor(z + 0.5 + s * leanZ + d * Math.sin(a))});
         all.put("lamp", new int[]{(int) Math.floor(x + 0.5 + sway(lamp) * Math.cos(fell) + 4 * Math.cos(a)), lamp + 1, (int) Math.floor(z + 0.5 + sway(lamp) * Math.sin(fell) + 4 * Math.sin(a))});
+        all.put("camp", new int[]{(int) Math.floor(penX + (pen + 2) * Math.cos(penWay)), penY + 1, (int) Math.floor(penZ + (pen + 2) * Math.sin(penWay))});
         int n = 0;
         for (Cell c : cells) if (c.whole) all.put("cell " + ++n, new int[]{(int) Math.floor(c.cx), c.floor + 1, (int) Math.floor(c.cz)});
         return all;
@@ -280,7 +304,7 @@ final class Almenar extends Ruin {
 
     @Override String plan() {
         return "almenar court " + top + " over " + base + " lamp " + lamp + " winds " + hand + " from " + (int) Math.toDegrees(way) + " wide " + (int) rim() + " stair to " + (int) (100 * end) + " gaps " + gaps.size()
-                + " cells " + cells.stream().filter(Cell::whole).count() + " of " + cells.size() + " mast fell " + (int) Math.toDegrees(fell) + " by " + (int) far;
+                + " cells " + cells.stream().filter(Cell::whole).count() + " of " + cells.size() + " mast fell " + (int) Math.toDegrees(fell) + " by " + (int) far + " camp " + (int) penX + " " + penY + " " + (int) penZ;
     }
 
     // Building -----------------------------------------------------------------------------------
@@ -296,6 +320,7 @@ final class Almenar extends Ruin {
         gangways(pile);
         bridge(pile, r);
         court(pile, r);
+        camp(pile, r);
         guards(pile, r);
         moss(pile);
         // Too cold and dry for creepers in most of the realm.
@@ -608,44 +633,155 @@ final class Almenar extends Ruin {
         }
     }
 
+    // The camp ----------------------------------------------------------------------------------
+
+    private static final Identifier MAILBOX = Identifier.fromNamespaceAndPath("envelope", "mailbox"), PIGEONHOLE = Identifier.fromNamespaceAndPath("envelope", "spruce_pigeonhole"),
+            GLIDER = Identifier.fromNamespaceAndPath("reliable_gliders", "glider");
+
+    /** Things that show what a traveler can do too: animals penned with the hay that tames them, and a loft with a letter to send. */
+    private void camp(Masonry pile, RandomSource r) {
+        if (!mounts.isEmpty()) penned(pile, r);
+        if (BuiltInRegistries.BLOCK.containsKey(MAILBOX)) loft(pile, r);
+    }
+
+    private double fence(double a) { return pen - 0.7 + 1.1 * noise.even(penX + 5 * Math.cos(a), penZ + 5 * Math.sin(a), 4, 640); }
+
+    private void penned(Masonry pile, RandomSource r) {
+        int w = (int) pen + 2, mx = (int) Math.floor(penX), mz = (int) Math.floor(penZ);
+        Direction out = Direction.getApproximateNearest(Math.cos(penWay), 0, Math.sin(penWay));
+        int[] gate = null;
+        for (int px = mx - w; px <= mx + w; px++) for (int pz = mz - w; pz <= mz + w; pz++) {
+            double dx = px + 0.5 - penX, dz = pz + 0.5 - penZ, d = Math.hypot(dx, dz), a = Math.atan2(dz, dx), f = fence(a);
+            if (d > f) continue;
+            // The outermost cells inside the line, joined side to side.
+            boolean edge = false;
+            for (Direction to : WAYS) { double ex = dx + to.getStepX(), ez = dz + to.getStepZ(); edge |= Math.hypot(ex, ez) > fence(Math.atan2(ez, ex)); }
+            int y = dug(px, pz) + 1;
+            if (edge) {
+                boolean post = noise.hash(px, pz, 641) < 0.16;
+                pile.put(px, y, pz, RAIL);
+                if (post) pile.put(px, y + 1, pz, RAIL);
+                // In a straight stretch only, so that it closes.
+                Direction side = out.getClockWise();
+                boolean straight = Math.abs(Math.IEEEremainder(a - penWay, 2 * Math.PI)) < 0.7;
+                if (straight && (gate == null || Math.abs(dx * side.getStepX() + dz * side.getStepZ()) < Math.abs((gate[0] + 0.5 - penX) * side.getStepX() + (gate[2] + 0.5 - penZ) * side.getStepZ()))
+                        && dx * out.getStepX() + dz * out.getStepZ() > 0) gate = new int[]{px, y, pz};
+            }
+        }
+        if (gate != null) { pile.put(gate[0], gate[1], gate[2], named("spruce_fence_gate").setValue(BlockStateProperties.HORIZONTAL_FACING, out)); pile.put(gate[0], gate[1] + 1, gate[2], AIR); }
+        // Hay heaped against the far side, under a bit of roof, and water.
+        double back = penWay + Math.PI;
+        for (int k = -2; k <= 2; k++) {
+            double a = back + k * 0.36;
+            int px = (int) Math.floor(penX + (pen - 2.3) * Math.cos(a)), pz = (int) Math.floor(penZ + (pen - 2.3) * Math.sin(a)), y = dug(px, pz) + 1;
+            if (k == 2) { pile.put(px, y, pz, Blocks.WATER_CAULDRON.defaultBlockState().setValue(BlockStateProperties.LEVEL_CAULDRON, 3)); continue; }
+            pile.put(px, y, pz, named("hay_block").setValue(BlockStateProperties.AXIS, r.nextBoolean() ? Direction.Axis.X : Direction.Axis.Z));
+            if (r.nextInt(3) == 0) pile.put(px, y + 1, pz, named("hay_block"));
+        }
+        // Whichever of them is most at home here.
+        String kind = mounts.entrySet().stream().max(Map.Entry.<String, Integer>comparingByValue().thenComparing(Map.Entry.comparingByKey())).orElseThrow().getKey();
+        for (int n = 2 + r.nextInt(2); n > 0; n--) {
+            CompoundTag one = being("horse", r);
+            one.putString("id", kind);
+            one.putBoolean("PersistenceRequired", true);
+            double a = r.nextDouble() * 2 * Math.PI, d = 1.5 * r.nextDouble();
+            int px = (int) Math.floor(penX + d * Math.cos(a)), pz = (int) Math.floor(penZ + d * Math.sin(a));
+            pile.live(px, dug(px, pz) + 1, pz, one);
+        }
+    }
+
+    /** Pigeonholes on posts by the path, a mailbox under them with a letter in it for the one by the lamp, and a barrel of seeds: a bird flies as soon as it is given some. */
+    private void loft(Masonry pile, RandomSource r) {
+        double a = penWay + 0.95 * (r.nextBoolean() ? 1 : -1), d = pen + 1.2;
+        int px = (int) Math.floor(penX + d * Math.cos(a)), pz = (int) Math.floor(penZ + d * Math.sin(a)), y = dug(px, pz) + 1;
+        Direction out = Direction.getApproximateNearest(Math.cos(penWay), 0, Math.sin(penWay));
+        // Two holes side by side on posts, under a bit of roof; the second stands away from the pen.
+        Direction side = out.getClockWise();
+        if ((px + 0.5 - penX) * side.getStepX() + (pz + 0.5 - penZ) * side.getStepZ() < 0) side = side.getOpposite();
+        int bx = px + side.getStepX(), bz = pz + side.getStepZ();
+        pile.put(px, y, pz, RAIL); pile.put(px, y + 1, pz, RAIL); pile.put(bx, y + 1, bz, RAIL);
+        BlockState hole = BuiltInRegistries.BLOCK.getValue(PIGEONHOLE).defaultBlockState();
+        for (int k = 0; k < 2; k++) {
+            int hx = k == 0 ? px : bx, hz = k == 0 ? pz : bz;
+            pile.put(hx, y + 2, hz, hole.setValue(BlockStateProperties.HORIZONTAL_FACING, out));
+            pile.put(hx, y + 3, hz, named("spruce_slab"));
+            CompoundTag tag = new CompoundTag(), bird = new CompoundTag(), who = new CompoundTag();
+            tag.putString("id", "envelope:pigeonhole");
+            who.putString("id", "envelope:pigeon");
+            bird.put("entity_data", who); bird.putInt("slot", 0); bird.putInt("min_ticks_inside", 200 + r.nextInt(400)); bird.putInt("ticks_inside", 0);
+            net.minecraft.nbt.ListTag birds = new net.minecraft.nbt.ListTag();
+            birds.add(bird);
+            tag.put("pigeons", birds);
+            pile.tag(hx, y + 2, hz, tag);
+        }
+        CompoundTag letter = new CompoundTag(), more = new CompoundTag(), to = new CompoundTag(), seeds = item("wheat_seeds"), barrel = new CompoundTag();
+        letter.putString("id", "envelope:sealed_letter"); letter.putInt("count", 1);
+        to.putString("type", "block"); to.putString("id", "Lamp");
+        more.put("envelope:mail_address_tag", to);
+        letter.put("components", more);
+        mailbox(pile, px + out.getStepX(), y, pz + out.getStepZ(), out, "Camp", letter);
+        pile.put(bx, y, bz, Blocks.BARREL.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
+        seeds.putInt("count", 6 + r.nextInt(8)); seeds.putByte("Slot", (byte) r.nextInt(27));
+        net.minecraft.nbt.ListTag kept = new net.minecraft.nbt.ListTag();
+        kept.add(seeds);
+        barrel.putString("id", "minecraft:barrel"); barrel.put("Items", kept);
+        pile.tag(bx, y, bz, barrel);
+        cells.stream().filter(Cell::whole).max(java.util.Comparator.comparingInt(Cell::floor)).ifPresent(c -> {
+            // Beside its door, clear of what else is kept there.
+            double door = Math.atan2(z + 0.5 + shift(c.floor - top) * leanZ - c.cz, x + 0.5 + shift(c.floor - top) * leanX - c.cx), far = door + 2.6;
+            mailbox(pile, (int) Math.floor(c.cx + (c.size - 1.7) * Math.cos(far)), c.floor + 1, (int) Math.floor(c.cz + (c.size - 1.7) * Math.sin(far)), Direction.getApproximateNearest(Math.cos(door), 0, Math.sin(door)), "Lamp");
+        });
+    }
+
+    private static void mailbox(Masonry pile, int px, int y, int pz, Direction facing, String name, CompoundTag... kept) {
+        pile.put(px, y, pz, BuiltInRegistries.BLOCK.getValue(MAILBOX).defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, facing));
+        CompoundTag tag = new CompoundTag();
+        tag.putString("id", "envelope:mailbox");
+        tag.putString("address", name);
+        net.minecraft.nbt.ListTag items = new net.minecraft.nbt.ListTag();
+        for (int k = 0; k < kept.length; k++) { kept[k].putByte("Slot", (byte) k); items.add(kept[k]); }
+        tag.put("Items", items);
+        pile.tag(px, y, pz, tag);
+    }
+
     // Those who still keep it -------------------------------------------------------------------
 
     private static final int BLUE = 0x2F5BE0;
     private static final String[][] PARTS = {{"head", "helmet"}, {"chest", "chestplate"}, {"legs", "leggings"}, {"feet", "boots"}};
 
-    private enum Keeper { LAMPLIGHTER, ARCHER, CAPTAIN, GIANT }
+    private enum Keeper { LAMPLIGHTER, ARCHER, WATCHER, CAPTAIN, GIANT }
     /** One sort that a spawner may send, on foot or (animal not null) riding. */
     private record Post(Keeper who, String animal, int weight) {}
 
     /**
      * Its keepers froze at their posts, all of them strays in blue. Lamplighters and archers hold the court, with one giant of
-     * them; archers the highest whole cell; the captain the lamp. On the path up, where the ground is open, some ride what
+     * them; watchers with gliders the highest whole cell; the captain the lamp. On the path up, where the ground is open, some ride what
      * lives about the place.
      */
     private void guards(Masonry pile, RandomSource r) {
         double a = wellAt + Math.PI, g = wellAt + Math.PI * (0.5 + 0.2 * r.nextDouble());
-        keepers(pile, about(a, inner - 5, 0), top + 1, 3 + r.nextInt(2), 2, List.of(new Post(Keeper.LAMPLIGHTER, null, 2), new Post(Keeper.ARCHER, null, 3)));
-        keepers(pile, about(g, inner - 5, 0), top + 1, 1, 1, List.of(new Post(Keeper.GIANT, null, 1)));
+        keepers(pile, r, about(a, inner - 5, 0), top + 1, 3 + r.nextInt(2), 2, List.of(new Post(Keeper.LAMPLIGHTER, null, 2), new Post(Keeper.ARCHER, null, 3)));
+        keepers(pile, r, about(g, inner - 5, 0), top + 1, 1, 1, List.of(new Post(Keeper.GIANT, null, 1)));
         cells.stream().filter(Cell::whole).max(java.util.Comparator.comparingInt(Cell::floor)).ifPresent(c ->
-                keepers(pile, new int[]{(int) Math.floor(c.cx), (int) Math.floor(c.cz)}, c.floor + 1, 2, 1, List.of(new Post(Keeper.ARCHER, null, 1))));
+                keepers(pile, r, new int[]{(int) Math.floor(c.cx), (int) Math.floor(c.cz)}, c.floor + 1, 2, 1, List.of(new Post(Keeper.WATCHER, null, 1))));
         double e = angle((end + 0.02) * span), d = inner(lamp - top) + thickness(lamp - top) - 0.9;
-        keepers(pile, about(e, d, shift(lamp - top)), lamp + 1, 1, 1, List.of(new Post(Keeper.CAPTAIN, null, 1)));
+        keepers(pile, r, about(e, d, shift(lamp - top)), lamp + 1, 1, 1, List.of(new Post(Keeper.CAPTAIN, null, 1)));
         List<Post> riders = new ArrayList<>();
         mounts.forEach((animal, weight) -> riders.add(new Post(Keeper.ARCHER, animal, weight)));
         riders.add(new Post(Keeper.ARCHER, null, riders.isEmpty() ? 1 : 2));
         double[] on = path(PATH * (0.35 + 0.2 * r.nextDouble()));
         int[] at = {(int) Math.floor(on[0]), (int) Math.floor(on[1])};
-        keepers(pile, at, dug(at[0], at[1]) + 1, 2, 1, riders);
+        keepers(pile, r, at, dug(at[0], at[1]) + 1, 2, 1, riders);
     }
     private int[] about(double angle, double d, double s) { return new int[]{(int) Math.floor(x + 0.5 + s * leanX + d * Math.cos(angle)), (int) Math.floor(z + 0.5 + s * leanZ + d * Math.sin(angle))}; }
 
-    private static void keepers(Masonry pile, int[] at, int y, int all, int atOnce, List<Post> posts) {
+    private static void keepers(Masonry pile, RandomSource r, int[] at, int y, int all, int atOnce, List<Post> posts) {
         CompoundTag tag = dev.elysium.atlas.site.StationSpawners.tag("stray", all, atOnce, "elysium_atlas:spawners/gate");
         tag.putString("id", "minecraft:trial_spawner");
         net.minecraft.nbt.ListTag choices = new net.minecraft.nbt.ListTag();
         for (Post p : posts) {
             CompoundTag choice = new CompoundTag(), data = new CompoundTag(), who = keeper(p.who);
-            data.put("entity", p.animal == null ? who : Mounts.under(p.animal, who));
+            data.put("entity", p.animal == null ? who : Mounts.under(p.animal, who, r));
             choice.putInt("weight", p.weight);
             choice.put("data", data);
             choices.add(choice);
@@ -663,14 +799,27 @@ final class Almenar extends Ruin {
             boolean head = part[0].equals("head");
             switch (who) {
                 case LAMPLIGHTER -> { if (head || part[0].equals("legs")) worn.put(part[0], armor(head ? "chainmail" : "leather", part, null)); }
-                case ARCHER -> worn.put(part[0], armor("chainmail", part, null));
+                case ARCHER, WATCHER -> worn.put(part[0], armor("chainmail", part, null));
                 case CAPTAIN -> worn.put(part[0], head ? banner() : armor("iron", part, "matcha:steel"));
                 case GIANT -> worn.put(part[0], armor(head ? "diamond" : "iron", part, head || part[0].equals("chest") ? null : "matcha:steel"));
             }
         }
-        worn.put("mainhand", item(switch (who) { case LAMPLIGHTER -> "torch"; case ARCHER -> "bow"; case CAPTAIN -> "iron_sword"; case GIANT -> "iron_axe"; }));
+        worn.put("mainhand", item(switch (who) { case LAMPLIGHTER -> "torch"; case ARCHER, WATCHER -> "bow"; case CAPTAIN -> "iron_sword"; case GIANT -> "iron_axe"; }));
         if (who == Keeper.CAPTAIN) worn.put("offhand", item("lantern"));
         for (String slot : worn.keySet()) none.putFloat(slot, 0);
+        if (who == Keeper.WATCHER && BuiltInRegistries.ITEM.containsKey(GLIDER)) {
+            // Knocked off the ledge, it sails down. Now and then the glider can be had.
+            CompoundTag glider = item("glider"), dye = new CompoundTag(), sail = new CompoundTag();
+            glider.putString("id", GLIDER.toString());
+            dye.putInt("minecraft:dyed_color", BLUE);
+            glider.put("components", dye);
+            worn.put("offhand", glider);
+            none.putFloat("offhand", 0.15f);
+            sail.putString("id", "minecraft:slow_falling"); sail.putInt("duration", -1); sail.putBoolean("show_particles", false);
+            net.minecraft.nbt.ListTag effects = new net.minecraft.nbt.ListTag();
+            effects.add(sail);
+            one.put("active_effects", effects);
+        }
         one.put("equipment", worn);
         one.put("drop_chances", none);
         // The lamplighters go down in a blow or two. The giant is slow, and takes three times as many as a stray.

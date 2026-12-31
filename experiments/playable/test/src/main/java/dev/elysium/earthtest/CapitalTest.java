@@ -1,0 +1,131 @@
+package dev.elysium.earthtest;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.TrialSpawnerBlock;
+import net.minecraft.world.level.block.entity.trialspawner.TrialSpawnerState;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * A kingdom's capital on a server: -Dearthtest.capital=x,y,z names its middle. Wakes every trial spawner and lists who
+ * comes, in what and on what; looks into the pen; drops a watcher off its ledge; and opens the mailbox to see a letter fly.
+ */
+public final class CapitalTest extends GearTest {
+    private static final String PLACE = System.getProperty("earthtest.capital");
+
+    @Override boolean wanted() { return PLACE != null; }
+    @Override void reload() {}
+
+    private static String kind(Entity e) { return net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString(); }
+
+    private String worn(Mob mob) {
+        StringBuilder all = new StringBuilder(kind(mob));
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            ItemStack it = mob.getItemBySlot(slot);
+            if (!it.isEmpty()) all.append(' ').append(slot.getName()).append('=').append(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(it.getItem()).getPath()).append(it.isEnchanted() ? "*" : "");
+        }
+        return all.append(mob.getVehicle() == null ? "" : " riding " + kind(mob.getVehicle())).append(mob.hasEffect(net.minecraft.world.effect.MobEffects.SLOW_FALLING) ? " falls slowly" : "").append(" health ").append((int) mob.getMaxHealth()).toString();
+    }
+
+    private BlockPos beside(BlockPos spawner) {
+        return on(() -> {
+            for (int reach = 2; reach <= 6; reach++) for (BlockPos p : BlockPos.betweenClosed(spawner.offset(-reach, -2, -reach), spawner.offset(reach, 2, reach)))
+                if (level().getBlockState(p).isAir() && level().getBlockState(p.above()).isAir() && level().getBlockState(p.below()).isSolid()) {
+                    var hit = level().clip(new net.minecraft.world.level.ClipContext(Vec3.atBottomCenterOf(p).add(0, 1.62, 0), Vec3.atCenterOf(spawner), net.minecraft.world.level.ClipContext.Block.VISUAL, net.minecraft.world.level.ClipContext.Fluid.NONE, net.minecraft.world.phys.shapes.CollisionContext.empty()));
+                    if (hit.getBlockPos().equals(spawner)) return p.immutable();
+                }
+            return null;
+        });
+    }
+
+    @Override void play() {
+        String[] p = PLACE.split(",");
+        BlockPos middle = new BlockPos(Integer.parseInt(p[0]), Integer.parseInt(p[1]), Integer.parseInt(p[2]));
+        player = join("Tester");
+        run("gamemode spectator");
+        run("difficulty normal");
+        run("time set noon");
+        Map<BlockPos, String> found = new TreeMap<>();
+        for (int i = -2; i <= 2; i++) for (int k = -2; k <= 2; k++) {
+            BlockPos at = middle.offset(48 * i, 20, 48 * k);
+            goTo(at);
+            ticks(5);
+            on(() -> { cubes().cubes().forEach(c -> c.blockEntities().forEach((pos, e) -> {
+                String id = id(e.getBlockState().getBlock());
+                if (id.endsWith("trial_spawner") || id.startsWith("envelope:")) found.putIfAbsent(pos.immutable(), id);
+            })); return null; });
+        }
+        log("found " + found);
+        List<BlockPos> spawners = found.entrySet().stream().filter(e -> e.getValue().endsWith("spawner")).map(Map.Entry::getKey).toList(), boxes = found.entrySet().stream().filter(e -> e.getValue().endsWith("mailbox")).map(Map.Entry::getKey).toList();
+        check("five trial spawners", spawners.size() == 5, spawners.size());
+        check("two mailboxes", boxes.size() == 2, boxes);
+        if (boxes.size() == 2) {
+            boolean lower = boxes.get(0).getY() < boxes.get(1).getY();
+            BlockPos camp = boxes.get(lower ? 0 : 1), lamp = boxes.get(lower ? 1 : 0);
+            section("the camp", () -> {
+                goTo(camp.above(6));
+                ticks(100);
+                Map<String, Integer> who = new TreeMap<>();
+                on(() -> { for (Mob m : level().getEntitiesOfClass(Mob.class, new AABB(camp).inflate(16))) who.merge(kind(m) + (m.isPersistenceRequired() ? " kept" : ""), 1, Integer::sum); return null; });
+                check("animals in the pen", who.keySet().stream().anyMatch(k -> k.endsWith("kept")), who);
+                log("   camp box " + on(() -> level().getBlockEntity(camp).saveWithoutMetadata(level().registryAccess())));
+                log("   lamp box " + on(() -> level().getBlockState(lamp) + " " + (level().getBlockEntity(lamp) == null ? null : level().getBlockEntity(lamp).saveWithoutMetadata(level().registryAccess()))));
+            });
+            section("the letter", () -> {
+                check("it waits in the box", on(() -> level().getBlockEntity(camp).saveWithoutMetadata(level().registryAccess()).toString().contains("sealed_letter")), "");
+                on(() -> { ((net.minecraft.world.Container) level().getBlockEntity(camp)).setItem(1, new ItemStack(net.minecraft.world.item.Items.WHEAT_SEEDS, 2)); return null; });
+                int[] flew = {0};
+                boolean gone = until(3000, () -> on(() -> { for (Mob m : level().getEntitiesOfClass(Mob.class, new AABB(camp).inflate(40))) if (kind(m).equals("envelope:pigeon")) flew[0]++; return !level().getBlockEntity(camp).saveWithoutMetadata(level().registryAccess()).toString().contains("sealed_letter"); }));
+                check("a pigeon takes it", gone, "pigeon seen for " + flew[0] + " ticks; " + on(() -> level().getBlockEntity(camp).saveWithoutMetadata(level().registryAccess())));
+                goTo(lamp.above(3));
+                boolean came = until(3000, () -> level().getBlockState(lamp).toString().contains("has_mail=true"));
+                check("and brings it up", came, on(() -> level().getBlockEntity(lamp).saveWithoutMetadata(level().registryAccess())));
+            });
+        }
+        for (BlockPos spawner : spawners) section("spawner " + spawner.toShortString(), () -> {
+            goTo(spawner.above(3));
+            until(400, () -> cubes().readyAround(spawner) && level().isPositionEntityTicking(spawner));
+            BlockPos feet = beside(spawner);
+            check("has a place beside it", feet != null, "");
+            if (feet == null) return;
+            goTo(feet);
+            run("effect give @s minecraft:resistance 600 4 true");
+            run("gamemode survival");
+            Set<UUID> met = new HashSet<>();
+            Map<String, Integer> who = new TreeMap<>();
+            int[] fell = {0};
+            boolean paid = until(1600, () -> {
+                for (Mob m : level().getEntitiesOfClass(Mob.class, new AABB(spawner).inflate(16))) {
+                    if (!(m instanceof net.minecraft.world.entity.monster.Enemy) || m.tickCount < 20 || !m.isAlive()) continue;
+                    if (met.add(m.getUUID())) who.merge(worn(m) + (m.isOnFire() ? " BURNS" : ""), 1, Integer::sum);
+                    // One of those with gliders is thrown out over the edge first.
+                    if (m.hasEffect(net.minecraft.world.effect.MobEffects.SLOW_FALLING) && fell[0]++ == 0) {
+                        m.teleportTo(middle.getX() + 45, middle.getY() + 60, middle.getZ() + 0.5);
+                        float health = m.getHealth();
+                        double y = m.getY();
+                        log("   a watcher goes over the edge at " + (int) y + " with " + health);
+                        int[] n = {0};
+                        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(s -> { if (m.isAlive() && ++n[0] == 60) log("   after 3 s it fell " + (int) (y - m.getY()) + " blocks, health " + m.getHealth()); });
+                        continue;
+                    }
+                    if (m.tickCount > 60) { if (m.getVehicle() != null) m.getVehicle().discard(); m.kill(level()); }
+                }
+                BlockState s = level().getBlockState(spawner);
+                return s.hasProperty(TrialSpawnerBlock.STATE) && s.getValue(TrialSpawnerBlock.STATE) == TrialSpawnerState.COOLDOWN;
+            });
+            check("keepers come out and it pays", paid && !who.isEmpty(), who + " state " + on(() -> level().getBlockState(spawner)));
+            run("gamemode spectator");
+        });
+    }
+}

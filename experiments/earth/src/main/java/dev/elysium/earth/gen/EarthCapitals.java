@@ -180,7 +180,7 @@ public final class EarthCapitals implements Built {
         return false;
     }
     @Override public void place(LevelChunkSection section, int cx, int cy, int cz, List<CompoundTag> blockEntities, List<CompoundTag> entities) {
-        for (Ruin c : over(true, cx << 4, cz << 4, (cx << 4) + 15, (cz << 4) + 15, 0)) c.place(section, cx, cy, cz, blockEntities);
+        for (Ruin c : over(true, cx << 4, cz << 4, (cx << 4) + 15, (cz << 4) + 15, 0)) { c.place(section, cx, cy, cz, blockEntities); c.beings(cx, cy, cz, entities); }
     }
     @Override public int farthest() { return FARTHEST; }
     @Override public void far(int level, int x0, int y0, int z0, int height, Voxels out) {
