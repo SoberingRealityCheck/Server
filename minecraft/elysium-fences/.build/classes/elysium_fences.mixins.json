@@ -1,7 +1,0 @@
-{
-  "required": true,
-  "package": "dev.elysium.fences.mixin",
-  "compatibilityLevel": "JAVA_25",
-  "mixins": ["DiagonalBlockTypeMixin", "DiagonalFenceBlockMixin"],
-  "injectors": {"defaultRequire": 1}
-}
