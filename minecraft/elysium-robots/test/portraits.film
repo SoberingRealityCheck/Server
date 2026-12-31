@@ -1,0 +1,39 @@
+# Each machine still and close.
+hud off
+do gamemode spectator @a
+do gamerule spawn_mobs false
+do gamerule advance_time false
+do time set 3000
+hills 11 1.6
+wait 60
+cam -9 -50 -9 0 -56 0
+put walker elysium_robots:walker 0.5 0.5 135
+wait 70
+watch walker -6 1.5 -4
+wait 8
+shot walker_front
+watch walker -1 1 -7
+wait 5
+shot walker_side
+watch walker 4 5 4
+wait 5
+shot walker_above
+cam -40 -48 -6 -26 -55 6
+put sentinel elysium_robots:sentinel -25.5 6.5 135
+wait 60
+watch sentinel -4 1.4 -3
+wait 6
+shot sentinel_front
+watch sentinel 4 1.5 -3
+wait 5
+shot sentinel_side
+put m1 elysium_robots:mite 20.5 -20.5 135
+put m2 elysium_robots:mite 22.5 -19.5 100
+put m3 elysium_robots:mite 19.5 -17.5 200
+put m4 elysium_robots:mite 23.5 -22.5 160
+cam 17 -50 -23 20 -55 -19
+wait 60
+watch mite -1.6 0 -1.6
+wait 6
+shot mite
+tell

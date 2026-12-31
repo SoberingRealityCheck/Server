@@ -13,7 +13,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.level.Level;
 
 /**
  * Keeps {@link SketchPainter}'s squares as textures. A square is painted on a background thread when first seen, and
@@ -125,11 +124,11 @@ public final class SketchRenderer {
 		sheet.painting = true;
 		painting++;
 		long stamp = surface.stamp();
-		boolean tall = CubicWorld.is(Level.OVERWORLD);
+		SketchPainter.Page page = surface.page();
 		WORKER.execute(() -> {
 			int[] pixels = null;
 			try {
-				pixels = SketchPainter.paint(surface::patch, surface.far(), surface.marks(), scale, x * SHEET, z * SHEET, SHEET, tall);
+				pixels = SketchPainter.paint(surface::patch, surface.far(), surface.marks(), scale, x * SHEET, z * SHEET, SHEET, page);
 			} catch (Throwable e) {
 				Surveyor.LOGGER.error("[Elysium Map] Sketching the map failed", e);
 			}

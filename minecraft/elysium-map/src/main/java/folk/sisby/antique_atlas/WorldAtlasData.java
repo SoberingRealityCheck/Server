@@ -59,7 +59,7 @@ public class WorldAtlasData {
 	protected final Map<Landmark, MarkerTexture> structureMarkers = new ConcurrentHashMap<>();
 
 	protected final PlaceNames places = new PlaceNames();
-	protected final SurfaceTiling surface = new SurfaceTiling(places); // Overworld only
+	protected final SurfaceTiling surface = new SurfaceTiling(places); // Overworld, and a Nether that mirrors it
 	protected final Rect tileScope = new Rect(0, 0, 0, 0);
 	protected final Set<ChunkPos> terrainDequeHash = new HashSet<>();
 	protected final Deque<ChunkPos> terrainDeque = new ConcurrentLinkedDeque<>();
@@ -86,7 +86,7 @@ public class WorldAtlasData {
 	}
 
 	public void onStructuresAdded(WorldSummary summary, Multimap<ResourceKey<Structure>, ChunkPos> starts) {
-		if (summary.dimension() == Level.OVERWORLD) starts.forEach((key, pos) -> surface.addStructure(key.identifier(), pos));
+		if (summary.dimension() != Level.END) starts.forEach((key, pos) -> surface.addStructure(key.identifier(), pos));
 		starts.forEach((key, pos) -> StructureTileProviders.getInstance().resolve(structureTiles, debugStructures, debugStructurePredicates, structureMarkers, summary, key, pos, summary.structures().get(key, pos), summary.structures().getType(key), summary.structures().getTags(key)));
 	}
 
@@ -101,7 +101,7 @@ public class WorldAtlasData {
 				surface.add(summary, pos);
 				continue;
 			}
-			if (summary.dimension() == Level.NETHER) namePlace(summary, pos);
+			if (summary.dimension() == Level.NETHER && !surface.addNether(summary, pos)) namePlace(summary, pos);
 			Pair<TerrainTileProvider, TileElevation> tile = summary.dimension() == Level.NETHER ? TerrainTiling.terrainToTileNether(summary, pos) : TerrainTiling.terrainToTile(summary, pos);
 			if (tile != null) setTile(pos, tile);
 		}
@@ -202,9 +202,14 @@ public class WorldAtlasData {
 		}
 	}
 
+	/** Whether this is drawn in charcoal: the overworld, and a Nether that mirrors it. */
+	public boolean isSketch() {
+		return AntiqueAtlas.CONFIG.sketchMap && (this == WORLDS.get(Level.OVERWORLD) || surface.isMirror());
+	}
+
 	/** Whether the charcoal map draws this landmark itself, so its texture is not wanted. */
 	public boolean isSketched(Landmark landmark) {
-		return AntiqueAtlas.CONFIG.sketchMap && this == WORLDS.get(Level.OVERWORLD) && SurfaceTiling.signOf(landmark.id()) != null;
+		return isSketch() && SurfaceTiling.signOf(landmark.id()) != null;
 	}
 
 	public void addLandmarkMarker(Landmark landmark, MarkerTexture texture) {
@@ -276,7 +281,7 @@ public class WorldAtlasData {
 		Map<Landmark, MarkerTexture> map = new HashMap<>();
 		landmarkMarkers.forEach((type, landmarks) -> landmarks.forEach((pos, pair) -> map.put(pair.left(), pair.right())));
 		// The charcoal map draws its own structure marks.
-		if (!(AntiqueAtlas.CONFIG.sketchMap && this == WORLDS.get(Level.OVERWORLD))) structureMarkers.forEach((landmark, texture) -> {
+		if (!isSketch()) structureMarkers.forEach((landmark, texture) -> {
 			if (tileChunks >= texture.nearClip() && tileChunks <= texture.farClip()) map.put(landmark, texture);
 		});
 		return map;

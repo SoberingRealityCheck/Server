@@ -6,6 +6,7 @@ import com.google.common.collect.Multimap;
 import com.google.common.collect.Table;
 import com.mojang.authlib.GameProfile;
 import dev.elysium.map.CubicWorld;
+import dev.elysium.map.NetherSurvey;
 import folk.sisby.surveyor.PlayerSummary;
 import folk.sisby.surveyor.ServerSummary;
 import folk.sisby.surveyor.Surveyor;
@@ -296,12 +297,12 @@ public class SurveyorClient implements ClientModInitializer {
 		SurveyorClientNetworking.init();
 		ClientCommandRegistrationCallback.EVENT.register(SurveyorClientCommands::registerCommands);
 		ClientChunkEvents.CHUNK_LOAD.register((Load)(world, chunk) -> {
-			if (!Minecraft.getInstance().isLocalServer() && !CubicWorld.is(world)) { // Cubic worlds are recorded by the server
+			if (!Minecraft.getInstance().isLocalServer() && !CubicWorld.is(world) && !NetherSurvey.leftToServer(world)) { // Cubic worlds are recorded by the server
 				LOADING_CHUNKS.put(world.dimension(), chunk);
 			}
 		});
 		ClientChunkEvents.CHUNK_UNLOAD.register((Unload)(world, chunk) -> {
-			if (!Minecraft.getInstance().isLocalServer()) {
+			if (!Minecraft.getInstance().isLocalServer() && !NetherSurvey.leftToServer(world)) {
 				WorldTerrain.onChunkUnload(world, chunk);
 			}
 		});
