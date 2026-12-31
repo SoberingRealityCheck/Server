@@ -705,6 +705,8 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     @Override protected boolean keeps(Holder<StructureSet> set, boolean deep, int chunkX, int chunkZ) {
         if (deep) return true;
         String name = set.getRegisteredName();
+        // Those who still live here are few (EarthCastles' villages): vanilla's and the mods' stay only where players had been.
+        if (GONE.contains(name) && !older("villages", (chunkX << 4) + 8, (chunkZ << 4) + 8, 160)) return false;
         return noise.hash(chunkX, chunkZ, 70 + (name.hashCode() & 0xFFFFF)) < kept(name) && !sites.within((chunkX << 4) + 8, (chunkZ << 4) + 8, 150)
                 && !courts.within((chunkX << 4) + 8, (chunkZ << 4) + 8, 40) && !workshops.within((chunkX << 4) + 8, (chunkZ << 4) + 8, 60)
                 && !castles.within((chunkX << 4) + 8, (chunkZ << 4) + 8, 40);
@@ -724,6 +726,9 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
             throw new java.io.UncheckedIOException(broken);
         }
     }
+
+    /** The sets that no longer stand on land nobody had visited. */
+    private static final java.util.Set<String> GONE = STRUCTURES.getAsJsonArray("gone").asList().stream().map(com.google.gson.JsonElement::getAsString).collect(java.util.stream.Collectors.toSet());
 
     /** The share of its places a surface structure set keeps. */
     public static double kept(String set) {
