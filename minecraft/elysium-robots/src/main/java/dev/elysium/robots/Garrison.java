@@ -155,6 +155,7 @@ final class Garrison {
             Mob m = at == null ? null : (kind == 0 ? ElysiumRobots.SENTINEL : kind == 1 ? ElysiumRobots.WALKER : ElysiumRobots.MITE).create(level, EntitySpawnReason.STRUCTURE);
             kept.setDirty();
             if (m == null) {                                        // no room here: look again much later
+                LOG.info("no room for machine {} of {} at {}", i + 1, slots.length, p.foot.toShortString());
                 slots[i] = level.getGameTime() + REPLACE;
                 continue;
             }
@@ -181,13 +182,19 @@ final class Garrison {
         for (int tries = 0; tries < 24; tries++) {
             double a = r.nextDouble() * Math.PI * 2, out = p.radius + 3 + r.nextDouble() * (kind == 1 ? 24 : 14);
             BlockPos from = p.foot.offset((int) (Math.cos(a) * out), 0, (int) (Math.sin(a) * out));
-            if (!level.isPositionEntityTicking(from) || kind == 0 && !level.isPositionEntityTicking(from.above(ROOFS))) return WAIT;
+            if (!ready(level, from) || !ready(level, from.below(16)) || kind == 0 && !(ready(level, from.above(ROOFS)) && ready(level, from.above(ROOFS / 2)))) return WAIT;
             BlockPos at = kind == 0 ? top(level, from) : floor(level, from, 24);
             if (at == null || !level.canSeeSky(at) || !level.getFluidState(at).isEmpty() || !level.getFluidState(at.below()).isEmpty()) continue;
             if (level.noCollision(type.getSpawnAABB(at.getX() + 0.5, at.getY() + 0.1, at.getZ() + 0.5))) return new Site(at);
         }
         return new Site(null);
     }
+
+    /**
+     * Whether the blocks here are really there. In the 1:1 world the first of these only speaks for the whole column, so that a
+     * place would be searched while it is still void, found to have no room, and left empty for half an hour.
+     */
+    static boolean ready(ServerLevel level, BlockPos at) { return level.isPositionEntityTicking(at) && level.isLoaded(at); }
 
     /** How far over the foot of a building a sentinel may stand. */
     private static final int ROOFS = 36;

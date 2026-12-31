@@ -43,5 +43,7 @@ class ShellRenderer<T extends Entity> extends EntityRenderer<T, ShellRenderer.St
         Vec3 middle = new Vec3(0, 0.2, 0);
         Matrix4f m = MachineRenderer.between(middle, middle.add(s.way), new Vec3(0, 1, 0.01), 1).rotateX(part.equals("bomb") ? (float) Math.sin(s.ageInTicks * 0.5f) * 0.4f : 0).scale(big);
         out.submitCustomGeometry(pose, SKIN, (at, to) -> SHAPE.draw(part, m, at, to, -1, s.lightCoords, OverlayTexture.NO_OVERLAY));
+        // a missile's fire can be followed across the sky, however far off it is
+        if (part.equals("missile") && !Beam.shadows()) Beam.glare(pose, out, middle.subtract(s.way.scale(0.9)), camera.pos.subtract(s.x, s.y, s.z), 1.5f + 0.3f * (float) Math.sin(s.ageInTicks * 2.1f), false);
     }
 }
