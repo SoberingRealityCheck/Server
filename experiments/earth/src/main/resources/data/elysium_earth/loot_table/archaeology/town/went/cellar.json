@@ -1,0 +1,35 @@
+{
+ "type": "minecraft:archaeology",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:lead",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:tripwire_hook",
+     "weight": 3
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:string",
+     "weight": 3
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:glass_bottle",
+     "weight": 3
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:copper_nugget",
+     "weight": 3
+    }
+   ]
+  }
+ ]
+}

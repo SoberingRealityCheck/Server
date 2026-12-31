@@ -195,6 +195,21 @@ final class SunkenCourt {
 
     private BlockState paving(double mix) { return mix < 0.35 ? stone.wall()[0] : mix < 0.55 ? stone.worn() : mix < 0.8 ? stone.rubble() : GRAVEL; }
 
+    /** Offerings that sank into the silt of the basin; none where the great tree stands. */
+    List<Buried> buried() {
+        if (focus == Focus.GREAT_TREE) return List.of();
+        RandomSource r = RandomSource.create(seed ^ 0x46494E44L);
+        List<Buried> all = new ArrayList<>();
+        double turn = r.nextDouble() * 2 * Math.PI;
+        int count = 2 + r.nextInt(3);
+        for (int i = 0; i < count; i++) {
+            double a = turn + (i + 0.6 * r.nextDouble()) * 2 * Math.PI / count, d = 1.5 + (pool - 3.5) * Math.sqrt(r.nextDouble());
+            int px = (int) Math.floor(x + 0.5 + d * Math.cos(a)), pz = (int) Math.floor(z + 0.5 + d * Math.sin(a));
+            all.add(new Buried(px, dug(px, pz), pz, "offering"));
+        }
+        return all;
+    }
+
     /** The share of the region's own trees that stand here: none within the court, where only the court's own grow. */
     double trees(int px, int pz) {
         double out = outside(px + 0.5, pz + 0.5) - THICK;
