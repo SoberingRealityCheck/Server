@@ -20,7 +20,7 @@ Cutting one log of a tree with an axe (Matcha's dolabras are axes) brings the wh
 In the 1:1 world, the first start with this mod looks for places where people lived (`OldLogs` in `experiments/playable`): cubes that play has changed and that have planks, torches, beds, doors, chests and the like where the generator makes none. Every log in changed cubes within 48 blocks of one counts as placed, also where a tree's own log would stand. No tree falls until that is done: about 1.5 minutes in the background for 43,761 visited columns, once in a world. If it fails, for want of map tiles say, the next start tries again.
 
 - Trees that close to an older build have to be cut log by log, as do some beside ruins that an earlier version of the generator made.
-- A build of bare logs, with none of those things within 48 blocks, is not found.
+- A build of bare logs, with none of those things within 48 blocks, is only found if `build_sites.json` in the world's folder names it. That list of places players changed comes from `experiments/earth/tools/audit.py --changes`; put a fresh one there before the first start. It is private: never commit it.
 - Other worlds have no such search: there older logs are only protected by rules 3 and 4.
 
 Known limits: a clump whose stems don't join comes down stem by stem; trunks side by side count as one tree; where two big crowns grow through each other, some of the neighbour's limbs can come down too.

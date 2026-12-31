@@ -1,11 +1,16 @@
 package dev.elysium.earth.compat;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParser;
 import dev.elysium.earth.gen.EarthGenerator;
 import dev.elysium.timber.PlacedLogs;
 import io.github.pirut.chunks3.CubeKey;
 import io.github.pirut.chunks3.CubeWorld;
 import io.github.pirut.chunks3.CubicLevel;
 import io.github.pirut.chunks3.ServerCubeWorld;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -21,12 +26,14 @@ import net.minecraft.world.level.block.BaseTorchBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.world.level.storage.LevelResource;
 
 /**
  * Once in a world: keeps what players built before elysium_timber was there to remember their logs. Where the save has
  * something only people use and the generator has nothing of the kind, somebody lived. All logs near it in land that play
  * changed count as placed, also those that stand where a tree's own would, since a build may use them. Until this is done no tree
- * falls. If it fails, for want of map tiles say, the next start tries again.
+ * falls. A file in the world's folder, build_sites.json, may name more places: {"sites": [{"box": [x, y, z, x, y, z]}]}, low corner
+ * first (experiments/earth/tools/audit.py --changes writes it with the generator that made the land). If it fails, for want of map tiles say, the next start tries again.
  */
 public final class OldLogs {
     private static final int THREADS = Math.max(2, Runtime.getRuntime().availableProcessors() / 2), MOST_TRIES = 300;
@@ -62,8 +69,16 @@ public final class OldLogs {
         long start = System.nanoTime();
         var columns = List.copyOf(world.explored().visited());
         System.out.printf("[earth] old logs: looking through %d visited columns%n", columns.size());
+        int sites;
         AtomicInteger next = new AtomicInteger(), failed = new AtomicInteger();
         Set<Long> wooded = ConcurrentHashMap.newKeySet(), lived = ConcurrentHashMap.newKeySet();
+        try {
+            sites = known(server.getWorldPath(LevelResource.ROOT).resolve("build_sites.json"), lived);
+        } catch (Exception failure) {
+            System.out.println("[earth] old logs: build_sites.json can't be read, so no tree falls");
+            failure.printStackTrace();
+            return;
+        }
         List<Thread> threads = new ArrayList<>();
         for (int i = 0; i < THREADS; i++) threads.add(thread(() -> {
             for (int at = next.getAndIncrement(); at < columns.size() && !stopping; at = next.getAndIncrement()) {
@@ -99,9 +114,23 @@ public final class OldLogs {
             return;
         }
         if (stopping) return;
-        System.out.printf("[earth] old logs: %d count as placed, in %d of %d changed cubes with logs, round %d cubes people used; %d columns failed, %.0f s%n",
-                found.size(), near, wooded.size(), lived.size(), failed.get(), (System.nanoTime() - start) / 1e9);
+        System.out.printf("[earth] old logs: %d count as placed, in %d of %d changed cubes with logs, round %d cubes people used, with %d sites from build_sites.json; %d columns failed, %.0f s%n",
+                found.size(), near, wooded.size(), lived.size(), sites, failed.get(), (System.nanoTime() - start) / 1e9);
         if (failed.get() == 0) server.execute(() -> PlacedLogs.of(level).found(found));
+    }
+
+    /** Adds the cubes of the sites in the file, if there is one; how many sites. */
+    private static int known(Path file, Set<Long> lived) throws IOException {
+        if (!Files.exists(file)) return 0;
+        JsonElement all = JsonParser.parseString(Files.readString(file));
+        var sites = (all.isJsonArray() ? all : all.getAsJsonObject().get("sites")).getAsJsonArray();
+        for (JsonElement site : sites) {
+            var box = site.getAsJsonObject().getAsJsonArray("box");
+            int[] c = new int[6];
+            for (int i = 0; i < 6; i++) c[i] = box.get(i).getAsInt() >> 4;
+            for (int x = c[0]; x <= c[3]; x++) for (int y = c[1]; y <= c[4]; y++) for (int z = c[2]; z <= c[5]; z++) lived.add(CubeKey.pack(x, y, z));
+        }
+        return sites.size();
     }
 
     private static boolean anyNear(Set<Long> lived, int cx, int cy, int cz) {
