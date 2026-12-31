@@ -10,5 +10,6 @@
   "umrith": {"seat": [-100.4, 44.4], "reach": 34000, "on": "foot", "strong": 3, "room": 312, "off": 1300, "tries": 400},
   "battour": {"seat": [-90.9, 32.35], "reach": 60000, "on": "river", "strong": 8, "room": 230, "off": 1300, "tries": 1200},
   "kuparsaar": {"seat": [-86.6, 45.3], "reach": 70000, "on": "lake", "strong": 7, "room": 230, "off": 1300, "tries": 1200},
-  "bielden": {"seat": [-81.1, 37.8], "reach": 34000, "on": "foot", "strong": 3, "room": 215, "off": 1300, "tries": 900}
+  "bielden": {"seat": [-81.1, 37.8], "reach": 34000, "on": "foot", "strong": 3, "room": 215, "off": 1300, "tries": 900},
+  "veillaye": {"seat": [-73.97, 41.35], "reach": 34000, "on": "foot", "strong": 3, "room": 300, "off": 1300, "tries": 900}
 }
