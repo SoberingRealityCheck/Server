@@ -4,13 +4,15 @@ import net.minecraft.world.item.DyeColor;
 
 /**
  * What is woven into the cloth: one pattern for each of the game's sixteen dyes and one for undyed wool. A mixed colour has the
- * pattern of the dye it is nearest to. Half are Rio Grande blanket figures, half Japanese work cloth ones.
+ * pattern of the dye it is nearest to. They are plants,
+ * weather and everyday things, from Japanese work cloth and the look of New Mexico. Leave out what is sacred to the Pueblos,
+ * the Navajo and other nations, such as thunderbirds, cloud terraces, hourglasses and crosses.
  */
 enum Pattern {
     /** Snow. */
     WHITE(Old.INDIGO, Old.MADDER, "..b..M..b.b", "a.a.a.", ".aaa..", "aabaa.", ".aaa..", "a.a.a."),
-    /** Morning stars. */
-    ORANGE(Old.CHARCOAL, Old.TURQUOISE, "..b...M...b.a", "..a...", "..a...", "aabaa.", "..a...", "..a..."),
+    /** Chillies hung up to dry. */
+    ORANGE(Old.CHARCOAL, Old.MOSS, "..b...M...b.a", ".bb.", "..a.", ".aa.", ".a..", "a..."),
     /** Blossom. */
     MAGENTA(Old.CREAM, Old.WELD, "...M.....M", ".a.a..", "aabaa.", ".a.a.."),
     /** Waves. */
@@ -25,18 +27,18 @@ enum Pattern {
     GRAY(Old.CREAM, Old.INDIGO, ".M..M..M", "a...", "a.b.", "a.b.", "..b."),
     /** Ticking. */
     LIGHT_GRAY(Old.CHARCOAL, Old.INDIGO, "..M..b..M..b..M", "a.a.", ".a.a"),
-    /** Running water, squared. */
+    /** The squared scroll of a noodle bowl. */
     CYAN(Old.CREAM, Old.WELD, "..b..M..b..a", "aaaaa.", "a...a.", "a.a.a.", "a.aaa.", "a....."),
     /** Diamonds. */
     PURPLE(Old.WELD, Old.CREAM, "..a..M..a.a", "...a....", "..aba...", ".ab.ba..", "..aba...", "...a...."),
-    /** Rain clouds, stepped. */
-    BLUE(Old.CREAM, Old.TURQUOISE, "..b..M....b.b", "...aa...", "..abba..", ".ab..ba.", "ab....ba"),
-    /** Thunderbirds. */
-    BROWN(Old.WELD, Old.TURQUOISE, "..b..M..b..a", "a.....a.", "aaa.aaa.", "..aba...", "..aaa...", "...a...."),
+    /** Rice measures, seen from above. */
+    BLUE(Old.CREAM, Old.TURQUOISE, "..b..M...b.b", "aaaaa...", "a...a...", "a.b.a...", "a...a...", "aaaaa..."),
+    /** Quail tracks. */
+    BROWN(Old.WELD, Old.CREAM, "..b..M..M..b", "a.a.a...", ".aaa....", "..a.....", "..a....."),
     /** Pines. */
     GREEN(Old.CREAM, Old.WALNUT, "..b.M...b", "..a...", ".aaa..", "..a...", ".aaa..", "aaaaa.", "..b..."),
-    /** Hourglasses. */
-    RED(Old.CREAM, Old.CHARCOAL, "..b.a.M.a.b", "aaaaa.", ".aaa..", "..b...", ".aaa..", "aaaaa."),
+    /** Fish scales. */
+    RED(Old.CREAM, Old.CHARCOAL, "..b.a.M.a.b", "..a...", ".aaa..", "aaaaa.", "bbbbbb"),
     /** A few stars. */
     BLACK(Old.CREAM, Old.TURQUOISE, "..M...M", "..a.....", ".aba....", "..a...a.", "........", "....b..."),
     /** Plain stripes. */
