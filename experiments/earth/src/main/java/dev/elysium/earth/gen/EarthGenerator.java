@@ -124,6 +124,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     private final EarthCourts courts;
     private final EarthTether tether;
     private final EarthWorkshops workshops;
+    private final EarthDigs digs;
     private final EarthCastles castles;
     private final EarthMasts masts;
     private final DeepCities deepCities;
@@ -159,6 +160,8 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         workshops = new EarthWorkshops(land, noise, roads, (x, z) -> corner(Math.floorDiv(x + PLACE / 2, PLACE), Math.floorDiv(z + PLACE / 2, PLACE)).decay,
                 (x, z, reach) -> clearOfAll(x, z, reach) && !castles().seated(x, z, reach), seed);
         add(workshops);
+        digs = new EarthDigs(land, noise, (x, z) -> corner(Math.floorDiv(x + PLACE / 2, PLACE), Math.floorDiv(z + PLACE / 2, PLACE)).decay);
+        add(digs);
         castles = new EarthCastles(land, noise, (x, z) -> corner(Math.floorDiv(x + PLACE / 2, PLACE), Math.floorDiv(z + PLACE / 2, PLACE)).decay, this::clearOfAll,
                 (x, z, reach) -> clearOfAll(x, z, reach) && workshops.about(x - reach - 100, z - reach - 100, x + reach + 100, z + reach + 100).isEmpty(), seed);
         add(castles);
@@ -184,6 +187,8 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
 
     /** Where the workshops of the after age stand. */
     public EarthWorkshops workshops() { return workshops; }
+    /** The buried houses asked for. */
+    public EarthDigs digs() { return digs; }
 
     /** Where the radio towers of the old world stand. */
     public EarthMasts masts() { return masts; }
@@ -388,7 +393,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         if (voxel <= 4) height = graded(answered, x, z, height, bank);
         height = gates.level(x, z, sites.level(x, z, height));
         if (courtsShow(voxel)) height = courts.level(x, z, height);
-        if (workshopsShow(voxel)) height = workshops.level(x, z, height);
+        if (workshopsShow(voxel)) height = digs.level(x, z, workshops.level(x, z, height));
         if (EarthCastles.shows(scale(voxel))) height = castles.level(EarthCastles.close(scale(voxel)), x, z, height);
         if (voxel <= 8) height = tether.level(x, z, height);
         if (mastsShow(voxel)) height = masts.level(x, z, height);
@@ -653,8 +658,9 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         BlockState court = courtsShow(voxel) ? courts.ground(x, z, top) : null;
         if (court != null) { top = court; if (voxel == 1) under = court.is(Blocks.MOSS_BLOCK) ? subsoil : court; }
         if (courtsShow(voxel)) trees *= courts.trees(x, z);
-        if (workshopsShow(voxel)) trees *= workshops.trees(x, z);
+        if (workshopsShow(voxel)) trees *= workshops.trees(x, z) * digs.trees(x, z);
         BlockState yard = workshopsShow(voxel) ? workshops.ground(x, z) : null;
+        if (workshopsShow(voxel) && yard == null) yard = digs.ground(x, z);
         if (EarthCastles.shows(scale(voxel))) trees *= castles.trees(EarthCastles.close(scale(voxel)), x, z);
         if (mastsShow(voxel)) {
             trees *= masts.trees(x, z);
@@ -678,6 +684,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         String name = set.getRegisteredName();
         return noise.hash(chunkX, chunkZ, 70 + (name.hashCode() & 0xFFFFF)) < kept(name) && !sites.within((chunkX << 4) + 8, (chunkZ << 4) + 8, 150)
                 && !courts.within((chunkX << 4) + 8, (chunkZ << 4) + 8, 40) && !workshops.within((chunkX << 4) + 8, (chunkZ << 4) + 8, 60)
+                && !digs.within((chunkX << 4) + 8, (chunkZ << 4) + 8, 20)
                 && !castles.within((chunkX << 4) + 8, (chunkZ << 4) + 8, 40) && !masts.within((chunkX << 4) + 8, (chunkZ << 4) + 8, 60) && !tether.within((chunkX << 4) + 8, (chunkZ << 4) + 8, 0);
     }
 
