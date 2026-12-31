@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "elysium_forage:tea_leaves",
+    "elysium_forage:tea_leaves",
+    "minecraft:potion"
+  ],
+  "result": {
+    "id": "elysium_forage:trail_tea",
+    "count": 1
+  }
+}

@@ -51,6 +51,8 @@ public final class Gates {
         List<Gate> about(int x0, int z0, int x1, int z1);
         /** About how high the ground at a gate is. May read maps: not for the server thread. */
         int height(Gate gate);
+        /** The lowest block of a gate's tear, worked out if need be. May read finer maps: not for the server thread. */
+        BlockPos findTear(Gate gate);
         /** For each warp station the gate nearest to it, some kilometres off. */
         List<Gate> nearStations();
         /** The lowest block of a gate's tear, or null while its land is not known. */

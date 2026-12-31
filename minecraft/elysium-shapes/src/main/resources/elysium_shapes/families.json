@@ -1,0 +1,33 @@
+{
+  "rock": {
+    "shapes": ["stairs", "slab", "wall"],
+    "stonecutter": true,
+    "bases": [
+      "elysium_flora:red_rock", "elysium_flora:weathered_granite", "elysium_flora:pale_granite",
+      "elysium_atlas:dark_asphalt", "elysium_atlas:worn_asphalt", "elysium_atlas:bleached_asphalt",
+      "elysium_atlas:slag", "elysium_atlas:clinker_slag", "elysium_atlas:rust_slag", "elysium_atlas:glassy_slag",
+      "elysium_atlas:copper_slag", "elysium_atlas:sulphur_slag", "elysium_atlas:tempered_slag",
+      "elysium_atlas:glowing_slag", "elysium_atlas:ember_slag", "elysium_atlas:rusted_plate"
+    ]
+  },
+  "earth": {
+    "shapes": ["stairs", "slab"],
+    "bases": [
+      "elysium_flora:red_earth", "elysium_flora:desert_earth", "elysium_flora:stony_desert", "elysium_flora:granite_sand",
+      "elysium_flora:salt_crust", "elysium_atlas:tinted_moss_block", "elysium_atlas:mycelial_thread"
+    ]
+  },
+  "fungus": {
+    "shapes": ["stairs", "slab"],
+    "bases": ["elysium_atlas:spring_cap", "elysium_atlas:glow_gill"]
+  },
+  "fireproof_wood": {
+    "shapes": ["stairs", "slab"],
+    "tags": {
+      "block": {"stairs": "minecraft:wooden_stairs", "slab": "minecraft:wooden_slabs"},
+      "item": {"stairs": "minecraft:wooden_stairs", "slab": "minecraft:wooden_slabs"},
+      "item_all": "minecraft:non_flammable_wood"
+    },
+    "bases": ["elysium_atlas:great_root", "elysium_atlas:great_root_heartwood"]
+  }
+}

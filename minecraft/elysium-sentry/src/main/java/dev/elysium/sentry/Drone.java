@@ -98,7 +98,7 @@ public class Drone extends Monster {
     private static final int CEILING = 9, ROOM = 8;
     /** How far below a drone summoned by hand looks for a floor. */
     private static final int DROP = 128;
-    private int warning, rounds;
+    private int warning, rounds, landed;
     private long reloaded;                                          // game time before which it cannot start again
 
     private Aim aim;                                                // server only
@@ -327,6 +327,9 @@ public class Drone extends Monster {
             }
         }
     }
+
+    /** Counts a round that hit; true for every nth, which does the harm of them all. */
+    boolean landed(int nth) { return ++landed % nth == 0; }
 
     private Aim aim() {
         if (aim == null) aim = new Aim(look(), getYRot());

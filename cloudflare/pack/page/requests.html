@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Requests to join Elysium</title>
+<link rel="icon" href="/icon.png">
+<link rel="stylesheet" href="/page.css">
+<script src="/requests.js" defer></script>
+<main class="wide">
+	<h1><img src="/title.png" alt="Elysium"></h1>
+
+	<form id="door" hidden>
+		<label for="password">Owner password</label>
+		<div class="row">
+			<input id="password" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" maxlength="200" required>
+			<button>Open</button>
+		</div>
+	</form>
+
+	<section id="waiting" hidden><h2>Waiting for you</h2></section>
+	<section id="approved" hidden><h2>Approved</h2></section>
+	<section id="declined" hidden><h2>Declined</h2></section>
+	<p id="message" role="status"></p>
+</main>
+</html>

@@ -100,7 +100,8 @@ final class FarMesher {
      * faces per group in order, the points of its smooth ground (see {@link FarSmoothGround}) or null, and
      * its water, drawn see-through after everything opaque.
      */
-    record Built(long key, int version, int[] quads, int[] counts, @Nullable int[] grid, @Nullable Part water, @Nullable Part[] waterWalls) {
+    record Built(long key, int version, int[] quads, int[] counts, @Nullable int[] grid, @Nullable Part water, @Nullable Part[] waterWalls,
+                 @Nullable float[] blocks) {
         void free() {
             if (water != null) water.free();
             for (Part wall : waterWalls) if (wall != null) wall.free();

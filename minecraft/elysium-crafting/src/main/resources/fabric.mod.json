@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "elysium_crafting",
+  "version": "0.1.0",
+  "name": "Elysium Crafting",
+  "description": "An Engineering Table that takes Create's recipes out of the crafting table, and a recipe book that offers the variant you can make.",
+  "authors": ["Elysium pack"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.elysium.crafting.ElysiumCrafting"],
+    "client": ["dev.elysium.crafting.client.ElysiumCraftingClient"],
+    "jei_mod_plugin": ["dev.elysium.crafting.client.jei.EngineeringJei"]
+  },
+  "accessWidener": "elysium_crafting.accesswidener",
+  "mixins": ["elysium_crafting.mixins.json", {"config": "elysium_crafting.client.mixins.json", "environment": "client"}],
+  "depends": {"fabricloader": ">=0.19.0", "minecraft": "~26.2", "fabric-api": "*"}
+}

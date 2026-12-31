@@ -7,7 +7,8 @@ A data-only mod using Naturalist's data-driven variants. Naturalist picks one wh
 whose `biomes` hold the biome, by weight, and the pick is saved with the animal. A variant file has one weight,
 so each (skin, ecoregion) pair gets its own file and tag: `elysium_fauna:<skin>/<ecoregion>`, an id that does
 not change when a weight does. data/elysium_fauna/species.json in the jar lists every skin for other mods. Naturalist's default variant has no `biomes` and so only
-applies where no skin of ours does.
+applies where no skin of ours does. A skin with `replaced_by` keeps its files, so that saved animals still load, but
+never spawns.
 """
 import json, sys, zipfile
 from pathlib import Path
@@ -128,7 +129,7 @@ def build(skins, biomes):
                 vid = f"{NS}.{skin}.{eco}:rattlesnake" if s.get("rattles") else f"{NS}:{name}"
                 vns, vpath = vid.split(":")
                 files[f"data/{NS}/tags/worldgen/biome/skins/{species}/{name}.json"] = {
-                    "values": [{"id": i, "required": False} for i in ids]}
+                    "values": [] if "replaced_by" in s else [{"id": i, "required": False} for i in ids]}
                 v = {"texture": adult, "biomes": f"#{NS}:skins/{species}/{name}", "weight": int(w)}
                 if baby: v["baby_texture"] = baby
                 if species in OVERRIDE: v["priority"] = 1

@@ -124,7 +124,7 @@ public final class CubicClient {
         }
     }
 
-    private static String timings(int reader) {
+    static String timings(int reader) {
         return String.join(", ", Timings.FRAME.read(reader), Timings.CUBE_DRAW.read(reader), Timings.CUBE_SHADOW.read(reader), Timings.FAR_DRAW.read(reader), Timings.FAR_WALK.read(reader), Timings.FAR_WATER.read(reader),
                 Timings.CUBE_UPLOAD.read(reader), Timings.FAR_UPLOAD.read(reader), Timings.CUBE_MESH.read(reader),
                 Timings.FAR_MESH.read(reader), Timings.FAR_MAKE.read(reader),
@@ -201,30 +201,6 @@ public final class CubicClient {
     public static void extractBlockEntities(java.util.List<BlockEntityRenderState> into, Camera camera, float partialTick) {
         ClientCubeWorld world = ClientCubeWorld.current();
         if (world != null) world.renderer().extractBlockEntities(into, camera, partialTick);
-    }
-
-    private static long timingsAt;
-    private static String[] timingLines = new String[0];
-
-    /** Adds the cube and far terrain lines to the left side of the debug screen. */
-    public static void debugText(java.util.List<String> left) {
-        ClientCubeWorld world = ClientCubeWorld.current();
-        if (world == null) return;
-        // Near the top, where small windows still show it.
-        int at = Math.min(3, left.size());
-        left.add(at, "Cubic: " + world.loadedCubes() + " cubes, " + world.renderer().meshCount() + " meshes, "
-                + world.renderer().pendingCount() + " to compile");
-        left.add(at + 1, "Far: " + world.far().drawnCount() + "/" + world.far().columnCount() + " columns, "
-                + world.far().settledPercent() + "% settled (" + world.far().settledInViewPercent() + "% in view), "
-                + world.far().vertexBytes() / (1 << 20) + " MB, " + world.far().drawnRanges() + " draws");
-        String zoom = world.far().zoomInfo();
-        if (!zoom.isEmpty()) left.add(at + 2, zoom);
-        // The debug screen redraws every frame; read the timings about twice a second so they can be read.
-        long now = System.nanoTime();
-        if (now - timingsAt > 500_000_000L) { timingsAt = now; timingLines = timings(Timings.SCREEN).split(", "); }
-        for (int i = 0; i < timingLines.length; i += 2) {
-            left.add(at + 2 + i / 2, i + 1 < timingLines.length ? timingLines[i] + ", " + timingLines[i + 1] : timingLines[i]);
-        }
     }
 
     /** Metres of sea that stay the water's own colour, how fast the light fades below, and the darkest it gets. */

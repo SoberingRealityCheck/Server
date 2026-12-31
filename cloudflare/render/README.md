@@ -44,10 +44,16 @@ the earth generator, with their own far land out to 94 km.
 - To test your own build, replace a jar by its name in the pack:
   `"files": {"mods/earthgen.jar": "path"}`. Also `chunks3.jar`, `chunks3test.jar`,
   `elysium_atlas.jar`, `elysium_flora.jar`, `elysium_fauna.jar`.
+- A shader zip of your own needs no options file: `render.py` adds the two 1:1 settings
+  (`ILL_WORLD_METRES_PER_BLOCK=1`, `ILL_EARTH_FRAME=0`). If you send your own `<zip>.txt`, include them,
+  or clouds lie on the ground like white patches.
 - `earth` can also hold `fov` (default 70, same for all shots), `generator` (a class name) and
   `props` (Java system properties, such as `{"chunks3.far.detail": "16"}`). `time` defaults to 3000.
 - `python3 earth_pack.py CHECKOUT ILLUMINATE OUT.mrpack` builds the pack, and
   `render.py pack earth OUT.mrpack` publishes it.
+
+Measured on Cloudflare (12-27): three shader pictures of two places took 5.2 minutes and at most
+$0.06, 56 seconds of it making the empty world that later jobs reuse. Set `max_minutes` to about 12.
 
 **Without Cloudflare:** `render.py run job.json --local` runs the same 1:1 job on your own cloud
 machine, which costs no core-minutes and works when the day's limit is used up. It needs

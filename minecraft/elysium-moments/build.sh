@@ -6,7 +6,7 @@
 # tools/models.py remakes the models and textures, tools/sounds.py the sounds (CREDITS.md).
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
-version=0.1.1
+version=0.1.2
 out="$here/../overrides/mods/elysium_moments.jar"
 if [ -n "${JAVA_HOME:-}" ]; then PATH="$JAVA_HOME/bin:$PATH"; fi
 guide="$here/../overrides/mods/elysium_guide.jar"

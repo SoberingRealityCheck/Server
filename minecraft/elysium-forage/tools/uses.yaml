@@ -1,0 +1,79 @@
+# What shears cut from wild plants. tools/uses.py matches these rules against the plant database
+# (elysium-atlas/variants/db) and writes uses.json: for every ecoregion, which species each plant block stands for there
+# and what part of it is useful. A new species or ecoregion needs nothing here if its genus is listed.
+#
+# item      the item cut (elysium_forage:<item>); its name is "<species> <part>" unless `name` says otherwise
+# genera    every species of these genera; a full Latin name picks one species
+# not       species left out again
+# parts     another word for the part, by genus
+# amount    [least, most] from one plant
+# blocks    blocks that always are this plant, also where no ecoregion is known: block: [name, latin]
+# grass     plain grass blocks this plant may be found in; other plants never are, so shears keep cutting grass there
+# water     only within three blocks of water
+
+tea_leaves:                     # stimulants: fireweed is Russia's Ivan chai; the other three were North America's own teas
+  part: Leaves
+  amount: [1, 3]
+  genera: [Chamerion, Rhododendron groenlandicum, Ephedra, Ilex vomitoria]
+  parts: {Ephedra: Twigs}
+
+aromatic_sprig:                 # strong-smelling herbs drunk against sickness nearly everywhere they grow
+  part: Sprig
+  amount: [1, 2]
+  genera: [Artemisia, Salvia, Thymus, Lavandula, Monarda, Comptonia, Tagetes lucida, Lantana involucrata]
+  blocks:
+    elysium_flora:sagebrush: [Sagebrush, Artemisia tridentata]
+    biomesoplenty:lavender: [Lavender, Lavandula angustifolia]
+    biomesoplenty:tall_lavender: [Lavender, Lavandula angustifolia]
+    biomesoplenty:white_lavender: [White Lavender, Lavandula angustifolia]
+    biomesoplenty:tall_white_lavender: [White Lavender, Lavandula angustifolia]
+
+medicine_root:                  # roots dug to keep illness off: coneflower, balsamroot, gentian, balloon flower
+  part: Root
+  amount: [1, 1]
+  genera: [Echinacea, Balsamorhiza, Rudbeckia, Gentiana, Platycodon, Adenophora, Paeonia]
+
+wild_berries:
+  part: Berries
+  amount: [1, 3]
+  genera: [Vaccinium, Gaylussacia, Gaultheria, Berberis, Cornus canadensis, Nitraria]
+
+cooling_pulp:                   # soft plants laid on burns
+  part: Pulp
+  amount: [1, 2]
+  genera: [Agave, Yucca, Dasylirion, Hibiscus, Malvaviscus, Sphaeralcea, Sida]
+  parts: {Hibiscus: Petals, Malvaviscus: Petals, Sphaeralcea: Petals, Sida: Petals}
+  blocks:
+    terrestria:agave: [Agave, Agave]
+    terrestria:aloe_vera: [Aloe, Aloe vera]
+    wilderwild:red_hibiscus: [Hibiscus, Hibiscus]
+    wilderwild:pink_hibiscus: [Hibiscus, Hibiscus]
+    wilderwild:white_hibiscus: [Hibiscus, Hibiscus]
+    wilderwild:yellow_hibiscus: [Hibiscus, Hibiscus]
+    wilderwild:purple_hibiscus: [Hibiscus, Hibiscus]
+
+plant_down:                     # floss that carries the seed on the wind; milkweed floss filled life vests in the 1940s
+  part: Down
+  amount: [2, 4]
+  genera: [Asclepias, Eriophorum]
+  blocks:
+    wilderwild:milkweed: [Milkweed, Asclepias]
+    wilderwild:seeding_dandelion: [Dandelion, Taraxacum officinale]
+
+fern_spores:                    # "we have the receipt of fern-seed, we walk invisible" (Henry IV, Part 1)
+  part: Spores
+  amount: [1, 2]
+  forms: [fern]                 # every plant the database calls a fern
+  blocks:
+    minecraft:fern: [Fern, Polypodiopsida]
+    minecraft:large_fern: [Fern, Polypodiopsida]
+
+hollow_reed:
+  part: Reed
+  name: Hollow Reed             # one name, so that reeds from different places stack
+  amount: [1, 2]
+  water: true
+  grass: [minecraft:tall_grass]
+  genera: [Phragmites]
+  blocks:
+    biomesoplenty:reed: [Hollow Reed, Phragmites australis]

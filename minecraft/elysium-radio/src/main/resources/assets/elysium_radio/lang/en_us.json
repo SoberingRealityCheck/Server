@@ -1,0 +1,19 @@
+{
+  "item.elysium_radio.walkie_talkie": "Walkie-Talkie",
+  "item.elysium_radio.walkie_talkie.channel": "Channel %s",
+  "item.elysium_radio.walkie_talkie.off": "Switched off",
+  "item.elysium_radio.walkie_talkie.is_off": "It is switched off. Sneak and use it to turn the dial.",
+  "item.elysium_radio.walkie_talkie.nobody": "nobody in reach",
+  "item.elysium_radio.walkie_talkie.one": "one listening",
+  "item.elysium_radio.walkie_talkie.many": "%s listening",
+  "block.elysium_radio.antenna_mast": "Antenna Mast",
+  "block.elysium_radio.rusted_antenna_mast": "Rusted Antenna Mast",
+  "block.elysium_radio.transmitter": "Radio Transmitter",
+  "block.elysium_radio.transmitter.tubes": "Its tubes have burnt out",
+  "block.elysium_radio.transmitter.mast": "No mast stands on it",
+  "block.elysium_radio.transmitter.short": "The mast is too short to carry",
+  "block.elysium_radio.transmitter.still": "Nothing turns its shaft",
+  "block.elysium_radio.transmitter.stressed": "The shaft is too weak to drive it",
+  "block.elysium_radio.transmitter.on": "On the air: reaches %s km from %s m above the land",
+  "voicechat.elysium_radio.category": "Walkie-Talkies"
+}
