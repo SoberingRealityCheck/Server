@@ -1,0 +1,1 @@
+{"schemaVersion": 1, "id": "elysium_heat_test", "version": "1", "environment": "client", "entrypoints": {"preLaunch": ["dev.elysium.heat.HeatTest$Alone"], "client": ["dev.elysium.heat.HeatTest"]}, "depends": {"elysium_heat": "*"}}

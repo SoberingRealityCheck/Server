@@ -275,6 +275,10 @@ mods:
   # Wind's wind), built from elysium-cloaks/ and shipped as
   # overrides/mods/elysium_cloaks.jar (both sides).
 
+  # Elysium Lava Heat is NOT listed here either. It is our own mod (heat that builds
+  # over the Nether's open lava, kept out by gold armor), built from elysium-heat/ and
+  # shipped as overrides/mods/elysium_heat.jar (both sides).
+
   # Elysium Mail is NOT listed here either. It is our 26.2 port of Envelope
   # (GPL-3.0; mailboxes, letters, parcels, pigeons that carry them), built from
   # elysium-mail/ and shipped as overrides/mods/elysium_mail.jar (both sides).
