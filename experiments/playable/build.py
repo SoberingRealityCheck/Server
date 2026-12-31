@@ -53,6 +53,7 @@ def jar(name, sources, resources, extra_cp):
     return target
 
 
-earth = jar("elysium_earth", (here / "src/main/java").rglob("*.java"), here / "src/main/resources", [engine, land, atlas, ecliptic])
+earth = jar("elysium_earth", (here / "src/main/java").rglob("*.java"), here / "src/main/resources",
+            [engine, land, atlas, ecliptic, here.parents[1] / "minecraft/overrides/mods/elysium_timber.jar"])  # OldLogs talks to it
 jar("earthtest", (here / "test/src/main/java").rglob("*.java"), here / "test/src/main/resources",
-    [engine, land, atlas, earth, ecliptic, here.parents[1] / "minecraft/overrides/mods/elysium_map.jar"])  # MapTest checks the map mod
+    [engine, land, atlas, earth, ecliptic, here.parents[1] / "minecraft/overrides/mods/elysium_map.jar", here.parents[1] / "minecraft/overrides/mods/elysium_timber.jar"])  # MapTest and TimberTest check these
