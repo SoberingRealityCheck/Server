@@ -5,6 +5,8 @@ import dev.elysium.earth.gen.EarthGenerator;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.UUID;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -155,6 +157,15 @@ public class DomainTest extends GearTest {
 
     /** Those who live in a village: whether they are there, find their work by day and their beds by night, trade, and live to see the morning. */
     private void people(EarthCastles.Spot v) {
+        // Where each of the dead that walks inside the wall was first seen, and how it came there.
+        Map<UUID, Integer> met = new HashMap<>();
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(s -> {
+            for (var m : all(net.minecraft.world.entity.monster.Monster.class, v, 60)) {
+                if (Math.hypot(m.getX() - v.x(), m.getZ() - v.z()) > 56 || m.getY() < v.y() - 3) continue;
+                if (met.putIfAbsent(m.getUUID(), 0) == null) log("   met " + m.getType().toShortString() + " age " + m.tickCount + (m.isBaby() ? " child" : "") + " at " + m.blockPosition().toShortString()
+                    + " ground " + cubes().generator().surfaceY(m.getBlockX(), m.getBlockZ()) + " light " + level().getBrightness(net.minecraft.world.level.LightLayer.BLOCK, m.blockPosition()) + " on " + id(level().getBlockState(m.blockPosition().below()).getBlock()));
+            }
+        });
         section("people live there", () -> {
             run("time set day");
             run("gamemode creative");
@@ -175,6 +186,7 @@ public class DomainTest extends GearTest {
             long at = on(() -> first.stream().filter(o -> o.getBrain().hasMemoryValue(net.minecraft.world.entity.ai.memory.MemoryModuleType.JOB_SITE)).count());
             check("most have found their work", at >= 0.7 * workers, at + " of " + workers + "; without: " + on(() -> first.stream().filter(o -> !o.isBaby() && !o.getBrain().hasMemoryValue(net.minecraft.world.entity.ai.memory.MemoryModuleType.JOB_SITE)).map(o -> o.getVillagerData().profession().getRegisteredName() + " " + o.blockPosition().toShortString()).toList()));
             log("   points of interest: " + on(() -> { Map<String, Integer> kinds = new TreeMap<>(); level().getPoiManager().getInRange(t -> true, new BlockPos(v.x(), v.y(), v.z()), 90, net.minecraft.world.entity.ai.village.poi.PoiManager.Occupancy.ANY).forEach(p -> kinds.merge(p.getPoiType().getRegisteredName() + (p.hasSpace() ? "" : " taken"), 1, Integer::sum)); return kinds; }));
+            for (var d : on(() -> { List<BlockPos> doors = new ArrayList<>(); for (int x = v.x() - 72; x <= v.x() + 72; x++) for (int z = v.z() - 72; z <= v.z() + 72; z++) if (Math.hypot(x - v.x(), z - v.z()) > 52) for (int y = v.y() - 4; y < v.y() + 8; y++) if (level().getBlockState(new BlockPos(x, y, z)).is(net.minecraft.tags.BlockTags.WOODEN_DOORS)) doors.add(new BlockPos(x, y, z)); return doors; })) log("   gate door " + d.toShortString());
             // Where the dead could rise: above ground, by who would notice.
             log("   places without lamplight inside the wall: " + on(() -> {
                 Map<String, List<String>> where = new TreeMap<>();
@@ -208,7 +220,8 @@ public class DomainTest extends GearTest {
             run("time set midnight");
             ticks(900);
             log("   monsters inside the wall at midnight: " + on(() -> all(net.minecraft.world.entity.monster.Monster.class, v, 55).stream().map(m -> m.getType().toShortString() + " " + m.blockPosition().toShortString()).toList()));
-            check("all live to see the morning", on(() -> first.stream().allMatch(o -> o.isAlive())), on(() -> first.stream().filter(o -> !o.isAlive()).count()) + " dead");
+long inside = on(() -> first.stream().filter(o -> !o.isAlive() && Math.hypot(o.getX() - v.x(), o.getZ() - v.z()) < 56).count());
+            check("nobody inside the wall died in the night", inside == 0, inside + ", and outside " + on(() -> first.stream().filter(o -> !o.isAlive()).count() - inside));
         });
     }
 

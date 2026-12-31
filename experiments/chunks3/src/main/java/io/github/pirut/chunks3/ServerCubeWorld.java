@@ -1175,6 +1175,19 @@ public final class ServerCubeWorld extends CubeWorld {
         return false;
     }
 
+    /**
+     * True once the light here can be trusted to keep the dead away: worked out, with every cube a lamp could shine in
+     * from loaded, except those shut in rock. Until then lamplight reads 0, and a lit village filled with skeletons
+     * seconds after it loaded.
+     */
+    public boolean lightSettled(BlockPos pos) {
+        if (!lightReady(pos)) return false;
+        int cx = pos.getX() >> 4, cy = pos.getY() >> 4, cz = pos.getZ() >> 4;
+        for (int dy = -1; dy <= 1; dy++) for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++)
+            if (!cubes.containsKey(CubeKey.pack(cx + dx, cy + dy, cz + dz)) && buried(cx + dx, cy + dy, cz + dz) != 1) return false;
+        return true;
+    }
+
     private void staleLight(long key) {
         if (light.containsKey(key) || lightPending.contains(key)) lightStamps.addTo(key, 1);
     }

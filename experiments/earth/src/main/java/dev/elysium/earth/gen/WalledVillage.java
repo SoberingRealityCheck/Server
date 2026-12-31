@@ -265,7 +265,7 @@ final class WalledVillage extends Ruin {
 
     /** How far the village's lights reach on its ground floor, to find the corners they leave dark and set a lantern there. */
     private final class Glow {
-        private static final int HIGH = 10;
+        private static final int HIGH = 66;
         final Masonry pile;
         final int half = (int) size + 12, wide = 2 * half + 1;
         final int[] foot = new int[wide * wide];
@@ -330,6 +330,18 @@ final class WalledVillage extends Ruin {
                 int k = (int) ((long) i * 7919 % foot.length), px = x - half + k % wide, pz = z - half + k / wide;
                 if (in(px + 0.5, pz + 0.5) < 1) continue;
                 for (int y = foot[k]; y <= foot[k] + 3; y++) if (floor(px, y, pz) && light[at(px, y, pz)] == 0) { set(px, y, pz); break; }
+            }
+            // Over their heads: nothing rises on a slab, so the roofs' steps are capped with them, and stone floors get a lantern.
+            for (int i = 0; i < foot.length; i++) {
+                int k = (int) ((long) i * 7919 % foot.length), px = x - half + k % wide, pz = z - half + k / wide;
+                if (in(px + 0.5, pz + 0.5) < -6) continue;
+                for (int y = foot[k] + 4; y < low + light.length / foot.length - 2; y++) if (floor(px, y, pz)) {
+                    BlockState under = pile.get(px, y - 1, pz);
+                    if (under == null) continue;
+                    if (under.is(net.minecraft.tags.BlockTags.PLANKS) || under.is(net.minecraft.tags.BlockTags.LOGS))
+                        pile.put(px, y, pz, (under.is(Blocks.SPRUCE_PLANKS) || under.is(Blocks.STRIPPED_SPRUCE_LOG) ? Blocks.SPRUCE_SLAB : Blocks.DARK_OAK_SLAB).defaultBlockState());
+                    else if (light[at(px, y, pz)] == 0) { pile.put(px, y, pz, Blocks.LANTERN.defaultBlockState()); shine(px, y, pz, 15); spread(); }
+                }
             }
         }
 
@@ -445,6 +457,32 @@ final class WalledVillage extends Ruin {
                 else if (k > 10 && k < gateHigh - 1 && aw < 1) state = AIR;
                 pile.put(px, y, pz, state);
             }
+        }
+        if (lived) {
+            shut(pile, gx, gz, foot, Math.abs(c) >= Math.abs(s));
+            // The room over the passage.
+            for (int k = 9; k < 13; k++) { int px = (int) Math.floor(gx), pz = (int) Math.floor(gz); if (pile.solid(px, foot + k, pz) && !pile.solid(px, foot + k + 1, pz)) { pile.put(px, foot + k + 1, pz, Blocks.LANTERN.defaultBlockState()); break; } }
+        }
+    }
+
+    /** Timber across the passage of a gate, with a pair of doors in it: people pass, the dead do not. */
+    private void shut(Masonry pile, double gx, double gz, int foot, boolean across) {
+        int mx = (int) Math.floor(gx), mz = (int) Math.floor(gz);
+        for (int side = -1; side <= 1; side += 2) for (int n = side < 0 ? 0 : 1; n < 9; n++) {
+            int px = across ? mx : mx + side * n, pz = across ? mz + side * n : mz;
+            BlockState low = pile.get(px, foot + 1, pz);
+            if (low == null || !low.isAir()) break;
+            boolean door = n == (side < 0 ? 0 : 1);
+            for (int k = 1; k < gateHigh; k++) {
+                BlockState there = pile.get(px, foot + k, pz);
+                if (there == null || !there.isAir()) break;
+                pile.put(px, foot + k, pz, n % 3 == 2 || k == 3 ? Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, k == 3 && n % 3 != 2 ? across ? Direction.Axis.Z : Direction.Axis.X : Direction.Axis.Y) : Blocks.SPRUCE_PLANKS.defaultBlockState());
+            }
+            pile.put(px, foot, pz, stone.trim());
+            if (door) for (int k = 1; k <= 2; k++) pile.put(px, foot + k, pz, Blocks.SPRUCE_DOOR.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.DoorBlock.FACING, across ? Direction.EAST : Direction.SOUTH)
+                .setValue(net.minecraft.world.level.block.DoorBlock.HINGE, side < 0 == across ? net.minecraft.world.level.block.state.properties.DoorHingeSide.LEFT : net.minecraft.world.level.block.state.properties.DoorHingeSide.RIGHT)
+                .setValue(net.minecraft.world.level.block.DoorBlock.HALF, k == 1 ? net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER : net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER));
         }
     }
 
