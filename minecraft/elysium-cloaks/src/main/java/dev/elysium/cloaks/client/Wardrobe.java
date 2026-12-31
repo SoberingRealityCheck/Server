@@ -57,15 +57,16 @@ public final class Wardrobe {
         ItemStack back = BackSlot.get(who);
         Cut cut = CloakItem.cut(back);
         boolean armored = !who.getItemBySlot(EquipmentSlot.CHEST).isEmpty() || !who.getItemBySlot(EquipmentSlot.LEGS).isEmpty();
+        boolean helmet = !who.getItemBySlot(EquipmentSlot.HEAD).isEmpty();
         entry.body.tick(level, who, armored);
         if (cut == null) {
             entry.cloth = null;
             return;
         }
         int weave = CloakItem.weave(back);
-        if (entry.cloth == null || entry.cloth.cut != cut || entry.cloth.weave != weave || entry.cloth.armored != armored
+        if (entry.cloth == null || entry.cloth.cut != cut || entry.cloth.weave != weave || entry.cloth.armored != armored || entry.cloth.helmet != helmet
                 || entry.cloth.hoodUp != CloakItem.hoodUp(back)) {
-            entry.cloth = new Cloth(cut, weave, armored, CloakItem.hoodUp(back));
+            entry.cloth = new Cloth(cut, weave, armored, CloakItem.hoodUp(back), helmet);
         }
         Minecraft mc = Minecraft.getInstance();
         if (mc.gameRenderer.mainCamera().position().distanceToSqr(who.position()) < FAR * FAR) entry.cloth.tick(entry.body);

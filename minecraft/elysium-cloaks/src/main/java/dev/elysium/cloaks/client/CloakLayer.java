@@ -16,6 +16,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
+import org.joml.Vector3f;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -25,16 +26,12 @@ import java.util.Map;
 /** Draws what is on the back: cloth, or a folded glider. (Elytra are drawn by the game's own layer; see WingsLayerMixin.) */
 final class CloakLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     private static final Identifier WOOL = Identifier.withDefaultNamespace("textures/block/white_wool.png");
-    /** Half the thickness of the cloth, in pixels, and how dark its inside is. */
-    private static final float HALF = 0.08F;
+    /** How dark its inside is. */
     private static final int LINING = 0xFFB4ACA8;
     private static final int KEPT = 64;
-    /** Rows of each cut that its mantle hides, which are left out. */
-    private static final int[] UNDER_MANTLE = {0, 1, 0};
+    private record Key(Cut cut, int weave, int color, boolean hoodUp, boolean helmet, boolean armored) {}
 
-    private record Key(Cut cut, int weave, int color, boolean hoodUp) {}
-
-    private record Painted(Identifier id, int width, int height, int[] tops) {}
+    private record Painted(Identifier id, int width, int height, int[] strips, int[] panels, int clasp) {}
 
     /** The newest pieces seen, painted. */
     private static final Map<Key, Painted> PAINTED = new LinkedHashMap<>(16, 0.75F, true) {
@@ -79,21 +76,21 @@ final class CloakLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
             getParentModel().head.translateAndRotate(stack);
             stack.scale(1 / 16F, 1 / 16F, 1 / 16F);
             Painted p = painted(back.cloth.cloth(), back.color);
-            out.submitCustomGeometry(stack, RenderTypes.entityCutoutCull(p.id), (pose, to) -> new Sheets(pose, to, p, light, overlay).trims(back.cloth.cloth(), true));
+            out.submitCustomGeometry(stack, RenderTypes.entityCutoutCull(p.id), (pose, to) -> new Sheets(pose, to, p, light, overlay).stiff(back.cloth.cloth().shape, true));
             stack.popPose();
         }
     }
 
     private static Painted painted(Cloth cloth, int color) {
-        Key key = new Key(cloth.cut, cloth.weave, color, cloth.hoodUp);
+        Key key = new Key(cloth.cut, cloth.weave, color, cloth.hoodUp, cloth.helmet, cloth.armored);
         Painted have = PAINTED.get(key);
         if (have != null) return have;
         Weave w = new Weave(cloth, color, wool());
         NativeImage image = new NativeImage(w.width, w.height, false);
         for (int y = 0; y < w.height; y++) for (int x = 0; x < w.width; x++) image.setPixel(x, y, w.argb[y * w.width + x]);
-        Identifier id = ElysiumCloaks.id("woven/" + cloth.cut.id + "_" + Integer.toHexString(cloth.weave) + "_" + Integer.toHexString(color) + (cloth.hoodUp ? "_up" : ""));
+        Identifier id = ElysiumCloaks.id("woven/" + cloth.cut.id + "_" + Integer.toHexString(cloth.weave) + "_" + Integer.toHexString(color) + (cloth.hoodUp ? "_up" : "") + (cloth.helmet ? "_helmet" : "") + (cloth.armored ? "_armor" : ""));
         Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(id::toString, image));
-        Painted p = new Painted(id, w.width, w.height, w.tops);
+        Painted p = new Painted(id, w.width, w.height, w.strips, w.panels, w.clasp);
         PAINTED.put(key, p);
         return p;
     }
@@ -110,75 +107,67 @@ final class CloakLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
         return out;
     }
 
-    /** Writes grids of points as cloth with two sides. */
+    /** Writes flat panels with two sides, one shade each. */
     private record Sheets(PoseStack.Pose pose, VertexConsumer to, Painted p, int light, int overlay) {
         void all(Cloth.Frame f) {
-            Shape s = f.cloth().shape;
-            grid(s.rows, s.cols, f.x(), f.y(), f.z(), f.nx(), f.ny(), f.nz(), 0, UNDER_MANTLE[f.cloth().cut.ordinal()]);
-            trims(f.cloth(), false);
-            if (f.cloth().trims.length > 0) clasp(f.cloth());
+            Shape shape = f.cloth().shape;
+            Vector3f down = new Vector3f(), across = new Vector3f(), corner = new Vector3f(), normal = new Vector3f();
+            for (int k = 0; k < shape.strips.size(); k++) {
+                Shape.Strip s = shape.strips.get(k);
+                int a = s.first, z = a + s.panels;
+                // a strip may lean sideways as a whole, but its panels all turn on hinges that lie the same way
+                down.set(f.x()[z] - f.x()[a], f.y()[z] - f.y()[a], f.z()[z] - f.z()[a]).normalize();
+                float aside = Math.clamp(down.dot(s.across), -0.16F, 0.16F);
+                across.set(s.across).fma(-aside, down).normalize();
+                // every other strip a hair further out, so that they overlap and never flicker
+                corner.set(f.x()[a], f.y()[a], f.z()[a]).fma(-0.5F * s.width, across).fma(k % 3 * 0.12F, s.out);
+                Vector3f wide = new Vector3f(across).mul(s.width);
+                for (int r = 0; r < s.panels; r++) {
+                    int i = a + r;
+                    down.set(f.x()[i + 1] - f.x()[i], f.y()[i + 1] - f.y()[i], f.z()[i + 1] - f.z()[i]);
+                    down.fma(-down.dot(across), across).normalize(s.length);
+                    across.cross(down, normal).normalize();
+                    boolean flipped = normal.dot(s.out) < 0;
+                    if (flipped) normal.negate();
+                    quad(corner, wide, down, normal, flipped, p.strips[k], r * s.length, s.width, s.length);
+                    corner.add(down);
+                }
+            }
+            stiff(shape, false);
+            if (f.cloth().cut == Cut.CAPE) clasp(f.cloth());
         }
 
-        void trims(Cloth cloth, boolean onHead) {
-            Trim[] trims = cloth.trims;
-            for (int i = 0; i < trims.length; i++) {
-                Trim t = trims[i];
-                if (t.onHead != onHead) continue;
-                float[] nx = new float[t.x.length], ny = new float[nx.length], nz = new float[nx.length];
-                Cloth.normals(t.rows, t.cols, t.x, t.y, t.z, nx, ny, nz);
-                if (t.onHead) {                                          // its two sides meet in one line behind
-                    for (int k = t.x.length - t.cols; k < t.x.length; k++) {
-                        nx[k] = ny[k] = 0;
-                        nz[k] = 1;
-                    }
-                }
-                for (int r = 0; r < t.rows; r++) {                       // both ends of a full ring face the same way
-                    int from = r * t.cols, end = from + t.cols - 1;
-                    if (t.onHead || t.x[from] != t.x[end] || t.z[from] != t.z[end]) continue;
-                    nx[from] = nx[end] = 0;
-                    ny[from] = ny[end] = (ny[from] + ny[end]) / 2;
-                    nz[from] = nz[end] = (nz[from] + nz[end]) / 2;
-                }
-                grid(t.rows, t.cols, t.x, t.y, t.z, nx, ny, nz, p.tops[i], 0);
+        void stiff(Shape shape, boolean onHead) {
+            for (int k = 0; k < shape.panels.size(); k++) {
+                Panel q = shape.panels.get(k);
+                if (q.onHead == onHead && q.kind != Panel.Kind.HIDDEN) quad(q.corner, q.across, q.down, q.normal, q.flipped, p.panels[k], 0, q.w, q.h);
             }
         }
 
-        private void grid(int rows, int cols, float[] x, float[] y, float[] z, float[] nx, float[] ny, float[] nz, int top, int first) {
-            float du = (float) Weave.CELL / p.width, dv = (float) Weave.CELL / p.height, v0 = (float) top / p.height;
-            float in = 0.02F / Math.max(p.width, p.height);          // never the dots outside the piece
-            for (int r = first; r < rows - 1; r++) {
-                for (int c = 0; c < cols - 1; c++) {
-                    int a = r * cols + c, b = a + 1, d = a + cols, e = d + 1;
-                    float u = c * du + in, v = v0 + r * dv + in;
-                    point(x, y, z, nx, ny, nz, a, u, v, 1);
-                    point(x, y, z, nx, ny, nz, b, u + du - 2 * in, v, 1);
-                    point(x, y, z, nx, ny, nz, e, u + du - 2 * in, v + dv - 2 * in, 1);
-                    point(x, y, z, nx, ny, nz, d, u, v + dv - 2 * in, 1);
-                    point(x, y, z, nx, ny, nz, d, u, v + dv - 2 * in, -1);
-                    point(x, y, z, nx, ny, nz, e, u + du - 2 * in, v + dv - 2 * in, -1);
-                    point(x, y, z, nx, ny, nz, b, u + du - 2 * in, v, -1);
-                    point(x, y, z, nx, ny, nz, a, u, v, -1);
+        /** At: the texture's column and row, packed. */
+        private void quad(Vector3f o, Vector3f u, Vector3f v, Vector3f n, boolean flipped, int at, int below, int w, int h) {
+            float in = 0.01F, u0 = ((at & 0xFFFF) + in) / p.width, u1 = ((at & 0xFFFF) + w - in) / p.width;
+            float v0 = ((at >>> 16) + below + in) / p.height, v1 = ((at >>> 16) + below + h - in) / p.height;
+            for (int face = 0; face < 2; face++) {
+                boolean good = face == 0;
+                float s = good ? 1 : -1;
+                for (int k = 0; k < 4; k++) {
+                    int c = good != flipped ? k : 3 - k;
+                    float a = c == 1 || c == 2 ? 1 : 0, b = c >= 2 ? 1 : 0;
+                    vertex(o.x + u.x * a + v.x * b, o.y + u.y * a + v.y * b, o.z + u.z * a + v.z * b, a == 0 ? u0 : u1, b == 0 ? v0 : v1,
+                            n.x * s, n.y * s, n.z * s, good ? -1 : LINING);
                 }
             }
-        }
-
-        private void point(float[] x, float[] y, float[] z, float[] nx, float[] ny, float[] nz, int i, float u, float v, int side) {
-            float h = HALF * side;
-            vertex(x[i] + nx[i] * h, y[i] + ny[i] * h, z[i] + nz[i] * h, u, v, nx[i] * side, ny[i] * side, nz[i] * side, side > 0 ? -1 : LINING);
         }
 
         private void vertex(float x, float y, float z, float u, float v, float nx, float ny, float nz, int color) {
             to.addVertex(pose, x, y, z).setColor(color).setUv(u, v).setOverlay(overlay).setLight(light).setNormal(pose, nx, ny, nz);
         }
 
+        /** On the scarf, below the shoulder the cape hangs from. */
         private void clasp(Cloth cloth) {
-            boolean cape = cloth.cut == Cut.CAPE;
-            float grow = cloth.armored ? Trim.ARMOR : 0, s = cape ? 1.6F : 2, x0 = cape ? 2.4F - s : -s, y0 = (cape ? 0.4F : 0.7F) - grow * 0.7F, z = (cape ? -5.3F : -5.2F) - grow;
-            float v0 = (float) p.tops[p.tops.length - 1] / p.height, v1 = v0 + 4F / p.height, u1 = 4F / p.width;
-            vertex(x0, y0, z, u1, v0, 0, 0, -1, -1);
-            vertex(x0, y0 + 2 * s, z, u1, v1, 0, 0, -1, -1);
-            vertex(x0 + 2 * s, y0 + 2 * s, z, 0, v1, 0, 0, -1, -1);
-            vertex(x0 + 2 * s, y0, z, 0, v0, 0, 0, -1, -1);
+            float grow = cloth.armored ? Shape.ARMOR : 0;
+            quad(new Vector3f(cloth.shape.side * 3.6F - 1.5F, -1 - grow * 0.7F, -5.3F - grow), new Vector3f(3, 0, 0), new Vector3f(0, 3, 0), new Vector3f(0, 0, -1), true, p.clasp, 0, 4, 4);
         }
     }
 }

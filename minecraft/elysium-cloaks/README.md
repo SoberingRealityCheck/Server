@@ -16,15 +16,15 @@ still work in the chest slot, and gliders in the hand (so a cloak and a glider c
 All take dye like leather armor and wash clean in a cauldron. No durability.
 
 - The cloak's hood is up, over any helmet. Right-click the cloak in the inventory with an empty cursor to lower or raise it.
-- Every piece has a random `weave` number: hem, folds, patches, stripes and diamonds follow from it (`client/Weave.java`).
-  The ground is the game's wool texture in the dye's colour.
-- The cloth is worked out every tick on the client (`client/Cloth.java`), only for players drawn lately and within 64 blocks.
-  It hangs from `client/Shape.java`, keeps off the body in `Body.java`, and moves in Living Wind's wind (`LivingWind.java`;
-  a light breeze without that mod).
+- Every piece has a random `weave` number: which shoulder, hem, folds, patches, stripes and diamonds follow from it (`client/Weave.java`).
+- Everything is flat panels and boxes, tilted and overlapped, as in the game's own creatures (`client/Shape.java`). What hangs is
+  strips of two to four panels hinged end to end, moved every tick on the client (`client/Cloth.java`) by Living Wind's wind
+  (`LivingWind.java`; a light breeze without that mod), only for players drawn lately and within 64 blocks.
+- Dyes are faded (`Weave.faded`); the armour's cloth uses the same colours.
 - The tailwind is worked out on the client too, since only clients know the wind.
-- Other mods' models: `client/CloakApi.java` (`worn`, `hoodUp`, `breeze`). Room for armor under the cloth: 1.2 pixels (`Trim.ARMOR`), and under the loose hood as `Trim.ALONG` gives (half width, crown and lower edge at each depth).
+- Other mods' models: `client/CloakApi.java` (`worn`, `hoodUp`, `breeze`). Room for armor: 1.2 pixels (`Shape.ARMOR`), 2.5 at the chest. The hood is close to a bare head, and over a helmet leaves 2.3 at the sides and back and 3.4 on top.
 - What fits the slot: item tag `elysium_cloaks:back`.
-- Knobs: `Effects.java`, `Tailwind.java`, `LivingWind.SPEED`; cut and size in `Shape.java` and `Trim.java`.
+- Knobs: `Effects.java`, `Tailwind.java`, `LivingWind.SPEED`; cut and size in `Shape.java`.
 - `tools/gen_data.py` writes recipes, tags, models and names; `../tools/item_sprites.py` draws the icons.
 - For tests, `-Delysium.cloaks.wind=x,z` fixes the wind (blocks a second).
 - Build with `build.sh`.

@@ -3,55 +3,103 @@ package dev.elysium.cloaks.client;
 import dev.elysium.cloaks.Cut;
 import org.joml.Vector3f;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
- * One worn piece of cloth: points joined by threads, pulled by weight and pushed by the air. It is worked out in the world's
+ * One worn piece of cloth: strips of flat panels, whose hinges are points joined by threads, pulled by weight and pushed by the air. It is worked out in the world's
  * axes, so it swings and trails as the body turns under it, and kept in the torso's frame for drawing.
  */
 final class Cloth {
     private static final int STEPS = 4, ROUNDS = 5;
     /** Pixels a second each second: a little under real weight, which reads better at this size. */
     private static final float WEIGHT = 150;
+    /** How much air moves each cut, against gravity. */
+    private static final float[] LIGHT = {0.95F, 0.8F, 0.6F};
 
     final Cut cut;
     final int weave;
     final Shape shape;
-    final Trim[] trims;
-    final boolean armored, hoodUp;
+    final boolean armored, hoodUp, helmet;
     private final int n;
-    /** World axes: where each point is and was a step ago. */
+    /** For each hinge: its strip, its row in the strip, and where it was cut to hang. */
+    private final Shape.Strip[] strip;
+    private final int[] row;
+    private final float[] cx, cy, cz;
+    /** Threads: pairs of hinges, how far apart they were cut, and how firmly they keep to it. */
+    private final int[] a, b;
+    private final float[] length, firm;
+    /** World axes: where each hinge is and was a step ago, and the way its panel faces. */
     private final float[] x, y, z, ox, oy, oz, nx, ny, nz;
     /** The torso's frame: after this tick and after the last. */
     private final float[] bx, by, bz, lx, ly, lz;
     private double phase;
     private boolean settled;
 
-    Cloth(Cut cut, int weave, boolean armored, boolean hoodUp) {
-        this.hoodUp = hoodUp;
-        this.armored = armored;
-        float grow = armored ? Trim.ARMOR : 0;
+    Cloth(Cut cut, int weave, boolean armored, boolean hoodUp, boolean helmet) {
         this.cut = cut;
         this.weave = weave;
-        shape = Shape.of(cut, weave, grow);
-        trims = Trim.of(cut, grow, hoodUp);
-        n = shape.x.length;
+        this.armored = armored;
+        this.hoodUp = hoodUp;
+        this.helmet = helmet;
+        shape = new Shape(cut, weave, armored, hoodUp, helmet);
+        n = shape.points;
+        strip = new Shape.Strip[n];
+        row = new int[n];
+        cx = new float[n]; cy = new float[n]; cz = new float[n];
+        List<float[]> ties = new ArrayList<>();
+        for (Shape.Strip s : shape.strips) {
+            for (int r = 0; r <= s.panels; r++) {
+                int i = s.first + r;
+                strip[i] = s;
+                row[i] = r;
+                cx[i] = s.top.x + s.out.x * r * 0.4F;
+                cy[i] = s.top.y + r * s.length;
+                cz[i] = s.top.z + s.out.z * r * 0.4F;
+                if (r > 0) ties.add(new float[]{i - 1, i, s.length, 1});
+                if (r > 1) ties.add(new float[]{i - 2, i, 2 * s.length, 0.15F});
+            }
+        }
+        // strips side by side pull on each other a little, so that they move as one cloth
+        for (Shape.Strip s : shape.strips) {
+            for (Shape.Strip t : shape.strips) {
+                if (t.first <= s.first || s.top.distance(t.top) > 10 || s.out.dot(t.out) < -0.5F) continue;
+                for (int r = 1; r <= Math.min(s.panels, t.panels); r++) {
+                    int i = s.first + r, j = t.first + r;
+                    ties.add(new float[]{i, j, (float) Math.sqrt(sq(cx[i] - cx[j]) + sq(cy[i] - cy[j]) + sq(cz[i] - cz[j])), 0.12F});
+                }
+            }
+        }
+        a = new int[ties.size()];
+        b = new int[a.length];
+        length = new float[a.length];
+        firm = new float[a.length];
+        for (int i = 0; i < a.length; i++) {
+            a[i] = (int) ties.get(i)[0];
+            b[i] = (int) ties.get(i)[1];
+            length[i] = ties.get(i)[2];
+            firm[i] = ties.get(i)[3];
+        }
         x = new float[n]; y = new float[n]; z = new float[n];
         ox = new float[n]; oy = new float[n]; oz = new float[n];
         nx = new float[n]; ny = new float[n]; nz = new float[n];
-        bx = shape.x.clone(); by = shape.y.clone(); bz = shape.z.clone();
+        bx = cx.clone(); by = cy.clone(); bz = cz.clone();
         lx = bx.clone(); ly = by.clone(); lz = bz.clone();
     }
+
+    private static float sq(float v) { return v * v; }
 
     void tick(Body body) {
         if (body.lying) {
             settled = false;
-            for (int i = 0; i < n; i++) keep(i, shape.x[i], shape.y[i], shape.z[i]);
+            for (int i = 0; i < n; i++) keep(i, cx[i], cy[i], cz[i]);
             return;
         }
         if (!settled) {
             // put on, or got up: start as it was cut and let it fall before anyone sees it
             Vector3f p = new Vector3f();
             for (int i = 0; i < n; i++) {
-                body.now.transformPosition(p.set(shape.x[i], shape.y[i], shape.z[i]));
+                body.now.transformPosition(p.set(cx[i], cy[i], cz[i]));
                 x[i] = ox[i] = p.x; y[i] = oy[i] = p.y; z[i] = oz[i] = p.z;
             }
             settled = true;
@@ -73,18 +121,19 @@ final class Cloth {
     private void steps(Body body, boolean still) {
         float dt = 0.05F / STEPS, drag = 0.985F;
         Vector3f p = new Vector3f(), air = new Vector3f();
-        float hug = body.armored ? Trim.ARMOR + 0.2F : 0.4F;
+        float hug = body.armored ? Shape.ARMOR + 0.2F : 0.4F;
         for (int step = 1; step <= STEPS; step++) {
             float t = still ? 1 : step / (float) STEPS;
             body.airBefore.lerp(body.air, t, air);
             float speed = air.length();
             // gusts run along the cloth from the shoulders down, quicker in faster air
             phase += dt * (3.5 + 1.9 * speed);
-            normals();
+            normals(body);
             float across = (float) Math.sqrt(air.x * air.x + air.z * air.z) + 1e-3F, sideX = -air.z / across, sideZ = air.x / across;
             for (int i = 0; i < n; i++) {
-                if (shape.held[i]) continue;
-                int r = i / shape.cols, c = i % shape.cols;
+                if (row[i] == 0) continue;
+                int r = row[i] * 3;
+                float c = strip[i].column * 0.45F;
                 float vx = (x[i] - ox[i]) * drag, vy = (y[i] - oy[i]) * drag, vz = (z[i] - oz[i]) * drag;
                 double ph = phase - r * 0.75 + c * 0.35;
                 float gust = speed * (0.30F * (float) Math.sin(ph) + 0.16F * (float) Math.sin(ph * 2.3 + c * 1.1 + weave % 7));
@@ -92,8 +141,8 @@ final class Cloth {
                 float swell = 1 + 0.25F * (float) Math.sin(ph * 0.37);
                 float ax = (air.x * swell + sideX * gust) * Body.PX - vx / dt, ay = (air.y + lift) * Body.PX - vy / dt,
                         az = (air.z * swell + sideZ * gust) * Body.PX - vz / dt;
-                float into = (ax * nx[i] + ay * ny[i] + az * nz[i]) * 2.3F * shape.light;
-                float slip = 0.45F * shape.light;
+                float into = (ax * nx[i] + ay * ny[i] + az * nz[i]) * 2.3F * LIGHT[cut.ordinal()];
+                float slip = 0.45F * LIGHT[cut.ordinal()];
                 float fx = into * nx[i] + slip * ax, fy = into * ny[i] + slip * ay - WEIGHT, fz = into * nz[i] + slip * az;
                 if (!still) {
                     fx += body.jolt.x;
@@ -107,9 +156,9 @@ final class Cloth {
             }
             Vector3f q = new Vector3f();
             for (int i = 0; i < n; i++) {
-                if (!shape.held[i]) continue;
-                body.before.transformPosition(p.set(shape.x[i], shape.y[i], shape.z[i]));
-                body.now.transformPosition(q.set(shape.x[i], shape.y[i], shape.z[i]));
+                if (row[i] != 0) continue;
+                body.before.transformPosition(p.set(cx[i], cy[i], cz[i]));
+                body.now.transformPosition(q.set(cx[i], cy[i], cz[i]));
                 p.lerp(q, t);
                 x[i] = ox[i] = p.x; y[i] = oy[i] = p.y; z[i] = oz[i] = p.z;
             }
@@ -121,16 +170,13 @@ final class Cloth {
     }
 
     private void threads() {
-        for (int k = 0; k < shape.a.length; k++) {
-            int i = shape.a[k], j = shape.b[k];
+        for (int k = 0; k < a.length; k++) {
+            int i = a[k], j = b[k];
             float dx = x[j] - x[i], dy = y[j] - y[i], dz = z[j] - z[i];
             float d = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
             if (d < 1e-5F) continue;
-            float firm = shape.firm[k];
-            // cloth folds freely but does not stretch
-            if (d < shape.length[k]) firm *= 0.35F;
-            float pull = (d - shape.length[k]) / d * firm;
-            boolean hi = shape.held[i], hj = shape.held[j];
+            float pull = (d - length[k]) / d * firm[k];
+            boolean hi = row[i] == 0, hj = row[j] == 0;
             float wi = hi ? 0 : hj ? 1 : 0.5F, wj = hj ? 0 : hi ? 1 : 0.5F;
             x[i] += dx * pull * wi; y[i] += dy * pull * wi; z[i] += dz * pull * wi;
             x[j] -= dx * pull * wj; y[j] -= dy * pull * wj; z[j] -= dz * pull * wj;
@@ -141,10 +187,11 @@ final class Cloth {
     private void outside(Body body, float hug) {
         Vector3f p = new Vector3f();
         for (int i = 0; i < n; i++) {
-            if (shape.held[i]) continue;
+            if (row[i] == 0) continue;
             body.back.transformPosition(p.set(x[i], y[i], z[i]));
-            float dx = shape.outX[i], dz = shape.outZ[i];
+            float dx = strip[i].out.x, dz = strip[i].out.z;
             float hx = p.y < 12.5F ? armored ? 10 : 8.2F : armored ? 5.4F : 4.2F, room = hx * Math.abs(dx) + (2.1F + hug) * Math.abs(dz);
+            if (armored && dz < 0) room += 1.3F;                         // the chest
             room += Math.min(body.reach(p.x, p.y, dz > 0) , 8) * Math.abs(dz);
             float in = room - (p.x * dx + p.z * dz);
             boolean moved = in > 0;
@@ -152,17 +199,8 @@ final class Cloth {
                 p.x += dx * in;
                 p.z += dz * in;
             }
-            // and under the mantle, where there is one
-            float side = (float) Math.pow(Math.abs(dx), 1.7), behind = (float) Math.pow(Math.abs(dz), 1.7);
-            float under = cut == Cut.CLOAK && p.y < 7.4F ? 9.5F * side + 4.1F * behind + (dz > 0 ? 0.5F * dz : 0) : cut == Cut.CAPE && p.y < 3.5F ? 3.5F : 99;
-            float over = p.x * dx + p.z * dz - under - (armored ? Trim.ARMOR : 0);
-            if (over > 0 && in <= 0) {
-                p.x -= dx * over;
-                p.z -= dz * over;
-                moved = true;
-            }
             // a blanket is too heavy to turn over
-            float highest = shape.y[i] * 0.6F;
+            float highest = cy[i] * 0.6F;
             if (cut == Cut.SERAPE && p.y < highest) {
                 p.y = highest;
                 moved = true;
@@ -177,23 +215,20 @@ final class Cloth {
         }
     }
 
-    private void normals() { normals(shape.rows, shape.cols, x, y, z, nx, ny, nz); }
-
-    static void normals(int rows, int cols, float[] x, float[] y, float[] z, float[] nx, float[] ny, float[] nz) {
-        for (int r = 0; r < rows; r++) {
-            for (int c = 0; c < cols; c++) {
-                int i = r * cols + c, l = c > 0 ? i - 1 : i, rt = c < cols - 1 ? i + 1 : i, u = r > 0 ? i - cols : i, d = r < rows - 1 ? i + cols : i;
-                float ax = x[rt] - x[l], ay = y[rt] - y[l], az = z[rt] - z[l], bx = x[d] - x[u], by = y[d] - y[u], bz = z[d] - z[u];
-                float X = ay * bz - az * by, Y = az * bx - ax * bz, Z = ax * by - ay * bx;
-                float len = (float) Math.sqrt(X * X + Y * Y + Z * Z);
-                if (len < 1e-5F) len = 1;
-                nx[i] = X / len; ny[i] = Y / len; nz[i] = Z / len;
-            }
+    /** The way each panel faces: square to its strip's width and to the way it hangs. */
+    private void normals(Body body) {
+        Vector3f w = new Vector3f(), d = new Vector3f();
+        for (int i = 0; i < n; i++) {
+            if (row[i] == 0) continue;
+            body.now.transformDirection(strip[i].across, w);
+            d.set(x[i] - x[i - 1], y[i] - y[i - 1], z[i] - z[i - 1]);
+            w.cross(d).normalize();
+            nx[i] = w.x; ny[i] = w.y; nz[i] = w.z;
         }
     }
 
-    /** The cloth at one moment, in the torso's frame: x, y, z and the normal of every point. */
-    record Frame(Cloth cloth, float[] x, float[] y, float[] z, float[] nx, float[] ny, float[] nz) {}
+    /** The cloth at one moment, in the torso's frame: every hinge. */
+    record Frame(Cloth cloth, float[] x, float[] y, float[] z) {}
 
     Frame at(float partial) {
         float[] px = new float[n], py = new float[n], pz = new float[n];
@@ -202,8 +237,6 @@ final class Cloth {
             py[i] = ly[i] + (by[i] - ly[i]) * partial;
             pz[i] = lz[i] + (bz[i] - lz[i]) * partial;
         }
-        Frame f = new Frame(this, px, py, pz, new float[n], new float[n], new float[n]);
-        normals(shape.rows, shape.cols, px, py, pz, f.nx, f.ny, f.nz);
-        return f;
+        return new Frame(this, px, py, pz);
     }
 }
