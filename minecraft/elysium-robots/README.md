@@ -21,6 +21,8 @@ Nothing here spawns on Peaceful, and machines leave peaceful animals alone.
 - Where they stand: `Garrison.java`. `roll` says what a building has, from the world seed. Each machine is placed once
   and remembered with the world; a destroyed one is replaced after 30 minutes. Sentinels take roofs and broken walls,
   so flooded cities have them too.
+  In the 1:1 world a building people had been to before these machines came stays without them (`known`, kind "robots" in
+  `explored/since.txt`).
 - Models, paint and sounds are made by `tools/gen_models.py` (`--preview DIR` draws them) and `tools/gen_sounds.py`.
 
 Both sides need the jar, and Sable. `build.sh` builds it, `test/spar.sh` pits scripted players against it on a server (half a minute), `test/gait.sh` measures the walk,

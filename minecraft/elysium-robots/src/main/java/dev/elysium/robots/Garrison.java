@@ -47,6 +47,7 @@ final class Garrison {
             server = level.getServer();
             stations = stations();
             towns = true;
+            KNOWN.clear();
         }
         if (level.getDifficulty() == Difficulty.PEACEFUL || level.players().isEmpty()) return;
         for (List<Post> list : List.of(stations, towers(level))) for (Post p : list) {
@@ -103,10 +104,39 @@ final class Garrison {
         kept.setDirty();
     }
 
+    private static final Map<Long, Boolean> KNOWN = new HashMap<>();
+
+    /**
+     * Whether people had been to a building before these machines came into the world: then it stays as they know it. The
+     * 1:1 world's generator keeps note of that (its older(kind, x, z, reach)); worlds without such notes have none.
+     */
+    private static boolean known(ServerLevel level, Post p) {
+        return KNOWN.computeIfAbsent(p.foot.asLong(), k -> {
+            try {
+                Object ground = ((Map<?, ?>) Class.forName("dev.elysium.atlas.flora.Ground").getField("LEVELS").get(null)).get(level);
+                for (Class<?> c = ground == null ? null : ground.getClass(); c != null; c = c.getSuperclass()) {
+                    java.lang.reflect.Method older;
+                    try { older = c.getDeclaredMethod("older", String.class, int.class, int.class, int.class); }
+                    catch (NoSuchMethodException higher) { continue; }
+                    older.setAccessible(true);
+                    boolean was = (boolean) older.invoke(ground, "robots", p.foot.getX(), p.foot.getZ(), p.radius + 48);
+                    if (was) LOG.info("no ground machines at {}: explored before they came", p.foot.toShortString());
+                    return was;
+                }
+                return false;
+            } catch (ClassNotFoundException absent) {
+                return false;
+            } catch (ReflectiveOperationException | RuntimeException failure) {
+                LOG.error("can't tell whether {} was explored before; leaving it alone", p.foot.toShortString(), failure);
+                return true;
+            }
+        });
+    }
+
     /** Places what is missing and whose ground is there by now. */
     private static void fill(ServerLevel level, Post p) {
         int[] want = roll(level.getSeed(), p);
-        if (want[0] + want[1] == 0) return;
+        if (want[0] + want[1] == 0 || known(level, p)) return;
         Roster kept = roster(level);
         long[] slots = kept.slots.computeIfAbsent(p.foot.asLong(), k -> new long[want[0] + want[1] + want[2]]);
         BlockPos near = null;
