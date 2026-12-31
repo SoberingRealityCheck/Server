@@ -1,5 +1,14 @@
 {
+  "minecraft:leather": "leather",
+  "matcha:sturdy_leather": "sturdy_leather",
+  "minecraft:chainmail": "chainmail",
+  "minecraft:copper": "copper",
+  "minecraft:iron": "iron",
+  "minecraft:gold": "gold",
+  "minecraft:diamond": "diamond",
   "matcha:steel": "steel",
   "matcha:hepatizon": "hepatizon",
-  "matcha:shakudo": "shakudo"
+  "matcha:shakudo": "shakudo",
+  "matcha:electrum": "electrum",
+  "minecraft:netherite": "adamant"
 }

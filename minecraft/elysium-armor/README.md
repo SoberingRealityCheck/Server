@@ -4,8 +4,8 @@ Built jar: `../overrides/mods/elysium_armor.jar`, on client and server. The clie
 dye recipes and the cauldron tag. Items, stats and ids are Matcha's, untouched.
 
 - **Which shape**: `assets/elysium_armor/armor_sets.json` maps an equipment asset (the `asset_id` in an item's
-  `equippable`) to a shape. By asset and not by item, since Hepatizon and Shakudo are both copper items. Sets without a
-  line, and armor on babies, look as before.
+  `equippable`) to a shape. By asset and not by item, since Hepatizon and Shakudo are both copper items. All twelve sets have
+  a line; Adamant is `minecraft:netherite`. Anything without one, and armor on babies, looks as before.
 - **Dye**: every armor set takes dye like leather and washes clean in a cauldron. Only cloth changes: `<set>_cloth.png` marks
   its pixels, and the red channel is the shade (0 to 7, times 32). Undyed cloth keeps its designed colour. `Dye.java`
   fades a dye exactly as `elysium-cloaks` does, so change both together.
@@ -15,3 +15,4 @@ dye recipes and the cauldron tag. Items, stats and ids are Matcha's, untouched.
 - **Trims are not drawn** on these shapes yet: the game's trim patterns only fit its own body-hugging shell.
 - `tools/` holds the drawings: flat boxes and thin panels, tilted and overlapped, one texture pixel to a model pixel.
   `python3 tools/game.py src/main/resources/assets/elysium_armor` writes models and textures. Then `build.sh`.
+  It prints where a set leaves the room above. `v11.py` has Steel, Hepatizon and Shakudo, `v12.py` the other nine.
