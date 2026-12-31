@@ -1,0 +1,7 @@
+{
+  "parent": "elysium_flora:block/template_thin_log_cap_south_end",
+  "textures": {
+    "side": "elysium_flora:block/stripped_larch_log",
+    "end": "elysium_flora:block/stripped_larch_log_top"
+  }
+}

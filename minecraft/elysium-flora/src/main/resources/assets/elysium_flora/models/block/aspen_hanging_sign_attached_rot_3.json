@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_attached_hanging_sign_rot_3",
+  "textures": {
+    "all": "elysium_flora:block/aspen_hanging_sign",
+    "particle": "elysium_flora:block/stripped_aspen_log"
+  }
+}

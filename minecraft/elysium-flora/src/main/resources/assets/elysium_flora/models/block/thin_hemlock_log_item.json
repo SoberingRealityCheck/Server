@@ -1,0 +1,7 @@
+{
+  "parent": "elysium_flora:block/template_thin_log_item",
+  "textures": {
+    "side": "terrestria:block/hemlock_log",
+    "end": "terrestria:block/hemlock_log_top"
+  }
+}

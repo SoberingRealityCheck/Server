@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "elysium_flora:aspen_fence_gate",
+    "elysium_flora:larch_fence_gate",
+    "elysium_flora:elm_fence_gate",
+    "elysium_flora:beech_fence_gate"
+  ]
+}

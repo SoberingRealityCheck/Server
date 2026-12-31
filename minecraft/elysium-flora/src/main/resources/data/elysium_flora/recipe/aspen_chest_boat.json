@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "group": "chest_boat",
+  "ingredients": [
+    "minecraft:chest",
+    "elysium_flora:aspen_boat"
+  ],
+  "result": {
+    "id": "elysium_flora:aspen_chest_boat"
+  }
+}

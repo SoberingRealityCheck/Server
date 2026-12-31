@@ -1,0 +1,7 @@
+{
+  "parent": "elysium_flora:block/template_thin_log_cap_north_bark",
+  "textures": {
+    "side": "elysium_flora:block/stripped_aspen_log",
+    "end": "elysium_flora:block/stripped_aspen_log_top"
+  }
+}

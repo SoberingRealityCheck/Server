@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "elysium_cloaks:item/cape",
+    "tints": [
+      {
+        "type": "minecraft:dye",
+        "default": -4609652
+      }
+    ]
+  }
+}

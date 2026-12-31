@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "elysium_fences",
+  "version": "${version}",
+  "name": "Elysium Fences",
+  "description": "Makes every fence join diagonally, new, old or generated, with Diagonal Fences and Wilder Wild in the pack. Turns diagonal fences into ordinary ones if that mod is ever taken out.",
+  "authors": ["Elysium pack"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {"main": ["dev.elysium.fences.ElysiumFences"]},
+  "mixins": ["elysium_fences.mixins.json"],
+  "depends": {"fabricloader": ">=0.19.0", "minecraft": "~26.2", "fabric-api": "*"}
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "#elysium_flora:larch_logs"
+  ],
+  "result": {
+    "count": 4,
+    "id": "elysium_flora:larch_planks"
+  }
+}
