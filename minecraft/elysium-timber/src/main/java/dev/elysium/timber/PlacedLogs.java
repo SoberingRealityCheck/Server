@@ -9,12 +9,16 @@ import java.util.Map;
 import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.datafix.DataFixTypes;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 
 /**
- * Saved with each dimension: the logs that players put down, by 16-block cube. BlockPos.asLong is not used as a key, since
+ * Saved with each dimension: the logs that did not grow, by 16-block cube: put down by a player, a piston,
+ * a command, a landing ship or anything else. BlockPos.asLong is not used as a key, since
  * its height wraps above 2047 and the 1:1 world goes higher.
  */
 public final class PlacedLogs extends SavedData {
@@ -62,6 +66,34 @@ public final class PlacedLogs extends SavedData {
         looking = false;
         olderFound = true;
         setDirty();
+    }
+
+    private static final ThreadLocal<int[]> GROWING = ThreadLocal.withInitial(() -> new int[1]);
+
+    /** Between 1 and -1 the logs set on this thread are a growing tree's. */
+    public static void growing(int by) { GROWING.get()[0] += by; }
+
+    /** A block of a level changed after it was generated. Another state of the same log is no new log, unless its grain turned. */
+    public static void changed(ServerLevel level, BlockPos pos, BlockState old, BlockState now) {
+        boolean log = now.is(BlockTags.LOGS);
+        if (!log && !old.is(BlockTags.LOGS) || !level.getServer().isSameThread()) return;
+        if (!log) of(level).remove(pos);
+        else if (GROWING.get()[0] == 0 && (old.getBlock() != now.getBlock() || !old.getOptionalValue(BlockStateProperties.AXIS).equals(now.getOptionalValue(BlockStateProperties.AXIS)))) of(level).add(pos);
+    }
+
+    private boolean unsaved;
+
+    @Override
+    public void setDirty(boolean dirty) {
+        super.setDirty(dirty);
+        unsaved |= dirty;
+    }
+
+    /** Blocks are saved as their cubes are let go, so a crash must not find these minutes behind. */
+    static void keep(ServerLevel level) {
+        PlacedLogs logs = of(level);
+        if (logs.unsaved) level.getDataStorage().scheduleSave();
+        logs.unsaved = false;
     }
 
     private static int in(BlockPos p) { return p.getX() & 15 | (p.getY() & 15) << 4 | (p.getZ() & 15) << 8; }

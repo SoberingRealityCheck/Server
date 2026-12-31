@@ -18,8 +18,8 @@ import net.minecraft.tags.ItemTags;
 
 /**
  * Cutting one log of a tree with an axe brings the whole tree down. Sneaking cuts the one log. Works on any tree already
- * standing, since nothing is stored about trees: TreeShape reads them from their wood and leaves. Logs that players put
- * down are remembered (PlacedLogs) and never fall.
+ * standing, since nothing is stored about trees: TreeShape reads them from their wood and leaves. Logs that did
+ * not grow are remembered (PlacedLogs) and never fall.
  */
 public final class ElysiumTimber implements ModInitializer {
     private static List<TreeShape.Bare> bare;
@@ -44,12 +44,14 @@ public final class ElysiumTimber implements ModInitializer {
             Cut now = cut;
             cut = null;
             if (!(level instanceof ServerLevel server)) return;
-            if (state.is(BlockTags.LOGS)) PlacedLogs.of(server).remove(pos);
             if (now != null && now.level() == server && now.pos().equals(pos) && now.tree().logs().length > 1) {
                 Felling.start(server, (ServerPlayer) player, now.pos(), now.tree().logs());
             }
         });
-        ServerTickEvents.END_SERVER_TICK.register(server -> Felling.tick());
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            Felling.tick();
+            if (server.getTickCount() % 100 == 0) server.getAllLevels().forEach(PlacedLogs::keep);
+        });
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> Felling.finish());
     }
 

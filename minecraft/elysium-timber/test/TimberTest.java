@@ -19,6 +19,7 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.*;
 
 /**
@@ -47,12 +48,12 @@ public final class TimberTest implements ModInitializer {
         try {
             if (ticks == 20) {
                 level = server.overworld(); player = FakePlayer.get(level);
-                for (int cx = (base.getX() - 40) >> 4; cx <= (base.getX() + 15 * GAP + 40) >> 4; cx++) for (int cz = (base.getZ() - 40) >> 4; cz <= (base.getZ() + 40) >> 4; cz++) level.setChunkForced(cx, cz, true);
+                for (int cx = (base.getX() - 40) >> 4; cx <= (base.getX() + 19 * GAP + 40) >> 4; cx++) for (int cz = (base.getZ() - 40) >> 4; cz <= (base.getZ() + 40) >> 4; cz++) level.setChunkForced(cx, cz, true);
                 player.setPos(base.getX() + 0.5, base.getY() + 3, base.getZ() + 0.5);
             }
             if (ticks > 20 && load[0] == 0) {
                 boolean ready = true;
-                for (int i = 0; i < 15 && ready; i++) for (int x : new int[]{-R, R}) for (int z : new int[]{-R, R}) for (int y : new int[]{-1, TALL}) ready &= level.isLoaded(plot(i).offset(x, y, z));
+                for (int i = 0; i < 19 && ready; i++) for (int x : new int[]{-R, R}) for (int z : new int[]{-R, R}) for (int y : new int[]{-1, TALL}) ready &= level.isLoaded(plot(i).offset(x, y, z));
                 if (ready) { load[0] = ticks; if (AGAIN) again(); else setUp(); }
                 else if (ticks > 2400) { check("land loaded", false, ""); end(server); }
             }
@@ -133,6 +134,24 @@ public final class TimberTest implements ModInitializer {
         { BlockPos p = next(); for (int y = 0; y < 5; y++) put(p.above(y), Blocks.SPRUCE_LOG); put(p.offset(8, 0, 0), Blocks.SPRUCE_LOG); check("placed logs are remembered", "placed by a player".equals(ElysiumTimber.refusal(level, p)), ""); }
         { BlockPos p = next(); grow("elysium_flora:european_beech_old", p, 51); int n = logs(p).size(); player.setGameMode(GameType.CREATIVE); hold(Items.DIAMOND_AXE); cut(p);
           later.add(() -> check("creative: down, no drops", logs(p).size() <= n * .05 && dropped(p) == 0, logs(p).size() + " left, " + dropped(p) + " dropped")); }
+        // Clay's case: part of the tree goes, the same blocks come back in the same spots as part of a build, then the rest is felled
+        { BlockPos p = next(); grow("elysium_flora:european_beech_old", p, 61); int n = logs(p).size(); List<BlockPos> back = new ArrayList<>();
+          for (int y = 1; y < 5; y++) if (level.getBlockState(p.above(y)).is(BlockTags.LOGS)) back.add(p.above(y));
+          List<Block> was = back.stream().map(q -> level.getBlockState(q).getBlock()).toList();
+          hold(Items.STONE_AXE); player.setShiftKeyDown(true); back.forEach(this::cut); player.setShiftKeyDown(false);
+          for (int i = 0; i < back.size(); i++) put(back.get(i), was.get(i));
+          BlockPos high = logs(p).stream().filter(q -> q.getY() > back.getLast().getY() && !back.contains(q)).min(Comparator.comparingInt(BlockPos::getY)).get();
+          hold(Items.STONE_AXE); cut(high); cut(p);
+          later.add(() -> check("logs put back where the tree had them stay", back.size() > 2 && back.stream().allMatch(q -> level.getBlockState(q).is(BlockTags.LOGS)), back.size() + " put back; " + n + " logs to " + logs(p).size())); }
+        { BlockPos p = next(); grow("minecraft:fancy_oak", p, 5); level.setBlock(p.west(), Blocks.PISTON.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.EAST), 3); level.setBlock(p.west(2), Blocks.REDSTONE_BLOCK.defaultBlockState(), 3);
+          BlockPos strip = p.above(2); level.setBlock(strip, Blocks.STRIPPED_OAK_LOG.defaultBlockState(), 3); BlockPos set = p.offset(10, 0, 0); level.setBlock(set, Blocks.OAK_LOG.defaultBlockState(), 3);
+          later.add(() -> { check("a log a piston moved is remembered", level.getBlockState(p.east()).is(BlockTags.LOGS) && "placed by a player".equals(ElysiumTimber.refusal(level, p.east())), level.getBlockState(p.east()));
+              check("so is a stripped one, and one set by a command", "placed by a player".equals(ElysiumTimber.refusal(level, strip)) && "placed by a player".equals(ElysiumTimber.refusal(level, set)), ""); }); }
+        { BlockPos p = next(); for (int i = 0; i < 40 && logs(p).size() < 4; i++) { level.setBlock(p, Blocks.OAK_SAPLING.defaultBlockState().setValue(SaplingBlock.STAGE, 1), 3); ((SaplingBlock) Blocks.OAK_SAPLING).advanceTree(level, p, level.getBlockState(p), RandomSource.create(i)); }
+          int n = logs(p).size(); hold(Items.STONE_AXE); cut(p); later.add(() -> check("a tree grown from a sapling falls", n > 3 && logs(p).isEmpty(), n + " to " + logs(p).size())); }
+        { BlockPos p = next(), q = p.above(2); grow("elysium_flora:european_beech_old", p, 71); int n = logs(p).size(); Block was = level.getBlockState(q).getBlock();
+          hold(Items.STONE_AXE); player.setShiftKeyDown(true); cut(q); player.setShiftKeyDown(false); put(q, was); hold(Items.STONE_AXE); cut(p.above(8)); cut(p);
+          later.add(() -> check("one log put back stays while the rest falls round it", level.getBlockState(q).is(was) && logs(p).size() < n * .2, n + " to " + logs(p).size())); }
     }
 
     private void cabin(BlockPos p, boolean byHand) {
@@ -147,6 +166,8 @@ public final class TimberTest implements ModInitializer {
 
     private void again() {
         BlockPos p = plot(12);
+        List<BlockPos> back = new ArrayList<>(); BlockPos tree = plot(14); for (int y = 1; y < 5; y++) if (level.getBlockState(tree.above(y)).is(BlockTags.LOGS)) back.add(tree.above(y));
+        check("so are logs put back into a tree, and one a piston moved", back.size() > 2 && back.stream().allMatch(q -> "placed by a player".equals(ElysiumTimber.refusal(level, q))) && "placed by a player".equals(ElysiumTimber.refusal(level, plot(15).east())), back.size());
         check("placed logs are remembered after a restart", "placed by a player".equals(ElysiumTimber.refusal(level, p)) && "placed by a player".equals(ElysiumTimber.refusal(level, p.offset(8, 0, 0))), ElysiumTimber.refusal(level, p));
     }
 }

@@ -192,6 +192,10 @@ public abstract class CubeWorld {
         return Math.max(getBrightness(LightLayer.SKY, pos) - skyDarken, getBrightness(LightLayer.BLOCK, pos));
     }
 
+    /** Told of every block that changes in a server's cubes after they were made, on the thread that changes it. */
+    public interface Listener { void changed(net.minecraft.server.level.ServerLevel level, BlockPos pos, BlockState old, BlockState state); }
+    @Nullable public static volatile Listener listener;
+
     /** Mirrors LevelChunk.setBlockState. Returns the replaced state, or null when nothing changed. */
     @Nullable public BlockState setBlockState(BlockPos pos, BlockState state, boolean moving) { return setBlockState(pos, state, moving, true); }
 
@@ -207,6 +211,7 @@ public abstract class CubeWorld {
         cube.reshaped = true;
         updateTop(pos, state);
         onStateStored(cube, pos, old, state);
+        if (listener != null && level instanceof net.minecraft.server.level.ServerLevel server) listener.changed(server, pos, old, state);
         boolean hadEntity = old.hasBlockEntity();
         // 1.21.5 split onRemove: the block entity's side effects (dropping a chest's items), then the block's own.
         if (!old.is(block) && hadEntity && !state.shouldChangedStateKeepBlockEntity(old)) {

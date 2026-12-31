@@ -17,8 +17,8 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * Cuts generated trees with a dolabra: -Dtimbertest=true with the play and reload boots and the whole pack.
  * -Dtimber.at="x,z x,z" names woods; every tree with a trunk within 24 blocks is tried, up to 12 in each.
- * With -Dtimber.cabin=true, play builds log cabins against trees at the first of them in a way the mod does not notice; remove
- * the world's placed_logs.dat, as if the mod were new, and reload looks for the cabins and cuts the trees beside them.
+ * With -Dtimber.cabin=true, play builds log cabins against trees there, each with part of the trunk cut and put back as a
+ * post, and reload cuts the trees beside them. Remove the world's placed_logs.dat in between, and they are from before the mod.
  */
 public class TimberTest extends SurvivalTest {
     /** Above Y 2047, where BlockPos.asLong wraps. */
@@ -87,15 +87,21 @@ public class TimberTest extends SurvivalTest {
         for (BlockPos trunk : trunks(c)) {
             if (lines.size() == 6) break;
             if (all.stream().anyMatch(p -> p.closerThan(trunk, 12))) continue;
+            // the upper trunk goes and comes back as a post of the build: the very block, where the tree had it
+            List<BlockPos> again = new ArrayList<>();
+            for (int y = 2; y < 5; y++) if (at(trunk.above(y)).is(BlockTags.LOGS)) again.add(trunk.above(y));
+            for (BlockPos p : again) on(() -> { BlockState was = level().getBlockState(p); level().setBlock(p, Blocks.AIR.defaultBlockState(), 3); return level().setBlock(p, was, 3); });
             StringBuilder line = new StringBuilder(trunk.getX() + "," + trunk.getY() + "," + trunk.getZ());
             for (BlockPos p : cabin(trunk)) if (on(() -> !level().getBlockState(p).blocksMotion() && level().setBlock(p, (p.getY() % 2 == 0 ? Blocks.OAK_LOG : Blocks.SPRUCE_LOG).defaultBlockState(), 3))) {
                 line.append(" ").append(p.getX()).append(",").append(p.getY()).append(",").append(p.getZ());
                 all.add(p);
             }
+            for (BlockPos p : again) { line.append(" ").append(p.getX()).append(",").append(p.getY()).append(",").append(p.getZ()); all.add(p); }
+            on(() -> level().setBlock(trunk.offset(3, 0, 2), Blocks.TORCH.defaultBlockState(), 3));
             lines.add(line.toString());
         }
         try { java.nio.file.Files.write(CABINS, lines); } catch (java.io.IOException e) { throw new java.io.UncheckedIOException(e); }
-        check("cabins stand", lines.size() > 1 && all.stream().noneMatch(this::placed), lines.size() + " cabins, " + all.size() + " logs, none remembered");
+        check("cabins stand", lines.size() > 1 && all.stream().allMatch(this::placed), lines.size() + " cabins, " + all.size() + " logs, all remembered, though no player put them there");
     }
 
     private void cabins() throws java.io.IOException {
@@ -103,7 +109,7 @@ public class TimberTest extends SurvivalTest {
             String[] v = w.split(",");
             return new BlockPos(Integer.parseInt(v[0]), Integer.parseInt(v[1]), Integer.parseInt(v[2]));
         }).toList()).toList();
-        int logs = 0, known = 0, stood = 0, single = 0, fell = 0, trunksPlaced = 0;
+        int logs = 0, known = 0, stood = 0, single = 0, fell = 0;
         for (List<BlockPos> cabin : cabins) {
             BlockPos trunk = cabin.get(0);
             List<BlockPos> walls = cabin.subList(1, cabin.size());
@@ -112,7 +118,6 @@ public class TimberTest extends SurvivalTest {
             run("gamemode survival");
             logs += walls.size();
             known += (int) walls.stream().filter(this::placed).count();
-            if (placed(trunk)) trunksPlaced++;
             int had = logs(trunk, 16, 6, 50).size();
             cut(walls.get(walls.size() / 2));
             ticks(30);
@@ -126,7 +131,6 @@ public class TimberTest extends SurvivalTest {
             log("   " + walls.size() + " wall logs, " + left + " left; the tree beside it lost " + gone);
         }
         check("cabins from before are known", known == logs, known + " of " + logs);
-        check("the trees beside them are not taken for builds", trunksPlaced == 0, trunksPlaced);
         check("cutting a wall takes one log", single == cabins.size(), single + " of " + cabins.size());
         check("no wall comes down with a tree", stood == logs - cabins.size(), stood + " of " + logs);
         log("   " + fell + " of " + cabins.size() + " trees beside a cabin fell");
