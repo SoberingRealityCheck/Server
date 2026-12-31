@@ -116,7 +116,7 @@ final class Drive {
         Vec3 p = train.carriages.getFirst().getLeadingPoint().getPosition(train.graph);
         // As if someone laid the next piece: Create then follows the old track ahead.
         if (moved % 20 == 0) for (BlockPos q : BlockPos.betweenClosed(BlockPos.containing(p).offset(-24, -5, -24), BlockPos.containing(p).offset(24, 5, 24)))
-            if (level.getBlockState(q).getBlock() instanceof ITrackBlock && walked.add(q.asLong()) && (q.getX() + q.getZ() * 3) % 9 == 0 && Create.RAILWAYS.trackNetworks.size() < 60) TrackPropagator.onRailAdded(level, q.immutable(), level.getBlockState(q));
+            if (level.getBlockState(q).getBlock() instanceof ITrackBlock && walked.add(q.asLong()) && Math.floorMod(q.getX() + q.getZ(), 7) == 0 && Create.RAILWAYS.trackNetworks.size() < 200) TrackPropagator.onRailAdded(level, q.immutable(), level.getBlockState(q));
         if (last != null) { double d = p.distanceTo(last); run += d; fastest = Math.max(fastest, d); stood = d < 0.01 ? stood + 1 : 0; }
         last = p; seen = p;
         if (moved++ % 100 == 0) Tour.log(String.format("train at %.1f %.1f %.1f after %d blocks, speed %.2f, derailed %b, waits %d", p.x, p.y, p.z, Math.round(run), train.speed, train.derailed, train.carriageWaitingForChunks));
