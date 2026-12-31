@@ -21,7 +21,6 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.storage.loot.LootTable;
 
-import java.util.Set;
 
 /**
  * elysium_atlas:folded_ground. The overworld as the Nether copied it: meadow, woods and cottages, right in
@@ -32,21 +31,20 @@ public final class FoldedGroundFeature extends Feature<NoneFeatureConfiguration>
 
     private static final ResourceKey<LootTable> LOOT =
             ResourceKey.create(Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath("elysium_atlas", "chests/folded_ground"));
-    private static final Set<Block> KEEP = Set.of(Blocks.BEDROCK, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICK_FENCE,
-            Blocks.NETHER_BRICK_STAIRS, Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.CHEST, Blocks.SPAWNER, Blocks.OBSIDIAN, Blocks.NETHER_PORTAL);
 
     @Override
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> ctx) {
         if (!NetherMap.active()) return false;
         WorldGenLevel level = ctx.level();
         int x0 = ctx.origin().getX() & ~15, z0 = ctx.origin().getZ() & ~15;
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int z = z0; z < z0 + 16; z++) for (int x = x0; x < x0 + 16; x++) HangingLand.column(level, p, x, z, false);
         FoldShape shape = null;
         for (int c = 0; c < 9 && shape == null; c++) shape = FoldedGrounds.get().at(x0 + c % 3 * 15 / 2, z0 + c / 3 * 15 / 2);
-        if (shape == null) return false;
+        if (shape == null) return true;
 
         byte[][] columns = shape.chunk(x0, z0);
         BlockState[] states = states();
-        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         for (int j = 0; j < 16; j++)
             for (int i = 0; i < 16; i++) {
                 byte[] col = columns[j * 16 + i];
@@ -56,7 +54,7 @@ public final class FoldedGroundFeature extends Feature<NoneFeatureConfiguration>
                     byte m = col[y - FoldShape.Y0];
                     p.set(x, y, z);
                     if (m == FoldShape.AIR) {
-                        if (y < ceil && !level.getBlockState(p).isAir()) set(level, p, Blocks.AIR.defaultBlockState());
+                        if (y >= NetherMap.LAVA_Y && y < ceil && !level.getBlockState(p).isAir()) set(level, p, Blocks.AIR.defaultBlockState());
                         continue;
                     }
                     set(level, p, states[m]);
@@ -143,6 +141,6 @@ public final class FoldedGroundFeature extends Feature<NoneFeatureConfiguration>
     }
 
     private static void set(WorldGenLevel level, BlockPos p, BlockState s) {
-        if (!KEEP.contains(level.getBlockState(p).getBlock())) level.setBlock(p, s, 2);
+        NetherRoof.set(level, p, s);
     }
 }

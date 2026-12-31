@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "S": "minecraft:resin_brick",
+    "C": "minecraft:copper_ingot",
+    "R": "minecraft:redstone",
+    "H": "minecraft:phantom_membrane"
+  },
+  "pattern": [
+    "SCS",
+    "RHR",
+    "SCS"
+  ],
+  "result": {
+    "id": "elysium_walkers:connector_block",
+    "count": 1
+  }
+}

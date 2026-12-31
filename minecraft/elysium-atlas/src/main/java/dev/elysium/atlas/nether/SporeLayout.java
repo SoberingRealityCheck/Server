@@ -108,7 +108,7 @@ public final class SporeLayout {
     private void shape(Random r, SporeFields.Field f, double area) {
         int pits = (int) Math.round((2 + r.nextInt(4)) * area);
         for (int k = 0, tries = 0; k < pits && tries < 40; tries++) {
-            Spot c = pick(r, f, 0.15, 0.68);
+            Spot c = pick(r, f, 0, 0.95);
             double radius = 9 + r.nextDouble() * 12;
             if (swells.stream().anyMatch(w -> Math.hypot(c.x() - w.x(), c.z() - w.z()) < w.radius() + radius + 6)) continue;
             swells.add(new Swell(c.x(), c.z(), radius, -(6 + r.nextDouble() * 6), r.nextDouble() * 6.3));
@@ -124,7 +124,7 @@ public final class SporeLayout {
         }
         int mounds = (int) Math.round((5 + r.nextInt(6)) * area);
         for (int k = 0, tries = 0; k < mounds && tries < 60; tries++) {
-            Spot c = pick(r, f, 0, 0.72);
+            Spot c = pick(r, f, 0, 0.95);
             double radius = 9 + r.nextDouble() * 17;
             if (swells.stream().anyMatch(w -> w.rise() < 0 && Math.hypot(c.x() - w.x(), c.z() - w.z()) < w.radius() * 1.3 + radius)) continue;
             swells.add(new Swell(c.x(), c.z(), radius, 3 + r.nextDouble() * radius * 0.35, r.nextDouble() * 6.3));
@@ -141,7 +141,7 @@ public final class SporeLayout {
         Kind favourite = Kind.values()[r.nextInt(3)];          // shelves are too busy to dominate
         int colour = r.nextInt(4);
         double loyalty = 0.35 + r.nextDouble() * 0.35;
-        double area = f.radius() * f.radius() / (150.0 * 150.0);     // counts scale with the field
+        double area = 1.6 * f.radius() * f.radius() / (150.0 * 150.0);     // counts scale with the field
 
         shape(r, f, area);
         // the elder, somewhere near the middle and on firm ground
@@ -156,7 +156,7 @@ public final class SporeLayout {
         // stands: each has one main kind and colour, so the field reads as groves and clearings
         int stands = (int) Math.round((5 + r.nextInt(4)) * area);
         for (int s = 0; s < stands; s++) {
-            Spot c = pick(r, f, 0.1, 0.72);
+            Spot c = pick(r, f, 0, 0.98);
             Kind kind = r.nextDouble() < loyalty ? favourite : Kind.values()[r.nextInt(Kind.values().length)];
             int tone = r.nextDouble() < loyalty ? colour : r.nextInt(4);
             int n = 2 + r.nextInt(5);
@@ -174,7 +174,7 @@ public final class SporeLayout {
                     case SHELF -> 4 + r.nextDouble() * 5;
                 };
                 double stem = 1.2 + h / 22.0 + r.nextDouble();
-                if (top < 8 || f.depth(p.x(), p.z()) + (size + 6) / f.radius() > 0.93 || crowded(p, stem + 6)) continue;
+                if (top < 8 || crowded(p, stem + 6)) continue;
                 double lean = mine == Kind.BELL ? h * 0.22 : h * 0.1;
                 double a = r.nextDouble() * 6.3;
                 shrooms.add(new Shroom(mine, p.x(), p.z(), h, size, stem, Math.cos(a) * lean * r.nextDouble(),
@@ -186,7 +186,7 @@ public final class SporeLayout {
         // young ones filling the gaps unevenly
         int young = (int) Math.round((25 + r.nextInt(25)) * area);
         for (int k = 0; k < young; k++) {
-            Spot p = pick(r, f, 0, 0.9);
+            Spot p = pick(r, f, 0, 1);
             if (crowded(p, 4)) continue;
             Kind kind = Kind.values()[r.nextInt(3)];
             int h = 3 + r.nextInt(6);
@@ -196,7 +196,7 @@ public final class SporeLayout {
         // fairy rings of puffs: step on one to be thrown up
         int rings = 3 + r.nextInt(4);
         for (int k = 0, tries = 0; k < rings && tries < 60; tries++) {
-            Spot c = pick(r, f, 0, 0.75);
+            Spot c = pick(r, f, 0, 0.98);
             double radius = 3 + r.nextDouble() * 5;
             if (crowded(c, radius + 2)) continue;
             int n = 4 + r.nextInt(6);
@@ -209,12 +209,12 @@ public final class SporeLayout {
         }
         int clumps = (int) Math.round((10 + r.nextInt(10)) * area);
         for (int k = 0; k < clumps; k++) {
-            Spot c = pick(r, f, 0, 0.85);
+            Spot c = pick(r, f, 0, 1);
             if (!crowded(c, 3)) buttons.add(c);
         }
         int n = 3 + r.nextInt(4);
         for (int k = 0, tries = 0; k < n && tries < 60; tries++) {
-            Spot c = pick(r, f, 0, 0.7);
+            Spot c = pick(r, f, 0, 0.95);
             if (crowded(c, 4)) continue;
             herds.add(c);
             k++;
@@ -222,10 +222,24 @@ public final class SporeLayout {
         thread(r);
     }
 
+    /** Asked about a place and the room something needs about it. */
+    public interface Room { boolean at(int x, int z, double margin); }
+
+    /** Drops whatever has no room where it was drawn, and the elder where this grove is to have none. */
+    public void keep(Room room, boolean elder) {
+        shrooms.removeIf(s -> s.elder() && !elder || !room.at(s.x(), s.z(), s.height() < 9 ? 5 : s.cap() + 10));
+        swells.removeIf(w -> !room.at(w.x(), w.z(), w.radius() + 10));
+        puffs.removeIf(p -> !room.at(p.x(), p.z(), 10));
+        buttons.removeIf(p -> !room.at(p.x(), p.z(), 5));
+        herds.removeIf(p -> !room.at(p.x(), p.z(), 12));
+        trunks.removeIf(t -> pit((t.x1() + t.x2()) / 2, (t.z1() + t.z2()) / 2) == null);
+        threads.removeIf(t -> !room.at(t.a().x(), t.a().z(), 12) || !room.at(t.b().x(), t.b().z(), 12));
+    }
+
     /** Several caps from one foot, leaning apart like a candelabrum. */
     private void cluster(Random r, SporeFields.Field f, Spot foot, Kind kind, int tone) {
         int top = room(f, foot, 18);
-        if (top < 14 || f.depth(foot.x(), foot.z()) > 0.65 || crowded(foot, 8)) return;
+        if (top < 14 || crowded(foot, 8)) return;
         int heads = 3 + r.nextInt(4);
         double turn = r.nextDouble() * 6.3;
         for (int i = 0; i < heads; i++) {

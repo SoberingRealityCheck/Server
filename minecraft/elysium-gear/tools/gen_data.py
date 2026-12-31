@@ -29,6 +29,57 @@ data("recipe/carbon_glider", {
         "minecraft:rarity": "rare",
     }},
 })
+# Carbon Leather: Tattered Leather with the same template. Only the components change, so dye, wear, trim and enchantments
+# stay. Its name differs from Matcha's, which keeps Matcha's own item updates away from it.
+# piece: item, slot, armor (Sturdy Leather has 2 5 3 2, iron 2 6 5 2), name, attribute, what it does
+LEATHER = {
+    "mask": ("helmet", "head", 2, "Carbon Leather Mask", ("oxygen_bonus", 3), ["Breath lasts four times as long underwater."]),
+    "pauldron": ("chestplate", "chest", 6, "Carbon Leather Pauldron", None, ["Sneak in the air to grip a wall", "and slide down it."]),
+    "trousers": ("leggings", "legs", 4, "Carbon Leather Trousers", ("water_movement_efficiency", 0.66), ["Wade and swim faster."]),
+    "boots": ("boots", "feet", 2, "Carbon Leather Boots", None, ["Sprint in the air beside a wall and hold", "toward it to run along it.", "Jump in the air to kick off a wall.",
+        "Never the same wall twice in a row."]),
+}
+SAFE_FALL, WEAR = 3, 800
+LEATHER_NAMES = {}
+for piece, (item, slot, armor, name, extra, says) in LEATHER.items():
+    key = f"item.elysium_gear.carbon_leather_{piece}"
+    LEATHER_NAMES |= {key: name, **{f"{key}.lore{i}": line for i, line in enumerate(says, 1)}}
+    stats = [("armor", armor), ("safe_fall_distance", SAFE_FALL)] + ([extra] if extra else [])
+    plain = {"italic": False}
+    data(f"recipe/carbon_leather_{piece}", {
+        "type": "minecraft:smithing_transform",
+        "template": TEMPLATE, "base": f"minecraft:leather_{item}", "addition": FIBER,
+        "result": {"id": f"minecraft:leather_{item}", "components": {
+            "minecraft:item_name": {"translate": key},
+            "minecraft:item_model": f"{GEAR}carbon_leather_{piece}",
+            "minecraft:equippable": {"slot": slot, "asset_id": GEAR + "carbon_leather"},
+            "minecraft:custom_data": {"elysium_carbon": True},
+            "minecraft:rarity": "rare",
+            "minecraft:max_damage": WEAR,
+            "minecraft:repairable": {"items": FIBER},
+            "minecraft:attribute_modifiers": [
+                {"type": f"minecraft:{stat}", "id": f"elysium_gear:carbon_leather_{piece}", "amount": amount,
+                 "operation": "add_value", "slot": slot} for stat, amount in stats],
+            "minecraft:tooltip_display": {"hidden_components": ["minecraft:attribute_modifiers"]},
+            # the first two lines are Matcha's own, with its icons
+            "minecraft:lore": [
+                {"translate": "desc.kleispack.armour", "with": [str(armor)], "color": "dark_green", **plain},
+                {"translate": "desc.kleispack.fall_height_attribute", "with": [str(SAFE_FALL)], "color": "dark_green", **plain},
+                *({"translate": f"{key}.lore{i}", "color": "gray", **plain} for i in range(1, len(says) + 1))],
+        }},
+    })
+    tint = [{"type": "minecraft:dye", "default": -6265536}]
+    write(f"assets/elysium_gear/items/carbon_leather_{piece}.json",
+          {"model": {"type": "minecraft:model", "model": f"elysium_gear:item/carbon_leather_{piece}", "tints": tint}})
+    # Matcha's own leather under our carbon; the mask is ours, as in elysium-armor
+    under = {"mask": ["elysium_gear:item/carbon_leather_mask_base"], "boots": ["minecraft:item/leather_boots"]}.get(
+        piece, [f"minecraft:item/leather_{item}", f"minecraft:item/leather_{item}_overlay"])
+    write(f"assets/elysium_gear/models/item/carbon_leather_{piece}.json", {"parent": "minecraft:item/generated",
+          "textures": {f"layer{i}": t for i, t in enumerate([*under, f"elysium_gear:item/carbon_leather_{piece}"])}})
+# worn without elysium-armor, or by a child: plain leather
+look = [{"texture": "minecraft:leather", "dyeable": {"color_when_undyed": -6265536}}, {"texture": "minecraft:leather_overlay"}]
+write("assets/elysium_gear/equipment/carbon_leather.json", {"layers": {"humanoid": look, "humanoid_leggings": look}})
+
 # templates copy like vanilla ones, so one find is enough for a group of friends
 data("recipe/glider_upgrade_template_copy", {
     "type": "minecraft:crafting_shaped", "category": "misc",
@@ -58,6 +109,8 @@ def unlock(recipe, item, ns="elysium_gear"):
 
 
 unlock("carbon_glider", TEMPLATE)
+for piece in LEATHER:
+    unlock(f"carbon_leather_{piece}", TEMPLATE)
 unlock("glider_upgrade_template_copy", TEMPLATE)
 unlock("grappling_hook", FIBER)
 unlock("longshot_book", FIBER)
@@ -104,10 +157,10 @@ data("tags/entity_type/emp_targets", {"values": [
 write("assets/elysium_gear/lang/en_us.json", {
     "item.elysium_gear.carbon_fiber": "Carbon Fiber",
     "item.elysium_gear.thinking_machine": "Thinking Machine",
-    "item.elysium_gear.glider_upgrade_template": "Glider Upgrade Template",
-    "item.elysium_gear.glider_upgrade_template.applies_to": "Glider",
+    "item.elysium_gear.glider_upgrade_template": "Carbon Upgrade Template",
+    "item.elysium_gear.glider_upgrade_template.applies_to": "Glider, Tattered Leather",
     "item.elysium_gear.glider_upgrade_template.ingredients": "Carbon Fiber",
-    "item.elysium_gear.glider_upgrade_template.base_slot": "Add a glider",
+    "item.elysium_gear.glider_upgrade_template.base_slot": "Add a glider or a Tattered Leather piece",
     "item.elysium_gear.glider_upgrade_template.addition_slot": "Add carbon fiber",
     "item.elysium_gear.carbon_glider": "Carbon Fiber Glider",
     "item.elysium_gear.grappling_hook": "Grappling Hook",
@@ -122,6 +175,7 @@ write("assets/elysium_gear/lang/en_us.json", {
     "item.elysium_gear.grappling_hook.lore2": "Jump to sling off. Sneak to drop.",
     "item.elysium_gear.carbon_fiber.lore1": "Old world weave. City stashes and downed robots.",
     "item.elysium_gear.thinking_machine.lore1": "It still hums. Found deep in city stashes.",
+    **LEATHER_NAMES,
     "message.elysium_gear.shield_down": "Force shield spent",
     "message.elysium_gear.shield_ready": "Force shield ready",
 })
