@@ -474,15 +474,24 @@ block with deciduous species in a region, the evergreen is moved to an evergreen
 (`<plant>__<block>` features). Cherry leaves stay untinted. The season comes from Ecliptic Seasons, two solar terms to a subseason; tropical regions
 are mid wet at midsummer. Without Ecliptic the palettes show mid summer.
 
-## Regional rain
+## Regional weather
 
-Ecliptic Seasons runs one rain timer for the whole overworld. `RegionRain` decides which regions take part in each
-rain: per day-long window (24000 ticks) a variant region is wet or dry, wet with the chance in
-`region_rain.json` for that month (`bake/region_rain.py`). `RegionRainMixin` gates `Level.precipitationAt` on both
-sides (region looked up from `ecoregions.bin`) and scales the client's rain level (sky darkening, sound, shader `rainStrength`), eased over five seconds at
-borders. Server and client compute the same answer from game time and position. It only acts in worlds with variant
-biomes. Ecliptic's snow depth is per biome: a sitting-out region's variant biomes stop taking the parent's
-weather, so snow stays frozen there. Biomes without a region (rivers, caves, shores) build it up on every storm.
+The overworld has one clock: 10 to 25 minutes of a wet spell, then 8 to 40 dry (`WeatherClockMixin`; Ecliptic Seasons'
+own clock is off, `UseSolarWeather = false`, because with our 3,000 biomes it left about 6 to 9% of the time wet, with
+hardly any thunder). During a wet spell `RegionRain.draw` gives each region rain or snow, a thunderstorm, a dust storm,
+a dry thunderstorm (lightning, no rain, bolts that set nothing alight) or nothing. A region draws again every 15 minutes
+at its own moment, with the month's odds from `region_weather.json` (`bake/region_weather.py`, which explains them).
+Rain also draws a strength, and one storm in four is a bad one: very dark, with monsters out by day. The rest only
+look and sound the part, or a Gulf Coast summer would have monsters every afternoon. Server and client compute the same answer from game time and position, so nothing is sent.
+It only acts in worlds with variant biomes.
+
+The game asks the whole world for its weather, so anything local has to ask `RegionRain.at(level, pos)`: precipitation,
+monsters by day, burning undead, sleeping in a storm, lightning and Channeling do. `level.isThundering()` is true on the
+server only after `/weather thunder`, which turns all rain into thunderstorms; on a client both answer for the player.
+Ecliptic's snow depth is per biome: a variant gains snow only when its own region gets some. Biomes without a region
+(rivers, caves, shores) build it up in every wet spell.
+
+`-Dearthtest.weather=true` (experiments/playable) counts a simulated year.
 
 ## Distant Horizons SeedGen
 

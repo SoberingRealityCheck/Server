@@ -28,6 +28,7 @@ public final class DustStorm {
     private static final float[] TAN = {0.76f, 0.63f, 0.45f};
 
     private static float dust, veil, before;
+    private static boolean dryThunder;
     private static final float[] color = TAN.clone();
     private static final float[][] soil = new float[ACROSS * ACROSS][];
     private static final boolean[] dry = new boolean[ACROSS * ACROSS];
@@ -40,7 +41,8 @@ public final class DustStorm {
     static void tick(Minecraft game) {
         ClientLevel level = game.level;
         if (level == null || game.player == null) {
-            RegionRain.localShare = 1;
+            RegionRain.localShare = RegionRain.localThunder = 1;
+            dryThunder = false;
             dust = veil = before = 0;
             ground = Double.NaN;
             java.util.Arrays.fill(soil, null);
@@ -49,23 +51,27 @@ public final class DustStorm {
         }
         if (game.isPaused()) return;
         BlockPos at = game.player.blockPosition();
-        boolean reached = RegionRain.reaches(level, at);
+        RegionRain.Kind kind = RegionRain.at(level, at);
+        boolean reached = kind.wet();
         float storm = RegionRain.dust(level, at);
+        dryThunder = kind == RegionRain.Kind.DRY_THUNDER;
         // over about five seconds, so borders fade
-        RegionRain.localShare += Math.clamp((reached || storm > 0 ? 1 : 0) - RegionRain.localShare, -EASE, EASE);
+        int here = RegionRain.regionAt(level, at);
+        float share = RegionRain.strength(level, here, kind), dark = !kind.stormy() ? 0 : RegionRain.severe(level, here) ? 1 : 0.45f;
+        RegionRain.localShare += Math.clamp(share - RegionRain.localShare, -EASE, EASE);
+        RegionRain.localThunder += Math.clamp(dark - RegionRain.localThunder, -EASE, EASE);
 
         look(level, at);
         // Where the rain does come, desert stays dry under it and blows too, less without thunder.
         float bare = 0;
-        if (reached && level.isRaining()) {
-            int region = RegionRain.regionAt(level, at);
-            if (region != RegionRain.NOWHERE) {
+        if (reached) {
+            if (here != RegionRain.NOWHERE) {
                 int n = 0;
                 for (boolean one : dry) if (one) n++;
-                bare = Mth.clamp(1.5f * n / dry.length - 0.25f, 0, 1) * RegionRain.dustiness(level, region);
+                bare = Mth.clamp(1.5f * n / dry.length - 0.25f, 0, 1) * RegionRain.dustiness(level, here);
             }
         }
-        float thick = storm > 0 ? storm : bare * (level.isThundering() ? 0.9f : 0.45f);
+        float thick = storm > 0 ? storm : bare * (kind == RegionRain.Kind.THUNDER ? 0.9f : 0.45f);
         before = dust;
         dust += Math.clamp(thick - dust, -EASE, EASE);
         veil += Math.clamp((storm > 0 ? 1 : bare) - veil, -EASE, EASE);
@@ -120,6 +126,9 @@ public final class DustStorm {
 
     /** What is left of the rain for a shader pack, which would draw a rainy sky over the dust. */
     public static float rainLeft() { return 1 - veil; }
+
+    /** Clouds and lightning overhead, and no rain that lands: a shader pack must not wet the ground. */
+    public static boolean dryThunder() { return dryThunder; }
 
     public static Vector4f uniform() {
         ClientLevel level = Minecraft.getInstance().level;
