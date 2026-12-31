@@ -213,13 +213,19 @@ final class Finds {
         return best;
     }
 
-    /** Open ground in a town, well away from any building, street or bridge: once a park or a yard. Null if it isn't. */
-    private BlockPos park(int x, int z) {
+    /** Open ground in a town, well away from any building, street or bridge: once a park or a yard. */
+    boolean open(int x, int z) {
         Tile t = towns.tile(0, x, z);
-        if (t.level < 0) return null;
-        int at = t.at(x, z), y = ruins.ground(x, z);
+        if (t.level < 0) return false;
+        int at = t.at(x, z);
         if (t.who != null && t.who[at] != 0 || t.edge != null && t.edge[at] != -128 && t.edge[at] > -24 || t.way != null && t.way[at] != 0 || t.deck != null && t.deck[at] != Short.MIN_VALUE
-                || t.under != null && t.under[at] != 0 || t.wreck(at) != null || ruins.wet(x, z)) return null;
+                || t.under != null && t.under[at] != 0 || t.wreck(at) != null || ruins.wet(x, z)) return false;
+        return true;
+    }
+
+    private BlockPos park(int x, int z) {
+        if (!open(x, z)) return null;
+        int y = ruins.ground(x, z);
         // The engine only lays a cube that something of the town reaches.
         if (towns.top(x >> 4 << 4, z >> 4 << 4, (x >> 4 << 4) + 15, (z >> 4 << 4) + 15) < y) return null;
         for (int k = 0; k < 4; k++) if (Math.abs(ruins.ground(x + (k == 0 ? 3 : k == 1 ? -3 : 0), z + (k == 2 ? 3 : k == 3 ? -3 : 0)) - y) > 1) return null;
