@@ -1,5 +1,6 @@
 """Twelfth round: the other nine sets, built like v11. Cloth makes the outline, one side carries the weight, metal sits where a fight needs it."""
 from v11 import *
+from v11 import BLK
 from v9 import IRON,GLD,DIA,ELE,ADA,MOS,MUSH,SAD,MUST,OCH,SNOW,SLA,SOOT,WINE,NIT,dots,fade,mailp,briar,cap
 def worn(p,t=.22,d=(150,138,120)):
     """an older, dustier version of a palette"""
@@ -224,20 +225,21 @@ def cropcloth(k,w,h,rng,pal,burn):
             elif y>=lim-1.3:a[y,x,:3]=burn[2+(x%2)]
     return a
 def diamond():
-    """Climber, from the high passes: a cut-crystal helmet shaped like a bear's head, a white pelt at the neck, a coil of rope, cut blue shards on one shoulder, furred boots."""
+    """Climber, from the high passes: a plain crystal bear mask in a fur hood, a coil of rope, cut blue shards on one shoulder, furred boots."""
     f=G(10);body(f,shirt=SLA[1:6],pants=SLA[0:5]);f.as_('H')
     fr=lambda c=(0,1,0,0):fur(SNOW,mid=4.3,cut=c);dm=lambda c=None,m=3.4,se=():edge(form(DIA,seams=se,mid=m,power=3.6,hi=(.45,.3),cut=c),DIA[6])
-    # skull in two plates, a bear's face over the front with holes for the eyes, muzzle, round ears, pelt behind
-    f.box('head',-4.75,24.6,-4.8,4.75,32.8,4.6,hand(['........']*8,DIA,form(DIA,seams=(.45,),tw=8,th=8,hi=(.45,.5),mid=3)));f.box('head',-3.4,32.6,-4,3.4,33.7,3.4,form(DIA,mid=3.8,power=2.4))
-    f.box('head',-5,24,4.7,5,33,5.3,hand(['2256666522','2566666652','4556666554','6643553466','3111441113','33..44..33','4455555544','2444444442','1233333321'],DIA,form(DIA,mid=3.4)),faces='FRLTD')
-    for s in(1,-1):f.box('head',*((.7,28.2,5.1,4.4,29.4,5.7) if s>0 else(-4.4,28.2,5.1,-.7,29.4,5.7)),form(DIA,mid=5.4,power=2),r=[('z',14*s)],piv=(s*.7,28.6,5))
-    f.box('head',-2.6,24,5.1,2.6,27,6.1,hand(['56kk65','677776','567765'],SNOW,form(SNOW,mid=5,power=1.6),{'k':SLA[0]}))
-    f.box('head',-1.9,23.1,4.9,1.9,24.2,5.8,hand(['7447'],SNOW,form(SNOW,mid=3)))
+    # a mask made the way Hepatizon's is: two halves folded on the nose, a torn outline, slanted dark eyes; blunt and broad where the coyote is narrow
+    # around it a hood of slate fur with a thick white ruff
+    f.box('head',-4.8,24,-4.9,4.8,32.8,4.4,lambda k,w,h,rng:cl(SLA,mid=2.4)('F',w,h,rng) if k=='F' else fur(SLA,mid=4,cut=(0,))(k,w,h,rng))
+    f.box('head',-3.6,32.5,-4.2,3.6,33.8,3.4,fur(SLA,mid=4.6))
+    f.box('head',-5.4,32,2.9,5.4,34.3,5,fr((0,1,0,0,1)),r=[('x',-5)],piv=(0,33,4));f.box('head',-4.6,22.6,3,4.6,24.4,5,fr((0,1,1,0)))
+    M_=['..4556','.44567','344567','4kk467','33kk57','233457','.33467','..3467','..2356','...245']
     for s in(1,-1):
-        f.box('head',s*3.6-1.5,31.8,1.6,s*3.6+1.5,34.4,3.2,hand(['.66.','6776','6336'],DIA,form(DIA,mid=4)),r=[('z',-10*s)],piv=(s*3.7,32,1.4))
-        f.box('head',*((4.7,23.8,-1,5.3,29.2,4.8) if s>0 else(-5.3,23.8,-1,-4.7,29.2,4.8)),dm([0,1,0,0,1,2],3.2),r=[('z',4*s)],piv=(s*4.8,29.2,0))
-    f.box('head',-4.7,23.4,-4.7,4.7,25.6,4.4,cl(SLA,mid=3.4))
-    f.box('head',-5,24,-5.4,5,28.6,-4.6,fr((1,0,2,0,1,0)),r=[('x',4)],piv=(0,28.6,-4.8))
+        g=lambda k,w,h,rng,s=s:hand(M_ if s<0 else [r[::-1] for r in M_],DIA,None,{'k':BLK})('F',w,h,rng) if k in'FB' else base(1,1)
+        x0,x1=(0,5.5) if s>0 else(-5.5,0);f.box('head',x0,23.3,5.35,x1,33.1,5.8,g,r=[('y',17*s)],piv=(0,28,5.8),faces='FB')
+        f.box('head',s*3.7-1,31.4,5,s*3.7+1,33.8,5.6,hand(['56','45','34'] if s>0 else['65','54','43'],DIA,form(DIA,mid=3.4)),r=[('z',-12*s),('x',-8)],piv=(s*3.7,31.4,5.3))
+        f.box('head',*((4.5,23.4,2.9,6,32.8,5) if s>0 else(-6,23.4,2.9,-4.5,32.8,5)),fr((0,1)),r=[('z',2*s)],piv=(s*4.8,32.6,3.5))
+    f.box('head',-5,23.2,-5.5,5,25.4,-4.6,fr((0,1,0,1,1)),r=[('x',3)],piv=(0,25.4,-4.8))
     f.as_('C');coat(f,SLA,mid=3.4,lo=13.8,cut=(0,));ic=lambda c=None,m=3.4:edge(form(DIA,mid=m,power=4.4,hi=(.4,.3),cut=c),DIA[6])
     f.box('body',-3.9,17,2.4,3.9,22.8,3.6,hand(['35677642','24677653','14566543','35542467','24431356','.332024.'],DIA,form(DIA)));f.box('body',-2.3,14.6,2.5,2.3,19.2,3.5,hand(['56776','45665','34554','23443','66666'],DIA,form(DIA)),r=[('z',-45)],piv=(0,16.9,3))
     f.box('body',-4,17.8,-3,4,22.8,-2.3,ic(None));f.box('body',-3.2,14.6,-2.95,3.2,18.4,-2.2,ic([2,1,0,0,1,2]))
