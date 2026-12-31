@@ -321,3 +321,7 @@ if __name__ == "__main__":
             g.TEX_W = 2048 if name == "colossus" else 512
             m.MACHINES = {name: make}
             m.export()
+            if name == "colossus":          # 256 of its 650 colors, no pixel far off, at a fifth of the size
+                from PIL import Image
+                for f in (Path(__file__).resolve().parent.parent / "src/main/resources/assets/elysium_robots/textures/entity").glob("colossus_[0-5].png"):
+                    Image.open(f).convert("RGBA").quantize(256, method=2).save(f, optimize=True)

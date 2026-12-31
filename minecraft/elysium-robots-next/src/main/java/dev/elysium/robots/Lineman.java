@@ -99,6 +99,13 @@ public class Lineman extends Machine implements Part.Body {
         return true;
     }
 
+    /** Whether there is enough to swing from over a spot. */
+    static boolean beams(ServerLevel l, BlockPos floor) {
+        int n = 0;
+        for (BlockPos p : BlockPos.betweenClosed(floor.offset(-7, 5, -7), floor.offset(7, 17, 7))) if (hold(l, p) && ++n >= 12) return true;
+        return false;
+    }
+
     private static Vec3 under(BlockPos p) { return new Vec3(p.getX() + 0.5, p.getY() - 0.05, p.getZ() + 0.5); }
 
     /** The hold within reach that brings it nearest to a spot, not one it has just left. */

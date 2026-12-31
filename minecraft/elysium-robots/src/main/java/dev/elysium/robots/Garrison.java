@@ -36,7 +36,7 @@ final class Garrison {
 
     private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(ElysiumRobots.ID);
     /** A cleared place stays cleared for this long. */
-    private static final long REPLACE = 20 * 60 * 30;
+    static final long REPLACE = 20 * 60 * 30;
     private static net.minecraft.server.MinecraftServer server;
     private static List<Post> stations;
     private static boolean towns;
@@ -75,7 +75,7 @@ final class Garrison {
      * or the time from which a new one may stand in for one that is gone. So each is placed once, however little of the
      * building is loaded, and as far off as the game moves things.
      */
-    private static final class Roster extends SavedData {
+    static final class Roster extends SavedData {
         static final long ALIVE = Long.MAX_VALUE;
         private static final Codec<Roster> CODEC = Codec.unboundedMap(Codec.STRING, Codec.LONG.listOf()).xmap(Roster::new, r -> {
             Map<String, List<Long>> out = new HashMap<>();
@@ -92,7 +92,7 @@ final class Garrison {
         }
     }
 
-    private static Roster roster(ServerLevel level) { return level.getDataStorage().computeIfAbsent(Roster.TYPE); }
+    static Roster roster(ServerLevel level) { return level.getDataStorage().computeIfAbsent(Roster.TYPE); }
 
     /** A machine of a post was destroyed or left it: another comes after a while. */
     static void gone(Level level, BlockPos post, int slot) {
