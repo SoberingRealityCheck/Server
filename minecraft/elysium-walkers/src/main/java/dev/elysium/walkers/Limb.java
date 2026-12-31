@@ -138,6 +138,9 @@ final class Limb {
         return easy[k] != was;
     }
 
+    /** Turns one joint about one of its axes (upright, sideways, bending) to exactly this angle. */
+    void set(int part, int axis, double to) { angle[part * 3 + axis] = to; pose(); }
+
     Built saved() { return new Built(built.parts(), built.joints(), built.modes(), built.foot(), built.sole(), built.tip(), holds, java.util.Arrays.stream(easy).boxed().toList()); }
 
     private void pose() {

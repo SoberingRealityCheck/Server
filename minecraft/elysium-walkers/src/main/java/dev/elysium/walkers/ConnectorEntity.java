@@ -103,22 +103,8 @@ public final class ConnectorEntity extends BlockEntity implements BlockEntitySub
         catch (Blueprint.Wrong e) { return e.why; }
 
         List<Limb.Built> made = new ArrayList<>();
-        for (List<Blueprint.Part> limb : plan.limbs) {
-            List<BlockPos> feet = plan.feet(limb);
-            List<Vec3> sole = new ArrayList<>();
-            double half = 0;
-            if (!feet.isEmpty() && limb.size() > 1) {
-                int low = feet.stream().mapToInt(BlockPos::getY).min().orElseThrow();
-                List<BlockPos> under = feet.stream().filter(p -> p.getY() == low).toList();
-                double x = under.stream().mapToInt(BlockPos::getX).average().orElseThrow(), z = under.stream().mapToInt(BlockPos::getZ).average().orElseThrow();
-                sole.add(new Vec3(x - worldPosition.getX(), low - worldPosition.getY() - 0.5, z - worldPosition.getZ()));
-                for (BlockPos p : under) half = Math.max(half, Math.max(Math.abs(p.getX() - x), Math.abs(p.getZ() - z)));
-                half += 0.35;
-            }
-            made.add(new Limb.Built(limb.stream().map(p -> assemble(level, p.joint(), p.blocks()).getUniqueId()).toList(),
-                    limb.stream().map(p -> Vec3.atLowerCornerOf(p.joint().subtract(worldPosition))).toList(),
-                    limb.stream().map(p -> p.mode().ordinal()).toList(), sole, half, tip(limb.getLast()), sole.isEmpty() && tip(limb.getLast()).y >= limb.getFirst().joint().getY() - worldPosition.getY(), List.of()));
-        }
+        for (List<Blueprint.Part> limb : plan.limbs)
+            made.add(plan.measure(limb, worldPosition, () -> limb.stream().map(p -> assemble(level, p.joint(), p.blocks()).getUniqueId()).toList()));
         BlockPos was = worldPosition;
         ServerSubLevel body = assemble(level, was, plan.body);
         if (level.getBlockEntity(body.getPlot().getCenterBlock()) instanceof ConnectorEntity core) {
@@ -128,12 +114,6 @@ public final class ConnectorEntity extends BlockEntity implements BlockEntitySub
         }
         level.playSound(null, was, net.minecraft.sounds.SoundEvents.PISTON_EXTEND, net.minecraft.sounds.SoundSource.BLOCKS, 0.8F, 0.6F);
         return Component.translatable("message.elysium_walkers.standing", made.stream().filter(b -> !b.foot().isEmpty()).count());
-    }
-
-    /** The block furthest from the last joint, which is what a hand or a tool is fixed to. */
-    private Vec3 tip(Blueprint.Part last) {
-        BlockPos far = last.blocks().stream().max(java.util.Comparator.comparingDouble(p -> p.distSqr(last.joint()))).orElse(last.joint());
-        return Vec3.atLowerCornerOf((far.equals(last.joint()) ? far.below() : far).subtract(worldPosition));
     }
 
     private static ServerSubLevel assemble(ServerLevel level, BlockPos anchor, Set<BlockPos> blocks) {
