@@ -120,8 +120,9 @@ contours with shaded slopes, inked water, a ragged explored edge, and small draw
 - The Nether is sketched too (`SketchPainter.Page.NETHER`): red chalk for lava, pencil dust for ground, and the overworld's
   own ink line between them. Its coasts are the overworld's, and somebody who has explored enough should see that for
   themselves, so nothing on the page is louder than a coast and **no text says it**: far out the banks of rivers are drawn
-  thinly, biomes are small pale drawings, and names head the page but are not written across it. Folded ground, slag and
-  alpha islands rise out of the lava, so they are drawn on it, without a coast. Hanging cities, fortresses and bastions
+  thinly, biomes are small pale drawings, and names head the page but are not written across it. Whatever one
+  can stand on above the lava (folded ground, slag, wrecks) is read from chunks that have been loaded
+  (`NetherSurvey.risen`) and left pale, without a coast. Hanging cities, fortresses and bastions
   appear once visited. The frozen line is blue.
 - `sketchMap = false` in the Antique Atlas config brings the old tiles back.
 
