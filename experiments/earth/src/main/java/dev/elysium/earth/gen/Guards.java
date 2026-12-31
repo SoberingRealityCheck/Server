@@ -1,0 +1,80 @@
+package dev.elysium.earth.gen;
+
+import java.util.List;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.world.level.block.Blocks;
+
+/** What the guards of a kingdom's ruins wear and carry, and the trial spawners that send them. */
+final class Guards {
+    /** Slots with the piece worn in each. */
+    static final String[][] PARTS = {{"head", "helmet"}, {"chest", "chestplate"}, {"legs", "leggings"}, {"feet", "boots"}};
+
+    /** The marks of a kingdom: the dye of its cloth, its trim, and the banner its captains carry, as pattern and color in turn. */
+    record Colors(int dye, String metal, String pattern, String banner, String... signs) {}
+    /** One sort that a spawner may send. */
+    record Post(CompoundTag who, int weight) {}
+
+    private Guards() {}
+
+    static CompoundTag item(String name) {
+        CompoundTag item = new CompoundTag();
+        item.putString("id", "minecraft:" + name);
+        item.putInt("count", 1);
+        return item;
+    }
+
+    /** A piece in the kingdom's colors. Matcha's own metals are vanilla's pieces that look different when worn. */
+    static CompoundTag armor(Colors of, String set, String[] part, String look) {
+        CompoundTag item = item(set + "_" + part[1]), more = new CompoundTag(), trim = new CompoundTag();
+        more.putInt("minecraft:dyed_color", of.dye);
+        trim.putString("material", "minecraft:" + of.metal); trim.putString("pattern", "minecraft:" + of.pattern);
+        more.put("minecraft:trim", trim);
+        if (look != null) { CompoundTag worn = new CompoundTag(); worn.putString("slot", part[0]); worn.putString("asset_id", look); more.put("minecraft:equippable", worn); }
+        item.put("components", more);
+        return item;
+    }
+
+    static ListTag signs(Colors of) {
+        ListTag signs = new ListTag();
+        for (int k = 0; k < of.signs.length; k += 2) { CompoundTag sign = new CompoundTag(); sign.putString("pattern", "minecraft:" + of.signs[k]); sign.putString("color", of.signs[k + 1]); signs.add(sign); }
+        return signs;
+    }
+    static CompoundTag banner(Colors of) {
+        CompoundTag item = item(of.banner + "_banner"), more = new CompoundTag();
+        more.put("minecraft:banner_patterns", signs(of));
+        item.put("components", more);
+        return item;
+    }
+
+    /** @param build scale, how firmly it stands, and speed; or null for an ordinary one */
+    static void strong(CompoundTag one, float health, double[] build) {
+        ListTag all = new ListTag();
+        all.add(attribute("max_health", health));
+        if (build != null) { all.add(attribute("scale", build[0])); all.add(attribute("knockback_resistance", build[1])); all.add(attribute("movement_speed", build[2])); }
+        one.put("attributes", all);
+        one.putFloat("Health", health);
+    }
+    private static CompoundTag attribute(String of, double base) {
+        CompoundTag a = new CompoundTag();
+        a.putString("id", "minecraft:" + of);
+        a.putDouble("base", base);
+        return a;
+    }
+
+    static void spawner(Masonry pile, int[] at, int y, int all, int atOnce, String kind, List<Post> posts) {
+        CompoundTag tag = dev.elysium.atlas.site.StationSpawners.tag(kind, all, atOnce, "elysium_atlas:spawners/gate");
+        tag.putString("id", "minecraft:trial_spawner");
+        ListTag choices = new ListTag();
+        for (Post p : posts) {
+            CompoundTag choice = new CompoundTag(), data = new CompoundTag();
+            data.put("entity", p.who);
+            choice.putInt("weight", p.weight);
+            choice.put("data", data);
+            choices.add(choice);
+        }
+        for (String config : new String[]{"normal_config", "ominous_config"}) tag.getCompoundOrEmpty(config).put("spawn_potentials", choices.copy());
+        pile.put(at[0], y, at[1], Blocks.TRIAL_SPAWNER.defaultBlockState());
+        pile.tag(at[0], y, at[1], tag);
+    }
+}

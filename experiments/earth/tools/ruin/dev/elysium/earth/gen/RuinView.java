@@ -62,6 +62,7 @@ final class RuinView {
             case "village" -> new WalledVillage(0, 0, seed, own, gloom, Boolean.getBoolean("lived"), noise, decay, swells(noise));
             case "homestead" -> new Homestead(0, 0, seed, List.of(Trade.FARM, Trade.MILLER, Trade.SHEPHERD, Trade.POTTER, Trade.TANNER, Trade.WOODCUTTER, Trade.BEEKEEPER, Trade.HOME).get((int) seed % 8), own, gloom, Boolean.getBoolean("lived"), noise, decay, swells(noise));
             case "almenar" -> new Almenar(0, 0, own, gloom, noise, decay, hill(noise), java.util.Map.of("minecraft:horse", 1));
+            case "tinahar" -> new Tinahar(0, 0, own, gloom, noise, decay, foot(noise), java.util.Map.of("minecraft:donkey", 1));
             case "dig" -> new Dig(0, 0, own, Boolean.getBoolean("open"), noise, decay, (x, z) -> 0.35 * swells(noise).applyAsDouble(x, z));
             default -> new Castle(0, 0, own, gloom, noise, decay, hill(noise));
         };
@@ -69,6 +70,12 @@ final class RuinView {
 
     /** Easy ground. */
     static DoubleBinaryOperator swells(Noise noise) { return (x, z) -> 5 * noise.at(x, z, 90, 5) + 1.5 * noise.at(x, z, 26, 6); }
+
+    /** Easy ground at the foot of a mesa, which rises on one side. */
+    static DoubleBinaryOperator foot(Noise noise) {
+        double way = 2 * Math.PI * noise.hash(1, 0, 7), off = 48 + 30 * noise.hash(2, 0, 7), high = 30 + 45 * noise.hash(3, 0, 7), steep = 8 + 9 * noise.hash(4, 0, 7);
+        return (x, z) -> 0.7 * swells(noise).applyAsDouble(x, z) + high / (1 + Math.exp((off - x * Math.cos(way) - z * Math.sin(way) + 24 * noise.at(x, z, 60, 8)) / steep));
+    }
 
     /** A hill with a flat top, broader one way than the other, falling faster on some sides. */
     static DoubleBinaryOperator hill(Noise noise) {

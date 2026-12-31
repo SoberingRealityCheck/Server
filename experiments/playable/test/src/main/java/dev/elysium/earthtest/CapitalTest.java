@@ -77,10 +77,22 @@ public final class CapitalTest extends GearTest {
             boolean there = until(400, () -> { for (Mob m : level().getEntitiesOfClass(Mob.class, new AABB(middle).inflate(110))) if (m.getVehicle() != null) who.add(worn(m) + " at " + m.blockPosition().subtract(middle).toShortString()); return !who.isEmpty(); });
             check("someone rides on the path", there, who);
         });
-        List<BlockPos> spawners = found.entrySet().stream().filter(e -> e.getValue().endsWith("spawner")).map(Map.Entry::getKey).toList(), boxes = found.entrySet().stream().filter(e -> e.getValue().endsWith("mailbox")).map(Map.Entry::getKey).toList();
+        List<BlockPos> spawners = found.entrySet().stream().filter(e -> e.getValue().endsWith("spawner") && e.getKey().getY() > middle.getY() - 40).map(Map.Entry::getKey).toList(), boxes = found.entrySet().stream().filter(e -> e.getValue().endsWith("mailbox")).map(Map.Entry::getKey).toList();
         check("five trial spawners", spawners.size() == 5, spawners.size());
-        check("two mailboxes", boxes.size() == 2, boxes);
-        if (boxes.size() == 2) {
+        String kind = on(() -> ((dev.elysium.earth.gen.EarthGenerator) cubes().generator()).capitals().spots(middle.getX(), middle.getZ(), 100)).stream().map(c -> c.kind()).findFirst().orElse("none");
+        log("it is " + kind);
+        if (kind.equals("Almenar")) check("two mailboxes", boxes.size() == 2, boxes);
+        if (kind.equals("Tinahar")) section("the ring", () -> {
+            goTo(middle.above(8));
+            Set<String> inward = new HashSet<>(), load = new HashSet<>();
+            until(400, () -> { for (Mob m : level().getEntitiesOfClass(Mob.class, new AABB(middle).inflate(110, 40, 110))) {
+                if (m.isPersistenceRequired() && m.getVehicle() == null && kind(m).endsWith("husk")) inward.add(worn(m));
+                if (m instanceof net.minecraft.world.entity.animal.equine.AbstractChestedHorse d && d.hasChest()) load.add(kind(m) + " ridden " + m.isVehicle());
+            } return !inward.isEmpty() && !load.isEmpty(); });
+            check("wardens stand in the court", !inward.isEmpty(), inward);
+            check("a pack animal is on the road", !load.isEmpty(), load);
+        });
+        if (kind.equals("Almenar") && boxes.size() == 2) {
             boolean lower = boxes.get(0).getY() < boxes.get(1).getY();
             BlockPos camp = boxes.get(lower ? 0 : 1), lamp = boxes.get(lower ? 1 : 0);
             section("the camp", () -> {

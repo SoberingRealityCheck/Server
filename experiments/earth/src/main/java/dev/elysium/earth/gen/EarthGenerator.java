@@ -176,7 +176,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         add(castles);
         add(tether);
         capitals = new EarthCapitals(land, noise, (x, z) -> corner(Math.floorDiv(x + PLACE / 2, PLACE), Math.floorDiv(z + PLACE / 2, PLACE)).decay, castles::strength,
-                (x, z, reach) -> clearOfAll(x, z, reach) && !castles.seated(x, z, EarthCapitals.off()) && workshops.about(x - reach - 100, z - reach - 100, x + reach + 100, z + reach + 100).isEmpty(), this::older, this::wild, seed);
+                (x, z, reach) -> clearOfAll(x, z, reach) && workshops.about(x - reach - 100, z - reach - 100, x + reach + 100, z + reach + 100).isEmpty(), (x, z, reach) -> !castles.seated(x, z, reach), this::older, this::wild, seed);
         add(capitals);
         masts = new EarthMasts(land, noise, (x, z) -> corner(Math.floorDiv(x + PLACE / 2, PLACE), Math.floorDiv(z + PLACE / 2, PLACE)).decay,
                 (x, z, reach) -> clearOfAll(x, z, 40) && !capitals.within(x, z, 60) && (!castles.seated(x, z, reach) || castles.spots(x, z, reach).stream().allMatch(c -> Math.hypot(c.x() - x, c.z() - z) > c.wide() + OldTower.WIDE + 12))

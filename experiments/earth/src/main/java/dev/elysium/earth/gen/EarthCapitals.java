@@ -23,16 +23,16 @@ import net.minecraft.world.level.chunk.LevelChunkSection;
 
 /**
  * The capitals of the after age's kingdoms, one of each in a world. Each has a seat in the real country
- * (data/capitals.json); the seed picks the place among the strongest heights about it, on the coarse map, clear of towns,
- * highways, castles and all else, and where nobody had been before there were capitals. So far only {@link Almenar} is built.
+ * (data/capitals.json); the seed picks the place among the best about it, heights for one and feet of mesas for another, on the coarse map, clear of towns,
+ * highways, castles and all else, and where nobody had been before there were capitals. So far {@link Almenar} and {@link Tinahar} are built.
  *
- * <p>One can also be asked for, to be looked at: -Delysium.earth.capitals=x,z,seed;x,z,seed
+ * <p>One can also be asked for, to be looked at: -Delysium.earth.capitals=x,z,seed;x,z,seed,tinahar
  */
 public final class EarthCapitals implements Built {
     private static final JsonObject DATA = read();
     /** Levels of the tiles a place is sought on, judged on and shaped on; and the last far level it is drawn at. */
     private static final int ROUGH = 3, COARSE = 2, CLOSE = 1, FARTHEST = 5;
-    private static final int WIDE = Almenar.WIDE, TRIES = 90;
+    private static final int WIDE = Math.max(Almenar.WIDE, Tinahar.WIDE);
 
     private static JsonObject read() {
         try (var in = new InputStreamReader(EarthCapitals.class.getResourceAsStream("/elysium_earth/capitals.json"), StandardCharsets.UTF_8)) {
@@ -48,62 +48,97 @@ public final class EarthCapitals implements Built {
     /** The biome of a place by its height, as the country has it: nothing built there is asked. */
     interface Wild { Biome at(int x, int z, double height); }
 
-    private record Seat(int x, int z, long seed) {}
+    private record Seat(int x, int z, long seed, String of) {}
+    /** One kingdom's: about where, how far from there at most, on what kind of place and how good, how far from castles, and how many places are tried. */
+    private record Realm(String of, int x, int z, int reach, boolean foot, double strong, int off, int tries, long salt) {}
     private final Land land;
     private final Noise noise;
     private final BiFunction<Integer, Integer, Decay> climate;
     private final Strength strength;
-    private final EarthCastles.Free free;
+    private final EarthCastles.Free free, apart;
     private final EarthCastles.Older older;
     private final Wild wild;
     private final long seed;
-    private final int seatX, seatZ, reach;
-    private final double strong;
-    private final int off;
+    private final List<Realm> realms = new ArrayList<>();
     private final List<Seat> wanted = new ArrayList<>();
     private final ConcurrentHashMap<Long, List<Seat>> found = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<Seat, Ruin> near = new ConcurrentHashMap<>(), afar = new ConcurrentHashMap<>();
     private final ThreadLocal<Land.Sample> samples = ThreadLocal.withInitial(Land.Sample::new);
 
-    /** @param free whether nothing else has a claim on the ground within so many blocks, castles asked for as many as the data says */
-    EarthCapitals(Land land, Noise noise, BiFunction<Integer, Integer, Decay> climate, Strength strength, EarthCastles.Free free, EarthCastles.Older older, Wild wild, long seed) {
-        this.land = land; this.noise = noise; this.climate = climate; this.strength = strength; this.free = free; this.older = older; this.wild = wild; this.seed = seed;
-        JsonObject one = DATA.getAsJsonObject("almenar");
-        double[] at = WorldFrame.toBlock(one.getAsJsonArray("seat").get(0).getAsDouble(), one.getAsJsonArray("seat").get(1).getAsDouble());
-        seatX = (int) at[0]; seatZ = (int) at[1];
-        reach = one.get("reach").getAsInt(); strong = one.get("strong").getAsDouble(); off = one.get("off").getAsInt();
+    /** @param free whether nothing else has a claim on the ground within so many blocks  @param apart whether no castle has a seat within so many */
+    EarthCapitals(Land land, Noise noise, BiFunction<Integer, Integer, Decay> climate, Strength strength, EarthCastles.Free free, EarthCastles.Free apart, EarthCastles.Older older, Wild wild, long seed) {
+        this.land = land; this.noise = noise; this.climate = climate; this.strength = strength; this.free = free; this.apart = apart; this.older = older; this.wild = wild; this.seed = seed;
+        for (String of : DATA.keySet()) {
+            if (!(DATA.get(of) instanceof JsonObject one)) continue;
+            double[] at = WorldFrame.toBlock(one.getAsJsonArray("seat").get(0).getAsDouble(), one.getAsJsonArray("seat").get(1).getAsDouble());
+            // The first keeps the numbers it was drawn with before there were others.
+            long salt = of.equals("almenar") ? 0 : of.hashCode() * 0x9E3779B97F4A7C15L;
+            realms.add(new Realm(of, (int) at[0], (int) at[1], one.get("reach").getAsInt(), one.get("on").getAsString().equals("foot"), one.get("strong").getAsDouble(), one.get("off").getAsInt(), one.get("tries").getAsInt(), salt));
+        }
         for (String w : System.getProperty("elysium.earth.capitals", "").split(";")) {
             if (w.isBlank()) continue;
             String[] p = w.trim().split(",");
-            wanted.add(new Seat(Integer.parseInt(p[0]), Integer.parseInt(p[1]), Long.parseLong(p[2]) * 0x9E3779B97F4A7C15L));
+            wanted.add(new Seat(Integer.parseInt(p[0]), Integer.parseInt(p[1]), Long.parseLong(p[2]) * 0x9E3779B97F4A7C15L, p.length > 3 ? p[3] : "almenar"));
         }
     }
 
-    static int off() { return DATA.getAsJsonObject("almenar").get("off").getAsInt(); }
 
-    /** Where it stands: a strong height, drawn from many so that worlds differ. */
-    private List<Seat> seat() {
-        return Squares.of(found, 0L, key -> {
-            RandomSource r = RandomSource.create(seed ^ 0x4B494E47444F4DL);
+    /** Where a kingdom's stands: a good place, drawn from many so that worlds differ. */
+    private List<Seat> seat(Realm m) {
+        return Squares.of(found, (long) realms.indexOf(m), key -> {
+            RandomSource r = RandomSource.create(seed ^ 0x4B494E47444F4DL ^ m.salt);
             List<double[]> good = new ArrayList<>();
-            for (int n = 0; n < TRIES; n++) {
-                double a = r.nextDouble() * 2 * Math.PI, d = (reach - 600) * Math.sqrt(r.nextDouble()), luck = 0.75 + 0.5 * r.nextDouble();
-                int x = seatX + (int) (d * Math.cos(a)), z = seatZ + (int) (d * Math.sin(a));
-                double best = strength.at(ROUGH, x, z);
+            for (int n = 0; n < m.tries; n++) {
+                double a = r.nextDouble() * 2 * Math.PI, d = (m.reach - 600) * Math.sqrt(r.nextDouble()), luck = 0.75 + 0.5 * r.nextDouble();
+                int x = m.x + (int) (d * Math.cos(a)), z = m.z + (int) (d * Math.sin(a));
+                double best = worth(m, ROUGH, x, z);
                 for (int step = 256; step >= 32; step /= 2) for (int k = 0; k < 8; k++) {
                     int nx = x + (int) (step * Math.cos(k * Math.PI / 4)), nz = z + (int) (step * Math.sin(k * Math.PI / 4));
-                    double there = strength.at(ROUGH, nx, nz);
+                    double there = worth(m, ROUGH, nx, nz);
                     if (there > best) { best = there; x = nx; z = nz; }
                 }
-                if (best >= strong && Math.hypot(x - seatX, z - seatZ) < reach) good.add(new double[]{best * luck, x, z});
+                if (best >= m.strong && Math.hypot(x - m.x, z - m.z) < m.reach) good.add(new double[]{best * luck, x, z});
             }
             good.sort((p, q) -> Double.compare(q[0], p[0]));
             for (double[] g : good) {
                 int x = (int) g[1], z = (int) g[2];
-                if (strength.at(COARSE, x, z) >= strong && free.at(x, z, WIDE) && !older.at("capitals", x, z, WIDE)) return List.of(new Seat(x, z, seed ^ 0x414C4D454E4152L));
+                if (worth(m, COARSE, x, z) >= m.strong && free.at(x, z, WIDE) && apart.at(x, z, m.off) && !older.at("capitals", x, z, WIDE)) return List.of(new Seat(x, z, seed ^ 0x414C4D454E4152L ^ m.salt, m.of));
             }
             return List.of();
         });
+    }
+
+    private double worth(Realm m, int level, int x, int z) { return m.foot ? foot(level, x, z) : strength.at(level, x, z); }
+
+    /**
+     * How good a place is that wants high ground at its back: how far the land rises on its best side, with easy ground where it
+     * stands and in front. Below zero where there is water or no room.
+     */
+    double foot(int level, int x, int z) {
+        Land.Sample s = samples.get();
+        land.at(level, x, z, s);
+        if (!Double.isNaN(s.water)) return -1;
+        double here = s.ground, uneven = 0;
+        double[] rise = new double[8];
+        for (int k = 0; k < 8; k++) {
+            double c = Math.cos(k * Math.PI / 4), w = Math.sin(k * Math.PI / 4);
+            for (int d = 25; d <= 50; d += 25) {
+                land.at(level, x + d * c, z + d * w, s);
+                if (!Double.isNaN(s.water)) return -1;
+                uneven = Math.max(uneven, Math.abs(s.ground - here) - (d > 25 ? 4 : 0));
+            }
+            land.at(level, x + 130 * c, z + 130 * w, s);
+            if (!Double.isNaN(s.water)) return -1;
+            rise[k] = Math.min(70, s.ground - here);
+        }
+        if (uneven > 9) return -1;
+        double best = -1;
+        for (int k = 0; k < 8; k++) {
+            double front = 0;
+            for (int o = 3; o <= 5; o++) front = Math.max(front, Math.abs(rise[k + o & 7]) - 8);
+            best = Math.max(best, rise[k] / 2 + (rise[k + 1 & 7] + rise[k + 7 & 7]) / 4 - 0.8 * front - uneven);
+        }
+        return best;
     }
 
     private DoubleBinaryOperator ground(int level) {
@@ -124,7 +159,13 @@ public final class EarthCapitals implements Built {
         climate.apply(s.x, s.z);
         Biome here = wild.at(s.x, s.z, ground(level).applyAsDouble(s.x, s.z));
         return made.computeIfAbsent(s, k -> {
-            Ruin one = new Almenar(s.x, s.z, s.seed, 0, noise, climate.apply(s.x, s.z), ground(level), here == null ? Map.of() : Mounts.of(here));
+            Decay decay = climate.apply(s.x, s.z);
+            Map<String, Integer> mounts = here == null ? Map.of() : Mounts.of(here);
+            Ruin one = switch (s.of) {
+                case "almenar" -> new Almenar(s.x, s.z, s.seed, 0, noise, decay, ground(level), mounts);
+                case "tinahar" -> new Tinahar(s.x, s.z, s.seed, 0, noise, decay, ground(level), mounts);
+                default -> throw new IllegalStateException("no capital " + s.of);
+            };
             if (close) System.out.println("[capitals] " + s.x + " " + one.base + " " + s.z + " " + one.plan());
             return one;
         });
@@ -135,8 +176,8 @@ public final class EarthCapitals implements Built {
         List<Ruin> all = null;
         for (Seat s : wanted) if (by(s, x0, z0, x1, z1, w)) (all == null ? all = new ArrayList<>(1) : all).add(raise(s, close));
         // Far from its seat nothing has to be sought.
-        if (wanted.isEmpty() && seatX - reach - w <= x1 && seatX + reach + w >= x0 && seatZ - reach - w <= z1 && seatZ + reach + w >= z0)
-            for (Seat s : seat()) if (by(s, x0, z0, x1, z1, w)) (all == null ? all = new ArrayList<>(1) : all).add(raise(s, close));
+        if (wanted.isEmpty()) for (Realm m : realms) if (m.x - m.reach - w <= x1 && m.x + m.reach + w >= x0 && m.z - m.reach - w <= z1 && m.z + m.reach + w >= z0)
+            for (Seat s : seat(m)) if (by(s, x0, z0, x1, z1, w)) (all == null ? all = new ArrayList<>(1) : all).add(raise(s, close));
         return all == null ? List.of() : all;
     }
     private static boolean by(Seat s, long x0, long z0, long x1, long z1, int w) { return s.x - w <= x1 && s.x + w >= x0 && s.z - w <= z1 && s.z + w >= z0; }
