@@ -7,11 +7,14 @@ Built jar: `../overrides/mods/elysium_combat.jar`, on client and server. For pla
   spear; spears made earlier get them too. The client rewrites the figures in the tooltip. The table goes by item model, which is
   how Matcha tells its alloys apart: a new spear needs a line, or gets 3 more damage than its item says. A click up to 6
   ticks early waits for the arm. The charge reads the attribute's base value, so it stays as it was.
-- **Halberds** (steel and adamant, `tools/halberds.py`): made as Matcha makes its claymores, an iron or diamond spear with a steel or
-  adamant alloy and the Smithing Upgrade Template. Every blow goes all the way round: everyone within 3.5 blocks is hit and thrown
-  back, but not through walls, and never your own pets, villagers or armor stands. 6 damage at 0.7 a second, and 7 at 0.9: a poor
-  duelling weapon beside a sword or claymore, and better from two enemies up. They charge and vault like any spear. A halberd is a
-  spear with `elysium_combat:halberd` in its custom data. `client/Sweeping.java` draws the turn from the arm's swing alone.
+- **Halberds** (`tools/halberds.py`): in the alloys Matcha has no claymore for. A copper spear with a shakudo or hepatizon alloy, or a
+  diamond spear with electrum, and the Smithing Upgrade Template. Left click is a heavy stab: 8 damage at 0.8 a second (shakudo), 8 at 0.9
+  (hepatizon), 9 at 0.9 (electrum). It throws a mob nearly 4 blocks, twice as far as an iron spear. Each keeps its Matcha spear's enchantments.
+  They charge and vault like any spear. A halberd is a spear with `elysium_combat:halberd` in its custom data.
+- **Sweep** (`Sweep.java`): crouch and strike with a halberd. Hits everyone within 3.5 blocks for two thirds of the stab, but not through walls,
+  and never your own pets, villagers or armor stands. Recharges in 6 seconds; until then a crouched click is a stab. With a halberd in hand
+  the game's attack bar shows this recharge, and its full mark means that someone is in reach of a sweep. Client and server each keep the
+  time. `client/Sweeping.java` draws the turn.
 - **Vault** (`Vault.java`, `client/Vaulting.java`): sprint with the spear lowered (hold use) and jump while looking at the
   ground or a wall just ahead. Rises 3.5 blocks. Falling back to where it began does no damage; falling further does.
   The client moves the player, the server checks and pays one durability.
