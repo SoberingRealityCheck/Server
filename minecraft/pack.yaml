@@ -265,6 +265,11 @@ mods:
   # what you can make), built from elysium-crafting/ and shipped as
   # overrides/mods/elysium_crafting.jar (both sides).
 
+  # Elysium Cloaks is NOT listed here either. It is our own mod (a back slot for
+  # elytra, gliders and cloaks; a cape, a cloak and a serape that move in Living
+  # Wind's wind), built from elysium-cloaks/ and shipped as
+  # overrides/mods/elysium_cloaks.jar (both sides).
+
   # Elysium Mail is NOT listed here either. It is our 26.2 port of Envelope
   # (GPL-3.0; mailboxes, letters, parcels, pigeons that carry them), built from
   # elysium-mail/ and shipped as overrides/mods/elysium_mail.jar (both sides).
