@@ -15,7 +15,7 @@ import net.minecraft.world.level.Level;
  * waits for each.
  */
 public final class NetherCamera {
-    private static final int WAIT = Integer.getInteger("earthtest.nethercam.ticks", 200), NEAR = 28;
+    private static final int WAIT = Integer.getInteger("earthtest.nethercam.ticks", 160), NEAR = 28;
     private final String[] places = System.getProperty("earthtest.nethercam").split(";");
     private int at = -1, ticks;
     private CompletableFuture<double[]> spot;

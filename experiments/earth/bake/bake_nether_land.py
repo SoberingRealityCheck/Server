@@ -1,15 +1,15 @@
-"""Bake what lies above each part of the Nether, so its biomes take the shape of the real land and sea over them.
+"""Bake what lies above each part of the Nether, which tilts the odds of the biomes under it.
 
 usage: python3 bake_nether_land.py [--preview PNG]          reads and writes experiments/earth/data
 needs numpy, scipy, pyproj, and pillow for the preview; run bake_nether.py and bake_regions.py first
 
-Forest gives great roots, grassland folded ground, desert soul sand, the ground around cities slag; the open sea gives star
-caverns far out and spore fields nearer the coast, with plain Nether between all of them. Broad noise breaks up what would
-otherwise be one biome for hundreds of blocks.
+Forest favours great roots, grassland folded ground, desert soul sand, the ground around cities slag; the open sea favours
+star caverns far out and spore fields nearer the coast. The game (NetherLand.java) tangles the biomes by noise and only
+leans toward what is baked here, so nothing in this file is an outline anyone will see.
 
 nether/land.gz: b"ENLD", i32 first cell x, z, cells across, cells down (little endian), then a byte a cell, rows from the
-north. A cell is 16 Nether blocks. Low 3 bits: 0 plain, 1 star cavern, 2 spore field, 3 great roots, 4 folded ground,
-5 slag, 6 soul sand. High 5 bits: cells to the nearest cell of another kind, at most 31.
+north. A cell is 16 Nether blocks. Low 3 bits, what is favoured: 0 nothing, 1 star cavern, 2 spore field, 3 great roots,
+4 folded ground, 5 slag, 6 soul sand. High 5 bits: cells of sea to the nearest lava, at most 31; 0 on land and in rivers.
 """
 import argparse, gzip, json, re, struct, zlib
 from pathlib import Path
@@ -86,7 +86,7 @@ def main():
     share = np.stack([nd.gaussian_filter(np.isin(eco, [k for k, v in kind.items() if v == want]).astype(np.float32), 4) + 0.35 * noise((H, W), 900, SEED + want)
                       for want in (ROOTS, FOLD, SAND)])
     land = np.array([ROOTS, FOLD, SAND], np.uint8)[share.argmax(0)]
-    out = np.where(~sea & (share.max(0) > 0.45) & (noise((H, W), 1100, SEED + 20) > 0.22), land, out)
+    out = np.where(~sea & (share.max(0) > 0.45), land, out)
     # cities leave slag about them, in no even ring
     rough = noise((H, W), 260, SEED + 30); near = np.zeros((H, W), np.float32)
     for row in gzip.open(DATA / "nether/cities.tsv.gz", "rt").read().strip().split("\n"):
@@ -97,21 +97,14 @@ def main():
     # at sea: how far from the lava, bent by noise, so the bands along the coast are broken and of no even width
     off = nd.distance_transform_edt(sea) * CELL
     far = off + 900 * (noise((H, W), 1500, SEED + 40) - 0.5)
-    pick = noise((H, W), 850, SEED + 41); clear = off > 5 * CELL          # their floors are cut deep: no lava beside them
-    out[sea & clear & (far > 260) & (pick > 0.38)] = STAR
-    out[sea & clear & (far <= 1500) & (pick < 0.30)] = SPORE
-    out[sea & ~clear & (out != SLAG)] = PLAIN
+    out[sea & (out != SLAG)] = np.where(far > 420, STAR, SPORE)[sea & (out != SLAG)]
     # crumbs join their surroundings, then every border is smoothed a little
     for _ in range(2):
         for k in range(7):
             parts, n = nd.label(out == k)
             if n: out[(np.bincount(parts.ravel(), minlength=n + 1) < LEAST)[parts] & (parts > 0)] = PLAIN
         votes = np.stack([nd.uniform_filter((out == k).astype(np.float32), 3) for k in range(7)]); out = votes.argmax(0).astype(np.uint8)
-    out[~nd.binary_erosion(g > 0.97, iterations=2) & ((out == STAR) | (out == SPORE))] = PLAIN
-    deep = np.zeros((H, W), np.uint8)
-    for k in range(7):
-        m = out == k
-        if m.any(): deep = np.where(m, np.minimum(31, np.ceil(nd.distance_transform_cdt(np.pad(m, 1, constant_values=True), "chessboard")[1:-1, 1:-1])).astype(np.uint8), deep)
+    deep = np.minimum(31, np.floor(off / CELL)).astype(np.uint8)
     with gzip.GzipFile(DATA / "nether/land.gz", "wb", 9, mtime=0) as f: f.write(b"ENLD" + struct.pack("<4i", x0, z0, W, H) + (out | deep << 3).astype(np.uint8).tobytes())
     names = "plain star spore roots fold slag sand".split()
     print(W, H, (DATA / "nether/land.gz").stat().st_size, {n: round(float((out == i).mean()), 3) for i, n in enumerate(names)}, "of the sea:", {n: round(float((out[sea] == i).mean()), 3) for i, n in enumerate(names)})

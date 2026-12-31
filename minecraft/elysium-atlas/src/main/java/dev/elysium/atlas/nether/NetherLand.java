@@ -7,10 +7,13 @@ import java.io.UncheckedIOException;
 import java.util.zip.GZIPInputStream;
 
 /**
- * Which of our biomes a part of the Nether belongs to. Each takes the shape of what lies above it: great roots under
- * forest, folded ground under grassland, soul sand under desert, slag about cities, star caverns and spore fields under
- * the sea. The map is baked in cells of 16 blocks (experiments/earth/bake/bake_nether_land.py); here its borders are bent
- * by noise, so they wander and interlock and never show a cell. Pure functions of position.
+ * Which biome a part of the Nether is. The biomes are a tangle: each has a noise field of its own, read through a coordinate
+ * space that is itself bent and swirled, and wherever its field is the strongest it wins, so they run between and through
+ * each other in patches and tendrils of a hundred or two hundred blocks. What lies in the overworld above only leans on
+ * them: roots do better under forest, folded ground under grassland, soul sand under desert, slag about cities, star caverns
+ * under the deep sea and spore fields near its coast. Those two have floors of their own and stay on the sea's ground, so
+ * land above is always lava below. The leanings are baked by experiments/earth/bake/bake_nether_land.py. Pure functions of
+ * position.
  */
 public final class NetherLand {
     public enum Kind { PLAIN, STAR, SPORE, ROOTS, FOLD, SLAG, SAND }
@@ -21,7 +24,7 @@ public final class NetherLand {
     private static volatile NetherLand instance;
 
     private final int x0, z0, across, down;
-    /** Low 3 bits the kind, high 5 the cells to another kind; null in a world without this map. */
+    /** Low 3 bits the kind favoured, high 5 the cells from here to the nearest lava; null in a world without this map. */
     private final byte[] cells;
 
     private NetherLand() {
@@ -54,57 +57,78 @@ public final class NetherLand {
         return i < 0 || j < 0 || i >= across || j >= down ? 0 : cells[j * across + i] & 255;
     }
 
-    private static double bentX(int x, int z) { return x + 26 * (noise(x / 41.0, z / 41.0, 1) - 0.5) + 9 * (noise(x / 11.0, z / 11.0, 2) - 0.5); }
-    private static double bentZ(int x, int z) { return z + 26 * (noise(x / 41.0, z / 41.0, 3) - 0.5) + 9 * (noise(x / 11.0, z / 11.0, 4) - 0.5); }
+    /** Size of the tangle: about how far it is from the middle of one patch to the next of the same field. */
+    private static final double SIZE = 190;
+    /** How much what lies above helps its own; a field's spread is 0.21. */
+    private static final double LEAN = 0.17;
+    /** Each kind's handicap. Plain is where the other mods' and vanilla's biomes go. */
+    private static final double[] RATE = {0.03, 0, 0, 0, -0.03, -0.13, -0.09};
+    /** Blocks a lead is worth, set so that {@link #inside} is about 100 in the middle of a patch. */
+    private static final double WORTH = 430;
 
-    public Kind at(int x, int z) {
-        if (cells == null) return fallback(x, z);
-        return KINDS[most(bentX(x, z), bentZ(x, z))];
+    /** What the fields come to at one column: the winner and its lead over the next. */
+    private record Won(int x, int z, Kind kind, double lead) {}
+    private final ThreadLocal<Won[]> recent = ThreadLocal.withInitial(() -> new Won[256]);
+
+    private Won won(int x, int z) {
+        Won[] known = recent.get();
+        int slot = (z & 15) << 4 | x & 15;
+        Won w = known[slot];
+        return w != null && w.x == x && w.z == z ? w : (known[slot] = weigh(x, z));
     }
 
-    /** The kind that weighs most of the four cells about a point: borders run smoothly between cells, not along them. */
-    private int most(double x, double z) {
+    private Won weigh(int x, int z) {
+        // a slow swirl, a middling one and a ragged edge
+        double wx = x + 120 * (noise(x / 170.0, z / 170.0, 1) - 0.5) + 52 * (noise(x / 48.0, z / 48.0, 2) - 0.5) + 13 * (noise(x / 13.0, z / 13.0, 3) - 0.5);
+        double wz = z + 120 * (noise(x / 170.0, z / 170.0, 4) - 0.5) + 52 * (noise(x / 48.0, z / 48.0, 5) - 0.5) + 13 * (noise(x / 13.0, z / 13.0, 6) - 0.5);
+        double sea = sea(x, z);
+        int best = 0;
+        double first = -9, second = -9;
+        for (int k = 0; k < KINDS.length; k++) {
+            boolean wet = k == Kind.STAR.ordinal() || k == Kind.SPORE.ordinal();
+            if (wet && sea <= 8) continue;
+            double s = noise(wx / SIZE, wz / SIZE, 10 + k) + 0.35 * (noise(wx / 61.0, wz / 61.0, 20 + k) - 0.5) + RATE[k] + LEAN * favour(wx, wz, k);
+            if (wet) s -= 0.5 * Math.max(0, 1 - sea / 64);
+            if (s > first) { second = first; first = s; best = k; }
+            else if (s > second) second = s;
+        }
+        double lead = first - second;
+        if (best == Kind.STAR.ordinal() || best == Kind.SPORE.ordinal()) lead = Math.min(lead, (sea - 8) / WORTH * 1.8);
+        return new Won(x, z, KINDS[best], lead);
+    }
+
+    /** Share of the four cells about a point that favour a kind. */
+    private double favour(double x, double z, int kind) {
+        if (cells == null) return 0;
         double u = x / CELL - 0.5 - x0, v = z / CELL - 0.5 - z0;
         int i = (int) Math.floor(u), j = (int) Math.floor(v);
         double fx = u - i, fz = v - j;
-        int a = cell(i, j) & 7, b = cell(i + 1, j) & 7, c = cell(i, j + 1) & 7, d = cell(i + 1, j + 1) & 7;
-        if (a == b && a == c && a == d) return a;
-        double wa = (1 - fx) * (1 - fz), wb = fx * (1 - fz), wc = (1 - fx) * fz, wd = fx * fz;
-        double sa = wa + (b == a ? wb : 0) + (c == a ? wc : 0) + (d == a ? wd : 0);
-        double sb = wb + (a == b ? wa : 0) + (c == b ? wc : 0) + (d == b ? wd : 0);
-        double sc = wc + (a == c ? wa : 0) + (b == c ? wb : 0) + (d == c ? wd : 0);
-        double sd = wd + (a == d ? wa : 0) + (b == d ? wb : 0) + (c == d ? wc : 0);
-        return sa >= sb && sa >= sc && sa >= sd ? a : sb >= sc && sb >= sd ? b : sc >= sd ? c : d;
+        return ((cell(i, j) & 7) == kind ? (1 - fx) * (1 - fz) : 0) + ((cell(i + 1, j) & 7) == kind ? fx * (1 - fz) : 0)
+                + ((cell(i, j + 1) & 7) == kind ? (1 - fx) * fz : 0) + ((cell(i + 1, j + 1) & 7) == kind ? fx * fz : 0);
     }
 
-    /** Blocks from here to the edge of this kind of land, about; 0 where the land is another kind. Reads up to some 480. */
-    public double inside(Kind kind, int x, int z) {
-        if (cells == null) return fallback(x, z) == kind ? 100 : 0;
-        double bx = bentX(x, z), bz = bentZ(x, z);
-        if (most(bx, bz) != kind.ordinal()) return 0;
-        double u = bx / CELL - 0.5 - x0, v = bz / CELL - 0.5 - z0;
+    /** Blocks of sea bed from here to the nearest lava, about; 0 where there is lava. */
+    private double sea(int x, int z) {
+        if (NetherMap.get().ground(x, z) < 0.99) return 0;
+        if (cells == null) return 100;
+        double u = (double) x / CELL - 0.5 - x0, v = (double) z / CELL - 0.5 - z0;
         int i = (int) Math.floor(u), j = (int) Math.floor(v);
         double fx = u - i, fz = v - j;
-        double d = (deep(i, j, kind) * (1 - fx) + deep(i + 1, j, kind) * fx) * (1 - fz) + (deep(i, j + 1, kind) * (1 - fx) + deep(i + 1, j + 1, kind) * fx) * fz;
-        return Math.max(0.5, d * CELL);
+        return CELL * (((cell(i, j) >> 3) * (1 - fx) + (cell(i + 1, j) >> 3) * fx) * (1 - fz) + ((cell(i, j + 1) >> 3) * (1 - fx) + (cell(i + 1, j + 1) >> 3) * fx) * fz);
     }
 
-    private double deep(int i, int j, Kind kind) {
-        int c = cell(i, j);
-        return (c & 7) == kind.ordinal() ? (c >> 3) - 0.5 : -0.5;
+    public Kind at(int x, int z) { return won(x, z).kind; }
+
+    /** How far inside its patch a column is, 0 where the land is another kind: near the edge about blocks, some 100 in the middle. */
+    public double inside(Kind kind, int x, int z) {
+        Won w = won(x, z);
+        return w.kind == kind ? Math.max(0.5, w.lead * WORTH) : 0;
     }
 
     /** 0 at the edge of the land, 1 from {@code wide} blocks inside it, easing at both ends. */
     public double fade(Kind kind, int x, int z, double wide) {
         double t = Math.min(1, inside(kind, x, z) / wide);
         return t * t * (3 - 2 * t);
-    }
-
-    /** Without the baked map, only noise decides, far from any lava. */
-    private static Kind fallback(int x, int z) {
-        if (NetherMap.get().ground(x, z) < 0.99) return Kind.PLAIN;
-        double n = noise(x / 420.0, z / 420.0, 5);
-        return n > 0.62 ? Kind.STAR : n < 0.3 ? Kind.SPORE : Kind.PLAIN;
     }
 
     // ------------------------------------------------------------------ shared by the biomes' features

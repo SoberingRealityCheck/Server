@@ -32,7 +32,7 @@
   "effects": {
     "water_color": "#3f76e4"
   },
-  "features": [[], [], [], [], [], [], [], [], [], ["elysium_atlas:folded_ground", "elysium_atlas:great_roots"], ["elysium_atlas:ice_line"]],
+  "features": [["elysium_atlas:loose_rock"], [], [], [], [], [], [], [], [], ["elysium_atlas:folded_ground", "elysium_atlas:star_cavern", "elysium_atlas:spore_field", "elysium_atlas:slag_terraces", "elysium_atlas:great_roots"], ["elysium_atlas:ice_line"]],
   "has_precipitation": false,
   "spawn_costs": {},
   "spawners": {

@@ -472,12 +472,13 @@ public final class RootSystem {
         }
     }
 
-    /** How far the cavern is opened at this column: 1 inside, falling to 0 over the outer fifth. */
+    /** How far the cavern is opened at this column: 1 inside, falling to 0 over the outer fifth and
+     * toward the edge of the forest country it lies in, whatever shape that has. */
     public double open(int bx, int bz) {
         double dx = bx - x, dz = bz - z, a = Math.atan2(dz, dx), p = (seed & 1023) / 163.0;
         double d = Math.sqrt(dx * dx + dz * dz) / (radius * (1 + 0.09 * Math.sin(3 * a + p) + 0.06 * Math.sin(7 * a - p)))
                 + 0.24 * (NetherLand.noise(bx / 27.0, bz / 27.0, 206) - 0.5) + 0.1 * (NetherLand.noise(bx / 8.0, bz / 8.0, 207) - 0.5);
-        return Math.max(0, Math.min(1, (1.08 - d) / 0.22));
+        return d >= 1.08 ? 0 : Math.min(1, (1.08 - d) / 0.22) * NetherLand.get().fade(NetherLand.Kind.ROOTS, bx, bz, 34);
     }
 
     /** First block of rock above the open cavern. */

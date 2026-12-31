@@ -39,20 +39,7 @@
     "water_color": "#3f76e4",
     "grass_color": "#7a6a8c"
   },
-  "features": [
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [
-      "elysium_atlas:spore_field"
-    ]
-  ],
+  "features": [["elysium_atlas:loose_rock"], [], [], [], [], [], [], [], [], ["elysium_atlas:folded_ground", "elysium_atlas:star_cavern", "elysium_atlas:spore_field", "elysium_atlas:slag_terraces", "elysium_atlas:great_roots"]],
   "has_precipitation": false,
   "spawn_costs": {},
   "spawners": {

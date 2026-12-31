@@ -50,20 +50,7 @@
   "effects": {
     "water_color": "#4a3a22"
   },
-  "features": [
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [
-      "elysium_atlas:great_roots"
-    ]
-  ],
+  "features": [["elysium_atlas:loose_rock"], [], [], [], [], [], [], [], [], ["elysium_atlas:folded_ground", "elysium_atlas:star_cavern", "elysium_atlas:spore_field", "elysium_atlas:slag_terraces", "elysium_atlas:great_roots"]],
   "has_precipitation": false,
   "spawn_costs": {},
   "spawners": {

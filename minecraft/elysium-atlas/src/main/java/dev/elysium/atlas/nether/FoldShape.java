@@ -69,12 +69,16 @@ public final class FoldShape {
     private final double phase, ax, az, roadV;
     private final IntBinaryOperator floor;   // first air y of the map's ground, under the lava too
     private final IntBinaryOperator sky;     // where the roof is over the whole land, this patch included
+    /** How near the edge of the country this patch lies in is, 1 at the edge: the patch goes no further. */
+    public interface Edge { double at(int x, int z); }
+    private final Edge edge;
     /** The furthest its ragged outline reaches, in radii. */
     public static final double SPREAD = 1.65;
     public final List<Fold> folds = new ArrayList<>();
     private final List<Prop> props = new ArrayList<>();
 
-    public FoldShape(int cx, int cz, int radius, long seed, IntBinaryOperator floor, IntBinaryOperator sky) {
+    public FoldShape(int cx, int cz, int radius, long seed, IntBinaryOperator floor, IntBinaryOperator sky, Edge edge) {
+        this.edge = edge;
         this.cx = cx;
         this.cz = cz;
         this.radius = radius;
@@ -97,7 +101,8 @@ public final class FoldShape {
     public double depth(int x, int z) {
         double d = Math.hypot(x - cx, z - cz) / radius;
         if (d > SPREAD) return d;
-        return d * (1 + 0.42 * noise(x / 71.0, z / 71.0, 40) + 0.2 * noise(x / 27.0, z / 27.0, 41)) + 0.05 * noise(x / 9.0, z / 9.0, 42) + 0.05;
+        d = d * (1 + 0.42 * noise(x / 71.0, z / 71.0, 40) + 0.2 * noise(x / 27.0, z / 27.0, 41)) + 0.05 * noise(x / 9.0, z / 9.0, 42) + 0.05;
+        return d >= 1 ? d : Math.max(d, edge.at(x, z));
     }
 
     /** First y of the upper meadow, the copied ground that hangs where the sky was. */

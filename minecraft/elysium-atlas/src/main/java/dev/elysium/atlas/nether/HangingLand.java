@@ -74,7 +74,10 @@ final class HangingLand {
                 BlockState log = (birch ? Blocks.BIRCH_LOG : roots ? Blocks.DARK_OAK_LOG : Blocks.OAK_LOG).defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.Y);
                 BlockState leaf = (birch ? Blocks.BIRCH_LEAVES : roots ? Blocks.DARK_OAK_LEAVES : Blocks.OAK_LEAVES).defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
                 double crown = roots ? 2.6 + 2.0 * size : 2.0 + 1.3 * size;
-                for (int n = -6; n <= tall + 2; n++) {
+                // the roof may be higher here than the land wanted it: the trunk goes on up to it
+                if (Math.hypot(x - tx, z - tz) < 0.71)
+                    for (int y = foot + 1; y <= NetherRoof.TOP && level.getBlockState(p.set(x, y, z)).isAir(); y++) level.setBlock(p, log, 2);
+                for (int n = -1; n <= tall + 2; n++) {
                     double t = Math.max(0, n) / (double) tall, dx = x - tx - lx * t * t, dz = z - tz - lz * t * t, d = Math.hypot(dx, dz);
                     int y = foot - n;
                     p.set(x, y, z);

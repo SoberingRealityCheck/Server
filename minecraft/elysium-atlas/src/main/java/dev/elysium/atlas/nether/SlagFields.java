@@ -8,7 +8,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * the fields lie in the slag country around them ({@link NetherLand}), heaped up out of the lava, at most one per grid cell. Everything here is a pure function of position.
  */
 public final class SlagFields {
-    private static final int CELL = 380;
+    private static final int CELL = 240;
     private static final double CHANCE = 0.9;
 
     /** radius is the mean outline radius; phase turns the outline; sea is the bearing of the most lava. */
@@ -17,7 +17,9 @@ public final class SlagFields {
         public double depth(double bx, double bz) {
             double d = Math.hypot(bx - x, bz - z) / radius;
             if (d > 1.7) return d;
-            return d * (1 + 0.8 * (NetherLand.noise(bx / 58.0, bz / 58.0, 180) - 0.5) + 0.4 * (NetherLand.noise(bx / 21.0, bz / 21.0, 181) - 0.5)) + 0.08 * (NetherLand.noise(bx / 7.0, bz / 7.0, 182) - 0.5);
+            d = d * (1 + 0.8 * (NetherLand.noise(bx / 58.0, bz / 58.0, 180) - 0.5) + 0.4 * (NetherLand.noise(bx / 21.0, bz / 21.0, 181) - 0.5)) + 0.08 * (NetherLand.noise(bx / 7.0, bz / 7.0, 182) - 0.5);
+            // and no further than the slag country itself
+            return d >= 1 ? d : Math.max(d, 1.08 - NetherLand.get().inside(NetherLand.Kind.SLAG, (int) Math.floor(bx), (int) Math.floor(bz)) / 38);
         }
     }
 
@@ -74,7 +76,7 @@ public final class SlagFields {
         NetherMap map = NetherMap.get();
         for (int attempt = 0; attempt < 10; attempt++) {
             h = StarCaverns.mix(h + attempt);
-            int radius = 95 + (int) ((h >>> 40 & 0xffff) % 95);
+            int radius = 70 + (int) ((h >>> 40 & 0xffff) % 60);
             int x = i * CELL + (int) (CELL * (0.2 + 0.6 * (h & 0xffff) / 65536.0));
             int z = j * CELL + (int) (CELL * (0.2 + 0.6 * (h >>> 16 & 0xffff) / 65536.0));
             double sea = shore(map, x, z, radius);
@@ -95,8 +97,7 @@ public final class SlagFields {
                 double a = 2 * Math.PI * k / 16, r = radius * ring / 3.0;
                 int px = x + (int) (r * Math.cos(a)), pz = z + (int) (r * Math.sin(a));
                 double g = map.ground(px, pz);
-                NetherLand.Kind kind = NetherLand.get().at(px, pz);
-                if (g < 0 || kind == NetherLand.Kind.STAR || kind == NetherLand.Kind.SPORE) return Double.NaN;
+                if (g < 0) return Double.NaN;
                 if (g < 0.5) { sx += Math.cos(a); sz += Math.sin(a); }
             }
         return sx * sx + sz * sz > 1 ? Math.atan2(sz, sx) : 2 * Math.PI * NetherLand.hash(x, z, 183);

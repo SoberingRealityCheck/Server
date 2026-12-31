@@ -17,19 +17,18 @@ final class NetherRoof {
             Blocks.NETHER_BRICK_STAIRS, Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.CHEST, Blocks.SPAWNER, Blocks.OBSIDIAN, Blocks.NETHER_PORTAL);
 
     /**
-     * Clears a column from {@code from} up to {@code want} and returns the first block of the roof: there, or higher where
-     * a cave is open above. Lava that would pour out of the cut is turned to rock.
+     * Clears a column from {@code from} up to {@code want} and returns the first block of the roof. Rock with a cave over it
+     * goes too: what is left of a column is whole up to the bedrock, so digging never leaves a slab in the air. Lava that
+     * would pour out of the cut is turned to rock.
      */
     static int open(WorldGenLevel level, BlockPos.MutableBlockPos p, int x, int z, int from, int want) {
-        for (int y = from; y < want; y++) {
-            BlockState there = level.getBlockState(p.set(x, y, z));
-            if (!there.isAir()) set(level, p, Blocks.AIR.defaultBlockState());
-        }
-        int y = want;
-        while (y < TOP && level.getBlockState(p.set(x, y, z)).isAir()) y++;
-        for (int up = y; up <= y + 1 && up <= TOP; up++)
+        int roof = TOP + 1;
+        while (roof > want && !level.getBlockState(p.set(x, roof - 1, z)).isAir()) roof--;
+        for (int y = from; y < roof; y++)
+            if (!level.getBlockState(p.set(x, y, z)).isAir()) set(level, p, Blocks.AIR.defaultBlockState());
+        for (int up = roof; up <= roof + 1 && up <= TOP; up++)
             if (!level.getFluidState(p.set(x, up, z)).isEmpty()) level.setBlock(p, Blocks.NETHERRACK.defaultBlockState(), 2);
-        return y;
+        return roof;
     }
 
     /**

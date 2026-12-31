@@ -44,13 +44,25 @@ public final class GreatRootsFeature extends Feature<NoneFeatureConfiguration> {
                     HangingLand.column(level, p, x, z, true);
                     if (NetherLand.get().fade(NetherLand.Kind.ROOTS, x, z, 50) > hash(x >> 1, z >> 1, 7)) ground(level, p, x, z);
                 }
-                any = true;
                 if (roots == null) continue;
+                any = true;
                 if (roots.open(x, z) > 0.4) {
                     ground(level, p, x, z);
                     ceiling(level, p, (int) roots.roof(x, z), x, z);
                 }
+            }
+        for (RootSystem roots : GreatRoots.get().reaching(x0 + 8, z0 + 8)) any |= grow(level, p, roots, column, x0, z0);
+        return any;
+    }
+
+    /** The wood itself, which stops at no border; the frozen line and the cities are left clear. */
+    private static boolean grow(WorldGenLevel level, BlockPos.MutableBlockPos p, RootSystem roots, byte[] column, int x0, int z0) {
+        boolean any = false;
+        for (int z = z0; z < z0 + 16; z++)
+            for (int x = x0; x < x0 + 16; x++) {
+                if (IceLine.get().nearest(x, z) != null || HangingCities.get().at(x, z) != null) continue;
                 if (!roots.column(x, z, column)) continue;
+                any = true;
                 for (int y = RootSystem.HEIGHT - 1; y > 0; y--) {          // top down: vines need what they hang from
                     byte m = column[y];
                     if (m == RootSystem.NONE) continue;
