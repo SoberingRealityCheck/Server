@@ -34,6 +34,7 @@ public final class Tour implements ClientModInitializer {
     private boolean asked, done;
     private String[] look;
     private Drive drive;
+    private Machines machines;
 
     @Override public void onInitializeClient() {
         if (file == null) return;
@@ -65,6 +66,10 @@ public final class Tour implements ClientModInitializer {
             if (drive.tick(game, server)) drive = null;
             return;
         }
+        if (machines != null) {
+            if (machines.tick(game, server)) machines = null;
+            return;
+        }
         if (look != null) {
             if (ticks % 40 == 0 && Math.abs(game.player.getX() - Double.parseDouble(look[2])) + Math.abs(game.player.getZ() - Double.parseDouble(look[4])) > 3)
                 command(server, "tp @a " + look[2] + " " + look[3] + " " + look[4] + " " + look[5] + " " + look[6]);
@@ -86,6 +91,7 @@ public final class Tour implements ClientModInitializer {
             case "look" -> { look = a; ticks = still = 0; command(server, "tp @a " + a[2] + " " + a[3] + " " + a[4] + " " + a[5] + " " + a[6]); }
             case "run" -> command(server, line.substring(4));
             case "train" -> drive = new Drive(Integer.parseInt(a[1]), Integer.parseInt(a[2]), Integer.parseInt(a[3]), Integer.parseInt(a[4]), Integer.parseInt(a[5]), Integer.parseInt(a[6]));
+            case "machines" -> machines = new Machines(Integer.parseInt(a[1]), Integer.parseInt(a[2]), Integer.parseInt(a[3]));
             case "wait" -> log("waiting");
             default -> log("what is " + line);
         }
