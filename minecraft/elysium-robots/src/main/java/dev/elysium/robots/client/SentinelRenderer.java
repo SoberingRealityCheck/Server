@@ -15,7 +15,7 @@ class SentinelRenderer extends MachineRenderer<Sentinel> {
 
     SentinelRenderer(EntityRendererProvider.Context context) { super(context, "sentinel", 0.9f, Set.of("eye", "core")); }
 
-    private static boolean shining(Sentinel e) { return e.isAlive() && (e.act() == Sentinel.TRACK || e.act() == Sentinel.LOCK || e.act() == Sentinel.FIRE); }
+    private static boolean shining(Sentinel e) { return e.isAlive() && (e.act() == Sentinel.TRACK || e.act() == Sentinel.LOCK || e.act() == Sentinel.SPIN || e.act() == Sentinel.FIRE && e.age(0) < 3); }
 
     /** Its light reaches far past it, and must not go out because it is off the screen. */
     @Override
@@ -42,10 +42,21 @@ class SentinelRenderer extends MachineRenderer<Sentinel> {
         add(s, "joint", elbow);
         add(s, "arm", between(elbow, neck, way, 20 * PX));
         add(s, "joint", neck);
-        float shake = e.act() == Sentinel.LOCK ? 0.012f * Mth.sin(age * 5) : 0;
+        float shake = e.act() == Sentinel.LOCK && age < Sentinel.LOCK_TICKS - 6 ? 0.012f * Mth.sin(age * 5) : 0;
         Matrix4f h = new Matrix4f().translation(head.toVector3f()).rotateY(turn).rotateX(pitch * Mth.DEG_TO_RAD - (float) kick * 0.5f + shake);
         for (String part : new String[] {"head", "eye", "core"}) add(s, part, h);
-        add(s, "lance", new Matrix4f(h).translate(0, 0, -(float) kick * 0.5f));
+        add(s, "lance", new Matrix4f(h).translate(0, 0, -(float) kick * 0.8f));
+        float spin = switch (e.act()) {
+            case Sentinel.SPIN -> age * age * 0.05f;
+            case Sentinel.BURST -> Sentinel.SPIN_TICKS * Sentinel.SPIN_TICKS * 0.05f + age * 1.7f;
+            default -> 0;
+        };
+        add(s, "gun", h);
+        add(s, "barrels", new Matrix4f(h).translate(-12 * PX, 0, 0).rotateZ(spin));
+        // the pod's lid is up while there is something to come out of it
+        float pod = e.act() == Sentinel.POD ? Math.min(1, age / 10) : e.act() == Sentinel.SALVO ? 1 : 0;
+        add(s, "pod", h);
+        add(s, "lid", new Matrix4f(h).translate(12 * PX, 7 * PX, 8 * PX).rotateX(-1.9f * pod));
         if ((e.look() & 8) == 0) add(s, "dish", h);
         for (int i = 0; i < 5; i++) {
             add(s, "petal", new Matrix4f(h).rotateZ(i * Mth.TWO_PI / 5).translate(0, 9 * PX, -5 * PX).rotateX((float) e.open.get(partial)));
@@ -57,11 +68,17 @@ class SentinelRenderer extends MachineRenderer<Sentinel> {
         s.beamFrom = head.add(aim.scale(Sentinel.MUZZLE)).subtract(0, 0.5 * Mth.cos(pitch * Mth.DEG_TO_RAD), 0);
         s.beamTo = e.lightEnd(origin.add(muzzle), aim).subtract(origin);
         s.beamHot = e.act() == Sentinel.FIRE;
+        if (s.beamHot) {                                              // the round on its way: a streak a few blocks long, gone in three ticks
+            Vec3 path = s.beamTo.subtract(s.beamFrom);
+            double far = path.length(), nose = Math.min(1, (age + 0.6) / 2.6), tail = Math.max(0, nose - 7 / Math.max(far, 1));
+            s.beamTo = s.beamFrom.add(path.scale(nose));
+            s.beamFrom = s.beamFrom.add(path.scale(tail));
+        }
         s.beamWidth = switch (e.act()) {
-            case Sentinel.FIRE -> 0.2f * Math.max(0.05f, 1 - age / Sentinel.FIRE_TICKS);
-            case Sentinel.LOCK -> 0.03f + 0.02f * age / Sentinel.LOCK_TICKS;
-            // it flickers while it is only looking: steady means it has you
-            default -> (int) (age * 0.7f) % 3 == 0 ? 0.006f : 0.014f;
+            case Sentinel.FIRE -> 0.09f;
+            // flickering while it looks, steady once it has you, heavier for the moment it holds still
+            case Sentinel.LOCK -> age >= Sentinel.LOCK_TICKS - 6 ? 0.022f : 0.01f;
+            default -> (int) (age * 0.7f) % 3 == 0 ? 0.003f : 0.008f;
         };
     }
 }

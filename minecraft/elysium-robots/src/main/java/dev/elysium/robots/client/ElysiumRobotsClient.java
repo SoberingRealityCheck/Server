@@ -13,8 +13,9 @@ public final class ElysiumRobotsClient implements ClientModInitializer {
         EntityRendererRegistry.register(ElysiumRobots.WALKER, WalkerRenderer::new);
         EntityRendererRegistry.register(ElysiumRobots.SENTINEL, SentinelRenderer::new);
         EntityRendererRegistry.register(ElysiumRobots.MITE, MiteRenderer::new);
-        EntityRendererRegistry.register(ElysiumRobots.SHELL, ShellRenderer::new);
+        EntityRendererRegistry.register(ElysiumRobots.SHELL, c -> new ShellRenderer<>(c, "bomb", 1.5f));
         EntityRendererRegistry.register(ElysiumRobots.ROUND, RoundRenderer::new);
+        EntityRendererRegistry.register(ElysiumRobots.MISSILE, c -> new ShellRenderer<>(c, "missile", 1));
         EntityRendererRegistry.register(ElysiumRobots.MARK, MarkRenderer::new);
         ClientPlayNetworking.registerGlobalReceiver(Body.TYPE, (body, context) -> {
             if (context.client().level != null) Walker.told(context.client().level.getEntity(body.id()), body);

@@ -26,6 +26,7 @@ public final class ElysiumRobots implements ModInitializer {
     public static EntityType<Shell> SHELL;
     public static EntityType<Round> ROUND;
     public static EntityType<Mark> MARK;
+    public static EntityType<Missile> MISSILE;
     public static final SoundEvent WARN = sound("warn"), LOCK = sound("lock"), LANCE = sound("lance"), CANNON = sound("cannon"), BURST = sound("burst"),
             SLAM = sound("slam"), RAM = sound("ram"), STEP = sound("step"), GROAN = sound("groan"), TICKING = sound("ticking"), VENT = sound("vent"),
             HURT = sound("hurt"), DEATH = sound("death"), CHIRP = sound("chirp"), WELD = sound("weld"), GUN = sound("gun"), SPIN = sound("spin"), LOAD = sound("load"), REAR = sound("rear"), RAKE = sound("rake"),
@@ -52,6 +53,7 @@ public final class ElysiumRobots implements ModInitializer {
         MITE = type("mite", EntityType.Builder.of(Mite::new, MobCategory.MISC).sized(0.75f, 0.55f).eyeHeight(0.4f).clientTrackingRange(6));
         SHELL = type("shell", EntityType.Builder.<Shell>of(Shell::new, MobCategory.MISC).sized(0.4f, 0.4f).clientTrackingRange(8).updateInterval(1).noSave().noSummon());
         ROUND = type("round", EntityType.Builder.<Round>of(Round::new, MobCategory.MISC).sized(0.2f, 0.2f).clientTrackingRange(6).updateInterval(20).noSave().noSummon());
+        MISSILE = type("missile", EntityType.Builder.<Missile>of(Missile::new, MobCategory.MISC).sized(0.4f, 0.4f).clientTrackingRange(6).updateInterval(2).noSave().noSummon());
         MARK = type("mark", EntityType.Builder.<Mark>of(Mark::new, MobCategory.MISC).sized(0.1f, 0.1f).clientTrackingRange(6).noSave().noSummon());
         PayloadTypeRegistry.clientboundPlay().register(Body.TYPE, Body.CODEC);
         Rig.register();

@@ -45,6 +45,13 @@ final class Beam {
         });
     }
 
+    /** A gun's sight: a hair of red and a dot where it falls, no more. */
+    static void sight(PoseStack pose, SubmitNodeCollector out, Vec3 a, Vec3 b, float width) {
+        Vec3 dot = b.subtract(a).normalize().scale(0.05 + width);
+        out.submitCustomGeometry(pose, RenderTypes.lightning(), (at, to) -> strip(at, to, a, b, width, 150));
+        out.submitCustomGeometry(pose, LIGHT, (at, to) -> bar(at, to, b.subtract(dot), b, 0.03f + width * 2, 0xFFE03018));
+    }
+
     static void tracer(PoseStack pose, SubmitNodeCollector out, Vec3 a, Vec3 b, float width) {
         out.submitCustomGeometry(pose, LIGHT, (at, to) -> bar(at, to, a, b, width / 2, 0xFFFFC070));
     }

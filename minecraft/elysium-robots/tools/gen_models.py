@@ -236,6 +236,7 @@ def walker():
         "barrels": [B(np.cos(t) * 2.4, np.sin(t) * 2.4, 16, 2, 2, 22, muzzle) for t in np.arange(6) * np.pi / 3] + [B(0, 0, 12, 7, 7, 2, steel), B(0, 0, 25, 7, 7, 2, steel)],
         "tubes": [B(x, 0, 5, 5, 5, 14, muzzle) for x in (-6, 0, 6)] + [B(0, -1, 0, 19, 7, 4, dark)],
         "bomb": [B(0, 0, 0, 3, 3, 5, dark), B(0, 0, -3, 4, 4, 1, steel), B(0, 0, 3, 2, 2, 1, ember)],
+        "missile": [B(0, 0, 0, 3, 3, 12, steel), B(0, 0, 7, 2, 2, 3, tip), B(0, 0, -5, 7, 1, 3, dark), B(0, 0, -5, 1, 7, 3, dark), B(0, 0, -7, 2, 2, 1, ember)],
         "hip": round_shape((6, 6, 6), 2, dark),
         "thigh": [B(0, 0, 16, 8, 9, 30, plated), B(0, 5.5, 14, 5, 2, 20, dark), B(0, -6, 17, 3, 3, 26, piston)],
         "thigh_bare": [B(0, 0, 16, 5, 5, 30, dark), B(0, 4, 14, 2, 2, 24, piston), B(0, -5, 17, 3, 3, 26, piston), B(0, 0, 6, 7, 7, 3, steel), B(0, 0, 25, 7, 7, 3, steel)],
@@ -274,6 +275,8 @@ def field(a, p, face, rng, look):
     fill(a, BLACK, rng, 2)
     if face == "front": a[..., :3] = FIELD
 
+def tip(a, p, face, rng, look): fill(a, (138, 62, 44), rng, 5)
+
 def ember(a, p, face, rng, look): a[..., :3] = AMBER; a[..., 3] = 255
 
 def leaf(a, p, face, rng, look):
@@ -290,7 +293,11 @@ def sentinel():
         "joint": round_shape((5, 5, 5), 2, dark),
         "head": head + [B(0, 0, 13, 13, 13, 2, dark)],
         "eye": [B(0, 0, 15, 7, 7, 2, eye)],
-        "lance": [B(0, -9, 10, 4, 5, 34, muzzle), B(0, -9, 29, 6, 7, 3, steel), B(0, 10, 8, 3, 2, 14, steel)],
+"lance": [B(0, -9, 12, 5, 6, 18, muzzle), B(0, -9, 28, 3, 3, 20, muzzle), B(0, -9, 38, 6, 5, 5, steel), B(0, -9, 1, 7, 7, 10, dark), B(0, -4.5, 8, 2, 3, 12, steel)],
+        "gun": [B(-12, 0, 0, 7, 9, 12, sooty), B(-7.5, 0, 0, 4, 4, 5, steel), B(-12, -6, -1, 5, 5, 7, dark)],
+        "barrels": [B(np.cos(t) * 2.1, np.sin(t) * 2.1, 14, 2, 2, 18, muzzle) for t in np.arange(5) * 2 * np.pi / 5] + [B(0, 0, 9, 6, 6, 2, steel), B(0, 0, 20, 6, 6, 2, steel)],
+        "pod": [B(12, 0, 0, 8, 13, 16, dark), B(7.5, 0, 0, 4, 4, 5, steel)] + [B(12 + x, 7, z, 3, 1, 3, tip) for x in (-2, 2) for z in (-3, 3)],
+        "lid": [B(0, .5, -8, 9, 1, 17, plate)],
         "core": [B(0, 0, -8, 8, 8, 6, core)],
         "petal": [B(0, 0, -6, 11, 2, 13, petal), B(0, 0, -14, 7, 2, 4, petal)],
         "dish": [B(0, 14, -2, 1, 8, 1, steel), B(0, 19, -1, 7, 5, 1, dark)],
@@ -415,7 +422,8 @@ def pose_sentinel(m, rng):
     a = np.array([0, 26, 0.]); b = a + np.array([0, 14 + 8 * up, -10]); c = b + np.array([0, 8 + 12 * up, 9])
     out += put(m["arm"], a, along(b - a)) + put(m["joint"], b) + put(m["arm"], b, along(c - b)) + put(m["joint"], c)
     R = g.rmat(rng.uniform(-.1, .4), rng.uniform(-.4, .4)); h = c + np.array([0, 9, 2])
-    for n in ("head", "eye", "lance", "core"): out += put(m[n], h, R)
+    for n in ("head", "eye", "lance", "core", "gun", "pod"): out += put(m[n], h, R)
+    out += put(m["barrels"], h + R @ np.array([-12, 0, 0.]), R) + put(m["lid"], h + R @ np.array([12, 7, 8.]), R @ g.rmat(-rng.choice([0, 1.9]), 0))
     if rng.random() < .5: out += put(m["dish"], h, R)
     open_ = rng.uniform(0, 1.1)
     for i in range(5):

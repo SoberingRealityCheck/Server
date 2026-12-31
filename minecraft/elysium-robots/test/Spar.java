@@ -15,9 +15,11 @@ import java.util.*;
 /** Scripted fighters, each with one way of playing, against a walker of their own: what it does about them, and what it costs. */
 public class Spar implements ModInitializer {
     static final String[] ACT = {"fight","SPIN","BURST","LOAD","LOB","REAR","PAW","CHARGE","SPENT","RAISE","SWIPE","COIL","KICK","CROUCH","LEAP","LANDED","BUCK","DOWN"};
+    static final boolean GUN = "sentinel".equals(System.getProperty("foe"));
+    static final String[] SACT = {"watch","TRACK","LOCK","FIRE","VENT","MINES","SPIN","BURST","POD","SALVO"};
     static final int LONG = Integer.getInteger("spar", 1800);
     class Pen {
-        String style; double cx, cz; Walker w; Mob p; int cool, t, death = -1, openings, backTicks, blows, backBlows, stuck; double hurt, dealt; Vec3 was;
+        String style; double cx, cz; Machine w; Mob p; int cool, t, death = -1, openings, backTicks, blows, backBlows, stuck; double hurt, dealt; Vec3 was;
         Map<String,Integer> acts = new LinkedHashMap<>(); StringBuilder first = new StringBuilder(); int last = -1; Map<String,Float> by = new TreeMap<>(); double range; int n; double moved;
     }
     final List<Pen> pens = new ArrayList<>();
@@ -29,7 +31,7 @@ public class Spar implements ModInitializer {
             ServerLevel level = server.overworld(); t++;
             var c = server.createCommandSourceStack().withSuppressedOutput();
             if (t == 5) { server.setDifficulty(Difficulty.NORMAL, true); server.getCommands().performPrefixedCommand(c, "gamerule spawn_mobs false"); server.getCommands().performPrefixedCommand(c, "forceload add 0 0 230 170"); }
-            if (t == 40) { int i = 0; for (String s : new String[] {"still","circler","archer","jumper","camper","percher","brawler","sidestep"}) build(level, s, 28 + 58 * (i % 4), 28 + 80 * (i++ / 4)); }
+            if (t == 40) { int i = 0; for (String s : (GUN ? new String[] {"still","circler","archer","jumper","camper","runner","brawler","dodger"} : new String[] {"still","circler","archer","jumper","camper","percher","brawler","sidestep"})) build(level, s, 28 + 58 * (i % 4), 28 + 80 * (i++ / 4)); }
             if (t == 60) { began = System.nanoTime(); server.getCommands().performPrefixedCommand(c, "tick sprint " + (LONG + 20)); }
             if (t < 60) return;
             for (Pen q : pens) step(level, q);
@@ -41,7 +43,7 @@ public class Spar implements ModInitializer {
         for (int x = -26; x <= 26; x++) for (int z = -26; z <= 26; z++) if (Math.max(Math.abs(x), Math.abs(z)) == 26) for (int y = -60; y < -54; y++) l.setBlock(new BlockPos(cx + x, y, cz + z), Blocks.STONE.defaultBlockState(), 2);
         for (int[] b : new int[][] {{-9,-4},{8,6},{-6,11},{12,-10}}) for (int x = 0; x < 4; x++) for (int y = 0; y < 3; y++) l.setBlock(new BlockPos(cx + b[0] + x, -60 + y, cz + b[1]), Blocks.STONE.defaultBlockState(), 2);
         if (style.equals("percher")) for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) for (int y = 0; y < 5; y++) l.setBlock(new BlockPos(cx + x, -60 + y, cz + 8 + z), Blocks.STONE.defaultBlockState(), 2);
-        q.w = ElysiumRobots.WALKER.create(l, EntitySpawnReason.COMMAND); q.w.snapTo(cx + .5, -60, cz - 14, 0, 0); q.w.setPersistenceRequired(); l.addFreshEntity(q.w);
+        q.w = (GUN ? ElysiumRobots.SENTINEL : ElysiumRobots.WALKER).create(l, EntitySpawnReason.COMMAND); q.w.snapTo(cx + .5, -60, cz - 14, 0, 0); q.w.setPersistenceRequired(); l.addFreshEntity(q.w);
         q.p = EntityTypes.VILLAGER.create(l, EntitySpawnReason.COMMAND); q.p.snapTo(cx + .5, style.equals("percher") ? -55 : -60, cz + 8.5, 180, 0); q.p.setPersistenceRequired();
         q.p.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000); q.p.setHealth(1000); q.p.getAttribute(Attributes.STEP_HEIGHT).setBaseValue(1.0); q.p.getBrain().removeAllBehaviors(); l.addFreshEntity(q.p);
         pens.add(q);
@@ -55,7 +57,7 @@ public class Spar implements ModInitializer {
         if (--q.cool > 0) return;
         Vec3 d = q.w.position().subtract(q.p.position()).multiply(1, 0, 1);
         if (d.length() - 1.4 > reach) return;
-        q.cool = arrow ? 22 : 13; float was = q.w.getHealth(); boolean back = q.w.position().subtract(q.p.position()).normalize().dot(Vec3.directionFromRotation(0, q.w.getYRot())) > .47;
+        q.cool = arrow ? 22 : 13; float was = q.w.getHealth(); boolean back = q.w.position().subtract(q.p.position()).normalize().dot(Vec3.directionFromRotation(0, GUN ? q.w.aimYaw(1) : q.w.getYRot())) > .47;
         q.w.hurtServer(l, arrow ? l.damageSources().arrow(new net.minecraft.world.entity.projectile.arrow.Arrow(EntityTypes.ARROW, l) {{ setPos(q.p.getEyePosition()); }}, q.p) : l.damageSources().mobAttack(q.p), amount);
         q.blows++; if (back) q.backBlows++; q.dealt += was - q.w.getHealth();
     }
@@ -63,20 +65,23 @@ public class Spar implements ModInitializer {
         if (q.death >= 0) return; q.t++;
         if (!q.w.isAlive()) { q.death = q.t; return; }
         q.w.setTarget(q.p);
-        int a = q.w.act(); if (a != q.last) { q.acts.merge(ACT[a], 1, Integer::sum); if (a != 0 && q.first.length() < 260) q.first.append(ACT[a]).append('@').append(q.t).append(' '); q.last = a; if (a == Walker.SPENT) q.openings++; }
+        int a = q.w.act(); if (a != q.last) { q.acts.merge((GUN ? SACT : ACT)[a], 1, Integer::sum); if (a != 0 && q.first.length() < 260) q.first.append((GUN ? SACT : ACT)[a]).append('@').append(q.t).append(' '); q.last = a; if (a == (GUN ? 4 : Walker.SPENT)) q.openings++; }
         Vec3 to = q.w.position().subtract(q.p.position()).multiply(1, 0, 1), way = to.normalize(), round = new Vec3(-way.z, 0, way.x); double far = to.length(); q.range += far; q.n++;
         if (q.was != null) q.moved += q.w.position().distanceTo(q.was); q.was = q.w.position();
-        Vec3 nose = Vec3.directionFromRotation(0, q.w.getYRot()); if (way.dot(nose) > .47 && far < 6) q.backTicks++;
+        Vec3 nose = Vec3.directionFromRotation(0, GUN ? q.w.aimYaw(1) : q.w.getYRot()); if (way.dot(nose) > .47 && far < 6) q.backTicks++;
         Vec3 home = new Vec3(q.cx, 0, q.cz).subtract(q.p.position()).multiply(1, 0, 1); boolean edge = home.length() > 19;
         Vec3 behind = q.w.position().subtract(nose.scale(3.2)).subtract(q.p.position()).multiply(1, 0, 1);
         switch (q.style) {
-            case "circler" -> { if (q.w.bared() && a == Walker.SPENT) go(q, behind.length() > 1 ? behind : to, 5.6); else go(q, edge ? home : round.add(way.scale((far - 4) * .4)), 5.6); hit(l, q, 7, 2.2, false); }
+            case "circler" -> { if (GUN ? a == 4 : a == Walker.SPENT) go(q, behind.length() > 1 ? behind : to, 5.6); else go(q, edge ? home : round.add(way.scale((far - 4) * .4)), 5.6); hit(l, q, 7, 2.2, false); }
             case "archer" -> { go(q, edge ? home.add(round.scale(6)) : far < 14 ? way.scale(-1).add(round.scale(.5)) : round.scale(.6), 4.3); if (q.p.hasLineOfSight(q.w)) hit(l, q, 8, 40, true); }
             case "jumper" -> { go(q, far > 3.6 ? to : round, 4.3); if (q.p.onGround() && q.t % 14 == 0) q.p.setDeltaMovement(q.p.getDeltaMovement().add(0, .42, 0)); hit(l, q, 7, 2.2, false); }
             case "camper" -> { Vec3 at = new Vec3(q.cx + 10, 0, q.cz + 7.6 + (q.w.getZ() > q.cz + 7 ? -2.4 : 0)).subtract(q.p.position()).multiply(1, 0, 1); go(q, at.length() > .4 ? at : Vec3.ZERO, 4.3); hit(l, q, 7, 2.2, false); if (q.t % 60 < 3 && q.p.hasLineOfSight(q.w)) hit(l, q, 8, 40, true); }
             case "percher" -> { if (q.p.hasLineOfSight(q.w)) hit(l, q, 8, 40, true); }
             case "brawler" -> { go(q, far > 3 ? to : Vec3.ZERO, 5.6); hit(l, q, 7, 2.2, false); }
             case "sidestep" -> { if (a == Walker.CHARGE || a == Walker.PAW && q.w.age(0) > 18) go(q, round, 5.6); else if (a == Walker.SPENT) { go(q, behind.length() > 1 ? behind : to, 5.6); hit(l, q, 7, 2.2, false); } else if (a == Walker.BURST) go(q, edge ? home : round, 5.6); else go(q, edge ? home : far < 9 ? way.scale(-1) : round.scale(.5), 4.3); }
+            case "runner" -> { Vec3 r2 = new Vec3(q.t / 45 % 2 == 0 ? 12 : -12, 0, 10).subtract(q.p.position().subtract(q.cx, 0, q.cz)).multiply(1, 0, 1); go(q, r2.length() > 1 ? r2 : Vec3.ZERO, 5.6); if (q.p.hasLineOfSight(q.w)) hit(l, q, 8, 40, true); }
+            // steps aside when it holds still, comes in for the opening
+            case "dodger" -> { if (a == 2 && q.w.age(0) > 12 || a == 3) go(q, round, 5.6); else if (a == 4) { go(q, far > 2.8 ? to : Vec3.ZERO, 5.6); hit(l, q, 7, 2.2, false); } else if (a == 7 || a >= 8) go(q, edge ? home : round.add(way.scale((far - 9) * .2)), 5.6); else if (a == 5) go(q, way.scale(-1), 5.6); else go(q, edge ? home : way.scale((far - 9) * .3), 4.3); }
             default -> { }
         }
     }

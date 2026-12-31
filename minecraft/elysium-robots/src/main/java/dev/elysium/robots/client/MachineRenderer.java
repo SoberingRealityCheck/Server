@@ -93,7 +93,9 @@ abstract class MachineRenderer<T extends LivingEntity & Seeded> extends EntityRe
                 for (Placed p : s.parts) if (lit.contains(p.part)) shape.draw(p.part, p.at, at, to, p.shine == -1 ? color : p.shine, BRIGHT, OverlayTexture.NO_OVERLAY);
             });
         }
-        if (s.beamFrom != null && !Beam.shadows()) Beam.draw(pose, out, s.beamFrom, s.beamTo, s.beamWidth, s.beamHot);
+        if (s.beamFrom != null && !Beam.shadows()) {
+            if (s.beamHot) Beam.tracer(pose, out, s.beamFrom, s.beamTo, s.beamWidth); else Beam.sight(pose, out, s.beamFrom, s.beamTo, s.beamWidth);
+        }
     }
 
     static void add(State s, String part, Matrix4f at) { add(s, part, at, -1); }

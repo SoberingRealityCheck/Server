@@ -44,24 +44,32 @@ public class Shell extends ThrowableProjectile {
         else if (tickCount > 100) discard();
     }
 
+    private boolean small;
+    /** A lesser charge, for close about its own thrower. */
+    void small() { small = true; }
+
     @Override
     protected void onHit(HitResult hit) {
         super.onHit(hit);
         if (!(level() instanceof ServerLevel level)) return;
         // from a step back, so that the wall it hit is not in its own way
-        Vec3 at = hit.getLocation().subtract(getDeltaMovement().normalize().scale(0.3));
+        burst(level, this, getOwner(), hit.getLocation().subtract(getDeltaMovement().normalize().scale(0.3)), small ? HIT * 0.6f : HIT, small ? 1.9 : BURST);
+        discard();
+    }
+
+    /** Everybody near with nothing solid between, less the further off. */
+    static void burst(ServerLevel level, Entity what, Entity owner, Vec3 at, float hit, double wide) {
         level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y, at.z, 2, 0.4, 0.4, 0.4, 0);
         level.sendParticles(ParticleTypes.FLAME, at.x, at.y, at.z, 24, 0.4, 0.4, 0.4, 0.12);
-        level.playSound(null, at.x, at.y, at.z, ElysiumRobots.BURST, getSoundSource(), 2.5f, 0.9f + random.nextFloat() * 0.2f);
-        DamageSource source = new DamageSource(ElysiumRobots.damage(level, "shell"), this, getOwner());
-        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(BURST), Machine::fair)) {
+        level.playSound(null, at.x, at.y, at.z, ElysiumRobots.BURST, what.getSoundSource(), 2.5f, 0.9f + level.getRandom().nextFloat() * 0.2f);
+        DamageSource source = new DamageSource(ElysiumRobots.damage(level, "shell"), what, owner);
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(at, at).inflate(wide + 0.5), Machine::fair)) {
             Vec3 middle = e.getBoundingBox().getCenter();
             double far = Math.sqrt(e.getBoundingBox().distanceToSqr(at));
-            if (far > BURST || level.clip(new ClipContext(at, middle, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() != HitResult.Type.MISS) continue;
-            float harm = (float) (HIT * (1 - far / BURST * 0.7));
-            if (e.hurtServer(level, source, harm) && getOwner() instanceof Machine by && by.getTarget() == e) by.landed(harm);
+            if (far > wide || level.clip(new ClipContext(at, middle, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, what)).getType() != HitResult.Type.MISS) continue;
+            float harm = (float) (hit * (1 - far / wide * 0.7));
+            if (e.hurtServer(level, source, harm) && owner instanceof Machine by && by.getTarget() == e) by.landed(harm);
             Machine.fling(e, middle.subtract(at).normalize().scale(0.45).add(0, 0.2, 0));
         }
-        discard();
     }
 }
