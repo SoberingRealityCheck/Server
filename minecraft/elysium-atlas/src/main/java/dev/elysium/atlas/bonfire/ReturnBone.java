@@ -8,6 +8,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -26,6 +27,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
 
@@ -59,6 +61,14 @@ public final class ReturnBone extends Item {
         Inventory bag = player.getInventory();
         return held.is(Items.BONE) && !bag.hasAnyMatching(s -> s.getItem() instanceof ReturnBone)
                 && bag.hasAnyMatching(s -> s.is(Bonfire.KINDLING));
+    }
+
+    /** Says why a fire would not char a bone: nothing else in the game does. */
+    public static void refused(ServerPlayer player, BlockState fire) {
+        String why = !Rest.burning(fire) ? "Only a kindled, golden fire will char a bone"
+                : player.getInventory().hasAnyMatching(s -> s.getItem() instanceof ReturnBone) ? "You already carry a bone"
+                : "Charring a bone takes one more Estus Ash";
+        player.sendOverlayMessage(Component.literal(why));
     }
 
     public static void chr(ServerLevel level, BlockPos fire, ItemStack bone, ServerPlayer player) {
@@ -146,7 +156,7 @@ public final class ReturnBone extends Item {
             Optional<Vec3> stand = Rest.home(home, fire.get());
             if (stand.isEmpty()) {          // that fire is out or gone: nothing happens but a dull sound
                 player.level().playSound(null, player.blockPosition(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.6f, 0.7f);
-                return Passage.Look.shut(null);
+                return Passage.Look.shut(Component.literal("That fire is out"));
             }
             return Passage.Look.open(new TeleportTransition(home, stand.get(), Vec3.ZERO, player.getYRot(), 0, arrived -> {
                 Bonfire.flare(home, stand.get(), 0.6f);

@@ -48,7 +48,7 @@ for p in map(pathlib.Path, a.packs):
 (server / "eula.txt").write_text("eula=true\n")
 (server / "server.properties").write_text(
     f"online-mode=false\nlevel-name=world\nlevel-seed=elysium\nserver-port={a.port}\nserver-ip=127.0.0.1\nview-distance=8\n"
-    "simulation-distance=6\nspawn-protection=0\npause-when-empty-seconds=-1\nmax-tick-time=-1\nfunction-permission-level=4\n")
+    "simulation-distance=6\nspawn-protection=0\npause-when-empty-seconds=-1\nmax-tick-time=-1\nfunction-permission-level=4\nallow-flight=true\n")
 bundle = MC / "bundle/META-INF"
 classpath = ":".join(jars(MC / "libs") + jars(bundle / "libraries"))
 tiles = os.environ.get("EARTH_TILES", "/mnt/project-files/earth-1to1/tiles")
