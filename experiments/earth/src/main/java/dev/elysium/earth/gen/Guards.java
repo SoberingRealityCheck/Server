@@ -11,7 +11,32 @@ final class Guards {
     static final String[][] PARTS = {{"head", "helmet"}, {"chest", "chestplate"}, {"legs", "leggings"}, {"feet", "boots"}};
 
     /** The marks of a kingdom: the dye of its cloth, its trim, and the banner its captains carry, as pattern and color in turn. */
-    record Colors(int dye, String metal, String pattern, String banner, String... signs) {}
+    record Colors(int dye, String metal, String pattern, String banner, String... signs) {
+        /** The color of the flag at a place on it, from -1 to 1 across and from 0 at the top to 1 at the foot, as near as whole blocks allow. */
+        String dyed(double u, double v) {
+            String now = banner;
+            double w = 2 * v - 1, side = Math.abs(u);
+            for (int i = 0; i + 1 < signs.length; i += 2) if (switch (signs[i]) {
+                case "circle", "skull", "flow" -> Math.hypot(u, 2.6 * w) < 0.75;
+                case "rhombus" -> side + 1.4 * Math.abs(w) < 0.8;
+                case "border" -> side > 0.75 || v < 0.06;
+                case "stripe_center" -> side < 0.25;
+                case "stripe_top" -> v < 0.2;
+                case "stripe_bottom" -> v > 0.7;
+                case "half_horizontal_bottom" -> v > 0.5;
+                case "gradient_up" -> v > 0.65;
+                case "triangle_bottom" -> v > 0.6 + 0.4 * side;
+                case "triangles_bottom" -> v > 0.85 - 0.15 * Math.cos(2 * Math.PI * u);
+                case "triangles_top" -> v < 0.12 + 0.1 * Math.cos(2 * Math.PI * u);
+                case "cross" -> Math.abs(side - Math.abs(w)) < 0.2;
+                case "stripe_downright" -> Math.abs(u - w) < 0.25;
+                case "stripe_downleft" -> Math.abs(u + w) < 0.25;
+                case "bricks" -> Math.floorMod((int) (v * 14), 3) == 0;
+                default -> false;
+            }) now = signs[i + 1];
+            return now;
+        }
+    }
     /** One sort that a spawner may send. */
     record Post(CompoundTag who, int weight) {}
 

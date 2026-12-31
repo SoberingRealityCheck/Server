@@ -70,6 +70,33 @@ abstract class Ruin {
             else Guards.flag(pile, p[0], foot + 1, p[1], pole, kingdom.colors, turn);
         }
     }
+    /**
+     * A long cloth in the kingdom's colors, hung down a wall and torn at the hem: what tells from afar whose it was.
+     * It hangs where one coming from far out toward the place first meets the wall.
+     * @param out which way it looks, in radians @param half half its width
+     */
+    protected void hang(Masonry pile, RandomSource r, double cx, double cz, double out, int top, double half, int length) {
+        boolean gone = r.nextDouble() < (lived ? 0 : 0.1 + 0.6 * gloom);
+        double worn = lived ? 0.1 : 0.25 + 0.5 * r.nextDouble();
+        if (kingdom == null || gone) return;
+        double c = Math.cos(out), s = Math.sin(out), face = -99;
+        // As far out as the wall comes anywhere behind its upper edge.
+        for (double t = -half; t <= half; t += 0.5) for (double d = 16; d > -16; d -= 0.5)
+            if (pile.solid((int) Math.floor(cx + d * c - t * s), top, (int) Math.floor(cz + d * s + t * c))) { face = Math.max(face, d); break; }
+        if (face < -90) return;
+        java.util.Set<Long> done = new java.util.HashSet<>();
+        for (double t = -half; t <= half; t += 0.25) {
+            double d = face + 1;
+            int px = (int) Math.floor(cx + d * c - t * s), pz = (int) Math.floor(cz + d * s + t * c);
+            if (!done.add((long) px << 32 | pz & 0xFFFFFFFFL)) continue;
+            double hem = length * (1 - worn * noise.even(px, pz, 3, 781)) - 2 * noise.hash(px, pz, 782);
+            for (int k = 0; k < hem; k++) {
+                if (pile.get(px, top - k, pz) != null && !pile.get(px, top - k, pz).isAir()) break;
+                if (top - k <= dug(px, pz) + 3) break;
+                pile.put(px, top - k, pz, named(kingdom.colors.dyed(t / half, (k + 0.5) / length) + "_wool"));
+            }
+        }
+    }
     /** Two to either side of the way up, so far from where one comes. */
     protected List<int[]> beside(double[] from, double[] to, double on, double off) {
         double dx = to[0] - from[0], dz = to[1] - from[1], n = Math.hypot(dx, dz);

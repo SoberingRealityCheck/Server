@@ -218,6 +218,14 @@ final class GrandHall extends Ruin {
         altar(pile, r);
         ivy(pile, r);
         flags(pile);
+        // A cloth to either side of the door.
+        RandomSource cloths = RandomSource.create(seed ^ 0x434C4F5448L);
+        int[] from = place(0, 0, 0), to = place(-length, 0, 0);
+        double looks = Math.atan2(to[2] - from[2], to[0] - from[0]);
+        for (int side = -1; side <= 1; side += 2) {
+            int[] at = place(-length, 0, side * (nave - 1));
+            hang(pile, cloths, at[0] + 0.5, at[2] + 0.5, looks, base + low + 1, 1.4, low - 3);
+        }
         return pile.finish(this::dug);
     }
 
