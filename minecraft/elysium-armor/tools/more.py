@@ -22,17 +22,21 @@ def two(p,s,lo,bands):
             d,q=x-y,x+y-p.ax
             if abs(q)<=1 and 0<=d-lo<len(bands):
                 r,t=bands[d-lo];p.im.putpixel((x,y),r[t if q==0 else 2 if q<0 else 1]+(255,))
-def claymore(k):
-    """Twice a sword's width; the guard sits low so the blade is long."""
-    s=SETS[k];m=s['metal'];p=Pic();r=rims(s)
-    c=s['cloth']
+def claymore(k,n=16):
+    """A slim blade, a wide thin guard and a grip for two hands. In the hand it is drawn on 24 pixels, half as long again as a sword."""
+    s=SETS[k];m=s['metal'];c=s['cloth'];p=Pic(n);r=rims(s);T=n-1;lo,hi=(-2,1) if n==16 else (-2,2) if k=='steel' else (-3,2);g=-T+(9 if n==16 else 14)      # g: the guard
+    ric=g+(2 if n==16 else 7)                                # cloth over the foot of the blade
+    band=[(m,6)]*2+[(c,5),(c,5),(c,4),(c,4)]*4
     if k=='steel':
-        p.part(lambda d,q:-8<=d and abs(q)<=(4 if d>-2 else 3) and d+abs(q)<=15,lambda d,q:c[5 if q<0 else 4 if q==0 else 3] if d<=-2 else m[7 if q<-1 else 6 if q==-1 else 3 if q==0 and d<8 else 5 if q<=1 else 4],r)
-        two(p,s,-15,[(m,6)]*2+[(c,5),(c,5),(c,4),(c,4)]*2)
-        p.part(lambda d,q:abs(q)<=6 and -9<=d<=-6,lambda d,q:m[6 if q<0 else 5],r);return p.im
-    p.part(lambda d,q:-8<=d and abs(q)<=(4 if d>-2 else 3) and d<=(10 if q<0 else 12)-(q%3==0)*2 and d+abs(q)<=15,lambda d,q:c[5 if q<0 else 4 if q==0 else 3] if d<=-2 else m[7 if q<=-2 else 5 if q<0 else 2 if q==0 and d<7 else 4],r)
-    two(p,s,-15,[(m,6)]*2+[(c,5),(c,5),(c,4),(c,4)]*2)
-    p.part(lambda d,q:abs(q)<=6 and -9<=d<=-6+(abs(q)>4)*3,lambda d,q:m[6 if q<0 else 5],r);return p.im
+        p.part(lambda d,q:d>=g and lo<=q<=hi and d+abs(q)<=T,lambda d,q:c[5 if q<0 else 4 if q==0 else 3] if d<=ric else m[7 if q<0 else (5 if n>16 else 6) if q==0 else 4],r)
+        two(p,s,-T,band[:g+T])
+        a=5 if n==16 else 8                                  # arms that slope towards the point
+        p.part(lambda d,q:abs(q)<=a and g-1+abs(q)//3<=d<=g+1+abs(q)//3,lambda d,q:m[6 if q<0 else 5],r);return p.im
+    chip=lambda d,q:n>16 and (d,q) in((T-9,3),(T-10,3),(T-8,3),(2,-3),(3,-3),(4,-3))
+    p.part(lambda d,q:d>=g and lo<=q<=hi and d+(q if q>0 else 0)*2<=T-2 and not chip(d,q),lambda d,q:c[5 if q<0 else 4 if q==0 else 3] if d<=ric else m[7 if q<0 else 2 if q==0 and d<T-8 else 4],r)
+    two(p,s,-T,band[:g+T])
+    a=5 if n==16 else 7
+    p.part(lambda d,q:abs(q)<=a and g-1<=d<=g+1+(abs(q)>a-2)*(1 if n==16 else 3),lambda d,q:m[6 if q<0 else 5],r);return p.im
 def shears(k):
     """Spring shears, closed: two blades side by side on one bent strap. The strap's wrap and what is tied to it are the set's."""
     s=SETS[k];m=s['metal'];p=Pic();a,b=rims(s);c=s['cloth']
@@ -125,7 +129,7 @@ def rusty(im):
 def pieces(P):
     """name in items/worn -> picture"""
     src=lambda ns,n:Image.open(f'{P}/{ns}/textures/item/{n}.png').convert('RGBA').crop((0,0,32 if 'in_hand' in n else 16,32 if 'in_hand' in n else 16))
-    o={'matcha/steel_claymore':claymore('steel'),'matcha/adamant_claymore':claymore('netherite'),'matcha/silver_sword':silver(),'matcha/warding_sword':warding(),
+    o={'matcha/steel_claymore':claymore('steel'),'matcha/adamant_claymore':claymore('netherite'),'matcha/steel_claymore_in_hand':claymore('steel',24),'matcha/adamant_claymore_in_hand':claymore('netherite',24),'matcha/silver_sword':silver(),'matcha/warding_sword':warding(),
      'matcha/bloodrage_hatchet':hatchet(),'matcha/butcher_knife':knife(),'matcha/snow_shovel':snow(),'minecraft/shears':shears('iron'),'matcha/steel_shears':shears('steel'),'matcha/hepatizon_shears':shears('hepatizon')}
     for q,f in RUST.items():o['matcha/copper_shears'+q]=rust(shears('copper'),f)
     for ns,n,f in(('minecraft','mace',mace),('matcha','crook',crook),('matcha','crook_in_hand',crook),('matcha','rusty_axe',rusty),('minecraft','fishing_rod',rod),('minecraft','fishing_rod_cast',rod)):o[f'{ns}/{n}']=f(src(ns,n))
@@ -133,6 +137,10 @@ def pieces(P):
     for q in('standby','pulling_0','pulling_1','pulling_2','arrow','firework'):o['minecraft/crossbow_'+q]=crossbow(src('minecraft','crossbow_'+q))
     return o
 
+# The game's handheld pose, half as large again so its pixels match a sword's, and moved so the lower grip lies in the fist
+LONG={'parent':'minecraft:item/handheld','display':{
+ **{f'thirdperson_{h}hand':{'rotation':[0,a*-90,a*55],'translation':[0,6.96,-.02],'scale':[1.275]*3} for h,a in(('right',1),('left',-1))},
+ **{f'firstperson_{h}hand':{'rotation':[0,a*-90,a*25],'translation':[1.13,5.46,1.95],'scale':[1.02]*3} for h,a in(('right',1),('left',-1))}}}
 MODEL={'crossbow_standby':'crossbow'}                       # where a model's name isn't its picture's
 def main(D,P,JAR):
     """The game's own item files and models, pointed at our pictures."""
@@ -142,12 +150,14 @@ def main(D,P,JAR):
     o=pieces(P);items=set()
     for n,im in o.items():
         ns,b=n.split('/');q=MODEL.get(b,b);f=f'{D}/textures/item/worn/{n}.png';os.makedirs(os.path.dirname(f),exist_ok=True);im.save(f)
-        m=read(ns,'models/item/'+q)
+        m=LONG if b.endswith('claymore_in_hand') else read(ns,'models/item/'+q)
         if b=='shears':m['parent']='minecraft:item/handheld'      # held as Matcha holds the other three
-        m['textures']={**m.get('textures',{}),'layer0':f'elysium_armor:item/worn/{n}'};dump(f'{D}/models/item/worn/{ns}/{q}.json',m)
+        m={**m};m['textures']={**m.get('textures',{}),'layer0':f'elysium_armor:item/worn/{n}'};dump(f'{D}/models/item/worn/{ns}/{q}.json',m)
         i=re.sub(r'_(pulling_\d|standby|arrow|firework|cast|in_hand|exposed|weathered|oxidized)$','',b);items.add((ns,i))
     for ns,i in sorted(items):
-        t=json.dumps(read(ns,'items/'+i));t=re.sub(r'"(minecraft|matcha):item/([a-z_0-9]+)"',r'"elysium_armor:item/worn/\1/\2"',t);dump(f'{D}/items/worn/{ns}/{i}.json',json.loads(t))
+        t=read(ns,'items/'+i)
+        if i.endswith('claymore'):t={'model':{'type':'minecraft:select','property':'minecraft:display_context','cases':[{'when':['gui','ground','fixed','on_shelf'],'model':t['model']}],'fallback':{'type':'minecraft:model','model':f'{ns}:item/{i}_in_hand'}}}
+        t=json.dumps(t);t=re.sub(r'"(minecraft|matcha):item/([a-z_0-9]+)"',r'"elysium_armor:item/worn/\1/\2"',t);dump(f'{D}/items/worn/{ns}/{i}.json',json.loads(t))
         for a,b in re.findall(r'elysium_armor:item/worn/(\w+)/(\w+)',t):assert os.path.exists(f'{D}/models/item/worn/{a}/{b}.json'),(a,b)
     print(len(o),'pictures',len(items),'items')
 if __name__=='__main__':main(*sys.argv[1:])
