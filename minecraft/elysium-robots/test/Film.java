@@ -85,6 +85,16 @@ public class Film implements ClientModInitializer {
             case "act" -> server.execute(() -> {                                                 // act NAME HEALTH
                 cast.get(a[0]).setHealth(Float.parseFloat(a[1]));
             });
+            case "missile" -> server.execute(() -> {                                             // missile SENTINEL PREY: sends one
+                Missile m = new Missile(ElysiumRobots.MISSILE, server.overworld());
+                m.setOwner(cast.get(a[0]));
+                try {
+                    var send = Missile.class.getDeclaredMethod("send", Vec3.class, Vec3.class, net.minecraft.world.entity.LivingEntity.class);
+                    send.setAccessible(true);
+                    send.invoke(m, cast.get(a[0]).position().add(0, 3.5, 0), new Vec3(0.2, 0.75, 0.2), cast.get(a[1]));
+                } catch (ReflectiveOperationException e) { throw new RuntimeException(e); }
+                server.overworld().addFreshEntity(m);
+            });
             case "kill" -> server.execute(() -> cast.get(a[0]).kill(server.overworld()));
             case "watch" -> {                                                                    // watch TYPE DX DY DZ: stand there beside the nearest | watch none
                 watched = null;
