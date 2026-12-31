@@ -116,7 +116,7 @@ public final class EarthCapitals implements Built {
         if (m.room == 0) return true;
         Land.Sample s = samples.get();
         if (m.on.equals("shore")) return bay(COARSE, x, z)[0] >= m.strong && slope(m, x, z, bay(COARSE, x, z)[1]);
-        if (m.on.equals("river") || m.on.equals("lake")) return bank(COARSE, x, z)[0] >= m.strong && slope(m, x, z, bank(COARSE, x, z)[1]);
+        if (m.on.equals("river") || m.on.equals("lake") || m.on.equals("haven")) return bank(COARSE, x, z)[0] >= m.strong && slope(m, x, z, bank(COARSE, x, z)[1]);
         land.at(COARSE, x, z, s);
         double here = s.ground, all = 0;
         for (int k = 0; k < 24; k++) {
@@ -151,7 +151,7 @@ public final class EarthCapitals implements Built {
         return all >= m.room;
     }
 
-    private double worth(Realm m, int level, int x, int z) { return switch (m.on) { case "foot" -> foot(level, x, z); case "shore" -> bay(level, x, z)[0]; case "river" -> bank(level, x, z)[0]; case "lake" -> { double[] b = bank(level, x, z); yield b[0] - 2 * Math.max(0, b[2] - 6); } default -> strength.at(level, x, z); }; }
+    private double worth(Realm m, int level, int x, int z) { return switch (m.on) { case "foot" -> foot(level, x, z); case "shore" -> bay(level, x, z)[0]; case "river" -> bank(level, x, z)[0]; case "lake", "haven" -> { double[] b = bank(level, x, z); yield b[0] < 0 || m.on.equals("haven") && !salt(level, x, z, b[1]) ? -1 : b[0] - 2 * Math.max(0, b[2] - 6); } default -> strength.at(level, x, z); }; }
 
     /**
      * How good a place is that looks down on open water: how far the land rises behind it, less how uneven that is. The water has to
@@ -218,6 +218,13 @@ public final class EarthCapitals implements Built {
             if (open && 20 - uneven > best) { best = 20 - uneven; way = k * Math.PI / 8; over = here - stands; }
         }
         return new double[]{best, way, over};
+    }
+
+    /** Whether the water that way is the sea, or stands as low, and goes on for half a kilometer. */
+    private boolean salt(int level, int x, int z, double way) {
+        Land.Sample s = samples.get();
+        for (int d = 200; d <= 500; d += 100) { land.at(level, x + d * Math.cos(way), z + d * Math.sin(way), s); if (Double.isNaN(s.water) || s.water > 20) return false; }
+        return true;
     }
 
     /**
@@ -291,6 +298,7 @@ public final class EarthCapitals implements Built {
                 case "battour" -> new LeveeCity(s.x, s.z, s.seed, 0, noise, decay, ground(level), water(level));
                 case "kuparsaar" -> new StarCity(s.x, s.z, s.seed, 0, noise, decay, ground(level), water(level));
                 case "veillaye" -> new VigilCity(s.x, s.z, s.seed, 0, noise, decay, ground(level));
+                case "boukane" -> new HavenCity(s.x, s.z, s.seed, 0, noise, decay, ground(level), water(level));
                 case "bielden" -> new HollowCity(s.x, s.z, s.seed, 0, noise, decay, ground(level));
                 default -> throw new IllegalStateException("no capital " + s.of);
             };
