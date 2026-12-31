@@ -19,7 +19,8 @@ shutil.rmtree(out, ignore_errors=True)
 classes = out / ".film"
 classes.mkdir(parents=True)
 (out / "mods").mkdir()
-for j in (here.parents[1] / "overrides/mods/elysium_robots.jar", next((mc / "cache").glob("fabric-api-*.jar"))): shutil.copy(j, out / "mods")
+sable = pathlib.Path(os.environ["SABLE"])           # see ../build.sh
+for j in (pathlib.Path(os.environ.get("ROBOTS", here.parents[1] / "overrides/mods/elysium_robots.jar")), sable, max((mc / "cache").glob("fabric-api-*.jar"), key=lambda j: j.name)): shutil.copy(j, out / "mods" / ("elysium_robots.jar" if j.name == "robots.jar" else j.name))
 for j in a.more + ([a.arena] if a.arena else []): shutil.copy(j, out / "mods")
 if a.data:
     (out / "saves/robots/datapacks").mkdir(parents=True)
@@ -29,7 +30,7 @@ if a.shader:
     (out / "shaderpacks").mkdir(); (out / "config").mkdir()
     shutil.copy(a.shader, out / "shaderpacks")
     (out / "config/iris.properties").write_text(f"enableShaders=true\nshaderPack={a.shader.name}\n")
-cp = (mc / "compile-client.cp").read_text().strip() + f":{out / 'mods/elysium_robots.jar'}"
+cp = (mc / "compile-client.cp").read_text().strip() + f":{out / 'mods/elysium_robots.jar'}:{sable}"
 if subprocess.run([jdk / "javac", "--release", "25", "-proc:none", "-Xlint:-classfile", "-nowarn", "-d", classes, "-cp", cp, here / "Film.java"], env=env).returncode: sys.exit("does not compile")
 (classes / "fabric.mod.json").write_text(json.dumps({"schemaVersion": 1, "id": "robots_film", "version": "1", "environment": "client", "entrypoints": {"client": ["Film"]}}))
 subprocess.run([jdk / "jar", "cf", out / "mods/film.jar", "-C", classes, "."], check=True, env=env)
@@ -46,7 +47,7 @@ w, h = a.size.split("x")
 start = time.time()
 with open(out / "client.log", "w") as f:
     p = subprocess.Popen(["xvfb-run", "-a", "-s", f"-screen 0 {w}x{h}x24", jdk / "java", "-Xmx4G", f"-Dfilm.script={a.script.resolve()}", *(["-Darena.new=true"] if a.arena and not a.world else []),
-                          "-cp", ":".join(jars(mc / "libs") + jars(mc / "clientlibs") + jars(mc / "bundle/META-INF/libraries") + [str(mc / "minecraft-client.jar")]),
+                          "-cp", ":".join([str(max([*(mc / "cache").glob("fabric-loader-*.jar"), *(mc / "libs").glob("fabric-loader-*.jar")], key=lambda j: j.name))] + [j for j in jars(mc / "libs") if "fabric-loader" not in j] + jars(mc / "clientlibs") + jars(mc / "bundle/META-INF/libraries") + [str(mc / "minecraft-client.jar")]),
                           "net.fabricmc.loader.impl.launch.knot.KnotClient", "--version", "26.2", "--accessToken", "0", "--userType", "legacy", "--username", "Film",
                           "--gameDir", str(out), "--assetsDir", str(mc / "assets"), "--assetIndex", "26.2-32", "--width", w, "--height", h, *(["--quickPlaySingleplayer", "robots"] if a.world else [])],
                          cwd=out, stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, env=env, start_new_session=True)

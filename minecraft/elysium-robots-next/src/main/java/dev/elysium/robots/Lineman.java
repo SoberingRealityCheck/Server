@@ -189,7 +189,7 @@ public class Lineman extends Machine implements Part.Body {
         if (!floor.isAir()) level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, floor), getX(), getY() + 0.2, getZ(), 60, 1.2, 0.1, 1.2, 0.2);
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(1.9, 0.5, 1.9), Machine::fair)) {
             e.hurtServer(level, new DamageSource(ElysiumRobots.damage(level, "stomp"), this), DROP_HIT);
-            Walker.fling(e, e.position().subtract(position()).multiply(1, 0, 1).normalize().scale(0.6).add(0, 0.35, 0));
+            Machine.fling(e, e.position().subtract(position()).multiply(1, 0, 1).normalize().scale(0.6).add(0, 0.35, 0));
         }
         act(DOWN);
     }

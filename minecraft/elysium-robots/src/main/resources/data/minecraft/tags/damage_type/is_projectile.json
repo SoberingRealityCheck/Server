@@ -1,6 +1,7 @@
 {
  "values": [
   "elysium_robots:shell",
-  "elysium_robots:lance"
+  "elysium_robots:lance",
+  "elysium_robots:round"
  ]
 }

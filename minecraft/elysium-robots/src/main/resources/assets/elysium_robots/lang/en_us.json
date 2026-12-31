@@ -25,5 +25,19 @@
  "subtitles.elysium_robots.hurt": "Machine struck",
  "subtitles.elysium_robots.death": "Machine breaks",
  "subtitles.elysium_robots.chirp": "Mite chirps",
- "subtitles.elysium_robots.weld": "Mite welds"
+ "subtitles.elysium_robots.weld": "Mite welds",
+ "entity.elysium_robots.round": "Machine-gun round",
+ "entity.elysium_robots.mark": "Falling mark",
+ "death.attack.elysium_robots.round": "%1$s was gunned down",
+ "death.attack.elysium_robots.round.player": "%1$s was gunned down while fighting %2$s",
+ "subtitles.elysium_robots.gun": "Machine gun fires",
+ "subtitles.elysium_robots.spin": "Barrels spin up",
+ "subtitles.elysium_robots.load": "Mortar loads",
+ "subtitles.elysium_robots.rear": "Walker rears up",
+ "subtitles.elysium_robots.rake": "Walker is about to charge",
+ "subtitles.elysium_robots.coil": "Walker crouches to jump",
+ "subtitles.elysium_robots.swing": "Walker lifts a leg",
+ "subtitles.elysium_robots.hum": "Force shield holds",
+ "subtitles.elysium_robots.shatter": "Force shield breaks",
+ "subtitles.elysium_robots.kindle": "Force shield returns"
 }

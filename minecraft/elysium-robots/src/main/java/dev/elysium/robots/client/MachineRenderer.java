@@ -30,7 +30,8 @@ import java.util.Set;
 abstract class MachineRenderer<T extends LivingEntity & Seeded> extends EntityRenderer<T, MachineRenderer.State> {
     private static final int WEARS = 6, BRIGHT = 0xF000F0;
 
-    record Placed(String part, Matrix4f at) {}
+    /** A part, where it is, and the color its lit parts are multiplied by. */
+    record Placed(String part, Matrix4f at, int shine) {}
 
     static class State extends EntityRenderState {
         final List<Placed> parts = new ArrayList<>();
@@ -42,6 +43,7 @@ abstract class MachineRenderer<T extends LivingEntity & Seeded> extends EntityRe
         Vec3 beamFrom, beamTo;
         float beamWidth;
         boolean beamHot;
+        Field field;
     }
 
     private final Shape shape;
@@ -88,13 +90,14 @@ abstract class MachineRenderer<T extends LivingEntity & Seeded> extends EntityRe
         if (s.glow > 0) {
             int g = (int) (255 * s.glow), color = 0xFF000000 | g << 16 | g << 8 | g;
             out.submitCustomGeometry(pose, shine, (at, to) -> {
-                for (Placed p : s.parts) if (lit.contains(p.part)) shape.draw(p.part, p.at, at, to, color, BRIGHT, OverlayTexture.NO_OVERLAY);
+                for (Placed p : s.parts) if (lit.contains(p.part)) shape.draw(p.part, p.at, at, to, p.shine == -1 ? color : p.shine, BRIGHT, OverlayTexture.NO_OVERLAY);
             });
         }
         if (s.beamFrom != null && !Beam.shadows()) Beam.draw(pose, out, s.beamFrom, s.beamTo, s.beamWidth, s.beamHot);
     }
 
-    static void add(State s, String part, Matrix4f at) { s.parts.add(new Placed(part, at)); }
+    static void add(State s, String part, Matrix4f at) { add(s, part, at, -1); }
+    static void add(State s, String part, Matrix4f at, int shine) { s.parts.add(new Placed(part, at, shine)); }
     static void add(State s, String part, Vec3 at) { add(s, part, new Matrix4f().translation((float) at.x, (float) at.y, (float) at.z)); }
 
     /** A joint at one spot with its length pointing at another; the part is drawn as long as `length` of it says, stretched to fit. */

@@ -21,7 +21,8 @@ from gen_model import B, fill, WHITE, SEAM, GRIME, DARK, BLACK, STEEL, RUST, RED
 ASSETS = HERE / "src/main/resources/assets/elysium_robots"
 WEARS = 6
 g.TEX_W = 512
-AMBER = (255, 138, 36)
+AMBER, FIELD = (255, 138, 36), (120, 200, 255)
+g.GLOW = (*g.GLOW, FIELD)
 
 
 # ------------------------------------------------------------------ shapes
@@ -162,36 +163,122 @@ def sooty(a, p, face, rng, look):
         a[rng.random(a.shape[:2]) < look["moss"], :3] = (86, 100, 52)
 
 
+# ------------------------------------------------------------------ age: goes over every painter's work, for every machine
+def lattice(q, seed):
+    """a repeatable random number, 0 to 1, for each whole point"""
+    i = np.floor(q).astype(np.int64)
+    h = (i[..., 0] * 374761393 + i[..., 1] * 668265263 + i[..., 2] * 2147483647 + seed * 1274126177) & 0xFFFFFFFF
+    h = ((h ^ (h >> 13)) * 1274126177) & 0xFFFFFFFF
+    return ((h ^ (h >> 16)) & 0xFFFF) / 65535
+
+def cloud(p, size, seed):
+    """smooth blotches about `size` pixels across, 0 to 1, that run on from one box to the next"""
+    out = np.zeros(p.shape[:-1])
+    for size, w in ((size, .6), (size / 2.6, .4)):
+        q = p / size; f = q - np.floor(q); f = f * f * (3 - 2 * f)
+        for c in range(8):
+            o = np.array([c & 1, c >> 1 & 1, c >> 2])
+            out += w * lattice(np.floor(q) + o, seed) * np.prod(np.where(o, f, 1 - f), -1)
+    return np.clip((out - .5) * 1.7 + .5, 0, 1)
+
+RUSTS = np.array([(60, 46, 39), (75, 55, 44), (92, 64, 47), (110, 75, 51)], float)
+def aged(paint):
+    """centuries in the rain: paint left only in a few faded scraps, bare pitted metal, rust that blooms and runs, moss on top"""
+    def over(a, p, face, rng, look):
+        paint(a, p, face, rng, look)
+        c = a[..., :3].astype(float)
+        keep = np.zeros(a.shape[:2], bool)
+        for glow in (*g.GLOW, AMBER, HOT, BLACK): keep |= (np.abs(c - glow) < 1).all(-1)
+        keep |= c.max(-1) < 27
+        seed = int(look["number"])
+        big, fine = cloud(p, 13, seed), cloud(p + 40, 3.6, seed + 1)
+        sat = c.max(-1) - c.min(-1)
+        coat = (c.min(-1) > 105) & ~keep | (sat > 85) & (c.max(-1) > 140) & ~((c[..., 0] > 135) & (c[..., 1] < 120) & (c[..., 2] > 55) & (c[..., 1] > 78)) & ~keep
+        scrap = coat & (big > .80) & (fine > .35)
+        bare = np.array([96, 93, 87]) * (.82 + .26 * np.round(fine * 3) / 3)[..., None]
+        c = np.where((coat & ~scrap)[..., None], bare, c)
+        c = np.where(scrap[..., None], (c * .5 + c.mean(-1, keepdims=True) * .3 + np.array(GRIME) * .12) * (.8 + .15 * fine[..., None]), c)
+        # rust, in blotches, and in runs down the sides from wherever it gathers
+        depth = (.40 - big) * 3 + (fine - .5) * .6
+        if face not in ("top", "bottom"):
+            run = cloud(p * [1, .12, 1] + 90, 2.2, seed + 2)
+            depth = np.maximum(depth, (run - .78) * 4)
+        rusted = (depth > .12) & ~keep
+        c = np.where(rusted[..., None], RUSTS[np.clip((depth * 4).astype(int), 0, 3)] * (.94 + .12 * rng.random(a.shape[:2])[..., None]), c)
+        # eaten right through here and there
+        pit = (big < .07) & (fine < .45) & ~keep
+        c = np.where(pit[..., None], np.array([24, 21, 20]), c)
+        if face == "top":
+            green = cloud(p + 200, 7, seed + 3) > 1 - .75 * max(look["moss"], .12)
+            shade = np.array([[62, 74, 38], [78, 92, 46], [96, 106, 58]], float)[rng.integers(0, 3, a.shape[:2])]
+            c = np.where((green & ~keep)[..., None], shade, c)
+        elif face != "bottom":
+            c = np.where(((cloud(p * [1, .5, 1] + 300, 6, seed + 4) > .93) & (rng.random(a.shape[:2]) < .7) & ~keep)[..., None], [70, 80, 44], c)
+        a[..., :3] = np.clip(c, 0, 255).astype(np.uint8)
+    return over
+
+
 # ------------------------------------------------------------------ machines: name -> boxes about the joint
 def walker():
-    vent = lambda x, y, z: (y > 8) & (np.hypot(x, z + 6) < 11)
-    body = round_shape((22, 15, 30), 3, hull, cut=vent)
-    # the shield: a bowed wall of plates, taller than the hull, with a slit for the eye
-    plates = []
-    for i in range(-4, 5):
-        w, back = 7, .42 * i * i
-        x = i * 6.6
-        h = 34 - .9 * i * i
-        if i in (0, -1, 1):                                              # split round the slit
-            plates += [B(x, 11.5, 33 - back, w, 9, 4, shield), B(x, -8, 33 - back, w, 18, 4, shield)]
-        else:
-            plates.append(B(x, 0, 33 - back, w, int(h), 4, shield))
-    ring = [B(np.cos(t) * 10, 13.5, np.sin(t) * 10 - 6, 5, 4, 5, dark) for t in np.arange(8) * np.pi / 4]
-    return {
-        "body": body + ring + [B(0, -14, -4, 16, 4, 26, dark), B(-9, 2, -30, 7, 7, 5, dark), B(9, 2, -30, 7, 7, 5, dark)],
-        "vent": [B(0, 9.5, -6, 18, 2, 18, heat)],
-        "lid_a": [B(0, 0, 5, 18, 2, 10, sooty)], "lid_b": [B(0, 0, 5, 18, 2, 10, sooty)],
-        "shield": plates, "eye": [B(0, 0, 0, 7, 4, 4, eye), B(0, 0, -2, 18, 5, 3, black)],
-        "gun": [B(0, 0, 0, 10, 9, 10, dark), B(0, 0, 13, 6, 6, 18, muzzle), B(0, 0, 23, 8, 8, 4, steel), B(0, 5, 6, 4, 3, 10, steel)],
+    # the works at the back lie open: a hollow in the hull with the radiator glowing at the bottom of it
+    hollow = lambda x, y, z: (z < -19) & (np.abs(x) < 12.5) & (np.abs(y - 1) < 8.5)
+    body = round_shape((21, 14, 29), 3, hull, cut=hollow)
+    out = {
+        "body": body + [B(0, -14, -4, 16, 4, 26, dark), B(0, 11, -27, 26, 3, 4, dark), B(0, -9, -27, 26, 3, 4, dark), B(-13.5, 1, -27, 3, 18, 4, dark), B(13.5, 1, -27, 3, 18, 4, dark)],
+        "core": [B(0, 1, -20, 22, 14, 2, radiator)],
+        "fins": [B(x, 1, -22.5, 1, 14, 3, steel) for x in (-7.5, 1, 7)] + [B(4, -3, -26, 15, 1, 1, steel)],
+        "lid_a": [B(0, -4, -.5, 23, 8, 1, sooty), B(-8, -4, -1.5, 2, 7, 1, steel), B(7, -4, -1.5, 2, 7, 1, steel)], "lid_b": [B(0, 4, -.5, 23, 8, 1, sooty), B(3, 4, -1.5, 3, 6, 1, steel)],
+        # the brow and the thing that throws the shield, one ring to a cheek
+        "brow": [B(0, 6, 29, 26, 5, 5, dark), B(0, -4, 30, 20, 4, 4, dark), B(-14, 0, 27, 5, 15, 6, sooty), B(14, 0, 27, 5, 15, 6, sooty)],
+        "emitter": [B(-14, 4, 30.5, 3, 4, 2, field), B(14, 4, 30.5, 3, 4, 2, field), B(-14, -4, 30.5, 3, 4, 2, field), B(14, -4, 30.5, 3, 4, 2, field)],
+        "eye": [B(0, 0, 0, 6, 3, 4, eye), B(0, 0, -2, 18, 5, 3, black)],
+        "gun": [B(0, 0, 0, 9, 8, 11, dark), B(-7, -2, -1, 6, 9, 9, sooty), B(0, 5, 3, 4, 3, 12, steel), B(0, 0, 7, 8, 8, 3, steel)],
+        "barrels": [B(np.cos(t) * 2.4, np.sin(t) * 2.4, 16, 2, 2, 22, muzzle) for t in np.arange(6) * np.pi / 3] + [B(0, 0, 12, 7, 7, 2, steel), B(0, 0, 25, 7, 7, 2, steel)],
+        "tubes": [B(x, 0, 5, 5, 5, 14, muzzle) for x in (-6, 0, 6)] + [B(0, -1, 0, 19, 7, 4, dark)],
+        "bomb": [B(0, 0, 0, 3, 3, 5, dark), B(0, 0, -3, 4, 4, 1, steel), B(0, 0, 3, 2, 2, 1, ember)],
         "hip": round_shape((6, 6, 6), 2, dark),
         "thigh": [B(0, 0, 16, 8, 9, 30, plated), B(0, 5.5, 14, 5, 2, 20, dark), B(0, -6, 17, 3, 3, 26, piston)],
+        "thigh_bare": [B(0, 0, 16, 5, 5, 30, dark), B(0, 4, 14, 2, 2, 24, piston), B(0, -5, 17, 3, 3, 26, piston), B(0, 0, 6, 7, 7, 3, steel), B(0, 0, 25, 7, 7, 3, steel)],
         "knee": round_shape((5, 5, 5), 2, steel),
         "shin": [B(0, 0, 9, 6, 7, 18, plated), B(0, 0, 26, 5, 5, 20, dark), B(0, -4, 18, 2, 2, 30, piston)],
         "foot": [B(0, 2, 0, 8, 4, 8, steel), B(0, 0, 0, 14, 3, 10, dark), B(0, 0, 0, 10, 3, 14, dark), B(0, 0, 9, 4, 2, 5, steel)],
-        "mast": [B(-10, 20, -16, 1, 16, 1, steel), B(-10, 28, -16, 3, 2, 3, dark)],
-        "crate": [B(8, 14, -19, 12, 8, 10, sooty)],
-        "pipe": [B(16, 11, 0, 4, 4, 34, copper), B(16, 8, 15, 4, 6, 4, copper)],
+        "mast": [B(-10, 20, -14, 1, 16, 1, steel), B(-10, 28, -14, 3, 2, 3, dark)],
+        "crate": [B(9, 14, -13, 11, 8, 9, sooty)],
+        "pipe": [B(16, 11, 2, 4, 4, 30, copper), B(16, 8, 15, 4, 6, 4, copper)],
+        "tuft": [B(x, 14 + h / 2, z, 1, h, 1, leaf) for x, z, h in ((-6, 6, 6), (-8, 3, 4), (-4, 9, 3), (2, 12, 5), (5, 8, 3), (-9, 9, 3), (8, 4, 4), (-2, 3, 3))],
     }
+    # armour bolted over the hull, piece by piece: every one has lost some
+    for i, (x, y, z, w, h, d) in enumerate([(-21, 4, 10, 2, 13, 14), (21, 4, 10, 2, 13, 14), (-21.5, 3, -6, 2, 14, 15), (21.5, 3, -6, 2, 14, 15), (-19, 4, -20, 2, 12, 10), (19, 4, -20, 2, 12, 10),
+                                            (-8, 14.5, 12, 13, 2, 14), (8, 14.5, 12, 13, 2, 14), (-9, 14.5, -14, 12, 2, 12), (0, 12, 25, 22, 2, 7)]):
+        out[f"plate_{i}"] = [B(x, y, z, w, h, d, plate)]
+    return out
+
+def plate(a, p, face, rng, look):
+    """a loose piece of armour: worn edges, bolts, and what is left of a number"""
+    fill(a, WHITE, rng)
+    a[0, :, :3] = a[-1, :, :3] = a[:, 0, :3] = a[:, -1, :3] = DARK
+    if min(a.shape[:2]) > 5:
+        for y in (1, -2):
+            for x in (1, -2): a[y, x, :3] = BLACK
+
+def radiator(a, p, face, rng, look):
+    """what glows at its back: hot in the middle, burnt out at one side"""
+    fill(a, BLACK, rng, 2)
+    if face == "back":
+        x, y = p[..., 0], p[..., 1] - 1
+        r = np.hypot(x / 11, y / 7)
+        a[(r < .98) & (np.floor(y) % 3 != 0), :3] = AMBER
+        a[(r < .5) & (np.floor(y) % 3 != 0), :3] = HOT
+
+def field(a, p, face, rng, look):
+    fill(a, BLACK, rng, 2)
+    if face == "front": a[..., :3] = FIELD
+
+def ember(a, p, face, rng, look): a[..., :3] = AMBER; a[..., 3] = 255
+
+def leaf(a, p, face, rng, look):
+    a[..., 3] = 255
+    a[..., :3] = np.array([[74, 88, 44], [94, 104, 54], [118, 116, 66]])[rng.integers(0, 3, a.shape[:2])]
 
 def sentinel():
     head = round_shape((11, 11, 13), 2, hull_small, cut=lambda x, y, z: (z < -5) & (np.hypot(x, y) < 7))
@@ -258,6 +345,9 @@ def whole(boxes):
     """textures are laid out in whole pixels; the shapes themselves may be any size"""
     for b in (b for part in boxes.values() for b in part):
         b["s"] = tuple(int(np.ceil(v)) for v in b["s"])
+        if not getattr(b["paint"], "old", False):
+            b["paint"] = aged(b["paint"])
+            b["paint"].old = True
     return boxes
 
 def export():
@@ -299,17 +389,19 @@ def pose_walker(m, rng):
     lean = g.rmat(rng.uniform(-.08, .08), rng.uniform(-.1, .1))
     top = np.array([0, 38, 0.])
     P = lambda v: lean @ np.array(v, float) + top
-    for n in ("body", "vent"): out += put(m[n], top, lean)
-    out += put(m["shield"], top, lean) + put(m["eye"], P((0, 4, 32)), lean) + put(m["gun"], P((0, -15, 18)), lean @ g.rmat(.1, .3))
-    for n, s in (("lid_a", 1), ("lid_b", -1)): out += put(m[n], P((0, 13, -6 - 10 * s)), lean @ along((0, .05, s)))
-    for n in ("mast", "crate", "pipe"):
+    for n in ("body", "core", "fins", "brow", "emitter"): out += put(m[n], top, lean)
+    for i in range(10):
+        if rng.random() < .65: out += put(m[f"plate_{i}"], top, lean)
+    out += put(m["eye"], P((0, 1, 30)), lean) + put(m["gun"], P((0, -17, 17)), lean @ g.rmat(.1, .3)) + put(m["barrels"], P((0, -17, 17)), lean @ g.rmat(.1, .3))
+    out += put(m["tubes"], P((0, 16, -10)), lean @ g.rmat(-.5, 0)) + put(m["lid_a"], P((0, 10, -29)), lean @ g.rmat(-.6, 0)) + put(m["lid_b"], P((0, -8, -29)), lean @ g.rmat(.5, 0))
+    for n in ("mast", "crate", "pipe", "tuft"):
         if rng.random() < .5: out += put(m[n], top, lean)
     for sx in (-1, 1):
         for sz in (-1, 1):
             hip = P((17 * sx, -4, 17 * sz))
             foot = np.array([36 * sx + rng.uniform(-5, 5), rng.choice([0, 0, 8]), 30 * sz + rng.uniform(-8, 8)])
             k = knee(hip, foot + [0, 3, 0], 31, 37, (sx, 2.2, .3 * sz))
-            out += put(m["hip"], hip) + put(m["thigh"], hip, along(k - hip)) + put(m["knee"], k)
+            out += put(m["hip"], hip) + put(m["thigh_bare" if rng.random() < .35 else "thigh"], hip, along(k - hip)) + put(m["knee"], k)
             out += put(m["shin"], k, along(foot + [0, 3, 0] - k), 1) + put(m["foot"], foot, along((sx, 0, sz * .4)))
     return out
 

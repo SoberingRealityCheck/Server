@@ -192,7 +192,7 @@ public class Dredger extends Machine implements Part.Body {
             bitten = true;
             e.stopRiding();
             e.hurtServer(level, new DamageSource(ElysiumRobots.damage(level, "bite"), this), BITE_HIT);
-            Walker.fling(e, way.normalize().scale(0.8).add(0, 0.5, 0));
+            Machine.fling(e, way.normalize().scale(0.8).add(0, 0.5, 0));
             playSound(ElysiumRobots.SLAM, 2, 1.2f);
         }
         if (t < 1 && !wall) return;

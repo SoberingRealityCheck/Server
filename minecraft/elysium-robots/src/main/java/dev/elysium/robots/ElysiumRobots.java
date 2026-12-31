@@ -2,6 +2,7 @@ package dev.elysium.robots;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -23,9 +24,12 @@ public final class ElysiumRobots implements ModInitializer {
     public static EntityType<Sentinel> SENTINEL;
     public static EntityType<Mite> MITE;
     public static EntityType<Shell> SHELL;
+    public static EntityType<Round> ROUND;
+    public static EntityType<Mark> MARK;
     public static final SoundEvent WARN = sound("warn"), LOCK = sound("lock"), LANCE = sound("lance"), CANNON = sound("cannon"), BURST = sound("burst"),
             SLAM = sound("slam"), RAM = sound("ram"), STEP = sound("step"), GROAN = sound("groan"), TICKING = sound("ticking"), VENT = sound("vent"),
-            HURT = sound("hurt"), DEATH = sound("death"), CHIRP = sound("chirp"), WELD = sound("weld");
+            HURT = sound("hurt"), DEATH = sound("death"), CHIRP = sound("chirp"), WELD = sound("weld"), GUN = sound("gun"), SPIN = sound("spin"), LOAD = sound("load"), REAR = sound("rear"), RAKE = sound("rake"),
+            COIL = sound("coil"), SWING = sound("swing"), HUM = sound("hum"), SHATTER = sound("shatter"), KINDLE = sound("kindle");
 
     public static Identifier id(String path) { return Identifier.fromNamespaceAndPath(ID, path); }
 
@@ -47,6 +51,10 @@ public final class ElysiumRobots implements ModInitializer {
         SENTINEL = type("sentinel", EntityType.Builder.of(Sentinel::new, MobCategory.MONSTER).sized(1.5f, 3.6f).eyeHeight((float) Sentinel.HEAD).clientTrackingRange(10).notInPeaceful());
         MITE = type("mite", EntityType.Builder.of(Mite::new, MobCategory.MISC).sized(0.75f, 0.55f).eyeHeight(0.4f).clientTrackingRange(6));
         SHELL = type("shell", EntityType.Builder.<Shell>of(Shell::new, MobCategory.MISC).sized(0.4f, 0.4f).clientTrackingRange(8).updateInterval(1).noSave().noSummon());
+        ROUND = type("round", EntityType.Builder.<Round>of(Round::new, MobCategory.MISC).sized(0.2f, 0.2f).clientTrackingRange(6).updateInterval(20).noSave().noSummon());
+        MARK = type("mark", EntityType.Builder.<Mark>of(Mark::new, MobCategory.MISC).sized(0.1f, 0.1f).clientTrackingRange(6).noSave().noSummon());
+        PayloadTypeRegistry.clientboundPlay().register(Body.TYPE, Body.CODEC);
+        Rig.register();
         FabricDefaultAttributeRegistry.register(WALKER, Walker.attributes());
         FabricDefaultAttributeRegistry.register(SENTINEL, Sentinel.attributes());
         FabricDefaultAttributeRegistry.register(MITE, Mite.attributes());

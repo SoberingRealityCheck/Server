@@ -172,7 +172,7 @@ public class Colossus extends Machine implements Part.Body {
         if (!ground.isAir()) level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), at.x, at.y + 0.2, at.z, 400, 4, 0.3, 4, 0.4);
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(FOOT, 2.5, FOOT), Machine::fair)) {
             e.hurtServer(level, new DamageSource(ElysiumRobots.damage(level, "stomp"), this), FOOT_HIT);
-            Walker.fling(e, e.position().subtract(at).multiply(1, 0, 1).normalize().scale(0.9).add(0, 0.4, 0));
+            Machine.fling(e, e.position().subtract(at).multiply(1, 0, 1).normalize().scale(0.9).add(0, 0.4, 0));
         }
     }
 
@@ -191,7 +191,7 @@ public class Colossus extends Machine implements Part.Body {
             case WARNING -> { if (age >= 50) { act(SHAKE); playSound(ElysiumRobots.RAM, 4, 0.5f); } }
             case SHAKE -> {
                 if (age == 4) for (Player p : aboard(level)) if (!p.isShiftKeyDown()) {
-                    Walker.fling(p, p.position().subtract(position()).multiply(1, 0, 1).normalize().scale(0.55).add(0, 0.55, 0));
+                    Machine.fling(p, p.position().subtract(position()).multiply(1, 0, 1).normalize().scale(0.55).add(0, 0.55, 0));
                 }
                 if (age >= 24) { act(WALK); rested = level.getGameTime() + 700 + random.nextInt(500); }
             }

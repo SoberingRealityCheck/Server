@@ -303,5 +303,178 @@
     "name": "elysium_robots:weld_4"
    }
   ]
+ },
+ "gun": {
+  "subtitle": "subtitles.elysium_robots.gun",
+  "sounds": [
+   {
+    "name": "elysium_robots:gun_0",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "elysium_robots:gun_1",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "elysium_robots:gun_2",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "elysium_robots:gun_3",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "elysium_robots:gun_4",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "elysium_robots:gun_5",
+    "attenuation_distance": 64
+   }
+  ]
+ },
+ "spin": {
+  "subtitle": "subtitles.elysium_robots.spin",
+  "sounds": [
+   {
+    "name": "elysium_robots:spin_0",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "elysium_robots:spin_1",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "elysium_robots:spin_2",
+    "attenuation_distance": 64
+   }
+  ]
+ },
+ "load": {
+  "subtitle": "subtitles.elysium_robots.load",
+  "sounds": [
+   {
+    "name": "elysium_robots:load_0",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "elysium_robots:load_1",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "elysium_robots:load_2",
+    "attenuation_distance": 64
+   }
+  ]
+ },
+ "rear": {
+  "subtitle": "subtitles.elysium_robots.rear",
+  "sounds": [
+   {
+    "name": "elysium_robots:rear_0"
+   },
+   {
+    "name": "elysium_robots:rear_1"
+   },
+   {
+    "name": "elysium_robots:rear_2"
+   }
+  ]
+ },
+ "rake": {
+  "subtitle": "subtitles.elysium_robots.rake",
+  "sounds": [
+   {
+    "name": "elysium_robots:rake_0",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "elysium_robots:rake_1",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "elysium_robots:rake_2",
+    "attenuation_distance": 64
+   }
+  ]
+ },
+ "coil": {
+  "subtitle": "subtitles.elysium_robots.coil",
+  "sounds": [
+   {
+    "name": "elysium_robots:coil_0",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "elysium_robots:coil_1",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "elysium_robots:coil_2",
+    "attenuation_distance": 64
+   }
+  ]
+ },
+ "swing": {
+  "subtitle": "subtitles.elysium_robots.swing",
+  "sounds": [
+   {
+    "name": "elysium_robots:swing_0"
+   },
+   {
+    "name": "elysium_robots:swing_1"
+   },
+   {
+    "name": "elysium_robots:swing_2"
+   },
+   {
+    "name": "elysium_robots:swing_3"
+   }
+  ]
+ },
+ "hum": {
+  "subtitle": "subtitles.elysium_robots.hum",
+  "sounds": [
+   {
+    "name": "elysium_robots:hum_0"
+   },
+   {
+    "name": "elysium_robots:hum_1"
+   },
+   {
+    "name": "elysium_robots:hum_2"
+   },
+   {
+    "name": "elysium_robots:hum_3"
+   }
+  ]
+ },
+ "shatter": {
+  "subtitle": "subtitles.elysium_robots.shatter",
+  "sounds": [
+   {
+    "name": "elysium_robots:shatter_0",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "elysium_robots:shatter_1",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "elysium_robots:shatter_2",
+    "attenuation_distance": 64
+   }
+  ]
+ },
+ "kindle": {
+  "subtitle": "subtitles.elysium_robots.kindle",
+  "sounds": [
+   {
+    "name": "elysium_robots:kindle_0"
+   },
+   {
+    "name": "elysium_robots:kindle_1"
+   }
+  ]
  }
 }

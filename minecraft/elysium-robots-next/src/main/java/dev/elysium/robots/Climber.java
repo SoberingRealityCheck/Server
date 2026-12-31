@@ -157,7 +157,7 @@ public class Climber extends Machine {
             Vec3 off = e.position().subtract(mast).multiply(1, 0, 1);
             if (off.length() > FELT && !e.onClimbable()) continue;
             e.hurtServer(level, new DamageSource(ElysiumRobots.damage(level, "shock"), this), SHOCK_HIT);
-            Walker.fling(e, off.normalize().scale(0.45).add(0, 0.15, 0));
+            Machine.fling(e, off.normalize().scale(0.45).add(0, 0.15, 0));
         }
         act(SPENT);
     }

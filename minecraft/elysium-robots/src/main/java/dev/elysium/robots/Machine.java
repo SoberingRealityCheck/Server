@@ -162,6 +162,26 @@ public abstract class Machine extends Monster implements Seeded {
         else fall();
     }
 
+    /** Whether it is in the middle of an attack, so that its fellows hold theirs. */
+    protected boolean attacking() { return act() != 0; }
+    /** Told of every blow of its own that went home. */
+    protected void landed(float harm) { hits += harm; }
+    protected float hits;
+    private int rounds;
+    /** Every few rounds of a burst to reach somebody count as one blow. */
+    boolean counted() { return ++rounds % Round.BLOW == 0; }
+
+    protected boolean strike(ServerLevel level, LivingEntity e, String how, float harm) {
+        if (!e.hurtServer(level, new DamageSource(ElysiumRobots.damage(level, how), this), harm)) return false;
+        if (e == getTarget()) landed(harm);
+        return true;
+    }
+
+    static void fling(LivingEntity e, Vec3 by) {
+        e.push(by.scale(1 - e.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE)));
+        e.hurtMarked = true;
+    }
+
     /** Client only: one tick of the legs and springs, alive and shot down. */
     protected abstract void animate();
     protected abstract void fall();

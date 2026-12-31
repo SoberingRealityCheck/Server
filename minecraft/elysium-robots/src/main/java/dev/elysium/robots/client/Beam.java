@@ -45,6 +45,10 @@ final class Beam {
         });
     }
 
+    static void tracer(PoseStack pose, SubmitNodeCollector out, Vec3 a, Vec3 b, float width) {
+        out.submitCustomGeometry(pose, LIGHT, (at, to) -> bar(at, to, a, b, width / 2, 0xFFFFC070));
+    }
+
     private static void bar(PoseStack.Pose at, VertexConsumer to, Vec3 a, Vec3 b, float half, int color) {
         Vec3[] ring = ring(a, b, half);
         for (int k = 0; k < 4; k++) {

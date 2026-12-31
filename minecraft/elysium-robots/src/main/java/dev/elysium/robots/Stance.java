@@ -14,7 +14,7 @@ import java.util.function.Consumer;
  * A walking body with no keyframes. A foot stays planted where it is until the body has left it behind, then swings to
  * the nearest hold ahead, found by feeling downward; feet of one group only lift while the other stands. The body hangs
  * on springs from the feet: it rides at their height, tilts with the ground they found, leans off a lifted leg and
- * takes a jolt from everything that happens to it. Kept by the client, which alone needs it.
+ * takes a jolt from everything that happens to it. The machines without a physics body keep it on the client, which alone needs it; {@link Rig} takes the feet and the lie of the land from it.
  */
 public final class Stance {
     public static final class Foot {
@@ -23,6 +23,8 @@ public final class Stance {
         final int group;
         Vec3 from, to;
         float step = 1;
+        /** Whether there is ground where it stands or is about to. */
+        boolean sure = true;
         public Vec3 tip, was;
         /** While set, the foot is held up here instead of standing. */
         public Vec3 hoist;
@@ -56,6 +58,8 @@ public final class Stance {
     }
 
     public final Foot[] feet;
+    /** The height of the ground its feet found, in the world, and how that slopes, nose down and right side down. */
+    double ground, slopePitch, slopeRoll;
     private final double stride, lift, reach;
     private final int swing;
     /** Height over the entity's feet, nose down, right side down, and the shift off a lifted leg. */
@@ -91,7 +95,7 @@ public final class Stance {
         for (Foot f : feet) {
             Vec3 home = at.add(turned(f.x, 0, f.z, yaw));
             if (f.tip == null || f.tip.distanceTo(home) > reach * 2) {
-                f.tip = f.was = f.from = f.to = hold(level, at, home);
+                f.tip = f.was = f.from = f.to = hold(level, at, home, f);
                 f.step = 1;
                 continue;
             }
@@ -100,7 +104,7 @@ public final class Stance {
                 f.tip = f.tip.lerp(f.hoist, 0.3);
                 f.from = f.to = f.tip;
                 f.step = 0.6f;                                     // let go, it comes straight down
-                f.to = hold(level, at, home);
+                f.to = hold(level, at, home, f);
                 continue;
             }
             if (f.step < 1) {
@@ -121,7 +125,7 @@ public final class Stance {
             for (int g = 0; g < up.length; g++) if (g != f.group && up[g]) clear = false;
             if (due && (clear || behind > stride * 2.2)) {
                 Vec3 ahead = speed > 0.01 ? going.multiply(1, 0, 1).normalize().scale(Math.min(stride * 0.9, speed * quick * 1.6)) : Vec3.ZERO;
-                Vec3 next = hold(level, at, home.add(ahead));
+                Vec3 next = hold(level, at, home.add(ahead), f);
                 if (next.distanceTo(f.tip) < 0.08) continue;
                 f.from = f.tip;
                 f.to = next;
@@ -143,9 +147,12 @@ public final class Stance {
                 pz -= f.z * 0.05;
             }
         }
+        ground = at.y + mean;
+        slopePitch = Mth.clamp(-Math.atan(zy / Math.max(zz, 1e-6)), -0.5, 0.5);
+        slopeRoll = Mth.clamp(Math.atan(xy / Math.max(xx, 1e-6)), -0.4, 0.4);
         height.to(mean + ride);
-        pitch.to(Mth.clamp(-Math.atan(zy / Math.max(zz, 1e-6)), -0.5, 0.5) + lean + pz * 0.25);
-        roll.to(Mth.clamp(Math.atan(xy / Math.max(xx, 1e-6)), -0.4, 0.4) - px * 0.3);
+        pitch.to(slopePitch + lean + pz * 0.25);
+        roll.to(slopeRoll - px * 0.3);
         sideways.to(px);
         ahead.to(pz);
     }
@@ -153,13 +160,15 @@ public final class Stance {
     private static double ground(Foot f) { return f.hoist != null ? f.to.y : f.step < 1 ? Mth.lerp(f.step, f.from.y, f.to.y) : f.tip.y; }
 
     /** Something to stand on at or near a spot: right there, else feeling back toward the body, else the air level with it. */
-    private Vec3 hold(Level level, Vec3 at, Vec3 want) {
+    private Vec3 hold(Level level, Vec3 at, Vec3 want, Foot f) {
+        f.sure = true;
         for (double near : new double[] {1, 0.75, 1.25, 0.5}) {
             Vec3 spot = at.lerp(want, near);
             BlockHitResult hit = level.clip(new ClipContext(new Vec3(spot.x, at.y + reach * 0.75, spot.z), new Vec3(spot.x, at.y - reach, spot.z),
                     ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty()));
             if (hit.getType() == HitResult.Type.BLOCK && !hit.isInside()) return hit.getLocation();
         }
+        f.sure = false;
         return new Vec3(want.x, at.y - 0.3, want.z);
     }
 }

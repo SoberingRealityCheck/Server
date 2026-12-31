@@ -13,15 +13,28 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** The walker's round: slow enough to see coming, it bursts where it lands. Cover and a raised shield both stop it, and it breaks no blocks. */
+/** A grenade, lobbed high: slow enough to see coming, it bursts where it lands. Cover and a raised shield both stop it, and it breaks no blocks. */
 public class Shell extends ThrowableProjectile {
-    static final float SPEED = 1.15f;
+    static final double GRAVITY = 0.05;
+    static final float HIT = 12;
     private static final double BURST = 3.2;
 
     public Shell(EntityType<? extends Shell> type, Level level) { super(type, level); }
 
+    /** The throw that comes down on a spot after so many ticks, drag and all. */
+    static Vec3 lob(Vec3 from, Vec3 to, int ticks) {
+        double sum = 0, fall = 0, drop = 0, keep = 1;
+        for (int i = 0; i < ticks; i++) {
+            drop = (drop - GRAVITY) * 0.99;
+            keep *= 0.99;
+            sum += keep;
+            fall += drop;
+        }
+        return to.subtract(from).subtract(0, fall, 0).scale(1 / sum);
+    }
+
     @Override protected void defineSynchedData(SynchedEntityData.Builder b) { }
-    @Override protected double getDefaultGravity() { return 0.012; }
+    @Override protected double getDefaultGravity() { return GRAVITY; }
     @Override protected boolean canHitEntity(Entity e) { return Machine.fair(e) && super.canHitEntity(e); }
 
     @Override
@@ -45,8 +58,9 @@ public class Shell extends ThrowableProjectile {
             Vec3 middle = e.getBoundingBox().getCenter();
             double far = Math.sqrt(e.getBoundingBox().distanceToSqr(at));
             if (far > BURST || level.clip(new ClipContext(at, middle, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() != HitResult.Type.MISS) continue;
-            e.hurtServer(level, source, (float) (Walker.SHELL_HIT * (1 - far / BURST * 0.7)));
-            Walker.fling(e, middle.subtract(at).normalize().scale(0.45).add(0, 0.2, 0));
+            float harm = (float) (HIT * (1 - far / BURST * 0.7));
+            if (e.hurtServer(level, source, harm) && getOwner() instanceof Machine by && by.getTarget() == e) by.landed(harm);
+            Machine.fling(e, middle.subtract(at).normalize().scale(0.45).add(0, 0.2, 0));
         }
         discard();
     }

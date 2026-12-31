@@ -173,7 +173,7 @@ public class Gardener extends Machine {
                 Vec3 front = position().add(Vec3.directionFromRotation(0, getYRot()).scale(2.2));
                 for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(front, front).inflate(1.5, 2, 1.5), Machine::fair)) {
                     e.hurtServer(level, new DamageSource(ElysiumRobots.damage(level, "shears"), this), SNIP_HIT);
-                    Walker.fling(e, e.position().subtract(position()).multiply(1, 0, 1).normalize().scale(0.7).add(0, 0.3, 0));
+                    Machine.fling(e, e.position().subtract(position()).multiply(1, 0, 1).normalize().scale(0.7).add(0, 0.3, 0));
                 }
             }
             if (age > SNIP_TICKS + 14) act(STROLL);

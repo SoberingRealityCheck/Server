@@ -155,7 +155,7 @@ public class Sentinel extends Machine {
         }
         if (first != null) {
             first.hurtServer(level, source, LANCE_HIT);
-            Walker.fling(first, way.scale(0.7).add(0, 0.2, 0));
+            fling(first, way.scale(0.7).add(0, 0.2, 0));
             end = start.add(way.scale(Math.sqrt(near)));
         }
         level.sendParticles(ParticleTypes.EXPLOSION, end.x, end.y, end.z, 1, 0, 0, 0, 0);
@@ -168,7 +168,7 @@ public class Sentinel extends Machine {
         level.sendParticles(ParticleTypes.GUST_EMITTER_SMALL, getX(), getY() + 1, getZ(), 1, 0, 0, 0, 0);
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(4), Machine::fair)) {
             e.hurtServer(level, new DamageSource(ElysiumRobots.damage(level, "stomp"), this), PULSE_HIT);
-            Walker.fling(e, e.position().subtract(position()).multiply(1, 0, 1).normalize().scale(1.15).add(0, 0.45, 0));
+            fling(e, e.position().subtract(position()).multiply(1, 0, 1).normalize().scale(1.15).add(0, 0.45, 0));
         }
         rested = level.getGameTime() + 20;
         act(WATCH);
