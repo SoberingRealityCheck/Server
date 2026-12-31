@@ -19,15 +19,59 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public final class TownView {
     static BlockState LAND;
-    static final int GROUND = 0, W = 960, H = 540;
+    static final int GROUND = Integer.getInteger("ground", 0), W = 960, H = 540;
+
+    /** -Dtide=Y floods what lies lower. -Dheights=FILE: "x0 z0 step wide high" and heights row by row, in place of flat ground. */
+    /** -Dland=CACHE,URL: the real ground, from a tile service; needs tools/subway's Heights beside it. */
+    private static final String REAL = System.getProperty("land");
+    private static final dev.elysium.earth.gen.Land land = REAL == null ? null : real();
+    private static dev.elysium.earth.gen.Land real() { String[] a = REAL.split(","); return dev.elysium.earth.gen.Heights.open(a[0], a[1]); }
+    private static final java.util.concurrent.ConcurrentHashMap<Long, Float> known = new java.util.concurrent.ConcurrentHashMap<>();
+    private static double real(double x, double z) {
+        // Kept at every fourth metre: the mapped ground is no finer.
+        int i = (int) Math.floor(x / 4), j = (int) Math.floor(z / 4);
+        double u = x / 4 - i, v = z / 4 - j;
+        return (corner(i, j) * (1 - u) + corner(i + 1, j) * u) * (1 - v) + (corner(i, j + 1) * (1 - u) + corner(i + 1, j + 1) * u) * v;
+    }
+    private static double corner(int i, int j) {
+        long key = (long) i << 32 | j & 0xFFFFFFFFL;
+        Float had = known.get(key);
+        if (had != null) return had;
+        for (int tries = 0; ; tries++) try {
+            var s = new dev.elysium.earth.gen.Land.Sample();
+            land.at(1, i * 4.0, j * 4.0, s);
+            known.put(key, (float) s.ground);
+            return s.ground;
+        } catch (dev.elysium.earth.gen.TileSource.Missing later) {
+            if (tries > 300) throw later;
+            try { Thread.sleep(500); } catch (InterruptedException stop) { throw new RuntimeException(stop); }
+        }
+    }
+
+    static float[] heights; static int hx, hz, hs, hw, hh;
+    static double height(double x, double z) {
+        if (land != null) return real(x, z);
+        if (heights == null) return GROUND;
+        double u = Math.clamp((x - hx) / hs, 0, hw - 1.001), v = Math.clamp((z - hz) / hs, 0, hh - 1.001);
+        int i = (int) u, j = (int) v, n = j * hw + i;
+        return (heights[n] * (1 - u + i) + heights[n + 1] * (u - i)) * (1 - v + j) + (heights[n + hw] * (1 - u + i) + heights[n + hw + 1] * (u - i)) * (v - j);
+    }
+    static int surface(Towns t, int x, int z) { int f = t == null ? Towns.NOTHING : t.floor(x, z); return f != Towns.NOTHING ? f : (int) Math.floor(height(x + 0.5, z + 0.5)); }
+    static Towns made;
 
     /** The towns of a folder of tiles, standing on flat ground. */
     static Towns towns(String tiles) {
-        return new Towns(new TileSource.Folder(Path.of(tiles)), new Towns.Land() {
-            public double ground(int level, double x, double z) { return GROUND; }
-            public double smooth(double x, double z) { return GROUND; }
-            public int surfaceY(int x, int z) { return GROUND; }
-            public int waterY(int x, int z) { return Integer.getInteger("tide", Integer.MIN_VALUE); }
+        if (System.getProperty("heights") != null) try (var in = new java.util.Scanner(new java.io.BufferedInputStream(new java.io.FileInputStream(System.getProperty("heights"))))) {
+            hx = in.nextInt(); hz = in.nextInt(); hs = in.nextInt(); hw = in.nextInt(); hh = in.nextInt();
+            float[] all = new float[hw * hh];
+            for (int n = 0; n < all.length; n++) all[n] = Float.parseFloat(in.next());
+            heights = all;
+        } catch (java.io.IOException e) { throw new java.io.UncheckedIOException(e); }
+        return made = new Towns(new TileSource.Folder(Path.of(tiles)), new Towns.Land() {
+            public double ground(int level, double x, double z) { return height(x, z); }
+            public double smooth(double x, double z) { return height(x, z); }
+            public int surfaceY(int x, int z) { return surface(made, x, z); }
+            public int waterY(int x, int z) { int tide = Integer.getInteger("tide", Integer.MIN_VALUE); return (heights != null || land != null) && surface(made, x, z) >= tide ? Integer.MIN_VALUE : tide; }
             public boolean wet(double x, double z) { return Boolean.getBoolean("wet"); }
             public int tide(double x, double z) { return Integer.getInteger("tide", Integer.MIN_VALUE); }
             public dev.elysium.earth.town.Decay decay(double x, double z) { double[] at = dev.elysium.earth.WorldFrame.toLonLat(x, z); return dev.elysium.earth.town.Decay.at(at[0], at[1]); }
@@ -106,19 +150,20 @@ public final class TownView {
 
         /** Colours of a cube's blocks; 0 is empty. */
         int[] cube(int cx, int cy, int cz) {
-            int top = tops.computeIfAbsent((long) cx << 32 | cz & 0xFFFFFFFFL, k -> Math.max(GROUND, towns.top(cx << 4, cz << 4, (cx << 4) + 15, (cz << 4) + 15)));
-            if (cy << 4 > top || cy < -4) return NONE;
+            int top = tops.computeIfAbsent((long) cx << 32 | cz & 0xFFFFFFFFL, k -> Math.max(heights == null && land == null ? GROUND : 60, towns.top(cx << 4, cz << 4, (cx << 4) + 15, (cz << 4) + 15)));
+            if (cy << 4 > top || cy < (GROUND >> 4) - 5) return NONE;
             return made.computeIfAbsent(((long) cx & 0x3FFFFFF) << 38 | ((long) cz & 0x3FFFFFF) << 12 | cy & 0xFFF, k -> {
                 long t = System.nanoTime();
                 int[] out = new int[4096];
                 BlockState[] c = new BlockState[16];
                 for (int z = 0; z < 16; z++) for (int x = 0; x < 16; x++) {
+                    int ground = surface(towns, (cx << 4) + x, (cz << 4) + z);
                     java.util.Arrays.fill(c, null);
                     towns.look((cx << 4) + x, cy << 4, (cz << 4) + z, c);
                     for (int y = 0; y < 16; y++) {
                         BlockState s = c[y];
-                        if (s == null && (cy << 4) + y <= GROUND) {
-                            s = (cy << 4) + y == GROUND ? towns.cover((cx << 4) + x, (cz << 4) + z, 1, false) : Blocks.DIRT.defaultBlockState();
+                        if (s == null && (cy << 4) + y <= ground) {
+                            s = (cy << 4) + y == ground ? towns.cover((cx << 4) + x, (cz << 4) + z, 1, false) : Blocks.DIRT.defaultBlockState();
                             if (s == null) s = LAND;
                         }
                         out[(y * 16 + z) * 16 + x] = s == null || s.isAir() ? 0 : colour(s);

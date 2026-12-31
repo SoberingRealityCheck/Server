@@ -1,0 +1,2 @@
+{"schemaVersion": 1, "id": "subwaytour", "version": "0.1.0", "name": "Subway tour (test)", "environment": "*",
+ "entrypoints": {"client": ["dev.elysium.subwaytour.Tour"]}, "depends": {"elysium_earth": "*", "create": "*"}}
