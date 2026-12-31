@@ -17,7 +17,8 @@ public final class PlaceLabels {
 	}
 
 	public static void render(AtlasRenderer map, GuiGraphicsExtractor context, Font font) {
-		if (map.tileChunks() < FROM_CHUNKS) return;
+		// The Nether's biomes run through each other, so a name in the middle of one's patches would lie on another.
+		if (map.tileChunks() < FROM_CHUNKS || map.worldAtlasData().surface().isMirror()) return;
 		double chunkPixels = map.getPixelsPerBlock() * 16;
 		int left = map.bookX() + AtlasRenderer.MAP_BORDER_WIDTH, top = map.bookY() + AtlasRenderer.MAP_BORDER_HEIGHT;
 		List<PlaceNames.Place> places = new ArrayList<>(map.worldAtlasData().places().all());

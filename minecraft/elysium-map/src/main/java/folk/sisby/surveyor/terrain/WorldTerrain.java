@@ -196,7 +196,9 @@ public class WorldTerrain {
 					regions.computeIfAbsent(RegionPos.of(pos), k -> new BitSet(1024)).set(RegionPos.chunkToBit(pos));
 				}
 			}
-			regions.forEach((regionPos, set) -> this.sendUpdateForRegion(regionPos, player, set));
+			// The host of a single player world reads the server's own records, and only needs to hear of it.
+			if (world.getServer().isSingleplayerOwner(player.nameAndId())) regions.forEach((regionPos, set) -> exploration.updateClientForMergeRegion(this.summary, regionPos, set));
+			else regions.forEach((regionPos, set) -> this.sendUpdateForRegion(regionPos, player, set));
 		}
 		this.replacedGuesses.clear();
 	}

@@ -269,7 +269,7 @@ public class RegionSummary {
 					RegionPos.regionRelative(chunk.getPos().x()),
 					RegionPos.regionRelative(chunk.getPos().z()),
 					NetherSurvey.applies(world)
-						? NetherSurvey.record(DimensionSupport.getSummaryLayers(world), chunk.getPos(), world.getBiome(chunk.getPos().getMiddleBlockPosition(40)).value(), this.biomePalette, this.blockPalette)
+						? NetherSurvey.record(world, chunk, this.biomePalette, this.blockPalette)
 						: new ChunkSummary(world, chunk, DimensionSupport.getSummaryLayers(world), this.biomePalette, this.blockPalette)
 				);
 				this.dirty();

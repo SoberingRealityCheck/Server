@@ -5,10 +5,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.ClickAction;
-import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.DyedItemColor;
@@ -38,14 +35,12 @@ public final class CloakItem extends Item {
 
     public static boolean hoodUp(ItemStack stack) { return cut(stack) == Cut.CLOAK && !stack.getOrDefault(ElysiumCloaks.HOOD_DOWN, false); }
 
-    /** Right-clicking a cloak in an inventory, worn or not, with nothing on the cursor lowers or raises its hood. */
-    @Override
-    public boolean overrideOtherStackedOnMe(ItemStack stack, ItemStack other, Slot slot, ClickAction action, Player player, SlotAccess cursor) {
-        if (cut != Cut.CLOAK || action != ClickAction.SECONDARY || !other.isEmpty() || !slot.allowModification(player)) return false;
-        if (hoodUp(stack)) stack.set(ElysiumCloaks.HOOD_DOWN, true);
-        else stack.remove(ElysiumCloaks.HOOD_DOWN);
+    /** Raises or lowers the hood of the cloak they are wearing. */
+    public static void hood(Player player, boolean up) {
+        ItemStack stack = BackSlot.get(player);
+        if (cut(stack) != Cut.CLOAK || hoodUp(stack) == up) return;
+        if (up) stack.remove(ElysiumCloaks.HOOD_DOWN);
+        else stack.set(ElysiumCloaks.HOOD_DOWN, true);
         player.playSound(SoundEvents.ARMOR_EQUIP_LEATHER.value(), 0.6F, 1.2F);
-        slot.setChanged();
-        return true;
     }
 }
