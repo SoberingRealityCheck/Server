@@ -13,8 +13,8 @@ work="$here/.build"
 # Entity Texture Features, only to compile against: the file named in ../pack.yaml
 etf="$work/etf.jar"; mkdir -p "$work"
 read -r etf_url etf_sha < <(grep -A3 'name: "Entity Texture Features"' "$here/../pack.yaml" | sed -nE 's/.*(url|sha512): "(.*)"/\2/p' | xargs)
-echo "$etf_sha  $etf" | sha512sum -c --status 2>/dev/null || curl -fsSL -o "$etf" "$etf_url"
-echo "$etf_sha  $etf" | sha512sum -c --status
+echo "$etf_sha  $etf" | shasum -a 512 -c --status 2>/dev/null || curl -fsSL -o "$etf" "$etf_url"
+echo "$etf_sha  $etf" | shasum -a 512 -c --status
 rm -rf "$work/classes"; mkdir -p "$work/classes"
 javac --release 25 -proc:none -Xlint:-classfile -d "$work/classes" -cp "$MC_CP:$mods/elysium_guide.jar:$etf" $(find "$here/src/main/java" -name '*.java')
 cp -r "$here"/src/main/resources/. "$work/classes/"
