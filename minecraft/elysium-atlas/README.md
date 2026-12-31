@@ -589,6 +589,9 @@ open ocean on the overworld), at most one per 640-block cell. Near Austin the cl
   ruins, fallen stars (froglights to mine), shrine chests, and one spiral-stair tower that reaches the low stars.
   The sky comes down to the floor all round, with four gates through it.
 - A few endermen spawn on the cavern floor (the biome's spawn list, capped by spawn cost); they shy from the Lethe.
+- Glow squids live in the Lethe, 6 to 8 round a player (`GlowSquidMixin` lifts vanilla's plain-water, depth and darkness rules
+  there). Illuminate 0.8.4 lets their glow through the ink. Count them: `experiments/playable/run.py` with
+  `EARTH_JVM=-Dearthtest.lethe=-12500,0`; picture them: `look.py` with `-Dearthtest.nethercam.mob=glow_squid`.
 - `nether/StarBird`, `StarBirds`: glowing birds in flocks, at most 18 near a player, only inside a cavern. No goals,
   pathfinding or collision, never saved, no cost elsewhere.
 - Illuminate 0.5.3 or later is needed for the sky to stay black and the Lethe to be drawn as water.

@@ -12,14 +12,15 @@ import net.minecraft.world.level.Level;
 /**
  * -Dearthtest.nethercam=name,x,z[,yaw];...: in a world look.py opens, stands in the open near each place in the Nether, turned to
  * the longest view (or the yaw given), and takes a picture into screenshots/. -Dearthtest.nethercam.ticks (200) is how long it
- * waits for each.
+ * waits for each. With -Dearthtest.nethercam.mob=glow_squid it then goes up to the nearest of those and looks down at it.
  */
 public final class NetherCamera {
     private static final int WAIT = Integer.getInteger("earthtest.nethercam.ticks", 160), NEAR = 28;
     private final String[] places = System.getProperty("earthtest.nethercam").split(";");
     private int at = -1, ticks;
     private CompletableFuture<double[]> spot;
-    private boolean done;
+    private final String mob = System.getProperty("earthtest.nethercam.mob");
+    private boolean done, near;
 
     void start() { ClientTickEvents.END_CLIENT_TICK.register(this::tick); }
 
@@ -34,7 +35,10 @@ public final class NetherCamera {
             return;
         }
         if (!spot.isDone() || game.level.dimension() != Level.NETHER) return;
-        if (++ticks < WAIT) return;
+        ticks++;
+        if (near && ticks == WAIT - 12) face(server);
+        if (ticks < WAIT) return;
+        if (mob != null && !near) { near = true; ticks = 0; approach(server); return; }
         String name = places[at].split(",")[0];
         double[] p = spot.join();
         SurvivalTest.log(String.format("%s from %.0f %.0f %.0f, yaw %.0f, view %.0f blocks", name, p[0], p[1], p[2], p[3], p[4]));
@@ -46,12 +50,23 @@ public final class NetherCamera {
     private void next(IntegratedServer server) {
         String[] p = places[++at].split(",");
         ticks = 0;
+        near = false;
         spot = server.submit(() -> {
             ServerLevel level = server.getLevel(Level.NETHER);
             double[] s = find(level, Integer.parseInt(p[1]), Integer.parseInt(p[2]), p.length > 3 ? Double.valueOf(p[3]) : null);
             command(server, String.format("execute in minecraft:the_nether run tp @a %.1f %.1f %.1f %.1f %.1f", s[0], s[1], s[2], s[3], s[5]));
             return s;
         });
+    }
+
+    /** Four blocks above the creature and five to its south. */
+    private void approach(IntegratedServer server) {
+        command(server, "execute in minecraft:the_nether positioned as @p as @e[type=" + mob + ",sort=nearest,limit=1] at @s run tp @a ~ ~4 ~5 facing entity @s");
+    }
+
+    /** Turns to it again, since it swims. */
+    private void face(IntegratedServer server) {
+        command(server, "execute as @p at @s run tp @s ~ ~ ~ facing entity @e[type=" + mob + ",sort=nearest,limit=1]");
     }
 
     /** x, y, z, yaw, mean length of the view, pitch. */
