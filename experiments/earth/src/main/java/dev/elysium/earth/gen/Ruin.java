@@ -59,7 +59,9 @@ abstract class Ruin {
     protected List<int[]> flagged() { return List.of(); }
     /** The kingdom's flags on their poles. Where the dark has come most are gone. Drawn apart, so that nothing else is reshuffled. */
     protected void flags(Masonry pile) {
-        if (kingdom == null) return;
+        // Who holds a ruin flies their own flag over it; the long cloths on its walls stay as they were.
+        Kingdom flies = lived ? kingdom : Kingdom.holder(kingdom, rival);
+        if (flies == null) return;
         RandomSource r = RandomSource.create(seed ^ 0x464C4147L);
         for (int[] p : flagged()) {
             int pole = 3 + r.nextInt(2), turn = r.nextInt(16), foot = dug(p[0], p[1]);
@@ -67,7 +69,7 @@ abstract class Ruin {
             BlockState there = pile.get(p[0], foot + 1, p[1]);
             if (there != null) continue;
             if (gone) for (int k = 1; k <= 1 + pole / 2; k++) pile.put(p[0], foot + k, p[1], Blocks.SPRUCE_FENCE.defaultBlockState());
-            else Guards.flag(pile, p[0], foot + 1, p[1], pole, kingdom.colors, turn);
+            else Guards.flag(pile, p[0], foot + 1, p[1], pole, flies.colors, turn);
         }
     }
     /**
@@ -267,7 +269,8 @@ abstract class Ruin {
     }
 
     protected void dead(Masonry pile, RandomSource r, int px, int y, int pz, String mob) {
-        if (kingdom != null) { kingdom.guards(pile, r, px, y, pz, mob.equals("skeleton")); return; }
+        Kingdom holds = Kingdom.holder(kingdom, rival);
+        if (holds != null) { holds.guards(pile, r, px, y, pz, mob.equals("skeleton")); return; }
         CompoundTag tag = dev.elysium.atlas.site.StationSpawners.tag(mob, 4 + r.nextInt(4), 2 + r.nextInt(2), "elysium_atlas:spawners/gate");
         tag.putString("id", "minecraft:trial_spawner");
         pile.put(px, y, pz, Blocks.TRIAL_SPAWNER.defaultBlockState());

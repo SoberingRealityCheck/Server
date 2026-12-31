@@ -67,12 +67,16 @@ public final class CapitalTest extends GearTest {
         // A whole city is looked over from end to end.
         boolean city = kind.endsWith("City");
         int far = city ? 7 : 2, reach = city ? 340 : 110;
+        // Three nations never fell: there it is people one meets, not the dead.
+        boolean lives = Set.of("WagonCity", "HearthCity", "TwinCity").contains(kind);
+        Set<BlockPos> beds = new HashSet<>();
         for (int i = -far; i <= far; i++) for (int k = -far; k <= far; k++) {
             BlockPos at = middle.offset(48 * i, 20, 48 * k);
             goTo(at);
             ticks(5);
             on(() -> { cubes().cubes().forEach(c -> c.blockEntities().forEach((pos, e) -> {
                 String id = id(e.getBlockState().getBlock());
+                if (id.endsWith("_bed")) beds.add(pos.immutable());
                 if (id.endsWith("trial_spawner") || id.startsWith("envelope:")) found.putIfAbsent(pos.immutable(), id);
             })); return null; });
         }
@@ -95,7 +99,35 @@ public final class CapitalTest extends GearTest {
             check("and still does half a minute later", !still.isEmpty(), still);
         });
         List<BlockPos> spawners = found.entrySet().stream().filter(e -> e.getValue().endsWith("spawner") && e.getKey().getY() > middle.getY() - 40).map(Map.Entry::getKey).toList(), boxes = found.entrySet().stream().filter(e -> e.getValue().endsWith("mailbox")).map(Map.Entry::getKey).toList();
-        check(city ? "spawners all over the city" : "five trial spawners", city ? spawners.size() >= 14 : spawners.size() == 5, spawners.size());
+        if (lives) section("the living", () -> {
+            Map<String, Integer> before = new TreeMap<>(), after = new TreeMap<>();
+            Set<String> dressed = new HashSet<>();
+            Set<UUID> met = new HashSet<>(), left = new HashSet<>();
+            for (int round = 0; round < 2; round++) {
+                Set<UUID> seen = round == 0 ? met : left;
+                Map<String, Integer> count = round == 0 ? before : after;
+                for (int i = -4; i <= 4; i++) for (int k = -4; k <= 4; k++) {
+                    goTo(middle.offset(75 * i, 25, 75 * k));
+                    ticks(round == 0 ? 40 : 15);
+                    on(() -> { for (Mob m : level().getEntitiesOfClass(Mob.class, new AABB(player.blockPosition()).inflate(60, 60, 60))) if (seen.add(m.getUUID())) {
+                        count.merge(kind(m), 1, Integer::sum);
+                        if (kind(m).startsWith("guardvillagers")) dressed.add(worn(m));
+                    } return null; });
+                }
+                if (round == 0) { goTo(middle.above(20)); ticks(1200); }
+            }
+            log("   at first " + before);
+            log("   later " + after);
+            int folk = before.getOrDefault("minecraft:villager", 0), soldiers = before.getOrDefault("guardvillagers:guard", 0);
+            check("people live there", folk >= 20, folk);
+            check("with a bed each", beds.size() / 2 >= folk, beds.size() + " halves");
+            check("soldiers look after them", soldiers >= 6, soldiers);
+            check("in the kingdom's colors", dressed.stream().anyMatch(d -> d.contains("chest=")), dressed.stream().limit(6).toList());
+            check("golems too", before.getOrDefault("minecraft:iron_golem", 0) >= 2, before);
+            check("and a minute later they are well", after.getOrDefault("minecraft:villager", 0) >= 0.9 * folk, after.getOrDefault("minecraft:villager", 0) + " of " + folk);
+            check("none of the dead guard it", spawners.isEmpty(), spawners.size());
+        });
+        else check(city ? "spawners all over the city" : "five trial spawners", city ? spawners.size() >= 14 : spawners.size() == 5, spawners.size());
         if (kind.equals("Almenar")) check("two mailboxes", boxes.size() == 2, boxes);
         if (kind.equals("JarCity")) section("the ring", () -> {
             goTo(middle.above(8));

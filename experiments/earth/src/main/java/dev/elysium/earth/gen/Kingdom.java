@@ -23,12 +23,14 @@ public final class Kingdom {
     private static final List<Kingdom> ALL = read();
 
     final String name;
+    /** Whether its people are still there: its soldiers are nobody's enemies, and its cities are kept up. */
+    final boolean lives;
     final GateHall.Stone[] stones;
     final Guards.Colors colors;
     private final JsonObject data;
 
     private Kingdom(String name, JsonObject data) {
-        this.name = name; this.data = data;
+        this.name = name; this.data = data; lives = data.has("lives");
         JsonArray of = data.getAsJsonArray("stone"), trim = data.getAsJsonArray("trim");
         stones = new GateHall.Stone[of.size()];
         for (int i = 0; i < stones.length; i++) {
@@ -103,6 +105,7 @@ public final class Kingdom {
     void keepers(Masonry pile, int x, int y, int z, int all, int atOnce, int[] weights) {
         List<Guards.Post> posts = new ArrayList<>();
         String[] of = {"fighter", "archer", "captain", "fighter"};
+        if (lives) { watch(pile, x, y, z, Math.max(1, Math.min(3, all / 2)), weights); return; }
         for (int k = 0; k < of.length; k++) if (weights[k] > 0) {
             CompoundTag one = who(of[k]);
             if (k == 3) Guards.strong(one, 60, new double[]{1.5, 0.6, 0.2});
@@ -111,7 +114,24 @@ public final class Kingdom {
         Guards.spawner(pile, new int[]{x, z}, y, all, atOnce, data.getAsJsonObject("fighter").get("kind").getAsString(), posts);
     }
     /** One of them who is there from the start, and stays. */
-    CompoundTag standing(String post) { CompoundTag one = who(post); one.putBoolean("PersistenceRequired", true); return one; }
+    CompoundTag standing(String post) {
+        if (lives && Folk.soldiers()) return Folk.soldier(who(post).getCompoundOrEmpty("equipment"), FACES.getOrDefault(name, 0));
+        CompoundTag one = who(post); one.putBoolean("PersistenceRequired", true); return one;
+    }
+    /** What its people look like, by the numbers of the soldiers' mod: plains, desert, savanna, swamp, jungle, taiga, snow. */
+    private static final java.util.Map<String, Integer> FACES = java.util.Map.of("umrith", 0, "tealloch", 6, "kigume", 5);
+    /** Its soldiers in one of its own cities, awake and friendly. */
+    private void watch(Masonry pile, int x, int y, int z, int all, int[] weights) {
+        if (!Folk.soldiers()) return;
+        RandomSource r = RandomSource.create(x * 341873128712L ^ z * 132897987541L ^ y);
+        int sum = weights[0] + weights[1] + weights[2];
+        for (int n = 0; n < all; n++) {
+            int k = sum == 0 ? 99 : r.nextInt(sum);
+            pile.live(x, y, z, standing(k < weights[0] ? "fighter" : k < weights[0] + weights[1] ? "archer" : "captain"));
+        }
+    }
+    /** Who holds a ruin on its land. Where the kingdom lives on, that is raiders from next door, or nobody's dead: null. */
+    static Kingdom holder(Kingdom whose, Kingdom rival) { return whose == null || !whose.lives ? whose : rival != null && !rival.lives ? rival : null; }
 
     /** Its guards in place of the nameless dead. @param archers whether most of them shoot */
     void guards(Masonry pile, RandomSource r, int x, int y, int z, boolean archers) {

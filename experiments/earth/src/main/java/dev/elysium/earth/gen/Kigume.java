@@ -14,13 +14,13 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 /**
- * The capital of the joiners: a hall of great logs, each leaning on the next and turned about an open eye, locked by lighter ones that
- * lean the other way, and hung with skirts of shingle like the scales of a cone. Every generation took it down and raised it anew on the
- * other of two footings. The last time never came: timber lies cut on the empty footing, trees stand in it, and the old hall has
- * settled toward the log pond between them and lost one side.
+ * The capital of the joiners, who are still at it: a hall of great logs, each leaning on the next and turned about an open eye, locked
+ * by lighter ones that lean the other way, and hung with skirts of shingle like the scales of a cone. Every generation takes it down
+ * and raises it anew on the other of two footings. The next time is some years off: timber lies cut on the empty footing, two posts are
+ * up, and the trees that have grown there since the last move still stand.
  *
- * <p>The seed draws the hall's girth, height and twist, which way it gave, what stands, the pond and the walk over it. The land decides
- * which way the two lie from each other.
+ * <p>The seed draws the hall's girth, height and twist, the pond and the walk over it. The land decides which way the two lie from each
+ * other.
  */
 final class Kigume extends Ruin {
     static final int WIDE = 154;
@@ -29,6 +29,8 @@ final class Kigume extends Ruin {
             MOSS = named("moss_block"), PAPER = named("white_terracotta"), GLOW = named("shroomlight"), TRUNK = named("spruce_log"), BARS = named("waxed_exposed_copper_bars"), PODZOL = Blocks.PODZOL.defaultBlockState(),
             LEAF = Blocks.SPRUCE_LEAVES.defaultBlockState().setValue(BlockStateProperties.PERSISTENT, true);
     private static final BlockState[] FOOT = {named("mossy_cobblestone"), named("mossy_cobblestone"), named("cobblestone"), named("mossy_stone_bricks"), named("stone")}, OLD = {named("smooth_stone"), named("light_gray_concrete_powder"), named("stone"), named("mossy_cobblestone")};
+    /** The hem of every scale is painted afresh each spring. */
+    static final BlockState PAINTED = named("green_terracotta");
     static final Kingdom WHOSE = Kingdom.named("kigume");
     static final double HALL = 34, EMPTY = 27;
 
@@ -64,21 +66,18 @@ final class Kigume extends Ruin {
         logs = 15 + r.nextInt(3);
         int side = r.nextBoolean() ? 1 : -1;
         fall = way + side * (0.75 + 0.45 * r.nextDouble());
-        lean = 8 + 5 * r.nextDouble();
+        lean = 1.5 + 1.5 * r.nextDouble();
         hallFloor = (int) Math.round(land.applyAsDouble(at(-half, 0)[0], at(-half, 0)[1])) + 3;
         emptyFloor = (int) Math.round(land.applyAsDouble(at(half, 0)[0], at(half, 0)[1])) + 2;
         great = new double[logs];
         light = new double[logs];
         for (int k = 0; k < logs; k++) {
-            // One whose foot or head is on the side that gave has broken there.
-            double a = 2 * Math.PI * k / logs, foot = apart(a, fall), head = apart(a + twist, fall);
-            great[k] = foot < 0.75 ? 0.12 + 0.22 * r.nextDouble() : head < 0.7 ? 0.45 + 0.3 * r.nextDouble() : r.nextInt(5) == 0 ? 0.7 + 0.2 * r.nextDouble() : 1;
-            double b = a + Math.PI / logs;
-            light[k] = apart(b, fall) < 0.8 ? 0.08 + 0.25 * r.nextDouble() : apart(b - twist, fall) < 0.8 ? 0.4 + 0.3 * r.nextDouble() : 0.8 + 0.12 * r.nextDouble();
+            great[k] = 1;
+            light[k] = 0.86 + 0.1 * r.nextDouble();
         }
         lost = new boolean[6][8];
         slipped = new boolean[6][8];
-        for (int i = 0; i < 6; i++) for (int k = 0; k < 8; k++) { lost[i][k] = apart(scale(i) + k * Math.PI / 4, fall) < 0.62 + 0.2 * i || r.nextDouble() < 0.12 + 0.05 * i; slipped[i][k] = r.nextInt(5) < 2; }
+        for (int i = 0; i < 6; i++) for (int k = 0; k < 8; k++) { lost[i][k] = false; slipped[i][k] = false; }
 
         wideU = 25 + 4 * r.nextDouble();
         wideV = 34 + 10 * r.nextDouble();
@@ -182,7 +181,6 @@ final class Kigume extends Ruin {
     @Override protected Masonry build() {
         RandomSource r = RandomSource.create(seed ^ 0x4C4F4753L);
         Masonry pile = new Masonry(base);
-        fallen(pile, r);
         frame(pile);
         skirts(pile);
         paper(pile);
@@ -190,6 +188,7 @@ final class Kigume extends Ruin {
         empty(pile, r);
         walk(pile, r);
         guards(pile, r);
+        people(pile, r);
         pile.finish(this::dug);
         vines(pile);
         for (int px = x - WIDE; px <= x + WIDE; px++) for (int pz = z - WIDE; pz <= z + WIDE; pz++) if (pond(px + 0.5, pz + 0.5) > 0)
@@ -227,7 +226,7 @@ final class Kigume extends Ruin {
         }
     }
 
-    /** Six skirts of shingle, each a ring of bowed scales that lift at the hem, come to a point, and have begun to drop. */
+    /** Six skirts of shingle, each a ring of bowed scales that lift at the hem, come to a point. */
     private void skirts(Masonry pile) {
         double[] from = {0.125, 0.25, 0.38, 0.51, 0.635, 0.75}, deep = {21, 20, 18, 16, 14, 11}, flare = {17, 15, 13, 11, 9.5, 8};
         double size = tall / 88.0;
@@ -245,8 +244,8 @@ final class Kigume extends Ruin {
                     double out = tuck + (wb + fl - tuck) * Math.pow(1 - t, 1.35) - 1.6 * da * da, wide = 1.12 * Math.pow(Math.clamp(1.9 * t + 0.1, 0, 1), 0.55);
                     if (lost[i][k] || q > out || q < out - 1.9 - t || yy < lift || yy > ht || da >= wide) continue;
                     double n = rough(px, up, pz, 5, 6200 + 100 * i);
-                    if (slipped[i][k] && n + 0.25 * t < 0.45 || n < 0.17) continue;
-                    pile.put(px, hallFloor + up, pz, da > wide - 0.17 || da < 0.06 ? DARK : rough(px, up, pz, 7, 6900) > 0.6 ? MOSS : noise.hash(px * 5L + up, pz, 805) < 0.3 ? PALE : PLANK);
+                    if (slipped[i][k] && n + 0.25 * t < 0.45) continue;
+                    pile.put(px, hallFloor + up, pz, da > wide - 0.17 ? PAINTED : da < 0.06 ? DARK : rough(px, up, pz, 7, 6900) > 0.8 ? MOSS : noise.hash(px * 5L + up, pz, 805) < 0.3 ? PALE : PLANK);
                 }
             }
             // Arms that hold each scale out from the logs.
@@ -258,7 +257,7 @@ final class Kigume extends Ruin {
         }
     }
 
-    /** Paper walls behind the logs, in frames; a few still have a light behind them. */
+    /** Paper walls behind the logs, in frames; some with a light behind them. */
     private void paper(Masonry pile) {
         int[][] all = {{1, (int) (0.125 * tall)}, {floor(0), 7}, {floor(1), 6}};
         for (int n = 0; n < 3; n++) for (int up = all[n][0]; up < all[n][0] + all[n][1]; up++) {
@@ -271,14 +270,14 @@ final class Kigume extends Ruin {
                 int pane = Math.floorMod((int) Math.floor(a / Math.PI * logs), 2 * logs);
                 double one = noise.hash(pane, n, 806);
                 boolean bar = (up - all[n][0]) % 4 == 0 || Math.abs(Math.IEEEremainder(a / Math.PI * logs, 1)) * q * Math.PI / logs < 0.5;
-                if (one < 0.3 || apart(a, fall) < 0.9 || rough(px, up, pz, 4, 7300) < 0.33) continue;
+                if (one < 0.1 && !bar) continue;
                 if (n == 0 && (apart(a, way) * q < 3 || apart(a, way + Math.PI) * q < 2) && up < 5) continue;
-                pile.put(px, hallFloor + up, pz, bar ? PALE : one > 0.93 ? GLOW : PAPER);
+                pile.put(px, hallFloor + up, pz, bar ? PALE : one > 0.72 ? GLOW : PAPER);
             }
         }
     }
 
-    /** Two floors that are left, and the stair that winds up to them along the wall. */
+    /** Two floors, and the stair that winds up to them along the wall. */
     private void floors(Masonry pile) {
         // It starts to the side of the door and turns away from where the wall is gone.
         double from = fall + Math.PI, hand = Math.signum(twist), slope = 0.42;
@@ -291,7 +290,6 @@ final class Kigume extends Ruin {
             for (int px = (int) m[0] - reach; px <= m[0] + reach; px++) for (int pz = (int) m[1] - reach; pz <= m[1] + reach; pz++) {
                 double q = Math.hypot(px + 0.5 - m[0], pz + 0.5 - m[1]), a = Math.atan2(pz + 0.5 - m[1], px + 0.5 - m[0]);
                 if (q > waist(up) - 1 || pile.solid(px, hallFloor + up, pz)) continue;
-                if (q > 5 && apart(a, lands) * q > 3 && (apart(a, fall) < 0.35 + 0.5 * noise.even(px, pz, 5, 807) || noise.even(px, pz, 4, 808 + n) > 0.8)) continue;
                 pile.put(px, hallFloor + up, pz, Math.floorMod(px, 5) == 0 ? PALE.setValue(BlockStateProperties.AXIS, Direction.Axis.Z) : PLANK);
             }
         }
@@ -324,30 +322,6 @@ final class Kigume extends Ruin {
                 int px = (int) Math.floor(cx) + i, y = (int) Math.floor(cy) + h, pz = (int) Math.floor(cz) + j;
                 double ex = px + 0.5 - cx, ey = y + 0.5 - cy, ez = pz + 0.5 - cz;
                 if (Math.sqrt(ex * ex + ey * ey + ez * ez) <= wide) pile.put(px, y, pz, bark && Math.floorMod(px * 7 + y * 3 + pz * 5, 11) == 0 ? MOSS : state);
-            }
-        }
-    }
-
-    /** The side that gave: logs thrown out from the break like straws, and scales face down among them. */
-    private void fallen(Masonry pile, RandomSource r) {
-        double[] h = at(-half, 0);
-        for (int n = 13 + r.nextInt(7); n > 0; n--) {
-            double a = fall + 0.42 * r.nextGaussian(), d = 27 + 17 * r.nextDouble(), b = a + 0.7 * r.nextGaussian(), long_ = 11 + 15 * r.nextDouble();
-            double ax = h[0] + d * Math.cos(a), az = h[1] + d * Math.sin(a), bx = ax + long_ * Math.cos(b), bz = az + long_ * Math.sin(b);
-            if (aside(ax, az) < 6 || aside(bx, bz) < 6 || aside((ax + bx) / 2, (az + bz) / 2) < 6) continue;
-            double ay = Math.max(level, dug((int) ax, (int) az)) + 1 + 2 * r.nextDouble(), by = Math.max(level - 1, dug((int) bx, (int) bz)) + 0.5 + r.nextDouble();
-            tube(pile, new double[]{ax, ay, az}, new double[]{bx, by, bz}, 1.7, r.nextInt(4) == 0 ? PALE : LOG, true);
-        }
-        for (int n = 4 + r.nextInt(3); n > 0; n--) {
-            double a = fall + 0.6 * r.nextGaussian(), d = 38 + 10 * r.nextDouble(), cx = h[0] + d * Math.cos(a), cz = h[1] + d * Math.sin(a), wide = 6 + 4 * r.nextDouble(), tilt = 0.15 + 0.5 * r.nextDouble(), to = r.nextDouble() * 2 * Math.PI;
-            if (aside(cx, cz) < wide + 4) continue;
-            int foot = Math.max(level, dug((int) cx, (int) cz)), w = (int) wide + 1;
-            for (int i = -w; i <= w; i++) for (int j = -w; j <= w; j++) {
-                double u = i * Math.cos(to) + j * Math.sin(to), v = -i * Math.sin(to) + j * Math.cos(to), k = Math.hypot(u / wide, v / (0.75 * wide));
-                if (k > 1 - 0.25 * noise.even(cx + i, cz + j, 3, 809)) continue;
-                int px = (int) Math.floor(cx) + i, pz = (int) Math.floor(cz) + j, y = foot + (int) Math.round(1 + tilt * (u + 0.7 * wide) + 2.4 * (1 - k * k) - 1);
-                for (int e = 0; e < 2; e++) pile.put(px, y - e, pz, k > 0.85 ? DARK : noise.even(px, pz, 4, 810) > 0.55 ? MOSS : PLANK);
-                if (k < 0.3) for (int y2 = y - 2; y2 > dug(px, pz); y2--) pile.put(px, y2, pz, PALE);
             }
         }
     }
@@ -428,16 +402,16 @@ final class Kigume extends Ruin {
         for (double u = -wideU - 12; u < wideU + 12; u += 0.4) for (double v = -2.6; v <= 2.6; v += 0.4) {
             double[] p = at(u, winds(u) + v);
             int px = (int) Math.floor(p[0]), pz = (int) Math.floor(p[1]), y = (int) Math.round(deck(u));
-            if (dug(px, pz) >= y || Math.abs(v) > 1.4 && noise.even(px, pz, 3, 817) > 0.55) continue;
+            if (dug(px, pz) >= y || Math.abs(v) > 1.4 && noise.even(px, pz, 3, 817) > 0.9) continue;
             pile.put(px, y, pz, noise.hash(px, pz, 818) < 0.15 ? MOSS : PLANK);
             if (Math.abs(v) < 0.5) pile.put(px, y - 1, pz, LOG.setValue(BlockStateProperties.AXIS, Math.abs(Math.cos(way)) > 0.7 ? Direction.Axis.X : Direction.Axis.Z));
         }
-        // Stone lanterns by the way, one or two still kept.
+        // Stone lanterns by the way, all of them kept.
         for (double u : new double[]{-half + HALL + 4, -wideU - 7, wideU + 8, half - EMPTY - 2, half + EMPTY + 2}) for (int side = -1; side <= 1; side += 2) {
             double[] p = at(u, winds(u) + side * 4.2);
             int px = (int) Math.floor(p[0]), pz = (int) Math.floor(p[1]);
-            if (r.nextInt(4) == 0 || pond(px, pz) > -1) continue;
-            lantern(pile, px, dug(px, pz) + 1, pz, r.nextInt(3) == 0);
+            if (pond(px, pz) > -1) continue;
+            lantern(pile, px, dug(px, pz) + 1, pz, true);
         }
     }
     static void lantern(Masonry pile, int px, int y, int pz, boolean lit) {
@@ -449,7 +423,7 @@ final class Kigume extends Ruin {
 
     private void vines(Masonry pile) {
         List<int[]> under = new ArrayList<>();
-        pile.each((px, y, pz, state) -> { if ((state == PLANK || state == DARK || state == MOSS) && y > dug(px, pz) + 6 && noise.hash(px * 11L + y, pz, 819) < 0.05) under.add(new int[]{px, y, pz}); });
+        pile.each((px, y, pz, state) -> { if ((state == PLANK || state == DARK || state == MOSS) && y > dug(px, pz) + 6 && noise.hash(px * 11L + y, pz, 819) < 0.012) under.add(new int[]{px, y, pz}); });
         under.sort(java.util.Comparator.<int[]>comparingInt(p -> p[0]).thenComparingInt(p -> p[2]).thenComparingInt(p -> p[1]));
         for (int[] p : under) {
             int long_ = 1 + (int) (6 * noise.hash(p[0], p[2] + 31L * p[1], 820)), n = 0;
@@ -458,10 +432,23 @@ final class Kigume extends Ruin {
         }
     }
 
-    /**
-     * They are still at work on the move: carpenters with axes on the ground floor, archers on the first, the master above with the
-     * hoard, and one giant of them by the timber on the empty footing. Someone rides the walk on what lives in these woods.
-     */
+    /** Who sleeps in the hall: apprentices, on the ground floor and the first. */
+    private void people(Masonry pile, RandomSource r) {
+        for (int n = 0; n < 2; n++) for (int k = 0, slept = 0; k < 60 && slept < 6; k++) {
+            int up = n == 0 ? 0 : floor(0);
+            double a = r.nextDouble() * 2 * Math.PI;
+            double[] p = inside(up, 8 + 6 * r.nextDouble(), a);
+            int[] foot = {(int) Math.floor(p[0]), (int) Math.floor(p[1])};
+            if (Math.abs(v(p[0], p[1])) < 4) continue;
+            boolean clear = true;
+            for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) for (int h = 1; h <= 2; h++) clear &= pile.get(foot[0] + i, hallFloor + up + h, foot[1] + j) == null;
+            if (!clear) continue;
+            if (n == 0) for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) pile.put(foot[0] + i, hallFloor, foot[1] + j, PLANK);
+            if (!Folk.bed(pile, foot, hallFloor + up + 1, a, r.nextBoolean() ? "green" : "white")) continue;
+            if (slept++ % 2 == 0) pile.live(foot[0], hallFloor + up + 1, foot[1], Folk.villager(r, "taiga", slept == 1 ? n == 0 ? "toolsmith" : "fletcher" : "none", r.nextInt(3) == 0));
+        }
+    }
+    /** Soldiers on each floor, by the timber on the empty footing and on the walk; one of them rides what lives in these woods. */
     private void guards(Masonry pile, RandomSource r) {
         double[] g = inside(1, 9, fall + Math.PI + 1.2 * Math.signum(twist) + Math.PI);
         keepers(pile, g, hallFloor + 1, 4 + r.nextInt(2), 2, new int[]{3, 1, 0, 0});

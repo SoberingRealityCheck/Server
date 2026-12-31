@@ -13,11 +13,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 /**
- * The capital of those who never settled: halls on wheels taller than houses, stopped for good in a ring about a mound with an empty
- * seat on it. They had gone round so long that their ruts are worn into the ground. The ring was laid out about old wind towers. Some
- * halls still stand level on their axles; others have lost a wheel and lean on their boards, and the canvas hangs in strips.
+ * Where those live who never settled: halls on wheels taller than houses, drawn up in a ring about a mound with the judge's seat on
+ * it, under old wind towers that no longer turn. It is one of the few capitals that never fell. The canvas is patched in whatever
+ * colors came down the road, the fires are lit, and one hall stands on its boards while its wheel is made new.
  *
- * <p>The seed draws how many halls, which of them stand, how far they are gone, and the towers with their blades.
+ * <p>The seed draws how the halls lie, which of them waits for its wheel, and the towers with their blades.
  */
 final class Umrith extends Ruin {
     static final int WIDE = 96;
@@ -25,6 +25,14 @@ final class Umrith extends Ruin {
     private static final BlockState AIR = Masonry.AIR, WOOD = named("dark_oak_log"), SPOKE = named("stripped_spruce_log"), HOOP = named("stripped_oak_log"), HUB = named("waxed_exposed_cut_copper"), BARREL = Blocks.BARREL.defaultBlockState(), RUT = named("packed_mud");
     private static final BlockState[] DECK = {named("spruce_planks"), named("oak_planks")}, IRON = {named("white_concrete_powder"), named("light_gray_concrete_powder"), named("white_concrete_powder"), named("smooth_quartz")}, STONES = {named("cobblestone"), named("mossy_cobblestone")};
     static final BlockState LIGHT = named("white_wool"), GOLD = named("yellow_wool");
+    /** What they have to patch and paint with: whatever came down the road. */
+    static final String[] PAINT = {"yellow", "orange", "red", "light_blue", "lime", "magenta", "white", "cyan"};
+    /** Canvas: broad stripes of two colors, with patches sewn on where it tore. */
+    static BlockState canvas(Noise noise, int px, int y, int pz, boolean stripe, int one, int two) {
+        double patch = noise.even(px + 0.7 * y, pz - 0.7 * y, 5, 1090);
+        int of = patch > 0.86 ? (int) (noise.even(px, pz, 14, 1091) * 7.99) : stripe ? one : two;
+        return named(PAINT[of] + "_wool");
+    }
     static final Kingdom WHOSE = Kingdom.named("umrith");
 
     /** @param a the way it stands from the middle  @param r its wheels  @param half half its length  @param roll how far it leans  @param canvas how much of that is left  @param stands whether one can still walk in it  @param shaft which end one goes up at */
@@ -47,8 +55,8 @@ final class Umrith extends Ruin {
         floor = base + 1;
         int many = 6, up = r.nextInt(3);
         for (int k = 0; k < many; k++) {
-            boolean stands = (k + up) % 3 != 0;
-            halls.add(new Hall(way + (k + 0.5) * 2 * Math.PI / many + 0.05 * r.nextGaussian(), 51 + 3 * r.nextDouble(), 13 + 3 * r.nextDouble(), 15.5 + 2.5 * r.nextDouble(), stands ? 0.05 * r.nextGaussian() : (r.nextInt(3) > 0 ? 1 : -1) * (0.36 + 0.24 * r.nextDouble()), stands ? 0.35 + 0.6 * r.nextDouble() : 0.5 * r.nextDouble(), stands, stands ? r.nextInt(4) : 7 + r.nextInt(6), r.nextBoolean() ? 1 : -1));
+            boolean stands = k != up;
+            halls.add(new Hall(way + (k + 0.5) * 2 * Math.PI / many + 0.05 * r.nextGaussian(), 51 + 3 * r.nextDouble(), 13 + 3 * r.nextDouble(), 15.5 + 2.5 * r.nextDouble(), stands ? 0.05 * r.nextGaussian() : (r.nextInt(3) > 0 ? 1 : -1) * (0.2 + 0.08 * r.nextDouble()), stands ? 1 : 0.75, stands, stands ? 0 : 5 + r.nextInt(4), r.nextBoolean() ? 1 : -1));
         }
         int one = 1 + r.nextInt(2);
         for (int k = 0; k < 3; k++) {
@@ -101,7 +109,6 @@ final class Umrith extends Ruin {
         double[] a = at(26, 5), b = at(-68, 8), d = {x + 0.5 + 60 * Math.cos(towers.getFirst().a), z + 0.5 + 60 * Math.sin(towers.getFirst().a)};
         all.add(find(a[0], a[1], from + "pit"));
         all.add(find(b[0], b[1], from + "pit"));
-        for (Hall h : halls) if (!h.stands) { all.add(find(x + 0.5 + 36 * Math.cos(h.a), z + 0.5 + 36 * Math.sin(h.a), from + "hall")); break; }
         all.add(find(d[0], d[1], "old_world"));
         return all;
     }
@@ -184,8 +191,8 @@ final class Umrith extends Ruin {
             if (Math.abs(v) <= half && w > -1.1 && w <= 0) {
                 double gone = noise.even(px + 3 * y, pz, 5, 1065);
                 state = Math.abs(v) > half - 1 ? WOOD : h.stands || gone < 0.6 ? DECK[Math.floorMod((int) Math.floor(along * 0.8), 2)] : null;
-            } else if (w > 0 && Math.abs(arch - wide) < 0.62 && hoop && (h.stands ? noise.even(along * 9, w, 9, 1066) < 0.8 : w < 9 * (0.4 + noise.even(along * 9, v > 0 ? 40 : 0, 9, 1066)))) state = HOOP;
-            else if (w > 0 && Math.abs(arch - wide - 0.7) < 0.62 && noise.even(px + 0.6 * y, pz - 0.6 * y, 8, 1067) < 0.25 + 0.55 * h.canvas) state = Math.abs(Math.IEEEremainder(along, h.half * 2 / 3)) < 2 ? GOLD : LIGHT;
+            } else if (w > 0 && Math.abs(arch - wide) < 0.62 && hoop && (h.stands ? true : w < 9 * (0.4 + noise.even(along * 9, v > 0 ? 40 : 0, 9, 1066)))) state = HOOP;
+            else if (w > 0 && Math.abs(arch - wide - 0.7) < 0.62 && noise.even(px + 0.6 * y, pz - 0.6 * y, 8, 1067) < 0.2 + 0.78 * h.canvas) state = canvas(noise, px, y, pz, Math.abs(Math.IEEEremainder(along, h.half * 2 / 3)) < 2, 0, halls.indexOf(h) % 2 == 0 ? 6 : 1 + halls.indexOf(h));
             else if (w > 0 && arch < wide - 0.6 && h.stands) state = pile.get(px, y, pz) != null && w < 1.2 ? null : AIR;
             if (state != null) pile.put(px, y, pz, state);
         }
@@ -195,7 +202,9 @@ final class Umrith extends Ruin {
         for (int k = -5; k <= 5; k++) {
             double u = k * 2.2;
             put(pile, m, t, out, u, 0, top + 1, k % 2 == 0 ? DECK[0] : named("spruce_slab"));
-            if (r.nextInt(3) > 0) put(pile, m, t, out, u, 5.6, top + 1, named(r.nextBoolean() ? "yellow_carpet" : "brown_carpet"));
+            if (Math.abs(k) == 4) Folk.lamp(pile, (int) Math.floor(m[0] + u * t[0] - 2.4 * out[0]), top + 1, (int) Math.floor(m[2] + u * t[2] - 2.4 * out[2]), named("spruce_fence"));
+            if (k % 2 == 0) { if (Folk.bed(pile, new int[]{(int) Math.floor(m[0] + u * t[0] + 5.4 * out[0]), (int) Math.floor(m[2] + u * t[2] + 5.4 * out[2])}, top + 1, Math.atan2(t[2], t[0]), PAINT[r.nextInt(PAINT.length)]) && r.nextInt(3) > 0) pile.live((int) Math.floor(m[0] + u * t[0] + 3 * out[0]), top + 1, (int) Math.floor(m[2] + u * t[2] + 3 * out[2]), Folk.villager(r, "plains", "none", r.nextInt(3) == 0)); }
+            else put(pile, m, t, out, u, 3.4, top + 1, named(PAINT[r.nextInt(PAINT.length)] + "_carpet"));
             if (r.nextInt(3) == 0) put(pile, m, t, out, u, -5.6, top + 1, r.nextBoolean() ? BARREL : Blocks.HAY_BLOCK.defaultBlockState());
         }
         int bx = (int) Math.floor(m[0] - g * (h.half - 3) * t[0]), bz = (int) Math.floor(m[2] - g * (h.half - 3) * t[2]);
@@ -258,28 +267,30 @@ final class Umrith extends Ruin {
         }
     }
 
-    /** The seat every hold kept ready, and nobody in it. */
+    /** The seat every hold kept ready for whoever rides in, and a fire before it. */
     private void seat(Masonry pile, RandomSource r) {
         int y = dug(x, z);
         for (int i = -7; i <= 7; i++) for (int j = -7; j <= 7; j++) { double q = Math.hypot(i, j); if (q < 6.3) pile.put(x + i, y + (q < 4.4 ? 1 : 0), z + j, STONES[noise.hash(x + i, z + j, 1068) < 0.6 ? 0 : 1]); }
         double c = Math.cos(way), s = Math.sin(way);
         for (double e = -2; e <= 2; e += 0.5) for (int h = 0; h < 6 - Math.abs(e) * 1.4; h++) pile.put((int) Math.floor(x + 0.5 - 1.6 * c - e * s), y + 2 + h, (int) Math.floor(z + 0.5 - 1.6 * s + e * c), named("dark_oak_planks"));
         for (double e = -1; e <= 1; e += 0.5) pile.put((int) Math.floor(x + 0.5 - 0.6 * c - e * s), y + 2, (int) Math.floor(z + 0.5 - 0.6 * s + e * c), named("dark_oak_slab"));
-        int[] p = spot(24, -3), q = spot(-24, 2);
-        WHOSE.keepers(pile, p[0], dug(p[0], p[1]) + 1, p[1], 4 + r.nextInt(2), 2, new int[]{3, 1, 0, 0});
-        WHOSE.keepers(pile, q[0], dug(q[0], q[1]) + 1, q[1], 1, 1, new int[]{0, 0, 0, 1});
+        for (int k = 0; k < 3; k++) { double a = way + 0.6 + k * 2.1; int px = (int) Math.floor(x + 0.5 + 12 * Math.cos(a)), pz = (int) Math.floor(z + 0.5 + 12 * Math.sin(a)); pile.put(px, dug(px, pz), pz, Blocks.HAY_BLOCK.defaultBlockState()); pile.put(px, dug(px, pz) + 1, pz, Folk.fire()); }
+        int[] p = spot(24, -3), q = spot(-24, 2), g = spot(4, 9);
+        WHOSE.keepers(pile, p[0], dug(p[0], p[1]) + 1, p[1], 4, 2, new int[]{3, 1, 0, 0});
+        WHOSE.keepers(pile, q[0], dug(q[0], q[1]) + 1, q[1], 2, 1, new int[]{0, 0, 1, 0});
+        pile.live(g[0], dug(g[0], g[1]) + 1, g[1], being("iron_golem", r));
     }
-    /** Flags on long poles, most of them bare. */
+    /** Flags on long poles, each its own color. */
     private void poles(Masonry pile, RandomSource r) {
         for (int k = 0; k < 9; k++) {
             double a = way + (k + 0.5) * 2 * Math.PI / 9, d = 27 + 2 * r.nextDouble(), high = 12 + 11 * r.nextDouble(), lx = 0.07 * r.nextGaussian() * high, lz = 0.07 * r.nextGaussian() * high;
             double px = x + 0.5 + d * Math.cos(a), pz = z + 0.5 + d * Math.sin(a);
             rod(pile, new double[]{px, floor, pz}, new double[]{px + lx, floor + high, pz + lz}, 0.72, 0.72, new BlockState[]{SPOKE});
-            if (k % 3 == 0) for (int j = 1; j < 8; j++) for (int h = 0; h < 3 - (j > 5 ? 1 : 0); h++) pile.put((int) Math.floor(px + lx) + j, (int) (floor + high - h - 0.3 * j), (int) Math.floor(pz + lz), h == 1 ? named("black_wool") : GOLD);
+            for (int j = 1; j < 8; j++) for (int h = 0; h < 3 - (j > 5 ? 1 : 0); h++) pile.put((int) Math.floor(px + lx) + j, (int) (floor + high - h - 0.3 * j), (int) Math.floor(pz + lz), h == 1 && k % 3 == 0 ? named("black_wool") : named(PAINT[k % 3 == 0 ? 0 : k % PAINT.length] + "_wool"));
         }
     }
 
-    /** Horsemen who still go round, each a third of the ring from the next. */
+    /** Riders in from the plains. */
     private void guards(Masonry pile, RandomSource r) {
         if (mounts.isEmpty()) return;
         String animal = mounts.containsKey("minecraft:horse") ? "minecraft:horse" : mounts.keySet().stream().sorted().findFirst().orElseThrow();

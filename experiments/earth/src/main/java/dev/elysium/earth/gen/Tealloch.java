@@ -13,11 +13,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 /**
- * The capital of those who let everyone in: one round roof of turf that comes down to the ground on every side, about a hearth under the
- * open sky, with tables all the way round it. Each people that came built its own chimney, of the stone it knew, and no two are alike.
- * It grew about the silos of an old grain elevator, their first shelter. Snow has broken it in on one side and starts on another.
+ * The capital of those who let everyone in, and still do: one round roof of turf that comes down to the ground on every side, about a
+ * hearth under the open sky that has not gone out, with tables all the way round it. Each people that came built its own chimney, of
+ * the stone it knew, and no two are alike. It grew about the silos of an old grain elevator, their first shelter. Where the snow once
+ * broke the roof in it has been boarded over with new planks.
  *
- * <p>The seed draws its girth, where it gave, and the chimneys: how many, of what, how tall, and which way they lean.
+ * <p>The seed draws its girth, where it was mended, and the chimneys: how many, of what, how tall, and which way they lean.
  */
 final class Tealloch extends Ruin {
     static final int WIDE = 90;
@@ -25,6 +26,9 @@ final class Tealloch extends Ruin {
     private static final BlockState AIR = Masonry.AIR, LOG = named("dark_oak_log"), PALE = named("stripped_spruce_log"), PLANK = named("spruce_planks"), POST = named("dark_oak_fence"), SLAB = named("spruce_slab"), SNOW = Blocks.SNOW_BLOCK.defaultBlockState(),
             TURF = Blocks.GRASS_BLOCK.defaultBlockState(), MOSS = named("moss_block"), EARTH = named("coarse_dirt"), GRAVEL = Blocks.GRAVEL.defaultBlockState(), BARREL = Blocks.BARREL.defaultBlockState();
     private static final BlockState[] ROUGH = {named("cobblestone"), named("andesite"), named("cobblestone"), named("mossy_cobblestone"), named("stone")}, SILO = {named("light_gray_concrete_powder"), named("smooth_stone"), named("light_gray_concrete_powder"), named("stone")};
+    private static final BlockState[] NEW = {named("oak_planks"), named("stripped_oak_log")};
+    /** The silos are painted anew each summer. */
+    private static final BlockState[] BANDS = {named("red_terracotta"), named("yellow_terracotta"), named("light_blue_terracotta"), named("white_terracotta")};
     /** What the peoples built in. */
     static final BlockState[][] KINDS = {ROUGH, {named("bricks"), named("bricks"), named("granite")}, {named("mud_bricks"), named("packed_mud")}, {named("sandstone"), named("cut_sandstone")}, {named("polished_granite"), named("granite")}, {named("tuff_bricks"), named("tuff")}, {named("stone_bricks"), named("cracked_stone_bricks")}};
     static final Kingdom WHOSE = Kingdom.named("tealloch");
@@ -55,14 +59,12 @@ final class Tealloch extends Ruin {
         for (int k = 0, n = 3 + r.nextInt(2); k < n; k++) { silos.add(new Silo(-19 - 3.5 * r.nextDouble(), v, 6.4 + 1.2 * r.nextDouble(), 36 + 32 * r.nextDouble())); v += 13.2 * side; }
         int many = 17 + r.nextInt(5);
         for (int k = 0; k < many; k++) {
-            double a = 2 * Math.PI * (k + 0.35 * r.nextDouble()) / many + phase, d = new double[]{25, 34, 40}[k % 3] + 4 * r.nextDouble(), thick = 2.5 + 1.6 * r.nextDouble(), broken = broken(a), high = (18 + 28 * Math.pow(r.nextDouble(), 0.8)) * (broken > 0.75 ? 0.35 : r.nextInt(5) < 2 ? 0.5 : 1);
+            double a = 2 * Math.PI * (k + 0.35 * r.nextDouble()) / many + phase, d = new double[]{25, 34, 40}[k % 3] + 4 * r.nextDouble(), thick = 2.5 + 1.6 * r.nextDouble(), high = (18 + 28 * Math.pow(r.nextDouble(), 0.8)) * (r.nextInt(5) < 2 ? 0.6 : 1);
             double lx = 0.1 * r.nextGaussian() * high, lz = 0.1 * r.nextGaussian() * high;
             double cx = x + 0.5 + d * Math.cos(a), cz = z + 0.5 + d * Math.sin(a);
             if (door(cx, cz) < thick + 3.6 || silos.stream().anyMatch(s -> Math.hypot(u(cx, cz) - s.u, v(cx, cz) - s.v) < s.r + thick + 1.5)) continue;
-            chimneys.add(new Chimney(a, d, thick, high, lx, lz, r.nextInt(KINDS.length), false));
+            chimneys.add(new Chimney(a, d, thick, high, lx, lz, r.nextInt(KINDS.length), true));
         }
-        // Somebody keeps one of them warm.
-        if (!chimneys.isEmpty()) { int k = r.nextInt(chimneys.size()); Chimney c = chimneys.get(k); chimneys.set(k, new Chimney(c.a, c.r, c.thick, Math.max(c.high, 26), c.leanX, c.leanZ, c.kind, true)); }
     }
 
     // Shape --------------------------------------------------------------------------------------
@@ -76,8 +78,8 @@ final class Tealloch extends Ruin {
     private boolean great(double a) { return Kigume.apart(a, way) < Math.PI / 6; }
     /** How far the eaves are from the middle. */
     double eaves(double a) { return size + 3 * Math.sin(5 * a + phase); }
-    /** How hard the snow has pressed on a side: over about 0.6 it came through. */
-    private double broken(double a) { double p = Kigume.apart(a, gave) / 0.72, q = Kigume.apart(a, starts) / 0.42; return Math.exp(-p * p) + Math.exp(-q * q); }
+    /** How hard the snow once pressed on a side: over about 0.6 it came through, and there the roof is new. */
+    private double mended(double a) { double p = Kigume.apart(a, gave) / 0.72, q = Kigume.apart(a, starts) / 0.42; return Math.exp(-p * p) + Math.exp(-q * q); }
     /** The height of the roof over the floor: a ring that rises to the crown and dips to the smoke hole. */
     private static double roofed(double q, double out) { return 27 * (q < 25 ? 0.55 + 0.45 * Math.pow(Math.clamp((q - 13) / 12, 0, 1), 0.7) : 1 - Math.pow(Math.clamp((q - 25) / (out - 25), 0, 1), 1.15)); }
 
@@ -119,7 +121,6 @@ final class Tealloch extends Ruin {
         String from = "castle/" + fate() + "/";
         double[] a = at(60, 11), b = {x + 0.5 + 44 * Math.cos(gave), z + 0.5 + 44 * Math.sin(gave)}, c = {x + 0.5 + 58 * Math.cos(way + 2.6), z + 0.5 + 58 * Math.sin(way + 2.6)}, d = at(-12, 0);
         all.add(find(a[0], a[1], from + "pit"));
-        all.add(find(b[0], b[1], from + "hall"));
         all.add(find(c[0], c[1], from + "pit"));
         all.add(find(d[0], d[1], "old_world"));
         return all;
@@ -133,11 +134,11 @@ final class Tealloch extends Ruin {
         Masonry pile = new Masonry(base);
         roof(pile);
         frame(pile, r);
-        fallen(pile, r);
         tables(pile, r);
         hearth(pile);
         silos(pile);
         for (Chimney c : chimneys) chimney(pile, c);
+        guests(pile, r);
         guards(pile, r);
         return pile.finish(this::dug);
     }
@@ -154,13 +155,13 @@ final class Tealloch extends Ruin {
         for (int px = x - n; px <= x + n; px++) for (int pz = z - n; pz <= z + n; pz++) {
             double cx = px + 0.5, cz = pz + 0.5, q = from(cx, cz), a = Math.atan2(cz - z - 0.5, cx - x - 0.5), out = eaves(a);
             if (q > out || q < 13) continue;
-            double top = floor + roofed(q, out), gone = broken(a) * (0.75 + 0.7 * noise.even(px, pz, 8, 1006)), aside = door(cx, cz);
+            double top = floor + roofed(q, out), gone = mended(a) * (0.75 + 0.7 * noise.even(px, pz, 8, 1006)), aside = door(cx, cz);
             double wide = great(a) ? 8.5 : 4.4, high = great(a) ? 16 : 7.5, arch = aside < wide ? high * Math.sqrt(1 - aside * aside / (wide * wide)) : 0;
             boolean passage = q > 30 && arch > 0;
-            if (gone >= 0.62) { if (q > out - 3 && !passage) for (int y = floor + 1; y <= floor + 2; y++) if (noise.hash(px, pz + y, 1007) < 0.6) pile.put(px, y, pz, of(noise, ROUGH, px, y, pz)); continue; }
+            boolean fresh = gone >= 0.62;
             for (int y = (int) Math.ceil(top - 3.2); y <= top; y++) {
                 if (y <= floor || passage && y - floor < arch) continue;
-                pile.put(px, y, pz, y > top - 1 ? sod(noise, px, pz, -Math.sin(a)) : y > top - 2 ? Blocks.DIRT.defaultBlockState() : passage && y - floor < arch + 1.2 ? LOG : PLANK);
+                pile.put(px, y, pz, y > top - 1 ? fresh ? NEW[Math.floorMod((int) (q / 1.4), 5) == 0 ? 1 : 0] : sod(noise, px, pz, -Math.sin(a)) : y > top - 2 && !fresh ? Blocks.DIRT.defaultBlockState() : passage && y - floor < arch + 1.2 ? LOG : PLANK);
             }
             // Its foot stands on stones, and the sides of a way in are boarded up to the roof.
             if (q > out - 5 && !passage) for (int y = floor + 1; y < top - 2; y++) pile.put(px, y, pz, of(noise, ROUGH, px, y, pz));
@@ -170,35 +171,13 @@ final class Tealloch extends Ruin {
 
     private void frame(Masonry pile, RandomSource r) {
         for (int k = 0; k < 30; k++) {
-            double a = way + Math.PI / 30 + 2 * Math.PI * k / 30, c = Math.cos(a), s = Math.sin(a), out = eaves(a), gone = broken(a) * 1.05;
-            if (gone > 1.05 && k % 3 > 0) continue;
-            // Bare where the snow came through, and broken off short.
-            double to = gone > 0.7 ? 22 + 26 * r.nextDouble() : out - 3;
+            double a = way + Math.PI / 30 + 2 * Math.PI * k / 30, c = Math.cos(a), s = Math.sin(a), out = eaves(a), to = out - 3;
             for (double d = 20; d + 3 <= to; d += 3) Kigume.tube(pile, new double[]{x + 0.5 + d * c, floor + roofed(d, out) - 4, z + 0.5 + d * s}, new double[]{x + 0.5 + (d + 3) * c, floor + roofed(d + 3, out) - 4, z + 0.5 + (d + 3) * s}, 0.85, LOG, false);
-            if (k % 2 == 0 || gone > 0.7) Kigume.tube(pile, new double[]{x + 0.5 + 27 * c, floor - 1, z + 0.5 + 27 * s}, new double[]{x + 0.5 + 26 * c, floor + (gone > 1.1 ? 8 + 10 * r.nextDouble() : 23), z + 0.5 + 26 * s}, 1.2, PALE, false);
+            if (k % 2 == 0) Kigume.tube(pile, new double[]{x + 0.5 + 27 * c, floor - 1, z + 0.5 + 27 * s}, new double[]{x + 0.5 + 26 * c, floor + 23, z + 0.5 + 26 * s}, 1.2, PALE, false);
         }
-        for (double d : new double[]{20, 33}) for (double a = 0; a < 2 * Math.PI; a += 0.6 / d) if (broken(a) * (0.75 + 0.7 * noise.even(d * a, d, 8, 1008)) < 0.62) {
+        for (double d : new double[]{20, 33}) for (double a = 0; a < 2 * Math.PI; a += 0.6 / d) {
             int px = (int) Math.floor(x + 0.5 + d * Math.cos(a)), pz = (int) Math.floor(z + 0.5 + d * Math.sin(a));
             pile.put(px, (int) (floor + roofed(d, eaves(a)) - 4), pz, LOG);
-        }
-    }
-
-    /** Beams, sods and stones under the sides that gave. */
-    private void fallen(Masonry pile, RandomSource r) {
-        for (int n = 0; n < 300; n++) {
-            boolean first = r.nextInt(3) > 0;
-            double a = (first ? gave : starts) + (first ? 0.5 : 0.3) * r.nextGaussian(), d = 30 + 26 * r.nextDouble() * r.nextDouble() + 6 * r.nextDouble();
-            int px = (int) Math.floor(x + 0.5 + d * Math.cos(a)), pz = (int) Math.floor(z + 0.5 + d * Math.sin(a));
-            if (door(px + 0.5, pz + 0.5) < 3.5) continue;
-            int y = dug(px, pz) + 1;
-            while (pile.solid(px, y, pz) && y < floor + 4) y++;
-            if (pile.get(px, y, pz) == null) pile.put(px, y, pz, switch (r.nextInt(5)) { case 0 -> LOG; case 1 -> named("cobblestone"); case 2 -> PLANK; default -> SNOW; });
-        }
-        for (int n = 0; n < 7; n++) {
-            double a = gave + 0.4 * r.nextGaussian(), d = 32 + 22 * r.nextDouble(), to = r.nextDouble() * 6.28, len = 4 + 5 * r.nextDouble();
-            double ax = x + 0.5 + d * Math.cos(a), az = z + 0.5 + d * Math.sin(a);
-            if (door(ax, az) < 10) continue;
-            Kigume.tube(pile, new double[]{ax, floor + 1, az}, new double[]{ax + len * Math.cos(to), floor + 1 + 4 * r.nextDouble(), az + len * Math.sin(to)}, 0.85, LOG, false);
         }
     }
 
@@ -206,16 +185,40 @@ final class Tealloch extends Ruin {
     private void tables(Masonry pile, RandomSource r) {
         for (int px = x - 48; px <= x + 48; px++) for (int pz = z - 48; pz <= z + 48; pz++) {
             double cx = px + 0.5, cz = pz + 0.5, q = from(cx, cz), a = Math.atan2(cz - z - 0.5, cx - x - 0.5);
-            if (door(cx, cz) < 5 || broken(a) > 0.75 || pile.get(px, floor + 1, pz) != null) continue;
-            if (Math.abs(q - 31) < 0.9 && noise.even(px, pz, 6, 1009) < 0.68) pile.put(px, floor + 1, pz, named("spruce_slab").setValue(BlockStateProperties.SLAB_TYPE, net.minecraft.world.level.block.state.properties.SlabType.TOP));
-            else if ((Math.abs(q - 28.6) < 0.5 || Math.abs(q - 33.4) < 0.5) && noise.hash(px, pz, 1010) < 0.7) pile.put(px, floor + 1, pz, SLAB);
+            if (door(cx, cz) < 5 || pile.get(px, floor + 1, pz) != null) continue;
+            if (Math.abs(q - 31) < 0.9) { if (noise.hash(px, pz, 1009) < 0.09) pile.put(px, floor + 2, pz, Blocks.CANDLE.defaultBlockState().setValue(BlockStateProperties.CANDLES, 1 + (int) (3.9 * noise.hash(px, pz, 1008))).setValue(BlockStateProperties.LIT, true)); pile.put(px, floor + 1, pz, named("spruce_slab").setValue(BlockStateProperties.SLAB_TYPE, net.minecraft.world.level.block.state.properties.SlabType.TOP)); }
+            else if ((Math.abs(q - 28.6) < 0.5 || Math.abs(q - 33.4) < 0.5) && noise.hash(px, pz, 1010) < 0.85) pile.put(px, floor + 1, pz, SLAB);
             else if (q > 39.5 && q < 42.5 && noise.hash(px, pz, 1011) < 0.25) pile.put(px, floor + 1, pz, new BlockState[]{named("red_carpet"), named("white_carpet"), named("brown_carpet"), Blocks.HAY_BLOCK.defaultBlockState()}[(int) (noise.even(px, pz, 5, 1012) * 3.99)]);
         }
         for (int k = 0, put = 0; k < 40 && put < 5; k++) {
             double a = r.nextDouble() * 6.28, d = 43;
             int px = (int) Math.floor(x + 0.5 + d * Math.cos(a)), pz = (int) Math.floor(z + 0.5 + d * Math.sin(a));
-            if (door(px + 0.5, pz + 0.5) < 8 || broken(a) > 0.5 || pile.get(px, floor + 1, pz) != null) continue;
+            if (door(px + 0.5, pz + 0.5) < 8 || pile.get(px, floor + 1, pz) != null) continue;
             if (put++ == 0) chest(pile, r, px, floor + 1, pz, "hoard"); else store(pile, r, px, floor + 1, pz, BARREL, "barrel", "elysium_atlas:chests/court/store");
+        }
+    }
+
+    /** Whoever came last sleeps along the outer wall, a bed each, and nobody asks for how long. */
+    private void guests(Masonry pile, RandomSource r) {
+        String[] from = {"snow", "taiga", "plains", "desert", "savanna", "swamp", "jungle"}, dyes = {"red", "white", "brown", "orange", "blue", "green", "yellow"};
+        for (int k = 0, slept = 0; k < 90 && slept < 16; k++) {
+            double a = r.nextDouble() * 2 * Math.PI, d = 37.5;
+            int[] p = {(int) Math.floor(x + 0.5 + d * Math.cos(a)), (int) Math.floor(z + 0.5 + d * Math.sin(a))};
+            if (door(p[0] + 0.5, p[1] + 0.5) < 7 || pile.get(p[0], floor + 1, p[1]) != null || pile.get(p[0], floor + 2, p[1]) != null) continue;
+            for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) if (pile.get(p[0] + i, floor + 1, p[1] + j) == null && !pile.solid(p[0] + i, floor, p[1] + j)) pile.put(p[0] + i, floor, p[1] + j, PLANK);
+            if (!Folk.bed(pile, p, floor + 1, a, dyes[r.nextInt(dyes.length)])) continue;
+            slept++;
+            double in = 35.5;
+            int[] q = {(int) Math.floor(x + 0.5 + in * Math.cos(a)), (int) Math.floor(z + 0.5 + in * Math.sin(a))};
+            if (r.nextInt(4) > 0 && pile.get(q[0], floor + 1, q[1]) == null) pile.live(q[0], floor + 1, q[1], Folk.villager(r, from[r.nextInt(from.length)], "none", r.nextInt(4) == 0));
+        }
+        // Lanterns on the inner ring of beams.
+        for (double a = 0; a < 2 * Math.PI; a += Math.PI / 9) for (double d : new double[]{20, 33}) {
+            int px = (int) Math.floor(x + 0.5 + d * Math.cos(a)), pz = (int) Math.floor(z + 0.5 + d * Math.sin(a)), y = (int) (floor + roofed(d, eaves(a)) - 4);
+            if (!pile.solid(px, y, pz)) continue;
+            int down = 2 + r.nextInt(4);
+            for (int k = 1; k < down; k++) if (pile.get(px, y - k, pz) == null) pile.put(px, y - k, pz, named("iron_chain"));
+            if (pile.get(px, y - down, pz) == null) pile.put(px, y - down, pz, Blocks.LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true));
         }
     }
 
@@ -224,7 +227,7 @@ final class Tealloch extends Ruin {
             double q = from(px + 0.5, pz + 0.5), a = Math.atan2(pz - z, px - x), rim = 8.6 + 0.9 * Math.cos(9 * a);
             if (q > rim) continue;
             for (int y = floor; y <= floor + (q > 6.2 ? 2 : 1); y++) pile.put(px, y, pz, q > 6.2 ? of(noise, ROUGH, px, y, pz) : noise.hash(px, pz, 1013) < 0.5 ? GRAVEL : named("coal_block"));
-            if (q < 1.6) pile.put(px, floor + 2, pz, Blocks.CAMPFIRE.defaultBlockState());
+            if (q < 1.6 || q < 5.6 && noise.hash(px, pz, 1007) < 0.22) pile.put(px, floor + 2, pz, Blocks.CAMPFIRE.defaultBlockState().setValue(BlockStateProperties.LIT, true).setValue(BlockStateProperties.SIGNAL_FIRE, q < 1.6));
         }
     }
 
@@ -236,14 +239,13 @@ final class Tealloch extends Ruin {
             for (int px = (int) c[0] - n; px <= c[0] + n; px++) for (int pz = (int) c[1] - n; pz <= c[1] + n; pz++) {
                 double dx = px + 0.5 - c[0], dz = pz + 0.5 - c[1], q = Math.hypot(dx, dz);
                 if (q > s.r) continue;
-                double top = floor + s.high - 12 * Math.max(0, noise.even(px, pz, 7, 1014 + k) - 0.45) * 2;
+                double top = floor + s.high + 0.45 * (s.r - q);
                 // A hatch toward the hearth.
                 boolean hatch = dx * Math.cos(way) + dz * Math.sin(way) > 0 && Math.abs(-dx * Math.sin(way) + dz * Math.cos(way)) < 1.6;
                 for (int y = floor - 1; y <= top; y++) {
-                    boolean shell = q > s.r - 1.7, hole = y > floor + 26 && noise.even(px + 2 * y, pz - y, 7, 1018 + k) > 0.74;
+                    boolean shell = q > s.r - 1.7;
                     if (y > floor && (!shell || hatch && y < floor + 5)) { pile.put(px, y, pz, AIR); continue; }
-                    if (hole) continue;
-                    pile.put(px, y, pz, (y - floor) % 9 == 0 ? named("terracotta") : of(noise, SILO, px, y, pz));
+                    pile.put(px, y, pz, y > floor + 27 && (y - floor) / 5 % 2 == 0 ? BANDS[k % BANDS.length] : of(noise, SILO, px, y, pz));
                 }
             }
             int[] b = {(int) Math.floor(c[0] - 2 * Math.cos(way)), (int) Math.floor(c[1] - 2 * Math.sin(way))};
@@ -263,7 +265,6 @@ final class Tealloch extends Ruin {
                 double dx = px + 0.5 - cx, dz = pz + 0.5 - cz, q = Math.hypot(dx, dz);
                 if (q > wide) continue;
                 boolean fire = y > floor && y < floor + 4 && dx * Math.cos(in) + dz * Math.sin(in) > 0 && Math.abs(-dx * Math.sin(in) + dz * Math.cos(in)) < 1.3, flue = q < 0.8 && y > top - 4;
-                if (y > top && noise.hash(px, pz + y, 1022) < 0.25 && !flue) continue;
                 pile.put(px, y, pz, fire || flue ? AIR : of(noise, kind, px, y, pz));
             }
         }
@@ -272,13 +273,13 @@ final class Tealloch extends Ruin {
         pile.put((int) Math.floor(bx + 1.6 * Math.cos(in)), floor + 1, (int) Math.floor(bz + 1.6 * Math.sin(in)), Blocks.CAMPFIRE.defaultBlockState().setValue(BlockStateProperties.LIT, c.lit));
     }
 
-    /** The last guests: at the table, by the hearth, and one great one behind the silos. */
+    /** Soldiers at the table, by the hearth and behind the silos, and one who walks a wolf. */
     private void guards(Masonry pile, RandomSource r) {
         stand(pile, 16, 4, 4 + r.nextInt(2), 2, new int[]{3, 1, 0, 0});
         stand(pile, 36, 0, 3, 1, new int[]{1, 2, 1, 0});
         stand(pile, -36, 0, 1, 1, new int[]{0, 0, 0, 1});
         for (int s = -1; s <= 1; s += 2) { int[] p = spot(size + 6, 11 * s); Guards.flag(pile, p[0], dug(p[0], p[1]) + 1, p[1], 5, WHOSE.colors, City.facing(way)); }
-        // One still walks a wolf before the door.
+        // The wolf's walk goes past the door.
         CompoundTag keeper = WHOSE.standing("fighter");
         int[] p = spot(60, -4), q = spot(61, -6);
         if (dug(p[0], p[1]) == dug(q[0], q[1])) Guards.led(pile, r, p, q, dug(p[0], p[1]) + 1, keeper, "minecraft:wolf");

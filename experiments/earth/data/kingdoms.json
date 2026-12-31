@@ -107,7 +107,7 @@
    }
   },
   "kigume": {
-   "where": "Pacific Northwest",
+   "lives": true, "where": "Pacific Northwest",
    "stone": [
     {"wall": "cobblestone mossy_cobblestone stone_bricks", "worn": "mossy_cobblestone", "rubble": "mossy_cobblestone", "trim": "stripped_spruce_log", "carved": "chiseled_stone_bricks", "beam": "spruce_log"},
     {"wall": "mossy_stone_bricks cobblestone stone_bricks", "worn": "mossy_cobblestone", "rubble": "mossy_cobblestone", "trim": "stripped_dark_oak_log", "carved": "chiseled_stone_bricks", "beam": "dark_oak_log"}
@@ -133,7 +133,7 @@
    }
   },
   "tealloch": {
-   "where": "Canadian Rockies",
+   "lives": true, "where": "Canadian Rockies",
    "stone": [
     {"wall": "andesite stone polished_andesite", "worn": "cobblestone", "rubble": "cobblestone", "trim": "stripped_spruce_log", "carved": "chiseled_stone_bricks", "beam": "spruce_log"},
     {"wall": "stone andesite stone", "worn": "cobblestone", "rubble": "cobblestone", "trim": "polished_granite", "carved": "chiseled_stone_bricks", "beam": "spruce_log"}
@@ -159,7 +159,7 @@
    }
   },
   "umrith": {
-   "where": "Great Plains",
+   "lives": true, "where": "Great Plains",
    "stone": [
     {"wall": "mud_bricks cobblestone mud_bricks", "worn": "packed_mud", "rubble": "cobblestone", "trim": "stripped_oak_log", "carved": "chiseled_stone_bricks", "beam": "stripped_oak_log"},
     {"wall": "cobblestone mossy_cobblestone packed_mud", "worn": "mossy_cobblestone", "rubble": "cobblestone", "trim": "stripped_dark_oak_log", "carved": "chiseled_stone_bricks", "beam": "dark_oak_log"}

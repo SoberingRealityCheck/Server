@@ -13,9 +13,9 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 /**
  * The city of the joiners, about the two footings that are its heart ({@link Kigume}): two round cities that touch, alike to the ring and
- * lane. Each generation took the houses down and raised them again on the other half, and let the forest have the one it left. The road
- * enters by the empty half, among mossed footings and grown trees. Toward the seam new frames stand, begun and never roofed; past the
- * pond the last city is still there, ring on ring of shingled houses, with its yards and gardens.
+ * lane. Each generation takes the houses down and raises them again on the other half, and lets the forest have the one it left. The
+ * road enters by the empty half, among mossed footings and grown trees. Toward the seam new frames stand, for the move to come; past the
+ * pond people live, ring on ring of shingled houses with painted hems and lights behind their paper, with their yards and gardens.
  *
  * <p>The wall about both is of leaning timbers in two rows, each locking the other. On the empty side most of it has rotted down.
  */
@@ -24,6 +24,7 @@ final class TwinCity extends City {
     private static final BlockState LOG = named("dark_oak_log"), PALE = named("stripped_spruce_log"), SHINGLE = named("spruce_planks"), DARK = named("dark_oak_planks"), PAPER = named("white_terracotta"), GLOW = named("shroomlight"),
             MOSS = named("moss_block"), PODZOL = Blocks.PODZOL.defaultBlockState(), GRAVEL = Blocks.GRAVEL.defaultBlockState();
     private static final BlockState[] FOOT = {named("mossy_cobblestone"), named("mossy_cobblestone"), named("cobblestone"), named("mossy_stone_bricks"), named("stone")};
+    private static final BlockState[] HEMS = {Kigume.PAINTED, Kigume.PAINTED, named("red_terracotta"), named("cyan_terracotta"), named("yellow_terracotta"), PAPER};
     private static final String[] CROPS = {"potatoes", "beetroots", "wheat", "sweet_berry_bush"};
 
     private final Kigume two;
@@ -45,6 +46,7 @@ final class TwinCity extends City {
         walls(r);
         plots(r);
         gardens();
+        life(r);
     }
 
     // The plan ----------------------------------------------------------------------------------
@@ -84,7 +86,7 @@ final class TwinCity extends City {
     private void walls(RandomSource r) {
         double shoulder = 1.02 + 0.12 * r.nextDouble();
         for (double off : new double[]{Math.PI, shoulder, -shoulder, Math.PI - shoulder, Math.PI + shoulder}) {
-            double a = way + off, wide = 8.8 + 1.4 * r.nextDouble(), whole = Math.abs(off) > 1.5 ? 0.6 + 0.4 * r.nextDouble() : 0.3 + 0.35 * r.nextDouble();
+            double a = way + off, wide = 8.8 + 1.4 * r.nextDouble(), whole = Math.abs(off) > 1.5 ? 1 : 0.3 + 0.35 * r.nextDouble();
             double[] p = at(a, rim(a));
             int foot = floor(p[0], p[1]), high = 13 + r.nextInt(5);
             posts.add(new double[]{p[0], p[1], wide});
@@ -116,7 +118,7 @@ final class TwinCity extends City {
             if (way(cx, cz) < 1 || posts.stream().anyMatch(o -> Math.hypot(cx - o[0], cz - o[1]) < o[2] - 0.6)) continue;
             int foot = dug(px, pz), level = (int) Math.round(eased().applyAsDouble(at(here, rim(here))[0], at(here, rim(here))[1]));
             boolean wild = u(cx, cz) > 0;
-            double left = noise.even(cx, cz, 26, 831), stands = left < (wild ? 0.62 : 0.3) ? 12 * (0.12 + (wild ? 0.9 : 2) * left) : 99;
+            double left = noise.even(cx, cz, 26, 831), stands = wild && left < 0.62 ? 12 * (0.12 + 0.9 * left) : 99;
             stands += 4 * (noise.even(cx, cz, 5, 832) - 0.5);
             for (int y = Math.min(foot, level) - 2; y <= level + 13; y++) {
                 double up = y - level;
@@ -127,7 +129,7 @@ final class TwinCity extends City {
                     double lay = in > 0 ? run + 0.55 * up : run - 0.55 * up;
                     if (Math.abs(in) < 1.7 && Math.abs(Math.IEEEremainder(lay, 3.6)) < 1.25) state = in > 0 ? LOG : noise.hash((long) Math.rint(lay / 3.6), 5, 833) < 0.5 ? PALE : LOG;
                 }
-                if (up >= 9 && stands > 20 && Math.abs(in) < 3.6 - 1.1 * (up - 9) && Math.abs(in) > 2.2 - 1.1 * (up - 9) && noise.even(px, pz, 4, 834) < 0.68) state = noise.even(px, pz + y, 5, 835) > 0.6 ? MOSS : SHINGLE;
+                if (up >= 9 && stands > 20 && Math.abs(in) < 3.6 - 1.1 * (up - 9) && Math.abs(in) > 2.2 - 1.1 * (up - 9) && (!wild || noise.even(px, pz, 4, 834) < 0.68)) state = noise.even(px, pz + y, 5, 835) > (wild ? 0.6 : 0.85) ? MOSS : SHINGLE;
                 if (state != null) pile.put(px, y, pz, state);
             }
         }
@@ -167,7 +169,7 @@ final class TwinCity extends City {
             }
         }
     }
-    private BlockState roof(int px, int y, int pz) { return noise.even(px + 0.3 * y, pz, 5, 836) > 0.66 ? MOSS : noise.hash(px * 5L + y, pz, 837) < 0.22 ? DARK : SHINGLE; }
+    private BlockState roof(int px, int y, int pz) { return noise.even(px + 0.3 * y, pz, 5, 836) > 0.88 ? MOSS : noise.hash(px * 5L + y, pz, 837) < 0.22 ? DARK : SHINGLE; }
 
     // Buildings ---------------------------------------------------------------------------------
 
@@ -175,9 +177,9 @@ final class TwinCity extends City {
         String[] works = {"joiners' yard", "hall of plans", "joiners' yard", "shingle loft", "boat shed", "smokehouse", "shingle loft", "inn", "smokehouse", "boat shed", "inn", "tea house"};
         for (String of : works) {
             double a = of.equals("shingle loft") ? 6.4 : of.equals("hall of plans") ? 12 : 9, b = of.equals("shingle loft") ? 6.4 : of.equals("hall of plans") ? 8.5 : 6.4;
-            for (int tries = 0; tries < 120; tries++) if (beside(r, -1, r.nextInt(3), of, a, b, 0.5 + 0.5 * r.nextDouble())) break;
+            for (int tries = 0; tries < 120; tries++) if (beside(r, -1, r.nextInt(3), of, a, b, 1)) break;
         }
-        for (int n = 0; n < 1300; n++) beside(r, -1, r.nextInt(5), "home", 5 + 1.6 * r.nextDouble(), 4.6 + r.nextDouble(), 0.15 + r.nextDouble());
+        for (int n = 0; n < 1300; n++) beside(r, -1, r.nextInt(5), "home", 5 + 1.6 * r.nextDouble(), 4.6 + r.nextDouble(), 1);
         // The other half has the same houses, as far as they are left; near the seam they were being raised again.
         for (int n = 0; n < 900; n++) beside(r, 1, r.nextInt(5), "footing", 5 + 1.6 * r.nextDouble(), 4.6 + r.nextDouble(), r.nextDouble());
         for (Lot o : lots) {
@@ -216,17 +218,18 @@ final class TwinCity extends City {
         boolean loft = o.of().equals("shingle loft"), yard = o.of().equals("joiners' yard") || o.of().equals("boat shed");
         int tiers = loft ? 4 : o.of().equals("home") ? 2 : 3, eave = 4, step = 4, f = o.floor(), reach = (int) (1.35 * o.reach()) + 2, beams = Math.max(7, (int) (1.5 * o.reach()));
         double high = eave + step * tiers + 1;
+        BlockState dyed = HEMS[w.r().nextInt(HEMS.length)];
         for (int px = (int) o.x() - reach; px <= o.x() + reach; px++) for (int pz = (int) o.z() - reach; pz <= o.z() + reach; pz++) {
             double cx = px + 0.5, cz = pz + 0.5, u = o.along(cx, cz), v = o.across(cx, cz), k = Math.hypot(u / o.a(), v / o.b()), a = Math.atan2(v / o.b(), u / o.a()), edge = 1.2 / least;
             double to = Math.cos(o.turn() - o.door()) * u + Math.cos(o.turn() + Math.PI / 2 - o.door()) * v, side = Math.abs(-Math.sin(o.turn() - o.door()) * u - Math.sin(o.turn() + Math.PI / 2 - o.door()) * v);
-            double worn = wear(px, 0, pz), stands = (high + 1.5) * (0.25 + 1.5 * o.whole()) * (0.5 + worn);
+            double stands = 99;
             if (k <= 1) for (int y = Math.min(dug(px, pz), f) - 1; y <= f; y++) w.pile().put(px, y, pz, y == f && k < 1 - edge ? paving(px, pz) : wall(px, y, pz));
             double bar = Math.abs(Math.IEEEremainder(a * beams / (2 * Math.PI), 1));
             for (int up = 1; up <= high; up++) {
                 BlockState state = null;
                 if (k <= 1 && k > 1 - edge && up <= eave + 1) {
                     boolean door = to > 0 && side < 1.7 && up <= 3;
-                    state = door ? AIR : bar < 0.5 * 1.2 * beams / (2 * Math.PI * least) ? LOG : yard ? null : up == 1 || up == eave ? PALE : up == 3 && noise.hash((int) (a * beams / (2 * Math.PI) + 90), o.floor(), 840) < 0.25 ? null : PAPER;
+                    state = door ? AIR : bar < 0.5 * 1.2 * beams / (2 * Math.PI * least) ? LOG : yard ? null : up == 1 || up == eave ? PALE : up == 3 && noise.hash((int) (a * beams / (2 * Math.PI) + 90), o.floor(), 840) < 0.35 ? GLOW : PAPER;
                 }
                 // Each skirt overhangs the one below it by a little.
                 for (int i = 0; i < tiers && state == null; i++) {
@@ -234,13 +237,14 @@ final class TwinCity extends City {
                     if (t < 0 || t > 1) continue;
                     double hem = 1.36 * Math.pow(1 - (double) i / (tiers + 0.35), 0.85), top = 1.36 * Math.pow(1 - (i + 1.0) / (tiers + 0.35), 0.85) - 0.1, scale = Math.abs(Math.cos(a * (4 - (i & 1) * 0.5) + i));
                     double out = hem + (Math.max(0.16, top) - hem) * Math.pow(t, 0.75) - 0.12 * (1 - scale);
-                    if (k <= out && k > out - 1.75 / least && !(t < 0.15 && scale < 0.4)) state = roof(px, f + up, pz);
+                    if (k <= out && k > out - 1.75 / least && !(t < 0.15 && scale < 0.4)) state = t < 0.2 && i == 0 || t < 0.16 ? dyed : roof(px, f + up, pz);
                 }
                 if (state == null || up > stands && state != AIR || up > eave && o.whole() < 0.75 && noise.even(px, pz + up, 4, 841) > 0.45 + 0.5 * o.whole()) { if (k < 1 - edge && up <= 4) w.pile().put(px, f + up, pz, AIR); continue; }
                 w.pile().put(px, f + up, pz, state);
             }
         }
         furnish(w, o);
+        people(w, o);
     }
 
     private void furnish(Work w, Lot o) {
@@ -265,15 +269,40 @@ final class TwinCity extends City {
             }
             case "shingle loft" -> { for (int k = 0; k < 14; k++) { int[] p = spot(o, (r.nextDouble() - 0.5) * 7, (r.nextDouble() - 0.5) * 6); BlockState pile = named(r.nextInt(3) == 0 ? "dark_oak_slab" : "spruce_planks"); set(w, p, y, pile); if (pile == SHINGLE && r.nextInt(2) == 0) set(w, p, y + 1, named("spruce_slab")); } }
             case "boat shed" -> { for (int k = -4; k <= 4; k++) { double rib = 1.6 * Math.cos(k * 0.34); for (int s = -1; s <= 1; s += 2) set(w, spot(o, k, s * rib), y, k % 2 == 0 ? SHINGLE : named("spruce_slab")); set(w, spot(o, k, 0), y, named("spruce_slab")); } full(w, spot(o, 0, b), y); }
-            case "smokehouse" -> { for (int k = -1; k <= 1; k++) { set(w, spot(o, k * 3, b * 0.3), y, Blocks.CAMPFIRE.defaultBlockState().setValue(BlockStateProperties.LIT, k == 0 && r.nextInt(3) == 0)); set(w, spot(o, k * 2, b), y, k == 0 ? named("smoker") : BARREL); } full(w, spot(o, a, 0), y); }
-            case "inn", "tea house" -> { for (int k = -1; k <= 1; k++) set(w, spot(o, k * 2.6, b), y, named(k == 0 ? "green_carpet" : "white_carpet")); set(w, spot(o, 0, 0), y, Blocks.CAMPFIRE.defaultBlockState().setValue(BlockStateProperties.LIT, false)); set(w, spot(o, a, 0), y, Blocks.CAULDRON.defaultBlockState()); full(w, spot(o, -a, 0), y); }
+            case "smokehouse" -> { for (int k = -1; k <= 1; k++) { set(w, spot(o, k * 3, b * 0.3), y, Blocks.CAMPFIRE.defaultBlockState().setValue(BlockStateProperties.LIT, true)); set(w, spot(o, k * 2, b), y, k == 0 ? named("smoker") : BARREL); } full(w, spot(o, a, 0), y); }
+            case "inn", "tea house" -> { for (int k = -1; k <= 1; k++) set(w, spot(o, k * 2.6, b), y, named(k == 0 ? "green_carpet" : "white_carpet")); set(w, spot(o, 0, 0), y, Blocks.CAMPFIRE.defaultBlockState().setValue(BlockStateProperties.LIT, true)); set(w, spot(o, a, 0), y, Blocks.CAULDRON.defaultBlockState()); full(w, spot(o, -a, 0), y); }
             default -> {
-                set(w, spot(o, 0, 0), y, r.nextInt(3) == 0 ? Blocks.CAMPFIRE.defaultBlockState().setValue(BlockStateProperties.LIT, false) : named("moss_carpet"));
+                set(w, spot(o, 0, 0), y, r.nextInt(3) == 0 ? Blocks.CAMPFIRE.defaultBlockState().setValue(BlockStateProperties.LIT, true) : named("moss_carpet"));
                 if (r.nextInt(2) == 0) set(w, spot(o, a, b * 0.6), y, named(r.nextInt(3) == 0 ? "crafting_table" : "loom"));
                 if (r.nextInt(2) == 0) set(w, spot(o, -a, b * 0.6), y, named("green_carpet"));
                 if (r.nextInt(3) == 0) set(w, spot(o, 0, b), y, named(r.nextBoolean() ? "potted_fern" : "potted_spruce_sapling"));
                 if (r.nextInt(16) == 0) full(w, spot(o, -a, 0), y);
             }
+        }
+    }
+    /** Who lives there: a bed for each, and a trade where there is work. */
+    private void people(Work w, Lot o) {
+        RandomSource r = w.r();
+        int y = o.floor() + 1, slept = 0, most = switch (o.of()) { case "inn" -> 4; case "home" -> 1 + r.nextInt(2); default -> 1; };
+        for (int n = 0; n < 30 && slept < most; n++) if (Folk.bed(w.pile(), spot(o, (1.2 * r.nextDouble() - 0.6) * o.a(), (1.2 * r.nextDouble() - 0.6) * o.b()), y, o.turn() + (r.nextBoolean() ? Math.PI / 2 : 0), new String[]{"green", "white", "brown", "red"}[r.nextInt(4)])) slept++;
+        String work = switch (o.of()) { case "joiners' yard" -> "toolsmith"; case "hall of plans" -> "cartographer"; case "shingle loft" -> "fletcher"; case "boat shed" -> "fisherman"; case "smokehouse" -> "butcher"; case "tea house" -> "farmer"; case "inn" -> "cleric"; default -> "none"; };
+        for (int n = 0; n < slept; n++) if (n == 0 && !work.equals("none") || r.nextInt(5) < 2) for (int k = 0; k < 12; k++) {
+            int[] p = spot(o, (r.nextDouble() - 0.5) * o.a(), (r.nextDouble() - 0.5) * o.b());
+            if (!free(w, p, y) || !free(w, p, y + 1) && w.pile().solid(p[0], y + 1, p[1])) continue;
+            w.pile().live(p[0], y, p[1], Folk.villager(r, "taiga", n == 0 ? work : "none", n > 0 && r.nextInt(3) == 0));
+            break;
+        }
+        // A stone lantern at the door.
+        int dx = (int) Math.floor(o.x() + (o.b() * 1.36 + 1) * Math.cos(o.door()) - 2.6 * Math.sin(o.door())), dz = (int) Math.floor(o.z() + (o.b() * 1.36 + 1) * Math.sin(o.door()) + 2.6 * Math.cos(o.door()));
+        if (way(dx, dz) > 0.5 && w.pile().get(dx, dug(dx, dz) + 1, dz) == null && w.pile().get(dx, dug(dx, dz) + 2, dz) == null) Kigume.lantern(w.pile(), dx, dug(dx, dz) + 1, dz, true);
+    }
+    /** Golems and cats in the lanes of the living half. */
+    private void life(RandomSource r) {
+        for (int n = 0, put = 0; n < 600 && put < 11; n++) {
+            double[] p = round(-1, r.nextDouble() * 2 * Math.PI, 45 + 130 * r.nextDouble());
+            if (way(p[0], p[1]) > -0.6 || in(p[0], p[1]) < 14 || u(p[0], p[1]) > -10) continue;
+            String kind = put++ < 4 ? "iron_golem" : "cat";
+            part("animal", p[0], p[1], 2, floor(p[0], p[1]) + 5, w -> { int px = (int) Math.floor(p[0]), pz = (int) Math.floor(p[1]); w.pile().live(px, dug(px, pz) + 1, pz, being(kind, w.r())); });
         }
     }
     private void full(Work w, int[] p, int y) { if (free(w, p, y)) store(w.pile(), w.r(), p[0], y, p[1], BARREL, "barrel", "elysium_atlas:chests/court/store"); }
