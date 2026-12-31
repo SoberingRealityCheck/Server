@@ -38,6 +38,7 @@
     "StationDragonMixin",
     "StationFightMixin",
     "StationCrystalsMixin",
+    "StationPerchMixin",
     "EndGravityMixin"
   ],
   "client": [
