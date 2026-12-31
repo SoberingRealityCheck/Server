@@ -20,7 +20,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 
 /**
- * -Delysium.earth.joins=visit;PLACES, look;PLACES;FOLDER, find;PLACES, audit;FILE, changes;FILE, ruins;FILE;CUBES or made;COLUMNS;FILE, with PLACES as name,x,z,cubes/name,x,z,cubes...: what a changed map or
+ * -Delysium.earth.joins=visit;PLACES, look;PLACES;FOLDER, find;PLACES, audit;FILE, changes;FILE, ruins;FILE;CUBES, haunts;FILE;BLOCKS or made;COLUMNS;FILE, with PLACES as name,x,z,cubes/name,x,z,cubes...: what a changed map or
  * generator does to a world that was played in. "visit" saves the land within so many cubes of each place as a player's visit
  * would. "find" lists the ruins about each place. "look", in a later start with other tiles or another build, writes FOLDER/name.bin: every block about the edge of
  * that land as a player would find it, and the far view of it. tools/joins.py runs both and judges the result.
@@ -45,6 +45,7 @@ final class Joins {
             if (parts[0].equals("changes")) { changes(world, gen, Path.of(parts[1]), parts.length > 2); continue; }
             if (parts[0].equals("made")) { made(gen, Path.of(parts[1]), Path.of(parts[2])); continue; }
             if (parts[0].equals("ruins")) { ruins(world, gen, Path.of(parts[1]), Integer.parseInt(parts[2])); continue; }
+            if (parts[0].equals("haunts")) { haunts(world, gen, Path.of(parts[1]), Integer.parseInt(parts[2])); continue; }
             if (parts[0].equals("audit")) { audit(world, gen, Path.of(parts[1])); continue; }
             for (String place : parts[1].split("/")) {
                 String[] p = place.split(",");
@@ -255,6 +256,31 @@ final class Joins {
             }
         });
         Files.write(out, lines.stream().sorted().toList());
+    }
+
+    /** Where old machines may live within so many blocks of visited land: a line with the blocks to that land, the kind and the place. */
+    private static void haunts(ServerCubeWorld world, EarthGenerator gen, Path out, int reach) throws IOException {
+        var visited = java.util.List.copyOf(world.explored().visited());
+        java.util.Set<Long> blocks = new java.util.HashSet<>();
+        for (var v : visited) for (int i = Math.floorDiv((v.x() << 4) - reach, 2048); i <= Math.floorDiv((v.x() << 4) + 15 + reach, 2048); i++)
+            for (int j = Math.floorDiv((v.z() << 4) - reach, 2048); j <= Math.floorDiv((v.z() << 4) + 15 + reach, 2048); j++) blocks.add((long) i << 32 | j & 0xFFFFFFFFL);
+        java.util.List<String> lines = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
+        blocks.parallelStream().forEach(key -> {
+            for (int tries = 0; ; tries++) {
+                try {
+                    for (var h : gen.haunts().find((int) (key >> 32), (int) (long) key)) {
+                        double least = visited.stream().mapToDouble(v -> Math.hypot(Math.max(0, Math.max((v.x() << 4) - h.x(), h.x() - (v.x() << 4) - 15)), Math.max(0, Math.max((v.z() << 4) - h.z(), h.z() - (v.z() << 4) - 15)))).min().orElse(0);
+                        if (least <= reach) lines.add(String.format("%6.0f %s %d %d %d", least, h.kind(), h.x(), h.y(), h.z()));
+                    }
+                    return;
+                } catch (RuntimeException failure) {
+                    if (!gen.missingData(failure) || tries > 200) throw failure;
+                    try { Thread.sleep(1000); } catch (InterruptedException stop) { return; }
+                }
+            }
+        });
+        Files.write(out, lines.stream().sorted().toList());
+        System.out.printf("[earth] joins: %d haunts in %d squares%n", lines.size(), blocks.size());
     }
 
     /**
