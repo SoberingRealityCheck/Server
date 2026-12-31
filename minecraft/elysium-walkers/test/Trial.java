@@ -15,8 +15,10 @@ import org.joml.*;
 /** Builds walkers, drives them by the redstone on their connectors, and says how far and how steadily they went. */
 public final class Trial implements ModInitializer {
     record Case(String name, int legs, int x, String land, double least) { }
-    static final List<Case> CASES = List.of(new Case("biped", 2, 0, "flat", 25), new Case("quad", 4, 60, "flat", 25), new Case("hexapod", 6, 120, "flat", 25),
-            new Case("biped hills", 2, 180, "hills", 20), new Case("quad hills", 4, 240, "hills", 20), new Case("quad stairs", 4, 300, "stairs", 15), new Case("biped cliff", 2, 360, "cliff", 5), new Case("quad turns", 4, 420, "turn", 0));
+    static final List<Case> CASES = java.util.stream.Stream.of(new Case("biped", 2, 0, "flat", 25), new Case("quad", 4, 60, "flat", 25), new Case("hexapod", 6, 120, "flat", 25),
+            new Case("biped hills", 2, 180, "hills", 20), new Case("quad hills", 4, 240, "hills", 20), new Case("quad stairs", 4, 300, "stairs", 15), new Case("biped cliff", 2, 360, "cliff", 5), new Case("quad turns", 4, 420, "turn", 0),
+            new Case("biped rough", 2, 480, "rough", 20), new Case("quad rough", 4, 540, "rough", 20), new Case("biped downs", 2, 600, "downs", 20), new Case("quad downs", 4, 660, "downs", 20))
+            .filter(c -> c.name.matches(System.getProperty("trial.only", ".*"))).toList();
     static final int TOP = -60;
     int tick; boolean good = true;
     final Map<Case, UUID> walkers = new LinkedHashMap<>();
@@ -27,19 +29,53 @@ public final class Trial implements ModInitializer {
         ServerTickEvents.START_SERVER_TICK.register(s -> busy = System.nanoTime());
         ServerTickEvents.END_SERVER_TICK.register(s -> { try { run(s.overworld()); } catch (Throwable t) { t.printStackTrace(); say("RESULT FAIL " + t); s.halt(false); } });
     }
+    static String c0(Map.Entry<Case, UUID> e) { return CASES.size() > 1 ? e.getKey().name + " " : ""; }
     static void say(String s) { System.out.println("[trial] " + s); }
 
     static int land(Case c, int dx, int z) {
         return switch (c.land) {
             case "hills" -> z < 8 ? 0 : (int) java.lang.Math.round(1.6 + 1.6 * java.lang.Math.sin((z - 8) * 0.35 - 1.57) + 0.8 * java.lang.Math.sin(dx * 0.8 + z * 0.2));
+            case "rough" -> z < 8 ? 0 : new java.util.Random((dx + 40) / 3 * 7919L + z / 3 * 104729L).nextInt(3); // three-wide lumps, up to two high
+            case "downs" -> z < 8 ? 0 : (int) java.lang.Math.round(3 - 3 * java.lang.Math.cos((z - 8) * 0.2) + java.lang.Math.sin(dx * 0.5 + z * 0.9));
             case "stairs" -> z < 8 ? 0 : java.lang.Math.min(12, (z - 6) / 2);
             case "cliff" -> z < 16 ? 0 : -3;
             default -> 0;
         };
     }
 
+    /** With trial.save=1 the server stops in mid-stride; with trial.save=2 it starts again and the same walkers must carry on. */
+    static final int SAVE = Integer.getInteger("trial.save", 0);
+    final Map<Case, Double> from = new HashMap<>();
+
+    void resume(ServerLevel w) {
+        ServerSubLevelContainer all = SubLevelContainer.getContainer(w);
+        if (tick == 2) w.getServer().tickRateManager().requestGameToSprint(500);
+        for (ServerSubLevel s : all.getAllSubLevels()) if (s.getPlot().getCenterBlock() != null && w.getBlockEntity(s.getPlot().getCenterBlock()) instanceof ConnectorEntity)
+            for (Case c : CASES) if (java.lang.Math.abs(s.logicalPose().position().x - c.x) < 25 && walkers.putIfAbsent(c, s.getUniqueId()) == null) { from.put(c, s.logicalPose().position().z); stats.put(c, new double[1]); }
+        for (var e : walkers.entrySet()) if (all.getSubLevel(e.getValue()) instanceof ServerSubLevel s) {
+            Vector3d up = s.logicalPose().orientation().transform(new Vector3d(0, 1, 0));
+            stats.get(e.getKey())[0] = java.lang.Math.max(stats.get(e.getKey())[0], java.lang.Math.toDegrees(java.lang.Math.acos(java.lang.Math.min(1, up.y))));
+        }
+        if (tick == 160) for (Case c : CASES) {
+            ServerSubLevel s = walkers.containsKey(c) ? (ServerSubLevel) all.getSubLevel(walkers.get(c)) : null;
+            if (s == null) { good = false; say("FAIL " + c.name + " is gone"); continue; }
+            double went = s.logicalPose().position().z - from.get(c);
+            boolean ok = stats.get(c)[0] < 40 && (c.land.equals("cliff") ? from.get(c) + went < 20 : went > 5 || c.least <= 5);
+            good &= ok;
+            say((ok ? "ok   " : "FAIL ") + String.format("%-12s after the restart from z=%.1f went %.1f, most tilt %.0f", c.name, from.get(c), went, stats.get(c)[0]));
+            say(c.name + ": " + use(w, s.getPlot().getCenterBlock()));
+        }
+        if (tick == 180) {
+            say("moving parts left after taking apart: " + all.getAllSubLevels().size());
+            say("RESULT " + (good && all.getAllSubLevels().isEmpty() ? "PASS" : "FAIL"));
+            w.getServer().halt(false);
+        }
+    }
+
     void run(ServerLevel w) {
         tick++;
+        if (SAVE == 2) { resume(w); return; }
+        if (SAVE == 1 && tick == 150) { say("stopping in mid-stride with " + SubLevelContainer.getContainer(w).getAllSubLevels().size() + " moving parts"); say("RESULT PASS"); w.getServer().halt(false); return; }
         if (tick == 2) w.getServer().tickRateManager().requestGameToSprint(500);
         if (tick == 1) for (Case c : CASES) for (int cx = (c.x - 12) >> 4; cx <= (c.x + 12) >> 4; cx++) for (int cz = -2; cz <= 6; cz++) w.setChunkForced(cx, cz, true);
         if (tick == 20) for (Case c : CASES) {
@@ -69,9 +105,9 @@ public final class Trial implements ModInitializer {
                 Gait g = ((ConnectorEntity) w.getBlockEntity(core)).gait();
                 say(String.format("%-12s t=%d x=%.1f y=%.2f z=%.1f tilt=%.0f yaw=%.0f feet=%d speed=%.1f", e.getKey().name, tick, p.x - e.getKey().x, p.y - TOP, p.z, java.lang.Math.toDegrees(java.lang.Math.acos(java.lang.Math.min(1, up.y))), g == null ? 0 : java.lang.Math.toDegrees(g.yaw()), g == null ? -1 : g.planted(), s.latestLinearVelocity.length()));
             }
-            if (Boolean.getBoolean("trial.close") && e.getKey().name.equals("biped") && tick >= 60 && tick < 200 && tick % 3 == 0) {
+            if (Boolean.getBoolean("trial.close") && tick >= 60 && tick < 360 && tick % 2 == 0) {
                 Vector3d f = s.logicalPose().orientation().transform(new Vector3d(0, 0, 1)), l = s.logicalPose().orientation().transform(new Vector3d(1, 0, 0)), v = s.latestLinearVelocity, o = s.latestAngularVelocity;
-                say(String.format("t=%d y=%.2f nose=%.0f left=%.0f v=%.1f,%.1f,%.1f spin=%.1f,%.1f,%.1f feet=%d", tick, p.y - TOP, java.lang.Math.toDegrees(java.lang.Math.asin(f.y)), java.lang.Math.toDegrees(java.lang.Math.asin(l.y)), v.x, v.y, v.z, o.x, o.y, o.z, ((ConnectorEntity) w.getBlockEntity(core)).gait().planted()));
+                say(c0(e) + String.format("t=%d z=%.1f y=%.2f nose=%.0f left=%.0f v=%.1f,%.1f,%.1f spin=%.1f,%.1f,%.1f feet=%d", tick, p.z, p.y - TOP, java.lang.Math.toDegrees(java.lang.Math.asin(f.y)), java.lang.Math.toDegrees(java.lang.Math.asin(l.y)), v.x, v.y, v.z, o.x, o.y, o.z, ((ConnectorEntity) w.getBlockEntity(core)).gait().planted()) + ((ConnectorEntity) w.getBlockEntity(core)).gait().say(s.logicalPose().position()));
             }
             if (tick == 300) w.setBlockAndUpdate(core.north(), Blocks.AIR.defaultBlockState());
             if (tick == 300 && e.getKey().land.equals("turn")) w.setBlockAndUpdate(core.west(), Blocks.AIR.defaultBlockState());
@@ -79,7 +115,7 @@ public final class Trial implements ModInitializer {
         if (tick == 200) say(String.format("one tick with %d walkers: %.1f ms", walkers.size(), (System.nanoTime() - busy) / 1e6));
         if (tick == 360) for (var e : walkers.entrySet()) {
             Case c = e.getKey(); double[] st = stats.get(c);
-            boolean ok = st[0] - 2 >= c.least && st[1] < 40 && st[3] > TOP - 1;
+            boolean ok = st[0] - 2 >= c.least && st[1] < 40 && st[3] > TOP - 1 && !(c.land.equals("cliff") && st[0] > 20);
             good &= ok;
             say((ok ? "ok   " : "FAIL ") + String.format("%-12s went %.1f, most tilt %.0f, lowest %.1f", c.name, st[0] - 2, st[1], st[3] - TOP));
             ServerSubLevel s = (ServerSubLevel) SubLevelContainer.getContainer(w).getSubLevel(e.getValue());

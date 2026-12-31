@@ -42,7 +42,6 @@ public final class Gait {
     private double yaw, forward, sideways, turning, hull, charge, airborne, lowPitch, lowRoll, floor = Double.NaN, leanPitch, leanRoll, sway;
     private int turnOf;
     private Drive drive = Drive.STILL;
-    private boolean ready;
 
     /** What the pilot, or the redstone on the connector's sides, asks for. */
     public record Drive(double ahead, double left, boolean run, boolean jump, PilotPayload keys) {
@@ -69,6 +68,13 @@ public final class Gait {
     public double yaw() { return yaw; }
     public int planted() { return (int) legs.stream().filter(l -> l.planted).count(); }
 
+    /** For the trials: where each foot is, from {@code near}. */
+    public String say(Vector3dc near) {
+        StringBuilder all = new StringBuilder();
+        for (Limb l : legs) all.append(String.format(" [%s %.1f %.1f %.1f]", l.swinging ? "up" : l.planted ? "on" : "off", l.at.x - near.x(), l.at.y - near.y(), l.at.z - near.z()));
+        return all + String.format(" low=%.2f,%.2f", lowPitch, lowRoll);
+    }
+
     /** Once a tick: who is driving, and does the land still hold under each foot. */
     void look(ServerSubLevel body) {
         double ahead = 0, left = 0;
@@ -92,11 +98,6 @@ public final class Gait {
         Quaterniond stands = pose.orientation();
         Vector3d heart = pose.transformPosition(ConnectorEntity.middle(core), new Vector3d());
         Vector3d speed = handle.getLinearVelocity(new Vector3d()), spin = handle.getAngularVelocity(new Vector3d());
-        if (!ready) {
-            ready = true;
-            Vector3d f = stands.transform(new Vector3d(fore));
-            yaw = Math.atan2(f.x, f.z) - Math.atan2(fore.x, fore.z);
-        }
         if (!whole || legs.isEmpty()) return;
 
         // ---- what is wanted
@@ -113,6 +114,17 @@ public final class Gait {
 
         Vector3d head = new Vector3d(fore).rotateY(yaw), flank = new Vector3d(side).rotateY(yaw);
         Vector3d go = new Vector3d(head).mul(forward).fma(sideways, flank);
+        // The body may not outrun its feet: past a point they hold it back, and then pull it home.
+        Vector3d ahead0 = new Vector3d();
+        for (Limb l : legs) ahead0.add(heart).sub(l.at).add(new Vector3d(l.foot).rotateY(yaw));
+        ahead0.div(legs.size()).y = 0;
+        double gone = ahead0.length(), over = gone - 0.35 * size;
+        if (over > 0) {
+            ahead0.div(gone);
+            double out = go.dot(ahead0);
+            if (out > 0) go.fma(-out * Math.min(1, over / (0.15 * size)), ahead0);
+            go.fma(-Math.min(1.5 * over, 0.5 * size), ahead0);
+        }
         double fast = go.length();
         double beat = Math.min(0.2 * Math.sqrt(size) + 0.08, fast < 0.1 ? 9 : 0.75 * size / fast);
 
@@ -127,15 +139,13 @@ public final class Gait {
             Vector3d home = new Vector3d(l.foot).rotateY(yaw).add(heart);
             double level0 = heart.y + l.foot.y + 0.1 * size - hull;
             Vector3d hip = pose.transformPosition(ConnectorEntity.middle(core).add(l.joint[0]), new Vector3d());
-            if (!l.placed) { l.placed = true; l.at.set(pose.transformPosition(ConnectorEntity.middle(core).add(l.foot), new Vector3d())); }
             if (l.swinging) {
                 l.time += dt / beat;
                 double t = Math.min(1, l.time), s = t * t * (3 - 2 * t);
                 // The landing spot follows the body until the foot is on its way down.
                 if (t < 0.7) aim(l, home, go, turning, heart, beat * (1 - t) + beat * 0.5, level0);
                 l.at.set(l.from).lerp(l.to, s);
-                double climb = Math.min(1, t * 1.7);
-                l.at.y = Mth.lerp(l.to.y > l.from.y ? climb * climb * (3 - 2 * climb) : s * s, l.from.y, l.to.y) + Math.sin(Math.PI * t) * l.lift;
+                l.at.y = rise(l, t) + Math.sin(Math.PI * t) * l.lift;
                 if (t >= 1) land(l);
             } else if (!l.planted) {
                 // Off the land: hang below the body and take the first ground that comes within reach.
@@ -195,29 +205,50 @@ public final class Gait {
             Quaterniond error = want.mul(new Quaterniond(stands).conjugate(), new Quaterniond());
             if (error.w < 0) error.set(-error.x, -error.y, -error.z, -error.w);
             Vector3d twist = new Vector3d(error.x, error.y, error.z).mul(2 * 250).sub(new Vector3d(spin).sub(0, turning, 0).mul(34));
-            if (twist.length() > 60) twist.normalize(60);
+            if (twist.length() > 150) twist.normalize(150); // enough to catch itself when a foot is caught
             Matrix3d inertia = new Matrix3d(body.getMassTracker().getInertiaTensor());
             Vector3d torque = inertia.transform(stands.transformInverse(twist)).mul(dt * Math.pow(mass / body.getMassTracker().getMass(), 0.6));
             handle.applyLinearAndAngularImpulse(stands.transformInverse(push), torque);
         } else floor = Double.NaN;
 
-        // ---- limbs
-        Quaterniond level0 = new Quaterniond().rotateY(yaw);
-        for (Limb l : legs) {
-            Vector3d hip = pose.transformPosition(ConnectorEntity.middle(core).add(l.joint[0]), new Vector3d());
-            Vector3d goal = new Vector3d(l.at).add(0, 0.03, 0);
-            if (l.ankle()) goal.add(l.end().sub(l.foot, new Vector3d()).rotateY(yaw));
-            l.reach(hip, stands, goal, level0);
-        }
+        for (Limb l : legs) reach(pose, l);
+    }
+
+    private void reach(Pose3d pose, Limb l) {
+        Vector3d hip = pose.transformPosition(ConnectorEntity.middle(core).add(l.joint[0]), new Vector3d());
+        Vector3d goal = new Vector3d(l.at).add(0, 0.03, 0);
+        if (l.ankle()) goal.add(l.end().sub(l.foot, new Vector3d()).rotateY(yaw));
+        l.reach(hip, pose.orientation(), goal, new Quaterniond().rotateY(yaw));
+    }
+
+    private void face(Pose3d pose) {
+        Vector3d f = pose.orientation().transform(new Vector3d(fore));
+        yaw = Math.atan2(f.x, f.z) - Math.atan2(fore.x, fore.z);
+    }
+
+    /** Starts a leg off with its sole at {@code sole}, standing if there is land under it. */
+    void begin(Pose3d pose, Limb l, Vector3d sole) {
+        face(pose);
+        l.at.set(sole);
+        double y = ground(l, sole.x, sole.z, sole.y, 0.3, 0.3);
+        l.planted = !Double.isNaN(y);
+        if (l.planted) l.at.y = y;
+        for (int i = 0; i < 5; i++) reach(pose, l);
     }
 
     private void lift(Limb l, Vector3d home, Vector3d go, Vector3d heart, double beat, double level0) {
-        if (!aim(l, home, go, turning, heart, beat * 1.5, level0)) return;
         l.from.set(l.at);
+        l.lift = 0.1 * size + 0.15;
+        if (!aim(l, home, go, turning, heart, beat * 1.5, level0)) return;
         l.planted = false;
         l.swinging = true;
         l.time = 0;
-        l.lift = 0.1 * size + 0.15;
+    }
+
+    /** Height of a step's path without its lift: up early, down late. */
+    private static double rise(Limb l, double t) {
+        double s = t * t * (3 - 2 * t), climb = Math.min(1, t * 1.7);
+        return Mth.lerp(l.to.y > l.from.y ? climb * climb * (3 - 2 * climb) : s * s, l.from.y, l.to.y);
     }
 
     /** Picks the next spot: ahead of home by as far as the body will go. Shortens the step where there is no footing. */
@@ -227,6 +258,11 @@ public final class Gait {
             double y = ground(l, spot.x, spot.z, level0, 0.45 * size, 0.5 * size);
             if (Double.isNaN(y)) continue;
             l.to.set(spot.x, y, spot.z);
+            // High enough to clear whatever lies between.
+            for (double t = 0.2; t < 0.9; t += 0.15) {
+                double s = t * t * (3 - 2 * t), between = ground(l, Mth.lerp(s, l.from.x, spot.x), Mth.lerp(s, l.from.z, spot.z), Math.max(level0, l.from.y), 0.45 * size, 0.5 * size);
+                if (!Double.isNaN(between)) l.lift = Math.min(0.5 * size, Math.max(l.lift, (between + 0.2 - rise(l, t)) / Math.sin(Math.PI * t)));
+            }
             return true;
         }
         // Nothing to stand on: the body waits for this foot instead of walking off the edge.

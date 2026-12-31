@@ -45,7 +45,7 @@ final class Limb {
 
     // Walking state, in the world.
     final Vector3d at = new Vector3d(), from = new Vector3d(), to = new Vector3d();
-    boolean planted, swinging, placed;
+    boolean planted, swinging;
     double time, lift;
 
     Limb(Built built, Vector3dc fore) {

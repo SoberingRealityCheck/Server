@@ -123,7 +123,7 @@ public final class ConnectorEntity extends BlockEntity implements BlockEntitySub
             BlockPos blocked = null;
             for (var e : places.entrySet()) {
                 var move = move(level, e.getKey(), e.getValue().above(rise), rotation);
-                for (BlockPos p : blocks.get(e.getKey())) if (!level.getBlockState(move.apply(p)).canBeReplaced()) blocked = move.apply(p);
+                for (BlockPos p : blocks.get(e.getKey())) if (level.isOutsideBuildHeight(move.apply(p)) || !level.getBlockState(move.apply(p)).canBeReplaced()) blocked = move.apply(p);
             }
             if (blocked != null) {
                 if (up == 3) return Component.translatable("message.elysium_walkers.no_room", Blueprint.at(blocked));
@@ -179,6 +179,12 @@ public final class ConnectorEntity extends BlockEntity implements BlockEntitySub
             held = new GenericConstraintHandle[limbs.size()][];
             for (int i = 0; i < held.length; i++) held[i] = new GenericConstraintHandle[limbs.get(i).joint.length];
             gait = new Gait(server, worldPosition, fore, limbs);
+            // After a restart the walker may be in mid-stride: begin with every foot where it is.
+            for (Limb limb : limbs) {
+                int last = limb.joint.length - 1;
+                if (limb.foot != null && part(server, limb.built.parts().get(last)) instanceof ServerSubLevel end)
+                    gait.begin(body.logicalPose(), limb, end.logicalPose().transformPosition(middle(end.getPlot().getCenterBlock()).add(limb.foot).sub(limb.joint[last]), new Vector3d()));
+            }
         }
         double mass = body.getMassTracker().getMass();
         boolean whole = true;
