@@ -38,7 +38,7 @@ def _matcha(k):
     return out
 STRAPS=[np.array(c,float) for c in(lambda o:sorted({tuple(int(v) for v in p[:3]) for p in o.reshape(-1,4) if p[3]},key=sum))(_tex('minecraft/textures/entity/equipment/humanoid/leather_overlay.png'))]
 def leather():
-    """Tattered Leather, after Matcha's own: a ragged cowl round the neck, a crossed harness, torn shoulder pieces and bracers, ribbed trousers, low boots. Bare arms and shins."""
+    """Tattered Leather, after Matcha's own: a stitched mask, a crossed harness, torn shoulder pieces and bracers, ribbed trousers, low boots. Bare arms and shins."""
     f=G(5);body(f,shirt=SK,pants=SK);M,ML=_matcha('humanoid'),_matcha('humanoid_leggings');uv=_now.boxuv
     ST=[STRAPS[min(len(STRAPS)-1,int(i*len(STRAPS)/8))] for i in range(8)]
     h=lambda c=None,m=4.2:edge(plain(m,c),TAT[5])
@@ -47,16 +47,12 @@ def leather():
             L=np.array([[m+(.8 if y==0 else -.9 if y>hh*.7 else 0)+(-.8 if x%4==3 and k in'FBRL' else 0) for x in range(w)] for y in range(hh)]);return q(TAT,L,c if k in'FBRL' else None)
         return p
     s_=lambda m=3.6:form(ST,mid=m,power=1.4,rim=False)
-    f.as_('H');f.box('head',-4.45,23.6,-4.45,4.45,32.4,4.45,uv(M,0,0,8,8,8),faces='FBRL')
-    # the cowl stands off the neck: ragged at the top, as Matcha draws it
-    def rag(top,m=4):
-        def p(k,w,hh,rng):
-            a=plain(m)(k,w,hh,rng)
-            for x in range(a.shape[1]):a[:top[x%len(top)],x,3]=0
-            return a
-        return p
-    f.box('head',-4.9,23,4.4,4.9,26,4.9,rag([0,0,1,1,1,1,1,0,0,0],4.4),r=[('x',9)],piv=(0,23.2,4.5));f.box('head',-4.9,23.2,-4.9,4.9,27,-4.4,rag([1,1,0,1,2,1,0,1]),r=[('x',-9)],piv=(0,23.2,-4.5))
-    for s in(1,-1):f.box('head',*((4.4,23.2,-4.6,4.9,27,4.6) if s>0 else(-4.9,23.2,-4.6,-4.4,27,4.6)),rag([1,2,1,0,1,1,2,0],3.8),r=[('z',-8*s)],piv=(s*4.5,23.2,0))
+    f.as_('H')                                                                  # only a stitched mask over nose and mouth, tied behind
+    half=lambda o:(lambda k,w,hh,rng:hand(o,TAT,None)('F',w,hh,rng) if k=='F' else plain(3.6)(k,w,hh,rng))
+    A=['4555','5655','4544','3443'];f.box('head',0,23.7,4.75,4.5,27,5.15,half(A),r=[('y',12)],piv=(0,25,5.1),faces='FRLTD');f.box('head',-4.5,23.7,4.75,0,27,5.15,half([r[::-1] for r in A]),r=[('y',-12)],piv=(0,25,5.1),faces='FRLTD')
+    f.box('head',-.5,23.9,5.05,.5,26.6,5.4,s_(4.4))
+    for s in(1,-1):f.box('head',*((4.15,24.2,-4.3,4.5,26.4,4.6) if s>0 else(-4.5,24.2,-4.3,-4.15,26.4,4.6)),lambda k,w,hh,rng:hand(['.......34','334444455','.......34'],TAT,None)('F',w,hh,rng) if k==('L' if s>0 else 'R') else base(1,1),faces='LR') if 0 else f.box('head',*((4.1,24.7,-4.4,4.5,25.8,4.4) if s>0 else(-4.5,24.7,-4.4,-4.1,25.8,4.4)),s_(3.6))
+    f.box('head',-4.5,24.7,-4.55,4.5,25.8,-4.1,s_(3.6));f.box('head',-.9,24.3,-5,.9,26.2,-4.5,s_(5))
     f.as_('C');f.box('body',-4.35,12,-2.35,4.35,24.2,2.35,uv(M,16,16,8,12,4),faces='FBRL')
     bar=lambda x0,x1,y0,y1,z0,z1,a,px,py,m=3.6:f.box('body',x0,y0,z0,x1,y1,z1,s_(m),r=[('z',a)],piv=(px,py,0))
     bar(-4.9,4.9,16.4,17.7,2.4,3,-39,0,16.9);bar(-4.9,4.9,16.4,17.6,-2.95,-2.4,39,0,16.9)
@@ -107,21 +103,21 @@ def sturdy():
     pn(f,'lleg',.4,7.6,4.7,11.8,2.5,cl(MUST,[2,1,0,1,3],3.9,e=SAD[3]),rx=5,rz=6);lb(f,'lleg',4.05,8.2,-2.4,4.4,11.8,2.5,cl(MUST,[1,0,2,0,1],3.6),rz=5);pn(f,'lleg',.2,8.4,4.8,11.8,2.2,cl(MUST,[1,2,0,1,0],3.6),rx=5,rz=5,back=True)
     lb(f,'rleg',-.05,4.6,-2.2,4.3,6.8,2.35,edge(form(SAD,mid=3.6,power=2),SAD[5]))
     f.as_('B');wrapboots(f,SAD,OAT,3.8);return f
+def thorn(k,w,h,rng):
+    a=form(LEA,mid=3.8,power=1.4,rim=False)(k,w,h,rng)
+    if k in'FBRL':
+        for x in range(a.shape[1]):
+            if x%4==1 and h>1:a[-1,x,:3]=MOS[5]
+    return a
 def chain():
-    """Hermit, from the overgrown ruins: long shaggy habit worn over old mail, one arm bare to the rings, brambles for a belt and crown."""
-    f=G(7);body(f,shirt=MOS[1:6],pants=MOS[0:5]);f.as_('H')
-    f.box('head',-4.5,24,-4.6,4.5,32.7,4.5,hand(['35353535','53535353','4......4','5......5','4......4','53....35','35353535','.3.35.5.'],IRON,shell(mailp(cut=None))))
-    co=cl(MOS,[0,2,0,1,3,0,1,2],3.5,e=MOS[5]);f.box('head',-4.9,25,-5.2,4.9,33.2,-1,co);f.box('head',-4.9,31.6,-1.2,4.9,33.3,4.4,cl(MOS,[0,1,0,0],3.8),r=[('x',-4)],piv=(0,33,-1))
-    def th(k,w,h,rng):
-        a=form(LEA,mid=3.8,power=1.4,rim=False)(k,w,h,rng)
-        if k in'FBRL':
-            for x in range(a.shape[1]):
-                if x%4==1 and h>1:a[-1,x,:3]=MOS[5]
-        return a
-    for z in(4.5,-5.7):f.box('head',-5.3,30.6,z,5.3,31.8,z+1,th,r=[('z',5 if z>0 else -5)])
-    for s in(1,-1):f.box('head',s*5-.5,30.6,-5.2,s*5+.5,31.8,5,th,r=[('x',5*s)])
-    for x,y,z,a in((-4,32,5,24),(1.4,32.4,5,-20),(5,32,-1,-26),(-5,32,1.6,26),(-1,32,-5.2,16),(4,32,-5,-20)):f.box('head',x-.4,y-.8,z-.4,x+.4,y+1.6,z+.4,form(LEA,mid=5.4,power=1),r=[('z',a)])
-    f.as_('C');coat(f,MOS,mid=3,lo=17,cut=(1,0,2,0,1))
+    """Hermit, from the overgrown ruins: long shaggy habit worn over old mail, one arm bare to the rings, brambles for a belt, a cloth over the mouth."""
+    f=G(7);body(f,shirt=MOS[1:6],pants=MOS[0:5]);f.as_('H')                                      # only a cloth over nose and mouth: two halves meeting on the nose, a torn point, mail along the jaw
+    co=lambda c,m=3.6:cl(MOS,c,m,e=MOS[5])
+    for s in(1,-1):f.box('head',*((0,22.6,4.8,4.6,27,5.2) if s>0 else(-4.6,22.6,4.8,0,27,5.2)),co([0,1,1,2] if s>0 else [2,1,1,0],3.8),r=[('y',13*s)],piv=(0,25,5.2),faces='FRLTD')
+    f.box('head',-4.6,24.4,-4.5,4.6,26.8,4.4,lambda k,w,h,rng:roll(MOS,3.4)(k,w,h,rng),faces='RLB')
+    for s in(1,-1):f.box('head',*((4.45,23.3,-1.4,4.95,25,4.6) if s>0 else(-4.95,23.3,-1.4,-4.45,25,4.6)),mailp(cut=[0,1,0]),r=[('z',5*s)],piv=(s*4.6,25,0))
+    f.box('head',-1,24.8,-5.2,1,26.8,-4.5,roll(MOS,4.2));pn(f,'head',0,21.2,1.7,25.2,4.7,co([0,1]),rx=12,rz=7,back=True,t=.3);pn(f,'head',-1.5,22.4,0,25.2,4.7,co([1,0],3.2),rx=15,rz=-7,back=True,t=.3)
+    f.as_('C');th=thorn;coat(f,MOS,mid=3,lo=17,cut=(1,0,2,0,1))
     ml=lambda c:mailp(cut=c)
     f.box('body',-4.65,13,-2.7,4.65,24.3,2.75,ml(None));lb(f,'rarm',3.7,15.4,-2.7,8.8,24.8,2.75,ml([1,0,2,0,1]),rz=2);lb(f,'rarm',3.55,20.4,-2.85,9.1,24.9,3,ml([2,0,1,0,2,1]),rz=-7,piv=(5,25,0))
     m=lambda c,mm=3.6:cl(MOS,c,mm,e=MOS[5])
@@ -180,37 +176,68 @@ def iron():
     f.box('body',-4.85,10.8,-2.95,4.85,13.6,3.2,roll(MUST,3.2));f.box('body',1.4,10.4,3,3.6,13.2,3.9,roll(MUST,4));pn(f,'lleg',.8,4.6,3,12,3.4,cl(MUST,[1,0],4),rx=9,rz=5);pn(f,'lleg',2.6,6.4,4.4,12,3.3,cl(MUST,[0,2],3.4),rx=10,rz=9)
     f.as_('B');wrapboots(f,LEA,OCH,4.2);two(f,'leg',.3,0,2.2,4.3,2.2,3.7,ip());return f
 def gold():
-    """Burned heir, from a fallen kingdom: broken crown, half a breastplate, a long court coat burnt away on one side."""
-    f=G(9);body(f,shirt=BONE[1:6],pants=SOOT[0:5]);f.as_('H')
-    cap(f,BONE,['34454343','34554432','3......3','3......3','4......3','3......4','43....34','........'],side=shell(cl(BONE,None,3.6,dec=fade(SOOT,2))),x=4.6,y1=32.5,z=4.6)
-    g=lambda c=None,m=3.6:edge(form(GLD,mid=m,power=3,hi=(.45,.35),cut=c),GLD[6])
-    for z,rz in((4.7,4),(-5.3,-4)):f.box('head',-5.2,30.4,z,5.2,32,z+.6,g(),r=[('z',rz)])
-    for s in(1,-1):f.box('head',s*5-.3,30.4 if s>0 else 30,-5.2,s*5+.3,32 if s>0 else 31.6,5.2,g(),r=[('x',4*s)])
-    for x,z,l,a in((-4,5,2.9,8),(-1.6,5,3.6,-3),(1,5,2,6),(-5,1,2.3,8),(-5,-2.6,2.6,-4),(4.9,2.4,1,-12),(-2.6,-5,3,-5),(1.6,-5,2.4,10),(4.4,-5,.9,-10)):f.box('head',x-.6,31.2,z-.3,x+.6,31.2+l,z+.3,form(GLD,mid=5,power=1.4),r=[('z',a)],piv=(x,31.2,z))
-    f.as_('C');coat(f,BONE,mid=4,lo=13.6,cut=(1,0,2,0,1),sdec=fade(SOOT,2))
-    H=['556776554','567677655','456766543','345654433','4567654..','345654...','34454....','1343.....','.11......'];K=['445665544','456776554','345665443','334554332','.34554332','..3444321','...333211','....2211.','.....11..']
-    f.box('body',-4.3,14.4,-2.95,4.3,22.8,3.5,lambda k,w,h,rng:hand(H if k=='F' else K,GLD,None)('F',w,h,rng) if k in'FB' else form(GLD,mid=3.2,cut=[4,3,1,2,4,5] if k=='R' else [1,0,0,1,0,1])(k,w,h,rng))
-    lb(f,'rarm',3.5,16.4,-2.8,9.4,19.2,3,g([2,0,1,0,0,1]),rz=10);lb(f,'rarm',3.5,18.8,-2.9,9.4,21.8,3.1,g([0,1,0,0,2,0]),rz=7);lb(f,'rarm',3.5,21.2,-3,9,24.9,3.2,g(),rz=-9,piv=(5,25,0))
-    f.box('rarm',-9.2,24.2,-2,-7.6,27,2,form(GLD,mid=4.6,power=2,cut=[0,1,0,1]),r=[('z',34)],piv=(-8.4,24.4,0)) if 0 else None
-    b=lambda c,n=3,m=4.3:cl(BONE,c,m,dec=fade(SOOT,n))
-    tops(f,BONE,'l',4.4);lb(f,'larm',3.45,14.4,-2.95,9.1,21.6,3.3,b([3,1,0,4,0,2,1],3),rz=7)
-    two(f,'arm',3.7,12.4,-2.6,8.6,14.8,2.6,form(SOOT,mid=3,power=1.6));f.box('body',-4.8,22.8,-2.95,4.8,25.2,4,roll(SOOT,3.2),r=[('x',8)],piv=(0,24,-2.9))
-    f.as_('L');baggy(f,SOOT,2.8,.3);pn(f,'rleg',-4.8,1.6,-.4,12.3,2.9,b([1,0,2,0],5),rx=9,rz=-4);pn(f,'lleg',1.4,6.6,4.8,12.3,2.9,b([3,1,4],3),rx=9,rz=5)
-    pn(f,'rleg',-5,1,.1,12.3,2.5,b([1,0,2,0,1],5),rx=8,rz=-3,back=True);pn(f,'lleg',0,4.4,5,12.3,2.5,b([2,0,4,1,3],4),rx=8,rz=3,back=True);lb(f,'rleg',4.3,2.4,-2.6,4.7,12.2,2.6,b([1,0,2,0,1],5),rz=8)
-    lb(f,'lleg',.8,7.4,-2.7,5.3,11.9,3.2,g([1,0,0,2,0]),rz=6);belt2(f,SOOT,3.4,GLD)
-    f.as_('B');wrapboots(f,SOOT,BONE,4.4);lb(f,'rleg',.5,1.2,2.5,4,4.4,3.4,g(),rx=-5);two(f,'leg',.3,0,2.4,4.3,1.8,3.7,g());return f
+    """Burned heir, dressed for the desert: a broken circlet, one gold shoulder over a scorched cropped sleeve, a strap across an open chest, a broad gold belt, loose trousers, tall gold greaves."""
+    f=G(9);body(f,shirt=SK,pants=BONE[2:7]);f.as_('H')
+    g=lambda c=None,m=3.6,se=():edge(form(GLD,seams=se,mid=m,power=3,hi=(.45,.35),cut=c),GLD[6]);b=lambda c=None,n=2,m=4.5:cl(BONE,c,m,dec=fade(SOOT,n))
+    fr=lambda hi=3.6:(lambda k,w,h,rng:framed(k,w,h,rng,hi))                    # black field in a gold frame
+    for z,rz in((4.55,-3),(-5.05,3)):f.box('head',-5,29.4,z,5,31,z+.5,g(),r=[('z',rz)],piv=(0,30,0))
+    for s in(1,-1):f.box('head',*((4.55,29.4,-5,5.05,31,5) if s>0 else(-5.05,29.4,-5,-4.55,31,5)),g(),piv=(0,30,0),r=[('z',-3*s*0)])
+    f.box('head',-1.2,29,4.9,1.2,31.4,5.5,form(GLD,mid=5,power=2),r=[('z',45)])
+    for x,z,l,a in((-3.9,4.8,2.2,8),(-2,4.8,1,-6),(3.2,4.8,2.9,-8),(4.8,1.6,1.7,-6),(-4.8,.6,2.6,6),(-2.6,-4.8,1.8,-4),(2.4,-4.8,.8,6)):f.box('head',x-.55,30.6,z-.28,x+.55,30.8+l,z+.28,form(GLD,mid=5,power=1.4),r=[('z',a)],piv=(x,30.6,z))
+    f.box('head',-1.4,28.8,-5.7,1.4,31.2,-4.9,roll(BONE,4.6));pn(f,'head',.1,22.6,2,29.4,5.1,b([0,1],2),rx=10,rz=5,back=True,t=.3);pn(f,'head',-1.7,24.4,-.1,29.4,5.1,b([1,0],2,4),rx=13,rz=-6,back=True,t=.3)
+    f.as_('C')
+    f.box('body',-3.3,23.2,-2.6,3.3,24.7,2.8,g());                                  # collar
+    # cropped cloth on one side, slanting to the breastbone, with half a breastplate on it; the back is plated
+    f.box('body',-4.5,16.8,-2.5,4.5,24.2,2.5,lambda k,w,h,rng:cropcloth(k,w,h,rng,BONE,SOOT))
+    f.box('body',-4.4,18.6,2.5,.6,23.4,3.3,hand(['55677','67765','56654','.3443','..332'],GLD,form(GLD,mid=3.2)),r=[('z',8)],piv=(-2,21,3))
+    f.box('body',-3.9,17.4,-3,3.9,23.2,-2.4,edge(form(GLD,seams=(.5,),mid=3.4,power=3,hi=(.45,.35),cut=[3,2,1,0,0,1,2,3]),GLD[6]))
+    f.box('body',-.75,11.4,-2.85,.75,25.4,2.95,form(SOOT,mid=3.4,power=1.4,rim=False),r=[('z',38)],piv=(0,18.6,0),faces='FBRL');f.box('body',-1.1,17.6,2.9,1.1,19.8,3.5,form(GLD,mid=4.6,power=2),r=[('z',38)])
+    lb(f,'rarm',3.65,14.8,-2.6,8.7,22,2.7,b([1,0,2,0,1],2),rz=2)
+    lb(f,'rarm',3.5,17.4,-2.85,9.4,20,3,g([1,0,0,0,0,1]),rz=11);lb(f,'rarm',3.5,19.4,-2.95,9.4,22.2,3.15,g(),rz=7);lb(f,'rarm',3.5,21.6,-3,9,25,3.3,fr(4),rz=-9,piv=(5,25,0))
+    lb(f,'larm',3.8,21,-2.4,8.4,22,2.4,form(SOOT,mid=3,power=1.6));two(f,'arm',3.7,12.3,-2.6,8.6,16.4,2.65,fr(),rz=1)
+    f.as_('L')
+    p=lambda n:cloth4(BONE,mid=4.5,folds=(.8,-.6,.4,-.9,.6,-.3),dec=fade(SOOT,n) if n else None)
+    two(f,'leg',-.05,9.4,-2.4,4.5,12.1,2.4,p(0));two(f,'leg',-.05,5.4,-2.85,5.5,10,3.05,p(0),rz=5);two(f,'leg',-.02,4.4,-2.5,4.8,6.4,2.7,p(2))
+    f.box('body',-4.75,12.6,-2.8,4.75,14.2,2.9,roll(BONE,4.4),r=[('z',-3)],piv=(0,13,0));f.box('body',-4.85,10.9,-2.95,4.85,13,3.2,g(None,3.9));f.box('body',-1.3,10.7,3.1,1.3,13.3,3.7,form(GLD,mid=5,power=2),r=[('z',45)])
+    for q in'lr':lb(f,q+'leg',2.2,7,-2.3,5.4,11.8,2.6,fr(),rz=9,piv=(4.6,11.8,0))
+    pn(f,'tailb',-3.4,6.4,3.4,11.6,2.6,b([2,0,1,3,0,1,2],2),rx=9,back=True)
+    f.as_('B');two(f,'leg',-.1,1.4,-2.5,4.5,5,2.6,edge(form(SOOT,mid=2.8,power=1.6),SOOT[4]));two(f,'leg',-.15,0,-2.6,4.7,1.6,3.4,form(GLD,mid=3,power=2));two(f,'leg',.9,0,3.2,3.6,1.1,4.1,form(GLD,mid=4,power=2))
+    two(f,'leg',.1,1.2,2.3,4.3,6,3.2,g(None,3.6,(.5,)),rx=-4);two(f,'leg',.5,5,2.7,3.9,7.2,3.6,g([1,0,0,1],4.4),rx=-8);return f
+def framed(k,w,h,rng,m=3.6):
+    a=form(GLD,mid=m,power=3)(k,w,h,rng)
+    if k in'FBRL' and h>2 and w>2:
+        for y in range(1,h-1):
+            for x in range(1,w-1):a[y,x,:3]=SOOT[3 if (y==1) else 2]
+        if w>=5 and h>=4:a[h//2,w//2,:3]=GLD[5]
+        a[-1,:,3]=254;a[-1,:,:3]=GLD[6]
+    return a
+def cropcloth(k,w,h,rng,pal,burn):
+    """cloth over the wearer's right half, its edge falling away toward the left hip"""
+    a=cl(pal,None,4.5)(k,w,h,rng)
+    for y in range(h):
+        for x in range(w):
+            t={'F':x/w,'B':1-x/w,'R':0,'L':1}.get(k)                             # 0 at the plated shoulder, 1 at the bare one
+            if t is None:
+                a[y,x,3]=0;continue
+            lim=h*(1-.8*t)-(1 if (x*5)%3==0 else 0)
+            if t>.75 or y>=lim:a[y,x,3]=0
+            elif y>=lim-1.3:a[y,x,:3]=burn[2+(x%2)]
+    return a
 def diamond():
-    """Climber, from the high passes: fur hood with a goat's curled horns, a coil of rope, cut blue shards on one shoulder, furred boots."""
+    """Climber, from the high passes: a cut-crystal helmet shaped like a bear's head, a white pelt at the neck, a coil of rope, cut blue shards on one shoulder, furred boots."""
     f=G(10);body(f,shirt=SLA[1:6],pants=SLA[0:5]);f.as_('H')
-    cap(f,SLA,['34454343','45565443','4......3','3......3','3......3','3......3','34....43','.344443.'],side=shell(cl(SLA,mid=3.4)),x=4.6,y1=32.8,z=4.5)
-    fr=lambda c=(0,1,0,0):fur(SNOW,mid=4.3,cut=c)
-    f.box('head',-5.2,31,3.4,5.2,33.4,5.6,fr(),r=[('x',-6)],piv=(0,32,4));f.box('head',-5,23.2,3.4,5,25,5.4,fr())
-    for s in(1,-1):f.box('head',*((3.9,24,3.4,5.5,32,5.4) if s>0 else(-5.5,24,3.4,-3.9,32,5.4)),fr((0,)),r=[('z',4*s)],piv=(s*4.6,32,4))
-    f.box('head',-1,29.7,5.2,1,31.7,5.85,hand(['67','45'],DIA,form(DIA)),r=[('z',45)])
-    hn=lambda m:form(BONE,mid=m,power=1.4)
+    fr=lambda c=(0,1,0,0):fur(SNOW,mid=4.3,cut=c);dm=lambda c=None,m=3.4,se=():edge(form(DIA,seams=se,mid=m,power=3.6,hi=(.45,.3),cut=c),DIA[6])
+    # skull in two plates, a bear's face over the front with holes for the eyes, muzzle, round ears, pelt behind
+    f.box('head',-4.75,24.6,-4.8,4.75,32.8,4.6,hand(['........']*8,DIA,form(DIA,seams=(.45,),tw=8,th=8,hi=(.45,.5),mid=3)));f.box('head',-3.4,32.6,-4,3.4,33.7,3.4,form(DIA,mid=3.8,power=2.4))
+    f.box('head',-5,24,4.7,5,33,5.3,hand(['2256666522','2566666652','4556666554','6643553466','3111441113','33..44..33','4455555544','2444444442','1233333321'],DIA,form(DIA,mid=3.4)),faces='FRLTD')
+    for s in(1,-1):f.box('head',*((.7,28.2,5.1,4.4,29.4,5.7) if s>0 else(-4.4,28.2,5.1,-.7,29.4,5.7)),form(DIA,mid=5.4,power=2),r=[('z',14*s)],piv=(s*.7,28.6,5))
+    f.box('head',-2.6,24,5.1,2.6,27,6.1,hand(['56kk65','677776','567765'],SNOW,form(SNOW,mid=5,power=1.6),{'k':SLA[0]}))
+    f.box('head',-1.9,23.1,4.9,1.9,24.2,5.8,hand(['7447'],SNOW,form(SNOW,mid=3)))
     for s in(1,-1):
-        X=lambda y0,z0,y1,z1,m,a:f.box('head',*((4.6,y0,z0,6.1,y1,z1) if s>0 else(-6.1,y0,z0,-4.6,y1,z1)),hn(m),r=[('x',a)])
-        X(31,-2.6,33.2,1.6,3.6,8);X(28.6,-4.8,32.6,-2.6,4,-10);X(26.6,-4,28.8,-.6,4.6,12);X(28,-1,30.2,.4,5.4,0)
+        f.box('head',s*3.6-1.5,31.8,1.6,s*3.6+1.5,34.4,3.2,hand(['.66.','6776','6336'],DIA,form(DIA,mid=4)),r=[('z',-10*s)],piv=(s*3.7,32,1.4))
+        f.box('head',*((4.7,23.8,-1,5.3,29.2,4.8) if s>0 else(-5.3,23.8,-1,-4.7,29.2,4.8)),dm([0,1,0,0,1,2],3.2),r=[('z',4*s)],piv=(s*4.8,29.2,0))
+    f.box('head',-4.7,23.4,-4.7,4.7,25.6,4.4,cl(SLA,mid=3.4))
+    f.box('head',-5,21.8,-5.4,5,27.4,-4.6,fr((1,0,2,0,1,0)),r=[('x',10)],piv=(0,27.4,-4.8))
     f.as_('C');coat(f,SLA,mid=3.4,lo=13.8,cut=(0,));ic=lambda c=None,m=3.4:edge(form(DIA,mid=m,power=4.4,hi=(.4,.3),cut=c),DIA[6])
     f.box('body',-3.9,17,2.4,3.9,22.8,3.6,hand(['35677642','24677653','14566543','35542467','24431356','.332024.'],DIA,form(DIA)));f.box('body',-2.3,14.6,2.5,2.3,19.2,3.5,hand(['56776','45665','34554','23443','66666'],DIA,form(DIA)),r=[('z',-45)],piv=(0,16.9,3))
     f.box('body',-4,17.8,-3,4,22.8,-2.3,ic(None));f.box('body',-3.2,14.6,-2.95,3.2,18.4,-2.2,ic([2,1,0,0,1,2]))
@@ -303,7 +330,7 @@ def adamant():
     f.as_('B');wrapboots(f,ADA,WINE,4.6);two(f,'leg',.4,.8,2.2,4.2,4.8,3.4,a([2,0,0,2]),rx=-5);return f
 NEW=[('Leather',leather),('Sturdy Leather',sturdy),('Chainmail',chain),('Copper',copper),('Iron',iron),('Gold',gold),('Diamond',diamond),('Electrum',electrum),('Adamant',adamant)]
 import v11
-leather.bare=True;sturdy.bare=True                                       # the player's own arms show
+leather.bare=True;sturdy.bare=True;gold.bare=True                                       # the player's own arms show
 SETS=dict(NEW+v11.SETS);DYE={'Leather':dict(H=[TAT],C=[TAT],L=[TAT],B=[TAT]),'Sturdy Leather':dict(H=[MUST],C=[MUST],L=[MUST],B=[OAT]),'Chainmail':dict(H=[MOS],C=[MOS],L=[MOS],B=[MOS]),
  'Copper':dict(H=[AEG],C=[AEG],L=[AEG],B=[AEG]),'Iron':dict(H=[OCH],C=[OCH],L=[OCH],B=[OCH]),'Gold':dict(H=[BONE],C=[BONE],L=[BONE],B=[BONE]),'Diamond':dict(H=[SLA],C=[SLA],L=[SLA],B=[SLA]),
  'Electrum':dict(H=[NIT],C=[NIT],L=[NIT],B=[NIT]),'Adamant':dict(H=[WINE],C=[WINE],L=[WINE],B=[WINE]),'Steel':dict(H=[IND],C=[IND],L=[IND],B=[IND]),
