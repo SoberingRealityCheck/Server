@@ -46,7 +46,7 @@ LEGS, TAIL, EARS = box(1, 48, 3, 14, 4), box(5, 11, 4, 4, 2), box(1, 6, 3, 2, 1)
 ANTLERS = [box(0, 29, 10, 8, 10), box(0, 0, 2, 2, 2)]
 
 
-def deer(base, coat, belly, legs, head, muzzle, antlers, tail, tail_tip, rump=None, forehead=None, eye_ring=None):
+def deer(base, coat, belly, legs, head, muzzle, antlers, tail, tail_tip, rump=None, spots=None, forehead=None, eye_ring=None):
     img = base.copy()
     tint(img, faces(BODY, "top", "right", "left", "front", "back"), coat)
     tint(img, faces(BODY, "bottom"), belly)
@@ -58,6 +58,11 @@ def deer(base, coat, belly, legs, head, muzzle, antlers, tail, tail_tip, rump=No
     tint(img, faces(TAIL), tail)
     tx, ty, tw, th = TAIL["back"]
     tint(img, [(tx, ty + th // 2, tw, th - th // 2)], tail_tip, keep=lambda p: False)
+    if spots:
+        for f in ("right", "left", "top"):
+            x0, y0 = BODY[f][:2]
+            for x, y, p in list(pixels(img, BODY[f])):
+                if (y - y0) % 3 == 1 and (x - x0 + (y - y0)) % 3 == 0 and lum(p) < 190: img.putpixel((x, y), spots + (p[3],))
     if rump:
         x, y, w, h = BODY["back"]
         tint(img, [(x + 1, y, w - 2, h - 2)], rump, keep=lambda p: False, contrast=0.5)
@@ -88,6 +93,21 @@ DEER = {
     "deer_mule": dict(coat=(122, 112, 100), belly=(192, 182, 164), legs=(132, 116, 98), head=(128, 118, 108),
                       muzzle=(206, 200, 188), antlers=(190, 168, 130), tail=(228, 224, 212), tail_tip=(34, 30, 28),
                       rump=(232, 228, 214), forehead=(66, 54, 46)),
+    # Columbian black-tailed deer of the wet coast: dark brown, small pale rump, the tail nearly all black
+    "deer_blacktail": dict(coat=(96, 78, 62), belly=(178, 162, 142), legs=(92, 72, 56), head=(92, 76, 62),
+                           muzzle=(186, 174, 158), antlers=(164, 138, 102), tail=(38, 32, 30), tail_tip=(30, 26, 26),
+                           forehead=(50, 40, 34)),
+    # Coues deer of the Southwest's mountains: small, grizzled pale grey, white around the eyes
+    "deer_coues": dict(coat=(144, 136, 128), belly=(230, 226, 216), legs=(156, 144, 130), head=(134, 128, 122),
+                       muzzle=(222, 216, 206), antlers=(208, 190, 156), tail=(150, 122, 96), tail_tip=(244, 242, 236),
+                       eye_ring=(184, 178, 170)),
+    # the small whitetails of the tropics: thin, reddish tan all year
+    "deer_whitetail_tropical": dict(coat=(150, 98, 64), belly=(226, 206, 176), legs=(152, 108, 76), head=(128, 94, 70),
+                                    muzzle=(206, 184, 154), antlers=(206, 180, 138), tail=(134, 80, 46), tail_tip=(240, 236, 226)),
+    # axis deer, brought to Hawaii in the 1860s: chestnut with rows of white spots and a white throat
+    "deer_axis": dict(coat=(150, 96, 58), belly=(228, 218, 198), legs=(150, 108, 74), head=(136, 96, 66),
+                      muzzle=(214, 200, 180), antlers=(176, 144, 104), tail=(110, 70, 46), tail_tip=(236, 232, 222),
+                      spots=(228, 214, 190)),
     # elk: tawny body, dark neck, head and legs, cream rump
     "deer_elk": dict(coat=(172, 134, 90), belly=(104, 74, 50), legs=(76, 52, 36), head=(78, 52, 36),
                      muzzle=(128, 100, 76), antlers=(150, 118, 80), tail=(222, 196, 148), tail_tip=(222, 196, 148),
@@ -118,6 +138,8 @@ TURKEY = {
     "turkey_eastern": dict(tips=(150, 78, 36), body=(46, 36, 30)),
     # a little stronger than life, so it reads apart from the Eastern at play distance
     "turkey_rio_grande": dict(tips=(240, 204, 138), body=(108, 80, 48), wing_bar=(176, 146, 104)),
+    # the ocellated turkey of Yucatan: green-bronze, with blue tail tips
+    "turkey_ocellated": dict(tips=(92, 150, 176), body=(52, 84, 70), wing_bar=(212, 206, 192)),
     "turkey_merriams": dict(tips=(240, 234, 214), body=(28, 30, 36), wing_bar=(190, 188, 180)),
 }
 
@@ -162,6 +184,16 @@ def noise(x, y):
 def cinnamon_bear(base):
     """The brown colour phase of the black bear, common in the West; the muzzle stays as it is."""
     return recolour(base, lambda p: ((104, 76, 60), 30) if lum(p) < 75 and max(p[:3]) - min(p[:3]) < 30 and lum(p) > 6 else None)
+
+
+def spirit_bear(base):
+    """The white Kermode bear of British Columbia: a black bear with a cream coat, not an albino."""
+    return recolour(base, lambda p: ((206, 194, 166), 30) if lum(p) < 75 and max(p[:3]) - min(p[:3]) < 30 and lum(p) > 6 else None)
+
+
+def glacier_bear(base):
+    """The blue-grey glacier bear of the Yakutat and Glacier Bay ice."""
+    return recolour(base, lambda p: ((92, 98, 110), 30) if lum(p) < 75 and max(p[:3]) - min(p[:3]) < 30 and lum(p) > 6 else None)
 
 
 def feral_hog(base):
@@ -316,6 +348,12 @@ def rabbit(base, coat, ear_tip=None, tail=None):
 RABBIT = {
     "rabbit_jack": dict(coat=(164, 146, 120), ear_tip=(28, 24, 22), tail=(52, 44, 38)),  # black-tailed jackrabbit
     "rabbit_cottontail": dict(coat=(128, 102, 78), tail=(242, 240, 234)),
+    "rabbit_desert": dict(coat=(156, 136, 110), tail=(242, 240, 234)),  # pale, with thin fur
+    # hares that change coat: elysium-north tells the game's texture rules which half of the year it is
+    "rabbit_snowshoe": dict(coat=(116, 92, 72), ear_tip=(40, 32, 28), tail=(196, 186, 172)),
+    "rabbit_snowshoe_winter": dict(coat=(228, 226, 222), ear_tip=(48, 42, 40), tail=(240, 240, 238)),
+    "rabbit_arctic": dict(coat=(136, 132, 128), ear_tip=(34, 32, 32), tail=(238, 238, 236)),
+    "rabbit_arctic_winter": dict(coat=(234, 234, 234), ear_tip=(30, 28, 30), tail=(244, 244, 244)),
     "rabbit_cottontail_eastern": dict(coat=(104, 84, 68), tail=(242, 240, 234)),  # redder and darker than the mountain one
 }
 
@@ -342,10 +380,17 @@ def along(b, colour, top, side):
     for f in ("right", "left"): yield b[f], colour, side
 
 
-def snake(base, coat, blotch, edge=None, spacing=3, bands=None, diamond=False):
+def snake(base, coat, blotch=None, edge=None, spacing=3, bands=None, diamond=False, stripe=None, throat=None):
     # recolour all but the eyes and the pink tongue, keeping the shading
     img = base.copy()
     tint(img, [(0, 0, *img.size)], coat, keep=lambda p: lum(p) < 35 or p[2] > p[1] + 15, contrast=0.5)
+    if throat:
+        for b in SNAKE_BODY + SNAKE_HEAD: dab(img, b["bottom"], throat, lambda x, y: True)
+    if stripe:  # one line down the back and one low on each flank
+        for b in SNAKE_BODY:
+            w = b["top"][2]
+            for r, c, test in along(b, stripe, lambda x, y: x in ((w - 1) // 2, w // 2), lambda x, y: y == 1): dab(img, r, c, test)
+    if not blotch: return img
     for b in SNAKE_BODY:
         mid = b["top"][2] // 2
         if diamond:  # a dark diamond with a pale rim
@@ -379,6 +424,11 @@ SNAKE = {
     "snake_bullsnake": dict(coat=(214, 176, 92), blotch=(70, 46, 28), spacing=2),
     # black bands on yellow-grey, and an all-black tail before the rattle
     "snake_timber": dict(coat=(138, 126, 98), blotch=(34, 28, 26), spacing=3, bands=((26, 22, 22), (26, 22, 22))),
+    "snake_black_rat": dict(coat=(44, 42, 44), throat=(196, 190, 178)),
+    "snake_garter": dict(coat=(62, 62, 48), stripe=(204, 190, 112), throat=(176, 178, 140)),
+    # boa: brown saddles on tan; the islands' boas are darker and plainer
+    "snake_boa": dict(coat=(168, 142, 112), blotch=(84, 50, 38), edge=(208, 188, 152), spacing=4, bands=((116, 52, 38), (190, 160, 122))),
+    "snake_boa_dark": dict(coat=(112, 88, 66), blotch=(58, 42, 34), spacing=3),
     "snake_pine": dict(coat=(166, 156, 138), blotch=(44, 38, 36), spacing=3),
 }
 
@@ -413,6 +463,7 @@ LIZARD = {
                             tail=(150, 150, 96)),
     "lizard_horned": dict(coat=(142, 112, 86), blotches=(66, 46, 36), spots=(188, 172, 144)),
     "lizard_fence": dict(coat=(118, 110, 98), blotches=(48, 42, 38)),
+    "lizard_anole": dict(coat=(98, 144, 72)),
     "lizard_whiptail": dict(coat=(62, 52, 40), stripes=(222, 208, 140), tail=(96, 122, 132)),
 }
 
@@ -474,13 +525,16 @@ def main(naturalist, client):
     save(vulture_black(load("vulture")), "vulture_black")
     save(cinnamon_bear(load("black_bear/black_bear")), "black_bear_cinnamon")
     save(cinnamon_bear(load("black_bear/black_bear_baby")), "black_bear_cinnamon_baby")
+    for name, paint in (("spirit", spirit_bear), ("glacier", glacier_bear)):
+        save(paint(load("black_bear/black_bear")), f"black_bear_{name}")
+        save(paint(load("black_bear/black_bear_baby")), f"black_bear_{name}_baby")
     save(feral_hog(load("boar")), "boar_feral")
     save(javelina(load("boar")), "boar_javelina")
     for name, paint, src in (("cow_longhorn", longhorn, "cow/cow_temperate"), ("cow_hereford", hereford, "cow/cow_temperate"),
                              ("pig_red_wattle", red_wattle, "pig/pig_temperate")):
         save(paint(vanilla(src)), name)
         save(paint(vanilla(src + "_baby")), f"{name}_baby")
-    for name, src in (("wolf_rocky", "wolf/wolf"), ("wolf_black", "wolf/wolf_black")):
+    for name, src in (("wolf_rocky", "wolf/wolf"), ("wolf_black", "wolf/wolf_black"), ("wolf_arctic", "wolf/wolf_snowy")):
         for state in ("", "_angry", "_tame"):
             for age in ("", "_baby"):
                 img = vanilla(src + state + age)

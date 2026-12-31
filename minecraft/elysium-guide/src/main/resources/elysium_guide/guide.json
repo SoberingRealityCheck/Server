@@ -34,9 +34,9 @@
      "latin": "Taxodium mucronatum",
      "abundance": 1.5,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "elysium_flora:thin_cypress_log",
+      "wilderwild:cypress_log",
+      "wilderwild:cypress_wood"
      ],
      "leaves": [
       "biomesoplenty:cypress_leaves"
@@ -189,9 +189,9 @@
      "latin": "Pinus durangensis",
      "abundance": 2,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
       "biomesoplenty:pine_leaves"
@@ -244,9 +244,9 @@
      "latin": "Pinus ponderosa",
      "abundance": 2.5,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "terrestria:redwood_log",
-      "terrestria:redwood_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
       "biomesoplenty:pine_leaves"
@@ -283,10 +283,10 @@
      "latin": "Pinus cembroides",
      "abundance": 1.5,
      "wood": [
-      "minecraft:spruce_log"
+      "biomesoplenty:pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -296,10 +296,10 @@
      "latin": "Juniperus deppeana",
      "abundance": 1.2,
      "wood": [
-      "minecraft:spruce_log"
+      "wilderwild:cypress_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "terrestria:cypress_leaves"
      ]
     },
     {
@@ -375,12 +375,12 @@
      "latin": "Pseudotsuga menziesii var. glauca",
      "abundance": 0.6,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:fir_log",
+      "biomesoplenty:fir_wood",
+      "elysium_flora:thin_fir_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:fir_leaves"
      ]
     },
     {
@@ -403,10 +403,10 @@
      "latin": "Cupressus arizonica",
      "abundance": 0.5,
      "wood": [
-      "minecraft:spruce_log"
+      "wilderwild:cypress_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:cypress_leaves"
      ]
     },
     {
@@ -440,12 +440,12 @@
      "latin": "Populus tremuloides",
      "abundance": 0.3,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_birch_log",
-      "minecraft:birch_wood"
+      "elysium_flora:aspen_wood",
+      "elysium_flora:thin_aspen_log",
+      "elysium_flora:thin_dead_log"
      ],
      "leaves": [
-      "minecraft:birch_leaves"
+      "elysium_flora:aspen_leaves"
      ]
     }
    ]
@@ -497,10 +497,10 @@
      "latin": "Pinus cembroides",
      "abundance": 2,
      "wood": [
-      "minecraft:spruce_log"
+      "biomesoplenty:pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -510,10 +510,10 @@
      "latin": "Pinus teocote",
      "abundance": 2,
      "wood": [
-      "minecraft:spruce_log"
+      "biomesoplenty:pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -523,10 +523,10 @@
      "latin": "Juniperus deppeana",
      "abundance": 1.5,
      "wood": [
-      "minecraft:spruce_log"
+      "wilderwild:cypress_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "terrestria:cypress_leaves"
      ]
     },
     {
@@ -600,9 +600,9 @@
      "latin": "Taxodium mucronatum",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "elysium_flora:thin_cypress_log",
+      "wilderwild:cypress_log",
+      "wilderwild:cypress_wood"
      ],
      "leaves": [
       "biomesoplenty:cypress_leaves"
@@ -631,7 +631,7 @@
       "minecraft:oak_log"
      ],
      "leaves": [
-      "minecraft:acacia_leaves"
+      "minecraft:dark_oak_leaves"
      ]
     },
     {
@@ -641,9 +641,9 @@
      "latin": "Pinus ponderosa",
      "abundance": 0.8,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "terrestria:redwood_log",
-      "terrestria:redwood_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
       "biomesoplenty:pine_leaves"
@@ -693,12 +693,12 @@
      "latin": "Pseudotsuga menziesii var. glauca",
      "abundance": 0.4,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:fir_log",
+      "biomesoplenty:fir_wood",
+      "elysium_flora:thin_fir_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:fir_leaves"
      ]
     }
    ]
@@ -728,12 +728,12 @@
      "latin": "Fagus grandifolia",
      "abundance": 2,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "terrestria:cypress_log",
-      "terrestria:cypress_wood"
+      "elysium_flora:beech_log",
+      "elysium_flora:beech_wood",
+      "elysium_flora:thin_beech_log"
      ],
      "leaves": [
-      "minecraft:oak_leaves"
+      "elysium_flora:beech_leaves"
      ]
     },
     {
@@ -779,13 +779,13 @@
      "latin": "Acer saccharum",
      "abundance": 1.5,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_oak_log",
-      "minecraft:oak_log",
-      "minecraft:oak_wood"
+      "elysium_flora:thin_dead_log",
+      "elysium_flora:thin_maple_log",
+      "wilderwild:maple_log",
+      "wilderwild:maple_wood"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "elysium_flora:maple_leaves"
      ]
     },
     {
@@ -795,12 +795,12 @@
      "latin": "Acer rubrum",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_oak_log",
-      "minecraft:oak_log",
-      "minecraft:oak_wood"
+      "elysium_flora:thin_maple_log",
+      "wilderwild:maple_log",
+      "wilderwild:maple_wood"
      ],
      "leaves": [
-      "minecraft:dark_oak_leaves"
+      "elysium_flora:red_maple_leaves"
      ]
     },
     {
@@ -969,13 +969,13 @@
      "latin": "Acer saccharum",
      "abundance": 1.5,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_oak_log",
-      "minecraft:oak_log",
-      "minecraft:oak_wood"
+      "elysium_flora:thin_dead_log",
+      "elysium_flora:thin_maple_log",
+      "wilderwild:maple_log",
+      "wilderwild:maple_wood"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "elysium_flora:maple_leaves"
      ]
     },
     {
@@ -985,12 +985,12 @@
      "latin": "Fagus grandifolia",
      "abundance": 1.2,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "terrestria:cypress_log",
-      "terrestria:cypress_wood"
+      "elysium_flora:beech_log",
+      "elysium_flora:beech_wood",
+      "elysium_flora:thin_beech_log"
      ],
      "leaves": [
-      "minecraft:oak_leaves"
+      "elysium_flora:beech_leaves"
      ]
     },
     {
@@ -1024,10 +1024,10 @@
      "latin": "Acer rubrum",
      "abundance": 0.8,
      "wood": [
-      "minecraft:oak_log"
+      "wilderwild:maple_log"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "elysium_flora:red_maple_leaves"
      ]
     },
     {
@@ -1086,12 +1086,12 @@
      "latin": "Pinus taeda",
      "abundance": 3,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -1191,10 +1191,10 @@
      "latin": "Acer rubrum",
      "abundance": 1,
      "wood": [
-      "minecraft:oak_log"
+      "wilderwild:maple_log"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "elysium_flora:red_maple_leaves"
      ]
     },
     {
@@ -1204,10 +1204,10 @@
      "latin": "Pinus echinata",
      "abundance": 1,
      "wood": [
-      "minecraft:spruce_log"
+      "biomesoplenty:pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -1285,10 +1285,10 @@
      "latin": "Abies fraseri",
      "abundance": 4,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:fir_log",
+      "biomesoplenty:fir_wood",
+      "elysium_flora:thin_dead_log",
+      "elysium_flora:thin_fir_log"
      ],
      "leaves": [
       "biomesoplenty:fir_leaves"
@@ -1334,7 +1334,7 @@
      "latin": "Picea rubens",
      "abundance": 2,
      "wood": [
-      "elysium_flora:thin_acacia_log",
+      "elysium_flora:thin_dead_log",
       "elysium_flora:thin_spruce_log",
       "minecraft:spruce_log",
       "minecraft:spruce_wood"
@@ -1408,10 +1408,10 @@
      "latin": "Acer rubrum",
      "abundance": 1,
      "wood": [
-      "minecraft:oak_log"
+      "wilderwild:maple_log"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "elysium_flora:red_maple_leaves"
      ]
     },
     {
@@ -1450,11 +1450,11 @@
      "latin": "Pinus rigida",
      "abundance": 0.8,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -1477,10 +1477,10 @@
      "latin": "Pinus strobus",
      "abundance": 0.4,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_dead_log",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
       "biomesoplenty:pine_leaves"
@@ -1499,7 +1499,7 @@
      "latin": "Quercus stellata",
      "abundance": 7,
      "wood": [
-      "elysium_flora:thin_acacia_log",
+      "elysium_flora:thin_dead_log",
       "elysium_flora:thin_oak_log",
       "minecraft:oak_log",
       "minecraft:oak_wood"
@@ -1599,12 +1599,12 @@
      "latin": "Ulmus crassifolia",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_oak_log",
-      "minecraft:oak_log",
-      "minecraft:oak_wood"
+      "elysium_flora:elm_log",
+      "elysium_flora:elm_wood",
+      "elysium_flora:thin_elm_log"
      ],
      "leaves": [
-      "minecraft:mangrove_leaves"
+      "elysium_flora:elm_leaves"
      ]
     },
     {
@@ -1614,8 +1614,8 @@
      "latin": "Juniperus virginiana",
      "abundance": 1,
      "wood": [
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "wilderwild:cypress_log",
+      "wilderwild:cypress_wood"
      ],
      "leaves": [
       "wilderwild:cypress_leaves"
@@ -1649,12 +1649,12 @@
      "latin": "Pinus taeda",
      "abundance": 0.4,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     }
    ]
@@ -1671,11 +1671,10 @@
      "abundance": 3,
      "wood": [
       "biomesoplenty:fir_log",
-      "elysium_flora:thin_spruce_log"
+      "elysium_flora:thin_fir_log"
      ],
      "leaves": [
-      "biomesoplenty:fir_leaves",
-      "minecraft:spruce_leaves"
+      "biomesoplenty:fir_leaves"
      ]
     },
     {
@@ -1711,10 +1710,10 @@
      "latin": "Pinus strobus",
      "abundance": 1.5,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_dead_log",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
       "biomesoplenty:pine_leaves"
@@ -1727,12 +1726,12 @@
      "latin": "Populus tremuloides",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_birch_log",
-      "minecraft:birch_wood"
+      "elysium_flora:aspen_wood",
+      "elysium_flora:thin_aspen_log",
+      "elysium_flora:thin_dead_log"
      ],
      "leaves": [
-      "minecraft:birch_leaves"
+      "elysium_flora:aspen_leaves"
      ]
     },
     {
@@ -1786,7 +1785,7 @@
      "latin": "Picea mariana",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_acacia_log",
+      "elysium_flora:thin_dead_log",
       "elysium_flora:thin_spruce_log"
      ],
      "leaves": [
@@ -1824,13 +1823,13 @@
      "latin": "Acer saccharum",
      "abundance": 0.7,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_oak_log",
-      "minecraft:oak_log",
-      "minecraft:oak_wood"
+      "elysium_flora:thin_dead_log",
+      "elysium_flora:thin_maple_log",
+      "wilderwild:maple_log",
+      "wilderwild:maple_wood"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "elysium_flora:maple_leaves"
      ]
     },
     {
@@ -1869,13 +1868,13 @@
      "latin": "Acer saccharum",
      "abundance": 4,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_oak_log",
-      "minecraft:oak_log",
-      "minecraft:oak_wood"
+      "elysium_flora:thin_dead_log",
+      "elysium_flora:thin_maple_log",
+      "wilderwild:maple_log",
+      "wilderwild:maple_wood"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "elysium_flora:maple_leaves"
      ]
     },
     {
@@ -1921,12 +1920,12 @@
      "latin": "Fagus grandifolia",
      "abundance": 1.5,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "terrestria:cypress_log",
-      "terrestria:cypress_wood"
+      "elysium_flora:beech_log",
+      "elysium_flora:beech_wood",
+      "elysium_flora:thin_beech_log"
      ],
      "leaves": [
-      "minecraft:oak_leaves"
+      "elysium_flora:beech_leaves"
      ]
     },
     {
@@ -1936,12 +1935,12 @@
      "latin": "Acer rubrum",
      "abundance": 1.5,
      "wood": [
-      "elysium_flora:thin_oak_log",
-      "minecraft:oak_log",
-      "minecraft:oak_wood"
+      "elysium_flora:thin_maple_log",
+      "wilderwild:maple_log",
+      "wilderwild:maple_wood"
      ],
      "leaves": [
-      "minecraft:dark_oak_leaves"
+      "elysium_flora:red_maple_leaves"
      ]
     },
     {
@@ -2018,10 +2017,10 @@
      "latin": "Pinus strobus",
      "abundance": 0.4,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_dead_log",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
       "biomesoplenty:pine_leaves"
@@ -2053,7 +2052,7 @@
      "latin": "Picea mariana",
      "abundance": 4,
      "wood": [
-      "elysium_flora:thin_acacia_log",
+      "elysium_flora:thin_dead_log",
       "elysium_flora:thin_spruce_log",
       "minecraft:spruce_log"
      ],
@@ -2068,10 +2067,10 @@
      "latin": "Larix laricina",
      "abundance": 1,
      "wood": [
-      "minecraft:spruce_log"
+      "elysium_flora:larch_log"
      ],
      "leaves": [
-      "minecraft:birch_leaves"
+      "elysium_flora:larch_leaves"
      ]
     },
     {
@@ -2108,10 +2107,10 @@
      "latin": "Abies balsamea",
      "abundance": 6,
      "wood": [
-      "elysium_flora:thin_spruce_log"
+      "elysium_flora:thin_fir_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:fir_leaves"
      ]
     },
     {
@@ -2121,7 +2120,7 @@
      "latin": "Picea rubens",
      "abundance": 5,
      "wood": [
-      "elysium_flora:thin_acacia_log",
+      "elysium_flora:thin_dead_log",
       "elysium_flora:thin_spruce_log",
       "minecraft:spruce_log",
       "minecraft:spruce_wood"
@@ -2171,8 +2170,8 @@
      "latin": "Betula papyrifera",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_acacia_log",
       "elysium_flora:thin_birch_log",
+      "elysium_flora:thin_dead_log",
       "minecraft:birch_wood"
      ],
      "leaves": [
@@ -2217,12 +2216,12 @@
      "latin": "Acer rubrum",
      "abundance": 0.5,
      "wood": [
-      "elysium_flora:thin_oak_log",
-      "minecraft:oak_log",
-      "minecraft:oak_wood"
+      "elysium_flora:thin_maple_log",
+      "wilderwild:maple_log",
+      "wilderwild:maple_wood"
      ],
      "leaves": [
-      "minecraft:dark_oak_leaves"
+      "elysium_flora:red_maple_leaves"
      ]
     },
     {
@@ -2379,13 +2378,13 @@
      "latin": "Acer saccharum",
      "abundance": 1.5,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_oak_log",
-      "minecraft:oak_log",
-      "minecraft:oak_wood"
+      "elysium_flora:thin_dead_log",
+      "elysium_flora:thin_maple_log",
+      "wilderwild:maple_log",
+      "wilderwild:maple_wood"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "elysium_flora:maple_leaves"
      ]
     },
     {
@@ -2395,8 +2394,8 @@
      "latin": "Juniperus virginiana",
      "abundance": 1.2,
      "wood": [
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "wilderwild:cypress_log",
+      "wilderwild:cypress_wood"
      ],
      "leaves": [
       "wilderwild:cypress_leaves"
@@ -2518,9 +2517,9 @@
      "latin": "Taxodium distichum",
      "abundance": 4.5,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "elysium_flora:thin_cypress_log",
+      "wilderwild:cypress_log",
+      "wilderwild:cypress_wood"
      ],
      "leaves": [
       "biomesoplenty:cypress_leaves"
@@ -2548,8 +2547,8 @@
      "latin": "Taxodium distichum (salt-killed)",
      "abundance": 0.8,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "minecraft:acacia_wood"
+      "biomesoplenty:dead_wood",
+      "elysium_flora:thin_dead_log"
      ],
      "leaves": []
     },
@@ -2640,11 +2639,8 @@
      "text": "Low fans on toothed stalks, spreading from trunks that creep along the ground. It is very slow and can be centuries old.",
      "latin": "Serenoa repens",
      "abundance": 1,
-     "wood": [
-      "minecraft:jungle_wood"
-     ],
-     "leaves": [
-      "biomesoplenty:palm_leaves"
+     "blocks": [
+      "elysium_flora:palmetto"
      ]
     },
     {
@@ -2692,12 +2688,12 @@
      "latin": "Acer rubrum",
      "abundance": 1.4,
      "wood": [
-      "elysium_flora:thin_oak_log",
-      "minecraft:oak_log",
-      "minecraft:oak_wood"
+      "elysium_flora:thin_maple_log",
+      "wilderwild:maple_log",
+      "wilderwild:maple_wood"
      ],
      "leaves": [
-      "minecraft:dark_oak_leaves"
+      "elysium_flora:red_maple_leaves"
      ]
     },
     {
@@ -2707,13 +2703,13 @@
      "latin": "Acer saccharum",
      "abundance": 2.5,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_oak_log",
-      "minecraft:oak_log",
-      "minecraft:oak_wood"
+      "elysium_flora:thin_dead_log",
+      "elysium_flora:thin_maple_log",
+      "wilderwild:maple_log",
+      "wilderwild:maple_wood"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "elysium_flora:maple_leaves"
      ]
     },
     {
@@ -2723,8 +2719,8 @@
      "latin": "Betula papyrifera",
      "abundance": 1.5,
      "wood": [
-      "elysium_flora:thin_acacia_log",
       "elysium_flora:thin_birch_log",
+      "elysium_flora:thin_dead_log",
       "minecraft:birch_wood"
      ],
      "leaves": [
@@ -2738,7 +2734,7 @@
      "latin": "Picea rubens",
      "abundance": 5,
      "wood": [
-      "elysium_flora:thin_acacia_log",
+      "elysium_flora:thin_dead_log",
       "elysium_flora:thin_spruce_log",
       "minecraft:spruce_log",
       "minecraft:spruce_wood"
@@ -2792,12 +2788,12 @@
      "latin": "Fagus grandifolia",
      "abundance": 1.2,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "terrestria:cypress_log",
-      "terrestria:cypress_wood"
+      "elysium_flora:beech_log",
+      "elysium_flora:beech_wood",
+      "elysium_flora:thin_beech_log"
      ],
      "leaves": [
-      "minecraft:oak_leaves"
+      "elysium_flora:beech_leaves"
      ]
     },
     {
@@ -2862,10 +2858,10 @@
      "latin": "Pinus strobus",
      "abundance": 0.6,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_dead_log",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
       "biomesoplenty:pine_leaves"
@@ -2930,7 +2926,7 @@
      "latin": "Quercus alba",
      "abundance": 2.0,
      "wood": [
-      "elysium_flora:thin_acacia_log",
+      "elysium_flora:thin_dead_log",
       "elysium_flora:thin_oak_log",
       "minecraft:oak_log",
       "minecraft:oak_wood"
@@ -2946,11 +2942,11 @@
      "latin": "Pinus rigida",
      "abundance": 1.2,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -2998,10 +2994,10 @@
      "latin": "Acer rubrum",
      "abundance": 2.4,
      "wood": [
-      "minecraft:oak_log"
+      "wilderwild:maple_log"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "elysium_flora:red_maple_leaves"
      ]
     },
     {
@@ -3097,10 +3093,10 @@
      "latin": "Juniperus virginiana",
      "abundance": 3.0,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "elysium_flora:thin_cypress_log",
+      "elysium_flora:thin_dead_log",
+      "wilderwild:cypress_log",
+      "wilderwild:cypress_wood"
      ],
      "leaves": [
       "wilderwild:cypress_leaves"
@@ -3113,9 +3109,9 @@
      "latin": "Pinus echinata",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
       "biomesoplenty:pine_leaves"
@@ -3208,7 +3204,7 @@
      "latin": "Quercus stellata",
      "abundance": 1.5,
      "wood": [
-      "elysium_flora:thin_acacia_log",
+      "elysium_flora:thin_dead_log",
       "elysium_flora:thin_oak_log",
       "minecraft:oak_log",
       "minecraft:oak_wood"
@@ -3332,9 +3328,9 @@
      "latin": "Pinus echinata",
      "abundance": 4,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
       "biomesoplenty:pine_leaves"
@@ -3446,9 +3442,9 @@
      "latin": "Juniperus virginiana",
      "abundance": 0.6,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_wood"
+      "elysium_flora:thin_cypress_log",
+      "elysium_flora:thin_dead_log",
+      "wilderwild:cypress_wood"
      ],
      "leaves": [
       "wilderwild:cypress_leaves"
@@ -3512,13 +3508,13 @@
      "latin": "Acer saccharum",
      "abundance": 4,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_oak_log",
-      "minecraft:oak_log",
-      "minecraft:oak_wood"
+      "elysium_flora:thin_dead_log",
+      "elysium_flora:thin_maple_log",
+      "wilderwild:maple_log",
+      "wilderwild:maple_wood"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "elysium_flora:maple_leaves"
      ]
     },
     {
@@ -3528,12 +3524,12 @@
      "latin": "Fagus grandifolia",
      "abundance": 3,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "terrestria:cypress_log",
-      "terrestria:cypress_wood"
+      "elysium_flora:beech_log",
+      "elysium_flora:beech_wood",
+      "elysium_flora:thin_beech_log"
      ],
      "leaves": [
-      "minecraft:oak_leaves"
+      "elysium_flora:beech_leaves"
      ]
     },
     {
@@ -3711,7 +3707,7 @@
      "latin": "Quercus macrocarpa",
      "abundance": 5,
      "wood": [
-      "elysium_flora:thin_acacia_log",
+      "elysium_flora:thin_dead_log",
       "elysium_flora:thin_oak_log",
       "minecraft:oak_log",
       "minecraft:oak_wood"
@@ -3819,13 +3815,13 @@
      "latin": "Acer saccharum",
      "abundance": 1.5,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_oak_log",
-      "minecraft:oak_log",
-      "minecraft:oak_wood"
+      "elysium_flora:thin_dead_log",
+      "elysium_flora:thin_maple_log",
+      "wilderwild:maple_log",
+      "wilderwild:maple_wood"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "elysium_flora:maple_leaves"
      ]
     },
     {
@@ -3882,12 +3878,12 @@
      "latin": "Populus tremuloides",
      "abundance": 0.8,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_birch_log",
-      "minecraft:birch_wood"
+      "elysium_flora:aspen_wood",
+      "elysium_flora:thin_aspen_log",
+      "elysium_flora:thin_dead_log"
      ],
      "leaves": [
-      "minecraft:birch_leaves"
+      "elysium_flora:aspen_leaves"
      ]
     },
     {
@@ -3941,8 +3937,8 @@
      "latin": "Betula papyrifera",
      "abundance": 0.5,
      "wood": [
-      "elysium_flora:thin_acacia_log",
       "elysium_flora:thin_birch_log",
+      "elysium_flora:thin_dead_log",
       "minecraft:birch_wood"
      ],
      "leaves": [
@@ -3986,10 +3982,10 @@
      "latin": "Pinus strobus",
      "abundance": 0.3,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_dead_log",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
       "biomesoplenty:pine_leaves"
@@ -4018,10 +4014,10 @@
      "latin": "Pinus strobus",
      "abundance": 0.9,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_dead_log",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
       "biomesoplenty:pine_leaves"
@@ -4034,14 +4030,12 @@
      "latin": "Pinus resinosa",
      "abundance": 1.1,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "minecraft:spruce_log",
-      "terrestria:redwood_log",
-      "terrestria:redwood_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
-      "biomesoplenty:pine_leaves",
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -4051,8 +4045,8 @@
      "latin": "Betula papyrifera",
      "abundance": 1.6,
      "wood": [
-      "elysium_flora:thin_acacia_log",
       "elysium_flora:thin_birch_log",
+      "elysium_flora:thin_dead_log",
       "minecraft:birch_wood"
      ],
      "leaves": [
@@ -4107,13 +4101,13 @@
      "latin": "Acer saccharum",
      "abundance": 2,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_oak_log",
-      "minecraft:oak_log",
-      "minecraft:oak_wood"
+      "elysium_flora:thin_dead_log",
+      "elysium_flora:thin_maple_log",
+      "wilderwild:maple_log",
+      "wilderwild:maple_wood"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "elysium_flora:maple_leaves"
      ]
     },
     {
@@ -4123,12 +4117,12 @@
      "latin": "Populus tremuloides",
      "abundance": 1.8,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_birch_log",
-      "minecraft:birch_wood"
+      "elysium_flora:aspen_wood",
+      "elysium_flora:thin_aspen_log",
+      "elysium_flora:thin_dead_log"
      ],
      "leaves": [
-      "minecraft:birch_leaves"
+      "elysium_flora:aspen_leaves"
      ]
     },
     {
@@ -4204,7 +4198,7 @@
      "latin": "Picea mariana",
      "abundance": 0.8,
      "wood": [
-      "elysium_flora:thin_acacia_log",
+      "elysium_flora:thin_dead_log",
       "elysium_flora:thin_spruce_log"
      ],
      "leaves": [
@@ -4218,12 +4212,12 @@
      "latin": "Acer rubrum",
      "abundance": 0.8,
      "wood": [
-      "elysium_flora:thin_oak_log",
-      "minecraft:oak_log",
-      "minecraft:oak_wood"
+      "elysium_flora:thin_maple_log",
+      "wilderwild:maple_log",
+      "wilderwild:maple_wood"
      ],
      "leaves": [
-      "minecraft:dark_oak_leaves"
+      "elysium_flora:red_maple_leaves"
      ]
     },
     {
@@ -4246,11 +4240,11 @@
      "latin": "Pinus banksiana",
      "abundance": 0.7,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_spruce_log"
+      "elysium_flora:thin_dead_log",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -4273,10 +4267,10 @@
      "latin": "Larix laricina",
      "abundance": 0.6,
      "wood": [
-      "minecraft:spruce_log"
+      "elysium_flora:larch_log"
      ],
      "leaves": [
-      "minecraft:birch_leaves"
+      "elysium_flora:larch_leaves"
      ]
     },
     {
@@ -4358,9 +4352,9 @@
      "latin": "Pinus ponderosa",
      "abundance": 7,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "terrestria:redwood_log",
-      "terrestria:redwood_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
       "biomesoplenty:pine_leaves"
@@ -4386,12 +4380,12 @@
      "latin": "Populus tremuloides",
      "abundance": 4.5,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_birch_log",
-      "minecraft:birch_wood"
+      "elysium_flora:aspen_wood",
+      "elysium_flora:thin_aspen_log",
+      "elysium_flora:thin_dead_log"
      ],
      "leaves": [
-      "minecraft:birch_leaves"
+      "elysium_flora:aspen_leaves"
      ]
     },
     {
@@ -4442,12 +4436,12 @@
      "latin": "Pseudotsuga menziesii var. glauca",
      "abundance": 2.2,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:fir_log",
+      "biomesoplenty:fir_wood",
+      "elysium_flora:thin_fir_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:fir_leaves"
      ]
     },
     {
@@ -4482,11 +4476,11 @@
      "latin": "Pinus edulis",
      "abundance": 1.5,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -4509,10 +4503,10 @@
      "latin": "Juniperus deppeana",
      "abundance": 1,
      "wood": [
-      "minecraft:spruce_log"
+      "wilderwild:cypress_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "terrestria:cypress_leaves"
      ]
     },
     {
@@ -4533,10 +4527,10 @@
      "latin": "Abies lasiocarpa",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_spruce_log"
+      "elysium_flora:thin_fir_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:fir_leaves"
      ]
     },
     {
@@ -4546,9 +4540,9 @@
      "latin": "Juniperus osteosperma",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_oak_log",
-      "minecraft:oak_wood"
+      "elysium_flora:thin_cypress_log",
+      "elysium_flora:thin_dead_log",
+      "wilderwild:cypress_wood"
      ],
      "leaves": [
       "wilderwild:cypress_leaves"
@@ -4616,10 +4610,10 @@
      "latin": "Cupressus arizonica",
      "abundance": 0.2,
      "wood": [
-      "minecraft:spruce_log"
+      "wilderwild:cypress_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:cypress_leaves"
      ]
     }
    ]
@@ -4635,11 +4629,11 @@
      "latin": "Pinus rigida",
      "abundance": 6,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -4649,9 +4643,9 @@
      "latin": "Chamaecyparis thyoides",
      "abundance": 1.5,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "elysium_flora:thin_cypress_log",
+      "wilderwild:cypress_log",
+      "wilderwild:cypress_wood"
      ],
      "leaves": [
       "wilderwild:cypress_leaves"
@@ -4787,9 +4781,9 @@
      "latin": "Pinus ponderosa",
      "abundance": 3,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "terrestria:redwood_log",
-      "terrestria:redwood_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
       "biomesoplenty:pine_leaves"
@@ -4802,12 +4796,12 @@
      "latin": "Larix occidentalis",
      "abundance": 2,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "terrestria:redwood_log",
-      "terrestria:redwood_wood"
+      "elysium_flora:larch_log",
+      "elysium_flora:larch_wood",
+      "elysium_flora:thin_larch_log"
      ],
      "leaves": [
-      "minecraft:birch_leaves"
+      "elysium_flora:larch_leaves"
      ]
     },
     {
@@ -4817,12 +4811,12 @@
      "latin": "Pseudotsuga menziesii var. glauca",
      "abundance": 2,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:fir_log",
+      "biomesoplenty:fir_wood",
+      "elysium_flora:thin_fir_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:fir_leaves"
      ]
     },
     {
@@ -4876,11 +4870,11 @@
      "latin": "Pinus contorta var. latifolia",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "minecraft:acacia_wood"
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -4955,9 +4949,9 @@
      "latin": "Juniperus occidentalis",
      "abundance": 0.3,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_oak_log",
-      "minecraft:oak_wood"
+      "elysium_flora:thin_cypress_log",
+      "elysium_flora:thin_dead_log",
+      "wilderwild:cypress_wood"
      ],
      "leaves": [
       "wilderwild:cypress_leaves"
@@ -4976,9 +4970,9 @@
      "latin": "Tsuga heterophylla",
      "abundance": 4,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "elysium_flora:thin_hemlock_log",
+      "terrestria:hemlock_log",
+      "terrestria:hemlock_wood"
      ],
      "leaves": [
       "terrestria:hemlock_leaves"
@@ -4991,7 +4985,7 @@
      "latin": "Thuja plicata",
      "abundance": 3,
      "wood": [
-      "elysium_flora:thin_acacia_log",
+      "elysium_flora:thin_dead_log",
       "elysium_flora:thin_jungle_log",
       "terrestria:redwood_log",
       "terrestria:redwood_wood"
@@ -5007,9 +5001,9 @@
      "latin": "Pseudotsuga menziesii var. menziesii",
      "abundance": 2,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:fir_log",
+      "biomesoplenty:fir_wood",
+      "elysium_flora:thin_fir_log"
      ],
      "leaves": [
       "biomesoplenty:fir_leaves"
@@ -5095,10 +5089,10 @@
      "latin": "Acer circinatum",
      "abundance": 1,
      "wood": [
-      "minecraft:oak_log"
+      "wilderwild:maple_log"
      ],
      "leaves": [
-      "minecraft:acacia_leaves"
+      "elysium_flora:maple_leaves"
      ]
     },
     {
@@ -5171,12 +5165,12 @@
      "latin": "Acer macrophyllum",
      "abundance": 1.2,
      "wood": [
-      "elysium_flora:thin_oak_log",
-      "minecraft:oak_log",
-      "minecraft:oak_wood"
+      "elysium_flora:thin_maple_log",
+      "wilderwild:maple_log",
+      "wilderwild:maple_wood"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "elysium_flora:maple_leaves"
      ]
     },
     {
@@ -5186,9 +5180,9 @@
      "latin": "Tsuga heterophylla",
      "abundance": 3,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "elysium_flora:thin_hemlock_log",
+      "terrestria:hemlock_log",
+      "terrestria:hemlock_wood"
      ],
      "leaves": [
       "terrestria:hemlock_leaves"
@@ -5259,9 +5253,9 @@
      "latin": "Pseudotsuga menziesii var. menziesii",
      "abundance": 2,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:fir_log",
+      "biomesoplenty:fir_wood",
+      "elysium_flora:thin_fir_log"
      ],
      "leaves": [
       "biomesoplenty:fir_leaves"
@@ -5274,7 +5268,7 @@
      "latin": "Thuja plicata",
      "abundance": 2,
      "wood": [
-      "elysium_flora:thin_acacia_log",
+      "elysium_flora:thin_dead_log",
       "elysium_flora:thin_jungle_log",
       "terrestria:redwood_log",
       "terrestria:redwood_wood"
@@ -5300,10 +5294,10 @@
      "latin": "Acer circinatum",
      "abundance": 1,
      "wood": [
-      "minecraft:oak_log"
+      "wilderwild:maple_log"
      ],
      "leaves": [
-      "minecraft:acacia_leaves"
+      "elysium_flora:maple_leaves"
      ]
     },
     {
@@ -5351,9 +5345,9 @@
      "latin": "Pseudotsuga menziesii var. menziesii",
      "abundance": 4,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:fir_log",
+      "biomesoplenty:fir_wood",
+      "elysium_flora:thin_fir_log"
      ],
      "leaves": [
       "biomesoplenty:fir_leaves"
@@ -5366,9 +5360,9 @@
      "latin": "Tsuga heterophylla",
      "abundance": 3,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "elysium_flora:thin_hemlock_log",
+      "terrestria:hemlock_log",
+      "terrestria:hemlock_wood"
      ],
      "leaves": [
       "terrestria:hemlock_leaves"
@@ -5391,10 +5385,10 @@
      "latin": "Acer circinatum",
      "abundance": 1,
      "wood": [
-      "minecraft:oak_log"
+      "wilderwild:maple_log"
      ],
      "leaves": [
-      "minecraft:acacia_leaves"
+      "elysium_flora:maple_leaves"
      ]
     },
     {
@@ -5448,11 +5442,11 @@
      "latin": "Pinus contorta var. latifolia",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "minecraft:acacia_wood"
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -5473,10 +5467,10 @@
      "latin": "Abies lasiocarpa",
      "abundance": 1,
      "wood": [
-      "minecraft:spruce_log"
+      "biomesoplenty:fir_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:fir_leaves"
      ]
     },
     {
@@ -5497,7 +5491,7 @@
      "latin": "Thuja plicata",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_acacia_log",
+      "elysium_flora:thin_dead_log",
       "elysium_flora:thin_jungle_log",
       "terrestria:redwood_log",
       "terrestria:redwood_wood"
@@ -5558,9 +5552,9 @@
      "latin": "Pinus lambertiana",
      "abundance": 0.3,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
       "biomesoplenty:pine_leaves"
@@ -5593,10 +5587,10 @@
      "latin": "Abies lasiocarpa",
      "abundance": 2.5,
      "wood": [
-      "elysium_flora:thin_spruce_log"
+      "elysium_flora:thin_fir_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:fir_leaves"
      ]
     },
     {
@@ -5606,11 +5600,11 @@
      "latin": "Pinus contorta var. latifolia",
      "abundance": 2.5,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "minecraft:acacia_wood"
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -5620,12 +5614,12 @@
      "latin": "Populus tremuloides",
      "abundance": 3.2,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_birch_log",
-      "minecraft:birch_wood"
+      "elysium_flora:aspen_wood",
+      "elysium_flora:thin_aspen_log",
+      "elysium_flora:thin_dead_log"
      ],
      "leaves": [
-      "minecraft:birch_leaves"
+      "elysium_flora:aspen_leaves"
      ]
     },
     {
@@ -5635,9 +5629,9 @@
      "latin": "Pinus ponderosa",
      "abundance": 1.5,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "terrestria:redwood_log",
-      "terrestria:redwood_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
       "biomesoplenty:pine_leaves"
@@ -5650,12 +5644,12 @@
      "latin": "Pseudotsuga menziesii var. glauca",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:fir_log",
+      "biomesoplenty:fir_wood",
+      "elysium_flora:thin_fir_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:fir_leaves"
      ]
     },
     {
@@ -5699,10 +5693,10 @@
      "latin": "Juniperus communis",
      "abundance": 1,
      "wood": [
-      "minecraft:spruce_log"
+      "wilderwild:cypress_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "wilderwild:cypress_leaves"
      ]
     },
     {
@@ -5736,11 +5730,11 @@
      "latin": "Pinus edulis",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -5809,9 +5803,9 @@
      "latin": "Pinus ponderosa",
      "abundance": 8,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "terrestria:redwood_log",
-      "terrestria:redwood_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
       "biomesoplenty:pine_leaves"
@@ -5824,12 +5818,12 @@
      "latin": "Larix occidentalis",
      "abundance": 0.5,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "terrestria:redwood_log",
-      "terrestria:redwood_wood"
+      "elysium_flora:larch_log",
+      "elysium_flora:larch_wood",
+      "elysium_flora:thin_larch_log"
      ],
      "leaves": [
-      "minecraft:birch_leaves"
+      "elysium_flora:larch_leaves"
      ]
     },
     {
@@ -5860,12 +5854,12 @@
      "latin": "Pseudotsuga menziesii var. glauca",
      "abundance": 1.2,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:fir_log",
+      "biomesoplenty:fir_wood",
+      "elysium_flora:thin_fir_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:fir_leaves"
      ]
     },
     {
@@ -5908,11 +5902,11 @@
      "latin": "Pinus contorta var. latifolia",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "minecraft:acacia_wood"
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -5922,9 +5916,9 @@
      "latin": "Juniperus occidentalis",
      "abundance": 0.6,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_oak_log",
-      "minecraft:oak_wood"
+      "elysium_flora:thin_cypress_log",
+      "elysium_flora:thin_dead_log",
+      "wilderwild:cypress_wood"
      ],
      "leaves": [
       "wilderwild:cypress_leaves"
@@ -5954,9 +5948,10 @@
      "latin": "Pinus longaeva",
      "abundance": 1.5,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "minecraft:acacia_log",
-      "minecraft:acacia_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_dead_log",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
       "biomesoplenty:pine_leaves"
@@ -5980,11 +5975,11 @@
      "latin": "Pinus monophylla",
      "abundance": 4,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -5994,9 +5989,9 @@
      "latin": "Juniperus osteosperma",
      "abundance": 3,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_oak_log",
-      "minecraft:oak_wood"
+      "elysium_flora:thin_cypress_log",
+      "elysium_flora:thin_dead_log",
+      "wilderwild:cypress_wood"
      ],
      "leaves": [
       "wilderwild:cypress_leaves"
@@ -6019,12 +6014,12 @@
      "latin": "Populus tremuloides",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_birch_log",
-      "minecraft:birch_wood"
+      "elysium_flora:aspen_wood",
+      "elysium_flora:thin_aspen_log",
+      "elysium_flora:thin_dead_log"
      ],
      "leaves": [
-      "minecraft:birch_leaves"
+      "elysium_flora:aspen_leaves"
      ]
     },
     {
@@ -6057,11 +6052,11 @@
      "latin": "Pinus contorta var. latifolia",
      "abundance": 0.5,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "minecraft:acacia_wood"
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -6071,7 +6066,7 @@
      "latin": "Arctostaphylos glauca",
      "abundance": 0.4,
      "wood": [
-      "elysium_flora:thin_acacia_log",
+      "elysium_flora:thin_dead_log",
       "elysium_flora:thin_mangrove_log",
       "minecraft:mangrove_wood"
      ],
@@ -6114,9 +6109,9 @@
      "latin": "Pseudotsuga menziesii var. menziesii",
      "abundance": 4,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:fir_log",
+      "biomesoplenty:fir_wood",
+      "elysium_flora:thin_fir_log"
      ],
      "leaves": [
       "biomesoplenty:fir_leaves"
@@ -6142,7 +6137,7 @@
      "latin": "Arctostaphylos glauca",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_acacia_log",
+      "elysium_flora:thin_dead_log",
       "elysium_flora:thin_mangrove_log",
       "minecraft:mangrove_wood"
      ],
@@ -6157,9 +6152,9 @@
      "latin": "Pinus ponderosa",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "terrestria:redwood_log",
-      "terrestria:redwood_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
       "biomesoplenty:pine_leaves"
@@ -6205,9 +6200,9 @@
      "latin": "Pinus lambertiana",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
       "biomesoplenty:pine_leaves"
@@ -6281,7 +6276,7 @@
      "latin": "Quercus garryana",
      "abundance": 0.6,
      "wood": [
-      "elysium_flora:thin_acacia_log",
+      "elysium_flora:thin_oak_log",
       "minecraft:oak_log",
       "minecraft:oak_wood"
      ],
@@ -6323,9 +6318,9 @@
      "latin": "Tsuga heterophylla",
      "abundance": 3,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "elysium_flora:thin_hemlock_log",
+      "terrestria:hemlock_log",
+      "terrestria:hemlock_wood"
      ],
      "leaves": [
       "terrestria:hemlock_leaves"
@@ -6338,9 +6333,9 @@
      "latin": "Pseudotsuga menziesii var. menziesii",
      "abundance": 3,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:fir_log",
+      "biomesoplenty:fir_wood",
+      "elysium_flora:thin_fir_log"
      ],
      "leaves": [
       "biomesoplenty:fir_leaves"
@@ -6353,12 +6348,12 @@
      "latin": "Larix occidentalis",
      "abundance": 0.6,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "terrestria:redwood_log",
-      "terrestria:redwood_wood"
+      "elysium_flora:larch_log",
+      "elysium_flora:larch_wood",
+      "elysium_flora:thin_larch_log"
      ],
      "leaves": [
-      "minecraft:birch_leaves"
+      "elysium_flora:larch_leaves"
      ]
     },
     {
@@ -6368,10 +6363,10 @@
      "latin": "Acer circinatum",
      "abundance": 0.6,
      "wood": [
-      "minecraft:oak_log"
+      "wilderwild:maple_log"
      ],
      "leaves": [
-      "minecraft:acacia_leaves"
+      "elysium_flora:maple_leaves"
      ]
     },
     {
@@ -6403,10 +6398,10 @@
      "latin": "Abies lasiocarpa",
      "abundance": 2,
      "wood": [
-      "minecraft:spruce_log"
+      "biomesoplenty:fir_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:fir_leaves"
      ]
     },
     {
@@ -6437,11 +6432,11 @@
      "latin": "Pinus contorta var. latifolia",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "minecraft:acacia_wood"
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -6473,7 +6468,7 @@
      "latin": "Thuja plicata",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_acacia_log",
+      "elysium_flora:thin_dead_log",
       "elysium_flora:thin_jungle_log",
       "terrestria:redwood_log",
       "terrestria:redwood_wood"
@@ -6539,7 +6534,7 @@
      "latin": "Sequoia sempervirens",
      "abundance": 6,
      "wood": [
-      "elysium_flora:thin_jungle_log",
+      "elysium_flora:thin_redwood_log",
       "terrestria:redwood_log",
       "terrestria:redwood_wood"
      ],
@@ -6578,9 +6573,9 @@
      "latin": "Pseudotsuga menziesii var. menziesii",
      "abundance": 2,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:fir_log",
+      "biomesoplenty:fir_wood",
+      "elysium_flora:thin_fir_log"
      ],
      "leaves": [
       "biomesoplenty:fir_leaves"
@@ -6638,12 +6633,12 @@
      "latin": "Acer macrophyllum",
      "abundance": 0.5,
      "wood": [
-      "elysium_flora:thin_oak_log",
-      "minecraft:oak_log",
-      "minecraft:oak_wood"
+      "elysium_flora:thin_maple_log",
+      "wilderwild:maple_log",
+      "wilderwild:maple_wood"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "elysium_flora:maple_leaves"
      ]
     },
     {
@@ -6653,10 +6648,10 @@
      "latin": "Acer circinatum",
      "abundance": 0.5,
      "wood": [
-      "minecraft:oak_log"
+      "wilderwild:maple_log"
      ],
      "leaves": [
-      "minecraft:acacia_leaves"
+      "elysium_flora:maple_leaves"
      ]
     },
     {
@@ -6715,12 +6710,12 @@
      "latin": "Larix occidentalis",
      "abundance": 2.5,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "terrestria:redwood_log",
-      "terrestria:redwood_wood"
+      "elysium_flora:larch_log",
+      "elysium_flora:larch_wood",
+      "elysium_flora:thin_larch_log"
      ],
      "leaves": [
-      "minecraft:birch_leaves"
+      "elysium_flora:larch_leaves"
      ]
     },
     {
@@ -6730,12 +6725,12 @@
      "latin": "Pinus monticola",
      "abundance": 1.5,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -6785,12 +6780,12 @@
      "latin": "Pseudotsuga menziesii var. glauca",
      "abundance": 3,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:fir_log",
+      "biomesoplenty:fir_wood",
+      "elysium_flora:thin_fir_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:fir_leaves"
      ]
     },
     {
@@ -6800,11 +6795,11 @@
      "latin": "Pinus contorta var. latifolia",
      "abundance": 2,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "minecraft:acacia_wood"
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -6828,10 +6823,10 @@
      "latin": "Abies lasiocarpa",
      "abundance": 1.2,
      "wood": [
-      "minecraft:spruce_log"
+      "biomesoplenty:fir_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:fir_leaves"
      ]
     },
     {
@@ -6841,7 +6836,7 @@
      "latin": "Thuja plicata",
      "abundance": 1.2,
      "wood": [
-      "elysium_flora:thin_acacia_log",
+      "elysium_flora:thin_dead_log",
       "elysium_flora:thin_jungle_log",
       "terrestria:redwood_log",
       "terrestria:redwood_wood"
@@ -6868,10 +6863,10 @@
      "latin": "Salix boothii",
      "abundance": 1,
      "wood": [
-      "minecraft:mangrove_log"
+      "biomesoplenty:willow_log"
      ],
      "leaves": [
-      "minecraft:mangrove_leaves"
+      "biomesoplenty:willow_leaves"
      ]
     },
     {
@@ -6891,9 +6886,9 @@
      "latin": "Tsuga heterophylla",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "elysium_flora:thin_hemlock_log",
+      "terrestria:hemlock_log",
+      "terrestria:hemlock_wood"
      ],
      "leaves": [
       "terrestria:hemlock_leaves"
@@ -6916,9 +6911,9 @@
      "latin": "Pinus ponderosa",
      "abundance": 0.8,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "terrestria:redwood_log",
-      "terrestria:redwood_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
       "biomesoplenty:pine_leaves"
@@ -6962,12 +6957,12 @@
      "latin": "Populus tremuloides",
      "abundance": 0.3,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_birch_log",
-      "minecraft:birch_wood"
+      "elysium_flora:aspen_wood",
+      "elysium_flora:thin_aspen_log",
+      "elysium_flora:thin_dead_log"
      ],
      "leaves": [
-      "minecraft:birch_leaves"
+      "elysium_flora:aspen_leaves"
      ]
     }
    ]
@@ -6983,9 +6978,9 @@
      "latin": "Pinus ponderosa",
      "abundance": 4,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "terrestria:redwood_log",
-      "terrestria:redwood_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
       "biomesoplenty:pine_leaves"
@@ -6998,12 +6993,12 @@
      "latin": "Pseudotsuga menziesii var. glauca",
      "abundance": 3,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:fir_log",
+      "biomesoplenty:fir_wood",
+      "elysium_flora:thin_fir_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:fir_leaves"
      ]
     },
     {
@@ -7078,12 +7073,12 @@
      "latin": "Larix occidentalis",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "terrestria:redwood_log",
-      "terrestria:redwood_wood"
+      "elysium_flora:larch_log",
+      "elysium_flora:larch_wood",
+      "elysium_flora:thin_larch_log"
      ],
      "leaves": [
-      "minecraft:birch_leaves"
+      "elysium_flora:larch_leaves"
      ]
     },
     {
@@ -7093,11 +7088,11 @@
      "latin": "Pinus contorta var. latifolia",
      "abundance": 0.5,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "minecraft:acacia_wood"
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     }
    ]
@@ -7113,12 +7108,12 @@
      "latin": "Pinus taeda",
      "abundance": 5,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -7128,9 +7123,9 @@
      "latin": "Pinus palustris",
      "abundance": 2.5,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
       "biomesoplenty:pine_leaves"
@@ -7168,9 +7163,9 @@
      "latin": "Taxodium distichum",
      "abundance": 2,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "elysium_flora:thin_cypress_log",
+      "wilderwild:cypress_log",
+      "wilderwild:cypress_wood"
      ],
      "leaves": [
       "biomesoplenty:cypress_leaves"
@@ -7274,10 +7269,10 @@
      "latin": "Pinus echinata",
      "abundance": 1,
      "wood": [
-      "minecraft:spruce_log"
+      "biomesoplenty:pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -7319,9 +7314,9 @@
      "latin": "Pseudotsuga menziesii var. menziesii",
      "abundance": 5,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:fir_log",
+      "biomesoplenty:fir_wood",
+      "elysium_flora:thin_fir_log"
      ],
      "leaves": [
       "biomesoplenty:fir_leaves"
@@ -7334,7 +7329,7 @@
      "latin": "Thuja plicata",
      "abundance": 2,
      "wood": [
-      "elysium_flora:thin_acacia_log",
+      "elysium_flora:thin_dead_log",
       "elysium_flora:thin_jungle_log",
       "terrestria:redwood_log",
       "terrestria:redwood_wood"
@@ -7419,9 +7414,9 @@
      "latin": "Tsuga heterophylla",
      "abundance": 2,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "elysium_flora:thin_hemlock_log",
+      "terrestria:hemlock_log",
+      "terrestria:hemlock_wood"
      ],
      "leaves": [
       "terrestria:hemlock_leaves"
@@ -7434,12 +7429,12 @@
      "latin": "Acer macrophyllum",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_oak_log",
-      "minecraft:oak_log",
-      "minecraft:oak_wood"
+      "elysium_flora:thin_maple_log",
+      "wilderwild:maple_log",
+      "wilderwild:maple_wood"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "elysium_flora:maple_leaves"
      ]
     },
     {
@@ -7460,10 +7455,10 @@
      "latin": "Acer circinatum",
      "abundance": 1,
      "wood": [
-      "minecraft:oak_log"
+      "wilderwild:maple_log"
      ],
      "leaves": [
-      "minecraft:acacia_leaves"
+      "elysium_flora:maple_leaves"
      ]
     },
     {
@@ -7494,7 +7489,7 @@
      "latin": "Quercus garryana",
      "abundance": 0.4,
      "wood": [
-      "elysium_flora:thin_acacia_log",
+      "elysium_flora:thin_oak_log",
       "minecraft:oak_log",
       "minecraft:oak_wood"
      ],
@@ -7526,8 +7521,8 @@
      "latin": "Sequoiadendron giganteum",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_jungle_log",
+      "elysium_flora:thin_dead_log",
+      "elysium_flora:thin_redwood_log",
       "terrestria:redwood_log",
       "terrestria:redwood_wood"
      ],
@@ -7542,9 +7537,9 @@
      "latin": "Pinus lambertiana",
      "abundance": 1.5,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
       "biomesoplenty:pine_leaves"
@@ -7557,9 +7552,9 @@
      "latin": "Pinus ponderosa",
      "abundance": 4,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "terrestria:redwood_log",
-      "terrestria:redwood_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
       "biomesoplenty:pine_leaves"
@@ -7572,11 +7567,11 @@
      "latin": "Pinus contorta var. latifolia",
      "abundance": 3,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "minecraft:acacia_wood"
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -7586,7 +7581,7 @@
      "latin": "Arctostaphylos glauca",
      "abundance": 2,
      "wood": [
-      "elysium_flora:thin_acacia_log",
+      "elysium_flora:thin_dead_log",
       "elysium_flora:thin_mangrove_log",
       "minecraft:mangrove_wood"
      ],
@@ -7614,12 +7609,13 @@
      "latin": "Quercus douglasii",
      "abundance": 1.5,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "minecraft:acacia_log",
-      "minecraft:acacia_wood"
+      "elysium_flora:thin_dead_log",
+      "elysium_flora:thin_oak_log",
+      "minecraft:oak_log",
+      "minecraft:oak_wood"
      ],
      "leaves": [
-      "minecraft:acacia_leaves"
+      "minecraft:dark_oak_leaves"
      ]
     },
     {
@@ -7711,11 +7707,11 @@
      "latin": "Pinus contorta var. latifolia",
      "abundance": 12,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "minecraft:acacia_wood"
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -7725,10 +7721,10 @@
      "latin": "Pinus contorta var. latifolia",
      "abundance": 3.5,
      "wood": [
-      "elysium_flora:thin_acacia_log"
+      "elysium_flora:thin_dead_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -7767,10 +7763,10 @@
      "latin": "Salix boothii",
      "abundance": 2,
      "wood": [
-      "minecraft:mangrove_log"
+      "biomesoplenty:willow_log"
      ],
      "leaves": [
-      "minecraft:mangrove_leaves"
+      "biomesoplenty:willow_leaves"
      ]
     },
     {
@@ -7790,10 +7786,10 @@
      "latin": "Abies lasiocarpa",
      "abundance": 2,
      "wood": [
-      "elysium_flora:thin_spruce_log"
+      "elysium_flora:thin_fir_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:fir_leaves"
      ]
     },
     {
@@ -7814,12 +7810,12 @@
      "latin": "Pseudotsuga menziesii var. glauca",
      "abundance": 1.5,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:fir_log",
+      "biomesoplenty:fir_wood",
+      "elysium_flora:thin_fir_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:fir_leaves"
      ]
     },
     {
@@ -7843,12 +7839,12 @@
      "latin": "Populus tremuloides",
      "abundance": 1.5,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_birch_log",
-      "minecraft:birch_wood"
+      "elysium_flora:aspen_wood",
+      "elysium_flora:thin_aspen_log",
+      "elysium_flora:thin_dead_log"
      ],
      "leaves": [
-      "minecraft:birch_leaves"
+      "elysium_flora:aspen_leaves"
      ]
     },
     {
@@ -7916,10 +7912,10 @@
      "latin": "Acer grandidentatum",
      "abundance": 1.5,
      "wood": [
-      "minecraft:oak_log"
+      "wilderwild:maple_log"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "elysium_flora:maple_leaves"
      ]
     },
     {
@@ -7929,12 +7925,12 @@
      "latin": "Pseudotsuga menziesii var. glauca",
      "abundance": 2.5,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:fir_log",
+      "biomesoplenty:fir_wood",
+      "elysium_flora:thin_fir_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:fir_leaves"
      ]
     },
     {
@@ -7958,12 +7954,12 @@
      "latin": "Populus tremuloides",
      "abundance": 4,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_birch_log",
-      "minecraft:birch_wood"
+      "elysium_flora:aspen_wood",
+      "elysium_flora:thin_aspen_log",
+      "elysium_flora:thin_dead_log"
      ],
      "leaves": [
-      "minecraft:birch_leaves"
+      "elysium_flora:aspen_leaves"
      ]
     },
     {
@@ -8025,10 +8021,10 @@
      "latin": "Abies lasiocarpa",
      "abundance": 2,
      "wood": [
-      "elysium_flora:thin_spruce_log"
+      "elysium_flora:thin_fir_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:fir_leaves"
      ]
     },
     {
@@ -8049,9 +8045,9 @@
      "latin": "Juniperus osteosperma",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_oak_log",
-      "minecraft:oak_wood"
+      "elysium_flora:thin_cypress_log",
+      "elysium_flora:thin_dead_log",
+      "wilderwild:cypress_wood"
      ],
      "leaves": [
       "wilderwild:cypress_leaves"
@@ -8064,11 +8060,11 @@
      "latin": "Pinus contorta var. latifolia",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "minecraft:acacia_wood"
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -8099,10 +8095,10 @@
      "latin": "Salix boothii",
      "abundance": 0.3,
      "wood": [
-      "minecraft:mangrove_log"
+      "biomesoplenty:willow_log"
      ],
      "leaves": [
-      "minecraft:mangrove_leaves"
+      "biomesoplenty:willow_leaves"
      ]
     },
     {
@@ -8129,7 +8125,7 @@
      "latin": "Picea mariana",
      "abundance": 4,
      "wood": [
-      "elysium_flora:thin_acacia_log",
+      "elysium_flora:thin_dead_log",
       "elysium_flora:thin_spruce_log",
       "minecraft:spruce_log"
      ],
@@ -8144,12 +8140,12 @@
      "latin": "Pinus banksiana",
      "abundance": 3,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log"
+      "biomesoplenty:pine_log",
+      "elysium_flora:thin_dead_log",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -8191,12 +8187,12 @@
      "latin": "Populus tremuloides",
      "abundance": 1.8,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_birch_log",
-      "minecraft:birch_wood"
+      "elysium_flora:aspen_wood",
+      "elysium_flora:thin_aspen_log",
+      "elysium_flora:thin_dead_log"
      ],
      "leaves": [
-      "minecraft:birch_leaves"
+      "elysium_flora:aspen_leaves"
      ]
     },
     {
@@ -8206,8 +8202,8 @@
      "latin": "Betula papyrifera",
      "abundance": 1.4,
      "wood": [
-      "elysium_flora:thin_acacia_log",
       "elysium_flora:thin_birch_log",
+      "elysium_flora:thin_dead_log",
       "minecraft:birch_wood"
      ],
      "leaves": [
@@ -8289,10 +8285,10 @@
      "latin": "Larix laricina",
      "abundance": 0.8,
      "wood": [
-      "minecraft:spruce_log"
+      "elysium_flora:larch_log"
      ],
      "leaves": [
-      "minecraft:birch_leaves"
+      "elysium_flora:larch_leaves"
      ]
     },
     {
@@ -8302,9 +8298,9 @@
      "latin": "Pinus resinosa",
      "abundance": 0.4,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "terrestria:redwood_log",
-      "terrestria:redwood_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
       "biomesoplenty:pine_leaves"
@@ -8317,10 +8313,10 @@
      "latin": "Pinus strobus",
      "abundance": 0.25,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_dead_log",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
       "biomesoplenty:pine_leaves"
@@ -8354,12 +8350,12 @@
      "latin": "Vachellia farnesiana",
      "abundance": 2,
      "wood": [
-      "elysium_flora:thin_oak_log",
-      "minecraft:oak_wood"
+      "elysium_flora:thin_acacia_log",
+      "minecraft:acacia_wood"
      ],
      "leaves": [
       "biomesoplenty:yellow_maple_leaves",
-      "minecraft:mangrove_leaves"
+      "minecraft:acacia_leaves"
      ]
     },
     {
@@ -8369,12 +8365,12 @@
      "latin": "Sabal mexicana",
      "abundance": 0.5,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "minecraft:jungle_log",
-      "minecraft:jungle_wood"
+      "biomesoplenty:palm_log",
+      "biomesoplenty:palm_wood",
+      "elysium_flora:thin_palm_log"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -8517,7 +8513,7 @@
       "minecraft:oak_wood"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "minecraft:dark_oak_leaves"
      ]
     },
     {
@@ -8548,8 +8544,8 @@
      "latin": "Populus fremontii",
      "abundance": 1.5,
      "wood": [
-      "elysium_flora:thin_acacia_log",
       "elysium_flora:thin_birch_log",
+      "elysium_flora:thin_dead_log",
       "minecraft:birch_log",
       "minecraft:birch_wood"
      ],
@@ -8575,10 +8571,10 @@
      "latin": "Salix exigua",
      "abundance": 1,
      "wood": [
-      "minecraft:oak_log"
+      "biomesoplenty:willow_log"
      ],
      "leaves": [
-      "minecraft:oak_leaves"
+      "biomesoplenty:willow_leaves"
      ]
     },
     {
@@ -8605,12 +8601,12 @@
      "latin": "Populus tremuloides",
      "abundance": 6,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_birch_log",
-      "minecraft:birch_wood"
+      "elysium_flora:aspen_wood",
+      "elysium_flora:thin_aspen_log",
+      "elysium_flora:thin_dead_log"
      ],
      "leaves": [
-      "minecraft:birch_leaves"
+      "elysium_flora:aspen_leaves"
      ]
     },
     {
@@ -8633,7 +8629,7 @@
      "latin": "Prunus virginiana",
      "abundance": 1,
      "wood": [
-      "minecraft:oak_log"
+      "minecraft:cherry_log"
      ],
      "leaves": [
       "minecraft:dark_oak_leaves"
@@ -8777,7 +8773,7 @@
      "latin": "Quercus macrocarpa",
      "abundance": 0.1,
      "wood": [
-      "elysium_flora:thin_acacia_log",
+      "elysium_flora:thin_dead_log",
       "elysium_flora:thin_oak_log",
       "minecraft:oak_log",
       "minecraft:oak_wood"
@@ -8799,7 +8795,7 @@
      "latin": "Quercus macrocarpa",
      "abundance": 3,
      "wood": [
-      "elysium_flora:thin_acacia_log",
+      "elysium_flora:thin_dead_log",
       "elysium_flora:thin_oak_log",
       "minecraft:oak_log",
       "minecraft:oak_wood"
@@ -8967,8 +8963,8 @@
      "latin": "Populus deltoides subsp. monilifera",
      "abundance": 0.8,
      "wood": [
-      "elysium_flora:thin_acacia_log",
       "elysium_flora:thin_birch_log",
+      "elysium_flora:thin_dead_log",
       "minecraft:birch_log",
       "minecraft:birch_wood"
      ],
@@ -9037,8 +9033,8 @@
      "latin": "Juniperus virginiana",
      "abundance": 0.4,
      "wood": [
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "wilderwild:cypress_log",
+      "wilderwild:cypress_wood"
      ],
      "leaves": [
       "wilderwild:cypress_leaves"
@@ -9078,7 +9074,7 @@
      "latin": "Quercus macrocarpa",
      "abundance": 3,
      "wood": [
-      "elysium_flora:thin_acacia_log",
+      "elysium_flora:thin_dead_log",
       "elysium_flora:thin_oak_log",
       "minecraft:oak_log",
       "minecraft:oak_wood"
@@ -9150,8 +9146,8 @@
      "latin": "Populus deltoides subsp. monilifera",
      "abundance": 1.5,
      "wood": [
-      "elysium_flora:thin_acacia_log",
       "elysium_flora:thin_birch_log",
+      "elysium_flora:thin_dead_log",
       "minecraft:birch_log",
       "minecraft:birch_wood"
      ],
@@ -9255,8 +9251,8 @@
      "latin": "Juniperus virginiana",
      "abundance": 0.6,
      "wood": [
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "wilderwild:cypress_log",
+      "wilderwild:cypress_wood"
      ],
      "leaves": [
       "wilderwild:cypress_leaves"
@@ -9351,7 +9347,7 @@
      "latin": "Juniperus pinchotii",
      "abundance": 2,
      "wood": [
-      "minecraft:spruce_log"
+      "wilderwild:cypress_log"
      ],
      "leaves": [
       "wilderwild:cypress_leaves"
@@ -9364,8 +9360,8 @@
      "latin": "Populus deltoides subsp. monilifera",
      "abundance": 1.5,
      "wood": [
-      "elysium_flora:thin_acacia_log",
       "elysium_flora:thin_birch_log",
+      "elysium_flora:thin_dead_log",
       "minecraft:birch_log",
       "minecraft:birch_wood"
      ],
@@ -9456,7 +9452,7 @@
      "latin": "Quercus macrocarpa",
      "abundance": 1.5,
      "wood": [
-      "elysium_flora:thin_acacia_log",
+      "elysium_flora:thin_dead_log",
       "elysium_flora:thin_oak_log",
       "minecraft:oak_log",
       "minecraft:oak_wood"
@@ -9497,7 +9493,7 @@
       "minecraft:oak_log"
      ],
      "leaves": [
-      "minecraft:acacia_leaves"
+      "minecraft:dark_oak_leaves"
      ]
     },
     {
@@ -9582,8 +9578,8 @@
      "latin": "Juniperus virginiana",
      "abundance": 0.5,
      "wood": [
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "wilderwild:cypress_log",
+      "wilderwild:cypress_wood"
      ],
      "leaves": [
       "wilderwild:cypress_leaves"
@@ -9612,7 +9608,7 @@
      "latin": "Quercus stellata",
      "abundance": 5.0,
      "wood": [
-      "elysium_flora:thin_acacia_log",
+      "elysium_flora:thin_dead_log",
       "elysium_flora:thin_oak_log",
       "minecraft:oak_log",
       "minecraft:oak_wood"
@@ -9643,8 +9639,8 @@
      "latin": "Juniperus virginiana",
      "abundance": 1.5,
      "wood": [
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "wilderwild:cypress_log",
+      "wilderwild:cypress_wood"
      ],
      "leaves": [
       "wilderwild:cypress_leaves"
@@ -9698,7 +9694,7 @@
      "latin": "Juniperus ashei",
      "abundance": 1.5,
      "wood": [
-      "minecraft:spruce_log"
+      "wilderwild:cypress_log"
      ],
      "leaves": [
       "wilderwild:cypress_leaves"
@@ -9754,12 +9750,12 @@
      "latin": "Ulmus crassifolia",
      "abundance": 0.7,
      "wood": [
-      "elysium_flora:thin_oak_log",
-      "minecraft:oak_log",
-      "minecraft:oak_wood"
+      "elysium_flora:elm_log",
+      "elysium_flora:elm_wood",
+      "elysium_flora:thin_elm_log"
      ],
      "leaves": [
-      "minecraft:mangrove_leaves"
+      "elysium_flora:elm_leaves"
      ]
     },
     {
@@ -9815,8 +9811,8 @@
      "latin": "Populus deltoides subsp. monilifera",
      "abundance": 0.4,
      "wood": [
-      "elysium_flora:thin_acacia_log",
       "elysium_flora:thin_birch_log",
+      "elysium_flora:thin_dead_log",
       "minecraft:birch_log",
       "minecraft:birch_wood"
      ],
@@ -9837,9 +9833,9 @@
      "latin": "Juniperus ashei",
      "abundance": 20,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "elysium_flora:thin_cypress_log",
+      "wilderwild:cypress_log",
+      "wilderwild:cypress_wood"
      ],
      "leaves": [
       "wilderwild:cypress_leaves"
@@ -9867,9 +9863,9 @@
      "latin": "Taxodium distichum",
      "abundance": 2.5,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "elysium_flora:thin_cypress_log",
+      "wilderwild:cypress_log",
+      "wilderwild:cypress_wood"
      ],
      "leaves": [
       "biomesoplenty:cypress_leaves"
@@ -9913,7 +9909,7 @@
       "minecraft:oak_log"
      ],
      "leaves": [
-      "minecraft:acacia_leaves"
+      "minecraft:dark_oak_leaves"
      ]
     },
     {
@@ -10049,12 +10045,12 @@
      "latin": "Ulmus crassifolia",
      "abundance": 0.5,
      "wood": [
-      "elysium_flora:thin_oak_log",
-      "minecraft:oak_log",
-      "minecraft:oak_wood"
+      "elysium_flora:elm_log",
+      "elysium_flora:elm_wood",
+      "elysium_flora:thin_elm_log"
      ],
      "leaves": [
-      "minecraft:mangrove_leaves"
+      "elysium_flora:elm_leaves"
      ]
     }
    ]
@@ -10092,8 +10088,8 @@
      "latin": "Populus deltoides subsp. monilifera",
      "abundance": 1.5,
      "wood": [
-      "elysium_flora:thin_acacia_log",
       "elysium_flora:thin_birch_log",
+      "elysium_flora:thin_dead_log",
       "minecraft:birch_log",
       "minecraft:birch_wood"
      ],
@@ -10131,7 +10127,7 @@
      "latin": "Quercus macrocarpa",
      "abundance": 1.5,
      "wood": [
-      "elysium_flora:thin_acacia_log",
+      "elysium_flora:thin_dead_log",
       "elysium_flora:thin_oak_log",
       "minecraft:oak_log",
       "minecraft:oak_wood"
@@ -10147,12 +10143,12 @@
      "latin": "Ulmus crassifolia",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_oak_log",
-      "minecraft:oak_log",
-      "minecraft:oak_wood"
+      "elysium_flora:elm_log",
+      "elysium_flora:elm_wood",
+      "elysium_flora:thin_elm_log"
      ],
      "leaves": [
-      "minecraft:mangrove_leaves"
+      "elysium_flora:elm_leaves"
      ]
     },
     {
@@ -10293,8 +10289,8 @@
      "latin": "Juniperus virginiana",
      "abundance": 0.3,
      "wood": [
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "wilderwild:cypress_log",
+      "wilderwild:cypress_wood"
      ],
      "leaves": [
       "wilderwild:cypress_leaves"
@@ -10324,12 +10320,12 @@
      "latin": "Pinus taeda",
      "abundance": 4,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -10339,9 +10335,9 @@
      "latin": "Pinus palustris",
      "abundance": 2,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
       "biomesoplenty:pine_leaves"
@@ -10366,9 +10362,9 @@
      "latin": "Taxodium distichum",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "elysium_flora:thin_cypress_log",
+      "wilderwild:cypress_log",
+      "wilderwild:cypress_wood"
      ],
      "leaves": [
       "biomesoplenty:cypress_leaves"
@@ -10455,8 +10451,8 @@
      "latin": "Populus deltoides subsp. monilifera",
      "abundance": 2,
      "wood": [
-      "elysium_flora:thin_acacia_log",
       "elysium_flora:thin_birch_log",
+      "elysium_flora:thin_dead_log",
       "minecraft:birch_log",
       "minecraft:birch_wood"
      ],
@@ -10471,9 +10467,9 @@
      "latin": "Juniperus scopulorum",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_oak_log",
-      "minecraft:oak_wood"
+      "elysium_flora:thin_cypress_log",
+      "elysium_flora:thin_dead_log",
+      "wilderwild:cypress_wood"
      ],
      "leaves": [
       "wilderwild:cypress_leaves"
@@ -10549,10 +10545,10 @@
      "latin": "Salix boothii",
      "abundance": 1.5,
      "wood": [
-      "minecraft:mangrove_log"
+      "biomesoplenty:willow_log"
      ],
      "leaves": [
-      "minecraft:mangrove_leaves"
+      "biomesoplenty:willow_leaves"
      ]
     },
     {
@@ -10562,12 +10558,12 @@
      "latin": "Pseudotsuga menziesii var. glauca",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:fir_log",
+      "biomesoplenty:fir_wood",
+      "elysium_flora:thin_fir_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:fir_leaves"
      ]
     },
     {
@@ -10598,9 +10594,9 @@
      "latin": "Pinus ponderosa",
      "abundance": 0.6,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "terrestria:redwood_log",
-      "terrestria:redwood_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
       "biomesoplenty:pine_leaves"
@@ -10624,12 +10620,12 @@
      "latin": "Populus tremuloides",
      "abundance": 0.5,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_birch_log",
-      "minecraft:birch_wood"
+      "elysium_flora:aspen_wood",
+      "elysium_flora:thin_aspen_log",
+      "elysium_flora:thin_dead_log"
      ],
      "leaves": [
-      "minecraft:birch_leaves"
+      "elysium_flora:aspen_leaves"
      ]
     },
     {
@@ -10639,7 +10635,7 @@
      "latin": "Prunus virginiana",
      "abundance": 0.4,
      "wood": [
-      "minecraft:oak_log"
+      "minecraft:cherry_log"
      ],
      "leaves": [
       "minecraft:dark_oak_leaves"
@@ -10749,8 +10745,8 @@
      "latin": "Populus deltoides subsp. monilifera",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_acacia_log",
       "elysium_flora:thin_birch_log",
+      "elysium_flora:thin_dead_log",
       "minecraft:birch_log",
       "minecraft:birch_wood"
      ],
@@ -10855,8 +10851,8 @@
      "latin": "Populus deltoides subsp. monilifera",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_acacia_log",
       "elysium_flora:thin_birch_log",
+      "elysium_flora:thin_dead_log",
       "minecraft:birch_log",
       "minecraft:birch_wood"
      ],
@@ -10959,7 +10955,7 @@
      "latin": "Quercus macrocarpa",
      "abundance": 2,
      "wood": [
-      "elysium_flora:thin_acacia_log",
+      "elysium_flora:thin_dead_log",
       "elysium_flora:thin_oak_log",
       "minecraft:oak_log",
       "minecraft:oak_wood"
@@ -11015,8 +11011,8 @@
      "latin": "Populus deltoides subsp. monilifera",
      "abundance": 1.5,
      "wood": [
-      "elysium_flora:thin_acacia_log",
       "elysium_flora:thin_birch_log",
+      "elysium_flora:thin_dead_log",
       "minecraft:birch_log",
       "minecraft:birch_wood"
      ],
@@ -11031,12 +11027,12 @@
      "latin": "Populus tremuloides",
      "abundance": 1.2,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_birch_log",
-      "minecraft:birch_wood"
+      "elysium_flora:aspen_wood",
+      "elysium_flora:thin_aspen_log",
+      "elysium_flora:thin_dead_log"
      ],
      "leaves": [
-      "minecraft:birch_leaves"
+      "elysium_flora:aspen_leaves"
      ]
     },
     {
@@ -11077,7 +11073,7 @@
      "latin": "Prunus virginiana",
      "abundance": 1,
      "wood": [
-      "minecraft:oak_log"
+      "minecraft:cherry_log"
      ],
      "leaves": [
       "minecraft:dark_oak_leaves"
@@ -11224,9 +11220,9 @@
      "latin": "Pinus ponderosa",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "terrestria:redwood_log",
-      "terrestria:redwood_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
       "biomesoplenty:pine_leaves"
@@ -11268,9 +11264,9 @@
      "latin": "Pinus palustris",
      "abundance": 8,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
       "biomesoplenty:pine_leaves"
@@ -11282,11 +11278,8 @@
      "text": "A waist-high palm with toothed leaf stalks. Its stems creep along the ground.",
      "latin": "Serenoa repens",
      "abundance": 1,
-     "wood": [
-      "minecraft:jungle_wood"
-     ],
-     "leaves": [
-      "biomesoplenty:palm_leaves"
+     "blocks": [
+      "elysium_flora:palmetto"
      ]
     },
     {
@@ -11349,12 +11342,12 @@
      "latin": "Pinus elliottii",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -11440,12 +11433,12 @@
      "latin": "Ulmus crassifolia",
      "abundance": 3,
      "wood": [
-      "elysium_flora:thin_oak_log",
-      "minecraft:oak_log",
-      "minecraft:oak_wood"
+      "elysium_flora:elm_log",
+      "elysium_flora:elm_wood",
+      "elysium_flora:thin_elm_log"
      ],
      "leaves": [
-      "minecraft:mangrove_leaves"
+      "elysium_flora:elm_leaves"
      ]
     },
     {
@@ -11607,8 +11600,8 @@
      "latin": "Juniperus virginiana",
      "abundance": 0.3,
      "wood": [
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "wilderwild:cypress_log",
+      "wilderwild:cypress_wood"
      ],
      "leaves": [
       "wilderwild:cypress_leaves"
@@ -11671,7 +11664,7 @@
      "latin": "Juniperus pinchotii",
      "abundance": 3,
      "wood": [
-      "minecraft:spruce_log"
+      "wilderwild:cypress_log"
      ],
      "leaves": [
       "wilderwild:cypress_leaves"
@@ -11684,8 +11677,8 @@
      "latin": "Populus deltoides subsp. monilifera",
      "abundance": 1.5,
      "wood": [
-      "elysium_flora:thin_acacia_log",
       "elysium_flora:thin_birch_log",
+      "elysium_flora:thin_dead_log",
       "minecraft:birch_log",
       "minecraft:birch_wood"
      ],
@@ -11829,7 +11822,7 @@
      "latin": "Quercus garryana",
      "abundance": 6,
      "wood": [
-      "elysium_flora:thin_acacia_log",
+      "elysium_flora:thin_oak_log",
       "minecraft:oak_log",
       "minecraft:oak_wood"
      ],
@@ -11854,9 +11847,9 @@
      "latin": "Pseudotsuga menziesii var. menziesii",
      "abundance": 2,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:fir_log",
+      "biomesoplenty:fir_wood",
+      "elysium_flora:thin_fir_log"
      ],
      "leaves": [
       "biomesoplenty:fir_leaves"
@@ -11869,12 +11862,12 @@
      "latin": "Acer macrophyllum",
      "abundance": 0.8,
      "wood": [
-      "elysium_flora:thin_oak_log",
-      "minecraft:oak_log",
-      "minecraft:oak_wood"
+      "elysium_flora:thin_maple_log",
+      "wilderwild:maple_log",
+      "wilderwild:maple_wood"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "elysium_flora:maple_leaves"
      ]
     },
     {
@@ -12095,7 +12088,7 @@
      "latin": "Arctostaphylos glauca",
      "abundance": 0.4,
      "wood": [
-      "elysium_flora:thin_acacia_log",
+      "elysium_flora:thin_dead_log",
       "elysium_flora:thin_mangrove_log",
       "minecraft:mangrove_wood"
      ],
@@ -12116,12 +12109,13 @@
      "latin": "Quercus douglasii",
      "abundance": 5,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "minecraft:acacia_log",
-      "minecraft:acacia_wood"
+      "elysium_flora:thin_dead_log",
+      "elysium_flora:thin_oak_log",
+      "minecraft:oak_log",
+      "minecraft:oak_wood"
      ],
      "leaves": [
-      "minecraft:acacia_leaves"
+      "minecraft:dark_oak_leaves"
      ]
     },
     {
@@ -12198,7 +12192,7 @@
       "minecraft:oak_wood"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "minecraft:dark_oak_leaves"
      ]
     },
     {
@@ -12208,7 +12202,7 @@
      "latin": "Arctostaphylos glauca",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_acacia_log",
+      "elysium_flora:thin_dead_log",
       "elysium_flora:thin_mangrove_log",
       "minecraft:mangrove_wood"
      ],
@@ -12251,7 +12245,7 @@
      "latin": "Arctostaphylos glauca",
      "abundance": 2,
      "wood": [
-      "elysium_flora:thin_acacia_log",
+      "elysium_flora:thin_dead_log",
       "elysium_flora:thin_mangrove_log",
       "minecraft:mangrove_wood"
      ],
@@ -12303,9 +12297,9 @@
      "latin": "Pinus ponderosa",
      "abundance": 2,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "terrestria:redwood_log",
-      "terrestria:redwood_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
       "biomesoplenty:pine_leaves"
@@ -12366,11 +12360,11 @@
      "latin": "Pinus monophylla",
      "abundance": 0.5,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     }
    ]
@@ -12386,8 +12380,8 @@
      "latin": "Hesperocyparis macrocarpa",
      "abundance": 1.5,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "terrestria:cypress_wood"
+      "elysium_flora:thin_cypress_log",
+      "wilderwild:cypress_wood"
      ],
      "leaves": [
       "biomesoplenty:cypress_leaves"
@@ -12471,7 +12465,7 @@
      "latin": "Sequoia sempervirens",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_jungle_log",
+      "elysium_flora:thin_redwood_log",
       "terrestria:redwood_log",
       "terrestria:redwood_wood"
      ],
@@ -12486,7 +12480,7 @@
      "latin": "Arctostaphylos glauca",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_acacia_log",
+      "elysium_flora:thin_dead_log",
       "elysium_flora:thin_mangrove_log",
       "minecraft:mangrove_wood"
      ],
@@ -12530,7 +12524,7 @@
       "minecraft:oak_wood"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "minecraft:dark_oak_leaves"
      ]
     }
    ]
@@ -12587,13 +12581,13 @@
      "latin": "Washingtonia robusta",
      "abundance": 1.5,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "minecraft:jungle_log",
-      "minecraft:jungle_wood"
+      "biomesoplenty:palm_log",
+      "biomesoplenty:palm_wood",
+      "elysium_flora:thin_palm_log"
      ],
      "leaves": [
       "biomesoplenty:dead_leaves",
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -12796,12 +12790,12 @@
      "latin": "Vachellia farnesiana",
      "abundance": 1.5,
      "wood": [
-      "elysium_flora:thin_oak_log",
-      "minecraft:oak_wood"
+      "elysium_flora:thin_acacia_log",
+      "minecraft:acacia_wood"
      ],
      "leaves": [
       "biomesoplenty:yellow_maple_leaves",
-      "minecraft:mangrove_leaves"
+      "minecraft:acacia_leaves"
      ]
     },
     {
@@ -12869,10 +12863,10 @@
      "latin": "Juniperus monosperma",
      "abundance": 0.5,
      "wood": [
-      "minecraft:spruce_log"
+      "wilderwild:cypress_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "wilderwild:cypress_leaves"
      ]
     },
     {
@@ -13017,10 +13011,10 @@
      "latin": "Juniperus monosperma",
      "abundance": 1,
      "wood": [
-      "minecraft:spruce_log"
+      "wilderwild:cypress_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "wilderwild:cypress_leaves"
      ]
     },
     {
@@ -13030,11 +13024,11 @@
      "latin": "Pinus edulis",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -13096,9 +13090,9 @@
      "latin": "Juniperus osteosperma",
      "abundance": 5,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_oak_log",
-      "minecraft:oak_wood"
+      "elysium_flora:thin_cypress_log",
+      "elysium_flora:thin_dead_log",
+      "wilderwild:cypress_wood"
      ],
      "leaves": [
       "wilderwild:cypress_leaves"
@@ -13111,11 +13105,11 @@
      "latin": "Pinus edulis",
      "abundance": 3,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -13125,8 +13119,8 @@
      "latin": "Populus fremontii",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_acacia_log",
       "elysium_flora:thin_birch_log",
+      "elysium_flora:thin_dead_log",
       "minecraft:birch_log",
       "minecraft:birch_wood"
      ],
@@ -13236,10 +13230,10 @@
      "latin": "Salix exigua",
      "abundance": 1,
      "wood": [
-      "minecraft:oak_log"
+      "biomesoplenty:willow_log"
      ],
      "leaves": [
-      "minecraft:oak_leaves"
+      "biomesoplenty:willow_leaves"
      ]
     },
     {
@@ -13303,9 +13297,9 @@
      "latin": "Pinus ponderosa",
      "abundance": 0.3,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "terrestria:redwood_log",
-      "terrestria:redwood_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
       "biomesoplenty:pine_leaves"
@@ -13335,9 +13329,9 @@
      "latin": "Juniperus osteosperma",
      "abundance": 4,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_oak_log",
-      "minecraft:oak_wood"
+      "elysium_flora:thin_cypress_log",
+      "elysium_flora:thin_dead_log",
+      "wilderwild:cypress_wood"
      ],
      "leaves": [
       "wilderwild:cypress_leaves"
@@ -13361,11 +13355,11 @@
      "latin": "Pinus monophylla",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -13657,12 +13651,12 @@
      "latin": "Vachellia farnesiana",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_oak_log",
-      "minecraft:oak_wood"
+      "elysium_flora:thin_acacia_log",
+      "minecraft:acacia_wood"
      ],
      "leaves": [
       "biomesoplenty:yellow_maple_leaves",
-      "minecraft:mangrove_leaves"
+      "minecraft:acacia_leaves"
      ]
     },
     {
@@ -13757,10 +13751,10 @@
      "latin": "Juniperus monosperma",
      "abundance": 0.5,
      "wood": [
-      "minecraft:spruce_log"
+      "wilderwild:cypress_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "wilderwild:cypress_leaves"
      ]
     }
    ]
@@ -13776,9 +13770,8 @@
      "latin": "Yucca brevifolia",
      "abundance": 5,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "minecraft:jungle_log",
-      "minecraft:jungle_wood"
+      "elysium_flora:thin_yucca_palm_log",
+      "terrestria:yucca_palm_log"
      ],
      "leaves": [
       "terrestria:yucca_palm_leaves"
@@ -13898,9 +13891,9 @@
      "latin": "Juniperus osteosperma",
      "abundance": 0.3,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_oak_log",
-      "minecraft:oak_wood"
+      "elysium_flora:thin_cypress_log",
+      "elysium_flora:thin_dead_log",
+      "wilderwild:cypress_wood"
      ],
      "leaves": [
       "wilderwild:cypress_leaves"
@@ -13930,9 +13923,9 @@
      "latin": "Juniperus occidentalis",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_oak_log",
-      "minecraft:oak_wood"
+      "elysium_flora:thin_cypress_log",
+      "elysium_flora:thin_dead_log",
+      "wilderwild:cypress_wood"
      ],
      "leaves": [
       "wilderwild:cypress_leaves"
@@ -14234,14 +14227,13 @@
      "latin": "Vachellia farnesiana",
      "abundance": 2,
      "wood": [
-      "elysium_flora:thin_oak_log",
+      "elysium_flora:thin_acacia_log",
       "minecraft:acacia_log",
-      "minecraft:oak_wood"
+      "minecraft:acacia_wood"
      ],
      "leaves": [
       "biomesoplenty:yellow_maple_leaves",
-      "minecraft:acacia_leaves",
-      "minecraft:mangrove_leaves"
+      "minecraft:acacia_leaves"
      ]
     },
     {
@@ -14297,9 +14289,9 @@
      "latin": "Taxodium mucronatum",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "elysium_flora:thin_cypress_log",
+      "wilderwild:cypress_log",
+      "wilderwild:cypress_wood"
      ],
      "leaves": [
       "biomesoplenty:cypress_leaves"
@@ -14312,10 +14304,10 @@
      "latin": "Juniperus monosperma",
      "abundance": 1,
      "wood": [
-      "minecraft:spruce_log"
+      "wilderwild:cypress_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "wilderwild:cypress_leaves"
      ]
     },
     {
@@ -14443,12 +14435,12 @@
      "latin": "Vachellia farnesiana",
      "abundance": 2.5,
      "wood": [
-      "elysium_flora:thin_oak_log",
-      "minecraft:oak_wood"
+      "elysium_flora:thin_acacia_log",
+      "minecraft:acacia_wood"
      ],
      "leaves": [
       "biomesoplenty:yellow_maple_leaves",
-      "minecraft:mangrove_leaves"
+      "minecraft:acacia_leaves"
      ]
     },
     {
@@ -14549,12 +14541,12 @@
      "latin": "Sabal mexicana",
      "abundance": 0.3,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "minecraft:jungle_log",
-      "minecraft:jungle_wood"
+      "biomesoplenty:palm_log",
+      "biomesoplenty:palm_wood",
+      "elysium_flora:thin_palm_log"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -14596,9 +14588,9 @@
      "latin": "Juniperus osteosperma",
      "abundance": 3,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_oak_log",
-      "minecraft:oak_wood"
+      "elysium_flora:thin_cypress_log",
+      "elysium_flora:thin_dead_log",
+      "wilderwild:cypress_wood"
      ],
      "leaves": [
       "wilderwild:cypress_leaves"
@@ -14633,8 +14625,8 @@
      "latin": "Populus deltoides subsp. monilifera",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_acacia_log",
       "elysium_flora:thin_birch_log",
+      "elysium_flora:thin_dead_log",
       "minecraft:birch_log",
       "minecraft:birch_wood"
      ],
@@ -14717,11 +14709,11 @@
      "latin": "Acoelorraphe wrightii",
      "abundance": 3,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "minecraft:jungle_wood"
+      "biomesoplenty:palm_wood",
+      "elysium_flora:thin_palm_log"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -14836,11 +14828,11 @@
      "latin": "Roystonea regia",
      "abundance": 0.6,
      "wood": [
-      "minecraft:stripped_birch_log",
-      "minecraft:stripped_birch_wood"
+      "biomesoplenty:palm_log",
+      "biomesoplenty:palm_wood"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     }
    ]
@@ -14884,11 +14876,11 @@
      "latin": "Attalea cohune",
      "abundance": 2.5,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "minecraft:jungle_wood"
+      "biomesoplenty:palm_wood",
+      "elysium_flora:thin_palm_log"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -14898,11 +14890,11 @@
      "latin": "Swietenia macrophylla",
      "abundance": 2,
      "wood": [
-      "elysium_flora:thin_mangrove_log",
-      "minecraft:mangrove_wood"
+      "biomesoplenty:mahogany_wood",
+      "elysium_flora:thin_mahogany_log"
      ],
      "leaves": [
-      "minecraft:oak_leaves"
+      "biomesoplenty:mahogany_leaves"
      ]
     },
     {
@@ -14926,10 +14918,10 @@
      "latin": "Chamaedorea elegans",
      "abundance": 3,
      "wood": [
-      "elysium_flora:thin_jungle_log"
+      "elysium_flora:thin_palm_log"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -15080,11 +15072,11 @@
      "latin": "Roystonea regia",
      "abundance": 0.4,
      "wood": [
-      "minecraft:stripped_birch_log",
-      "minecraft:stripped_birch_wood"
+      "biomesoplenty:palm_log",
+      "biomesoplenty:palm_wood"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     }
    ]
@@ -15169,10 +15161,10 @@
      "latin": "Chamaedorea elegans",
      "abundance": 3,
      "wood": [
-      "elysium_flora:thin_jungle_log"
+      "elysium_flora:thin_palm_log"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -15242,11 +15234,11 @@
      "latin": "Swietenia macrophylla",
      "abundance": 1.5,
      "wood": [
-      "elysium_flora:thin_mangrove_log",
-      "minecraft:mangrove_wood"
+      "biomesoplenty:mahogany_wood",
+      "elysium_flora:thin_mahogany_log"
      ],
      "leaves": [
-      "minecraft:oak_leaves"
+      "biomesoplenty:mahogany_leaves"
      ]
     },
     {
@@ -15310,11 +15302,11 @@
      "latin": "Roystonea regia",
      "abundance": 0.5,
      "wood": [
-      "minecraft:stripped_birch_log",
-      "minecraft:stripped_birch_wood"
+      "biomesoplenty:palm_log",
+      "biomesoplenty:palm_wood"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -15396,11 +15388,11 @@
      "latin": "Thrinax radiata",
      "abundance": 1.5,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "minecraft:jungle_wood"
+      "biomesoplenty:palm_wood",
+      "elysium_flora:thin_palm_log"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -15410,11 +15402,11 @@
      "latin": "Swietenia macrophylla",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_mangrove_log",
-      "minecraft:mangrove_wood"
+      "biomesoplenty:mahogany_wood",
+      "elysium_flora:thin_mahogany_log"
      ],
      "leaves": [
-      "minecraft:oak_leaves"
+      "biomesoplenty:mahogany_leaves"
      ]
     },
     {
@@ -15447,10 +15439,10 @@
      "latin": "Chamaedorea elegans",
      "abundance": 2,
      "wood": [
-      "elysium_flora:thin_jungle_log"
+      "elysium_flora:thin_palm_log"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -15594,14 +15586,13 @@
      "latin": "Vachellia farnesiana",
      "abundance": 1.7999999999999998,
      "wood": [
-      "elysium_flora:thin_oak_log",
+      "elysium_flora:thin_acacia_log",
       "minecraft:acacia_log",
-      "minecraft:oak_wood"
+      "minecraft:acacia_wood"
      ],
      "leaves": [
       "biomesoplenty:yellow_maple_leaves",
-      "minecraft:acacia_leaves",
-      "minecraft:mangrove_leaves"
+      "minecraft:acacia_leaves"
      ]
     },
     {
@@ -16279,9 +16270,9 @@
      "latin": "Taxodium mucronatum",
      "abundance": 1.5,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "elysium_flora:thin_cypress_log",
+      "wilderwild:cypress_log",
+      "wilderwild:cypress_wood"
      ],
      "leaves": [
       "biomesoplenty:cypress_leaves"
@@ -16524,13 +16515,13 @@
      "latin": "Washingtonia robusta",
      "abundance": 0.6,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "minecraft:jungle_log",
-      "minecraft:jungle_wood"
+      "biomesoplenty:palm_log",
+      "biomesoplenty:palm_wood",
+      "elysium_flora:thin_palm_log"
      ],
      "leaves": [
       "biomesoplenty:dead_leaves",
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -16607,9 +16598,9 @@
      "latin": "Taxodium mucronatum",
      "abundance": 1.5,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "elysium_flora:thin_cypress_log",
+      "wilderwild:cypress_log",
+      "wilderwild:cypress_wood"
      ],
      "leaves": [
       "biomesoplenty:cypress_leaves"
@@ -16951,12 +16942,12 @@
      "latin": "Sabal mexicana",
      "abundance": 1.2,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "minecraft:jungle_log",
-      "minecraft:jungle_wood"
+      "biomesoplenty:palm_log",
+      "biomesoplenty:palm_wood",
+      "elysium_flora:thin_palm_log"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -17240,11 +17231,11 @@
      "latin": "Thrinax radiata",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "minecraft:jungle_wood"
+      "biomesoplenty:palm_wood",
+      "elysium_flora:thin_palm_log"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -17313,9 +17304,9 @@
      "latin": "Pinus oocarpa",
      "abundance": 3,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
       "biomesoplenty:dead_leaves",
@@ -17329,9 +17320,9 @@
      "latin": "Pinus montezumae",
      "abundance": 2,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "terrestria:redwood_log",
-      "terrestria:redwood_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
       "biomesoplenty:pine_leaves"
@@ -17387,9 +17378,9 @@
      "latin": "Cupressus lusitanica",
      "abundance": 1.2,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "terrestria:cypress_log",
-      "terrestria:cypress_wood"
+      "elysium_flora:thin_cypress_log",
+      "wilderwild:cypress_log",
+      "wilderwild:cypress_wood"
      ],
      "leaves": [
       "biomesoplenty:cypress_leaves"
@@ -17430,7 +17421,7 @@
       "minecraft:oak_wood"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "minecraft:dark_oak_leaves"
      ]
     },
     {
@@ -17588,10 +17579,10 @@
      "latin": "Pinus cembroides",
      "abundance": 3,
      "wood": [
-      "minecraft:spruce_log"
+      "biomesoplenty:pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -17651,9 +17642,9 @@
      "latin": "Pinus ponderosa",
      "abundance": 0.5,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "terrestria:redwood_log",
-      "terrestria:redwood_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
       "biomesoplenty:pine_leaves"
@@ -17683,12 +17674,12 @@
      "latin": "Pinus patula",
      "abundance": 3,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "terrestria:redwood_log",
-      "terrestria:redwood_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
-      "minecraft:birch_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -17787,9 +17778,9 @@
      "latin": "Pinus montezumae",
      "abundance": 1.5,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "terrestria:redwood_log",
-      "terrestria:redwood_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
       "biomesoplenty:pine_leaves"
@@ -17832,7 +17823,7 @@
       "minecraft:oak_wood"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "minecraft:dark_oak_leaves"
      ]
     },
     {
@@ -17842,9 +17833,9 @@
      "latin": "Pinus oocarpa",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
       "biomesoplenty:dead_leaves",
@@ -17903,9 +17894,9 @@
      "latin": "Abies religiosa",
      "abundance": 0.8,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:fir_log",
+      "biomesoplenty:fir_wood",
+      "elysium_flora:thin_fir_log"
      ],
      "leaves": [
       "biomesoplenty:fir_leaves"
@@ -17918,9 +17909,9 @@
      "latin": "Cupressus lusitanica",
      "abundance": 0.7,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "terrestria:cypress_log",
-      "terrestria:cypress_wood"
+      "elysium_flora:thin_cypress_log",
+      "wilderwild:cypress_log",
+      "wilderwild:cypress_wood"
      ],
      "leaves": [
       "biomesoplenty:cypress_leaves"
@@ -18002,7 +17993,7 @@
       "minecraft:oak_wood"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "minecraft:dark_oak_leaves"
      ]
     },
     {
@@ -18012,9 +18003,9 @@
      "latin": "Pinus oocarpa",
      "abundance": 2.2,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
       "biomesoplenty:dead_leaves",
@@ -18028,9 +18019,9 @@
      "latin": "Pinus montezumae",
      "abundance": 1.8,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "terrestria:redwood_log",
-      "terrestria:redwood_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
       "biomesoplenty:pine_leaves"
@@ -18299,9 +18290,9 @@
      "latin": "Cupressus lusitanica",
      "abundance": 0.4,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "terrestria:cypress_log",
-      "terrestria:cypress_wood"
+      "elysium_flora:thin_cypress_log",
+      "wilderwild:cypress_log",
+      "wilderwild:cypress_wood"
      ],
      "leaves": [
       "biomesoplenty:cypress_leaves"
@@ -18320,9 +18311,9 @@
      "latin": "Abies religiosa",
      "abundance": 3.2,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:fir_log",
+      "biomesoplenty:fir_wood",
+      "elysium_flora:thin_fir_log"
      ],
      "leaves": [
       "biomesoplenty:fir_leaves",
@@ -18336,9 +18327,9 @@
      "latin": "Pinus montezumae",
      "abundance": 2.5,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "terrestria:redwood_log",
-      "terrestria:redwood_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
       "biomesoplenty:pine_leaves"
@@ -18351,10 +18342,10 @@
      "latin": "Pinus hartwegii",
      "abundance": 2.2,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_dead_log",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
       "biomesoplenty:pine_leaves"
@@ -18443,10 +18434,10 @@
      "latin": "Pinus teocote",
      "abundance": 1.5,
      "wood": [
-      "minecraft:spruce_log"
+      "biomesoplenty:pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -18472,7 +18463,7 @@
       "minecraft:oak_wood"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "minecraft:dark_oak_leaves"
      ]
     },
     {
@@ -18578,9 +18569,9 @@
      "latin": "Cupressus lusitanica",
      "abundance": 0.5,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "terrestria:cypress_log",
-      "terrestria:cypress_wood"
+      "elysium_flora:thin_cypress_log",
+      "wilderwild:cypress_log",
+      "wilderwild:cypress_wood"
      ],
      "leaves": [
       "biomesoplenty:cypress_leaves"
@@ -18606,10 +18597,10 @@
      "latin": "Juniperus deppeana",
      "abundance": 0.4,
      "wood": [
-      "minecraft:spruce_log"
+      "wilderwild:cypress_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "terrestria:cypress_leaves"
      ]
     },
     {
@@ -18629,9 +18620,9 @@
      "latin": "Taxodium mucronatum",
      "abundance": 0.4,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "elysium_flora:thin_cypress_log",
+      "wilderwild:cypress_log",
+      "wilderwild:cypress_wood"
      ],
      "leaves": [
       "biomesoplenty:cypress_leaves"
@@ -18678,9 +18669,9 @@
      "latin": "Taxodium distichum",
      "abundance": 2,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "elysium_flora:thin_cypress_log",
+      "wilderwild:cypress_log",
+      "wilderwild:cypress_wood"
      ],
      "leaves": [
       "biomesoplenty:cypress_leaves"
@@ -18693,7 +18684,7 @@
      "latin": "Sabal palmetto",
      "abundance": 2,
      "wood": [
-      "minecraft:jungle_wood"
+      "biomesoplenty:palm_wood"
      ],
      "leaves": [
       "biomesoplenty:palm_leaves"
@@ -18706,8 +18697,8 @@
      "latin": "Taxodium distichum (salt-killed)",
      "abundance": 2,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "minecraft:acacia_wood"
+      "biomesoplenty:dead_wood",
+      "elysium_flora:thin_dead_log"
      ],
      "leaves": []
     },
@@ -18728,11 +18719,8 @@
      "text": "Low fans on toothed stalks, spreading from trunks that creep along the ground. It is very slow and can be centuries old.",
      "latin": "Serenoa repens",
      "abundance": 1,
-     "wood": [
-      "minecraft:jungle_wood"
-     ],
-     "leaves": [
-      "biomesoplenty:palm_leaves"
+     "blocks": [
+      "elysium_flora:palmetto"
      ]
     },
     {
@@ -18752,12 +18740,12 @@
      "latin": "Pinus elliottii",
      "abundance": 0.5,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     }
    ]
@@ -18887,13 +18875,13 @@
      "latin": "Washingtonia robusta",
      "abundance": 0.8,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "minecraft:jungle_log",
-      "minecraft:jungle_wood"
+      "biomesoplenty:palm_log",
+      "biomesoplenty:palm_wood",
+      "elysium_flora:thin_palm_log"
      ],
      "leaves": [
       "biomesoplenty:dead_leaves",
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -19120,9 +19108,9 @@
      "latin": "Taxodium mucronatum",
      "abundance": 0.3,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "elysium_flora:thin_cypress_log",
+      "wilderwild:cypress_log",
+      "wilderwild:cypress_wood"
      ],
      "leaves": [
       "biomesoplenty:cypress_leaves"
@@ -19168,7 +19156,7 @@
      "latin": "Sabal palmetto",
      "abundance": 1,
      "wood": [
-      "minecraft:jungle_wood"
+      "biomesoplenty:palm_wood"
      ],
      "leaves": [
       "biomesoplenty:palm_leaves"
@@ -19203,8 +19191,8 @@
      "latin": "Taxodium distichum (salt-killed)",
      "abundance": 0.3,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "minecraft:acacia_wood"
+      "biomesoplenty:dead_wood",
+      "elysium_flora:thin_dead_log"
      ],
      "leaves": []
     }
@@ -19235,8 +19223,8 @@
      "latin": "Avicennia germinans",
      "abundance": 3,
      "wood": [
-      "elysium_flora:thin_dark_oak_log",
-      "minecraft:dark_oak_wood"
+      "elysium_flora:thin_mangrove_log",
+      "minecraft:mangrove_wood"
      ],
      "leaves": [
       "minecraft:mangrove_leaves"
@@ -19309,11 +19297,11 @@
      "latin": "Thrinax radiata",
      "abundance": 0.5,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "minecraft:jungle_wood"
+      "biomesoplenty:palm_wood",
+      "elysium_flora:thin_palm_log"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -19323,11 +19311,11 @@
      "latin": "Acoelorraphe wrightii",
      "abundance": 0.3,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "minecraft:jungle_wood"
+      "biomesoplenty:palm_wood",
+      "elysium_flora:thin_palm_log"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     }
    ]
@@ -19343,12 +19331,12 @@
      "latin": "Fagus sylvatica",
      "abundance": 6,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "terrestria:cypress_log",
-      "terrestria:cypress_wood"
+      "elysium_flora:beech_log",
+      "elysium_flora:beech_wood",
+      "elysium_flora:thin_beech_log"
      ],
      "leaves": [
-      "minecraft:oak_leaves"
+      "elysium_flora:beech_leaves"
      ]
     },
     {
@@ -19358,9 +19346,9 @@
      "latin": "Abies alba",
      "abundance": 2.5,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:fir_log",
+      "biomesoplenty:fir_wood",
+      "elysium_flora:thin_fir_log"
      ],
      "leaves": [
       "biomesoplenty:fir_leaves"
@@ -19517,9 +19505,9 @@
      "latin": "Pinus ponderosa",
      "abundance": 10,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "terrestria:redwood_log",
-      "terrestria:redwood_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
       "biomesoplenty:pine_leaves"
@@ -19545,7 +19533,7 @@
      "latin": "Quercus macrocarpa",
      "abundance": 0.6,
      "wood": [
-      "elysium_flora:thin_acacia_log",
+      "elysium_flora:thin_dead_log",
       "elysium_flora:thin_oak_log",
       "minecraft:oak_log",
       "minecraft:oak_wood"
@@ -19595,7 +19583,7 @@
      "latin": "Prunus virginiana",
      "abundance": 1,
      "wood": [
-      "minecraft:oak_log"
+      "minecraft:cherry_log"
      ],
      "leaves": [
       "minecraft:dark_oak_leaves"
@@ -19608,12 +19596,12 @@
      "latin": "Populus tremuloides",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_birch_log",
-      "minecraft:birch_wood"
+      "elysium_flora:aspen_wood",
+      "elysium_flora:thin_aspen_log",
+      "elysium_flora:thin_dead_log"
      ],
      "leaves": [
-      "minecraft:birch_leaves"
+      "elysium_flora:aspen_leaves"
      ]
     },
     {
@@ -19694,9 +19682,9 @@
      "latin": "Juniperus scopulorum",
      "abundance": 4,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_oak_log",
-      "minecraft:oak_wood"
+      "elysium_flora:thin_cypress_log",
+      "elysium_flora:thin_dead_log",
+      "wilderwild:cypress_wood"
      ],
      "leaves": [
       "wilderwild:cypress_leaves"
@@ -19760,8 +19748,8 @@
      "latin": "Populus deltoides subsp. monilifera",
      "abundance": 0.5,
      "wood": [
-      "elysium_flora:thin_acacia_log",
       "elysium_flora:thin_birch_log",
+      "elysium_flora:thin_dead_log",
       "minecraft:birch_log",
       "minecraft:birch_wood"
      ],
@@ -19802,7 +19790,7 @@
      "latin": "Sabal palmetto",
      "abundance": 4,
      "wood": [
-      "minecraft:jungle_wood"
+      "biomesoplenty:palm_wood"
      ],
      "leaves": [
       "biomesoplenty:palm_leaves"
@@ -19829,11 +19817,8 @@
      "text": "Thickets of stiff fans that are hard to walk through.",
      "latin": "Serenoa repens",
      "abundance": 1,
-     "wood": [
-      "minecraft:jungle_wood"
-     ],
-     "leaves": [
-      "biomesoplenty:palm_leaves"
+     "blocks": [
+      "elysium_flora:palmetto"
      ]
     },
     {
@@ -19843,12 +19828,12 @@
      "latin": "Pinus elliottii",
      "abundance": 3,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -19870,9 +19855,9 @@
      "latin": "Taxodium distichum",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "elysium_flora:thin_cypress_log",
+      "wilderwild:cypress_log",
+      "wilderwild:cypress_wood"
      ],
      "leaves": [
       "biomesoplenty:cypress_leaves"
@@ -19896,9 +19881,9 @@
      "latin": "Pinus palustris",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
       "biomesoplenty:pine_leaves"
@@ -20013,8 +19998,8 @@
      "latin": "Populus deltoides subsp. monilifera",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_acacia_log",
       "elysium_flora:thin_birch_log",
+      "elysium_flora:thin_dead_log",
       "minecraft:birch_log",
       "minecraft:birch_wood"
      ],
@@ -20063,12 +20048,12 @@
      "latin": "Populus tremuloides",
      "abundance": 0.5,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_birch_log",
-      "minecraft:birch_wood"
+      "elysium_flora:aspen_wood",
+      "elysium_flora:thin_aspen_log",
+      "elysium_flora:thin_dead_log"
      ],
      "leaves": [
-      "minecraft:birch_leaves"
+      "elysium_flora:aspen_leaves"
      ]
     },
     {
@@ -20143,8 +20128,8 @@
      "latin": "Juniperus bermudiana",
      "abundance": 7,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_wood"
+      "elysium_flora:thin_cypress_log",
+      "wilderwild:cypress_wood"
      ],
      "leaves": [
       "wilderwild:cypress_leaves"
@@ -20157,12 +20142,12 @@
      "latin": "Sabal bermudana",
      "abundance": 3,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "minecraft:jungle_log",
-      "minecraft:jungle_wood"
+      "biomesoplenty:palm_log",
+      "biomesoplenty:palm_wood",
+      "elysium_flora:thin_palm_log"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -20343,11 +20328,11 @@
      "latin": "Pinus contorta var. latifolia",
      "abundance": 4,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "minecraft:acacia_wood"
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -20357,12 +20342,12 @@
      "latin": "Populus tremuloides",
      "abundance": 3.5,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_birch_log",
-      "minecraft:birch_wood"
+      "elysium_flora:aspen_wood",
+      "elysium_flora:thin_aspen_log",
+      "elysium_flora:thin_dead_log"
      ],
      "leaves": [
-      "minecraft:birch_leaves"
+      "elysium_flora:aspen_leaves"
      ]
     },
     {
@@ -20421,10 +20406,10 @@
      "latin": "Abies lasiocarpa",
      "abundance": 1,
      "wood": [
-      "minecraft:spruce_log"
+      "biomesoplenty:fir_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:fir_leaves"
      ]
     },
     {
@@ -20475,10 +20460,10 @@
      "latin": "Abies lasiocarpa",
      "abundance": 3,
      "wood": [
-      "minecraft:spruce_log"
+      "biomesoplenty:fir_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:fir_leaves"
      ]
     },
     {
@@ -20488,11 +20473,11 @@
      "latin": "Pinus contorta var. latifolia",
      "abundance": 2,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "minecraft:acacia_wood"
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -20502,12 +20487,12 @@
      "latin": "Populus tremuloides",
      "abundance": 1.6,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_birch_log",
-      "minecraft:birch_wood"
+      "elysium_flora:aspen_wood",
+      "elysium_flora:thin_aspen_log",
+      "elysium_flora:thin_dead_log"
      ],
      "leaves": [
-      "minecraft:birch_leaves"
+      "elysium_flora:aspen_leaves"
      ]
     },
     {
@@ -20528,12 +20513,12 @@
      "latin": "Pseudotsuga menziesii var. glauca",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:fir_log",
+      "biomesoplenty:fir_wood",
+      "elysium_flora:thin_fir_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:fir_leaves"
      ]
     },
     {
@@ -20582,12 +20567,12 @@
      "latin": "Pseudotsuga menziesii var. glauca",
      "abundance": 3,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:fir_log",
+      "biomesoplenty:fir_wood",
+      "elysium_flora:thin_fir_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:fir_leaves"
      ]
     },
     {
@@ -20597,11 +20582,11 @@
      "latin": "Pinus contorta var. latifolia",
      "abundance": 3,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "minecraft:acacia_wood"
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -20611,12 +20596,12 @@
      "latin": "Populus tremuloides",
      "abundance": 1.6,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_birch_log",
-      "minecraft:birch_wood"
+      "elysium_flora:aspen_wood",
+      "elysium_flora:thin_aspen_log",
+      "elysium_flora:thin_dead_log"
      ],
      "leaves": [
-      "minecraft:birch_leaves"
+      "elysium_flora:aspen_leaves"
      ]
     },
     {
@@ -20693,9 +20678,9 @@
      "latin": "Tsuga heterophylla",
      "abundance": 4,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "elysium_flora:thin_hemlock_log",
+      "terrestria:hemlock_log",
+      "terrestria:hemlock_wood"
      ],
      "leaves": [
       "terrestria:hemlock_leaves"
@@ -20816,9 +20801,9 @@
      "latin": "Tsuga heterophylla",
      "abundance": 3,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "elysium_flora:thin_hemlock_log",
+      "terrestria:hemlock_log",
+      "terrestria:hemlock_wood"
      ],
      "leaves": [
       "terrestria:hemlock_leaves"
@@ -20831,7 +20816,7 @@
      "latin": "Thuja plicata",
      "abundance": 3,
      "wood": [
-      "elysium_flora:thin_acacia_log",
+      "elysium_flora:thin_dead_log",
       "elysium_flora:thin_jungle_log",
       "terrestria:redwood_log",
       "terrestria:redwood_wood"
@@ -20997,10 +20982,10 @@
      "latin": "Pinus banksiana",
      "abundance": 2,
      "wood": [
-      "minecraft:spruce_log"
+      "biomesoplenty:pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -21058,12 +21043,12 @@
      "latin": "Populus tremuloides",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_birch_log",
-      "minecraft:birch_wood"
+      "elysium_flora:aspen_wood",
+      "elysium_flora:thin_aspen_log",
+      "elysium_flora:thin_dead_log"
      ],
      "leaves": [
-      "minecraft:birch_leaves"
+      "elysium_flora:aspen_leaves"
      ]
     },
     {
@@ -21185,12 +21170,12 @@
      "latin": "Populus tremuloides",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_birch_log",
-      "minecraft:birch_wood"
+      "elysium_flora:aspen_wood",
+      "elysium_flora:thin_aspen_log",
+      "elysium_flora:thin_dead_log"
      ],
      "leaves": [
-      "minecraft:birch_leaves"
+      "elysium_flora:aspen_leaves"
      ]
     }
    ]
@@ -21274,12 +21259,12 @@
      "latin": "Populus tremuloides",
      "abundance": 0.5,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_birch_log",
-      "minecraft:birch_wood"
+      "elysium_flora:aspen_wood",
+      "elysium_flora:thin_aspen_log",
+      "elysium_flora:thin_dead_log"
      ],
      "leaves": [
-      "minecraft:birch_leaves"
+      "elysium_flora:aspen_leaves"
      ]
     }
    ]
@@ -21295,10 +21280,10 @@
      "latin": "Abies balsamea",
      "abundance": 4,
      "wood": [
-      "elysium_flora:thin_spruce_log"
+      "elysium_flora:thin_fir_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:fir_leaves"
      ]
     },
     {
@@ -21308,7 +21293,7 @@
      "latin": "Picea mariana",
      "abundance": 2,
      "wood": [
-      "elysium_flora:thin_acacia_log",
+      "elysium_flora:thin_dead_log",
       "elysium_flora:thin_spruce_log"
      ],
      "leaves": [
@@ -21474,10 +21459,10 @@
      "latin": "Larix laricina",
      "abundance": 1,
      "wood": [
-      "minecraft:spruce_log"
+      "elysium_flora:larch_log"
      ],
      "leaves": [
-      "minecraft:birch_leaves"
+      "elysium_flora:larch_leaves"
      ]
     },
     {
@@ -21622,12 +21607,12 @@
      "latin": "Populus tremuloides",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_birch_log",
-      "minecraft:birch_wood"
+      "elysium_flora:aspen_wood",
+      "elysium_flora:thin_aspen_log",
+      "elysium_flora:thin_dead_log"
      ],
      "leaves": [
-      "minecraft:birch_leaves"
+      "elysium_flora:aspen_leaves"
      ]
     },
     {
@@ -21647,10 +21632,10 @@
      "latin": "Larix laricina",
      "abundance": 0.5,
      "wood": [
-      "minecraft:spruce_log"
+      "elysium_flora:larch_log"
      ],
      "leaves": [
-      "minecraft:birch_leaves"
+      "elysium_flora:larch_leaves"
      ]
     }
    ]
@@ -21666,12 +21651,12 @@
      "latin": "Populus tremuloides",
      "abundance": 3,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_birch_log",
-      "minecraft:birch_wood"
+      "elysium_flora:aspen_wood",
+      "elysium_flora:thin_aspen_log",
+      "elysium_flora:thin_dead_log"
      ],
      "leaves": [
-      "minecraft:birch_leaves"
+      "elysium_flora:aspen_leaves"
      ]
     },
     {
@@ -21751,10 +21736,10 @@
      "latin": "Pinus banksiana",
      "abundance": 1,
      "wood": [
-      "minecraft:spruce_log"
+      "biomesoplenty:pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -21819,12 +21804,12 @@
      "latin": "Populus tremuloides",
      "abundance": 2,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_birch_log",
-      "minecraft:birch_wood"
+      "elysium_flora:aspen_wood",
+      "elysium_flora:thin_aspen_log",
+      "elysium_flora:thin_dead_log"
      ],
      "leaves": [
-      "minecraft:birch_leaves"
+      "elysium_flora:aspen_leaves"
      ]
     },
     {
@@ -21865,10 +21850,10 @@
      "latin": "Pinus banksiana",
      "abundance": 1,
      "wood": [
-      "minecraft:spruce_log"
+      "biomesoplenty:pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -21952,10 +21937,10 @@
      "latin": "Pinus banksiana",
      "abundance": 1,
      "wood": [
-      "minecraft:spruce_log"
+      "biomesoplenty:pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -21975,10 +21960,10 @@
      "latin": "Larix laricina",
      "abundance": 1,
      "wood": [
-      "minecraft:spruce_log"
+      "elysium_flora:larch_log"
      ],
      "leaves": [
-      "minecraft:birch_leaves"
+      "elysium_flora:larch_leaves"
      ]
     },
     {
@@ -22030,11 +22015,11 @@
      "latin": "Pinus contorta var. latifolia",
      "abundance": 2,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "minecraft:acacia_wood"
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -22044,10 +22029,10 @@
      "latin": "Abies lasiocarpa",
      "abundance": 2,
      "wood": [
-      "minecraft:spruce_log"
+      "biomesoplenty:fir_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:fir_leaves"
      ]
     },
     {
@@ -22102,12 +22087,12 @@
      "latin": "Populus tremuloides",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_birch_log",
-      "minecraft:birch_wood"
+      "elysium_flora:aspen_wood",
+      "elysium_flora:thin_aspen_log",
+      "elysium_flora:thin_dead_log"
      ],
      "leaves": [
-      "minecraft:birch_leaves"
+      "elysium_flora:aspen_leaves"
      ]
     },
     {
@@ -22190,10 +22175,10 @@
      "latin": "Pinus banksiana",
      "abundance": 1,
      "wood": [
-      "minecraft:spruce_log"
+      "biomesoplenty:pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -22226,10 +22211,10 @@
      "latin": "Larix laricina",
      "abundance": 0.5,
      "wood": [
-      "minecraft:spruce_log"
+      "elysium_flora:larch_log"
      ],
      "leaves": [
-      "minecraft:birch_leaves"
+      "elysium_flora:larch_leaves"
      ]
     }
    ]
@@ -22268,10 +22253,10 @@
      "latin": "Larix laricina",
      "abundance": 2,
      "wood": [
-      "minecraft:spruce_log"
+      "elysium_flora:larch_log"
      ],
      "leaves": [
-      "minecraft:birch_leaves"
+      "elysium_flora:larch_leaves"
      ]
     },
     {
@@ -22413,10 +22398,10 @@
      "latin": "Abies lasiocarpa",
      "abundance": 1,
      "wood": [
-      "minecraft:spruce_log"
+      "biomesoplenty:fir_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:fir_leaves"
      ]
     },
     {
@@ -22442,12 +22427,12 @@
      "latin": "Pinus taeda",
      "abundance": 3,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -22507,10 +22492,10 @@
      "latin": "Pinus echinata",
      "abundance": 1,
      "wood": [
-      "minecraft:spruce_log"
+      "biomesoplenty:pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -23512,9 +23497,9 @@
      "latin": "Tsuga heterophylla",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "elysium_flora:thin_hemlock_log",
+      "terrestria:hemlock_log",
+      "terrestria:hemlock_wood"
      ],
      "leaves": [
       "terrestria:hemlock_leaves"
@@ -23649,11 +23634,11 @@
      "latin": "Coccothrinax argentata",
      "abundance": 2.5,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "minecraft:jungle_wood"
+      "biomesoplenty:palm_wood",
+      "elysium_flora:thin_palm_log"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -23877,11 +23862,11 @@
      "latin": "Astrocaryum mexicanum",
      "abundance": 1.5,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "minecraft:jungle_wood"
+      "biomesoplenty:palm_wood",
+      "elysium_flora:thin_palm_log"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -23891,11 +23876,11 @@
      "latin": "Attalea cohune",
      "abundance": 1.5,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "minecraft:jungle_wood"
+      "biomesoplenty:palm_wood",
+      "elysium_flora:thin_palm_log"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -23905,11 +23890,11 @@
      "latin": "Swietenia macrophylla",
      "abundance": 1.5,
      "wood": [
-      "elysium_flora:thin_mangrove_log",
-      "minecraft:mangrove_wood"
+      "biomesoplenty:mahogany_wood",
+      "elysium_flora:thin_mahogany_log"
      ],
      "leaves": [
-      "minecraft:oak_leaves"
+      "biomesoplenty:mahogany_leaves"
      ]
     },
     {
@@ -23956,11 +23941,11 @@
      "latin": "Euterpe longevaginata",
      "abundance": 1.2,
      "wood": [
-      "minecraft:stripped_birch_log",
-      "minecraft:stripped_birch_wood"
+      "biomesoplenty:palm_log",
+      "biomesoplenty:palm_wood"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -24064,11 +24049,11 @@
      "latin": "Raphia taedigera",
      "abundance": 0.8,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "minecraft:jungle_wood"
+      "biomesoplenty:palm_wood",
+      "elysium_flora:thin_palm_log"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -24145,9 +24130,9 @@
      "latin": "Pinus oocarpa",
      "abundance": 8,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
       "biomesoplenty:dead_leaves",
@@ -24187,9 +24172,9 @@
      "latin": "Abies guatemalensis",
      "abundance": 2.5,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:fir_log",
+      "biomesoplenty:fir_wood",
+      "elysium_flora:thin_fir_log"
      ],
      "leaves": [
       "biomesoplenty:fir_leaves"
@@ -24290,9 +24275,9 @@
      "latin": "Cupressus lusitanica",
      "abundance": 1.2,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "terrestria:cypress_log",
-      "terrestria:cypress_wood"
+      "elysium_flora:thin_cypress_log",
+      "wilderwild:cypress_log",
+      "wilderwild:cypress_wood"
      ],
      "leaves": [
       "biomesoplenty:cypress_leaves"
@@ -24340,10 +24325,10 @@
      "latin": "Pinus hartwegii",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_dead_log",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
       "biomesoplenty:pine_leaves"
@@ -24420,10 +24405,10 @@
      "latin": "Chamaedorea elegans",
      "abundance": 0.8,
      "wood": [
-      "elysium_flora:thin_jungle_log"
+      "elysium_flora:thin_palm_log"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -24524,10 +24509,10 @@
      "latin": "Chamaedorea elegans",
      "abundance": 2.5,
      "wood": [
-      "elysium_flora:thin_jungle_log"
+      "elysium_flora:thin_palm_log"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -24563,12 +24548,12 @@
      "latin": "Pinus chiapensis",
      "abundance": 1.5,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -24818,12 +24803,12 @@
      "latin": "Pinus chiapensis",
      "abundance": 5,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -24833,11 +24818,11 @@
      "latin": "Astrocaryum mexicanum",
      "abundance": 2,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "minecraft:jungle_wood"
+      "biomesoplenty:palm_wood",
+      "elysium_flora:thin_palm_log"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -24935,10 +24920,10 @@
      "latin": "Chamaedorea elegans",
      "abundance": 1.4,
      "wood": [
-      "elysium_flora:thin_jungle_log"
+      "elysium_flora:thin_palm_log"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -24970,9 +24955,9 @@
      "latin": "Pinus oocarpa",
      "abundance": 1.2,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
       "biomesoplenty:dead_leaves",
@@ -25104,10 +25089,10 @@
      "latin": "Geonoma congesta",
      "abundance": 3,
      "wood": [
-      "elysium_flora:thin_jungle_log"
+      "elysium_flora:thin_palm_log"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -25130,11 +25115,11 @@
      "latin": "Anacardium excelsum",
      "abundance": 2,
      "wood": [
-      "elysium_flora:thin_mangrove_log",
-      "minecraft:mangrove_wood"
+      "biomesoplenty:mahogany_wood",
+      "elysium_flora:thin_mahogany_log"
      ],
      "leaves": [
-      "minecraft:oak_leaves"
+      "biomesoplenty:mahogany_leaves"
      ]
     },
     {
@@ -25188,11 +25173,11 @@
      "latin": "Iriartea deltoidea",
      "abundance": 1.5,
      "wood": [
-      "minecraft:stripped_birch_log",
-      "minecraft:stripped_birch_wood"
+      "biomesoplenty:palm_log",
+      "biomesoplenty:palm_wood"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -25346,11 +25331,11 @@
      "latin": "Euterpe longevaginata",
      "abundance": 0.8,
      "wood": [
-      "minecraft:stripped_birch_log",
-      "minecraft:stripped_birch_wood"
+      "biomesoplenty:palm_log",
+      "biomesoplenty:palm_wood"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -25474,11 +25459,11 @@
      "latin": "Anacardium excelsum",
      "abundance": 1.5,
      "wood": [
-      "elysium_flora:thin_mangrove_log",
-      "minecraft:mangrove_wood"
+      "biomesoplenty:mahogany_wood",
+      "elysium_flora:thin_mahogany_log"
      ],
      "leaves": [
-      "minecraft:oak_leaves"
+      "biomesoplenty:mahogany_leaves"
      ]
     },
     {
@@ -25529,11 +25514,11 @@
      "latin": "Attalea butyracea",
      "abundance": 1.2,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "minecraft:jungle_wood"
+      "biomesoplenty:palm_wood",
+      "elysium_flora:thin_palm_log"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -25817,11 +25802,11 @@
      "latin": "Roystonea regia",
      "abundance": 1.5,
      "wood": [
-      "minecraft:stripped_birch_log",
-      "minecraft:stripped_birch_wood"
+      "biomesoplenty:palm_log",
+      "biomesoplenty:palm_wood"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -25831,11 +25816,11 @@
      "latin": "Prestoea acuminata var. montana",
      "abundance": 1.2,
      "wood": [
-      "minecraft:stripped_birch_log",
-      "minecraft:stripped_birch_wood"
+      "biomesoplenty:palm_log",
+      "biomesoplenty:palm_wood"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -25955,11 +25940,11 @@
      "latin": "Swietenia mahagoni",
      "abundance": 0.8,
      "wood": [
-      "elysium_flora:thin_mangrove_log",
-      "minecraft:mangrove_wood"
+      "biomesoplenty:mahogany_wood",
+      "elysium_flora:thin_mahogany_log"
      ],
      "leaves": [
-      "minecraft:oak_leaves"
+      "biomesoplenty:mahogany_leaves"
      ]
     },
     {
@@ -26063,11 +26048,11 @@
      "latin": "Euterpe longevaginata",
      "abundance": 2.5,
      "wood": [
-      "minecraft:stripped_birch_log",
-      "minecraft:stripped_birch_wood"
+      "biomesoplenty:palm_log",
+      "biomesoplenty:palm_wood"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -26098,10 +26083,10 @@
      "latin": "Geonoma congesta",
      "abundance": 2,
      "wood": [
-      "elysium_flora:thin_jungle_log"
+      "elysium_flora:thin_palm_log"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -26135,11 +26120,11 @@
      "latin": "Oenocarpus mapora",
      "abundance": 1.5,
      "wood": [
-      "minecraft:stripped_birch_log",
-      "minecraft:stripped_birch_wood"
+      "biomesoplenty:palm_log",
+      "biomesoplenty:palm_wood"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -26199,11 +26184,11 @@
      "latin": "Anacardium excelsum",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_mangrove_log",
-      "minecraft:mangrove_wood"
+      "biomesoplenty:mahogany_wood",
+      "elysium_flora:thin_mahogany_log"
      ],
      "leaves": [
-      "minecraft:oak_leaves"
+      "biomesoplenty:mahogany_leaves"
      ]
     },
     {
@@ -26213,7 +26198,7 @@
      "latin": "Colpothrinax aphanopetala",
      "abundance": 0.8,
      "wood": [
-      "minecraft:jungle_wood"
+      "biomesoplenty:palm_wood"
      ],
      "leaves": [
       "biomesoplenty:palm_leaves"
@@ -26304,11 +26289,11 @@
      "latin": "Prestoea acuminata var. montana",
      "abundance": 4,
      "wood": [
-      "minecraft:stripped_birch_log",
-      "minecraft:stripped_birch_wood"
+      "biomesoplenty:palm_log",
+      "biomesoplenty:palm_wood"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -26383,11 +26368,11 @@
      "latin": "Roystonea borinquena",
      "abundance": 1.5,
      "wood": [
-      "minecraft:stripped_birch_log",
-      "minecraft:stripped_birch_wood"
+      "biomesoplenty:palm_log",
+      "biomesoplenty:palm_wood"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -26480,11 +26465,11 @@
      "latin": "Swietenia mahagoni",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_mangrove_log",
-      "minecraft:mangrove_wood"
+      "biomesoplenty:mahogany_wood",
+      "elysium_flora:thin_mahogany_log"
      ],
      "leaves": [
-      "minecraft:oak_leaves"
+      "biomesoplenty:mahogany_leaves"
      ]
     },
     {
@@ -26516,9 +26501,9 @@
      "latin": "Pinus occidentalis",
      "abundance": 0.8,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
       "biomesoplenty:pine_leaves"
@@ -26568,12 +26553,12 @@
      "latin": "Sabal domingensis",
      "abundance": 0.5,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "minecraft:jungle_log",
-      "minecraft:jungle_wood"
+      "biomesoplenty:palm_log",
+      "biomesoplenty:palm_wood",
+      "elysium_flora:thin_palm_log"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -26616,10 +26601,10 @@
      "latin": "Geonoma congesta",
      "abundance": 5,
      "wood": [
-      "elysium_flora:thin_jungle_log"
+      "elysium_flora:thin_palm_log"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -26629,11 +26614,11 @@
      "latin": "Raphia taedigera",
      "abundance": 2.5,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "minecraft:jungle_wood"
+      "biomesoplenty:palm_wood",
+      "elysium_flora:thin_palm_log"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -26816,11 +26801,11 @@
      "latin": "Iriartea deltoidea",
      "abundance": 0.8,
      "wood": [
-      "minecraft:stripped_birch_log",
-      "minecraft:stripped_birch_wood"
+      "biomesoplenty:palm_log",
+      "biomesoplenty:palm_wood"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -26927,11 +26912,11 @@
      "latin": "Anacardium excelsum",
      "abundance": 2.5,
      "wood": [
-      "elysium_flora:thin_mangrove_log",
-      "minecraft:mangrove_wood"
+      "biomesoplenty:mahogany_wood",
+      "elysium_flora:thin_mahogany_log"
      ],
      "leaves": [
-      "minecraft:oak_leaves"
+      "biomesoplenty:mahogany_leaves"
      ]
     },
     {
@@ -26941,10 +26926,10 @@
      "latin": "Geonoma congesta",
      "abundance": 2.5,
      "wood": [
-      "elysium_flora:thin_jungle_log"
+      "elysium_flora:thin_palm_log"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -27001,11 +26986,11 @@
      "latin": "Iriartea deltoidea",
      "abundance": 1.8,
      "wood": [
-      "minecraft:stripped_birch_log",
-      "minecraft:stripped_birch_wood"
+      "biomesoplenty:palm_log",
+      "biomesoplenty:palm_wood"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -27048,11 +27033,11 @@
      "latin": "Attalea butyracea",
      "abundance": 1.2,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "minecraft:jungle_wood"
+      "biomesoplenty:palm_wood",
+      "elysium_flora:thin_palm_log"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -27304,10 +27289,10 @@
      "latin": "Thrinax parviflora",
      "abundance": 2,
      "wood": [
-      "minecraft:jungle_wood"
+      "biomesoplenty:palm_wood"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -27486,8 +27471,8 @@
      "latin": "Juniperus barbadensis var. lucayana",
      "abundance": 0.2,
      "wood": [
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "wilderwild:cypress_log",
+      "wilderwild:cypress_wood"
      ],
      "leaves": [
       "wilderwild:cypress_leaves"
@@ -27506,11 +27491,11 @@
      "latin": "Prestoea acuminata var. montana",
      "abundance": 5,
      "wood": [
-      "minecraft:stripped_birch_log",
-      "minecraft:stripped_birch_wood"
+      "biomesoplenty:palm_log",
+      "biomesoplenty:palm_wood"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -27886,10 +27871,10 @@
      "latin": "Chamaedorea elegans",
      "abundance": 1.4,
      "wood": [
-      "elysium_flora:thin_jungle_log"
+      "elysium_flora:thin_palm_log"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -27925,12 +27910,12 @@
      "latin": "Pinus patula",
      "abundance": 1.2,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "terrestria:redwood_log",
-      "terrestria:redwood_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
-      "minecraft:birch_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -27977,12 +27962,12 @@
      "latin": "Pinus chiapensis",
      "abundance": 0.8,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -28096,11 +28081,11 @@
      "latin": "Prestoea acuminata var. montana",
      "abundance": 3.5,
      "wood": [
-      "minecraft:stripped_birch_log",
-      "minecraft:stripped_birch_wood"
+      "biomesoplenty:palm_log",
+      "biomesoplenty:palm_wood"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -28234,11 +28219,11 @@
      "latin": "Roystonea borinquena",
      "abundance": 1,
      "wood": [
-      "minecraft:stripped_birch_log",
-      "minecraft:stripped_birch_wood"
+      "biomesoplenty:palm_log",
+      "biomesoplenty:palm_wood"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -28330,11 +28315,11 @@
      "latin": "Astrocaryum mexicanum",
      "abundance": 6,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "minecraft:jungle_wood"
+      "biomesoplenty:palm_wood",
+      "elysium_flora:thin_palm_log"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -28538,10 +28523,10 @@
      "latin": "Chamaedorea elegans",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_jungle_log"
+      "elysium_flora:thin_palm_log"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -28658,10 +28643,10 @@
      "latin": "Chamaedorea elegans",
      "abundance": 2,
      "wood": [
-      "elysium_flora:thin_jungle_log"
+      "elysium_flora:thin_palm_log"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -29334,7 +29319,7 @@
      "latin": "Colpothrinax aphanopetala",
      "abundance": 0.4,
      "wood": [
-      "minecraft:jungle_wood"
+      "biomesoplenty:palm_wood"
      ],
      "leaves": [
       "biomesoplenty:palm_leaves"
@@ -29364,11 +29349,11 @@
      "latin": "Mora excelsa",
      "abundance": 4,
      "wood": [
-      "elysium_flora:thin_mangrove_log",
-      "minecraft:mangrove_wood"
+      "biomesoplenty:mahogany_wood",
+      "elysium_flora:thin_mahogany_log"
      ],
      "leaves": [
-      "minecraft:oak_leaves"
+      "biomesoplenty:mahogany_leaves"
      ]
     },
     {
@@ -29378,11 +29363,11 @@
      "latin": "Attalea maripa",
      "abundance": 3,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "minecraft:jungle_wood"
+      "biomesoplenty:palm_wood",
+      "elysium_flora:thin_palm_log"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -29476,7 +29461,7 @@
      "latin": "Mauritia flexuosa",
      "abundance": 1.2,
      "wood": [
-      "minecraft:jungle_wood"
+      "biomesoplenty:palm_wood"
      ],
      "leaves": [
       "biomesoplenty:palm_leaves"
@@ -29603,11 +29588,11 @@
      "latin": "Roystonea oleracea",
      "abundance": 0.5,
      "wood": [
-      "minecraft:stripped_birch_log",
-      "minecraft:stripped_birch_wood"
+      "biomesoplenty:palm_log",
+      "biomesoplenty:palm_wood"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     }
    ]
@@ -29794,10 +29779,10 @@
      "latin": "Fagus mexicana",
      "abundance": 1,
      "wood": [
-      "terrestria:rubber_log"
+      "elysium_flora:beech_log"
      ],
      "leaves": [
-      "minecraft:oak_leaves"
+      "elysium_flora:beech_leaves"
      ]
     },
     {
@@ -29807,12 +29792,12 @@
      "latin": "Pinus patula",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "terrestria:redwood_log",
-      "terrestria:redwood_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
-      "minecraft:birch_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -30049,11 +30034,11 @@
      "latin": "Prestoea acuminata var. montana",
      "abundance": 1.5,
      "wood": [
-      "minecraft:stripped_birch_log",
-      "minecraft:stripped_birch_wood"
+      "biomesoplenty:palm_log",
+      "biomesoplenty:palm_wood"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -30170,11 +30155,11 @@
      "latin": "Roystonea oleracea",
      "abundance": 0.5,
      "wood": [
-      "minecraft:stripped_birch_log",
-      "minecraft:stripped_birch_wood"
+      "biomesoplenty:palm_log",
+      "biomesoplenty:palm_wood"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -30336,10 +30321,10 @@
      "latin": "Swietenia humilis",
      "abundance": 1.2,
      "wood": [
-      "minecraft:dark_oak_log"
+      "biomesoplenty:mahogany_log"
      ],
      "leaves": [
-      "minecraft:oak_leaves"
+      "biomesoplenty:mahogany_leaves"
      ]
     },
     {
@@ -30534,11 +30519,11 @@
      "latin": "Anacardium excelsum",
      "abundance": 0.4,
      "wood": [
-      "elysium_flora:thin_mangrove_log",
-      "minecraft:mangrove_wood"
+      "biomesoplenty:mahogany_wood",
+      "elysium_flora:thin_mahogany_log"
      ],
      "leaves": [
-      "minecraft:oak_leaves"
+      "biomesoplenty:mahogany_leaves"
      ]
     },
     {
@@ -30570,11 +30555,11 @@
      "latin": "Roystonea regia",
      "abundance": 5,
      "wood": [
-      "minecraft:stripped_birch_log",
-      "minecraft:stripped_birch_wood"
+      "biomesoplenty:palm_log",
+      "biomesoplenty:palm_wood"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -30632,7 +30617,7 @@
      "latin": "Sabal maritima",
      "abundance": 1.5,
      "wood": [
-      "minecraft:jungle_wood"
+      "biomesoplenty:palm_wood"
      ],
      "leaves": [
       "biomesoplenty:palm_leaves"
@@ -30645,12 +30630,12 @@
      "latin": "Copernicia macroglossa",
      "abundance": 1.5,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "minecraft:jungle_log"
+      "biomesoplenty:palm_log",
+      "elysium_flora:thin_palm_log"
      ],
      "leaves": [
       "biomesoplenty:dead_leaves",
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -30687,11 +30672,11 @@
      "latin": "Acrocomia crispa",
      "abundance": 1.2,
      "wood": [
-      "minecraft:stripped_birch_log",
-      "minecraft:stripped_birch_wood"
+      "biomesoplenty:palm_log",
+      "biomesoplenty:palm_wood"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -30701,11 +30686,11 @@
      "latin": "Swietenia mahagoni",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_mangrove_log",
-      "minecraft:mangrove_wood"
+      "biomesoplenty:mahogany_wood",
+      "elysium_flora:thin_mahogany_log"
      ],
      "leaves": [
-      "minecraft:oak_leaves"
+      "biomesoplenty:mahogany_leaves"
      ]
     },
     {
@@ -30726,11 +30711,11 @@
      "latin": "Coccothrinax miraguama",
      "abundance": 0.8,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "minecraft:jungle_wood"
+      "biomesoplenty:palm_wood",
+      "elysium_flora:thin_palm_log"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -31019,11 +31004,11 @@
      "latin": "Coccothrinax argentea",
      "abundance": 0.5,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "minecraft:jungle_wood"
+      "biomesoplenty:palm_wood",
+      "elysium_flora:thin_palm_log"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -31033,11 +31018,11 @@
      "latin": "Swietenia mahagoni",
      "abundance": 0.5,
      "wood": [
-      "elysium_flora:thin_mangrove_log",
-      "minecraft:mangrove_wood"
+      "biomesoplenty:mahogany_wood",
+      "elysium_flora:thin_mahogany_log"
      ],
      "leaves": [
-      "minecraft:oak_leaves"
+      "biomesoplenty:mahogany_leaves"
      ]
     }
    ]
@@ -31293,10 +31278,10 @@
      "latin": "Thrinax parviflora",
      "abundance": 1.5,
      "wood": [
-      "minecraft:jungle_wood"
+      "biomesoplenty:palm_wood"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -31641,11 +31626,11 @@
      "latin": "Roystonea oleracea",
      "abundance": 0.4,
      "wood": [
-      "minecraft:stripped_birch_log",
-      "minecraft:stripped_birch_wood"
+      "biomesoplenty:palm_log",
+      "biomesoplenty:palm_wood"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     }
    ]
@@ -31700,11 +31685,11 @@
      "latin": "Attalea butyracea",
      "abundance": 2.2,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "minecraft:jungle_wood"
+      "biomesoplenty:palm_wood",
+      "elysium_flora:thin_palm_log"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -31844,11 +31829,11 @@
      "latin": "Anacardium excelsum",
      "abundance": 0.8,
      "wood": [
-      "elysium_flora:thin_mangrove_log",
-      "minecraft:mangrove_wood"
+      "biomesoplenty:mahogany_wood",
+      "elysium_flora:thin_mahogany_log"
      ],
      "leaves": [
-      "minecraft:oak_leaves"
+      "biomesoplenty:mahogany_leaves"
      ]
     },
     {
@@ -32281,11 +32266,11 @@
      "latin": "Roystonea oleracea",
      "abundance": 0.6,
      "wood": [
-      "minecraft:stripped_birch_log",
-      "minecraft:stripped_birch_wood"
+      "biomesoplenty:palm_log",
+      "biomesoplenty:palm_wood"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -32327,12 +32312,12 @@
      "latin": "Pinus caribaea var. bahamensis",
      "abundance": 9,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -32365,11 +32350,11 @@
      "latin": "Coccothrinax argentata",
      "abundance": 1.6,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "minecraft:jungle_wood"
+      "biomesoplenty:palm_wood",
+      "elysium_flora:thin_palm_log"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -32426,11 +32411,11 @@
      "latin": "Thrinax radiata",
      "abundance": 0.8,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "minecraft:jungle_wood"
+      "biomesoplenty:palm_wood",
+      "elysium_flora:thin_palm_log"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -32451,7 +32436,7 @@
      "latin": "Sabal palmetto",
      "abundance": 0.6,
      "wood": [
-      "minecraft:jungle_wood"
+      "biomesoplenty:palm_wood"
      ],
      "leaves": [
       "biomesoplenty:palm_leaves"
@@ -32528,11 +32513,11 @@
      "latin": "Swietenia mahagoni",
      "abundance": 0.25,
      "wood": [
-      "elysium_flora:thin_mangrove_log",
-      "minecraft:mangrove_wood"
+      "biomesoplenty:mahogany_wood",
+      "elysium_flora:thin_mahogany_log"
      ],
      "leaves": [
-      "minecraft:oak_leaves"
+      "biomesoplenty:mahogany_leaves"
      ]
     }
    ]
@@ -32548,13 +32533,12 @@
      "latin": "Pinus cubensis",
      "abundance": 10,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
-      "biomesoplenty:pine_leaves",
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -32564,12 +32548,12 @@
      "latin": "Pinus caribaea var. caribaea",
      "abundance": 4,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -32579,9 +32563,9 @@
      "latin": "Pinus tropicalis",
      "abundance": 4,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
       "biomesoplenty:pine_leaves"
@@ -32656,11 +32640,11 @@
      "latin": "Coccothrinax miraguama",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "minecraft:jungle_wood"
+      "biomesoplenty:palm_wood",
+      "elysium_flora:thin_palm_log"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -32707,11 +32691,11 @@
      "latin": "Acrocomia crispa",
      "abundance": 0.4,
      "wood": [
-      "minecraft:stripped_birch_log",
-      "minecraft:stripped_birch_wood"
+      "biomesoplenty:palm_log",
+      "biomesoplenty:palm_wood"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -32738,9 +32722,9 @@
      "latin": "Pinus occidentalis",
      "abundance": 10,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
       "biomesoplenty:pine_leaves"
@@ -32789,11 +32773,11 @@
      "latin": "Prestoea acuminata var. montana",
      "abundance": 1.2,
      "wood": [
-      "minecraft:stripped_birch_log",
-      "minecraft:stripped_birch_wood"
+      "biomesoplenty:palm_log",
+      "biomesoplenty:palm_wood"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -32877,9 +32861,9 @@
      "latin": "Juniperus gracilior",
      "abundance": 0.6,
      "wood": [
-      "elysium_flora:thin_acacia_log",
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_wood"
+      "elysium_flora:thin_cypress_log",
+      "elysium_flora:thin_dead_log",
+      "wilderwild:cypress_wood"
      ],
      "leaves": [
       "wilderwild:cypress_leaves"
@@ -32905,11 +32889,11 @@
      "latin": "Coccothrinax argentea",
      "abundance": 0.4,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "minecraft:jungle_wood"
+      "biomesoplenty:palm_wood",
+      "elysium_flora:thin_palm_log"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -32935,12 +32919,12 @@
      "latin": "Pinus caribaea var. hondurensis",
      "abundance": 6,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -33025,11 +33009,11 @@
      "latin": "Acoelorraphe wrightii",
      "abundance": 1.6,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "minecraft:jungle_wood"
+      "biomesoplenty:palm_wood",
+      "elysium_flora:thin_palm_log"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -33087,11 +33071,11 @@
      "latin": "Attalea cohune",
      "abundance": 0.2,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "minecraft:jungle_wood"
+      "biomesoplenty:palm_wood",
+      "elysium_flora:thin_palm_log"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     }
    ]
@@ -33158,12 +33142,12 @@
      "latin": "Pinus caribaea var. hondurensis",
      "abundance": 9,
      "wood": [
-      "elysium_flora:thin_spruce_log",
-      "minecraft:spruce_log",
-      "minecraft:spruce_wood"
+      "biomesoplenty:pine_log",
+      "biomesoplenty:pine_wood",
+      "elysium_flora:thin_pine_log"
      ],
      "leaves": [
-      "minecraft:spruce_leaves"
+      "biomesoplenty:pine_leaves"
      ]
     },
     {
@@ -33184,11 +33168,11 @@
      "latin": "Acoelorraphe wrightii",
      "abundance": 2.4,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "minecraft:jungle_wood"
+      "biomesoplenty:palm_wood",
+      "elysium_flora:thin_palm_log"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -33330,11 +33314,11 @@
      "latin": "Roystonea dunlapiana",
      "abundance": 0.2,
      "wood": [
-      "minecraft:stripped_birch_log",
-      "minecraft:stripped_birch_wood"
+      "biomesoplenty:palm_log",
+      "biomesoplenty:palm_wood"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     }
    ]
@@ -33374,11 +33358,11 @@
      "latin": "Acoelorraphe wrightii",
      "abundance": 2.5,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "minecraft:jungle_wood"
+      "biomesoplenty:palm_wood",
+      "elysium_flora:thin_palm_log"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -33424,7 +33408,7 @@
      "latin": "Sabal maritima",
      "abundance": 1.5,
      "wood": [
-      "minecraft:jungle_wood"
+      "biomesoplenty:palm_wood"
      ],
      "leaves": [
       "biomesoplenty:palm_leaves"
@@ -33493,11 +33477,11 @@
      "latin": "Roystonea regia",
      "abundance": 0.4,
      "wood": [
-      "minecraft:stripped_birch_log",
-      "minecraft:stripped_birch_wood"
+      "biomesoplenty:palm_log",
+      "biomesoplenty:palm_wood"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     }
    ]
@@ -33620,12 +33604,12 @@
      "latin": "Sabal domingensis",
      "abundance": 1,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "minecraft:jungle_log",
-      "minecraft:jungle_wood"
+      "biomesoplenty:palm_log",
+      "biomesoplenty:palm_wood",
+      "elysium_flora:thin_palm_log"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -34025,11 +34009,11 @@
      "latin": "Coccothrinax miraguama",
      "abundance": 1.2,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "minecraft:jungle_wood"
+      "biomesoplenty:palm_wood",
+      "elysium_flora:thin_palm_log"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -34359,10 +34343,10 @@
      "latin": "Swietenia humilis",
      "abundance": 0.3,
      "wood": [
-      "minecraft:dark_oak_log"
+      "biomesoplenty:mahogany_log"
      ],
      "leaves": [
-      "minecraft:oak_leaves"
+      "biomesoplenty:mahogany_leaves"
      ]
     },
     {
@@ -34420,8 +34404,8 @@
      "latin": "Avicennia germinans",
      "abundance": 3.5,
      "wood": [
-      "elysium_flora:thin_dark_oak_log",
-      "minecraft:dark_oak_wood"
+      "elysium_flora:thin_mangrove_log",
+      "minecraft:mangrove_wood"
      ],
      "leaves": [
       "minecraft:mangrove_leaves"
@@ -34479,12 +34463,12 @@
      "latin": "Sabal mexicana",
      "abundance": 0.5,
      "wood": [
-      "elysium_flora:thin_jungle_log",
-      "minecraft:jungle_log",
-      "minecraft:jungle_wood"
+      "biomesoplenty:palm_log",
+      "biomesoplenty:palm_wood",
+      "elysium_flora:thin_palm_log"
      ],
      "leaves": [
-      "minecraft:jungle_leaves"
+      "biomesoplenty:palm_leaves"
      ]
     },
     {
@@ -34546,8 +34530,8 @@
      "latin": "Avicennia bicolor",
      "abundance": 3,
      "wood": [
-      "elysium_flora:thin_dark_oak_log",
-      "minecraft:dark_oak_wood"
+      "elysium_flora:thin_mangrove_log",
+      "minecraft:mangrove_wood"
      ],
      "leaves": [
       "minecraft:mangrove_leaves"
@@ -34587,8 +34571,8 @@
      "latin": "Avicennia germinans",
      "abundance": 1.5,
      "wood": [
-      "elysium_flora:thin_dark_oak_log",
-      "minecraft:dark_oak_wood"
+      "elysium_flora:thin_mangrove_log",
+      "minecraft:mangrove_wood"
      ],
      "leaves": [
       "minecraft:mangrove_leaves"
@@ -34735,7 +34719,7 @@
      "wood": [
       "elysium_flora:thin_acacia_log",
       "minecraft:acacia_wood",
-      "minecraft:stripped_spruce_log"
+      "minecraft:stripped_acacia_log"
      ],
      "leaves": [
       "minecraft:acacia_leaves"
@@ -34878,7 +34862,7 @@
      "latin": "Pritchardia hillebrandii",
      "abundance": 0.6,
      "wood": [
-      "minecraft:jungle_wood"
+      "biomesoplenty:palm_wood"
      ],
      "leaves": [
       "biomesoplenty:palm_leaves"
@@ -34987,7 +34971,7 @@
      "latin": "Acacia koa",
      "abundance": 2,
      "wood": [
-      "minecraft:stripped_spruce_log"
+      "minecraft:stripped_acacia_log"
      ],
      "leaves": [
       "minecraft:acacia_leaves"
@@ -35438,7 +35422,26 @@
   "elysium_fauna:lizard/western_fence_lizard": "A rough grey-brown lizard of western logs, rocks and fences. The male does push-ups in the sun to show off the blue of its belly.",
   "elysium_fauna:lizard/great_basin_collared_lizard": "A big-headed lizard with a double dark collar. It keeps watch from desert boulders and runs down other lizards.",
   "elysium_fauna:lizard/desert_horned_lizard": "A flat, spiny lizard the colour of the ground it lies on. It waits beside ant trails and trusts you not to see it.",
-  "elysium_fauna:lizard/tiger_whiptail": "A slim, striped and spotted lizard with a very long tail. It walks in jerks, digging for insects under desert shrubs."
+  "elysium_fauna:lizard/tiger_whiptail": "A slim, striped and spotted lizard with a very long tail. It walks in jerks, digging for insects under desert shrubs.",
+  "elysium_fauna:deer/blacktail": "A dark, compact deer of the wet Pacific forests, with a tail that is nearly all black. It keeps to thick cover.",
+  "elysium_fauna:deer/coues": "A small grey white-tailed deer of the southwestern mountains. Hunters call it the grey ghost, because it freezes and blends into the oak brush.",
+  "elysium_fauna:deer/whitetail_tropical": "A small, reddish white-tailed deer of tropical forest. Unlike its northern relatives it keeps the same thin coat all year.",
+  "elysium_fauna:deer/axis": "A spotted deer from India, brought to Hawaii in the 1860s as a gift to the king. It keeps its white spots for life.",
+  "elysium_fauna:turkey/ocellated": "The turkey of the Yucatan forests, bronze and green, with blue and gold eyespots on its tail. It lives nowhere else.",
+  "elysium_fauna:black_bear/spirit": "A black bear with a cream coat, found only on the coast of British Columbia. Both of its parents carry the rare gene.",
+  "elysium_fauna:black_bear/glacier": "A blue-grey black bear that lives around the coastal glaciers of southeast Alaska.",
+  "elysium_fauna:wolf/arctic": "A white wolf of the high Arctic islands. It follows musk oxen and hares through months of darkness.",
+  "elysium_fauna:rabbit/desert_cottontail": "A pale, thin-furred cottontail of dry country. It rests in the shade through the heat and feeds at dawn and dusk.",
+  "elysium_fauna:rabbit/snowshoe": "A forest hare with big furry hind feet. It is brown in summer and turns white for the winter.",
+  "elysium_fauna:rabbit/arctic_hare": "A large hare of the tundra. In the south of its range it is grey in summer, and in the far north it stays white all year.",
+  "elysium_fauna:snake/black_rat_snake": "A long black snake with a pale throat and no venom. It climbs trees well and hunts mice and birds' eggs.",
+  "elysium_fauna:snake/garter_snake": "A small striped snake, common near water and in meadows. It is harmless to people.",
+  "elysium_fauna:snake/boa": "A heavy snake with brown saddles and a reddish tail. It has no venom and squeezes its prey.",
+  "elysium_fauna:snake/west_indian_boa": "A dark boa of the Caribbean islands. Some wait at cave mouths at dusk and catch bats as they fly out.",
+  "elysium_fauna:lizard/anole": "A slim green lizard that can turn brown. The male shows a pink fan of skin under his throat.",
+  "elysium_fauna:lizard/brown_anole": "One of the many anoles of the Caribbean. Nearly every island has kinds of its own.",
+  "elysium_fauna:lizard/spiny_lizard": "A rough-scaled lizard of Mexico's dry hills. It basks on rocks and walls and slips into a crack when approached.",
+  "elysium_fauna:lizard/plateau_lizard": "A small grey-brown lizard of pinyon and juniper country. It basks on rocks, logs and fence posts."
  },
  "creatures": {
   "naturalist:alligator": {
@@ -36737,6 +36740,21 @@
   "minecraft:giant": {
    "name": "Giant",
    "text": "A zombie the size of a house. It doesn't seem to know what to do about it."
+  },
+  "elysium_north:caribou": {
+   "name": "Caribou",
+   "latin": "Rangifer tarandus",
+   "text": "The deer of the far north, always on the move in a herd. Cows carry antlers too, and keep them through the winter after the bulls have dropped theirs. Walk slowly and stay low, and they may let you near."
+  },
+  "elysium_north:musk_ox": {
+   "name": "Musk ox",
+   "latin": "Ovibos moschatus",
+   "text": "A shaggy grazer that has walked the Arctic since the ice ages. The herd does not run: it turns to face whatever threatens one of them. In early summer its soft underwool comes away in sheets."
+  },
+  "elysium_north:moose": {
+   "name": "Moose",
+   "latin": "Alces alces",
+   "text": "The largest of the deer, usually alone and often standing in water after plants. It looks calm until it is not, so leave it room, most of all in autumn when the bulls bellow."
   }
  },
  "plants": {
