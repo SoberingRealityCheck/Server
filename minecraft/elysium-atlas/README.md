@@ -481,7 +481,7 @@ own clock is off, `UseSolarWeather = false`, because with our 3,000 biomes it le
 hardly any thunder). During a wet spell `RegionRain.draw` gives each region rain or snow, a thunderstorm, a dust storm,
 a dry thunderstorm (lightning, no rain, bolts that set nothing alight) or nothing. A region draws again every 15 minutes
 at its own moment, with the month's odds from `region_weather.json` (`bake/region_weather.py`, which explains them).
-Rain also draws a strength, and one storm in four is a bad one: near black, with monsters out by day. The rest only
+Rain also draws a strength, and one storm in four is a bad one: very dark, with monsters out by day. The rest only
 look and sound the part, or a Gulf Coast summer would have monsters every afternoon. Server and client compute the same answer from game time and position, so nothing is sent.
 It only acts in worlds with variant biomes.
 

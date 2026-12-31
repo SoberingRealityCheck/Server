@@ -104,7 +104,7 @@ public final class TravelTest extends SurvivalTest {
 
     /** Whether the sky over a gate is stained for somebody beside it. */
     private static boolean stained(dev.elysium.earth.gen.EarthGates gates, Gates.Gate g) {
-        return dev.elysium.atlas.gate.GateSky.about(gates, g.x(), g.z()).stains().stream().anyMatch(s -> s.x() == g.x() && s.z() == g.z());
+        return dev.elysium.atlas.gate.GateSky.about(gates, g.x(), g.z()).stains().stream().anyMatch(s -> Math.hypot(s.x() - g.x(), s.z() - g.z()) < 600);
     }
 
     /** Offers Estus Ash to a tear until it wakes. Returns how many times it took; the player is in creative and keeps the ash. */

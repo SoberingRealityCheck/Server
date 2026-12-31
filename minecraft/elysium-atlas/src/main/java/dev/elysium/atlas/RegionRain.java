@@ -89,7 +89,7 @@ public final class RegionRain {
     }
 
     /**
-     * Whether a region's storm is one of the bad ones, near black, whose dark brings monsters out by day as the game's
+     * Whether a region's storm is one of the bad ones, very dark, whose dark brings monsters out by day as the game's
      * thunderstorms do. The others only look and sound the part: some places have a storm every summer day.
      */
     public static boolean severe(Level level, int region) {

@@ -23,5 +23,7 @@ profiling/
 # tools/play_pack.py adds the zip at build time.
 minecraft/client-overrides/shaderpacks/Illuminate-*.zip
 minecraft/elysium-menu/.build/
+minecraft/elysium-crafting/.build/
+minecraft/elysium-melodies/.build/
 
 __pycache__/
