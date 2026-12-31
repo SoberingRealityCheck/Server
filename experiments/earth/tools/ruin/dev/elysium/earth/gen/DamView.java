@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
  *   DamView TILES LON:LAT X,Z OUT.png COLUMNS SEED[;SEED]... [dist,height,turn,pitch]...
  * says what stands within 600 blocks of X,Z, walks the keep from the end of its street and counts what hangs on nothing,
  * and pictures it as {@link RuinView} does, with turn 0 looking at the drop. -Dreach and -Dtall as there.
+ * -Dcrossing=true does the same for the old highway crossing within 100 blocks, with turn 0 looking along the lower road.
  */
 final class DamView {
     public static void main(String[] a) throws Exception {
@@ -33,7 +34,9 @@ final class DamView {
         int count = seeds.length * views.length;
         BufferedImage sheet = new BufferedImage(RuinView.W * columns, RuinView.H * Math.max(1, (count + columns - 1) / columns), BufferedImage.TYPE_INT_RGB);
         for (String seed : seeds) {
-            EarthDams dams = new EarthDams(new EarthPower.World() {
+            long own = Long.parseLong(seed);
+            Noise noise = new Noise(own);
+            EarthPower.World world = new EarthPower.World() {
                 @Override public int surface(int x, int z) { Land.Sample s = samples.get(); land.at(0, x + 0.5, z + 0.5, s); return (int) Math.round(s.ground); }
                 @Override public double land(int level, double x, double z) { Land.Sample s = samples.get(); land.at(level, x, z, s); return s.ground; }
                 @Override public double water(int level, double x, double z) { Land.Sample s = samples.get(); land.at(level, x, z, s); return s.water; }
@@ -42,18 +45,33 @@ final class DamView {
                 @Override public boolean clear(int x, int z) { return true; }
                 @Override public boolean older(int x, int z, int reach) { return false; }
                 @Override public boolean unbuilt(int x, int z) { return true; }
-            }, new Noise(Long.parseLong(seed)), Long.parseLong(seed));
+            };
+            Ruin keep;
+            double[] mid, out;
+            java.util.function.BiFunction<Integer, Integer, BlockState> face = (x, z) -> null;
+            if (Boolean.getBoolean("crossing")) {
+                var found = new EarthCrossings(world, noise, own).crossings(mx - 100, mz - 100, mx + 100, mz + 100);
+                if (found.isEmpty()) { System.out.println("no crossing here"); continue; }
+                Overpass o = found.stream().min(java.util.Comparator.comparingDouble(c -> Math.hypot(c.x - mx, c.z - mz))).get();
+                keep = o;
+                double[] a0 = o.point(0, 0), a1 = o.point(0, 10);
+                mid = new double[]{a0[0], a0[1], o.base + 5}; out = a1;
+            } else {
+                EarthDams dams = new EarthDams(world, noise, own);
             List<EarthDams.Dam> found = dams.dams(mx - 600, mz - 600, mx + 600, mz + 600);
             if (found.isEmpty()) System.out.println("no concrete dam here");
             for (var d : found) System.out.println("dam " + d.id() + " high " + d.high() + " crest " + (int) d.crest().length() + " by " + d.crest().half() * 2 + (d.keep() == null ? ", not held" : ""));
             var held = found.stream().filter(d -> d.keep() != null).findFirst();
             if (held.isEmpty()) continue;
-            DamKeep keep = held.get().keep();
+            DamKeep k = held.get().keep();
+            keep = k; face = dams::cover;
+            mid = k.view(k.towerAt(), 0); out = k.view(k.towerAt(), 10);
+            }
             long start = System.nanoTime();
             Masonry made = keep.blocks();
             System.out.println(made.cubes().values().stream().mapToInt(List::size).sum() + " blocks in " + (System.nanoTime() - start) / 1000000 + " ms");
             walk(keep, made);
-            double[] mid = keep.view(keep.towerAt(), 0), out = keep.view(keep.towerAt(), 10);
+            var cover0 = face;
             int ox = (int) mid[0], oz = (int) mid[1], base = (int) mid[2], r = RuinView.REACH;
             int[] cells = new int[4 * r * r * (RuinView.DEEP + RuinView.TALL)];
             BlockState soil = (decay.dust() > 0.45 ? Blocks.SAND : Blocks.GRASS_BLOCK).defaultBlockState();
@@ -61,7 +79,7 @@ final class DamView {
                 Land.Sample s = samples.get();
                 land.at(0, ox + x + 0.5, oz + z + 0.5, s);
                 int g = (int) Math.round(s.ground), w = Double.isNaN(s.water) ? -9999 : (int) Math.round(s.water);
-                BlockState cover = dams.cover(ox + x, oz + z);
+                BlockState cover = cover0.apply(ox + x, oz + z);
                 for (int y = -RuinView.DEEP; y < RuinView.TALL && y + base <= Math.max(g, w); y++)
                     cells[RuinView.at(x, y, z)] = RuinView.colour(y + base > g ? Blocks.WATER.defaultBlockState() : cover != null ? cover : y + base == g ? soil : Blocks.STONE.defaultBlockState());
             } });
@@ -78,7 +96,7 @@ final class DamView {
         System.exit(0);
     }
 
-    private static void walk(DamKeep k, Masonry made) {
+    private static void walk(Ruin k, Masonry made) {
         var solid = new HashSet<BlockPos>();
         var half = new HashSet<BlockPos>();
         int loose = 0, all = 0;
@@ -109,6 +127,11 @@ final class DamView {
                 if (!stands.test(q) || full.test(q) || full.test(q.above()) || up > 0 && full.test(p.above(2)) || up < 0 && full.test(p.relative(d).above()) || Math.hypot(q.getX() - k.x, q.getZ() - k.z) > k.wide + 5 || !seen.add(q)) continue;
                 todo.add(q);
             }
+        }
+        if (Boolean.getBoolean("plan") && k.landmarks().containsKey("ground hall")) {
+            // The way about the ground hall, floor by floor: # stands in the way, o can be reached, . is empty but cannot.
+            int[] m = k.landmarks().get("ground hall");
+            for (int y = m[1]; y < m[1] + Integer.getInteger("up", 4); y++) { System.out.println("y " + y); for (int z = -16; z <= 16; z++) { StringBuilder row = new StringBuilder(); for (int x = -16; x <= 16; x++) { BlockPos q = new BlockPos(k.x + m[0] + x, y, k.z + m[2] + z); row.append(full.test(q) ? '#' : seen.contains(q) ? 'o' : half.contains(q) ? '-' : stands.test(q) ? ',' : '.'); } System.out.println(row); } }
         }
         StringBuilder lost = new StringBuilder();
         k.landmarks().forEach((name, m) -> {

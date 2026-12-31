@@ -22,7 +22,7 @@ import net.minecraft.world.level.block.state.properties.SlabType;
  * on ribs of stone, the street running through its foot. Everything is measured along the crest (s) and out from its
  * middle towards the drop (n), so it bends as the dam does.
  */
-final class DamKeep extends Ruin {
+final class DamKeep extends Perched {
     /** A dam's crest: points in a row, how far along each lies, its height there, half its breadth, and the side of the drop. */
     record Line(double[] x, double[] z, double[] along, double[] deck, double half, int side) {
         double length() { return along[along.length - 1]; }
@@ -47,27 +47,13 @@ final class DamKeep extends Ruin {
         }
     }
 
-    /** Which house it was, by what stands in it. */
-    private enum Craft { HOME, SMITH, FISHER, WEAVER, BREWER, GUARD, STORE }
-    private record House(double from, double wide, double deep, int storeys, double whole, double door, Craft craft) {}
-
-    private static final BlockState PLANKS = Blocks.SPRUCE_PLANKS.defaultBlockState(), LOG = Blocks.DARK_OAK_WOOD.defaultBlockState(), TILE = Blocks.DEEPSLATE_TILES.defaultBlockState(), TILE_WORN = Blocks.CRACKED_DEEPSLATE_TILES.defaultBlockState(),
-            PANE = named("light_gray_stained_glass"), BARS = Blocks.IRON_BARS.defaultBlockState(), BOARD = Blocks.SPRUCE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP), HEARTH = Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, false);
-    /** Blocks of clear way along the street, and the clear height of its gates. */
-    private static final double WAY = 4.4;
-
     private final Line line;
-    private final double from, to, c, road, wayEnd;
+    private final double from, to, c, wayEnd;
     /** The great tower: its middle along the crest and out from it, half its length and depth, what hangs over the drop. */
     private final double ts, tn, a, b, over;
     private final int foot, storey, storeys, top;
     private final boolean roofed;
     private final double loss, lean, turretS, turretN, turret, doorTurn;
-    private final double[] gates;
-    private final double gateRadius;
-    private final int gateTop;
-    private final boolean[] gateRoofed = new boolean[4];
-    private final double[] gateLoss = new double[4];
     private final List<House> houses = new ArrayList<>();
 
     static DamKeep on(Line line, double from, double to, long seed, double gloom, Noise noise, Decay decay, DoubleBinaryOperator land) {
@@ -107,7 +93,7 @@ final class DamKeep extends Ruin {
                 double w = Math.min(7 + 5 * r.nextDouble(), room - at);
                 if (r.nextDouble() < 0.92 - 0.45 * at / Math.max(room, 90)) {
                     double lot = ts + side * (a + 2.5 + at + (side < 0 ? w : 0));
-                    houses.add(new House(lot, w, 7 + 4 * r.nextDouble(), 1 + r.nextInt(3), Math.clamp(0.15 + 0.95 * r.nextDouble() - 0.25 * gloom, 0, 1), w * (0.3 + 0.4 * r.nextDouble()), Craft.values()[r.nextInt(Craft.values().length)]));
+                    houses.add(new House(lot, w, 7 + 4 * r.nextDouble(), 1 + r.nextInt(3), Math.clamp(0.15 + 0.95 * r.nextDouble() - 0.25 * gloom, 0, 1), w * (0.3 + 0.4 * r.nextDouble()), Craft.values()[r.nextInt(7)]));
                 }
                 at += w;
                 if (r.nextInt(4) == 0) at += 3 + 5 * r.nextDouble();
@@ -126,6 +112,8 @@ final class DamKeep extends Ruin {
     }
     private String where(double s, double n) { double[] p = line.point(s, n); return (int) Math.floor(p[0]) + " " + (int) Math.floor(p[1]); }
     private int[] spot(double s, double n, int y) { double[] p = line.point(s, n); return new int[]{(int) Math.floor(p[0]) - x, y, (int) Math.floor(p[1]) - z}; }
+
+    @Override protected double[] point(double s, double n) { return line.point(s, n); }
 
     /** The ways to look at it: from the drop's side, along the crest, and so on. */
     double[] view(double s, double n) { return line.point(s, n); }
@@ -173,8 +161,8 @@ final class DamKeep extends Ruin {
 
     private void street(Masonry pile, int px, int pz, double s, double n, int deck, int ground) {
         House house = null;
-        for (House h : houses) if (s >= h.from && s < h.from + h.wide) { house = h; break; }
-        double edge = Math.max(c, wayEnd + 0.8), out = house == null ? edge : Math.max(edge, wayEnd + house.deep);
+        for (House h : houses) if (s >= h.from() && s < h.from() + h.wide()) { house = h; break; }
+        double edge = Math.max(c, wayEnd + 0.8), out = house == null ? edge : Math.max(edge, wayEnd + house.deep());
         if (n < -c - 0.5 || n > out) return;
         boolean rib = Math.floorMod((int) Math.floor(s), 4) == 0;
         int low = n <= c ? ground : corbel(deck, ground, out, n, rib ? 1.7 : 0.9);
@@ -185,81 +173,7 @@ final class DamKeep extends Ruin {
             int high = lost ? noise.hash(px, pz, 432) < 0.4 ? 1 : 0 : Math.floorMod((int) Math.floor(s), 5) < 3 ? 3 : 1;
             for (int k = 1; k <= high; k++) pile.put(px, deck + k, pz, k == 3 ? trim(px, deck + k, pz) : wall(px, deck + k, pz, 1));
         }
-        if (house != null && n > wayEnd) house(pile, house, px, pz, s - house.from, n - wayEnd, out - wayEnd, deck);
-    }
-
-    /** One house of the row: stone below, timber and plaster above, its gable to the street and another over the drop. */
-    private void house(Masonry pile, House h, int px, int pz, double u, double v, double deep, int deck) {
-        BlockState infill = decay.dust() > 0.45 ? Blocks.PACKED_MUD.defaultBlockState() : Blocks.CALCITE.defaultBlockState();
-        double off = h.wide / 2 - Math.abs(u - h.wide / 2);
-        int eaves = 4 * h.storeys + 1;
-        double roof = eaves + off * 1.35, ridge = eaves + h.wide / 2 * 1.35, stands = ridge * (h.whole * 1.5 - 0.05 + 0.75 * (noise.even(px, pz, 8, 710) - 0.35)) + noise.at(px, pz, 2, 711);
-        boolean party = off < 1, front = v < 1.05, back = v > deep - 1.05;
-        for (int k = 1; k <= roof + 1; k++) {
-            int y = deck + k;
-            BlockState state = AIR;
-            boolean over = k > 4 && Math.floorMod(k, 4) == 0 || k == 4;
-            if (front || back || party && k <= eaves) {
-                boolean post = off < 1.6 || Math.abs(u - h.wide / 2) < 0.5 && k > eaves;
-                state = k <= 4 ? wall(px, y, pz, 4) : over || post ? LOG : infill;
-                if (!party && k <= eaves) {
-                    int in = Math.floorMod(k, 4);
-                    if ((in == 2 || in == 3) && Math.abs(Math.abs(u - h.wide / 2) - h.wide / 4) < 0.9) state = AIR;
-                }
-                if (front && Math.abs(u - h.door) < 1.05 && k <= 3) state = AIR;
-            } else if (over && k < eaves && noise.even(px, pz, 5, 433) < 0.35 + 0.6 * h.whole) state = PLANKS;
-            if (k > roof - 0.4 && k <= roof + 1) state = noise.even(px, pz, 6, 713) < h.whole * 1.1 - 0.15 ? noise.hash(px * 5 + y, pz, 414) < 0.2 ? TILE_WORN : TILE : front || back ? state : AIR;
-            if (k > stands && k > 1) state = AIR;
-            pile.put(px, y, pz, state);
-        }
-        if (k1(front, back, party) && h.whole < 0.35 && noise.even(px, pz, 3, 434) > 0.62) pile.put(px, deck + 1, pz, worn(px, deck + 1, pz));
-    }
-    private static boolean k1(boolean front, boolean back, boolean party) { return !front && !back && !party; }
-
-    /** A stair that winds up against the inside of a round wall, a storey to each turn: what is there, or null. @param h over the lowest tread */
-    private BlockState winding(int px, int y, int pz, double d, double turn, double inner, int rise, int h) {
-        if (d <= inner - 2.2 || h < 0) return null;
-        double mine = turn / (2 * Math.PI) * rise, at = mine + Math.floor((h - mine + 1) / rise) * rise;
-        if (h != Math.floor(at)) return null;
-        return at - Math.floor(at) >= 0.5 ? trim(px, y, pz) : slab(px, y, pz);
-    }
-    private static double turned(double angle) { return Math.floorMod((long) (angle * 100000), 628318L) / 100000.0; }
-
-    /** Two round towers and an arch between them, across the way at one end. */
-    private void gate(Masonry pile, int g, int px, int pz, double s, double n, int deck, int ground) {
-        double ds = s - gates[g];
-        for (int k = 0; k < 2; k++) {
-            double dn = n - road - (k == 0 ? -1 : 1) * (WAY / 2 + gateRadius - 0.6), d = Math.hypot(ds, dn);
-            if (d > gateRadius + 2.4) continue;
-            int id = 2 * g + k, roof = deck + gateTop + (id * 5 & 3), cone = (int) (gateRadius * 2.2), slot = Math.floorMod((int) Math.floor((Math.atan2(dn, ds) + Math.PI) * gateRadius), 5);
-            double cut = gateLoss[id] == 0 ? 1e9 : roof + 3 - gateLoss[id] * (1 + 0.8 * ds / gateRadius) + 2 * noise.at(px, pz, 3, 412);
-            for (int y = Math.max(ground, deck - 60); y <= roof + cone && y <= cut; y++) {
-                int up = y - roof;
-                BlockState state = null;
-                if (up <= 0) {
-                    double face = gateRadius + (up > -4 ? 1.2 : Math.clamp((deck - 2 - y) * 0.12, 0, 1.6));
-                    if (d <= face) {
-                        state = up == 0 || up == -4 ? trim(px, y, pz) : wall(px, y, pz, 2);
-                        // A guard's room at the way's level, one over it, and slits.
-                        int h = y - deck;
-                        if (d < gateRadius - 1.5 && h > 0 && up < 0 && Math.floorMod(h, 5) != 0) state = AIR;
-                        if (k == 0 ? dn > 0 : dn < 0) if (Math.abs(ds) < 1.1 && h > 0 && h <= 3 && d > gateRadius - 2) state = AIR;
-                        if (h > 5 && up < -5 && Math.floorMod(h, 5) > 1 && d > gateRadius - 2 && Math.abs(Math.sin(2 * Math.atan2(dn, ds))) * d < 0.7) state = AIR;
-                    }
-                } else if (gateRoofed[id]) {
-                    double out = (gateRadius + 1.7) * (1 - (up - 1.0) / cone);
-                    if (d <= out && d > out - 1.6) state = noise.hash(px * 5 + y, pz, 414) < 0.2 ? TILE_WORN : TILE;
-                } else if (up <= 3 && d > gateRadius - 0.3 && d <= gateRadius + 1.2 && (up == 1 || slot < 3)) state = up == 3 ? trim(px, y, pz) : wall(px, y, pz, 1);
-                if (state != null) pile.put(px, y, pz, state);
-            }
-        }
-        double w = Math.abs(n - road);
-        if (Math.abs(ds) > 2.6 || w > WAY / 2 + 1.5) return;
-        for (int k = 1; k <= 12; k++) {
-            boolean open = w < WAY / 2 && k < 4 + 3.5 * Math.pow(1 - w / (WAY / 2), 0.55);
-            if (k > 9 && (Math.abs(ds) < 1.6 || k > 10 && Math.floorMod((int) Math.floor(n), 3) == 0)) continue;
-            pile.put(px, deck + k, pz, open ? Math.abs(ds) < 0.6 && k > 4 ? BARS : AIR : k == 9 ? trim(px, deck + k, pz) : wall(px, deck + k, pz, 3));
-        }
+        if (house != null && n > wayEnd) house(pile, house, px, pz, s - house.from(), n - wayEnd, out - wayEnd, deck);
     }
 
     /** Blocks in from the great tower's outer face; negative outside. Its corners are round. */
@@ -267,8 +181,6 @@ final class DamKeep extends Ruin {
         double u = Math.abs(s - ts) / a, v = Math.abs(n - tn) / b, q = Math.cbrt(u * u * u + v * v * v);
         return q < 1e-3 ? Math.min(a, b) : (1 - q) * Math.hypot(s - ts, n - tn) / q;
     }
-
-    private static double pointed(double t) { return t >= 1 ? 0 : (Math.sqrt(2.56 - (t + 0.6) * (t + 0.6))) / Math.sqrt(2.2); }
 
     private void tower(Masonry pile, int px, int pz, double s, double n, int ground) {
         double in = in(s, n), ds = s - ts, dn = n - tn;
@@ -341,47 +253,29 @@ final class DamKeep extends Ruin {
         }
         // Doors from it at every floor.
         double ahead = tx * Math.cos(doorTurn) + tz * Math.sin(doorTurn), side = Math.abs(tz * Math.cos(doorTurn) - tx * Math.sin(doorTurn));
-        if (ahead > inner - 0.8 && ahead < turret + 4 && side < 1.05) for (int f = 0; f <= storeys; f++) for (int k = 1; k <= 3; k++) {
+        if (ahead > inner - 1.3 && ahead < turret + 4 && side < 1.05) for (int f = 0; f <= storeys; f++) for (int k = 1; k <= 3; k++) {
             int y = foot + f * storey + k;
             if (y <= cut) pile.put(px, y, pz, AIR);
-            if (k == 1 && y - 1 <= cut && ahead >= inner) pile.put(px, y - 1, pz, trim(px, y - 1, pz));
+            if (k == 1 && y - 1 <= cut && ahead >= inner - 1.3) pile.put(px, y - 1, pz, trim(px, y - 1, pz));
         }
     }
     private static boolean faceBeam(double ds) { return Math.abs(ds - 5 * Math.rint(ds / 5)) < 0.55; }
 
     // What is left in it -------------------------------------------------------------------------
 
-    /** Sets something down on a floor at a place along and out, where there is room for it. */
-    private boolean set(Masonry pile, double s, double n, int y, BlockState state) {
-        double[] p = line.point(s, n);
-        int px = (int) Math.floor(p[0]), pz = (int) Math.floor(p[1]);
-        BlockState there = pile.get(px, y, pz);
-        if (there == null || !there.isAir() || !pile.solid(px, y - 1, pz)) return false;
-        pile.put(px, y, pz, state);
-        return true;
-    }
-
     private void furnish(Masonry pile, RandomSource r) {
         for (House h : houses) {
-            BlockState[] goods = switch (h.craft) {
-                case HOME -> new BlockState[]{HEARTH, Blocks.CRAFTING_TABLE.defaultBlockState(), BOARD, Blocks.FLOWER_POT.defaultBlockState()};
-                case SMITH -> new BlockState[]{Blocks.DAMAGED_ANVIL.defaultBlockState(), Blocks.BLAST_FURNACE.defaultBlockState(), Blocks.CAULDRON.defaultBlockState(), Blocks.SMITHING_TABLE.defaultBlockState()};
-                case FISHER -> new BlockState[]{Blocks.BARREL.defaultBlockState(), Blocks.BARREL.defaultBlockState(), Blocks.SMOKER.defaultBlockState(), BOARD};
-                case WEAVER -> new BlockState[]{Blocks.LOOM.defaultBlockState(), named("white_wool"), named("brown_wool"), BOARD};
-                case BREWER -> new BlockState[]{Blocks.CAULDRON.defaultBlockState(), Blocks.CAULDRON.defaultBlockState(), Blocks.BARREL.defaultBlockState(), Blocks.HAY_BLOCK.defaultBlockState()};
-                case GUARD -> new BlockState[]{Blocks.TARGET.defaultBlockState(), Blocks.FLETCHING_TABLE.defaultBlockState(), HEARTH, BOARD};
-                case STORE -> new BlockState[]{Blocks.HAY_BLOCK.defaultBlockState(), Blocks.BARREL.defaultBlockState(), Blocks.COMPOSTER.defaultBlockState(), Blocks.BARREL.defaultBlockState()};
-            };
-            double deep = Math.max(c, wayEnd + h.deep) - wayEnd;
+            BlockState[] goods = goods(h.craft());
+            double deep = Math.max(c, wayEnd + h.deep()) - wayEnd;
             for (int i = 0; i < goods.length + 2; i++) {
-                double s = h.from + (r.nextBoolean() ? 1.7 : h.wide - 1.7), n = wayEnd + 2.5 + (deep - 4.5) * r.nextDouble();
+                double s = h.from() + (r.nextBoolean() ? 1.7 : h.wide() - 1.7), n = wayEnd + 2.5 + (deep - 4.5) * r.nextDouble();
                 set(pile, s, n, (int) Math.round(foot + (line.point(s, 0)[2] - foot) * Math.clamp((Math.abs(s - ts) - a - 2) / 12, 0, 1)) + 1, goods[i % goods.length]);
             }
         }
         // The great hall: a cold hearth, what is left of its tables, and what was worth keeping two floors up.
         int hall = foot + storey + 1;
         for (int i = 0; i < 4; i++) set(pile, ts - 1.0 + i % 2, tn - b + 4.5 + i / 2, hall, HEARTH);
-        for (double w = -a * 0.6; w < a * 0.6; w += 1) for (int row = 0; row < 2; row++) if (noise.even(w, row * 30, 5, 438) > 0.45) set(pile, ts + w, tn + 0.2 * b + row * 4.5, hall, BOARD);
+        for (double w = -a * 0.6; w < a * 0.6; w += 1) for (int row = 0; row < 2; row++) if (noise.even(w, row * 30, 5, 438) > 0.45 && Math.hypot(ts + w - turretS, tn + 0.2 * b + row * 4.5 - turretN) > turret + 4) set(pile, ts + w, tn + 0.2 * b + row * 4.5, hall, BOARD);
         for (int i = 0; i < 6; i++) set(pile, ts + (r.nextDouble() - 0.5) * a, wayEnd + 3 + 3 * r.nextDouble(), foot + 1, r.nextBoolean() ? Blocks.BARREL.defaultBlockState() : Blocks.HAY_BLOCK.defaultBlockState());
         for (int n = 0, kept = 0; n < 60 && kept < 2; n++) {
             double[] p = line.point(ts + (r.nextDouble() - 0.5) * 1.3 * a, tn + (r.nextDouble() - 0.5) * 1.2 * b);

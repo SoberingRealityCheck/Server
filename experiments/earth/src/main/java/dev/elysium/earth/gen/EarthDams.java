@@ -191,12 +191,13 @@ public final class EarthDams implements Built {
         }
         var crest = new DamKeep.Line(x, z, along, deck, half, one < other ? 1 : -1);
         double[] toe = new double[m];
+        double[] falls = new double[m];
         int high = 0;
         List<Double> steepness = new ArrayList<>();
         for (int i = 0; i < m; i++) {
             double before = deck[i], run = half, slow = 0;
             // Out over the face until it lies easy.
-            for (double v = half + 2; v < 230 && slow < 4; v += 2) {
+            for (double v = half + 2; v < 230 && slow < 8; v += 2) {
                 double[] q = crest.point(along[i], v);
                 double g = world.land(1, q[0], q[1]);
                 if (before - g > 0.7) { run = v; slow = 0; } else slow++;
@@ -206,12 +207,26 @@ public final class EarthDams implements Built {
             double[] q = crest.point(along[i], run + 2);
             int drop = (int) (deck[i] - top(q[0], q[1]));
             high = Math.max(high, drop);
-            if (drop >= FACED) steepness.add(drop / Math.max(1, run - half));
+            double lies = drop / Math.max(1, run - half);
+            if (drop >= FACED) steepness.add(lies);
+            falls[i] = drop < 5 ? 0 : lies;
         }
         java.util.Collections.sort(steepness);
         if (Boolean.getBoolean("dams.tell")) System.out.println("  crest " + (int) length + " high " + high + " steep " + (steepness.isEmpty() ? 0 : steepness.get(steepness.size() / 2)) + " at " + steepness.size() + " of " + m);
         if (steepness.size() < 8) return null;
         double steep = steepness.get(steepness.size() / 2);
+        int first, end, tall;
+        // Where it runs into the valley's side, which lies easier, the ground is only ground.
+        double wall = Math.max(0.6, 0.55 * steep);
+        if (Boolean.getBoolean("dams.tell")) { StringBuilder all = new StringBuilder("  falls"); for (int i = 0; i < m; i++) all.append(" " + (int) (100 * falls[i]) + "/" + (int) toe[i]); System.out.println(all); }
+        List<Integer> sheer = new ArrayList<>();
+        for (int i = 0; i < m; i++) if (falls[i] >= wall) sheer.add(i);
+        tall = sheer.get(sheer.size() / 2);
+        first = end = tall;
+        while (first > 1 && Math.max(falls[first - 1], falls[first - 2]) >= wall) first--;
+        while (end < m - 2 && Math.max(falls[end + 1], falls[end + 2]) >= wall) end++;
+        for (int i = 0; i < m; i++) toe[i] = Math.min(toe[i], half + 4 + high / wall);
+        for (int i = 0; i < m; i++) if (i < first || i > end) toe[i] = Double.NaN;
         if (high < FACED || steep < (STUFF[d] == 1 ? 0.6 : 0.85)) return null;
         int cx = (int) x[m / 2], cz = (int) z[m / 2];
         if (world.older(cx, cz, (int) (length / 2) + 200)) return null;
@@ -228,7 +243,7 @@ public final class EarthDams implements Built {
             System.out.println("[dams] " + cx + " " + (int) level + " " + cz + " high " + high + " steep " + (int) (100 * steep) + " " + keep.plan());
         }
         int x0 = Integer.MAX_VALUE, z0 = x0, x1 = Integer.MIN_VALUE, z1 = x1;
-        for (int i = 0; i < m; i++) for (double v : new double[]{-UP, toe[i] + 3}) { double[] q = crest.point(along[i], v); x0 = Math.min(x0, (int) q[0] - 3); x1 = Math.max(x1, (int) q[0] + 3); z0 = Math.min(z0, (int) q[1] - 3); z1 = Math.max(z1, (int) q[1] + 3); }
+        for (int i = 0; i < m; i++) for (double v : new double[]{-UP, Double.isNaN(toe[i]) ? half : toe[i] + 3}) { double[] q = crest.point(along[i], v); x0 = Math.min(x0, (int) q[0] - 3); x1 = Math.max(x1, (int) q[0] + 3); z0 = Math.min(z0, (int) q[1] - 3); z1 = Math.max(z1, (int) q[1] + 3); }
         if (keep != null) { x0 = Math.min(x0, keep.x - keep.wide); x1 = Math.max(x1, keep.x + keep.wide); z0 = Math.min(z0, keep.z - keep.wide); z1 = Math.max(z1, keep.z + keep.wide); }
         return new Dam(d, crest, toe, high, x0, z0, x1, z1, keep);
     }
@@ -261,10 +276,12 @@ public final class EarthDams implements Built {
         if (at == null || at[1] < -dam.crest.half() - UP) return null;
         int i = 0;
         while (i + 1 < dam.toe.length && dam.crest.along()[i + 1] < at[0]) i++;
-        return at[1] > dam.toe[i] + 1.5 * noise.at(x, z, 9, 440) ? null : at;
+        return at[1] <= dam.toe[i] + 1.5 * noise.at(x, z, 9, 440) ? at : null;
     }
 
-    private BlockState concrete(double s, double n, int y, double green) {
+    private BlockState concrete(double s, double n, int y, double green) { return concrete(noise, s, n, y, green); }
+    /** Old concrete at a place along, out and up. */
+    static BlockState concrete(Noise noise, double s, double n, int y, double green) {
         // Poured in lifts and blocks; water has drawn dark and white lines down it from the crest.
         if ((Math.floorMod((int) Math.floor(s), 16) == 0 || Math.floorMod(y, 12) == 0) && noise.even(s, y, 8, 441) < 0.55) return JOINT;
         double streak = noise.even(s, y * 0.06, 3.2, 442), patch = noise.even(s, y, 14, 443), speck = noise.hash((int) Math.floor(s) * 31 + y, (int) Math.floor(n), 444);
@@ -326,7 +343,18 @@ public final class EarthDams implements Built {
     @Override public int farthest() { return FARTHEST; }
 
     @Override public void far(int level, int x0, int y0, int z0, int height, Voxels out) {
-        int wide = 16 << level;
-        for (Dam d : over(x0, z0, x0 + wide - 1, z0 + wide - 1)) if (d.keep != null) d.keep.far(level, x0, y0, z0, height, out);
+        int wide = 16 << level, v = 1 << level;
+        for (Dam d : over(x0, z0, x0 + wide - 1, z0 + wide - 1)) {
+            double green = world.decay(x0 + wide / 2, z0 + wide / 2).green();
+            // Far ground shows its rock on steep faces; here that is concrete, as low as the lowest place beside each voxel.
+            for (int vz = 0; vz < 16; vz++) for (int vx = 0; vx < 16; vx++) {
+                double x = x0 + (vx + 0.5) * v, z = z0 + (vz + 0.5) * v;
+                double[] at = on(d, (int) x, (int) z);
+                if (at == null) continue;
+                double low = Math.min(Math.min(world.land(1, x + v, z), world.land(1, x - v, z)), Math.min(world.land(1, x, z + v), world.land(1, x, z - v)));
+                for (int vy = Math.floorDiv((int) low - y0, v); vy < Math.floorDiv((int) Math.round(world.land(1, x, z)) - y0, v); vy++) if (vy >= 0 && vy < height) out.set(vx, vy, vz, concrete(at[0], at[1], y0 + vy * v, green));
+            }
+            if (d.keep != null) d.keep.far(level, x0, y0, z0, height, out);
+        }
     }
 }

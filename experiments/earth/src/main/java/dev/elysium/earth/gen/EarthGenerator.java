@@ -126,6 +126,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     private final EarthCastles castles;
     private final EarthPower power;
     private final EarthDams dams;
+    private final EarthCrossings crossings;
     private final DeepCities deepCities;
     private final Towns towns;
     private final TownLand townLand;
@@ -165,6 +166,8 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         add(power);
         dams = new EarthDams(new PowerLand("dams"), noise, seed);
         add(dams);
+        crossings = new EarthCrossings(new PowerLand("crossings"), noise, seed);
+        add(crossings);
     }
 
     /** What the old world's wind and solar farms ask. They came last, so they give way to all else. */
@@ -195,6 +198,8 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     public EarthPower power() { return power; }
     /** The old world's great dams, and the keeps on them. */
     public EarthDams dams() { return dams; }
+    /** Where old highways went over each other, and who held the bridges. */
+    public EarthCrossings crossings() { return crossings; }
 
     /** Whether no town, highway, gate or site has a claim on the ground within so many blocks: what a sunken court asks. */
     private boolean free(int x, int z, int reach) {

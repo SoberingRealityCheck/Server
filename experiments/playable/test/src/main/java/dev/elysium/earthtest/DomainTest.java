@@ -19,10 +19,11 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * A fallen domain on a server: -Dearthtest.domain=x,z names its castle (-Delysium.earth.castles=x,z,seed puts one there).
  * Times the arrival at each of its ruins against open country, opens every chest and barrel by hand, and fights one trial
- * spawner of each ruin until it pays out. -Dearthtest.hall=x,z does the same for the hall in a held tower.
+ * spawner of each ruin until it pays out. -Dearthtest.hall=x,z does the same for the hall in a held tower,
+ * and -Dearthtest.keep=x,z for the keeps on dams and highway crossings within 600 blocks.
  */
 public class DomainTest extends GearTest {
-    private static final String HALL = System.getProperty("earthtest.hall"), PLACE = System.getProperty("earthtest.domain", HALL);
+    private static final String KEEP = System.getProperty("earthtest.keep"), HALL = System.getProperty("earthtest.hall", KEEP), PLACE = System.getProperty("earthtest.domain", HALL);
     /** How far a domain reaches from its castle. */
     private static final int AFIELD = 1200;
 
@@ -139,11 +140,17 @@ public class DomainTest extends GearTest {
         run("difficulty normal");
         List<EarthCastles.Spot> domain = on(() -> {
             EarthGenerator land = (EarthGenerator) cubes().generator();
+            if (KEEP != null) {
+                List<EarthCastles.Spot> keeps = new ArrayList<>();
+                for (int[] k : land.dams().keeps(x - 600, z - 600, x + 600, z + 600)) keeps.add(new EarthCastles.Spot("Dam keep", k[0], k[1], k[2], k[3]));
+                for (int[] k : land.crossings().holds(x - 600, z - 600, x + 600, z + 600)) keeps.add(new EarthCastles.Spot("Overpass", k[0], k[1], k[2], 2 * k[3]));
+                return keeps;
+            }
             int[] hall = HALL == null ? null : land.towns().hall(x, z);
             return HALL == null ? land.castles().spots(x, z, AFIELD) : hall == null ? List.of() : List.of(new EarthCastles.Spot("Hall", hall[0], hall[1], hall[2], hall[3]));
         });
         section("the domain is there", () -> {
-            check("it has a castle or a hall", domain.stream().anyMatch(r -> r.kind().equals(HALL == null ? "Castle" : "Hall")), domain);
+            check("it has a castle, hall or keep", KEEP != null ? !domain.isEmpty() : domain.stream().anyMatch(r -> r.kind().equals(HALL == null ? "Castle" : "Hall")), domain);
             List<long[]> plain = new ArrayList<>();
             for (int[] by : new int[][]{{-3000, 0}, {3000, 0}, {0, -3000}, {0, 3000}}) plain.add(arrive(ground(x + by[0], z + by[1])));
             log("   open country: ms until there, longest tick " + plain.stream().map(java.util.Arrays::toString).toList());
@@ -158,7 +165,7 @@ public class DomainTest extends GearTest {
                     look(ruin);
                 }
             }
-            if (HALL != null) for (EarthCastles.Spot hall : domain) for (BlockPos it : on(() -> ((EarthGenerator) cubes().generator()).towns().kept(hall.x(), hall.z()))) {
+            if (HALL != null && KEEP == null) for (EarthCastles.Spot hall : domain) for (BlockPos it : on(() -> ((EarthGenerator) cubes().generator()).towns().kept(hall.x(), hall.z()))) {
                 arrive(it.above(2));
                 look(hall);
                 check("what was kept is there", boxes.containsKey(it) || spawners.containsKey(it), it.toShortString() + " " + on(() -> level().getBlockState(it) + " " + level().getBlockEntity(it)));
