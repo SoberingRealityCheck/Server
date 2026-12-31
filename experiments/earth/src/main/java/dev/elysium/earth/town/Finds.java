@@ -26,7 +26,17 @@ final class Finds {
     record Guarded(BlockPos foot, int radius, int height) {}
     /** What lies in a held tower: a chest or a spawner. */
     record Kept(BlockPos at, BlockState state, CompoundTag tag) {}
-    record Found(List<Stash> stashes, List<Guarded> guarded, List<Kept> kept, List<Buried> silt) {}
+    record Found(List<Stash> stashes, List<Guarded> guarded, List<Kept> kept, List<Site> sites) {}
+    /** Where something may lie buried: the middle of a building, a station's mark or a spot of open ground. Only when a chunk near it is laid is it looked at, as that takes the ground there. */
+    static final class Site {
+        final String kind;
+        final int x, z;
+        private final long i, j;
+        private volatile java.util.Optional<Buried> lies;
+        Site(String kind, int x, int z, long i, long j) { this.kind = kind; this.x = x; this.z = z; this.i = i; this.j = j; }
+    }
+    /** How far from its site a find may lie. */
+    private static final int SITE = 56;
     static final Found NONE = new Found(List.of(), List.of(), List.of(), List.of());
 
     private final Towns towns;
@@ -61,31 +71,37 @@ final class Finds {
         }
         List<Stash> stashes = new ArrayList<>();
         List<Guarded> guarded = new ArrayList<>();
-        List<Buried> silt = new ArrayList<>();
+        List<Site> sites = new ArrayList<>();
         for (int q = 0; q < 4; q++) {
             long i = 2L * bx + q % 2, j = 2L * bz + q / 2;
             if (pick[q] != null && noise.hash(i, j, 121) < 0.42 && towns.inside(pick[q][0], pick[q][1]) > 1) {
                 Stash s = stash(pick[q][0], pick[q][1], i, j);
                 if (s != null && Math.floorDiv(s.at.getX(), TownFiles.BLOCK) == bx && Math.floorDiv(s.at.getZ(), TownFiles.BLOCK) == bz) stashes.add(s);
             }
-            if (low[q] != null && noise.hash(i, j, 135) < 0.6 && towns.inside(low[q][0], low[q][1]) > 1) bury(cellar(low[q][0], low[q][1], i, j), "cellar", bx, bz, stashes, silt);
-            if (pick[q] != null && noise.hash(i, j, 136) < 0.5 && towns.inside(pick[q][0], pick[q][1]) > 1) bury(lobby(pick[q][0], pick[q][1]), "lobby", bx, bz, stashes, silt);
-            if (noise.hash(i, j, 137) < 0.35) bury(park(x0 + q % 2 * SQUARE, z0 + q / 2 * SQUARE), "park", bx, bz, stashes, silt);
+            if (low[q] != null && noise.hash(i, j, 135) < 0.6) sites.add(new Site("cellar", low[q][0], low[q][1], i, j));
+            if (pick[q] != null && noise.hash(i, j, 136) < 0.5) sites.add(new Site("lobby", pick[q][0], pick[q][1], i, j));
             if (tall[q] != null && noise.hash(i, j, 122) < 0.4) {
                 Tile t = towns.tile(0, tall[q][0], tall[q][1]);
                 Building b = t.building(t.at(tall[q][0], tall[q][1]));
                 if (b != null && b.whole.hold == null && b.stump == 0) guarded.add(new Guarded(new BlockPos((int) b.cx, b.base, (int) b.cz), (int) (b.whole.long_ / 2) + 12, (int) Math.min(190, b.whole.height)));
             }
         }
+        // Most of these fall on a street or a house, and come to nothing.
+        for (int k = 0; k < 64; k++) {
+            int cx = x0 + k % 8 * 256, cz = z0 + k / 8 * 256;
+            if (noise.hash(cx, cz, 137) < 0.09) sites.add(new Site("park", cx + (int) (noise.hash(cx, cz, 141) * 256), cz + (int) (noise.hash(cx, cz, 142) * 256), 0, 0));
+        }
         for (int m = 0; m < block.mark().length; m++) {
             int x = block.markX()[m] / 2, z = block.markZ()[m] / 2;
-            if (block.mark()[m] == 0 && x >= x0 && z >= z0 && x < x0 + TownFiles.BLOCK && z < z0 + TownFiles.BLOCK && noise.hash(x, z, 138) < 0.6) bury(station(x, z), "station", bx, bz, stashes, silt);
+            // One station may have several marks, and something in every one would be no find.
+            if (block.mark()[m] == 0 && x >= x0 && z >= z0 && x < x0 + TownFiles.BLOCK && z < z0 + TownFiles.BLOCK && noise.hash(x, z, 138) < 0.4
+                    && sites.stream().noneMatch(s -> s.kind.equals("station") && Math.hypot(s.x - x, s.z - z) < 360)) sites.add(new Site("station", x, z, 0, 0));
         }
         List<Kept> kept = new ArrayList<>();
         for (Building h : towns.heldNear(x0, z0, TownFiles.BLOCK)) hall(h, Math.floorDiv((int) h.cx, TownFiles.BLOCK) == bx && Math.floorDiv((int) h.cz, TownFiles.BLOCK) == bz, kept);
         // A hall may lie across the edge of the square: each square keeps what stands in it.
         kept.removeIf(k -> Math.floorDiv(k.at.getX(), TownFiles.BLOCK) != bx || Math.floorDiv(k.at.getZ(), TownFiles.BLOCK) != bz);
-        return new Found(List.copyOf(stashes), List.copyOf(guarded), List.copyOf(kept), List.copyOf(silt));
+        return new Found(List.copyOf(stashes), List.copyOf(guarded), List.copyOf(kept), List.copyOf(sites));
     }
 
     /** By the hearth an offering, up in the gallery a store, the hoard in the cellar; and the dead, the more the darker it is. */
@@ -152,14 +168,27 @@ final class Finds {
         return null;
     }
 
-    /** Notes a find at a place, if any, unless it lies in the next square, beside a stash or where people have been. */
-    private void bury(BlockPos at, String kind, int bx, int bz, List<Stash> stashes, List<Buried> silt) {
-        if (at == null || Math.floorDiv(at.getX(), TownFiles.BLOCK) != bx || Math.floorDiv(at.getZ(), TownFiles.BLOCK) != bz || towns.known.at(at.getX(), at.getZ(), 24)) return;
-        for (Stash s : stashes) if (s.at.closerThan(at, 3)) return;
-        for (Buried b : silt) if (at.distToCenterSqr(b.x(), b.y(), b.z()) < 9) return;
-        // All of a town tells the same: its people went, waited, or had no time for either.
+    /** What lies buried in or beside a box, of what a block of 2,048 m has. */
+    List<Buried> buried(Found in, int x0, int z0, int x1, int z1) {
+        List<Buried> all = null;
+        for (Site s : in.sites) {
+            if (s.x < x0 - SITE || s.z < z0 - SITE || s.x > x1 + SITE || s.z > z1 + SITE) continue;
+            var lies = s.lies;
+            if (lies == null) s.lies = lies = java.util.Optional.ofNullable(look(s, in.stashes));
+            if (lies.isPresent()) (all == null ? all = new ArrayList<>(2) : all).add(lies.get());
+        }
+        return all == null ? List.of() : all;
+    }
+
+    /** The find at a site; null if there is no room for one, or it would lie in the next block, beside a stash or where people have been. */
+    private Buried look(Site s, List<Stash> stashes) {
+        if (towns.inside(s.x, s.z) <= 1) return null;
+        BlockPos at = switch (s.kind) { case "cellar" -> cellar(s.x, s.z, s.i, s.j); case "lobby" -> lobby(s.x, s.z); case "station" -> station(s.x, s.z); default -> park(s.x, s.z); };
+        if (at == null || Math.floorDiv(at.getX(), TownFiles.BLOCK) != Math.floorDiv(s.x, TownFiles.BLOCK) || Math.floorDiv(at.getZ(), TownFiles.BLOCK) != Math.floorDiv(s.z, TownFiles.BLOCK) || towns.known.at(at.getX(), at.getZ(), 24)) return null;
+        for (Stash o : stashes) if (o.at.closerThan(at, 3)) return null;
+        // For tens of kilometres round all tell the same: people went, waited, or had no time for either.
         double how = noise.even(at.getX(), at.getZ(), 60_000, 139);
-        silt.add(new Buried(at.getX(), at.getY(), at.getZ(), "town/" + (how < 0.36 ? "went" : how < 0.64 ? "sudden" : "waited") + "/" + kind));
+        return new Buried(at.getX(), at.getY(), at.getZ(), "town/" + (how < 0.36 ? "went" : how < 0.64 ? "sudden" : "waited") + "/" + s.kind);
     }
 
     /** A block of the rubble that came down on a ground floor, near the building's middle, with room to stand over it. */
@@ -184,21 +213,17 @@ final class Finds {
         return best;
     }
 
-    /** Open ground in a town, well away from any building, street or bridge: once a park or a yard. */
-    private BlockPos park(int x0, int z0) {
-        for (int k = 0; k < 40; k++) {
-            int x = x0 + (int) (noise.hash(x0 + k, z0, 141) * SQUARE), z = z0 + (int) (noise.hash(x0 + k, z0, 142) * SQUARE);
-            if (towns.inside(x, z) < 1.5) continue;
-            Tile t = towns.tile(0, x, z);
-            if (t.level < 0) continue;
-            int at = t.at(x, z), y = ruins.ground(x, z);
-            if (t.who != null && t.who[at] != 0 || t.edge != null && t.edge[at] != -128 && t.edge[at] > -24 || t.way != null && t.way[at] != 0 || t.deck != null && t.deck[at] != Short.MIN_VALUE
-                    || t.under != null && t.under[at] != 0 || t.wreck(at) != null || ruins.wet(x, z)) continue;
-            // The engine only lays a cube that something of the town reaches.
-            if (towns.top(x >> 4 << 4, z >> 4 << 4, (x >> 4 << 4) + 15, (z >> 4 << 4) + 15) < y) continue;
-            if (Math.abs(ruins.ground(x + 3, z) - y) <= 1 && Math.abs(ruins.ground(x - 3, z) - y) <= 1 && Math.abs(ruins.ground(x, z + 3) - y) <= 1 && Math.abs(ruins.ground(x, z - 3) - y) <= 1) return new BlockPos(x, y, z);
-        }
-        return null;
+    /** Open ground in a town, well away from any building, street or bridge: once a park or a yard. Null if it isn't. */
+    private BlockPos park(int x, int z) {
+        Tile t = towns.tile(0, x, z);
+        if (t.level < 0) return null;
+        int at = t.at(x, z), y = ruins.ground(x, z);
+        if (t.who != null && t.who[at] != 0 || t.edge != null && t.edge[at] != -128 && t.edge[at] > -24 || t.way != null && t.way[at] != 0 || t.deck != null && t.deck[at] != Short.MIN_VALUE
+                || t.under != null && t.under[at] != 0 || t.wreck(at) != null || ruins.wet(x, z)) return null;
+        // The engine only lays a cube that something of the town reaches.
+        if (towns.top(x >> 4 << 4, z >> 4 << 4, (x >> 4 << 4) + 15, (z >> 4 << 4) + 15) < y) return null;
+        for (int k = 0; k < 4; k++) if (Math.abs(ruins.ground(x + (k == 0 ? 3 : k == 1 ? -3 : 0), z + (k == 2 ? 3 : k == 3 ? -3 : 0)) - y) > 1) return null;
+        return new BlockPos(x, y, z);
     }
 
     /** The floor at the foot of a station's stairs, where the street has washed down. */

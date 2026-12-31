@@ -77,7 +77,7 @@ public final class DigTest extends SurvivalTest {
         int x = Integer.parseInt(at[0]), z = Integer.parseInt(at[1]), reach = at.length > 2 ? Integer.parseInt(at[2]) : 4, most = at.length > 3 ? Integer.parseInt(at[3]) : 99;
         section("what lies buried about " + x + " " + z, () -> {
             List<Buried> finds = new ArrayList<>();
-            for (int tries = 0; tries < 90 && finds.isEmpty(); tries++) {
+            for (int tries = 0; tries < 300 && finds.isEmpty(); tries++) {
                 try { finds.addAll(((EarthGenerator) Ground.LEVELS.get(level())).buried(x, z, reach)); if (finds.isEmpty()) break; } catch (RuntimeException later) { ticks(20); }
             }
             java.util.Map<String, Integer> kinds = new java.util.TreeMap<>(), tried = new java.util.HashMap<>();

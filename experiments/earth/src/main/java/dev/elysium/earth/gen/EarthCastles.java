@@ -444,6 +444,8 @@ public final class EarthCastles implements Built {
             BlockState state = close ? Buried.patch(c.shown(known), noise, x, z) : null;
             Masonry pit = close && state == null ? c.filled(known) : null;
             if (pit != null) state = pit.get(x, c.dug(x, z), z);
+            // Sunk a little: nothing grows over it.
+            if (state != null && state.isAir()) state = net.minecraft.world.level.block.Blocks.GRAVEL.defaultBlockState();
             if (state == null) state = c.cover(x, z);
             if (state != null) return state;
         }
@@ -476,6 +478,7 @@ public final class EarthCastles implements Built {
             c.place(section, cx, cy, cz, blockEntities);
             c.beings(cx, cy, cz, entities);
             if (c.filled(known) != null) c.filled(known).place(section, cx, cy, cz, blockEntities);
+            if (!c.finds(known).isEmpty()) Buried.spread(c.floors(known), noise, section, cx, cy, cz);
             if (!c.finds(known).isEmpty()) Buried.lay(c.uncovered(known), noise, section, cx, cy, cz, blockEntities);
         }
     }

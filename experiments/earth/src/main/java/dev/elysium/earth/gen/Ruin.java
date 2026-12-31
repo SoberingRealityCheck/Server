@@ -119,7 +119,13 @@ abstract class Ruin {
         List<Buried> all = shown;
         return all != null ? all : (shown = finds(known).stream().filter(b -> b.y() == dug(b.x(), b.z())).toList());
     }
-    /** A shaft or pit that finds lie in, dug and filled again; null where there is none. It must not rise over the ground. */
+    private volatile List<Buried> floors;
+    /** Those in a floor or deeper down. */
+    final List<Buried> floors(EarthCastles.Free known) {
+        List<Buried> all = floors;
+        return all != null ? all : (floors = uncovered(known).stream().filter(b -> b.y() != dug(b.x(), b.z())).toList());
+    }
+    /** A shaft or pit that finds lie in, dug and filled again; null where there is none. */
     protected Masonry fill() { return null; }
     private volatile java.util.Optional<Masonry> filled;
     /** The same, left out where there are no finds either. */

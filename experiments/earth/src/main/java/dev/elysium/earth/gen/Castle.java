@@ -295,7 +295,7 @@ final class Castle extends Ruin {
         if (well != null) {
             // Deeper is older: what choked it, what fell in while it was drawn from, and what lay there before the castle.
             int[] w = well;
-            all.add(new Buried(w[0], w[1] - 2, w[2] + 1, from + "well"));
+            all.add(new Buried(w[0], w[1] - 3, w[2] + 1, from + "well"));
             all.add(new Buried(w[0] + 1, w[1] - 5, w[2], "castle/drawn"));
             all.add(new Buried(w[0], w[1] - SHAFT + 1, w[2], "old_world"));
         }
@@ -338,7 +338,7 @@ final class Castle extends Ruin {
         return null;
     }
 
-    /** The well: a round lining flush with the ward, choked with earth. Under a thin black line the lining is of the old world. */
+    /** The well: a round lining with what is left of its kerb, choked with earth almost to the top. Under a thin black line the lining is of the old world. */
     @Override protected Masonry fill() {
         int[] w = well;
         if (w == null) return null;
@@ -347,11 +347,14 @@ final class Castle extends Ruin {
             double d = Math.hypot(dx, dz);
             if (d > 3.2) continue;
             int px = w[0] + dx, pz = w[2] + dz, mouth = dug(px, pz);
+            // Round a shaft of one level the kerb is broken here and there.
+            if (d > 1.9 && noise.even(px, pz, 3, 813) < 0.7) shaft.put(px, mouth + 1, pz, trim(px, mouth + 1, pz));
             for (int y = w[1] - SHAFT; y <= mouth; y++) {
                 int deep = w[1] - y;
                 double q = noise.hash(px * 13L + y, pz, 812);
                 BlockState lining = deep == LINE ? q < 0.2 ? GILT : Blocks.BLACKSTONE.defaultBlockState() : deep > LINE ? named(q < 0.6 ? "light_gray_concrete" : q < 0.85 ? "smooth_stone" : "andesite") : y == mouth ? trim(px, y, pz) : wall(px, y, pz, 9);
-                shaft.put(px, y, pz, d > 1.9 || deep == SHAFT ? lining : deep == LINE ? Blocks.BLACKSTONE.defaultBlockState() : q < 0.55 ? SOOT : q < 0.8 ? GRAVEL : stone.rubble());
+                if (y == mouth && d <= 1.9) shaft.put(px, y, pz, AIR);
+                else shaft.put(px, y, pz, d > 1.9 || deep == SHAFT ? lining : deep == LINE ? Blocks.BLACKSTONE.defaultBlockState() : q < 0.55 ? SOOT : q < 0.8 ? GRAVEL : stone.rubble());
             }
         }
         return shaft.sorted();
