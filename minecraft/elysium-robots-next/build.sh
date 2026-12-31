@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Compile the drafts into the jar named on the command line: ./build.sh OUT.jar. For the practice ground only, so never into ../overrides/mods.
+# Compile the mod into ../overrides/mods/elysium_robots_next.jar, or the jar named on the command line (both sides: it adds entities).
 # Needs Java 25 and a classpath holding the 26.2 client, Fabric loader and the Fabric API modules:
-#   JAVA_HOME=/path/to/jdk-25 MC_CP="$(cat /opt/mc/compile-client.cp)" ./build.sh OUT.jar
+#   JAVA_HOME=/path/to/jdk-25 MC_CP="$(cat /opt/mc/compile-client.cp)" ./build.sh [OUT.jar]
 # tools/ remakes models, textures and sounds.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 version=0.1.0
-out="$(realpath -m "${1:?name the jar to write}")"
+out="$(realpath -m "${1:-$here/../overrides/mods/elysium_robots_next.jar}")"
 if [ -n "${JAVA_HOME:-}" ]; then PATH="$JAVA_HOME/bin:$PATH"; fi
 : "${MC_CP:?set MC_CP to the client compile classpath, see the top of this file}"
 work="$here/.build"

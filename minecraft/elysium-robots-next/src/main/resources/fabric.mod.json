@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "id": "elysium_robots_next",
   "version": "${version}",
-  "name": "Elysium Robots, next five (drafts)",
-  "description": "Rough playable mast climber, dredger, gardener, lineman and survey colossus, for the practice ground only.",
+  "name": "Elysium Robots, five more",
+  "description": "Old world machines out in the country: mast climber, dredger, gardener, lineman, survey colossus. Needed on both sides: it adds entities.",
   "authors": [
     "Elysium pack"
   ],

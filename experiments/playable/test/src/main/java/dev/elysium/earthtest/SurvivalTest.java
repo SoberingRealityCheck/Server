@@ -51,7 +51,7 @@ public class SurvivalTest implements ModInitializer {
     EmbeddedChannel wire;
 
     /** Whether this is the test to run: others that build on it have a switch of their own. */
-    boolean wanted() { return System.getProperty("earthtest.nether") == null && !Boolean.getBoolean("timbertest") && !Boolean.getBoolean("earthtest.nearspawn") && !Boolean.getBoolean("earthtest.weather") && !Boolean.getBoolean("earthtest.daylight") && !Boolean.getBoolean("earthtest.newcomer") && !Boolean.getBoolean("earthtest.goto") && System.getProperty("earthtest.spawns") == null && System.getProperty("earthtest.shops") == null && System.getProperty("earthtest.dig") == null && System.getProperty("earthtest.masts") == null && !Boolean.getBoolean("earthtest.machines") && !Boolean.getBoolean("earthtest.surface") && !Boolean.getBoolean("geartest") && !Boolean.getBoolean("earthtest.map") && System.getProperty("earthtest.seasons") == null && System.getProperty("earthtest.court") == null && System.getProperty("earthtest.domain") == null && System.getProperty("earthtest.far") == null && System.getProperty("earthtest.town") == null && System.getProperty("earthtest.join") == null && !Boolean.getBoolean("earthtest.bonfire") && !Boolean.getBoolean("earthtest.passage") && System.getProperty("earthtest.travel") == null && System.getProperty("earthtest.villages") == null && System.getProperty("earthtest.power") == null; }
+    boolean wanted() { return System.getProperty("earthtest.capital") == null && !Boolean.getBoolean("earthtest.latelight") && System.getProperty("earthtest.homes") == null && System.getProperty("earthtest.nether") == null && !Boolean.getBoolean("timbertest") && !Boolean.getBoolean("earthtest.nearspawn") && !Boolean.getBoolean("earthtest.weather") && !Boolean.getBoolean("earthtest.daylight") && !Boolean.getBoolean("earthtest.newcomer") && !Boolean.getBoolean("earthtest.goto") && System.getProperty("earthtest.spawns") == null && System.getProperty("earthtest.shops") == null && System.getProperty("earthtest.dig") == null && System.getProperty("earthtest.masts") == null && !Boolean.getBoolean("earthtest.machines") && !Boolean.getBoolean("earthtest.surface") && !Boolean.getBoolean("geartest") && !Boolean.getBoolean("earthtest.map") && System.getProperty("earthtest.seasons") == null && System.getProperty("earthtest.court") == null && System.getProperty("earthtest.domain") == null && System.getProperty("earthtest.far") == null && System.getProperty("earthtest.town") == null && System.getProperty("earthtest.join") == null && !Boolean.getBoolean("earthtest.bonfire") && !Boolean.getBoolean("earthtest.passage") && System.getProperty("earthtest.travel") == null && System.getProperty("earthtest.villages") == null && System.getProperty("earthtest.power") == null; }
 
     /** What the player reports each tick instead of standing still, while a test moves them. */
     volatile Runnable moves;
@@ -261,6 +261,18 @@ public class SurvivalTest implements ModInitializer {
             on(() -> { level().setBlockAndUpdate(crop.below(), Blocks.FARMLAND.defaultBlockState().setValue(net.minecraft.world.level.block.FarmlandBlock.MOISTURE, 7)); level().setBlockAndUpdate(crop, Blocks.WHEAT.defaultBlockState()); return null; });
             run("gamerule random_tick_speed 3000");
             check("wheat grows by random ticks", until(400, () -> level().getBlockState(crop).is(Blocks.WHEAT) && level().getBlockState(crop).getValue(net.minecraft.world.level.block.CropBlock.AGE) > 2), at(crop));
+            BlockPos vine = pad.offset(6, 3, 6);
+            for (Block berries : List.of(Blocks.CAVE_VINES, Blocks.CAVE_VINES_PLANT)) {
+                set(vine.above(), Blocks.STONE);
+                on(() -> level().setBlock(vine, berries.defaultBlockState().setValue(net.minecraft.world.level.block.CaveVines.BERRIES, true), 2));
+                String picked = on(() -> {
+                    try { net.minecraft.world.level.block.CaveVines.use(null, level().getBlockState(vine), level(), vine); } catch (RuntimeException e) { return e.toString(); }
+                    return level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new AABB(vine).inflate(3)).stream().map(e -> e.getItem().toString()).toList().toString();
+                });
+                check("glow berries can be picked", picked.contains("glow_berries"), picked);
+                run("kill @e[type=item]");
+            }
+            set(vine, Blocks.AIR); set(vine.above(), Blocks.AIR);
             BlockPos sapling = pad.offset(8, 0, 8);
             on(() -> { level().setBlockAndUpdate(sapling.below(), Blocks.DIRT.defaultBlockState()); level().setBlockAndUpdate(sapling, Blocks.OAK_SAPLING.defaultBlockState()); return null; });
             check("sapling grows into a tree", until(600, () -> level().getBlockState(sapling).is(Blocks.OAK_LOG)), at(sapling));

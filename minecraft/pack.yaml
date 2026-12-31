@@ -270,6 +270,11 @@ mods:
   # elysium-armor/ with its build.sh and shipped as
   # overrides/mods/elysium_armor.jar (both sides: dyeing is a recipe).
 
+  # Elysium Combat is NOT listed here either. It is our own mod (spear jabs,
+  # halberds and vaulting; melee blows that pass through grass and leaves),
+  # built from elysium-combat/ with its build.sh and shipped as
+  # overrides/mods/elysium_combat.jar (both sides).
+
   # Elysium Cloaks is NOT listed here either. It is our own mod (a back slot for
   # elytra, gliders and cloaks; a cape, a cloak and a serape that move in Living
   # Wind's wind), built from elysium-cloaks/ and shipped as
@@ -346,6 +351,11 @@ mods:
   # Elysium Fauna is NOT listed here either. It is our own data-only mod
   # (regional animal skins for Naturalist), built by elysium-fauna/build.py
   # and shipped as overrides/mods/elysium_fauna.jar (both sides).
+
+  # Elysium North is NOT listed here either. It is our own mod (caribou, musk oxen
+  # and moose). Its models and coats are Naturalist's and Biodiverse's, which may not
+  # be passed on, so git ignores overrides/mods/elysium_north.jar: run
+  # elysium-north/build.sh before build.py, which stops without it (both sides).
 
   - name: "Nullscape"
     file: "Nullscape_26.2_v1.2.20.jar"

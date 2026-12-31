@@ -1,0 +1,18 @@
+{
+  "entity.elysium_north.caribou": "Caribou",
+  "entity.elysium_north.musk_ox": "Musk Ox",
+  "entity.elysium_north.moose": "Moose",
+  "subtitles.elysium_north.caribou.idle": "Caribou grunts",
+  "subtitles.elysium_north.caribou.hurt": "Caribou hurts",
+  "subtitles.elysium_north.musk_ox.idle": "Musk ox grunts",
+  "subtitles.elysium_north.musk_ox.hurt": "Musk ox hurts",
+  "subtitles.elysium_north.moose.idle": "Moose grunts",
+  "subtitles.elysium_north.moose.hurt": "Moose hurts",
+  "subtitles.elysium_north.moose.death": "Moose dies",
+  "subtitles.elysium_north.moose.attack": "Moose strikes",
+  "subtitles.elysium_north.moose.bellow": "Moose bellows",
+  "subtitles.elysium_north.moose.calf_idle": "Moose calf bleats",
+  "subtitles.elysium_north.moose.calf_hurt": "Moose calf hurts",
+  "subtitles.elysium_north.moose.calf_death": "Moose calf dies",
+  "elysium_north.rule.term": "The solar term, 0 in early February to 23 in late January"
+}

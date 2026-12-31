@@ -81,7 +81,7 @@ elif a.deploy:
     sys.exit("the committed elysium_atlas.jar is older than its sources: commit the one just built, then release")
 step("generator", sys.executable, "experiments/playable/build.py")
 shader = ["--shader", a.shader, "--intel-shader", a.intel_shader] if a.shader else []
-step("layout", sys.executable, "experiments/playable/assemble.py", FILES / "elysium-1.16.2-client.mrpack", a.out, "--create", FILES / "create", *shader)
+step("layout", sys.executable, "experiments/playable/assemble.py", FILES / "elysium-1.16.2-client.mrpack", a.out, "--create", FILES / "create-release", *shader)
 version = f"{world}-{commit[:7]}"  # one world lives through several builds
 friends = a.out / f"elysium-friends-{version}.mrpack"
 address = (FILES / "private/server-address.txt").read_text().strip()

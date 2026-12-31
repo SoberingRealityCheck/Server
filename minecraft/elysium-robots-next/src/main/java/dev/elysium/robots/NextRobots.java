@@ -1,6 +1,7 @@
 package dev.elysium.robots;
 
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.Registry;
@@ -14,7 +15,7 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3fc;
 
-/** Rough, playable drafts of the next five machines. Only for the practice ground: nothing places them in a world. */
+/** Five more machines: mast climber, dredger, gardener, lineman, survey colossus. Homes says where they live. */
 public final class NextRobots implements ModInitializer {
     public static EntityType<Climber> CLIMBER;
     public static EntityType<Dredger> DREDGER;
@@ -42,6 +43,7 @@ public final class NextRobots implements ModInitializer {
         FabricDefaultAttributeRegistry.register(GARDENER, Gardener.attributes());
         FabricDefaultAttributeRegistry.register(LINEMAN, Lineman.attributes());
         FabricDefaultAttributeRegistry.register(COLOSSUS, Colossus.attributes());
+        ServerTickEvents.END_LEVEL_TICK.register(Homes::tick);
         PlayerBlockBreakEvents.AFTER.register((level, player, at, state, extra) -> { if (level instanceof ServerLevel l) Gardener.broken(l, player, at); });
     }
 }

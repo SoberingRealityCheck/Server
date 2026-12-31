@@ -56,6 +56,8 @@ public final class Gait {
     /** How many turns the legs take; and how high the connector stands over the feet. */
     private final int turns;
     private final double tall;
+    /** How far above a lowered hull's place it still is: legs that stand straight fold only if they reach for less. */
+    private double above;
     private double stuck, hop, crawl, aloft, low0;
     private final Vector3d grip = new Vector3d();
     private Drive drive = Drive.STILL, orders = Drive.STILL;
@@ -388,6 +390,7 @@ public final class Gait {
                     .rotateAxis(lowRoll + leanRoll - 0.09 * sway / Math.sqrt(size), head).rotateY(yaw);
             Vector3d weight = new Vector3d(pose.rotationPoint()).sub(ConnectorEntity.middle(core)), held = want.transform(weight, new Vector3d());
             double goal = floor - crouch + held.y, g = gravity.length();
+            above = hull < -0.02 * size ? 0.35 * Mth.clamp(pose.position().y - goal, 0, 0.35 * size) : 0;
             double off = (sway - drift) * LEVEL + (sway - before) / dt;
             Vector3d push = new Vector3d((go.x + flank.x * off + turning * held.z - speed.x) * HOLD, 0, (go.z + flank.z * off - turning * held.x - speed.z) * HOLD);
             Vector3d whole0 = new Vector3d(push);
@@ -398,7 +401,8 @@ public final class Gait {
             push.y = Mth.clamp((goal - pose.position().y) * spring * spring - speed.y * 1.3 * spring, -2.5 * g, 2.5 * g);
             push.sub(gravity).mul(mass * dt);
 
-            double stiff = Math.min(15, 30 / Math.sqrt(size));
+            // The more legs, the more level they hold it; two let it rock.
+            double stiff = Math.min(15, 30 / Math.sqrt(size)) * Mth.clamp(0.5 + 0.25 * legs.size(), 1, 1.5);
             handle.applyLinearAndAngularImpulse(stands.transformInverse(push), new Vector3d());
             level(body, handle, want, stands, spin, stiff, mass, dt);
         } else {
@@ -421,7 +425,8 @@ public final class Gait {
         Quaterniond error = want.mul(new Quaterniond(stands).conjugate(), new Quaterniond());
         if (error.w < 0) error.set(-error.x, -error.y, -error.z, -error.w);
         Vector3d twist = new Vector3d(error.x, error.y, error.z).mul(2 * stiff * stiff).sub(new Vector3d(spin).sub(0, turning, 0).mul(2 * stiff));
-        if (twist.length() > 150) twist.normalize(150); // enough to catch itself when a foot is caught
+        double most = legs.size() > 2 ? 400 : 150;
+        if (twist.length() > most) twist.normalize(most); // enough to catch itself when a foot is caught
         Matrix3d inertia = new Matrix3d(body.getMassTracker().getInertiaTensor());
         handle.applyLinearAndAngularImpulse(new Vector3d(), inertia.transform(stands.transformInverse(twist)).mul(dt * Math.pow(mass / body.getMassTracker().getMass(), 0.6)));
     }
@@ -525,6 +530,7 @@ public final class Gait {
         Vector3d hip = pose.transformPosition(ConnectorEntity.middle(core).add(l.joint[0]), new Vector3d());
         Vector3d arm = hip.sub(pose.position(), new Vector3d());
         hip.fma(soon, speed).fma(soon, spin.cross(arm, arm));
+        if (l.planted) hip.y -= above;
         Vector3d goal = new Vector3d(l.at).add(0, 0.03, 0).fma(soon, moved);
         if (l.ankle()) goal.add(l.end().sub(l.foot, new Vector3d()).rotateY(yaw));
         l.reach(hip, new Quaterniond(pose.orientation()).premul(new Quaterniond().rotationXYZ(spin.x * soon, spin.y * soon, spin.z * soon)), goal, new Quaterniond().rotateY(yaw));
@@ -539,7 +545,7 @@ public final class Gait {
     void begin(Pose3d pose, Limb l, Vector3d sole) {
         face(pose);
         l.at.set(sole);
-        double y = ground(l, sole.x, sole.z, sole.y, 0.3, 0.3, false);
+        double y = ground(l, sole.x, sole.z, sole.y, 0.3 * size, 0.3 * size, false); // a world may have been saved in mid-stride
         l.planted = !Double.isNaN(y);
         if (l.planted) l.at.y = y;
         for (int i = 0; i < 5; i++) reach(pose, l);
@@ -547,6 +553,7 @@ public final class Gait {
 
     private void lift(Limb l, Vector3d home, Vector3d go, Vector3d heart, double beat, double level0) {
         l.from.set(l.at);
+        l.brief = false;
         l.lift = 0.15 * size + 0.15 + 0.2 * size * Math.max(0, stuck - 0.4);
         if (!aim(l, home, go, turning, heart, beat * 1.5, level0)) return;
         if (size > 3) level.playSound(null, l.at.x, l.at.y + 0.5 * size, l.at.z, net.minecraft.sounds.SoundEvents.PISTON_CONTRACT, SoundSource.BLOCKS, 0.25F, 0.5F);
@@ -574,6 +581,16 @@ public final class Gait {
                 if (!Double.isNaN(between)) l.lift = Math.min(0.5 * size, Math.max(l.lift, (between + 0.2 - rise(l, t)) / arc(t)));
             }
             return true;
+        }
+        if (l.swinging && l.brief) return true;
+        // Too deep there, as on a steep way down after the feet have fallen behind: as far towards it as there is footing.
+        double deep = l.swinging ? Double.NaN : top(home.x, home.z, l.at.y, l.at.y - 1.5 * size);
+        for (double part = 0.8; deep < l.at.y - 0.3 * size && part > 0.2; part -= 0.2) {
+            Vector3d spot = new Vector3d(l.at).lerp(home, part);
+            double y = ground(l, spot.x, spot.z, l.at.y, 0.45 * size, 0.5 * size);
+            if (Double.isNaN(y) || Math.hypot(spot.x - l.at.x, spot.z - l.at.z) < 0.1 * size) continue;
+            l.to.set(spot.x, y, spot.z);
+            return l.brief = true;
         }
         // Nothing to stand on: the body waits for this foot instead of walking off the edge.
         forward *= 0.6;
