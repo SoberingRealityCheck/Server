@@ -17,12 +17,12 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * Blocks of a town that nothing holds up, found without the game, on flat ground:
  *   FloatCheck TILES x z [x z ...]
- * -Dseed=N picks the world's seed, -Dsize=N the square's side (default 256). A block floats when no chain of blocks that
+ * -Dseed=N picks the world's seed, -Dsize=N the square's side (default 256), -Ddeep=N how far below the ground it looks (24; 48 for the subways). A block floats when no chain of blocks that
  * touch by their faces leads from it to the ground or out of the square. A plant floats when what it stands or hangs on is
  * missing. Needs TownView beside it, for its flat land.
  */
 public final class FloatCheck {
-    static final int DEEP = 24, SIZE = Integer.getInteger("size", 256);
+    static final int DEEP = Integer.getInteger("deep", 24), SIZE = Integer.getInteger("size", 256);
 
     public static void main(String[] a) throws Exception {
         net.minecraft.SharedConstants.tryDetectVersion();
