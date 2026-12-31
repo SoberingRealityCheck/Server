@@ -2,7 +2,7 @@
 // Everything comes from Wind.java, which reads the Living Wind mod.
 //   lie:  xy where the camera is in the gust pattern (the pattern drifts downwind), zw wind direction times strength
 //   gust: x gust strength, y seconds, z 1 while there is wind data, w unused
-//   place: xy where the camera is on the ground, wrapped, for each tuft's own rhythm
+//   place: xy where the camera is on the ground, wrapped, for each tuft's own rhythm, z how many prints there are, w 1 if grass parts around creatures
 
 float elysium_hash(vec2 cell) {
     uvec2 c = uvec2(ivec2(mod(cell, 256.0)));
@@ -40,4 +40,29 @@ vec4 elysium_sway(vec3 scene, float height, vec4 lie, vec4 gust, vec4 place) {
     push *= bend;
     // a bent blade is no longer than an upright one
     return vec4(push.x, -0.45 * dot(push, push) / max(height, 0.3), push.y, press);
+}
+
+// Grass parts around creatures (Tread.java). prints: four of them, a column each: xyz from the camera, w the radius in
+// whole 32nds of a block with the strength as its fraction. sum: xy the push so far, z the hardest press.
+void elysium_tread(inout vec4 sum, vec3 root, mat4 prints) {
+    for (int i = 0; i < 4; i++) {
+        vec4 print = prints[i];
+        float radius = max(floor(print.w) / 32.0, 0.1);
+        vec2 away = root.xz - print.xz;
+        float far = length(away);
+        // not for one that flies over, or stands on a ledge above
+        float press = fract(print.w) * (1.0 - smoothstep(0.4 * radius, 1.3 * radius, far))
+                    * (1.0 - smoothstep(0.7, 1.6, abs(root.y - print.y)));
+        sum.xy += away / max(far, 0.05) * press;
+        sum.z = max(sum.z, press);
+    }
+}
+
+// How far a vertex moves in all: laid over away from the creature, and swaying less while it is held down.
+vec3 elysium_parted(vec3 sway, float height, vec4 sum) {
+    float push = length(sum.xy), lean = 1.15 * min(push, 1.0);
+    vec2 way = sum.xy / max(push, 0.001);
+    float over = min(height, 1.2);
+    vec3 laid = vec3(way.x * sin(lean) * over, (cos(lean) - 1.0) * height - 0.15 * sum.z * height, way.y * sin(lean) * over);
+    return sway * (1.0 - 0.8 * sum.z) + laid;
 }

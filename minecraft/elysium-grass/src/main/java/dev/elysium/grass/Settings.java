@@ -22,7 +22,11 @@ final class Settings {
     /** Cut each tuft's picture to its outline, so less that is clear gets drawn. Off: whole squares, to compare. */
     boolean trim = true;
     /** Share of a tuft's height left out at the foot past the nearest ring where grass closes over the ground, since nearer grass hides it. */
-    float raise = 0F;
+    float raise = 0.25F;
+    /** Grass parts around creatures and rises again behind them. */
+    boolean part = true;
+    /** Loose blades fly in strong wind, more of them where the grass is dry. */
+    boolean loose = true;
     /** Solid blades a tuft in the nearest ring, in place of a see-through picture. 0: pictures everywhere. */
     int stems = 0;
     /** Draw short and tall grass plants as taller bunches of the same blades, where tufts grow. */
@@ -60,7 +64,15 @@ final class Settings {
         Path path = path();
         Settings s = null;
         try {
-            if (Files.exists(path)) s = gson.fromJson(Files.readString(path), Settings.class);
+            if (Files.exists(path)) {
+                String text = Files.readString(path);
+                s = gson.fromJson(text, Settings.class);
+                // a file from before grass parted holds the old default of raise, which nobody chose
+                if (s != null && s.raise == 0F && !text.contains("\"part\"")) {
+                    s.raise = new Settings().raise;
+                    Files.writeString(path, gson.toJson(s));
+                }
+            }
             if (s == null) {
                 s = new Settings();
                 Files.writeString(path, gson.toJson(s));
