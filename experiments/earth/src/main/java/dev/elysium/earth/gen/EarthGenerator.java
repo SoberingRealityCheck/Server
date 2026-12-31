@@ -198,7 +198,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         @Override public int surface(int x, int z) { return surfaceY(x, z); }
         @Override public int water(int x, int z) { return waterY(x, z); }
         @Override public boolean unbuilt(int x, int z) { return by.unbuilt(x, z) && !sites.within(x, z, 60); }
-        @Override public boolean wild(int x, int z, int reach) { return clearOfAll(x, z, reach) && !castles.seated(x, z, reach); }
+        @Override public boolean wild(int x, int z, int reach) { return clearOfAll(x, z, reach) && !castles.seated(x, z, reach) && !capitals.within(x, z, reach); }
         @Override public boolean older(int x, int z, int reach) { return by.older(x, z, reach); }
         @Override public double town(int x, int z) { return towns.inside(x, z); }
         @Override public boolean green(int x, int z) { return towns.open(x, z); }
