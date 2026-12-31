@@ -34,6 +34,8 @@ Legs take turns in 1, 2 or 3 groups. One leg hops. No legs: an arm with an elbow
 - `TEST=Weight`: rise, sway, starts, stops and foot slide in numbers. `TEST=Menagerie`: the odd bodies of `Zoo.java` (hopper, arms, turret, insect, random balls of legs, one arm).
 - `test/film.py OUT JAR SABLE_JAR`: a player drives one in the real client. `FILM=-Dfilm.remote=true`: the remote, limb keys, and leaving the seat.
   `FILM=-Dfilm.bot=insect` films one body of the zoo from the side, one picture a tick.
+- `test/rejoin.py OUT SABLE_JAR JAR`: leaves the game while seated aboard and comes back. Without our jar the player is kicked at every join, on airships too:
+  Sable's port keeps the saved seat of a structure that isn't loaded yet. `mixin/RejoinAboardMixin` lets them stand there instead.
 - `test/arena/build.sh OUT.jar`: a practice ground with a button for each mech; `install-mac.sh COMMIT` puts it on Clay's Mac.
 - `test/earth.sh FULL OUT`: five walkers on wild land in the 1:1 world with the whole pack, through a restart.
 
