@@ -10,9 +10,11 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The grapple's movement, after Titanfall 2. Nothing here sets your speed: the rope, your view and your move keys
- * each add a little acceleration, so the speed you arrive with carries round in a swing. Jump slings you off, and
- * the speed you leave with lasts until you land. Units are blocks and ticks (x20 for blocks per second).
+ * The grapple's movement, after Titanfall 2. Two things make it a swing and not a tow: the rope never pays out, so
+ * speed past the anchor turns into an arc, and where you look decides how hard it pulls. Look at the anchor and it
+ * reels you in; look beside, under or over it and you swing that way instead. Your move keys steer as they do in the
+ * air. Nothing here sets your speed, so what you arrive with goes round with you. A jump as the hook bites is a hop
+ * into the swing; a later one slings you off. Units are blocks and ticks (x20 for blocks per second).
  */
 final class Reel {
     private static final double REEL_ACCEL = 0.06, REEL_SPEED = 1.0, KICK = 0.12;
@@ -20,9 +22,19 @@ final class Reel {
     private static final double MOMENTUM = 1.0;
     /** The winch builds up over this many ticks after the bite, so the pull starts as a lean, not a yank. */
     private static final int SPOOL = 8;
-    private static final double GRAVITY = 0.045, LOOK_PUSH = 0.015, SIDE_DAMP = 0.992;
-    /** Acceleration from the move keys: on the rope, and (weaker) flying free after it. */
-    private static final double KEY_PUSH = 0.035, AIR_PUSH = 0.02, JUMP_PUSH = 0.12;
+    /** The share of the pull left when the anchor is straight to your side, and the push toward where you look instead. */
+    private static final double SIDE_PULL = 0.3, LOOK_PUSH = 0.03;
+    /** The rope carries most of your weight: 70% of GRAVITY is left with the anchor level with you, 25% with it overhead. */
+    private static final double GRAVITY = 0.0475, LEVEL = 0.7, OVERHEAD = 0.25;
+    private static final double DRAG = 0.998;
+    /** The move keys on the rope: this much a tick, until you go KEY_SPEED their way. So they steer a fast swing, and never cap it. */
+    private static final double KEY_PUSH = 0.041, KEY_SPEED = 0.53;
+    /** The keys flying free after it, and in the jump off. */
+    private static final double AIR_PUSH = 0.02, JUMP_PUSH = 0.12;
+    /** A jump this soon after the bite keeps the rope. */
+    private static final int HOP = 8;
+    /** The rope lets go this close to the anchor. */
+    private static final double ARRIVE = 1.6;
     private static final double TOP_SPEED = 2.2;
     private static final double JUMP_BOOST = 0.42;
     /**
@@ -33,14 +45,14 @@ final class Reel {
     private static final double SLING_FROM = 1.0, SLING = 2.2, SLING_TIMED = 0.4, SLING_TOP = 1.5;
     /** How far off your view the anchor may be before the rope lets go: a little past straight to the side. */
     private static final double VIEW_LIMIT = Math.cos(Math.toRadians(110));
-    /** Ticks you stick to a wall you have reeled right into. */
+    /** Ticks you hang on a wall or ceiling you have reeled right into. In the open the rope just lets go, at full speed. */
     private static final int STICK = 12;
     private static final double CARRY_DRAG = 0.992;
 
     private static int current = -1, ticks, stuck, climbing;
-    private static boolean attached, jumpWas;
+    private static boolean attached, jumpWas, hopped;
     private static Vec3 velocity = Vec3.ZERO;
-    private static double winch = REEL_SPEED;
+    private static double winch = REEL_SPEED, rope;
     /** Horizontal speed kept after letting go, or null once it is spent. */
     private static Vec3 carried;
     /** Where the player was a tick ago, and so how fast they are really going (ground friction hides that). */
@@ -71,6 +83,7 @@ final class Reel {
             current = hook.getId();
             ticks = stuck = climbing = 0;
             attached = true;
+            hopped = false;
             carried = null;
         }
         if (attached && (hook == null || hook.getId() != current)) release(p, velocity, false);
@@ -94,6 +107,7 @@ final class Reel {
         }
         if (ticks == GrappleHook.TRAVEL + 1) {                      // the hook bites: a tug off the ground
             velocity = new Vec3(velocity.x, p.getDeltaMovement().y, velocity.z);
+            rope = far;
             winch = Math.min(TOP_SPEED, REEL_SPEED + MOMENTUM * velocity.horizontalDistance());
             velocity = velocity.add(n.scale(Math.max(0, KICK - velocity.dot(n))));
             if (p.onGround()) velocity = new Vec3(velocity.x, Math.max(velocity.y, 0.3), velocity.z);
@@ -106,7 +120,14 @@ final class Reel {
             release(p, velocity, true);
             return;
         }
-        if (jumped) {
+        if (gliding(p)) {
+            release(p, velocity, true);
+            return;
+        }
+        if (jumped && !hopped && ticks <= GrappleHook.TRAVEL + HOP) {
+            hopped = true;
+            velocity = new Vec3(velocity.x, Math.max(velocity.y, 0) + JUMP_BOOST, velocity.z);
+        } else if (jumped) {
             double timing = Math.clamp(velocity.y / SLING_TIMED, 0, 1);
             double up = Math.max(velocity.y, 0) + JUMP_BOOST;
             up = Math.max(up, Math.min(SLING_TOP, up + SLING * timing * Math.max(0, velocity.length() - SLING_FROM)));
@@ -123,7 +144,11 @@ final class Reel {
             mantle(p, hook, ledge);
             return;
         }
-        if (ledge == null && far < 1.6) {
+        if (ledge == null && far < ARRIVE) {
+            if (stuck == 0 && !p.horizontalCollision && !p.verticalCollision) {
+                release(p, velocity, true);
+                return;
+            }
             velocity = gap.scale(0.2);
             p.setDeltaMovement(velocity);
             if (++stuck > STICK) release(p, velocity, true);
@@ -131,16 +156,29 @@ final class Reel {
         }
 
         // reel: only ever adds speed toward the anchor, and only up to the winch's own speed
-        double spool = Math.min(1.0, (ticks - GrappleHook.TRAVEL) / (double) SPOOL);
-        double toward = velocity.dot(n);
-        Vec3 along = n.scale(toward + Math.clamp(winch - toward, 0, REEL_ACCEL * spool));
-        // what is left is the swing: it keeps going, slowly bleeding off
-        Vec3 across = velocity.subtract(n.scale(toward)).scale(SIDE_DAMP);
-        velocity = along.add(across).add(0, -GRAVITY, 0)
-                .add(p.getLookAngle().scale(LOOK_PUSH))
-                .add(wish(p).scale(KEY_PUSH));
+        Vec3 look = p.getLookAngle();
+        double aim = look.dot(n), spool = Math.min(1.0, (ticks - GrappleHook.TRAVEL) / (double) SPOOL);
+        double pull = REEL_ACCEL * spool * (SIDE_PULL + (1 - SIDE_PULL) * Math.max(0, aim));
+        Vec3 beside = look.subtract(n.scale(aim)).scale(LOOK_PUSH);
+        double weight = GRAVITY * (LEVEL + (OVERHEAD - LEVEL) * Math.clamp(n.y, 0, 1));
+        velocity = velocity.scale(DRAG)
+                .add(n.scale(Math.clamp(winch - velocity.dot(n), 0, pull)))
+                .add(beside.x, Math.min(beside.y, 0) - weight, beside.z);      // never up, or looking up would hover
+        Vec3 wish = wish(p);
+        velocity = velocity.add(wish.scale(Math.clamp(KEY_SPEED - velocity.dot(wish), 0, KEY_PUSH)));
+        velocity = taut(gap, velocity, far);
         if (velocity.length() > TOP_SPEED) velocity = velocity.normalize().scale(TOP_SPEED);
         p.setDeltaMovement(velocity);
+    }
+
+    /** The rope only gets shorter. Movement that would stretch it bends round the anchor, and a gentle bend costs no speed. */
+    private static Vec3 taut(Vec3 gap, Vec3 v, double far) {
+        rope = Math.min(rope, far);
+        Vec3 next = gap.subtract(v);
+        if (next.length() <= rope) return v;
+        Vec3 bent = gap.subtract(next.normalize().scale(rope));
+        double was = v.length(), is = bent.length();
+        return is < 1e-4 ? bent : bent.scale(Math.clamp(was / is, 1, 1.1));
     }
 
     /** The way the move keys point, flat and relative to where you face; zero with none held. */
@@ -200,7 +238,7 @@ final class Reel {
         ticks++;
         if (p.onGround() && ticks > GrappleHook.TRAVEL + 2 && p.getDeltaMovement().y <= 0 || p.horizontalCollision
                 || p.isInWater() || p.isInLava() || p.getAbilities().flying || p.isFallFlying() || p.isPassenger()
-                || carried.length() < 0.3 || gliding(p)) {
+                || Walls.running() != null || carried.length() < 0.3 || gliding(p)) {
             carried = null;
             return;
         }
@@ -218,6 +256,8 @@ final class Reel {
 
     /** On the rope or under a glider: nothing else should move the player. */
     static boolean busy(LocalPlayer p) { return attached || gliding(p); }
+
+    static boolean roped() { return attached; }
 
     /** Opening a glider hands the speed over to it. */
     private static boolean gliding(LocalPlayer p) {
