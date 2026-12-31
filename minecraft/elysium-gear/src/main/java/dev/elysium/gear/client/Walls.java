@@ -19,11 +19,14 @@ public final class Walls {
     private static final double BRAKE = 0.3, SLIDE = 0.09;
     private static final int REST = 5;
     /**
-     * A run lasts RUN ticks, about 12 blocks, easing from RISE to SINK: up a little, over, and down. PACE is that of
-     * sprint-jumping; faster arrivals bleed down to it. Only a kick or footing gives a fresh run. GAP carries it over a window or a slip of the finger.
+     * A run lasts RUN ticks, about 17 blocks, easing from RISE to SINK: up a little, over, and down. PACE is 10 blocks
+     * a second (sprinting is 5.6, sprint-jumping 7.1); faster arrivals bleed down to it. Only a kick or footing gives a fresh run. GAP carries it over a window or a slip of the finger.
      */
     private static final int RUN = 35, GAP = 3, STRIDE = 4;
-    private static final double PACE = 0.36, RISE = 0.12, SINK = -0.2, SLOWEST = 0.1;
+    private static final double PACE = 0.5, RISE = 0.12, SINK = -0.2, SLOWEST = 0.1;
+    /** Jumping off a run throws you onward this much faster, up to FASTEST, and further out. It still counts for LATE ticks after a run. */
+    private static final double PUSH = 0.35, FASTEST = 0.95, FAR = 0.46;
+    private static final int LATE = 5;
     /** How nearly you must face along the wall, and hold A or D into it: up to about 70 degrees off. */
     private static final double FACING = 0.35;
 
@@ -33,7 +36,10 @@ public final class Walls {
     /** The wall being run along, which way (+1 or -1 along its axis), and the run so far. */
     private static Direction on;
     private static int way, run, gap;
-    private static double rise;
+    /** The last wall run along, and for how many more ticks a jump off it gets the push. */
+    private static Direction ran;
+    private static int late;
+    private static double rise, pace;
     private static boolean sprinted;
 
     private Walls() {}
@@ -55,9 +61,10 @@ public final class Walls {
         boolean jump = client.options.keyJump.isDown() && client.gui.screen() == null, pressed = jump && !jumpWas;
         jumpWas = jump;
         if (rest > 0) rest--;
+        if (late > 0) late--;
         if (!CarbonLeather.loose(p) || Reel.busy(p)) {
             on = last = null;                                       // any footing makes every wall fresh again
-            air = run = 0;
+            air = run = late = 0;
             sprinted = p.isSprinting();
             return;
         }
@@ -97,11 +104,14 @@ public final class Walls {
         boolean x = side.getStepX() != 0;
         keys = x ? new Vec3(Math.max(0, -keys.x * side.getStepX()) * -side.getStepX(), 0, keys.z)      // still holding into it costs nothing
                 : new Vec3(keys.x, 0, Math.max(0, -keys.z * side.getStepZ()) * -side.getStepZ());
-        p.setDeltaMovement((x ? -side.getStepX() * AWAY : v.x) + keys.x, UP, (x ? v.z : -side.getStepZ() * AWAY) + keys.z);
+        boolean push = late > 0 && side == ran;
+        double out = push ? FAR : AWAY, along = x ? v.z : v.x;
+        if (push && way * along < FASTEST) along = way * Math.min(FASTEST, Math.max(way * along, pace) + PUSH);
+        p.setDeltaMovement((x ? -side.getStepX() * out : along) + keys.x, UP, (x ? along : -side.getStepZ() * out) + keys.z);
         last = side;
         if (on != null) p.setSprinting(true);
         on = null;
-        run = 0;
+        run = late = 0;
         kicked = true;
         rest = REST;
         ClientPlayNetworking.send(new CarbonLeather.KickPayload());
@@ -119,11 +129,15 @@ public final class Walls {
             on = null;
             return;
         }
-        speed += (PACE - speed) * (speed < PACE ? 0.2 : 0.04);
+        ran = on;
+        late = LATE;
+        // the run's own speed, since the air drags at the real one; running into something does slow it
+        if (speed < pace * 0.7) pace = speed;
+        pace += (PACE - pace) * (pace < PACE ? 0.2 : 0.04);
         rise += (RISE + (SINK - RISE) * run / RUN - rise) * 0.3;
         // keep the wall near, but never press on it: pressed in, you'd catch on a window's far edge
         double in = gap == 0 && !CarbonLeather.wall(p, on, 0.04) ? 0.03 : -0.02;
-        p.setDeltaMovement(x ? on.getStepX() * in : way * speed, rise, x ? way * speed : on.getStepZ() * in);
+        p.setDeltaMovement(x ? on.getStepX() * in : way * pace, rise, x ? way * pace : on.getStepZ() * in);
         if (run % STRIDE == 1) {
             ClientPlayNetworking.send(new CarbonLeather.StepPayload());
             CarbonLeather.footfall(p, on, p);
@@ -140,6 +154,7 @@ public final class Walls {
             on = d;
             gap = 0;
             rise = Math.min(v.y, 0.3);
+            pace = way * (x ? v.z : v.x);
             return;
         }
     }
