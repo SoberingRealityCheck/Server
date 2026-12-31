@@ -236,15 +236,26 @@ final class Boukane extends Ruin {
             }
         }
     }
+    /** It stands with its arm drawn up over the way in, as it was left: wide legs, an engine house and its weight behind. */
     private void crane(Masonry pile) {
         double c = -BASE + 2, s = -stands * (SPREAD + 17);
-        for (int i = -1; i <= 1; i += 2) for (int j = -1; j <= 1; j += 2) { double[] a = at(c + 5 * i, s + 5 * j), b = at(c + 2.4 * i, s + 2.4 * j); Kigume.tube(pile, new double[]{a[0], dug((int) a[0], (int) a[1]) - 1, a[1]}, new double[]{b[0], floor + 42, b[1]}, 0.9, RUST[(i + j + 2) / 2], false); }
-        for (int h = 8; h < 42; h += 9) for (int i = -1; i <= 1; i += 2) { double w = 5 - 2.6 * h / 42; double[] a = at(c + w * i, s - w), b = at(c + w * i, s + w); Kigume.tube(pile, new double[]{a[0], floor + h, a[1]}, new double[]{b[0], floor + h + 4, b[1]}, 0.6, RUST[h % 3], false); }
-        double[] back = at(c + 4, s - stands * 20), tip = at(c - 6, s + stands * 34), top = at(c, s);
-        Kigume.tube(pile, new double[]{back[0], floor + 40, back[1]}, new double[]{tip[0], floor + 49, tip[1]}, 1.5, RUST[0], false);
-        Kigume.tube(pile, new double[]{top[0], floor + 42, top[1]}, new double[]{top[0], floor + 58, top[1]}, 0.9, RUST[1], false);
-        Kigume.tube(pile, new double[]{top[0], floor + 58, top[1]}, new double[]{tip[0], floor + 50, tip[1]}, 0.5, RUST[2], false);
-        for (int h = 0; h < 20; h++) pile.put((int) Math.floor(tip[0]), floor + 48 - h, (int) Math.floor(tip[1]), named("iron_chain"));
+        for (int i = -1; i <= 1; i += 2) for (int j = -1; j <= 1; j += 2) { double[] a = at(c + 8 * i, s + 8 * j), b = at(c + 3 * i, s + 3 * j); Kigume.tube(pile, new double[]{a[0], dug((int) a[0], (int) a[1]) - 1, a[1]}, new double[]{b[0], floor + 34, b[1]}, 1.1, RUST[(i + 1) / 2], false); }
+        // Ties between the legs, slanting one way and then the other.
+        for (int h = 7, n = 0; h < 30; h += 8, n++) for (int i = -1; i <= 1; i += 2) {
+            double w = 8 - 5 * h / 34.0, u = 8 - 5 * (h + 7) / 34.0;
+            int lean = n % 2 == 0 ? 1 : -1;
+            double[] a = at(c + w * i, s - lean * w), b = at(c + u * i, s + lean * u), e = at(c - lean * w, s + w * i), f = at(c + lean * u, s + u * i);
+            Kigume.tube(pile, new double[]{a[0], floor + h, a[1]}, new double[]{b[0], floor + h + 7, b[1]}, 0.5, RUST[2], false);
+            Kigume.tube(pile, new double[]{e[0], floor + h, e[1]}, new double[]{f[0], floor + h + 7, f[1]}, 0.5, RUST[1], false);
+        }
+        double[] back = at(c + 1, s - stands * 9), hip = at(c, s + stands * 2), tip = at(c - 5, s + stands * 27), head = at(c, s - stands * 4);
+        Kigume.tube(pile, new double[]{back[0], floor + 37, back[1]}, new double[]{hip[0], floor + 37, hip[1]}, 4.2, RUST[0], false);
+        Kigume.tube(pile, new double[]{back[0], floor + 33, back[1]}, new double[]{back[0], floor + 37, back[1]}, 3.4, RUST[1], false);
+        for (int i = -1; i <= 1; i += 2) { double[] a = at(c + 2.2 * i, s + stands * 2), b = at(c - 5 + 0.7 * i, s + stands * 27); Kigume.tube(pile, new double[]{a[0], floor + 39, a[1]}, new double[]{b[0], floor + 72, b[1]}, 0.8, RUST[(i + 1) / 2], false); }
+        Kigume.tube(pile, new double[]{head[0], floor + 40, head[1]}, new double[]{head[0], floor + 49, head[1]}, 0.8, RUST[1], false);
+        double[] half = at(c - 3, s + stands * 17);
+        Kigume.tube(pile, new double[]{head[0], floor + 49, head[1]}, new double[]{half[0], floor + 59, half[1]}, 0.5, RUST[2], false);
+        for (int h = 0; h < 26; h++) pile.put((int) Math.floor(tip[0]), floor + 70 - h, (int) Math.floor(tip[1]), named("iron_chain"));
     }
     /** What the fire left: frames, some of the plank between them, and masts. */
     private void ship(Masonry pile, Ship s, RandomSource r) {
