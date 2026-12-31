@@ -96,6 +96,10 @@ passphrase = [("passphrase[^:]*: ", "four random pirate words")]
 body = write(now - 500, a="1", gone="1")
 status, screen = run(sign, answers=passphrase)
 check("signs a first release", status == 0 and by(body) == "release", screen)
+status, screen = run(sign, answers=passphrase)
+check("signs the same release again", status == 0 and by(body) == "release" and "signed v" in (repo / "outcome.txt").read_text(), screen)
+status, screen = run(sign, answers=[("passphrase[^:]*: ", "wrong")])
+check("a wrong passphrase then leaves the signature alone, and says so", status != 0 and by(body) == "release" and "Not signed" in (repo / "outcome.txt").read_text(), screen)
 body = write(now - 400, a="2", b="1")
 status, screen = run(sign, answers=passphrase)
 check("shows what is new", status == 0 and by(body) == "release" and all(re.search(p, screen) for p in ("new +b.jar", "changed +a.jar", "removed +gone.jar", "Boats", "https://page.example")), screen)
@@ -105,6 +109,7 @@ body = write(now - 300, page="https://other.example", a="3")
 status, screen = run(sign, answers=[("expected that: ", "no")])
 check("another page needs a yes", status != 0 and "WARNING" in screen and by(body) is None, screen)
 
+earlier = (repo / "list.sig").read_bytes()
 for name, make in {
     "an older release": lambda: write(now - 9000),
     "a release from the future": lambda: write(now + 9000),
@@ -119,14 +124,15 @@ for name, make in {
 }.items():
     make()
     status, screen = run(sign)
-    check(f"refuses {name}", status != 0 and "STOP" in screen and not (repo / "list.sig").exists(), screen)
+    check(f"refuses {name}", status != 0 and "STOP" in screen and (repo / "list.sig").read_bytes() == earlier, screen)
 
 body = write(now - 200, a="4")
 status, screen = run(sign, "--backup", answers=[("to stop: ", lambda _: kept["code"])])
 check("signs with the backup code", status == 0 and by(body) == "backup", screen)
 write(now - 100)
+earlier = (repo / "list.sig").read_bytes()
 status, screen = run(sign, "--backup", answers=[("to stop: ", "0" * 64)])
-check("a wrong backup code signs nothing", status != 0 and not (repo / "list.sig").exists() and "Traceback" not in screen, screen)
+check("a wrong backup code signs nothing", status != 0 and (repo / "list.sig").read_bytes() == earlier and "Traceback" not in screen, screen)
 before = (repo / "keys.pub").read_text().splitlines()
 status, screen = run(sign, "new-key", answers=new)
 after = (repo / "keys.pub").read_text().splitlines()

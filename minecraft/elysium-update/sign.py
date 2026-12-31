@@ -8,7 +8,7 @@
   ~/.elysium-sign/sign new-backup    a new backup code; the next release is signed as always
 
 What to sign arrives as list.json in the folder setup was started from, and the signature goes there as list.sig. Threads can
-write to that folder, so this program never runs from there again after setup and trusts nothing it reads there.
+write to that folder, so this program never runs from there again after setup and trusts nothing it reads there. A new version of it gets in only when Clay copies it: cp sign.py ~/.elysium-sign/sign
 """
 import base64, getpass, hashlib, json, os, pathlib, re, shutil, struct, subprocess, sys, tempfile, time
 
@@ -151,12 +151,18 @@ def read(body):
     return made, rows, page
 
 
+def record(made, page):
+    return {"version": made["version"], "serial": made["serial"], "page": page, "files": [{"path": f["path"], "sha256": f["sha256"]} for f in made["files"]]}
+
+
 def show(made, rows, page):
     last = json.loads(LAST.read_text()) if LAST.exists() else None
     now = time.time()
     if made["serial"] > now + 3600:
         sys.exit("STOP: this release is dated in the future, which could block later ones. Don't sign it.")
-    if last and made["serial"] <= last["serial"]:
+    if last == record(made, page):
+        print("\n  You have signed this one before. Signing it again does no harm.")
+    elif last and made["serial"] <= last["serial"]:
         sys.exit("STOP: this release isn't newer than the last one you signed.")
     old = {f["path"]: f["sha256"] for f in last["files"]} if last else {}
     new = [p for p in rows if p not in old]
@@ -197,8 +203,6 @@ def sign(backup):
     if not source.exists():
         sys.exit(f"There is nothing to sign: no {source}")
     body = source.read_bytes()  # read once: what is shown is what gets signed
-    if target.exists():
-        target.unlink()
     made, rows, page = read(body)
     show(made, rows, page)
     keys = publics()
@@ -223,8 +227,15 @@ def sign(backup):
             sys.exit("That code isn't the backup of this pack. Not signed." if backup else "The signature came out wrong. Not signed.")
         signature = base64.b64decode("".join(armoured.read_text().split("\n")[1:-2]))[-64:]
     target.write_text(base64.b64encode(signature).decode() + "\n")
-    LAST.write_text(json.dumps({"version": made["version"], "serial": made["serial"], "page": page, "files": [{"path": p, "sha256": f["sha256"]} for p, f in rows.items()]}))
+    LAST.write_text(json.dumps(record(made, page)))
+    tell(f"signed {made['version']}, number {made['serial']}")
     print(f"\nSigned. Tell Claude that {plain(made['version'])} is signed.")
+
+
+def tell(outcome):
+    """Leaves the outcome beside the list, so that Claude can see it. Nothing secret goes in here."""
+    if SETTINGS.exists():
+        (pathlib.Path(json.loads(SETTINGS.read_text())["folder"]) / "outcome.txt").write_text(f"{time.strftime('%Y-%m-%d %H:%M:%S %z')} {outcome.strip()}\n")
 
 
 def main():
@@ -248,5 +259,10 @@ def main():
 if __name__ == "__main__":
     try:
         main()
+    except SystemExit as e:
+        if isinstance(e.code, str) and e.code != __doc__:
+            tell(e.code)
+        raise
     except (KeyboardInterrupt, EOFError):
+        tell("stopped by hand")
         sys.exit("\nStopped. THE SETUP IS NOT FINISHED: run it again." if sys.argv[1:] == ["setup"] else "\nStopped. Nothing was signed.")

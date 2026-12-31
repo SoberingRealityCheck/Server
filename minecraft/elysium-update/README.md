@@ -41,7 +41,7 @@ quit                                  a small separate Java process swaps them i
    prints it, with the path of the list to sign.
 3. Copy that list to `.signing/list.json` in the checkout on Clay's Mac. Clay runs
    `~/.elysium-sign/sign`, which shows what is new and asks for the passphrase. The signature is
-   then in `.signing/list.sig`. It is no secret.
+   then in `.signing/list.sig`, and how it went in `.signing/outcome.txt`. Neither is secret.
 4. With the server asleep, `release.py` once more from the same commit, with the same shaders and
    notes, plus `--serial NUMBER --signature list.sig --deploy --friends ../cloudflare/publish.py`.
    It checks the signature before it touches the server, then deploys and publishes right after
