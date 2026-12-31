@@ -106,9 +106,6 @@ public final class CapitalTest extends GearTest {
         for (BlockPos spawner : spawners) section("spawner " + spawner.toShortString(), () -> {
             goTo(spawner.above(3));
             until(400, () -> cubes().readyAround(spawner) && level().isPositionEntityTicking(spawner));
-            BlockState now = level().getBlockState(spawner);
-            // Two stand close together in the court: the first one's check wakes and lists the second one's keepers too.
-            if (now.hasProperty(TrialSpawnerBlock.STATE) && now.getValue(TrialSpawnerBlock.STATE) == TrialSpawnerState.COOLDOWN) { log("   paid out already, with its neighbour"); return; }
             BlockPos feet = beside(spawner);
             check("has a place beside it", feet != null, "");
             if (feet == null) return;
@@ -137,7 +134,9 @@ public final class CapitalTest extends GearTest {
                 BlockState s = level().getBlockState(spawner);
                 return s.hasProperty(TrialSpawnerBlock.STATE) && s.getValue(TrialSpawnerBlock.STATE) == TrialSpawnerState.COOLDOWN;
             });
-            check("keepers come out and it pays", paid && !who.isEmpty(), who + " state " + on(() -> level().getBlockState(spawner)));
+            // Two stand close together in the court: the first one's check wakes, lists and ends the second one's keepers too.
+            boolean shared = spawners.stream().limit(spawners.indexOf(spawner)).anyMatch(o -> o.closerThan(spawner, 16));
+            check("keepers come out and it pays", paid && (shared || !who.isEmpty()), who + " state " + on(() -> level().getBlockState(spawner)));
             run("gamemode spectator");
         });
     }
