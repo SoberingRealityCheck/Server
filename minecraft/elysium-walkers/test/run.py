@@ -3,13 +3,13 @@
 import json, os, pathlib, shutil, subprocess, sys, tempfile
 here = pathlib.Path(__file__).resolve().parent
 mc, jdk, libs = pathlib.Path("/opt/mc"), pathlib.Path("/opt/jdk25/lib/jvm/bin"), pathlib.Path(os.environ.get("LIBS", pathlib.Path.home() / "w/libs20"))
-test = os.environ.get("TEST", "Trial")  # or Hands
+test = os.environ.get("TEST", "Trial")  # or Hands, Weight, Menagerie
 mods = [pathlib.Path(p).resolve() for p in sys.argv[1:]]
 work = pathlib.Path(tempfile.mkdtemp(prefix="walkers-"))
 env = dict(os.environ, JAVA_TOOL_OPTIONS="", _JAVA_OPTIONS="")
 classes = work / "classes"; classes.mkdir()
 cp = ":".join([(mc / "compile-client.cp").read_text().strip(), *map(str, mods), os.environ.get("SABLE", "")])
-if subprocess.run([jdk / "javac", "--release", "25", "-proc:none", "-nowarn", "-Xlint:-classfile", "-d", classes, "-cp", cp, *sorted({here / "Trial.java", here / f"{test}.java"})], env=env, stderr=None).returncode: sys.exit("does not compile")
+if subprocess.run([jdk / "javac", "--release", "25", "-proc:none", "-nowarn", "-Xlint:-classfile", "-d", classes, "-cp", cp, *sorted({here / "Trial.java", here / "Zoo.java", here / f"{test}.java"})], env=env, stderr=None).returncode: sys.exit("does not compile")
 (classes / "fabric.mod.json").write_text(json.dumps({"schemaVersion": 1, "id": "walkers_trial", "version": "1", "entrypoints": {"main": [test]}}))
 server = work / "server"; (server / "mods").mkdir(parents=True)
 subprocess.run([jdk / "jar", "cf", server / "mods/trial.jar", "-C", classes, "."], check=True, env=env)

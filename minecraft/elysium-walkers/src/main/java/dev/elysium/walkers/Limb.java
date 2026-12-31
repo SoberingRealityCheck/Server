@@ -45,12 +45,15 @@ final class Limb {
     int group;
 
     // Walking state, in the world.
-    final Vector3d at = new Vector3d(), from = new Vector3d(), to = new Vector3d();
+    final Vector3d at = new Vector3d(), from = new Vector3d(), to = new Vector3d(), was = new Vector3d();
     boolean planted, swinging;
     /** Moved by hand just now; and, for an arm, whether it keeps its pose instead of hanging. */
     boolean held, holds, locked;
 
     double time, lift;
+    /** How much of its share of the weight it carries now, 0 to 1; and whether it is giving that up to step. */
+    double load;
+    boolean leaving;
 
     Limb(Built built, Vector3dc fore) {
         this.built = built;
@@ -101,7 +104,7 @@ final class Limb {
             if (foot == null) {
                 low[k] = low[k + 1] = -BEND; high[k] = high[k + 1] = BEND;
                 if (i > 0 && mode == LegJointBlock.Mode.COMBINED) freedom[k] = freedom[k + 1] = 0.4;
-                continue;
+                if (i == 0 || straight) continue;
             }
             if (i == 0) { if (straight) easy[k + 2] = 0.3; continue; }
             // A knee never folds back through straight.

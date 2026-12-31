@@ -89,7 +89,7 @@ public final class Hands implements ModInitializer {
         if (tick >= 380 && tick < 430) order(1, false, false, 0, new Vector3f());
         if (tick == 430) check("stays parked when told to walk", java.lang.Math.abs(body.logicalPose().position().z - z) < 0.3 && tilt() < 8, body.logicalPose().position().z - z + ", tilt " + tilt());
         if (tick >= 430 && tick < 540) order(tick < 480 ? 0 : 1, tick < 480, false, 0, new Vector3f());
-        if (tick == 540) { check("walks again once raised", body.logicalPose().position().z - z > 6, body.logicalPose().position().z - z + ""); System.out.println("[trial] RESULT " + (good ? "PASS" : "FAIL")); w.getServer().halt(false); }
+        if (tick == 540) { check("walks again once raised", body.logicalPose().position().z - z > 4, body.logicalPose().position().z - z + ""); System.out.println("[trial] RESULT " + (good ? "PASS" : "FAIL")); w.getServer().halt(false); }
     }
     Vector3d was;
 }

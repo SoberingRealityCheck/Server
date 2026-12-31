@@ -117,7 +117,7 @@ public final class ConnectorEntity extends BlockEntity implements BlockEntitySub
             }
             made.add(new Limb.Built(limb.stream().map(p -> assemble(level, p.joint(), p.blocks()).getUniqueId()).toList(),
                     limb.stream().map(p -> Vec3.atLowerCornerOf(p.joint().subtract(worldPosition))).toList(),
-                    limb.stream().map(p -> p.mode().ordinal()).toList(), sole, half, tip(limb.getLast()), false, List.of()));
+                    limb.stream().map(p -> p.mode().ordinal()).toList(), sole, half, tip(limb.getLast()), sole.isEmpty() && tip(limb.getLast()).y >= limb.getFirst().joint().getY() - worldPosition.getY(), List.of()));
         }
         BlockPos was = worldPosition;
         ServerSubLevel body = assemble(level, was, plan.body);

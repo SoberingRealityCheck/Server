@@ -23,16 +23,20 @@ all can be changed in Key Binds. No power is needed.
 
 ## Code
 `Blueprint` finds the parts, `ConnectorEntity` joints them, `Gait` walks, `Limb` bends a leg. `Gait.steer` drives from code.
-The body is held up by a push for the whole weight while any foot stands; the legs only follow. A walker on its side for a second is raised again.
+The body is pushed only as far as the feet that carry it could push it without tipping, plus 30% that no footing gives, so it stays up: with the weight behind
+a foot it slows, past it it runs on. Before a leg lifts, the weight goes over the others; it rises over a standing leg and dips when a foot lands.
+Legs take turns in 1, 2 or 3 groups. One leg hops. No legs: an arm with an elbow reaches out, grips and drags the body. A walker on its side for a second is raised again.
 
 ## Building and testing
 `build.sh` writes `../create-mods/elysium_walkers.jar` (it needs Sable, so it ships only with Create). `tools/gen_assets.py` draws the art and writes the recipes.
 - `test/run.py JAR SABLE_JAR`: flat, hills, stairs, cliff, rough land, falls, redstone lines. `SAVE=1` restarts in mid-stride.
 - `TEST=Hands test/run.py ...`: limbs by hand, poses, parking; `SAVE=1` restarts while parked with the arm posed.
+- `TEST=Weight`: rise, sway, starts, stops and foot slide in numbers. `TEST=Menagerie`: the odd bodies of `Zoo.java` (hopper, arms, turret, insect, random balls of legs, one arm).
 - `test/film.py OUT JAR SABLE_JAR`: a player drives one in the real client. `FILM=-Dfilm.remote=true`: the remote, limb keys, and leaving the seat.
+  `FILM=-Dfilm.bot=insect` films one body of the zoo from the side, one picture a tick.
 - `test/arena/build.sh OUT.jar`: a practice ground with a button for each mech; `install-mac.sh COMMIT` puts it on Clay's Mac.
 - `test/earth.sh FULL OUT`: five walkers on wild land in the 1:1 world with the whole pack, through a restart.
 
 ## Not there yet
 An allay as power (Clay's choice to make), posing legs with the positioner, jet and spiked feet.
-Not tested: several players, a Mac, frame rate, shaders, spider legs and ankles.
+Not tested: several players, a Mac, frame rate, shaders, ankles.

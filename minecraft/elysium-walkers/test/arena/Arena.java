@@ -33,9 +33,10 @@ import net.minecraft.world.level.levelgen.synth.SimplexNoise;
 /** A practice ground for walkers: a round terrace of buttons, each of which seats the player in a mech, and rolling land with a stepped mesa to the south. */
 public class Arena implements ModInitializer, ClientModInitializer {
     static final int G = -60, DECK = G + 2;     // the first air over a flat world's grass; the terrace's floor
-    record Choice(String label, String color, int legs) {}
-    static final List<Choice> CHOICES = List.of(new Choice("Two legs", "gold", 2), new Choice("Four legs\\nand an arm", "aqua", 4), new Choice("Six legs", "green", 6),
-            new Choice("Blocks of a mech,\\nto start yourself", "white", 0), new Choice("Clear mechs", "red", -1));
+    record Choice(String label, String color, String kind) {}
+    static final List<Choice> CHOICES = List.of(new Choice("Hopper", "gold", "hopper"), new Choice("Two legs\\nand arms", "gold", "biped"), new Choice("Three legs\\nand a turret", "aqua", "turret"),
+            new Choice("Four legs\\nand an arm", "aqua", "quad"), new Choice("Insect", "green", "insect"), new Choice("Ball of legs,\\nnew each time", "green", "ball"), new Choice("One arm", "yellow", "arm"),
+            new Choice("Blocks of\\na mech", "white", "blocks"), new Choice("Clear\\nmechs", "red", "clear"));
     static final Map<BlockPos, Choice> BUTTONS = new HashMap<>();
     static final BlockPos START = new BlockPos(0, G, 26);
     private static int seat;                    // ticks until the pilot is put in the seat
@@ -58,7 +59,8 @@ public class Arena implements ModInitializer, ClientModInitializer {
                 BlockPos c = s.getPlot().getCenterBlock();
                 if (!(l.getBlockEntity(c) instanceof ConnectorEntity)) continue;
                 for (BlockPos b : BlockPos.betweenClosed(c.offset(-8, -8, -8), c.offset(8, 8, 8))) if (l.getBlockState(b).is(ElysiumWalkers.CONTROLS)) {
-                    for (ServerPlayer p : server.getPlayerList().getPlayers()) if (!p.isPassenger()) { sit(l, b.immutable(), p); break; }
+                    for (ServerPlayer p : server.getPlayerList().getPlayers()) if (!p.isPassenger()) { sit(l, b.immutable(), p); return; }
+                    seat = 5; // still getting off the last one
                     return;
                 }
             }
@@ -80,19 +82,26 @@ public class Arena implements ModInitializer, ClientModInitializer {
         ServerLevel l = p.level();
         var all = SubLevelContainer.getContainer(l);
         for (ServerSubLevel s : List.copyOf(all.getAllSubLevels())) all.removeSubLevel(s, SubLevelRemovalReason.REMOVED);
-        for (BlockPos b : BlockPos.betweenClosed(START.offset(-9, 0, -9), START.offset(9, 14, 9))) if (!l.getBlockState(b).isAir()) l.setBlock(b, Blocks.AIR.defaultBlockState(), 2 | 16);
-        if (c.legs < 0) return;
-        BlockPos core = c.legs == 0 || c.legs == 2 ? Film.mech(l, START) : Trial.build(l, START, c.legs);
-        if (c.legs == 4) {
+        for (BlockPos b : BlockPos.betweenClosed(START.offset(-9, 0, -9), START.offset(9, 16, 9))) if (!l.getBlockState(b).isAir()) l.setBlock(b, Blocks.AIR.defaultBlockState(), 2 | 16);
+        if (c.kind.equals("clear")) return;
+        boolean blocks = c.kind.equals("blocks");
+        BlockPos core = blocks ? Film.mech(l, START) : c.kind.equals("quad") ? Trial.build(l, START, 4) : Zoo.build(l, START, c.kind, l.getRandom().nextLong());
+        if (c.kind.equals("quad")) {
             BlockPos hand = START.offset(0, 5, 4);
             l.setBlock(hand, ElysiumWalkers.JOINT.defaultBlockState(), 3);
             for (int i = 1; i <= 3; i++) l.setBlock(hand.below(i), (i == 2 ? ElysiumWalkers.JOINT : Blocks.STRIPPED_SPRUCE_LOG).defaultBlockState(), 3);
         }
-        if (c.legs == 0) { tell(p, "Right click the Connector Block, behind the seat, to stand it up. Then sit at the Pilot Controls."); return; }
+        if (blocks) { tell(p, "Right click the Connector Block, behind the seat, to stand it up. Then sit at the Pilot Controls."); return; }
         Trial.use(l, core);
         seat = 15;
         tell(p, "Walk, turn, sprint and jump as usual. [ and ] change gear, Page Up and Page Down the height, C walks sideways.");
-        tell(p, c.legs == 4 ? "Hold 1 and look around: the arm follows. Hold 2 to 4 for the legs." : "Hold 1 or 2 and look around to move a leg by hand.");
+        tell(p, switch (c.kind) {
+            case "biped" -> "Hold 1 or 2 and look around: that arm follows. Hold 3 or 4 for the legs.";
+            case "turret" -> "Hold 1 and look around: the turret follows. Hold 2 to 4 for the legs.";
+            case "quad" -> "Hold 1 and look around: the arm follows. Hold 2 to 4 for the legs.";
+            case "arm" -> "Walk as usual and it drags itself along. Hold 1 and look around to move the arm yourself.";
+            default -> "Hold 1 to 4 and look around to move a leg by hand.";
+        });
         tell(p, "On a Mac laptop, Page Up and Page Down are fn with the up and down arrows. All keys can be changed under Key Binds, Walkers.");
     }
 
@@ -124,14 +133,16 @@ public class Arena implements ModInitializer, ClientModInitializer {
             }
         }
         run(server, "kill @e[type=text_display]");
+        // A world from an older version has its buttons elsewhere.
+        for (BlockPos b : BlockPos.betweenClosed(-8, DECK + 1, -8, 8, DECK + 2, 8)) if (l.getBlockState(b).is(Blocks.CHISELED_STONE_BRICKS) || l.getBlockState(b).is(Blocks.POLISHED_BLACKSTONE_BUTTON)) set(l, b.getX(), b.getY(), b.getZ(), Blocks.AIR.defaultBlockState());
         for (int i = 0; i < CHOICES.size(); i++) {
             Choice c = CHOICES.get(i);
-            double turn = Math.toRadians(90 - (i - (CHOICES.size() - 1) / 2.0) * -30);
+            double turn = Math.toRadians(90 - (i - (CHOICES.size() - 1) / 2.0) * -20);
             int x = (int) Math.round(Math.cos(turn) * 6), z = (int) Math.round(Math.sin(turn) * 6);
             set(l, x, DECK + 1, z, Blocks.CHISELED_STONE_BRICKS.defaultBlockState());
             set(l, x, DECK + 2, z, Blocks.POLISHED_BLACKSTONE_BUTTON.defaultBlockState().setValue(ButtonBlock.FACE, AttachFace.FLOOR).setValue(ButtonBlock.FACING, Direction.NORTH));
             BUTTONS.put(new BlockPos(x, DECK + 2, z), c);
-            label(server, x + 0.5, DECK + 3, z + 0.5, c.label, c.color, 0.7);
+            label(server, x + 0.5, DECK + 3, z + 0.5, c.label, c.color, 0.55);
         }
         System.out.println("[arena] built");
     }

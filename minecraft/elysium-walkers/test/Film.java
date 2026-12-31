@@ -49,6 +49,7 @@ public final class Film implements ClientModInitializer {
             server.execute(() -> { hills(server.overworld()); core = mech(server.overworld(), new BlockPos(0, G, -40)); });
             cmd(server, "tp @a 7 -56 -33 145 5");
         }
+        if (System.getProperty("film.bot") != null) { bot(mc, server, System.getProperty("film.bot")); return; }
         if (Boolean.getBoolean("film.remote")) { remote(mc, server); return; }
         if (Boolean.getBoolean("film.outside")) { outside(mc, server); return; }
         if (t == 70) shot(mc, "built");
@@ -105,6 +106,29 @@ public final class Film implements ClientModInitializer {
         if (t == 345) { check("out of the seat", !mc.player.isPassenger(), mc.player.position()); mark = mech(mc); }
         if (t == 385) { check("it walks on alone", mech(mc).distance(mark) > 5, mech(mc).distance(mark)); shot(mc, "alone"); }
         if (t == 390) { say("RESULT " + (good ? "PASS" : "FAIL")); mc.stop(); }
+    }
+
+    /** One body of the Zoo from the side: starts, walks, stops. A sixth of full speed, so that every tick of the game is a picture. */
+    void bot(Minecraft mc, IntegratedServer server, String kind) {
+        if (t == 60) {
+            cmd(server, "gamemode spectator @a"); cmd(server, "fill -14 " + G + " -56 14 " + (G + 16) + " -34 air");
+            server.execute(() -> { BlockPos c = kind.equals("old") ? Trial.build(server.overworld(), new BlockPos(0, G, -46), 2) : Zoo.build(server.overworld(), new BlockPos(0, G, -46), kind, 3); System.out.println("[film] " + Trial.use(server.overworld(), c)); });
+        }
+        if (t < 75) look(mc, new Vec3(14, G + 7, -40), new Vec3(0, G + 5, -46));
+        if (t == 90) {
+            for (SubLevel s : SubLevelContainer.getContainer(mc.level).getAllSubLevels()) if (mc.level.getBlockState(s.getPlot().getCenterBlock()).is(ElysiumWalkers.CONNECTOR)) { mech = s.getUniqueId(); core = s.getPlot().getCenterBlock(); }
+            cmd(server, "tick rate 6");
+        }
+        if (t > 90) {
+            Vector3d p = SubLevelContainer.getContainer(mc.level).getSubLevel(mech).logicalPose().position();
+            if (mark == null) mark = new Vector3d(p); else mark.lerp(p, 0.15);
+            int until = Integer.getInteger("film.until", 260);
+            if (t == 100 || t == until - 45) { int power = t == 100 ? 1 : 0; server.execute(() -> server.overworld().setBlockAndUpdate(core.north(), (power == 1 ? Blocks.REDSTONE_BLOCK : Blocks.AIR).defaultBlockState())); }
+            double far = Double.parseDouble(System.getProperty("film.far", "13")), a = 0.35 + (t - 90) * 0.002;
+            look(mc, new Vec3(mark.x + far * Math.cos(a), G + 4.5, mark.z + far * Math.sin(a)), new Vec3(mark.x, G + 4.2, mark.z));
+            Screenshot.grab(mc.gameDirectory, String.format("side_%04d.png", taken++), mc.gameRenderer.mainRenderTarget(), 1, m -> {});
+            if (t == until) { say("RESULT PASS"); mc.stop(); }
+        }
     }
 
     /** The same mech from outside, walked by redstone. */
