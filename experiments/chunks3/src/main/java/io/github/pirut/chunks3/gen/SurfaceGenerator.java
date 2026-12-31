@@ -117,6 +117,8 @@ public abstract class SurfaceGenerator implements CubeGenerator {
         this.explored = explored;
         columns.clear();
         bases.clear();
+        VanillaStructures structures = vanilla;
+        if (structures != null) structures.forget();
     }
 
     /** {@link #ground} as it is in this world: kept to where land was visited before, and bent to meet that nearby. */
