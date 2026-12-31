@@ -73,6 +73,11 @@ public final class Towns implements Built {
 
     final Subways subways;
 
+    /** Whether people had been within so many blocks of a place before there was anything to brush out of the ground. */
+    public interface Known { boolean at(int x, int z, int reach); }
+    Known known = (x, z, reach) -> false;
+    public void known(Known by) { known = by; }
+
     public Towns(TileSource source, Land land, long seed) {
         files = new TownFiles(source);
         this.land = land;
@@ -796,6 +801,9 @@ public final class Towns implements Built {
     /** Where the stashes in the 2,048 m block of a place are. For checks. */
     public List<BlockPos> stashes(int x, int z) { return found(x, z).stashes().stream().map(Finds.Stash::at).toList(); }
 
+    /** What lies buried in cellars, lobbies, stations and parks in the 2,048 m block of a place. For checks. */
+    public List<dev.elysium.earth.gen.Buried> silt(int x, int z) { Finds.Found f = found(x, z); int bx = Math.floorDiv(x, TownFiles.BLOCK) * TownFiles.BLOCK, bz = Math.floorDiv(z, TownFiles.BLOCK) * TownFiles.BLOCK; return finds.buried(f, bx, bz, bx + TownFiles.BLOCK - 1, bz + TownFiles.BLOCK - 1); }
+
     // Built --------------------------------------------------------------------------------------
 
     @Override public int skyTop(int x, int z) {
@@ -869,6 +877,9 @@ public final class Towns implements Built {
             section.setBlockState(at.getX() & 15, at.getY() & 15, at.getZ() & 15, s.box(), false);
             blockEntities.add(Finds.tag(s));
         }
+        List<dev.elysium.earth.gen.Buried> buried = finds.buried(found(x0, z0), x0, z0, x0 + 15, z0 + 15);
+        dev.elysium.earth.gen.Buried.spread(buried, noise, section, cx, cy, cz);
+        dev.elysium.earth.gen.Buried.lay(buried, noise, section, cx, cy, cz, blockEntities);
     }
 
     /** Below the water's surface air is water, open blocks hold water, and what grows on land is gone. */

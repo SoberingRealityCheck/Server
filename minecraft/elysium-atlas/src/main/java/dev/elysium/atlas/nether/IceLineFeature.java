@@ -75,6 +75,21 @@ public final class IceLineFeature extends Feature<NoneFeatureConfiguration> {
         return any;
     }
 
+    /** The blocks an explosion may take: all but the ice the line itself is made of. */
+    public static java.util.List<BlockPos> spare(net.minecraft.server.level.ServerLevel level, java.util.List<BlockPos> blown) {
+        if (blown.isEmpty() || level.dimension() != net.minecraft.world.level.Level.NETHER || !NetherMap.active()) return blown;
+        java.util.List<BlockPos> left = new java.util.ArrayList<>(blown.size());
+        for (BlockPos p : blown) {
+            boolean ours = false;
+            if (p.getY() >= DECK - 4 && p.getY() <= DECK + 1 && level.getBlockState(p).is(net.minecraft.tags.BlockTags.ICE)) {
+                IceLine.Hit hit = IceLine.get().nearest(p.getX(), p.getZ());
+                ours = hit != null && hit.distance() <= BANK;
+            }
+            if (!ours) left.add(p);
+        }
+        return left;
+    }
+
     private void channel(WorldGenLevel level, BlockPos.MutableBlockPos p, int x, int z, double d) {
         int top;                        // highest solid block of the channel floor
         BlockState surface;

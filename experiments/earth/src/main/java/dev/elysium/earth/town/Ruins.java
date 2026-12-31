@@ -90,6 +90,7 @@ final class Ruins {
     }
 
     int ground(int x, int z) { return land.surfaceY(x, z); }
+    boolean wet(int x, int z) { return land.waterY(x, z) != Integer.MIN_VALUE; }
 
     /** What a greened wall looks like from far away. */
     private static BlockState mantle(Building b) { BlockState leaf = b.flora.leaf(b); return leaf != null ? leaf : b.flora.grassy() ? GRASS : MOSS; }

@@ -1,12 +1,209 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "elysium_cloaks:item/serape",
-    "tints": [
+    "type": "minecraft:select",
+    "property": "elysium_cloaks:weave",
+    "cases": [
       {
-        "type": "minecraft:dye",
-        "default": -4617658
+        "when": "white",
+        "model": {
+          "type": "minecraft:model",
+          "model": "elysium_cloaks:item/serape_white",
+          "tints": [
+            {
+              "type": "elysium_cloaks:cloth"
+            }
+          ]
+        }
+      },
+      {
+        "when": "orange",
+        "model": {
+          "type": "minecraft:model",
+          "model": "elysium_cloaks:item/serape_orange",
+          "tints": [
+            {
+              "type": "elysium_cloaks:cloth"
+            }
+          ]
+        }
+      },
+      {
+        "when": "magenta",
+        "model": {
+          "type": "minecraft:model",
+          "model": "elysium_cloaks:item/serape_magenta",
+          "tints": [
+            {
+              "type": "elysium_cloaks:cloth"
+            }
+          ]
+        }
+      },
+      {
+        "when": "light_blue",
+        "model": {
+          "type": "minecraft:model",
+          "model": "elysium_cloaks:item/serape_light_blue",
+          "tints": [
+            {
+              "type": "elysium_cloaks:cloth"
+            }
+          ]
+        }
+      },
+      {
+        "when": "yellow",
+        "model": {
+          "type": "minecraft:model",
+          "model": "elysium_cloaks:item/serape_yellow",
+          "tints": [
+            {
+              "type": "elysium_cloaks:cloth"
+            }
+          ]
+        }
+      },
+      {
+        "when": "lime",
+        "model": {
+          "type": "minecraft:model",
+          "model": "elysium_cloaks:item/serape_lime",
+          "tints": [
+            {
+              "type": "elysium_cloaks:cloth"
+            }
+          ]
+        }
+      },
+      {
+        "when": "pink",
+        "model": {
+          "type": "minecraft:model",
+          "model": "elysium_cloaks:item/serape_pink",
+          "tints": [
+            {
+              "type": "elysium_cloaks:cloth"
+            }
+          ]
+        }
+      },
+      {
+        "when": "gray",
+        "model": {
+          "type": "minecraft:model",
+          "model": "elysium_cloaks:item/serape_gray",
+          "tints": [
+            {
+              "type": "elysium_cloaks:cloth"
+            }
+          ]
+        }
+      },
+      {
+        "when": "light_gray",
+        "model": {
+          "type": "minecraft:model",
+          "model": "elysium_cloaks:item/serape_light_gray",
+          "tints": [
+            {
+              "type": "elysium_cloaks:cloth"
+            }
+          ]
+        }
+      },
+      {
+        "when": "cyan",
+        "model": {
+          "type": "minecraft:model",
+          "model": "elysium_cloaks:item/serape_cyan",
+          "tints": [
+            {
+              "type": "elysium_cloaks:cloth"
+            }
+          ]
+        }
+      },
+      {
+        "when": "purple",
+        "model": {
+          "type": "minecraft:model",
+          "model": "elysium_cloaks:item/serape_purple",
+          "tints": [
+            {
+              "type": "elysium_cloaks:cloth"
+            }
+          ]
+        }
+      },
+      {
+        "when": "blue",
+        "model": {
+          "type": "minecraft:model",
+          "model": "elysium_cloaks:item/serape_blue",
+          "tints": [
+            {
+              "type": "elysium_cloaks:cloth"
+            }
+          ]
+        }
+      },
+      {
+        "when": "brown",
+        "model": {
+          "type": "minecraft:model",
+          "model": "elysium_cloaks:item/serape_brown",
+          "tints": [
+            {
+              "type": "elysium_cloaks:cloth"
+            }
+          ]
+        }
+      },
+      {
+        "when": "green",
+        "model": {
+          "type": "minecraft:model",
+          "model": "elysium_cloaks:item/serape_green",
+          "tints": [
+            {
+              "type": "elysium_cloaks:cloth"
+            }
+          ]
+        }
+      },
+      {
+        "when": "red",
+        "model": {
+          "type": "minecraft:model",
+          "model": "elysium_cloaks:item/serape_red",
+          "tints": [
+            {
+              "type": "elysium_cloaks:cloth"
+            }
+          ]
+        }
+      },
+      {
+        "when": "black",
+        "model": {
+          "type": "minecraft:model",
+          "model": "elysium_cloaks:item/serape_black",
+          "tints": [
+            {
+              "type": "elysium_cloaks:cloth"
+            }
+          ]
+        }
       }
-    ]
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "elysium_cloaks:item/serape_undyed",
+      "tints": [
+        {
+          "type": "elysium_cloaks:cloth"
+        }
+      ]
+    }
   }
 }

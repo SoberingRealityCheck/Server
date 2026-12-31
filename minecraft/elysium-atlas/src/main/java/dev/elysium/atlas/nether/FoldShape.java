@@ -67,16 +67,24 @@ public final class FoldShape {
     public final int cx, cz, radius;
     public final long seed;
     private final double phase, ax, az, roadV;
-    private final IntBinaryOperator floor;   // first air y of the map's ground
+    private final IntBinaryOperator floor;   // first air y of the map's ground, under the lava too
+    private final IntBinaryOperator sky;     // where the roof is over the whole land, this patch included
+    /** How near the edge of the country this patch lies in is, 1 at the edge: the patch goes no further. */
+    public interface Edge { double at(int x, int z); }
+    private final Edge edge;
+    /** The furthest its ragged outline reaches, in radii. */
+    public static final double SPREAD = 1.65;
     public final List<Fold> folds = new ArrayList<>();
     private final List<Prop> props = new ArrayList<>();
 
-    public FoldShape(int cx, int cz, int radius, long seed, IntBinaryOperator floor) {
+    public FoldShape(int cx, int cz, int radius, long seed, IntBinaryOperator floor, IntBinaryOperator sky, Edge edge) {
+        this.edge = edge;
         this.cx = cx;
         this.cz = cz;
         this.radius = radius;
         this.seed = seed;
         this.floor = floor;
+        this.sky = sky;
         Random r = new Random(seed);
         phase = r.nextDouble() * Math.PI * 2;
         double strike = r.nextDouble() * Math.PI * 2;
@@ -89,23 +97,22 @@ public final class FoldShape {
 
     // ------------------------------------------------------------------ outline
 
-    /** Distance from the centre, 1 at the wavy outline. */
+    /** Distance from the centre, 1 at the outline: a shore with bays and headlands. */
     public double depth(int x, int z) {
-        double dx = x - cx, dz = z - cz, r = Math.sqrt(dx * dx + dz * dz), a = Math.atan2(dz, dx);
-        return r / (radius * (1 + 0.13 * Math.sin(3 * a + phase) + 0.08 * Math.sin(5 * a - 2 * phase)));
+        double d = Math.hypot(x - cx, z - cz) / radius;
+        if (d > SPREAD) return d;
+        d = d * (1 + 0.42 * noise(x / 71.0, z / 71.0, 40) + 0.2 * noise(x / 27.0, z / 27.0, 41)) + 0.05 * noise(x / 9.0, z / 9.0, 42) + 0.05;
+        return d >= 1 ? d : Math.max(d, edge.at(x, z));
     }
 
     /** First y of the upper meadow, the copied ground that hangs where the sky was. */
-    public int ceiling(int x, int z) {
-        double d = Math.min(1, depth(x, z));
-        double roll = 5 * noise(x / 46.0, z / 46.0, 1) + 2 * noise(x / 17.0, z / 17.0, 2);
-        return (int) Math.round(62 + 52 * Math.sqrt(1 - d * d * d * d) + roll * (1 - d * d));
-    }
+    public int ceiling(int x, int z) { return sky.applyAsInt(x, z); }
 
     private int ground(int x, int z) {
-        double fade = smooth((1 - depth(x, z)) / 0.2);
+        double fade = smooth((1 - depth(x, z)) / 0.25);
         double swell = 2.6 * noise(x / 38.0, z / 38.0, 3) + 1.2 * noise(x / 15.0, z / 15.0, 4) - 0.8;
-        return floor.applyAsInt(x, z) - 1 + (int) Math.round(swell * fade);
+        double bed = floor.applyAsInt(x, z), land = Math.max(bed, 37);
+        return (int) Math.round(bed + (land - bed) * fade + swell * fade) - 1;
     }
 
     // ------------------------------------------------------------------ folds

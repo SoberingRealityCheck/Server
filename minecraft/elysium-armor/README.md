@@ -19,5 +19,6 @@ dye recipes and the cauldron tag. Items, stats and ids are Matcha's, untouched.
   replaces one (Hepatizon and Shakudo in our metal colours), `items/dyed/` is laid over it once the item is dyed.
 - `tools/` holds the drawings: flat boxes and thin panels, tilted and overlapped, one texture pixel to a model pixel.
   `python3 tools/game.py src/main/resources/assets/elysium_armor` writes models and textures. Then `build.sh`.
-  It prints where a set leaves the room above. `v11.py` has Steel, Hepatizon and Shakudo, `v12.py` the other nine.
+  It prints where a set leaves the room above. `v11.py` has Steel, Hepatizon and Shakudo, `v12.py` the other nine, `v13.py` Carbon Leather
+  (from `elysium-gear`; its carbon is drawn over v12's Leather, so change both).
   `icons.py` writes the icons, `coplanar.py` finds faces that would flicker.

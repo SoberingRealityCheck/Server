@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "minecraft:item/leather_boots",
+    "layer1": "elysium_gear:item/carbon_leather_boots"
+  }
+}

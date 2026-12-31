@@ -147,6 +147,11 @@ final class Subways {
         }
     }
 
+    /** The stairs of the station nearest to a place. */
+    List<Exits.Flight> flights(int x, int z, int reach) {
+        return stationsNear(x, z, reach).stream().min(java.util.Comparator.comparingDouble(s -> Math.hypot(s.x - x, s.z - z))).map(s -> plan(s).flights).orElse(List.of());
+    }
+
     Exits plan(Station s) { return plans.get(0, s.id, 0, () -> { Exits e = new Exits(towns, land, this, noise, s); e.plan(); return e; }); }
 
     Built built(Station s) {

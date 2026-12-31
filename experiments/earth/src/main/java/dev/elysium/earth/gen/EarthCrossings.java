@@ -57,7 +57,13 @@ public final class EarthCrossings implements Built {
     private final long seed;
     private final ConcurrentHashMap<Integer, java.util.Optional<Overpass>> known = new ConcurrentHashMap<>();
 
-    EarthCrossings(EarthPower.World world, Noise noise, long seed) { this.world = world; this.noise = noise; this.seed = seed; }
+    /** Whether people knew a place before anything lay buried in ruins. */
+    private final EarthCastles.Free digs;
+
+    /** Everything to be brushed out beside the crossings within so many blocks, for tests. */
+    List<Buried> finds(int x, int z, int reach) { return over(x - reach, z - reach, x + reach, z + reach).stream().flatMap(o -> o.uncovered(digs).stream()).toList(); }
+
+    EarthCrossings(EarthPower.World world, Noise noise, EarthCastles.Free digs, long seed) { this.digs = digs; this.world = world; this.noise = noise; this.seed = seed; }
 
     private Overpass crossing(int c) {
         var found = known.get(c);
@@ -127,7 +133,13 @@ public final class EarthCrossings implements Built {
 
     @Override public void place(LevelChunkSection section, int cx, int cy, int cz, List<CompoundTag> blockEntities, List<CompoundTag> entities) {
         int x0 = cx << 4, z0 = cz << 4;
-        for (Overpass o : over(x0, z0, x0 + 15, z0 + 15)) o.place(section, cx, cy, cz, blockEntities);
+        for (Overpass o : over(x0, z0, x0 + 15, z0 + 15)) {
+            o.place(section, cx, cy, cz, blockEntities);
+            List<Buried> finds = o.uncovered(digs);
+            if (finds.isEmpty()) continue;
+            Buried.spread(finds, noise, section, cx, cy, cz);
+            Buried.lay(finds, noise, section, cx, cy, cz, blockEntities);
+        }
     }
 
     @Override public int farthest() { return FARTHEST; }

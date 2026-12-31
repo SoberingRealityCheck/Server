@@ -72,7 +72,8 @@ def onshell(own,part,O,u,v,n,shape):
     return m
 from v11 import STEEL,BRZ,SHK
 from v12 import COP,VER,GLD,DIA,ELE,ADA,IRON
-METAL={tuple(int(v) for v in c) for r in(STEEL,BRZ,SHK,COP,VER,GLD,DIA,ELE,ADA,IRON) for c in r}
+from v13 import CAR
+METAL={tuple(int(v) for v in c) for r in(STEEL,BRZ,SHK,COP,VER,GLD,DIA,ELE,ADA,IRON,CAR) for c in r}
 def ismetal(t):return np.array([[t[y,x,3]>0 and tuple(int(v) for v in t[y,x,:3]) in METAL for x in range(t.shape[1])] for y in range(t.shape[0])])
 def export(name,fn,dye,D,band={}):
     Q=apart(trims(quads(fn),{**BAND,**band}));pal={k:{tuple(int(v) for v in c):i for r in rs for i,c in enumerate(r)} for k,rs in dye.items()}
@@ -85,7 +86,7 @@ def export(name,fn,dye,D,band={}):
         for y,x in zip(*np.nonzero(t8[...,3])):
             i=pal.get(own,{}).get(tuple(int(c) for c in t8[y,x,:3]))
             if i is not None:lv[y,x]=(i*32,lv[y,x,1],255,255)
-        mp=onshell(own,part,O,u,v,n,t8.shape[:2]);mp[t8[...,3]==0]=0;mp[...,2]+=(8*(ismetal(t) |(edgy[own]&(lv[...,1]>0)) if share[own]>.02 and 'leather' not in name else t8[...,3]>0)).astype('uint8');key=(t8.shape,t8.tobytes(),lv.tobytes(),mp.tobytes())
+        mp=onshell(own,part,O,u,v,n,t8.shape[:2]);mp[t8[...,3]==0]=0;mp[...,2]+=(8*(ismetal(t) |(edgy[own]&(lv[...,1]>0)) if share[own]>.02 and name not in('leather','sturdy_leather') else t8[...,3]>0)).astype('uint8');key=(t8.shape,t8.tobytes(),lv.tobytes(),mp.tobytes())
         if key not in cells:cells[key]=(t8,lv,mp)
         order.append(key)
     W=128;x=y=h=0;at={}
