@@ -244,21 +244,43 @@ public class StationFightTest implements ModInitializer {
 
     /** The vents: one floor's fight from sealed to open, the lift, and the End's lighter weight. */
     private void floors() {
-        log("-- a floor's fight");
+        command("effect give @s minecraft:resistance infinite 4 true");
         var lifts = Station.of(on(() -> end().getSeed())).lifts;
-        var lift = lifts.stream().filter(l -> l.sealed()).findFirst().orElseThrow();
+        var sealed = lifts.stream().filter(l -> l.sealed()).toList();
+        var lift = sealed.getFirst();
         BlockPos vent = new BlockPos(lift.x(), Station.BASE + lift.y(), lift.z());
-        stand(vent.getX() + 4.5, vent.getY() + 1, vent.getZ() + 0.5);
-        check("the floor's vent starts sealed", on(() -> !end().getBlockState(vent).getValue(LiftVent.OPEN)), on(() -> end().getBlockState(vent)));
-        AABB floor = new AABB(-95, vent.getY(), -95, 95, vent.getY() + lift.rise() - 4, 60);
-        java.util.function.Supplier<List<Mob>> foes = () -> end().getEntitiesOfClass(Mob.class, floor, m -> m.entityTags().contains(LiftVent.FOE));
-        check("coming in wakes the dead", until(200, () -> !foes.get().isEmpty()), on(() -> foes.get().size() + " foes"));
-        check("they all wake inside the hall", on(() -> foes.get().stream().allMatch(m -> Math.hypot(m.getX(), m.getZ()) <= 48)),
-                on(() -> foes.get().stream().map(m -> (int) Math.hypot(m.getX(), m.getZ())).toList()));
-        ticks(100);
-        check("still sealed while they stand", on(() -> !end().getBlockState(vent).getValue(LiftVent.OPEN)), on(() -> foes.get().size() + " foes"));
-        on(() -> { foes.get().forEach(m -> m.kill(end())); return null; });
-        check("the vent opens once they are down", until(300, () -> end().getBlockState(vent).getValue(LiftVent.OPEN)), on(() -> end().getBlockState(vent)));
+        for (int f = 0; f < sealed.size(); f++) {
+            var here = sealed.get(f);
+            log("-- the fight on floor " + f);
+            BlockPos v = new BlockPos(here.x(), Station.BASE + here.y(), here.z());
+            stand(v.getX() + 4.5, v.getY() + 1, v.getZ() + 0.5);
+            check("the floor's vent starts sealed", on(() -> !end().getBlockState(v).getValue(LiftVent.OPEN)), on(() -> end().getBlockState(v)));
+            AABB floor = new AABB(-95, v.getY(), -95, 95, v.getY() + here.rise() - 4, 95);
+            java.util.function.Supplier<List<Mob>> foes = () -> end().getEntitiesOfClass(Mob.class, floor, m -> m.isAlive() && m.entityTags().contains(LiftVent.FOE));
+            double radius = f == 0 ? 48 : 58;
+            if (f == 0) {
+                check("the first wave comes", until(300, () -> !foes.get().isEmpty()), on(() -> foes.get().size() + " foes"));
+                stand(11.5, 167, 0.5);
+                ticks(300);
+                stand(v.getX() + 4.5, v.getY() + 1, v.getZ() + 0.5);
+                check("an abandoned floor resets", on(() -> foes.get().isEmpty()), on(() -> foes.get().size() + " foes"));
+            }
+            for (int wave = 0; wave < 3; wave++) {
+                check("wave " + (wave + 1) + " comes", until(400, () -> !foes.get().isEmpty()), on(() -> foes.get().stream()
+                        .collect(java.util.stream.Collectors.groupingBy(m -> m.getType().toShortString(), java.util.stream.Collectors.counting()))));
+                check("inside the hall", on(() -> foes.get().stream().allMatch(m -> Math.hypot(m.getX(), m.getZ()) <= radius)),
+                        on(() -> foes.get().stream().map(m -> (int) Math.hypot(m.getX(), m.getZ())).toList()));
+                float before = on(() -> (float) player.getStats().getValue(net.minecraft.stats.Stats.CUSTOM.get(net.minecraft.stats.Stats.DAMAGE_RESISTED)));
+                ticks(300);
+                float after = on(() -> (float) player.getStats().getValue(net.minecraft.stats.Stats.CUSTOM.get(net.minecraft.stats.Stats.DAMAGE_RESISTED)));
+                check("they attack", after > before, before + " -> " + after);
+                check("still sealed", on(() -> !end().getBlockState(v).getValue(LiftVent.OPEN)), on(() -> foes.get().size() + " foes"));
+                on(() -> { foes.get().forEach(m -> m.kill(end())); return null; });
+                ticks(40);
+            }
+            check("the vent opens after the last wave", until(400, () -> end().getBlockState(v).getValue(LiftVent.OPEN)), on(() -> end().getBlockState(v)));
+            
+        }
 
         log("-- the lift");
         var pig = on(() -> EntityTypes.PIG.spawn(end(), vent.above(), EntitySpawnReason.COMMAND));

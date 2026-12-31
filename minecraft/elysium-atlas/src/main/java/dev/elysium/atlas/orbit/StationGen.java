@@ -647,6 +647,9 @@ public final class StationGen {
         return -1;
     }
 
+    /** How many halls, from the lowest, are fought through. */
+    static final int FIGHTS = 2;
+
     /** How far from the axis that hall's wall stands. */
     static int hallRadius(int hall) { return ROOMS[hall].a; }
     private static final int WALL_THICK = 5, VENT_R = 5;
@@ -904,6 +907,19 @@ public final class StationGen {
             chandelier((int) Math.round(26 * Math.cos(a)), r.floor + 17, (int) Math.round(26 * Math.sin(a)), 3, r.top);
         }
         lamps(r, 20, 9);
+        // round lamp standards between the ranks: the only cover on the gate line
+        for (int k = 0; k < 8; k++) {
+            double a = Math.PI / 4 * k + Math.PI / 8;
+            int cx = (int) Math.round(26.5 * Math.cos(a)), cz = (int) Math.round(26.5 * Math.sin(a));
+            for (int x = -2; x <= 2; x++)
+                for (int z = -2; z <= 2; z++) {
+                    double d = Math.hypot(x, z);
+                    if (d > 2.3) continue;
+                    put(cx + x, cx + x, r.floor + 1, r.floor + 3, cz + z, cz + z, d > 1.5 ? WALL : TILE);
+                    blk(cx + x, r.floor + 4, cz + z, d > 1.5 ? SLAB_LOW : TRIM);
+                }
+            blk(cx, r.floor + 5, cz, LAMP);
+        }
     }
 
     /** Where the old world took its power: chains down into a gold basin, and eight tanks piped to it. */

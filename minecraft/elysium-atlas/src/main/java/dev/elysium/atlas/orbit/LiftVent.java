@@ -6,6 +6,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.BossEvent;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.ServerBossEvent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -66,7 +71,7 @@ public final class LiftVent extends BaseEntityBlock {
 
     private static void tick(Level level, BlockPos pos, BlockState state, Watch watch) {
         if (!state.getValue(OPEN)) {
-            if (level instanceof ServerLevel server && level.getGameTime() % 20 == 0) watch.guard(server, pos, state);
+            if (level instanceof ServerLevel server && level.getGameTime() % 10 == 0) watch.guard(server, pos, state);
             return;
         }
         int rise = state.getValue(RISE) * 4;
@@ -91,22 +96,50 @@ public final class LiftVent extends BaseEntityBlock {
         }
     }
 
-    /** What a sealed vent remembers: the foes it woke and has not yet seen fall. */
+    /**
+     * What a sealed vent remembers: which wave the floor is on and the foes it has not yet seen fall. The vent opens
+     * after the last wave; if everyone dies or leaves, the floor resets and the fight starts over.
+     */
     public static final class Watch extends BlockEntity {
+        /** In looks, two a second: the warning before a wave, and how long an empty floor waits before resetting. */
+        private static final int WARNING = 8, ABANDONED = 20;
         private final List<UUID> foes = new ArrayList<>();
-        private boolean woken;
-        private int quiet;
+        /** The wave now fighting or about to, or -1 while nobody has come in. */
+        private int wave = -1;
+        private int warning, quiet, absent;
+        private boolean sent;
+        private ServerBossEvent bar;
+        private float full;
 
         public Watch(BlockPos pos, BlockState state) { super(Lifts.TYPE, pos, state); }
 
         private void guard(ServerLevel level, BlockPos pos, BlockState state) {
+            int hall = StationGen.hallAt(pos.getY() - Station.BASE);
+            if (hall < 0 || hall >= StationGen.FIGHTS) return;
             int height = state.getValue(RISE) * 4 - 4;
             AABB floor = new AABB(-REACH, pos.getY(), -REACH, REACH + 1, pos.getY() + height, REACH + 1);
             List<Player> players = new ArrayList<>(level.getEntitiesOfClass(Player.class, floor,
                     p -> !p.isSpectator() && !p.isCreative() && p.isAlive()));
-            if (players.isEmpty()) return;
-            if (!woken) {
-                wake(level, pos, height, players);
+            if (players.isEmpty()) {
+                if (wave >= 0 && ++absent >= ABANDONED) reset(level, floor);
+                return;
+            }
+            absent = 0;
+            if (wave < 0) {
+                clear(level, floor);
+                warn(level, players, 0);
+                return;
+            }
+            if (!sent) {
+                if (--warning > 0) return;
+                for (Mob foe : Showdown.send(level, pos, hall, wave, players)) {
+                    foes.add(foe.getUUID());
+                    level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, foe.getX(), foe.getY() + 1, foe.getZ(), 30, 0.5, 1, 0.5, 0.03);
+                }
+                sent = true;
+                quiet = 0;
+                full = 0;
+                setChanged();
                 return;
             }
             foes.removeIf(id -> {
@@ -116,10 +149,18 @@ public final class LiftVent extends BaseEntityBlock {
                 if (e.isAlive()) e.discard();                     // fallen off its floor: out of the fight
                 return true;
             });
+            hunt(level, players);
+            showdown(level, hall, players);
             // ones that are gone altogether count after a few looks, since entities load a little late
             boolean none = foes.stream().allMatch(id -> level.getEntity(id) == null);
             quiet = none ? quiet + 1 : 0;
-            if (none && (foes.isEmpty() || quiet >= 5)) {
+            if (none && (foes.isEmpty() || quiet >= 10)) {
+                foes.clear();
+                hideBar();
+                if (wave + 1 < Showdown.waves(hall)) {
+                    warn(level, players, wave + 1);
+                    return;
+                }
                 level.setBlock(pos, state.setValue(OPEN, true), 3);
                 level.playSound(null, pos, SlagBlocks.VENT_BLOW, SoundSource.BLOCKS, 2f, 0.6f);
                 level.playSound(null, pos, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1.5f, 0.7f);
@@ -127,50 +168,73 @@ public final class LiftVent extends BaseEntityBlock {
             setChanged();
         }
 
-        private void wake(ServerLevel level, BlockPos pos, int height, List<Player> players) {
-            RandomSource r = level.getRandom();
-            int hall = StationGen.hallAt(pos.getY() - Station.BASE);
-            if (hall < 0) return;
-            int within = StationGen.hallRadius(hall) - 2;          // past the wall a foe could never be reached
-            List<EntityType<? extends Mob>> kind = List.of(
-                    List.<EntityType<? extends Mob>>of(EntityTypes.ZOMBIE, EntityTypes.SKELETON),
-                    List.<EntityType<? extends Mob>>of(EntityTypes.HUSK, EntityTypes.STRAY),
-                    List.<EntityType<? extends Mob>>of(EntityTypes.SKELETON, EntityTypes.SPIDER),
-                    List.<EntityType<? extends Mob>>of(EntityTypes.ZOMBIE, EntityTypes.HUSK))
-                    .get(Math.floorMod((int) level.getSeed() + hall, 4));       // neighbouring halls never match
-            int wanted = 7 + r.nextInt(5) + 2 * (players.size() - 1);
-            BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
-            for (int tries = 0; tries < 4000 && foes.size() < wanted; tries++) {
-                p.set(r.nextInt(2 * within + 1) - within, pos.getY() + 1, r.nextInt(2 * within + 1) - within);
-                if (p.getX() * p.getX() + p.getZ() * p.getZ() > within * within) continue;
-                if (!level.getBlockState(p.below()).isSolidRender() || !level.getBlockState(p).isAir()
-                        || !level.getBlockState(p.above()).isAir()) continue;
-                // inside the hall: something overhead, and nobody standing right there
-                if (players.stream().anyMatch(q -> q.distanceToSqr(Vec3.atBottomCenterOf(p)) < 100)) continue;
-                boolean roofed = false;
-                for (int up = 2; up <= height && !roofed; up++) roofed = !level.getBlockState(p.above(up)).isAir();
-                if (!roofed) continue;
-                Mob foe = kind.get(r.nextInt(kind.size())).spawn(level, p.immutable(), EntitySpawnReason.TRIGGERED);
-                if (foe == null) continue;
-                foe.addTag(FOE);
-                foe.setPersistenceRequired();
-                foes.add(foe.getUUID());
-                level.sendParticles(ParticleTypes.SOUL, foe.getX(), foe.getY() + 1, foe.getZ(), 20, 0.4, 0.8, 0.4, 0.02);
-            }
-            woken = true;
-            level.playSound(null, players.get(0).blockPosition(), SoundEvents.WITHER_AMBIENT, SoundSource.HOSTILE, 0.7f, 0.6f);
+        private void warn(ServerLevel level, List<Player> players, int next) {
+            wave = next;
+            sent = false;
+            warning = WARNING;
+            for (Player p : players) level.playSound(null, p.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.HOSTILE, 1.2f, 0.5f + 0.1f * next);
             setChanged();
+        }
+
+        /** The machines don't wait to be found: one with nobody to fight goes for the nearest player. */
+        private void hunt(ServerLevel level, List<Player> players) {
+            for (UUID id : foes) {
+                if (!(level.getEntity(id) instanceof Mob foe) || foe.getTarget() != null && foe.getTarget().isAlive()) continue;
+                players.stream().min(java.util.Comparator.comparingDouble(foe::distanceToSqr)).ifPresent(foe::setTarget);
+            }
+        }
+
+        /** The last wave of the top fight hall has a bar of its own: all that is left of the garrison. */
+        private void showdown(ServerLevel level, int hall, List<Player> players) {
+            if (hall != StationGen.FIGHTS - 1 || wave != Showdown.waves(hall) - 1) return;
+            float left = 0;
+            for (UUID id : foes) if (level.getEntity(id) instanceof LivingEntity l) left += l.getHealth();
+            full = Math.max(full, left);
+            if (bar == null) {
+                bar = new ServerBossEvent(UUID.randomUUID(), Component.literal("Relay Garrison"),
+                        BossEvent.BossBarColor.YELLOW, BossEvent.BossBarOverlay.NOTCHED_10);
+            }
+            bar.setProgress(full == 0 ? 0 : left / full);
+            for (Player p : players) if (p instanceof ServerPlayer s) bar.addPlayer(s);
+            for (ServerPlayer s : List.copyOf(bar.getPlayers())) if (!players.contains(s)) bar.removePlayer(s);
+        }
+
+        private void hideBar() {
+            if (bar != null) bar.removeAllPlayers();
+            bar = null;
+        }
+
+        private void clear(ServerLevel level, AABB floor) {
+            for (Entity e : level.getEntitiesOfClass(Mob.class, floor, m -> m.entityTags().contains(FOE))) e.discard();
+        }
+
+        private void reset(ServerLevel level, AABB floor) {
+            clear(level, floor);
+            foes.clear();
+            hideBar();
+            wave = -1;
+            sent = false;
+            absent = 0;
+            setChanged();
+        }
+
+        @Override public void setRemoved() {
+            hideBar();
+            super.setRemoved();
         }
 
         @Override protected void saveAdditional(ValueOutput out) {
             super.saveAdditional(out);
-            out.putBoolean("woken", woken);
+            out.putInt("wave", wave);
+            out.putBoolean("sent", sent);
             out.putString("foes", String.join(",", foes.stream().map(UUID::toString).toList()));
         }
 
         @Override protected void loadAdditional(ValueInput in) {
             super.loadAdditional(in);
-            woken = in.getBooleanOr("woken", false);
+            wave = in.getIntOr("wave", -1);
+            sent = in.getBooleanOr("sent", false);
+            warning = WARNING;
             foes.clear();
             for (String id : in.getStringOr("foes", "").split(","))
                 if (!id.isEmpty()) foes.add(UUID.fromString(id));
