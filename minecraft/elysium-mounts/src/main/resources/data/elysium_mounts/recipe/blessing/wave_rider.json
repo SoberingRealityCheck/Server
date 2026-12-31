@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LNL",
+    "PBP",
+    "L L"
+  ],
+  "key": {
+    "L": "minecraft:lily_pad",
+    "N": "minecraft:nautilus_shell",
+    "P": "minecraft:prismarine_crystals",
+    "B": "minecraft:enchanted_book"
+  },
+  "result": {
+    "id": "minecraft:enchanted_book",
+    "components": {
+      "minecraft:stored_enchantments": {
+        "elysium_mounts:wave_rider": 1
+      },
+      "minecraft:item_name": {
+        "translate": "item.kleispack.blessing"
+      },
+      "minecraft:lore": [
+        {
+          "translate": "item.elysium_mounts.blessing.poseidon",
+          "color": "dark_gray",
+          "italic": false
+        }
+      ],
+      "minecraft:item_model": "elysium_mounts:blessing_poseidon"
+    }
+  }
+}

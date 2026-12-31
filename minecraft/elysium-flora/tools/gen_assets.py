@@ -25,8 +25,8 @@ WOODS = [("oak", "oak_planks"), ("spruce", "spruce_planks"), ("birch", "birch_pl
 DIRS = ["north", "south", "east", "west", "up", "down"]
 OPP = {"north": "south", "south": "north", "east": "west", "west": "east", "up": "down", "down": "up"}
 
-# Arms: 6 px square, 5 px long, from the core (5..11) to the block face. No end face: an arm only exists
-# when something is joined there, which covers it.
+# Arms: 6 px square, 5 px long, from the core (5..11) to the block face. The end shows where the arm holds something
+# narrower, such as a lantern; ThinLogBlock.skipRendering leaves it out where two thin logs meet.
 ARM_BOX = {
     "north": ([5, 5, 0], [11, 11, 5]), "south": ([5, 5, 11], [11, 11, 16]),
     "west": ([0, 5, 5], [5, 11, 11]), "east": ([11, 5, 5], [16, 11, 11]),
@@ -37,7 +37,7 @@ STRIP = [5, 0, 11, 5]
 
 
 def arm_faces(d):
-    faces = {}
+    faces = {d: {"uv": [5, 5, 11, 11], "texture": "#end", "cullface": d}}
     for f in DIRS:
         if f in (d, OPP[d]):
             continue
@@ -133,6 +133,16 @@ def tags(ids):
         # Item #logs and #logs_that_burn: fuel and charcoal. Not #oak_logs etc., which would add a planks recipe.
         write(f"data/minecraft/tags/item/{t}.json", {"replace": False, "values": ids})
     write("data/minecraft/tags/block/mineable/axe.json", {"replace": False, "values": ids})
+    # What a thin log reaches out to (ThinLogBlock.attaches knows lanterns, torches, chains, signs and buttons by class).
+    for t, values in {
+        "stands_on_thin_logs": ["#minecraft:candles", "#minecraft:flower_pots", "#minecraft:wool_carpets",
+                                "#minecraft:pressure_plates"],
+        "hangs_from_thin_logs": ["#minecraft:ceiling_hanging_signs", "minecraft:spore_blossom"],
+        "not_joined_by_thin_logs": ["#minecraft:substrate_overworld", "#minecraft:dirt", "#minecraft:sand", "#minecraft:leaves", "minecraft:gravel",
+                                    "minecraft:clay", "minecraft:farmland", "minecraft:dirt_path", "minecraft:snow_block",
+                                    "minecraft:powder_snow"],
+    }.items():
+        write(f"data/{NS}/tags/block/{t}.json", {"replace": False, "values": values})
 
 
 # --- sagebrush ----------------------------------------------------------------------------------

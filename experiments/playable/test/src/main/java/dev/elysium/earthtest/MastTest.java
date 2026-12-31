@@ -23,6 +23,8 @@ import net.minecraft.world.phys.Vec3;
  * that -Delysium.earth.masts puts there. Each must be dead, stay as it is while nobody touches it, and come on the air once
  * its mast is whole, its tubes are new and its shaft turns. Needs Create and elysium_radio.
  *
+ * <p>A restart with another -Dchunks3.edition (run.py --boots reload) is an update of the game: the tower must stay.
+ *
  * <p>With -Dearthtest.masts.bare=true and x,z where a tower would be: visits the place in a pack without elysium_radio, and
  * after a restart with it (run.py --boots reload) finds the land as it was, with no tower.
  */
@@ -144,7 +146,10 @@ public final class MastTest extends SurvivalTest {
                 String[] w = note.split(" ");
                 BlockPos s = new BlockPos(Integer.parseInt(w[0]), Integer.parseInt(w[1]), Integer.parseInt(w[2]));
                 visit(s);
-                if (!BARE) { check("the tower is still on the air", has(s, "lit=true"), s.toShortString()); log("   " + told(changed(List.of(w[3].split(",")), all(s, 30, 6, 60), 30, 6))); continue; }
+                if (!BARE) {
+                    check("the tower is still on the air", has(s, "lit=true"), s.toShortString());
+                    check("the generator still knows it", about(s.getX(), s.getZ(), 200).contains(s), about(s.getX(), s.getZ(), 200));
+                    log("   " + told(changed(List.of(w[3].split(",")), all(s, 30, 6, 60), 30, 6))); continue; }
                 check("the mod is here now", BuiltInRegistries.BLOCK.containsKey(Identifier.parse("elysium_radio:transmitter")), "");
                 List<BlockPos> come = about(s.getX(), s.getZ(), 200);
                 List<String> now = all(s, 40, 8, 60);

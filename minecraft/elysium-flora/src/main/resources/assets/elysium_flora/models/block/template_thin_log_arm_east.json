@@ -16,6 +16,16 @@
         11
       ],
       "faces": {
+        "east": {
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ],
+          "texture": "#end",
+          "cullface": "east"
+        },
         "north": {
           "uv": [
             5,
