@@ -17,5 +17,6 @@ public final class ElysiumGearClient implements ClientModInitializer {
         AimDots.register();
         ClientTickEvents.START_CLIENT_TICK.register(Reel::tick);
         ClientTickEvents.START_CLIENT_TICK.register(Walls::tick);
+        ClientTickEvents.END_CLIENT_TICK.register(Lean::tick);
     }
 }

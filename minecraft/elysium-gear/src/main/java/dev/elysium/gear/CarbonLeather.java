@@ -26,8 +26,8 @@ import net.minecraft.world.phys.AABB;
 /**
  * Carbon Leather, the late upgrade of Tattered Leather. Its numbers and the mask's and trousers' help in water are
  * components on the recipes (tools/gen_data.py). Here: the pauldron's bracers grip a wall (sneak in the air), and the
- * boots kick off one (jump in the air). The player's own game moves them (client/Walls); the server spares them the
- * fall and lets others hear it.
+ * boots run along one (sprint at it) and kick off one (jump in the air). The player's own game moves them
+ * (client/Walls); the server spares them the fall and lets others hear it.
  */
 public final class CarbonLeather {
     public static final Identifier ASSET = ElysiumGear.id("carbon_leather");
@@ -47,6 +47,15 @@ public final class CarbonLeather {
         public Type<KickPayload> type() { return TYPE; }
     }
 
+    /** Client to server: a footfall on a wall, sent every few ticks of a run. */
+    public record StepPayload() implements CustomPacketPayload {
+        public static final Type<StepPayload> TYPE = new Type<>(ElysiumGear.id("wall_step"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, StepPayload> CODEC = StreamCodec.unit(new StepPayload());
+
+        @Override
+        public Type<StepPayload> type() { return TYPE; }
+    }
+
     public static boolean is(ItemStack stack) {
         Equippable worn = stack.get(DataComponents.EQUIPPABLE);
         return worn != null && worn.assetId().isPresent() && worn.assetId().get().identifier().equals(ASSET);
@@ -63,7 +72,7 @@ public final class CarbonLeather {
     /** Is there a wall on this side, somewhere between the shins and the chest? */
     public static boolean wall(Player p, Direction side) { return wall(p, side, REACH); }
 
-    private static boolean wall(Player p, Direction side, double reach) {
+    public static boolean wall(Player p, Direction side, double reach) {
         AABB body = p.getBoundingBox();
         AABB middle = new AABB(body.minX, body.minY + 0.3, body.minZ, body.maxX, body.minY + 1.2, body.maxZ);
         return !p.level().noBlockCollision(p, middle.move(side.getStepX() * reach, 0, side.getStepZ() * reach));
@@ -77,6 +86,8 @@ public final class CarbonLeather {
     static void register() {
         PayloadTypeRegistry.serverboundPlay().register(KickPayload.TYPE, KickPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(KickPayload.TYPE, (payload, context) -> kicked(context.player()));
+        PayloadTypeRegistry.serverboundPlay().register(StepPayload.TYPE, StepPayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(StepPayload.TYPE, (payload, context) -> stepped(context.player()));
         ServerTickEvents.END_LEVEL_TICK.register(level -> level.players().forEach(p -> grip(level, p)));
     }
 
@@ -88,6 +99,22 @@ public final class CarbonLeather {
         dust(p.level(), p, side, 8 + p.getRandom().nextInt(5));
         p.level().playSound(p, p.getX(), p.getY(), p.getZ(), SoundEvents.GOAT_LONG_JUMP, SoundSource.PLAYERS,
                 0.5F, 1.1F + p.getRandom().nextFloat() * 0.3F);
+    }
+
+    private static void stepped(ServerPlayer p) {
+        if (!wears(p, EquipmentSlot.FEET) || !loose(p)) return;
+        Direction side = any(p, LAG_REACH);
+        if (side == null) return;
+        p.resetFallDistance();
+        dust(p.level(), p, side, 2 + p.getRandom().nextInt(3));
+        footfall(p, side, p);
+    }
+
+    /** The wall's own footstep; the runner's game plays theirs, so the server leaves them out. */
+    public static void footfall(Player p, Direction side, Player except) {
+        BlockState wall = p.level().getBlockState(at(p, side));
+        if (!wall.isAir()) p.level().playSound(except, p.getX(), p.getY(), p.getZ(), wall.getSoundType().getStepSound(), SoundSource.PLAYERS,
+                0.3F, 0.9F + p.getRandom().nextFloat() * 0.25F);
     }
 
     private static void grip(ServerLevel level, ServerPlayer p) {

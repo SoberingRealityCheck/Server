@@ -69,6 +69,11 @@
           "translate": "item.elysium_gear.carbon_leather_boots.lore2",
           "color": "gray",
           "italic": false
+        },
+        {
+          "translate": "item.elysium_gear.carbon_leather_boots.lore3",
+          "color": "gray",
+          "italic": false
         }
       ]
     }

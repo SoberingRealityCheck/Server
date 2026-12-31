@@ -36,7 +36,8 @@ LEATHER = {
     "mask": ("helmet", "head", 2, "Carbon Leather Mask", ("oxygen_bonus", 3), ["Breath lasts four times as long underwater."]),
     "pauldron": ("chestplate", "chest", 6, "Carbon Leather Pauldron", None, ["Sneak in the air to grip a wall", "and slide down it."]),
     "trousers": ("leggings", "legs", 4, "Carbon Leather Trousers", ("water_movement_efficiency", 0.66), ["Wade and swim faster."]),
-    "boots": ("boots", "feet", 2, "Carbon Leather Boots", None, ["Jump in the air to kick off a wall.", "Never the same wall twice in a row."]),
+    "boots": ("boots", "feet", 2, "Carbon Leather Boots", None, ["Sprint at a wall to run along it.", "Jump in the air to kick off a wall.",
+        "Never the same wall twice in a row."]),
 }
 SAFE_FALL, WEAR = 3, 800
 LEATHER_NAMES = {}
