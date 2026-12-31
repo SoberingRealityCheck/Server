@@ -210,6 +210,14 @@ final class EarthSites implements Built, Sites.World {
 
     // Blocks -------------------------------------------------------------------------------------
 
+    /** The plan of a working warp station, for {@link BrokenStation}. */
+    BrokenStation.Plan station() { return shape(Sites.STATION)::at; }
+    /** Its size across, its height, and how much of that is underground. */
+    int[] stationSize() {
+        JsonObject about = templates.getAsJsonObject(Sites.STATION);
+        return new int[]{about.getAsJsonArray("size").get(0).getAsInt(), about.getAsJsonArray("size").get(1).getAsInt(), about.getAsJsonArray("anchor").get(1).getAsInt()};
+    }
+
     private Shape shape(String name) { return shapes.computeIfAbsent(name, this::load); }
 
     private Shape load(String name) {

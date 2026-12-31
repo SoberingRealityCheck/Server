@@ -38,6 +38,10 @@ public final class Towns implements Built {
         /** The water's surface from the map alone, or {@link Integer#MIN_VALUE}. {@link #waterY} would wait for the very tile that asks. */
         int tide(double x, double z);
         Decay decay(double x, double z);
+        /** Whether something came down on whatever stood here and reached up to {@code top}, and left nothing of it. */
+        default boolean crushed(double x, double z, double top) { return false; }
+        /** How badly that shook the place, 0..1. */
+        default double shaken(double x, double z) { return 0; }
         /** The bare earth of desert country, which the wind carries into its ruins; null where turf covers the ground. */
         BlockState soil(int level, double x, double z);
         /** What the ecoregion here grows. */
@@ -155,7 +159,7 @@ public final class Towns implements Built {
                 hold(b);
                 if (k != null && k.how == Wreck.How.SLUMPED) b.slumped = true; else if (k != null) b.stump = Math.max(1, k.stump);
             }
-            if (!part) { whole = b; stays = stays(b); }
+            if (!part) { whole = b; stays = stays(b) && !crushed(b, o, from, to); }
             if (!stays || !here) { if (!part && stays) settle(t, b, o, from, to); continue; }
             if (part) b.like(whole);
             else settle(t, b, o, from, to);
@@ -210,6 +214,7 @@ public final class Towns implements Built {
             for (int i = 0; i < o.count; i++) {
                 if (o.part[i] != 0 || i + 1 < o.count && o.part[i + 1] != 0 || o.height[i] < 450) continue;
                 Building b = build(o, i, null);
+                if (crushed(b, o, o.start[i], o.start[i + 1])) continue;
                 settle(null, b, o, o.start[i], o.start[i + 1]);
                 int self = i;
                 int[][] near = new int[1][];
@@ -234,7 +239,7 @@ public final class Towns implements Built {
      */
     private List<Building> holds(Outlines o, List<Wreck> wrecks) {
         List<Building> tall = new ArrayList<>(), holds = new ArrayList<>();
-        for (int i = 0; i < o.count; i++) if (o.part[i] == 0 && o.height[i] >= 10 * Hold.LEAST) { Building b = build(o, i, null); if (Hold.fits(b) && !bridgeTower(b)) tall.add(b); }
+        for (int i = 0; i < o.count; i++) if (o.part[i] == 0 && o.height[i] >= 10 * Hold.LEAST) { Building b = build(o, i, null); if (Hold.fits(b) && !bridgeTower(b) && !crushed(b, o, o.start[i], o.start[i + 1])) tall.add(b); }
         tall.sort((a, b) -> above(a, b) ? -1 : 1);
         for (int n = 0; n < tall.size(); n++) {
             Building b = tall.get(n);
@@ -314,7 +319,7 @@ public final class Towns implements Built {
 
     /** Neighbourhoods differ: some quarters have come down much further than the next. */
     private double worn(double x, double z, double density) {
-        return 0.62 + 0.3 * noise.at(x, z, 420, 1) + 0.14 * noise.at(x, z, 110, 2) - 0.22 * Math.min(1, density * 1.5);
+        return 0.62 + 0.3 * noise.at(x, z, 420, 1) + 0.14 * noise.at(x, z, 110, 2) - 0.22 * Math.min(1, density * 1.5) + 0.5 * land.shaken(x, z);
     }
 
     /** Most small houses at the edges of towns have left nothing to see; they go by the street rather than one by one. */
@@ -323,6 +328,19 @@ public final class Towns implements Built {
         if (b.kind != Building.HOUSE && b.kind != Building.SHED && b.kind != Building.SHOP || b.height > 11) return true;
         double share = b.density == 0 ? 0.75 : Math.min(1, 0.3 + 1.5 * b.density) * (b.kind == Building.SHED ? 0.5 : 1);
         return 0.6 * noise.even(b.cx, b.cz, 260, 3) + 0.4 * b.roll(40) < share;
+    }
+
+    /** Whether the fallen tether lies on any part of a building. Asked from the coarse map, so that near and far agree. */
+    private boolean crushed(Building b, Outlines o, int from, int to) {
+        if (land.shaken(b.cx, b.cz) == 0 && b.long_ < 90) return false;
+        double top = land.ground(2, b.cx, b.cz) + b.height;
+        if (land.crushed(b.cx, b.cz, top)) return true;
+        for (int i = from, j = to - 1; i < to; j = i++) {
+            double ax = o.x[j] / 2.0, az = o.z[j] / 2.0, dx = o.x[i] / 2.0 - ax, dz = o.z[i] / 2.0 - az;
+            int steps = 1 + (int) (Math.hypot(dx, dz) / 12);
+            for (int k = 0; k < steps; k++) if (land.crushed(ax + dx * k / steps, az + dz * k / steps, top)) return true;
+        }
+        return false;
     }
 
     private void settle(Tile t, Building b, Outlines o, int from, int to) {
@@ -502,6 +520,12 @@ public final class Towns implements Built {
         }
         int width = SIZE << 2 * t.level;
         if (highX / 2 + 12 < t.x0 || lowX / 2 - 12 > t.x0 + width || highZ / 2 + 12 < t.z0 || lowZ / 2 - 12 > t.z0 + width || length < 6) return;
+        // A bridge the tether came down on fell with it.
+        for (int k = from + 1; k < to; k++) {
+            double ax = o.x[k - 1] / 2.0, az = o.z[k - 1] / 2.0, dx = o.x[k] / 2.0 - ax, dz = o.z[k] / 2.0 - az;
+            int steps = 1 + (int) (Math.hypot(dx, dz) / 12);
+            for (int n = 0; n <= steps; n++) if (land.shaken(ax + dx * n / steps, az + dz * n / steps) > 0 && land.crushed(ax + dx * n / steps, az + dz * n / steps, land.ground(2, ax + dx * n / steps, az + dz * n / steps) + 12)) return;
+        }
         double[] end = new double[2];
         boolean grounded = true;
         for (int e = 0; e < 2; e++) {
