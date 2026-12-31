@@ -215,6 +215,8 @@ final class WalledVillage extends Ruin {
         ivy(pile, r);
         flags(pile);
         if (lived) {
+            // Where the kingdom lives on, two of its soldiers keep the gate.
+            if (kingdom != null && kingdom.lives && Folk.soldiers()) for (int i = 0; i < 2; i++) { double[] p = street[11 + 42 * i]; pile.live((int) p[0], dug((int) p[0], (int) p[1]) + 1, (int) p[1], kingdom.standing(i == 0 ? "fighter" : "archer")); }
             for (int i = 0; i < 2; i++) { double[] p = street[20 + 24 * i]; pile.live((int) p[0], dug((int) p[0], (int) p[1]) + 1, (int) p[1], being("iron_golem", r)); }
             for (int i = 0; i < 2 + r.nextInt(3); i++) { double[] p = street[14 + r.nextInt(36)]; pile.live((int) p[0], dug((int) p[0], (int) p[1]) + 1, (int) p[1], being("cat", r)); }
         }
