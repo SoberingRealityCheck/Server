@@ -15,8 +15,8 @@ import net.minecraft.world.phys.AABB;
  */
 final class Machines {
     private final BlockPos at;
-    private int ticks, waited;
-    private String piston = "no block entity", bearing = "no block entity";
+    private int ticks, waited, looks;
+    private volatile String piston = "no block entity", bearing = "no block entity";
 
     Machines(int x, int y, int z) { at = new BlockPos(x, y, z); }
 
@@ -25,10 +25,11 @@ final class Machines {
         ticks++;
         if (ticks == 40 && waited++ < 2400 && !(io.github.pirut.chunks3.CubicLevel.of(game.level) instanceof io.github.pirut.chunks3.client.ClientCubeWorld cubes && Tour.here(cubes, at))) ticks--;
         if (ticks == 41) build(server);
-        if (ticks == 90) server.execute(() -> look(server.overworld()));
-        if (ticks == 95) net.minecraft.client.Screenshot.grab(game.gameDirectory, "machines_" + at.getY() + ".png", game.gameRenderer.mainRenderTarget(), 1, s -> {});
-        if (ticks == 100) server.execute(() -> down(server.overworld()));
-        if (ticks < 120) return false;
+        // The server may lag behind the picture: watched until both move, for 25 seconds at most.
+        if (ticks == 60 && looks++ < 500 && !(piston.contains("moves") && bearing.contains("moves"))) { ticks--; server.execute(() -> look(server.overworld())); }
+        if (ticks == 61) net.minecraft.client.Screenshot.grab(game.gameDirectory, "machines_" + at.getY() + ".png", game.gameRenderer.mainRenderTarget(), 1, s -> {});
+        if (ticks == 66) server.execute(() -> down(server.overworld()));
+        if (ticks < 90) return false;
         Tour.log("machines at " + at.getY() + ": piston " + piston + "; bearing " + bearing);
         return true;
     }
@@ -73,8 +74,8 @@ final class Machines {
 
     private void look(ServerLevel level) {
         BlockPos p = at.offset(-6, 1, 0), b = at.offset(4, 1, 0);
-        if (level.getBlockEntity(p) instanceof MechanicalPistonBlockEntity be) piston = "speed " + be.getSpeed() + " " + moving(level, p, be.movedContraption, wrong(be));
-        if (level.getBlockEntity(b) instanceof MechanicalBearingBlockEntity be) bearing = "speed " + be.getSpeed() + " " + moving(level, b, entity(level, b), be.lastException);
+        if (level.getBlockEntity(p) instanceof MechanicalPistonBlockEntity be && !piston.contains("moves")) piston = "speed " + be.getSpeed() + " " + moving(level, p, be.movedContraption, wrong(be));
+        if (level.getBlockEntity(b) instanceof MechanicalBearingBlockEntity be && !bearing.contains("moves")) bearing = "speed " + be.getSpeed() + " " + moving(level, b, entity(level, b), be.lastException);
     }
 
     private static AbstractContraptionEntity entity(ServerLevel level, BlockPos p) {
