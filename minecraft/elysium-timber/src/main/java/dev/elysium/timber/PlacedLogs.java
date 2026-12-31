@@ -1,6 +1,7 @@
 package dev.elysium.timber;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import java.util.HashMap;
 import java.util.List;
@@ -22,14 +23,20 @@ public final class PlacedLogs extends SavedData {
     }
 
     /** One list a cube: its x, y and z, then the places in it. */
-    private static final Codec<PlacedLogs> CODEC = Codec.INT_STREAM.listOf().fieldOf("cubes").codec().xmap(PlacedLogs::new, PlacedLogs::lists);
+    private static final Codec<PlacedLogs> CODEC = RecordCodecBuilder.create(i -> i.group(
+            Codec.INT_STREAM.listOf().fieldOf("cubes").forGetter(PlacedLogs::lists),
+            Codec.BOOL.optionalFieldOf("older_found", false).forGetter(p -> p.olderFound)).apply(i, PlacedLogs::new));
     private static final SavedDataType<PlacedLogs> TYPE = new SavedDataType<>(ElysiumTimber.id("placed_logs"), PlacedLogs::new, CODEC, DataFixTypes.LEVEL);
 
     private final Map<Cube, IntOpenHashSet> cubes = new HashMap<>();
 
+    /** Whether the logs from before this mod were looked for (OldLogs in the 1:1 world), and whether that is going on. */
+    private boolean olderFound, looking;
+
     private PlacedLogs() {}
 
-    private PlacedLogs(List<IntStream> lists) {
+    private PlacedLogs(List<IntStream> lists, boolean olderFound) {
+        this.olderFound = olderFound;
         for (IntStream list : lists) {
             int[] v = list.toArray();
             if (v.length > 3) cubes.put(new Cube(v[0], v[1], v[2]), new IntOpenHashSet(v, 3, v.length - 3));
@@ -42,6 +49,20 @@ public final class PlacedLogs extends SavedData {
     }
 
     public static PlacedLogs of(ServerLevel level) { return level.getDataStorage().computeIfAbsent(TYPE); }
+
+    public boolean olderFound() { return olderFound; }
+
+    /** From now on no tree falls here, until {@link #found}. */
+    public void lookForOlder() { looking = true; }
+
+    boolean looking() { return looking; }
+
+    public void found(List<BlockPos> older) {
+        older.forEach(this::add);
+        looking = false;
+        olderFound = true;
+        setDirty();
+    }
 
     private static int in(BlockPos p) { return p.getX() & 15 | (p.getY() & 15) << 4 | (p.getZ() & 15) << 8; }
 

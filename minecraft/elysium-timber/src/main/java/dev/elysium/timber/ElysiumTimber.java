@@ -34,7 +34,7 @@ public final class ElysiumTimber implements ModInitializer {
         PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, entity) -> {
             cut = null;
             if (level instanceof ServerLevel server && player instanceof ServerPlayer && !player.isShiftKeyDown()
-                    && player.getMainHandItem().is(ItemTags.AXES) && state.is(BlockTags.LOGS) && !PlacedLogs.of(server).has(pos)) {
+                    && player.getMainHandItem().is(ItemTags.AXES) && state.is(BlockTags.LOGS) && !PlacedLogs.of(server).has(pos) && !PlacedLogs.of(server).looking()) {
                 BlockPos at = pos.immutable();
                 cut = new Cut(server, at, TreeShape.find(new WorldCells(server, at), bare));
             }
@@ -56,6 +56,7 @@ public final class ElysiumTimber implements ModInitializer {
     /** Null when the log at pos may fall with its tree, or why not. For tests. */
     public static String refusal(ServerLevel level, BlockPos pos) {
         if (PlacedLogs.of(level).has(pos)) return "placed by a player";
+        if (PlacedLogs.of(level).looking()) return "still looking for older logs";
         TreeShape.Found f = TreeShape.find(new WorldCells(level, pos), bare);
         return f.tree() ? null : f.why();
     }

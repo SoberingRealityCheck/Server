@@ -17,6 +17,8 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * Cuts generated trees with a dolabra: -Dtimbertest=true with the play and reload boots and the whole pack.
  * -Dtimber.at="x,z x,z" names woods; every tree with a trunk within 24 blocks is tried, up to 12 in each.
+ * With -Dtimber.cabin=true, play builds log cabins against trees at the first of them in a way the mod does not notice; remove
+ * the world's placed_logs.dat, as if the mod were new, and reload looks for the cabins and cuts the trees beside them.
  */
 public class TimberTest extends SurvivalTest {
     /** Above Y 2047, where BlockPos.asLong wraps. */
@@ -53,6 +55,83 @@ public class TimberTest extends SurvivalTest {
         });
     }
 
+    private boolean placed(BlockPos p) { return on(() -> dev.elysium.timber.PlacedLogs.of(level()).has(p)); }
+
+    /** Trunks that no player put there. */
+    private List<BlockPos> trunks(BlockPos c) {
+        return logs(c, 24, 25, 25).stream().filter(p -> on(() -> level().getBlockState(p.below()).isSolid() && !level().getBlockState(p.below()).is(BlockTags.LOGS)
+                && level().getBlockState(p.above()).is(BlockTags.LOGS)) && !placed(p)).toList();
+    }
+
+    private BlockPos wood(String place) {
+        int x = Integer.parseInt(place.split(",")[0]), z = Integer.parseInt(place.split(",")[1]);
+        BlockPos c = new BlockPos(x, on(() -> cubes().generator().surfaceY(x, z)) + 1, z);
+        goTo(c);
+        until(600, () -> cubes().readyAround(c.offset(30, 0, 30)) && cubes().readyAround(c.offset(-30, 0, -30)));
+        for (int had = -1, now; (now = logs(c, 40, 30, 60).size()) != had; had = now) ticks(100);
+        return c;
+    }
+
+    /** Where the walls of a cabin stand whose corner is one block from a trunk. */
+    private static List<BlockPos> cabin(BlockPos trunk) {
+        List<BlockPos> out = new ArrayList<>();
+        for (int y = 0; y < 4; y++) for (int x = 1; x <= 6; x++) for (int z = 0; z <= 5; z++) if (x == 1 || x == 6 || z == 0 || z == 5) out.add(trunk.offset(x, y, z));
+        return out;
+    }
+
+    private static final java.nio.file.Path CABINS = java.nio.file.Path.of("cabins.txt");
+
+    private void build(BlockPos c) {
+        List<String> lines = new ArrayList<>();
+        List<BlockPos> all = new ArrayList<>();
+        for (BlockPos trunk : trunks(c)) {
+            if (lines.size() == 6) break;
+            if (all.stream().anyMatch(p -> p.closerThan(trunk, 12))) continue;
+            StringBuilder line = new StringBuilder(trunk.getX() + "," + trunk.getY() + "," + trunk.getZ());
+            for (BlockPos p : cabin(trunk)) if (on(() -> !level().getBlockState(p).blocksMotion() && level().setBlock(p, (p.getY() % 2 == 0 ? Blocks.OAK_LOG : Blocks.SPRUCE_LOG).defaultBlockState(), 3))) {
+                line.append(" ").append(p.getX()).append(",").append(p.getY()).append(",").append(p.getZ());
+                all.add(p);
+            }
+            lines.add(line.toString());
+        }
+        try { java.nio.file.Files.write(CABINS, lines); } catch (java.io.IOException e) { throw new java.io.UncheckedIOException(e); }
+        check("cabins stand", lines.size() > 1 && all.stream().noneMatch(this::placed), lines.size() + " cabins, " + all.size() + " logs, none remembered");
+    }
+
+    private void cabins() throws java.io.IOException {
+        List<List<BlockPos>> cabins = java.nio.file.Files.readAllLines(CABINS).stream().map(l -> java.util.Arrays.stream(l.split(" ")).map(w -> {
+            String[] v = w.split(",");
+            return new BlockPos(Integer.parseInt(v[0]), Integer.parseInt(v[1]), Integer.parseInt(v[2]));
+        }).toList()).toList();
+        int logs = 0, known = 0, stood = 0, single = 0, fell = 0, trunksPlaced = 0;
+        for (List<BlockPos> cabin : cabins) {
+            BlockPos trunk = cabin.get(0);
+            List<BlockPos> walls = cabin.subList(1, cabin.size());
+            goTo(trunk);
+            until(600, () -> cubes().readyAround(trunk));
+            run("gamemode survival");
+            logs += walls.size();
+            known += (int) walls.stream().filter(this::placed).count();
+            if (placed(trunk)) trunksPlaced++;
+            int had = logs(trunk, 16, 6, 50).size();
+            cut(walls.get(walls.size() / 2));
+            ticks(30);
+            if (had - logs(trunk, 16, 6, 50).size() == 1) single++;
+            cut(trunk);
+            ticks(30);
+            int gone = had - 1 - logs(trunk, 16, 6, 50).size();
+            if (gone > 1) fell++;
+            int left = (int) walls.stream().filter(p -> at(p).is(BlockTags.LOGS)).count();
+            stood += left;
+            log("   " + walls.size() + " wall logs, " + left + " left; the tree beside it lost " + gone);
+        }
+        check("cabins from before are known", known == logs, known + " of " + logs);
+        check("the trees beside them are not taken for builds", trunksPlaced == 0, trunksPlaced);
+        check("cutting a wall takes one log", single == cabins.size(), single + " of " + cabins.size());
+        check("no wall comes down with a tree", stood == logs - cabins.size(), stood + " of " + logs);
+        log("   " + fell + " of " + cabins.size() + " trees beside a cabin fell");
+    }
+
     private static boolean wood(net.minecraft.world.item.ItemStack stack) {
         return stack.getItem() instanceof net.minecraft.world.item.BlockItem item && item.getBlock().defaultBlockState().is(BlockTags.LOGS);
     }
@@ -68,25 +147,23 @@ public class TimberTest extends SurvivalTest {
     @Override void play() {
         BlockPos spawn = on(() -> level().getRespawnData().pos());
         player = join("Tester");
+        until(8000, () -> dev.elysium.timber.PlacedLogs.of(level()).olderFound());
         run("gamemode creative");
         ticks(40);
         for (String place : System.getProperty("timber.at", "").trim().split(" +")) {
             if (place.isEmpty()) continue;
             section("woods at " + place, () -> {
-                int x = Integer.parseInt(place.split(",")[0]), z = Integer.parseInt(place.split(",")[1]);
-                int y = on(() -> cubes().generator().surfaceY(x, z)) + 1;
-                BlockPos c = new BlockPos(x, y, z);
-                goTo(c);
-                until(600, () -> cubes().readyAround(c.offset(30, 0, 30)) && cubes().readyAround(c.offset(-30, 0, -30)));
-                for (int had = -1, now; (now = logs(c, 40, 30, 60).size()) != had; had = now) ticks(100);
+                BlockPos c = wood(place);
+                if (Boolean.getBoolean("timber.cabin")) { build(c); return; }
                 run("gamemode survival");
                 run("effect give @s minecraft:resistance infinite 5 true");
                 List<BlockPos> before = logs(c, 40, 30, 60);
+                List<BlockPos> older = before.stream().filter(this::placed).toList();
                 int air = floating(before), fell = 0, tried = 0;
                 log("   " + before.size() + " logs about " + c.toShortString() + ", " + air + " already in the air");
-                for (BlockPos p : logs(c, 24, 25, 25)) {
+                for (BlockPos p : trunks(c)) {
                     if (tried == 12) break;
-                    if (!on(() -> level().getBlockState(p).is(BlockTags.LOGS) && level().getBlockState(p.below()).isSolid() && !level().getBlockState(p.below()).is(BlockTags.LOGS) && level().getBlockState(p.above()).is(BlockTags.LOGS))) continue;
+                    if (!at(p).is(BlockTags.LOGS)) continue;
                     String wood = GearTest.id(at(p).getBlock());
                     int had = logs(c, 40, 30, 60).size();
                     cut(p);
@@ -97,11 +174,13 @@ public class TimberTest extends SurvivalTest {
                     log("   " + wood + " at " + p.toShortString() + ": " + gone + " logs, wear " + on(() -> player.getMainHandItem().getDamageValue()));
                 }
                 List<BlockPos> after = logs(c, 40, 30, 60);
+                check("no placed log comes down", older.stream().allMatch(p -> at(p).is(BlockTags.LOGS)), older.size() + " here");
                 check("trees come down", tried == 0 || fell >= tried * 0.8, fell + " of " + tried);
                 int hanging = floating(after) - air;
                 check("little wood left in the air", hanging <= (before.size() - after.size()) * 0.05, hanging + " of " + (before.size() - after.size()) + " cut");
             });
         }
+        if (Boolean.getBoolean("timber.cabin") || Boolean.getBoolean("timber.save")) return;
         section("above Y 2047", () -> {
             run("gamemode creative");
             BlockPos p = new BlockPos(spawn.getX() + 40, HIGH, spawn.getZ());
@@ -141,7 +220,10 @@ public class TimberTest extends SurvivalTest {
     @Override void reload() {
         BlockPos spawn = on(() -> level().getRespawnData().pos());
         player = join("Tester");
+        until(8000, () -> dev.elysium.timber.PlacedLogs.of(level()).olderFound());
         run("gamemode creative");
+        run("effect give @s minecraft:resistance infinite 5 true");
+        if (Boolean.getBoolean("timber.cabin")) { section("cabins from before", () -> { try { cabins(); } catch (java.io.IOException e) { throw new java.io.UncheckedIOException(e); } }); return; }
         goTo(post(spawn).above(2));
         remembered(post(spawn));
     }

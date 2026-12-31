@@ -13,7 +13,15 @@ Cutting one log of a tree with an axe (Matcha's dolabras are axes) brings the wh
 1. **Joined wood.** Two thin logs belong together only where both have an arm to the other: the arms are the path the limb grew along, so two crowns that touch stay apart. Full logs have no such mark.
 2. **One trunk.** Stems standing on the ground are trunks. Every other limb goes to the trunk it is fewest touches from.
 3. **Is it a tree?** It needs natural leaves of its own (at least 4, and 0.3 for each log). Dead and burnt trees have none, so their wood is compared with our dead models (`bare_trees.txt`).
-4. **Not a building.** Wood that touches planks, bricks, stairs, fences, glass and the like in several places stays, and so does a tree that carries a tree house. Logs that players put down are remembered with the world (`PlacedLogs`) and never fall. Logs put down before the mod was added are only protected by rules 3 and 4.
+4. **Not a building.** Wood that touches planks, bricks, stairs, fences, glass and the like in several places stays, and so does a tree that carries a tree house. Logs that players put down are remembered with the world (`PlacedLogs`) and never fall. 
+
+### Logs from before the mod
+
+In the 1:1 world, the first start with this mod compares every cube that play has changed with what the generator makes there (`OldLogs` in `experiments/playable`). A log that only the save has counts as placed. So does one with another grain, or stripped, or full where the generator makes a thin one. No tree falls until that is done: about 2.5 minutes in the background for 43,761 visited columns, once in a world. If it fails, for want of map tiles say, the next start tries again.
+
+- Trees that an earlier version of the generator planted where this one does not, and trees grown from saplings, can't be told from builds. In land that play has changed they have to be cut log by log.
+- A placed log exactly where the generator makes a log of the same shape counts as the tree's.
+- Other worlds have no such search: there older logs are only protected by rules 3 and 4.
 
 Known limits: a clump whose stems don't join comes down stem by stem; trunks side by side count as one tree; where two big crowns grow through each other, some of the neighbour's limbs can come down too.
 
@@ -25,6 +33,6 @@ Need `/opt/mc` and `/opt/jdk25` (render-loop `mc-cache/setup.sh`).
 |---|---|---|
 | `test/shapes.sh` | 20 s | the rules on every tree model without the game: alone, on a slope, crowns meeting, beside log cabins |
 | `test/run.sh WORK` | 1 min | a stand-in player on a flat world: drops, wear, sneaking, cabins, neighbours, restart |
-| `experiments/playable/run.py` with `EARTH_JVM=-Dtimbertest=true` | 2-3 min | generated woods in the 1:1 world with the whole pack, and above Y 2047 |
+| `experiments/playable/run.py` with `EARTH_JVM=-Dtimbertest=true` | 2-3 min | generated woods in the 1:1 world with the whole pack, and above Y 2047; `-Dtimber.cabin=true` for cabins from before the mod (see `TimberTest`) |
 
 After tree models change in elysium-flora, run `tools/models.py src/main/resources/elysium_timber/bare_trees.txt` and `build.sh`; `test/shapes.sh` says when this is due.
