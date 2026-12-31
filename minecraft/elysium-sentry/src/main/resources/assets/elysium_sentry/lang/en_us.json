@@ -13,7 +13,10 @@
   "subtitles.elysium_sentry.thrust": "Drone thrusts",
   "entity.elysium_sentry.pet_drone": "Pet drone",
   "item.elysium_sentry.pet_drone": "Pet Drone",
-  "message.elysium_sentry.pet_downed": "Your drone was knocked out. Repair it with carbon fiber.",
+  "item.elysium_sentry.pet_drone.packed": "Use to send it out",
+  "item.elysium_sentry.pet_drone.out": "Flying. Use to call it back",
+  "item.elysium_sentry.pet_drone.broken": "Knocked out. Repair with carbon fiber on an anvil",
+  "message.elysium_sentry.pet_downed": "Your drone was knocked out. Repair it with carbon fiber on an anvil.",
   "message.elysium_sentry.pet_broken": "Repair it with carbon fiber on an anvil first.",
   "message.elysium_sentry.pet_out": "Your drone is already out."
 }

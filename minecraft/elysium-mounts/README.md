@@ -48,7 +48,7 @@ Used on the animal by hand; shears take the shoes off. Everything drops if the a
 
 ## Prayers
 
-They work as Matcha's do: a Hell-Bound Book and four pairs of things at a crafting table make a Blessing, which an anvil puts on. The
+They work as Matcha's do: a Hell-Bound Book ringed at a crafting table with things that suit the prayer makes a Blessing, which an anvil puts on. The
 recipes show up once a Hell-Bound Book has been made. An ostler sells them as ofuda, for obols and a Crystal Heart.
 
 | Prayer of | Goes on | Does |

@@ -17,22 +17,22 @@ import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.EnumSet;
 import java.util.List;
-import java.util.Set;
+import java.util.Map;
 import java.util.WeakHashMap;
 
-/** Now and then an animal walks over to the plant its page is about and feeds there for a while. The plant is not used up. */
+/** Now and then an animal walks over to one of the plants its page is about and feeds there for a while. The plant is not used up. */
 final class BrowseGoal extends Goal {
-    /** The animals feeding right now. Server thread only. */
-    private static final Set<Entity> FEEDING = Collections.newSetFromMap(new WeakHashMap<>());
+    /** The animals feeding right now, and on which plant. Server thread only. */
+    private static final Map<Entity, String> FEEDING = new WeakHashMap<>();
     /** Average seconds between meals in the plant's own season, and at other times of year. */
     private static final int OFTEN = 45, SELDOM = 240;
     private static final int FAR = 12, TALL = 4;
 
     private final PathfinderMob mob;
     private Plant plant;
+    private String name;
     private BlockPos food;
     private Path path;
     private int walking, left, at;
@@ -42,7 +42,8 @@ final class BrowseGoal extends Goal {
         setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
     }
 
-    static boolean feeding(Entity e) { return FEEDING.contains(e); }
+    /** The plant this animal is feeding on, or null. */
+    static String meal(Entity e) { return FEEDING.get(e); }
 
     /** Has the animal look for its food at the next chance, for tests. */
     static boolean hungry;
@@ -51,9 +52,15 @@ final class BrowseGoal extends Goal {
     public boolean canUse() {
         int rate = OFTEN * 10;                                     // goals are asked every other tick
         if (!hungry && mob.getRandom().nextInt(rate) != 0 || mob.isBaby()) return false;
-        plant = Plant.ALL.get(Study.of(mob).doing());
-        if (plant == null || !hungry && !plant.season().equals(Almanac.season(mob.level())) && mob.getRandom().nextInt(SELDOM / OFTEN) != 0) return false;
-        return find();
+        List<String> menu = new ArrayList<>(Study.of(mob).plants());
+        // Whichever of its plants it thinks of first; the others if that one doesn't grow here.
+        while (!menu.isEmpty()) {
+            name = menu.remove(mob.getRandom().nextInt(menu.size()));
+            plant = Plant.ALL.get(name);
+            if (plant == null || !hungry && !plant.season().equals(Almanac.season(mob.level())) && mob.getRandom().nextInt(SELDOM / OFTEN) != 0) continue;
+            if (find()) return true;
+        }
+        return false;
     }
 
     private boolean find() {
@@ -63,7 +70,7 @@ final class BrowseGoal extends Goal {
             if (mob.level().isLoaded(p) && plant.blocks().contains(mob.level().getBlockState(p).getBlock())) near.add(p.immutable());
         for (int i = 0; i < 6 && !near.isEmpty(); i++) {
             BlockPos p = near.remove(mob.getRandom().nextInt(near.size()));
-            if (!plant.grows(mob.level(), p)) return false;
+            if (!plant.is(mob.level(), p, mob.level().getBlockState(p))) continue;
             Path way = mob.getNavigation().createPath(p, 1 + Math.max(0, p.getY() - me.getY()));
             if (way == null || way.getEndNode() == null) continue;
             BlockPos end = way.getEndNode().asBlockPos();
@@ -97,10 +104,10 @@ final class BrowseGoal extends Goal {
         // Fruit fallen under a tall tree is eaten off the ground.
         double low = Math.min(centre.y, mob.getEyeY());
         mob.getLookControl().setLookAt(centre.x, food.getY() > mob.getEyeY() + 1 ? mob.getY() : low, centre.z, 30, mob.getMaxHeadXRot());
-        if (!FEEDING.contains(mob)) {
+        if (!FEEDING.containsKey(mob)) {
             walking--;
             if (!mob.getNavigation().isDone()) return;
-            FEEDING.add(mob);
+            FEEDING.put(mob, name);
         }
         left--;
         ServerLevel level = (ServerLevel) mob.level();

@@ -113,7 +113,11 @@ public abstract class SurfaceGenerator implements CubeGenerator {
         @Override public int sea() { return seaLevel(); }
     };
 
-    @Override public final void remember(Explored explored) { this.explored = explored; }
+    @Override public final void remember(Explored explored) {
+        this.explored = explored;
+        columns.clear();
+        bases.clear();
+    }
 
     /** {@link #ground} as it is in this world: kept to where land was visited before, and bent to meet that nearby. */
     private void survey(int x, int z, int[] out) {
@@ -123,7 +127,7 @@ public abstract class SurfaceGenerator implements CubeGenerator {
     }
 
     /** Whether a cube column was visited under another edition, so that all that stood in it is in the save. */
-    private boolean old(int cx, int cz) { return explored != null && explored.foreign(cx, cz); }
+    protected final boolean old(int cx, int cz) { return explored != null && explored.foreign(cx, cz); }
 
     @Override public final int highestCube(int cx, int cz) {
         Column col = column(cx, cz);

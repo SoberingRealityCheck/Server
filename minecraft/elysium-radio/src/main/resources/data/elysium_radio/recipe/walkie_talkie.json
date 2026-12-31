@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "R": "minecraft:lightning_rod",
+    "T": "create:electron_tube",
+    "C": "create:copper_sheet",
+    "A": "minecraft:amethyst_shard",
+    "S": "create:iron_sheet"
+  },
+  "pattern": [
+    "R T",
+    "CAC",
+    "CSC"
+  ],
+  "result": {
+    "id": "elysium_radio:walkie_talkie",
+    "count": 2
+  }
+}

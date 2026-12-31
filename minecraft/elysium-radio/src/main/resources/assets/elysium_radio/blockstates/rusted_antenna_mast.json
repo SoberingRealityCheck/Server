@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "tip=false": {
+      "model": "elysium_radio:block/rusted_antenna_mast"
+    },
+    "tip=true": {
+      "model": "elysium_radio:block/rusted_antenna_mast_tip"
+    }
+  }
+}

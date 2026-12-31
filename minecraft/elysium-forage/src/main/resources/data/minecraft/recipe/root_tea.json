@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "elysium_forage:medicine_root",
+    "minecraft:potion"
+  ],
+  "result": {
+    "id": "elysium_forage:root_tea",
+    "count": 1
+  }
+}
