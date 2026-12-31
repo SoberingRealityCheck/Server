@@ -38,14 +38,14 @@ public final class FloatCheck {
     static boolean plant(BlockState s) { return s.canBeReplaced() || s.is(Blocks.MOSS_CARPET) || s.is(Blocks.DEAD_BUSH) || s.is(Blocks.SHORT_GRASS) || s.is(Blocks.HANGING_ROOTS); }
 
     static void check(Towns towns, int x0, int z0) {
-        int high = 16 * (2 + Math.max(0, towns.top(x0, z0, x0 + SIZE - 1, z0 + SIZE - 1)) / 16), tall = high + DEEP, layer = SIZE * SIZE;
+        int high = 16 * (2 + (Math.max(TownView.GROUND, towns.top(x0, z0, x0 + SIZE - 1, z0 + SIZE - 1)) - TownView.GROUND) / 16), tall = high + DEEP, layer = SIZE * SIZE;
         BlockState[] all = new BlockState[layer * tall];
         IntStream.range(0, SIZE).parallel().forEach(z -> {
             BlockState[] c = new BlockState[16];
             for (int x = 0; x < SIZE; x++) for (int y0 = -DEEP; y0 < high; y0 += 16) {
                 Arrays.fill(c, null);
-                towns.look(x0 + x, y0, z0 + z, c);
-                for (int y = 0; y < 16 && y0 + y < high; y++) all[((y0 + y + DEEP) * SIZE + z) * SIZE + x] = c[y] != null ? c[y] : y0 + y <= TownView.GROUND ? Blocks.DIRT.defaultBlockState() : null;
+                towns.look(x0 + x, TownView.GROUND + y0, z0 + z, c);
+                for (int y = 0; y < 16 && y0 + y < high; y++) all[((y0 + y + DEEP) * SIZE + z) * SIZE + x] = c[y] != null ? c[y] : y0 + y <= 0 ? Blocks.DIRT.defaultBlockState() : null;
             }
         });
         int[] group = new int[all.length];
@@ -59,7 +59,7 @@ public final class FloatCheck {
         List<int[]> loose = new ArrayList<>();
         Map<String, Integer> made = new TreeMap<>();
         int blocks = 0, built = 0;
-        for (int n = (DEEP + TownView.GROUND + 1) * layer; n < all.length; n++) if (solid(all[n])) built++;
+        for (int n = (DEEP + 1) * layer; n < all.length; n++) if (solid(all[n])) built++;
         for (int n = 0; n < all.length; n++) if (group[n] == 0 && solid(all[n])) {
             group[n] = 2;
             queue.add(n);
@@ -109,7 +109,7 @@ public final class FloatCheck {
 
     static boolean sturdy(BlockState s, Direction side) { return s != null && s.isFaceSturdy(EmptyBlockGetter.INSTANCE, BlockPos.ZERO, side); }
 
-    static String at(int n, int x0, int z0) { return (x0 + n % SIZE) + " " + (n / (SIZE * SIZE) - DEEP) + " " + (z0 + n / SIZE % SIZE); }
+    static String at(int n, int x0, int z0) { return (x0 + n % SIZE) + " " + (n / (SIZE * SIZE) - DEEP + TownView.GROUND) + " " + (z0 + n / SIZE % SIZE); }
 
     static String top(Map<String, Integer> made) {
         StringBuilder b = new StringBuilder();
