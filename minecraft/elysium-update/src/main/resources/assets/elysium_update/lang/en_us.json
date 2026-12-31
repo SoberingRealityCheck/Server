@@ -19,5 +19,5 @@
   "elysium_update.back": "Back",
   "elysium_update.again": "Try again",
   "elysium_update.looking": "Looking for a newer pack.",
-  "elysium_update.kick.update": "Your Elysium pack is out of date. Press \"Update available\" at the top left, and join again after the update."
+  "elysium_update.kick.update": "Your Elysium pack is out of date. Press \"Update available\" at the top left, and join again after the update.\n\nNo button there? Get the new pack from %s"
 }

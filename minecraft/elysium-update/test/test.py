@@ -3,7 +3,7 @@
 
 usage: test.py          needs Java 25 on the PATH, MC_CP as for ../build.sh, and Python's cryptography
 """
-import base64, gzip, hashlib, http.server, importlib.util, io, json, os, pathlib, random, shutil, subprocess, sys, tempfile, threading, zipfile
+import base64, gzip, hashlib, http.server, importlib.util, io, json, os, pathlib, random, shutil, subprocess, sys, tempfile, threading, time, zipfile
 
 from cryptography.hazmat.primitives import serialization as ser
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -17,10 +17,13 @@ source = (HERE.parents[2] / "experiments/playable/friend_pack.py").read_text()
 cut = {"io": io, "zipfile": zipfile, "hashlib": hashlib, "zlib": __import__("zlib")}
 exec(source[source.index("def steady("):source.index("MODRINTH, SMALL")], cut)
 
-key = Ed25519PrivateKey.generate()
+sys.path.insert(0, str(HERE.parent)); sys.dont_write_bytecode = True
+from signature import message
+key, backup = Ed25519PrivateKey.generate(), Ed25519PrivateKey.generate()
+ssh = lambda k: k.public_key().public_bytes(ser.Encoding.OpenSSH, ser.PublicFormat.OpenSSH).decode()
 classes = work / "classes"
 subprocess.run(["javac", "--release", "25", "-proc:none", "-nowarn", "-Xlint:none", "-d", classes, "-cp", CP, *[HERE.parent / "src/main/java/dev/elysium/update" / f"{n}.java" for n in ("Swap", "PackList", "Updater")], HERE / "Drive.java"], check=True)
-(classes / "elysium_update.pub").write_text(base64.b64encode(key.public_key().public_bytes(ser.Encoding.DER, ser.PublicFormat.SubjectPublicKeyInfo)).decode())
+(classes / "elysium_update.pub").write_text(f"{ssh(key)} release\n{ssh(backup)} backup\n")
 
 rng = random.Random(1)
 noise = lambda n: rng.randbytes(n)
@@ -61,12 +64,12 @@ def listing(files, serial, signer=key, tweak=lambda l: None):
     made = {"format": 1, "serial": serial, "version": f"v{serial}", "notes": "", "minecraft": "26.2", "loader": "0.20.1", "files": rows}
     tweak(made)
     body = json.dumps(made).encode()
-    return body, signer.sign(body)
+    return body, signer.sign(message(body))
 
 def install(files, serial):
     game = pathlib.Path(tempfile.mkdtemp(dir=work, prefix="game "))  # a space, as in "Application Support"
     body, sig = listing(files, serial)
-    for p, d in {**files, "config/elysium-update/list.json": body, "config/elysium-update/list.sig": sig,
+    for p, d in {**files, "config/elysium-update/list.json": body,
                  "config/elysium-update/page.json": json.dumps({"page": URL, "key": "a" * 64}).encode(), "options.txt": b"mine", "saves/w/level.dat": b"world"}.items():
         (game / p).parent.mkdir(parents=True, exist_ok=True); (game / p).write_bytes(d)
     return game
@@ -112,6 +115,9 @@ check("the replaced setting is kept", (game / "elysium-update/yours/config/set.j
 check("then it is up to date", java("stage", game) == "none")
 offer(one, 1); check("an older signed list is no update", java("stage", game) == "none")
 
+game = install(one, 1); offer(two, 2, signer=backup); check("the backup key signs too", java("stage", game).startswith("staged"))
+game = install(one, 1); offer(two, int(time.time()) + 3600); check("a release number an hour ahead is fine", java("stage", game).startswith("staged"))
+
 # Lies: each must leave the pack alone.
 def lie(name, act, want="refused", files=two):
     game = install(one, 1); offer(files, 2); act()
@@ -122,6 +128,13 @@ lie("a list signed by someone else", lambda: offer(two, 2, signer=Ed25519Private
 def forged():
     body, sig = listing(two, 2); packed = gzip.compress(body.replace(b'"v2"', b'"v3"')); page["files"][sha(packed)] = packed; page["head"].update(list=sha(packed), signature=base64.b64encode(sig).decode())
 lie("a list changed after signing", forged)
+def plainly():
+    body, _ = listing(two, 2); page["head"].update(signature=base64.b64encode(key.sign(body)).decode())
+lie("a signature made for something else", plainly)
+lie("no signature", lambda: page["head"].update(signature=""))
+lie("a signature with bytes missing", lambda: page["head"].update(signature=base64.b64encode(bytes(63)).decode()))
+for ahead in (2 * 86400, 2 ** 62 - int(time.time())):
+    lie(f"a number {ahead} seconds ahead", lambda ahead=ahead: offer(two, int(time.time()) + ahead))
 def replay():
     body, sig = listing(one, 1); packed = gzip.compress(body); page["files"][sha(packed)] = packed; page["head"].update(list=sha(packed), signature=base64.b64encode(sig).decode())
 lie("an old list under a new number", replay, "none")

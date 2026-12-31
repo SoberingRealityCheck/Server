@@ -39,7 +39,7 @@ final class Updater {
     record Fetch(PackList.Entry file, List<long[]> ranges, long bytes) {}
 
     /** What one update takes. bytes: how much there is to download. */
-    record Update(PackList to, byte[] list, byte[] signature, List<Fetch> fetches, List<String> drops, long bytes) {
+    record Update(PackList to, byte[] list, List<Fetch> fetches, List<String> drops, long bytes) {
         /** Only a launcher can change the game's own version or Fabric's. */
         boolean needsLauncher(PackList from) { return !to.minecraft().equals(from.minecraft()) || !to.loader().equals(from.loader()); }
     }
@@ -105,10 +105,13 @@ final class Updater {
         } catch (IllegalArgumentException wrong) { throw new IOException("The pack page gave a strange answer."); }
         PackList to = PackList.read(list, signature);
         // The signed number counts, so an old list can't be passed off as a new one.
-        return to.serial() <= installed.serial() ? null : compare(to, list, signature);
+        if (to.serial() <= installed.serial()) return null;
+        // Numbers are the time of the release. One far ahead would keep every later release out.
+        if (to.serial() > System.currentTimeMillis() / 1000 + 86_400) throw new IOException("The update is dated in the future. Check this computer's clock.");
+        return compare(to, list);
     }
 
-    Update compare(PackList to, byte[] list, byte[] signature) throws IOException {
+    Update compare(PackList to, byte[] list) throws IOException {
         Map<String, PackList.Entry> had = new LinkedHashMap<>();
         for (PackList.Entry e : installed.files()) had.put(e.path(), e);
         List<Fetch> fetches = new ArrayList<>();
@@ -124,7 +127,7 @@ final class Updater {
         }
         List<String> drops = new ArrayList<>();
         for (String path : had.keySet()) if (Files.isRegularFile(place(path))) drops.add(path);
-        return new Update(to, list, signature, fetches, drops, bytes);
+        return new Update(to, list, fetches, drops, bytes);
     }
 
     /** A mod the player turned off in their launcher stays off. */
@@ -176,11 +179,9 @@ final class Updater {
             (path.startsWith("mods/elysium_update.jar") ? last : plan).append("put\t").append(path).append('\t').append(name).append('\n');
         }
         for (String path : u.drops) plan.append("drop\t").append(game.relativize(place(path)).toString().replace(File.separatorChar, '/')).append("\t\n");
-        for (var own : Map.of(PackList.LIST, u.list, PackList.SIGNATURE, u.signature).entrySet()) {
-            String hash = PackList.hash(own.getValue());
-            Files.write(stored(hash), own.getValue());
-            last.append("put\t").append(own.getKey()).append('\t').append(hash).append('\n');
-        }
+        String list = PackList.hash(u.list);
+        Files.write(stored(list), u.list);
+        last.append("put\t").append(PackList.LIST).append('\t').append(list).append('\n');
         Files.writeString(folder.resolve(Swap.PLAN), plan.append(last));
         Files.writeString(folder.resolve("to"), Long.toString(u.to.serial()));
         Swap.state(game, Swap.READY);
