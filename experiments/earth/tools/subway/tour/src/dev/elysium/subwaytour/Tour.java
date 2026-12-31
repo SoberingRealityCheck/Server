@@ -70,7 +70,7 @@ public final class Tour implements ClientModInitializer {
                 command(server, "tp @a " + look[2] + " " + look[3] + " " + look[4] + " " + look[5] + " " + look[6]);
             ticks++;
             int waiting = cubes.renderer().pendingCount();
-            still = (waiting <= 4 || waiting >= before) && here(cubes, game.player.blockPosition()) && Math.abs(game.player.getX() - Double.parseDouble(look[2])) < 3 ? still + 1 : 0;
+            still = (waiting <= 4 || waiting >= before && waiting < 500) && here(cubes, game.player.blockPosition()) && Math.abs(game.player.getX() - Double.parseDouble(look[2])) < 3 ? still + 1 : 0;
             before = waiting;
             if (ticks < 50 || still < (waiting <= 4 ? 25 : 60) && ticks < 900) return;
             log("look " + look[1] + " after " + ticks + " ticks, " + waiting + " waiting");
