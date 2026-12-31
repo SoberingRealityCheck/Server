@@ -27,7 +27,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 final class Tinahar extends Ruin {
     static final int WIDE = 126;
     private static final int PATH = 100, NOTHING = io.github.pirut.chunks3.gen.Built.NOTHING;
-    private static final BlockState AIR = Masonry.AIR, BRICK = named("mud_bricks"), MUD = named("packed_mud"), CLAY = named("terracotta"), SAND = Blocks.SAND.defaultBlockState(),
+    private static final BlockState AIR = Masonry.AIR, BRICK = named("mud_bricks"), MUD = named("packed_mud"), CLAY = named("orange_terracotta"), SAND = Blocks.SAND.defaultBlockState(),
             PLANK = named("oak_planks"), BEAM = named("stripped_oak_log"), GLOW = named("ochre_froglight"), POT = named("decorated_pot");
     private static final BlockState[] LIP = {named("white_terracotta"), named("calcite"), named("white_terracotta")},
             TANK = {named("waxed_exposed_copper"), named("waxed_exposed_cut_copper"), named("waxed_weathered_copper"), named("brown_terracotta"), named("waxed_exposed_copper")},
@@ -307,7 +307,7 @@ final class Tinahar extends Ruin {
                 boolean within = false;
                 double n = 0, fine = 0;
                 for (Jar j : near) {
-                    double q = Math.hypot(cx - j.cx, cz - j.cz), a = Math.atan2(cz - j.cz, cx - j.cx), ribbed = 0.5 * Math.cos(a * Math.round(j.girth * 1.1)) * Math.clamp(1 - up / j.high, 0, 1);
+                    double q = Math.hypot(cx - j.cx, cz - j.cz), a = Math.atan2(cz - j.cz, cx - j.cx), ribbed = 0.3 * Math.cos(a * Math.round(j.girth * 1.1)) * Math.clamp(1 - up / j.high, 0, 1);
                     if (q > j.out(up) + ribbed) continue;
                     if (n == 0) { n = rough(px, y, pz, 7, 720); fine = rough(px, y, pz, 3.4, 1900); }
                     if (q < j.in(up)) { within |= up < j.lim; continue; }

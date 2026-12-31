@@ -18,7 +18,7 @@ import net.minecraft.world.level.biome.Biome;
 
 /**
  * Riding animals for the guards of ruins: those that live wild where the ruin stands (data/mounts.json says which can carry
- * a rider). The rider steers; when it dies the animal stays, saddled and still wild.
+ * a rider). The rider steers; when it dies the animal stays, saddled: an elk still wild, a horse or donkey broken in and nobody's.
  */
 final class Mounts {
     private static final Map<String, Integer> WEIGHTS = read();
@@ -49,6 +49,8 @@ final class Mounts {
     static CompoundTag under(String animal, CompoundTag rider, RandomSource r) {
         CompoundTag mount = new CompoundTag(), saddle = new CompoundTag(), worn = new CompoundTag();
         mount.putString("id", animal);
+        // One of the horse kind that is still wild throws off whoever sits on it within seconds. An elk does not.
+        if (animal.startsWith("minecraft:")) mount.putBoolean("Tame", true);
         saddle.putString("id", "minecraft:saddle"); saddle.putInt("count", 1);
         worn.put("saddle", saddle);
         // Only the horse kind can be shod. One in four has the shoes that cross water, and may leave them behind.

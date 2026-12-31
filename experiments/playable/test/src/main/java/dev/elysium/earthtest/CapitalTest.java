@@ -76,6 +76,11 @@ public final class CapitalTest extends GearTest {
             Set<String> who = new HashSet<>();
             boolean there = until(400, () -> { for (Mob m : level().getEntitiesOfClass(Mob.class, new AABB(middle).inflate(110))) if (m.getVehicle() != null) who.add(worn(m) + " at " + m.blockPosition().subtract(middle).toShortString()); return !who.isEmpty(); });
             check("someone rides on the path", there, who);
+            // A wild horse would have thrown its rider by now.
+            ticks(600);
+            Set<String> still = new HashSet<>();
+            on(() -> { for (Mob m : level().getEntitiesOfClass(Mob.class, new AABB(middle).inflate(110))) if (m.getVehicle() != null) still.add(worn(m)); return null; });
+            check("and still does half a minute later", !still.isEmpty(), still);
         });
         List<BlockPos> spawners = found.entrySet().stream().filter(e -> e.getValue().endsWith("spawner") && e.getKey().getY() > middle.getY() - 40).map(Map.Entry::getKey).toList(), boxes = found.entrySet().stream().filter(e -> e.getValue().endsWith("mailbox")).map(Map.Entry::getKey).toList();
         check("five trial spawners", spawners.size() == 5, spawners.size());
