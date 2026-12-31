@@ -9,9 +9,9 @@ A tile service token is refused: only a world made on the player's own computer 
 Settings the player changes in the game go in through Default Options, which writes them only where there are none: importing a
 newer pack over an old one would otherwise reset them.
 
-With --sign the pack can update itself (minecraft/elysium-update): it gets a signed list of its files, and the address and key
-of our page. DIR holds update-signing.key, update-key.txt and pack-page.txt. Never lose or leak update-signing.key: packs
-already out there accept only updates signed with it, and whoever has it can put code on the players' computers.
+With --updates the pack can update itself (minecraft/elysium-update): it gets a list of its files, and the address and key of our
+page. DIR holds update-key.txt and pack-page.txt. The list also goes beside FILE as FILE.list.json. Installed packs take it only
+with a signature, which Clay makes on their Mac with minecraft/elysium-update/sign.py.
 """
 import argparse, base64, hashlib, io, json, pathlib, re, struct, time, zipfile, zlib
 
@@ -20,7 +20,7 @@ ap.add_argument("pack", type=pathlib.Path)
 ap.add_argument("file", type=pathlib.Path)
 ap.add_argument("--server")
 ap.add_argument("--version", default="1")
-ap.add_argument("--sign", type=pathlib.Path, metavar="DIR")
+ap.add_argument("--updates", type=pathlib.Path, metavar="DIR")
 ap.add_argument("--serial", type=int, default=int(time.time()), help="the number of this release; the server's must be the same")
 ap.add_argument("--notes", default="", help="what is new, shown before the player updates")
 a = ap.parse_args()
@@ -96,9 +96,8 @@ for f in sorted(files.rglob("*")):
 if a.server:
     inside[CHANGED_IN_GAME["servers.dat"]] = servers(*a.server.split("=", 1))
 
-if a.sign:
-    from cryptography.hazmat.primitives.serialization import load_pem_private_key
-    inside["config/elysium-update/page.json"] = json.dumps({"page": (a.sign / "pack-page.txt").read_text().strip(), "key": (a.sign / "update-key.txt").read_text().strip()}).encode()
+if a.updates:
+    inside["config/elysium-update/page.json"] = json.dumps({"page": (a.updates / "pack-page.txt").read_text().strip(), "key": (a.updates / "update-key.txt").read_text().strip()}).encode()
     rows = [{"path": e["path"], "sha256": e["sha256"], "size": e["fileSize"], "url": e["downloads"][0]} for e in listed]
     for path, data in inside.items():
         row = {"path": path, "sha256": hashlib.sha256(data).hexdigest(), "size": len(data)}
@@ -110,11 +109,11 @@ if a.sign:
     needs = manifest["dependencies"]
     body = json.dumps({"format": 1, "serial": a.serial, "version": a.version, "notes": a.notes, "minecraft": needs["minecraft"], "loader": needs["fabric-loader"], "files": rows}, separators=(",", ":")).encode()
     inside["config/elysium-update/list.json"] = body
-    inside["config/elysium-update/list.sig"] = load_pem_private_key((a.sign / "update-signing.key").read_bytes(), None).sign(body)
+    a.file.with_name(a.file.name + ".list.json").write_bytes(body)
 index = {**{k: manifest[k] for k in ("formatVersion", "game", "dependencies")}, "name": "Elysium 1:1", "versionId": a.version,
          "files": [{k: v for k, v in e.items() if k != "sha256"} for e in listed]}
 with zipfile.ZipFile(a.file, "w", zipfile.ZIP_DEFLATED) as out:
     out.writestr("modrinth.index.json", json.dumps(index, indent=1))
     for path, data in inside.items():
         out.writestr(f"overrides/{path}", data, zipfile.ZIP_STORED if path.endswith((".jar", ".zip")) else None)
-print(f"{a.file}: {len(listed)} mods to download, {len(inside)} files inside, {a.file.stat().st_size >> 20} MB" + (f", release {a.serial}" if a.sign else ", can't update itself"))
+print(f"{a.file}: {len(listed)} mods to download, {len(inside)} files inside, {a.file.stat().st_size >> 20} MB" + (f", release {a.serial}" if a.updates else ", can't update itself"))
