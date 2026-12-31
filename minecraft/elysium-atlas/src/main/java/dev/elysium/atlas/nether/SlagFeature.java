@@ -82,7 +82,7 @@ public final class SlagFeature extends Feature<NoneFeatureConfiguration> {
         for (int z = z0; z < z0 + 16; z++)
             for (int x = x0; x < x0 + 16; x++) {
                 SlagFields.Field f = SlagFields.get().at(x, z);
-                if (f == null) continue;
+                if (f == null) { any |= spoil(level, x, z); continue; }
                 double ground = map.ground(x, z);
                 if (ground < 0) continue;
                 // the frozen line was here first: it runs through the heaps in its own cutting
@@ -108,6 +108,23 @@ public final class SlagFeature extends Feature<NoneFeatureConfiguration> {
                 spill(c);
             }
         return any;
+    }
+
+    /** Between the works the causeways are strewn with the same slag, thinning toward the edge of the country. */
+    private static boolean spoil(WorldGenLevel level, int x, int z) {
+        double fade = NetherLand.get().fade(NetherLand.Kind.SLAG, x, z, 70), g = NetherMap.get().ground(x, z);
+        double patch = 0.7 * NetherLand.noise(x / 10.0, z / 10.0, 184) + 0.3 * NetherLand.hash(x, z, 185);
+        if (fade <= 0 || g < 0.5 || patch > 0.15 + 0.8 * fade || IceLine.get().nearest(x, z) != null) return false;
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        int top = (int) Math.ceil(NetherMap.get().floor(x, z, g)) - 1;
+        if (top < NetherMap.LAVA_Y || !level.getBlockState(p.set(x, top + 1, z)).isAir()) return false;
+        double kind = NetherLand.noise(x / 17.0, z / 17.0, 186);
+        Block skin = kind > 0.68 ? SlagBlocks.CLINKER : kind < 0.28 ? SlagBlocks.RUST : SlagBlocks.SLAG;
+        for (int y = top; y > top - 3; y--) {
+            BlockState there = level.getBlockState(p.set(x, y, z));
+            if (!there.isAir() && there.getFluidState().isEmpty() && !KEEP.contains(there.getBlock())) level.setBlock(p, skin.defaultBlockState(), 2);
+        }
+        return true;
     }
 
     // ----- the heap -----

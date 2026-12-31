@@ -61,7 +61,7 @@ final class Weave {
         }
         for (int i = 0; i < panels.length; i++) {
             rng = new Random(seed * 37L + i);
-            paint(shape.panels.get(i), new Area(panels[i], shape.panels.get(i).w, shape.panels.get(i).h));
+            paint(shape.panels.get(i), cloth.fit, new Area(panels[i], shape.panels.get(i).w, shape.panels.get(i).h));
         }
         for (int i = 0; i < argb.length; i++) {
             if (argb[i] >>> 24 == 0) continue;
@@ -167,7 +167,7 @@ final class Weave {
 
     // --- stiff parts ---
 
-    private void paint(Panel p, Area t) {
+    private void paint(Panel p, HoodFit fit, Area t) {
         // soft patches of a few close shades, two dots wide and two to four long, as worn cloth has
         float[][] worn = new float[t.w / 2 + 2][t.h + 4];
         for (float[] column : worn) {
@@ -182,7 +182,7 @@ final class Weave {
                 float down = t.h == 1 ? 0 : y / (t.h - 1F), v = worn[(x + odd) / 2][y];
                 float light = switch (p.kind) {
                     case ROLL -> (y == 0 ? 1.1F : y == t.h - 1 && t.h > 2 ? -1.5F : 0) + 0.7F * v;
-                    case YOKE, HOOD_ROOF -> 0.7F + 0.7F * v;
+                    case YOKE, HOOD_ROOF, HOOD_SLANT -> 0.7F + 0.7F * v;
                     case HOOD_SIDE -> 0.7F - 1.4F * down + 0.75F * v + (x == 0 ? 0.6F : x == 1 ? -0.9F : 0);
                     case HOOD_BACK -> 0.6F - 1.4F * down + 0.75F * v;
                     case ARCH -> 0.8F - 1.3F * down + 0.5F * v;
@@ -193,14 +193,23 @@ final class Weave {
             }
         }
         if (p.kind == Panel.Kind.ARCH || p.kind == Panel.Kind.RIM) {
-            // a pointed opening in steps of one dot, as wide as the face below
-            int widest = t.w / 2 - 1;
-            for (int y = 1; y < t.h; y++) {
-                int from = p.kind == Panel.Kind.RIM ? 2 : 1, open = y < from ? 0 : Math.min(widest, 1 + y - from);
+            // a pointed opening in steps of one dot, as wide as the face below, and round whatever the helmet has in front
+            boolean rim = p.kind == Panel.Kind.RIM;
+            int widest = t.w / 2 - 1, from = rim ? 2 : 1;
+            boolean[][] open = new boolean[t.w][t.h];
+            for (int y = rim ? 0 : 1; y < t.h; y++) {
+                int arch = y < from ? 0 : Math.min(widest, y == from ? 1 : 2 + y - from);
                 for (int x = 0; x < t.w; x++) {
-                    float off = Math.abs(x + 0.5F - t.w / 2F);
-                    if (off < open) t.cut(x, y);
-                    else if (off < open + 1 && y > 0) t.set(x, y, shade(dye, -1));
+                    float off = Math.abs(x + 0.5F - t.w / 2F), wide = 2 * fit.side() / t.w, tall = p.down.y / t.h;
+                    // but for its upper corners, which stay stepped
+                    boolean helmet = (rim || off < Math.min(widest, y + 1.6F)) && fit.shows(x * wide - fit.side(), p.corner.y + y * tall, (x + 1) * wide - fit.side(), p.corner.y + (y + 1) * tall);
+                    open[x][y] = off < arch || helmet;
+                }
+            }
+            for (int y = 0; y < t.h; y++) {
+                for (int x = 0; x < t.w; x++) {
+                    if (open[x][y]) t.cut(x, y);
+                    else if (x > 0 && open[x - 1][y] || x < t.w - 1 && open[x + 1][y]) t.set(x, y, shade(dye, -1));
                 }
             }
         }

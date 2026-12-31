@@ -74,6 +74,8 @@ public final class EarthCastles implements Built {
     private final BiFunction<Integer, Integer, Decay> climate;
     /** What a castle asks of its place, which must follow from the coarse map; and what all else about it asks, on the detailed one. */
     private final Free high, free;
+    /** Whether people knew a place before anything lay buried in ruins. */
+    private final Free known;
     /** How near a gate is, from 0 to 1; and whether players had been about before gates darkened domains. */
     private final DoubleBinaryOperator dark;
     private final Older older;
@@ -90,7 +92,7 @@ public final class EarthCastles implements Built {
     private static final int REGION = 512;
 
     EarthCastles(Land land, Noise noise, BiFunction<Integer, Integer, Decay> climate, Free high, Free free, DoubleBinaryOperator dark, Older older, long seed) {
-        this.land = land; this.noise = noise; this.climate = climate; this.high = high; this.free = free; this.dark = dark; this.older = older; this.seed = seed;
+        this.land = land; this.noise = noise; this.climate = climate; this.high = high; this.free = free; this.dark = dark; this.older = older; this.known = (x, z, reach) -> older.at("digs", x, z, reach); this.seed = seed;
         for (String one : System.getProperty("elysium.earth.castles", "").split(";")) {
             if (one.isBlank()) continue;
             String[] p = one.trim().split(",");
@@ -381,6 +383,9 @@ public final class EarthCastles implements Built {
         return near(x - reach, z - reach, x + reach, z + reach).stream().flatMap(c -> c instanceof Country land ? land.places().stream() : java.util.stream.Stream.of(c)).map(c -> new Spot(c.getClass().getSimpleName(), c.x, c.base, c.z, (int) Math.ceil(c.wide))).toList();
     }
 
+    /** Everything to be brushed out in the ruins within so many blocks, for tests. */
+    public List<Buried> finds(int x, int z, int reach) { return near(x - reach, z - reach, x + reach, z + reach).stream().flatMap(c -> c.uncovered(known).stream()).toList(); }
+
     /** A ruin worth a mark on a map, by what it is, with the ground in its middle. */
     public record Known(String kind, int x, int y, int z) {}
 
@@ -436,7 +441,12 @@ public final class EarthCastles implements Built {
 
     BlockState ground(boolean close, int x, int z) {
         for (Ruin c : over(close, x, z, x, z)) {
-            BlockState state = c.cover(x, z);
+            BlockState state = close ? Buried.patch(c.shown(known), noise, x, z) : null;
+            Masonry pit = close && state == null ? c.filled(known) : null;
+            if (pit != null) state = pit.get(x, c.dug(x, z), z);
+            // Sunk a little: nothing grows over it.
+            if (state != null && state.isAir()) state = net.minecraft.world.level.block.Blocks.GRAVEL.defaultBlockState();
+            if (state == null) state = c.cover(x, z);
             if (state != null) return state;
         }
         return null;
@@ -464,7 +474,13 @@ public final class EarthCastles implements Built {
     @Override public boolean covers(int x, int z) { return built(x, z); }
 
     @Override public void place(LevelChunkSection section, int cx, int cy, int cz, List<CompoundTag> blockEntities, List<CompoundTag> entities) {
-        for (Ruin c : over(cx << 4, cz << 4, (cx << 4) + 15, (cz << 4) + 15)) { c.place(section, cx, cy, cz, blockEntities); c.beings(cx, cy, cz, entities); }
+        for (Ruin c : over(cx << 4, cz << 4, (cx << 4) + 15, (cz << 4) + 15)) {
+            c.place(section, cx, cy, cz, blockEntities);
+            c.beings(cx, cy, cz, entities);
+            if (c.filled(known) != null) c.filled(known).place(section, cx, cy, cz, blockEntities);
+            if (!c.finds(known).isEmpty()) Buried.spread(c.floors(known), noise, section, cx, cy, cz);
+            if (!c.finds(known).isEmpty()) Buried.lay(c.uncovered(known), noise, section, cx, cy, cz, blockEntities);
+        }
     }
 
     @Override public int farthest() { return FARTHEST; }

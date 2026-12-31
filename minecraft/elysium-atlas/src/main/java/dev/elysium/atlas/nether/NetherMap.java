@@ -29,6 +29,8 @@ public final class NetherMap {
         InputStream lines() throws IOException;
         /** The hanging cities, as bake/bake_nether_cities.py writes them. */
         InputStream cities() throws IOException;
+        /** What lies above each part of the Nether, as experiments/earth/bake/bake_nether_land.py writes it, or null. */
+        default InputStream land() throws IOException { return null; }
     }
 
     private static volatile NetherMap instance;
@@ -45,9 +47,10 @@ public final class NetherMap {
         overworld = world;
         instance = null;
         IceLine.clear();
+        NetherLand.clear();
         HangingCities.clear();
-        for (Runnable forget : java.util.List.<Runnable>of(StarCaverns.get()::clear, AlphaIslands.get()::clear, SporeFields.get()::clear,
-                FoldedGrounds.get()::clear, GreatRoots.get()::clear, SlagFields.get()::clear, SlagFeature::clear)) forget.run();
+        for (Runnable forget : java.util.List.<Runnable>of(AlphaIslands.get()::clear, SporeFields.get()::clear,
+                FoldedGrounds.get()::clear, GreatRoots.get()::clear, SlagFields.get()::clear, SlagFeature::clear, SporeFieldFeature::clear)) forget.run();
     }
 
     private final int width, height;

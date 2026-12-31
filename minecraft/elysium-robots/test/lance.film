@@ -1,0 +1,13 @@
+# The moment a sentinel fires, from beside whoever it fires at, and from behind it.
+hud off
+do gamemode spectator @a
+do gamerule spawn_mobs false
+do gamerule advance_time false
+do time set 3000
+hills 4 1.6
+wait 60
+cam -30 -52 -5 -10 -56 3
+put sentinel elysium_robots:sentinel -25.5 0.5 -90
+put prey minecraft:villager 4.5 4.5 90 noai tough
+wait 45
+reel lance 130 1
