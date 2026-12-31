@@ -3,7 +3,7 @@ import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).resolve().par
 from etn import *; import shapely, math
 from shapely.geometry import LineString, Point
 from shapely.ops import substring
-MERGE=22; SHORT=160
+MERGE=22; SHORT=160; CROSS=130   # a stretch this short beside another line is only a crossing
 def load(cells):
     ways={}; marks=set()
     for cx,cz in cells:
@@ -52,7 +52,11 @@ def routes(lines):
         near=[c for c in chosen if c.distance(l)<MERGE]
         if near:
             rest=l.difference(shapely.union_all([c.buffer(MERGE) for c in near]))
-            parts=[g for g in getattr(rest,'geoms',[rest]) if g.length>=SHORT]
+            spans=sorted(sorted((l.project(Point(g.coords[0])),l.project(Point(g.coords[-1])))) for g in getattr(rest,'geoms',[rest]) if g.length>0); joined=[]
+            for a,b in spans:
+                if joined and a-joined[-1][1]<CROSS: joined[-1][1]=b
+                else: joined.append([a,b])
+            parts=[substring(l,a,b) for a,b in joined if b-a>=SHORT]
             if len(parts)!=1 or parts[0].length<l.length-1: todo+=parts; continue
         chosen.append(l)
     return chosen

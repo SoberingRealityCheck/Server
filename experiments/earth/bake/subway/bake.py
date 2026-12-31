@@ -3,6 +3,7 @@ import json,gzip,subprocess,time,os
 from multiprocessing import Pool
 from route import *; import lines as L
 from scipy.spatial import cKDTree
+SEA,DROWNED=12,14   # a street deeper under water has no station: Exits builds no island there
 RUN,HALL=12,19      # least metres from the street down to the track bed
 def lay_one(a):
     k,coords,marks=a; l=smooth(LineString(coords)); st=sorted(l.project(Point(m)) for m in marks if l.distance(Point(m))<40); keep=[]
@@ -79,8 +80,11 @@ if __name__=='__main__':
     out=sys.argv[1]; J0=json.load(open(sys.argv[2])); box=[float(v) for v in sys.argv[3].split(',')] if len(sys.argv)>3 else None
     R=J0['routes']
     if box: R=[[p for p in r if box[0]<p[0]<box[2] and box[1]<p[1]<box[3]] for r in R]; R=[r for r in R if len(r)>1]
-    t=time.time()
-    with Pool(4) as pool: laid=pool.map(lay_one,[(k,r,J0['marks']) for k,r in enumerate(R)],chunksize=1)
+    t=time.time(); whose={k:[] for k in range(len(R))}; ways=[LineString(r) for r in R]
+    for m in J0['marks']:       # where lines cross, the longest has the station
+        near=[k for k,w in enumerate(ways) if w.distance(Point(m))<40]
+        if near: whose[max(near,key=lambda k:ways[k].length)].append(m)
+    with Pool(4) as pool: laid=pool.map(lay_one,[(k,r,whose[k]) for k,r in enumerate(R)],chunksize=1)
     print('laid',f'{time.time()-t:.0f}s','stations',sum(a[2] for a in laid),'lost',sum(a[3] for a in laid),flush=True)
     todo=[(k,part,pieces(*part)) for k,parts,_,_ in laid for part in parts]; todo.sort(key=lambda r:-sum(len(p['p']) for p in r[2]))
     pts=[]; 
@@ -99,7 +103,7 @@ if __name__=='__main__':
             if r: hz=max(4*abs(r),8); a=(p['n']-hz)//2; mv+=[('S',a),('R',r,hz),('S',p['n']-hz-a)]
             elif p['c']=='S' and mv and mv[-1][0]=='S': mv[-1]=('S',mv[-1][1]+p['n'])
             else: mv.append((p['c'],p['n']))
-            if p.get('st'):
+            if p.get('st') and np.median(p['g'])>=SEA-DROWNED:
                 c=(p['p'][0]+p['p'][-1])/2; st.append([int(np.floor(c[0])),int(np.floor(c[1])),0 if p['h']%4==0 else 1,int(v),p['st'],round(float(np.median(p['g']))-int(v),1)])
         res.append(dict(line=k,start=[int(v) for v in part[0]]+[int(y[0])],moves=mv,stations=st))
     ds=[s[5] for r in res for s in r['stations']]; dd=np.concatenate([p['g']-0 for _,_,ps in todo for p in ps])

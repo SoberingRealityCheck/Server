@@ -20,8 +20,8 @@ final class Exits {
     static final int REACH = 110, SIZE = 2 * REACH + 1, SLOT = 8;
     /** The most steps a flight has. */
     private static final int LONGEST = 60;
-    /** How deep the water in a street may be for an island. */
-    private static final int DEEPEST = 5;
+    /** How deep the water in a street may be for an island, and where a station would have no other way up. */
+    private static final int DEEPEST = 5, DROWNED = 15;
     static final int SIDEWALK = 0, BUILDING = 1, GROUND = 2;
 
     /**
@@ -54,8 +54,12 @@ final class Exits {
     void plan() {
         plan(false);
         // Where the streets leave too few places, any open ground will do, and closer together.
-        if (flights.stream().filter(f -> f.kind != BUILDING).count() < 2) { flights.clear(); plan(true); }
+        if (few()) { flights.clear(); plan(true); }
+        if (few()) { deepest = DROWNED; flights.clear(); plan(true); }
     }
+
+    private boolean few() { return flights.stream().filter(f -> f.kind != BUILDING).count() < 2; }
+    private int deepest = DEEPEST;
 
     private void plan(boolean anywhere) {
         for (int n = 0; n < shut.length; n++) {
@@ -179,7 +183,7 @@ final class Exits {
                     if (worth < 0) continue;
                     int ground = land.surfaceY(x, z), sea = land.waterY(x, z);
                     boolean wet = sea != Towns.NOTHING;
-                    if (wet && (kind == BUILDING || sea - ground > DEEPEST)) continue;
+                    if (wet && (kind == BUILDING || sea - ground > deepest)) continue;
                     int top = wet ? sea + 1 : ground, steps = top + 1 - level;
                     if (steps < 5 || steps > LONGEST || wet && ground - level < 5) continue;
                     if (level(x, z, dir, ground, steps, wet)) found.add(new Mouth(x, z, dir, kind, top, worth - (kind == GROUND ? 40 : 0) - (wet ? 30 : 0) + 6 * noise.hash(x, z, 573), sea));
