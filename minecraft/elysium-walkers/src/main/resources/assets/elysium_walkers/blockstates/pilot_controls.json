@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "elysium_walkers:block/pilot_controls",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "elysium_walkers:block/pilot_controls",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "elysium_walkers:block/pilot_controls",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "elysium_walkers:block/pilot_controls",
+      "y": 270
+    }
+  }
+}
