@@ -26,7 +26,7 @@ import net.minecraft.world.phys.AABB;
 /**
  * Carbon Leather, the late upgrade of Tattered Leather. Its numbers and the mask's and trousers' help in water are
  * components on the recipes (tools/gen_data.py). Here: the pauldron's bracers grip a wall (sneak in the air), and the
- * boots run along one (sprint at it) and kick off one (jump in the air). The player's own game moves them
+ * boots run along one (sprint beside it, holding toward it) and kick off one (jump in the air). The player's own game moves them
  * (client/Walls); the server spares them the fall and lets others hear it.
  */
 public final class CarbonLeather {

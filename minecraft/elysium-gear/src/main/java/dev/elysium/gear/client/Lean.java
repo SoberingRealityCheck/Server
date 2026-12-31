@@ -10,10 +10,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector2f;
 
-/** Wall runners lean: feet to the wall, head away from it. The runner's own view tips the same way, but less. */
+/** Wall runners lean: feet to the wall, head away from it. Their own view stays level: Clay found a tipped one disorienting. */
 public final class Lean {
     /** Degrees, at full lean. */
-    public static final float BODY = 22, VIEW = 7;
+    public static final float BODY = 22;
     private static final float EASE = 0.3F;
 
     /** Which way the head goes, on x and z, up to length 1. */

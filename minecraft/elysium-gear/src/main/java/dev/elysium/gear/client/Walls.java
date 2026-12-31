@@ -9,7 +9,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.phys.Vec3;
 
-/** Carbon Leather on walls: sprint at one to run along it, jump in the air to kick off it, sneak in the air to grip it. Blocks and ticks. */
+/** Carbon Leather on walls: sprint beside one, holding left or right into it, to run along it; jump in the air to kick off it, sneak in the air to grip it. Blocks and ticks. */
 public final class Walls {
     /** Speed up and away from the wall. Up is a little more than a jump's 0.42; running speed along the wall is kept. */
     private static final double UP = 0.5, AWAY = 0.36, KEYS = 0.06;
@@ -20,15 +20,12 @@ public final class Walls {
     private static final int REST = 5;
     /**
      * A run lasts RUN ticks, about 12 blocks, easing from RISE to SINK: up a little, over, and down. PACE is that of
-     * sprint-jumping; faster arrivals bleed down to it. Only a kick or footing gives a fresh run. GAP carries it over a window.
+     * sprint-jumping; faster arrivals bleed down to it. Only a kick or footing gives a fresh run. GAP carries it over a window or a slip of the finger.
      */
     private static final int RUN = 35, GAP = 3, STRIDE = 4;
     private static final double PACE = 0.36, RISE = 0.12, SINK = -0.2, SLOWEST = 0.1;
-    /**
-     * How far you must lean into the wall to start, so that sprinting down a corridor doesn't: from about 6 to
-     * 65 degrees. Flying in off a kick is lean enough.
-     */
-    private static final double LEAN = 0.1, HEAD_ON = 0.9;
+    /** How nearly you must face along the wall, and hold A or D into it: up to about 70 degrees off. */
+    private static final double FACING = 0.35;
 
     private static Direction last;
     private static boolean jumpWas, kicked;
@@ -98,6 +95,8 @@ public final class Walls {
     private static void kick(LocalPlayer p, Direction side) {
         Vec3 v = p.getDeltaMovement(), keys = Reel.wish(p).scale(KEYS);
         boolean x = side.getStepX() != 0;
+        keys = x ? new Vec3(Math.max(0, -keys.x * side.getStepX()) * -side.getStepX(), 0, keys.z)      // still holding into it costs nothing
+                : new Vec3(keys.x, 0, Math.max(0, -keys.z * side.getStepZ()) * -side.getStepZ());
         p.setDeltaMovement((x ? -side.getStepX() * AWAY : v.x) + keys.x, UP, (x ? v.z : -side.getStepZ() * AWAY) + keys.z);
         last = side;
         if (on != null) p.setSprinting(true);
@@ -110,20 +109,20 @@ public final class Walls {
     }
 
     private static void run(LocalPlayer p) {
-        Vec3 v = p.getDeltaMovement(), wish = Reel.wish(p);
-        if (on == null) start(p, v, wish);
+        Vec3 v = p.getDeltaMovement(), look = Vec3.directionFromRotation(0, p.getYRot());
+        if (on == null) start(p, v, look);
         if (on == null) return;
         boolean x = on.getStepX() != 0;
-        double speed = way * (x ? v.z : v.x), ahead = way * (x ? wish.z : wish.x);
-        gap = CarbonLeather.wall(p, on) ? 0 : gap + 1;
-        if (++run > RUN || gap > GAP || speed < SLOWEST || ahead < 0.3 || into(wish, on) < -0.5) {
+        double speed = way * (x ? v.z : v.x), ahead = way * (x ? look.z : look.x);
+        gap = CarbonLeather.wall(p, on) && held(p, look, on) ? 0 : gap + 1;
+        if (++run > RUN || gap > GAP || speed < SLOWEST || ahead < FACING || !p.input.keyPresses.forward()) {
             on = null;
             return;
         }
         speed += (PACE - speed) * (speed < PACE ? 0.2 : 0.04);
         rise += (RISE + (SINK - RISE) * run / RUN - rise) * 0.3;
         // keep the wall near, but never press on it: pressed in, you'd catch on a window's far edge
-        double in = gap == 0 && !CarbonLeather.wall(p, on, 0.04) ? 0.03 : -0.01;
+        double in = gap == 0 && !CarbonLeather.wall(p, on, 0.04) ? 0.03 : -0.02;
         p.setDeltaMovement(x ? on.getStepX() * in : way * speed, rise, x ? way * speed : on.getStepZ() * in);
         if (run % STRIDE == 1) {
             ClientPlayNetworking.send(new CarbonLeather.StepPayload());
@@ -131,13 +130,12 @@ public final class Walls {
         }
     }
 
-    private static void start(LocalPlayer p, Vec3 v, Vec3 wish) {
+    private static void start(LocalPlayer p, Vec3 v, Vec3 look) {
         if (!sprinted || air <= 2 || rest > 0 || run >= RUN || v.y < -TOO_FAST || !p.input.keyPresses.forward()) return;
         for (Direction d : Direction.Plane.HORIZONTAL) {
-            double lean = into(wish, d);
-            if (d == last || lean < (last == null ? LEAN : -LEAN) || lean > HEAD_ON || !CarbonLeather.wall(p, d)) continue;
+            if (d == last || !held(p, look, d) || !CarbonLeather.wall(p, d)) continue;
             boolean x = d.getStepX() != 0;
-            way = (x ? wish.z : wish.x) > 0 ? 1 : -1;
+            way = (x ? look.z : look.x) > 0 ? 1 : -1;
             if (way * (x ? v.z : v.x) < SLOWEST) continue;
             on = d;
             gap = 0;
@@ -146,7 +144,12 @@ public final class Walls {
         }
     }
 
-    private static double into(Vec3 wish, Direction side) { return wish.x * side.getStepX() + wish.z * side.getStepZ(); }
+    /** Is left or right, whichever points at this wall, held down? */
+    private static boolean held(LocalPlayer p, Vec3 look, Direction side) {
+        var keys = p.input.keyPresses;
+        double left = look.z * side.getStepX() - look.x * side.getStepZ();
+        return left > FACING ? keys.left() && !keys.right() : left < -FACING && keys.right() && !keys.left();
+    }
 
     private static void grip(LocalPlayer p) {
         Vec3 v = p.getDeltaMovement();

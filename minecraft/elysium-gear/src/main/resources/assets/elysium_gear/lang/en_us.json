@@ -27,9 +27,10 @@
   "item.elysium_gear.carbon_leather_trousers": "Carbon Leather Trousers",
   "item.elysium_gear.carbon_leather_trousers.lore1": "Wade and swim faster.",
   "item.elysium_gear.carbon_leather_boots": "Carbon Leather Boots",
-  "item.elysium_gear.carbon_leather_boots.lore1": "Sprint at a wall to run along it.",
-  "item.elysium_gear.carbon_leather_boots.lore2": "Jump in the air to kick off a wall.",
-  "item.elysium_gear.carbon_leather_boots.lore3": "Never the same wall twice in a row.",
+  "item.elysium_gear.carbon_leather_boots.lore1": "Sprint in the air beside a wall and hold",
+  "item.elysium_gear.carbon_leather_boots.lore2": "toward it to run along it.",
+  "item.elysium_gear.carbon_leather_boots.lore3": "Jump in the air to kick off a wall.",
+  "item.elysium_gear.carbon_leather_boots.lore4": "Never the same wall twice in a row.",
   "message.elysium_gear.shield_down": "Force shield spent",
   "message.elysium_gear.shield_ready": "Force shield ready"
 }
