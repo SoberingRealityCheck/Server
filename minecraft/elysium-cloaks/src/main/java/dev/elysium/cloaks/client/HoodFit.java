@@ -9,6 +9,7 @@ import net.minecraft.world.item.equipment.Equippable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.BitSet;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
@@ -16,12 +17,15 @@ import java.util.Map;
 /**
  * How big a raised hood is over what its wearer has on their head, in the head's model pixels: the smallest that covers it.
  * Side is half its width, ahead and behind its depth from the middle of the head. In front its roof is top high as far out as
- * ridge, then slants down to eave at the sides; at the back it all lies fall lower, and reaches nape below the neck. The face and what stands before it stay open.
+ * ridge, then slants down to eave at the sides; at the back it all lies fall lower, and reaches nape below the neck. The front of
+ * the helmet stays open: out is how far it stands before the middle of the head, chin how far it reaches below the neck, and face the
+ * dots it takes up seen from ahead, in rows of 16 from 14 above the neck down.
  */
-record HoodFit(float side, float ahead, float behind, float top, float ridge, float eave, float fall, float nape) {
-    static final HoodFit BARE = new HoodFit(5, 5.4F, 5, 9, 5, 9, 0, 0.4F);
+record HoodFit(float side, float ahead, float behind, float top, float ridge, float eave, float fall, float nape,
+               float out, float chin, BitSet face) {
+    static final HoodFit BARE = new HoodFit(5, 5.4F, 5, 9, 5, 9, 0, 0.4F, 4.3F, 0.1F, new BitSet());
     /** Armour that isn't ours keeps to the game's own helmet. */
-    private static final HoodFit PLAIN = new HoodFit(5.5F, 5.75F, 5.5F, 9.5F, 5.5F, 9.5F, 0, 0.4F);
+    private static final HoodFit PLAIN = new HoodFit(5.5F, 5.75F, 5.5F, 9.5F, 5.5F, 9.5F, 0, 0.4F, 5.1F, 1, new BitSet());
     /** Air between the helmet and the cloth. */
     private static final float ROOM = 0.15F;
     private static final boolean OURS = FabricLoader.getInstance().isModLoaded("elysium_armor");
@@ -46,14 +50,13 @@ record HoodFit(float side, float ahead, float behind, float top, float ridge, fl
             ArmorModels.Shape shape = ArmorModels.of(worn.assetId().get().identifier());
             Map<ArmorModels.Part, float[]> parts = shape == null ? null : shape.pieces().get(EquipmentSlot.HEAD);
             float[] faces = parts == null ? null : parts.get(ArmorModels.Part.HEAD);
-            return faces == null ? null : KNOWN.computeIfAbsent(faces, f -> around(points(faces, ArmorModels.FACE)));
+            return faces == null ? null : KNOWN.computeIfAbsent(faces, f -> around(points(faces, ArmorModels.FACE, 6), front(points(faces, ArmorModels.FACE, 20))));
         }
     }
 
-    /** Points about a pixel apart over every face, as distance from the middle, height above the neck and distance back. */
-    static List<float[]> points(float[] faces, int size) {
+    /** So many points each way over every face, as distance from the middle, height above the neck and distance back. */
+    static List<float[]> points(float[] faces, int size, int n) {
         List<float[]> all = new ArrayList<>();
-        int n = 6;
         for (int f = 0; f < faces.length; f += size) {
             for (int i = 0; i <= n; i++) for (int j = 0; j <= n; j++) {
                 float s = i / (float) n, t = j / (float) n;
@@ -69,7 +72,33 @@ record HoodFit(float side, float ahead, float behind, float top, float ridge, fl
         return all;
     }
 
-    static HoodFit around(List<float[]> helmet) {
+    /** Its front, as the dots it covers. */
+    static BitSet front(List<float[]> helmet) {
+        BitSet face = new BitSet();
+        for (float[] p : helmet) {
+            int y = (int) Math.floor(14 - p[1]), x = (int) p[0];
+            if (p[2] > -4.2F || y < 0 || x > 7) continue;
+            face.set(y * 16 + 8 + x);
+            face.set(y * 16 + 7 - x);
+        }
+        return face;
+    }
+
+    /** Whether the helmet's front shows anywhere between two corners, given across and down from the neck. */
+    boolean shows(float x0, float y0, float x1, float y1) {
+        for (int y = Math.max(0, (int) Math.floor(y0 + 14.05F)); y < y1 + 13.95F; y++) {
+            for (int x = Math.max(0, (int) Math.floor(x0 + 8.05F)); x < Math.min(16, x1 + 7.95F); x++) if (face.get(y * 16 + x)) return true;
+        }
+        return false;
+    }
+
+    static HoodFit around(List<float[]> helmet, BitSet face) {
+        float out = BARE.out, chin = BARE.chin;
+        for (float[] p : helmet) {
+            if (p[2] > -3) continue;
+            chin = Math.max(chin, -p[1]);
+            if (p[1] < 6) out = Math.max(out, -p[2]);
+        }
         float side = 5, ahead = BARE.ahead, behind = 5, nape = BARE.nape;
         for (float[] p : helmet) {
             if (p[2] > 3) {                                       // cloth or fur hanging behind
@@ -105,7 +134,7 @@ record HoodFit(float side, float ahead, float behind, float top, float ridge, fl
                 float size = ridge * top + (side - ridge) * (top + eave) / 2 - side * fall / 2 + fall * 0.5F;
                 if (size < least) {
                     least = size;
-                    best = new HoodFit(side, ahead, behind, top, ridge, ridge == side ? top : up(eave), fall, nape);
+                    best = new HoodFit(side, ahead, behind, top, ridge, ridge == side ? top : up(eave), fall, nape, out, chin, face);
                 }
             }
         }

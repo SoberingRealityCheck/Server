@@ -78,21 +78,51 @@ final class Shape {
     private void cloak(boolean hoodUp, HoodFit fit) {
         float edge = back(), g = grow * 0.7F;
         row(new float[]{6.1F, 0, -4.6F}, new int[]{7, 7, 4}, edge, 1, 15.8F, 0.7F);
-        row(new float[]{6.2F, 0, -3.9F}, new int[]{7, 7, 3}, front(), -1, 8.5F, 0.9F);
-        yoke(side, 9.3F + grow, edge);
         beside(side, 11, 15);
-        // the free shoulder: only the edge of the cloth, lying close to the neck
-        yoke(-side, 5.6F, edge);
-        // folds round the neck, tilted towards the covered shoulder, that join the hood to the rest
-        box(side * 0.6F, 0.2F - g, 0.2F, 11 + grow, 3, 9 + 2 * grow, 0.12F, 0, side * 0.16F, Panel.Kind.ROLL);
+        // the front hangs from below the chin, and the shoulder begins beside the hood, so that the face can turn freely
+        float neck = neck(fit), beside = fit.side() + 0.2F;
+        hang(beside, 9.7F, shoulder(7), 10, 1.1F);
+        hang(-3.5F, beside, neck, 10, 1.1F);
+        hang(-5.4F, -2.4F, neck, 10, 1.1F);
+        slope(side, beside, 9.3F + grow, edge);
+        gathered(fit, hoodUp);
         if (hoodUp) {
             hood(fit);
             box(side * 0.4F, -0.8F - g, 3.6F + grow * 0.6F, 9, 3, 3, -0.4F, 0, side * 0.08F, Panel.Kind.ROLL);
         } else {
-            box(side * 0.3F, -1.3F - g, 0.4F, 10, 2, 9 + grow, 0.05F, 0, -side * 0.08F, Panel.Kind.ROLL);
-            box(side * 0.5F, 0.8F - g, 5 + grow, 9, 3, 3, -0.45F, 0, side * 0.1F, Panel.Kind.ROLL);
-            box(side, 3 - g, 5 + grow, 6, 3, 2, -0.2F, 0, side * -0.14F, Panel.Kind.ROLL);
+            // the hood in a heap behind the neck, clear of whatever hangs from the helmet
+            float z = Math.max(4.8F + grow, fit.behind() + 1.5F);
+            box(side * 0.3F, 0.6F - g, z, 10, 3, 3, -0.3F, 0, side * 0.1F, Panel.Kind.ROLL);
+            box(side * 0.4F, 3 - g, z, 8.6F, 3, 2, -0.2F, 0, side * -0.14F, Panel.Kind.ROLL);
         }
+    }
+
+    /** Where the cloth in front of a cloak begins: below the helmet. */
+    private static float neck(HoodFit fit) { return Math.max(1.5F, fit.chin() + 0.3F); }
+
+    /**
+     * How far down the cloth in front is tucked away under the chin of a head bent forward and turned so far against the body:
+     * the helmet's corners reach furthest.
+     */
+    float tucked(HoodFit fit, float bent, float turned) {
+        if (bent <= 0) return 0;
+        float reach = fit.out() * (float) Math.cos(turned) + 4.5F * (float) Math.abs(Math.sin(turned));
+        return Math.max(0, (fit.chin() + 0.4F) * (float) Math.cos(bent) + reach * (float) Math.sin(bent) - neck(fit));
+    }
+
+    /** How far forward the band under the chin slides over the chest, rather than into it, when the head bends. */
+    float slid(HoodFit fit, float bent) {
+        if (bent <= 0) return 0;
+        float s = (float) Math.sin(bent), in = front() + 0.7F - fit.ahead() * (float) Math.cos(bent) + (fit.chin() + 2.3F) * s;
+        return Math.clamp(in, 0, 6 * s);
+    }
+
+    /** A strip in front between two distances from the middle, towards the low side, from any height; its hem is where a row's would be. */
+    private void hang(float x0, float x1, float y, float middle, float slant) {
+        int wide = Math.round(x1 - x0);
+        float x = side * (x0 + x1) / 2, w = wide / 2F, up = y - shoulder(2);
+        add(new Vector3f(x, y, -front()), new Vector3f(1, 0, 0), new Vector3f(0, 0, -1), wide,
+                Math.max(2, middle + slant * side * (x - w) - up), Math.max(2, middle + slant * side * (x + w) - up), Math.round(x - w) + 40);
     }
 
     /** A blanket worn turned: low on one side, before and behind, and slipped off the other shoulder. */
@@ -143,9 +173,11 @@ final class Shape {
     }
 
     /** One slope from the neck to the edge of a shoulder. */
-    private void yoke(int s, float reach, float edge) {
-        float up = shoulder(2), low = shoulder(reach);
-        panel(new Vector3f(s * 2, up, -front()), new Vector3f(0, 0, front() + edge), new Vector3f(s * (reach - 2), low - up, 0), new Vector3f(0, -1, 0), Panel.Kind.YOKE, false);
+    private void yoke(int s, float reach, float edge) { slope(s, 2, reach, edge); }
+
+    private void slope(int s, float from, float reach, float edge) {
+        float up = shoulder(from), low = shoulder(reach);
+        panel(new Vector3f(s * from, up, -front()), new Vector3f(0, 0, front() + edge), new Vector3f(s * (reach - from), low - up, 0), new Vector3f(0, -1, 0), Panel.Kind.YOKE, false);
     }
 
     /** Cloth wound twice round the neck, each turn tilted its own way, and the corner of it hanging in front. */
@@ -158,6 +190,17 @@ final class Shape {
         Matrix3f m = new Matrix3f().rotateX(0.1F).rotateZ(lean);
         Vector3f a = m.transform(new Vector3f(l, 0, 0)), b = m.transform(new Vector3f(0, l, 0));
         panel(new Vector3f(side * 1.4F, -1.6F - g, -4.9F - (front() - 3.3F)), a, b, new Vector3f(0, 0, -1), Panel.Kind.PLAIN, false);
+    }
+
+    /**
+     * The hood's lower edge, gathered round the neck, raised or not: in front it lies under the chin, and it turns with the head.
+     */
+    private void gathered(HoodFit fit, boolean hoodUp) {
+        float half = fit.side(), deep = hoodUp ? fit.ahead() + fit.behind() - 2 : fit.ahead();
+        int first = panels.size();
+        headBox(side * 0.2F, fit.chin() + 2.3F, 0.6F - fit.ahead(), 2 * half + 0.6F, 2.6F, 1.8F, -0.1F, 0, side * 0.11F);
+        for (Panel p : panels.subList(first, panels.size())) p.slides = true;
+        for (int s = -1; s <= 1; s += 2) headBox(s * (half + 0.55F), 1.4F, hoodUp ? 0 : -deep / 2, 1.5F, 2.6F, deep, 0, 0, 0);
     }
 
     /** Box-shaped like the head and close to it, or to the helmet on it, whose crest or ears lift the middle of the roof. */

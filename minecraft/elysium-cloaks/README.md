@@ -20,7 +20,7 @@ and rabbit's feet (food). Sculk and echo shards lie only under a few of the larg
 
 All take dye like leather armor and wash clean in a cauldron. No durability.
 
-- The cloak's hood is up, over any helmet. Right-click the cloak in the inventory with an empty cursor to lower or raise it.
+- The cloak's hood is up, over any helmet. A small button on the cloak in the back slot lowers and raises it (`client/HoodButton.java`).
 - There is one shape of each piece, low on the left so the right arm is free. The dye picks the pattern as well as the colour:
   one for each of the 16 dyes and one for undyed (`client/Pattern.java`). A mixed colour takes the pattern of the nearest dye.
 - To change or add a figure, edit its rows of `a`, `b` and `.` in `Pattern.java`; `client/Weave.java` places it on each piece.

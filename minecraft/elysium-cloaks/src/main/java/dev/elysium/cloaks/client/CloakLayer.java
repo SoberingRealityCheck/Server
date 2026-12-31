@@ -31,7 +31,7 @@ final class CloakLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     private static final int KEPT = 64;
     private record Key(Cut cut, int color, boolean hoodUp, HoodFit fit, boolean armored) {}
 
-    private record Painted(Identifier id, int width, int height, int[] strips, int[] panels, int clasp) {}
+    record Painted(Identifier id, int width, int height, int[] strips, int[] panels, int clasp) {}
 
     /** The newest pieces seen, painted. */
     private static final Map<Key, Painted> PAINTED = new LinkedHashMap<>(16, 0.75F, true) {
@@ -62,7 +62,8 @@ final class CloakLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
             Cloth.Frame f = back.cloth;
             Painted p = painted(f.cloth(), back.color);
             stack.scale(1 / 16F, 1 / 16F, 1 / 16F);
-            out.submitCustomGeometry(stack, RenderTypes.entityCutoutCull(p.id), (pose, to) -> new Sheets(pose, to, p, light, overlay).all(f));
+            float bent = f.cloth().cut == Cut.CLOAK ? getParentModel().head.xRot - getParentModel().body.xRot : 0, turned = getParentModel().head.yRot - getParentModel().body.yRot;
+            out.submitCustomGeometry(stack, RenderTypes.entityCutoutCull(p.id), (pose, to) -> new Sheets(pose, to, p, light, overlay).all(f, bent, turned));
         } else {
             boolean over = !state.chestEquipment.isEmpty();
             stack.translate(0, 0.36F, over ? 0.24F : 0.18F);
@@ -71,14 +72,22 @@ final class CloakLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
             back.folded.submit(stack, out, light, overlay, state.outlineColor);
         }
         stack.popPose();
-        if (back.cloth != null && back.cloth.cloth().hoodUp) {
+        if (back.cloth != null && back.cloth.cloth().cut == Cut.CLOAK) {
             stack.pushPose();
             getParentModel().head.translateAndRotate(stack);
             stack.scale(1 / 16F, 1 / 16F, 1 / 16F);
             Painted p = painted(back.cloth.cloth(), back.color);
-            out.submitCustomGeometry(stack, RenderTypes.entityCutoutCull(p.id), (pose, to) -> new Sheets(pose, to, p, light, overlay).stiff(back.cloth.cloth().shape, true));
+            Shape shape = back.cloth.cloth().shape;
+            Vector3f slide = slide(shape, back.cloth.cloth().fit, getParentModel().head.xRot - getParentModel().body.xRot, getParentModel().head.yRot - getParentModel().body.yRot);
+            out.submitCustomGeometry(stack, RenderTypes.entityCutoutCull(p.id), (pose, to) -> new Sheets(pose, to, p, light, overlay).stiff(shape, true, slide));
             stack.popPose();
         }
+    }
+
+    /** The way out over the chest and a little down it, as the head sees it. */
+    static Vector3f slide(Shape shape, HoodFit fit, float bent, float turned) {
+        float by = shape.slid(fit, bent);
+        return new Vector3f(0, 0.5F * by, -by).rotateY(-turned).rotateX(-bent);
     }
 
     private static Painted painted(Cloth cloth, int color) {
@@ -108,13 +117,16 @@ final class CloakLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     }
 
     /** Writes flat panels with two sides, one shade each. */
-    private record Sheets(PoseStack.Pose pose, VertexConsumer to, Painted p, int light, int overlay) {
-        void all(Cloth.Frame f) {
+    record Sheets(PoseStack.Pose pose, VertexConsumer to, Painted p, int light, int overlay) {
+        /** How far the head is bent forward and turned, which tucks the cloth away under the chin of a cloak. */
+        void all(Cloth.Frame f, float bent, float turned) {
             Shape shape = f.cloth().shape;
+            float tucked = f.cloth().cut == Cut.CLOAK ? shape.tucked(f.cloth().fit, bent, turned) : 0;
             Vector3f down = new Vector3f(), across = new Vector3f(), corner = new Vector3f(), normal = new Vector3f();
             for (int k = 0; k < shape.strips.size(); k++) {
                 Shape.Strip s = shape.strips.get(k);
                 int a = s.first, z = a + s.panels;
+                float hidden = s.out.z < 0 && s.top.y > 0 ? tucked : 0;
                 // a strip may lean sideways as a whole, but its panels all turn on hinges that lie the same way
                 down.set(f.x()[z] - f.x()[a], f.y()[z] - f.y()[a], f.z()[z] - f.z()[a]).normalize();
                 float aside = Math.clamp(down.dot(s.across), -0.16F, 0.16F);
@@ -129,19 +141,22 @@ final class CloakLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
                     across.cross(down, normal).normalize();
                     boolean flipped = normal.dot(s.out) < 0;
                     if (flipped) normal.negate();
-                    quad(corner, wide, down, normal, flipped, p.strips[k], r * s.length, s.width, s.length);
+                    float from = Math.clamp(hidden / s.length - r, 0, 1);
+                    if (from < 1) quad(corner, wide, down, normal, flipped, p.strips[k], r * s.length, s.width, s.length, new float[]{0, from, 1, from, 1, 1, 0, 1});
                     corner.add(down);
                 }
             }
-            stiff(shape, false);
+            stiff(shape, false, null);
             if (f.cloth().cut == Cut.CAPE) clasp(f.cloth());
         }
 
-        void stiff(Shape shape, boolean onHead) {
+        /** Slide: how far the band under the chin has slid, in the frame of what it is on. */
+        void stiff(Shape shape, boolean onHead, Vector3f slide) {
             for (int k = 0; k < shape.panels.size(); k++) {
                 Panel q = shape.panels.get(k);
                 if (q.onHead != onHead || q.kind == Panel.Kind.HIDDEN) continue;
-                for (float[] part : q.parts) quad(q.corner, q.across, q.down, q.normal, q.flipped, p.panels[k], 0, q.w, q.h, part);
+                Vector3f corner = q.slides ? new Vector3f(q.corner).add(slide) : q.corner;
+                for (float[] part : q.parts) quad(corner, q.across, q.down, q.normal, q.flipped, p.panels[k], 0, q.w, q.h, part);
             }
         }
 

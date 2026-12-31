@@ -39,6 +39,9 @@ SLOT = """
 ................
 """
 
+# the hood button: an arrow the way the hood will go
+HOOD = {"raise": [".....", "..o..", ".ooo.", ".....", "....."], "lower": [".....", ".....", ".ooo.", "..o..", "....."]}
+
 
 def write(path, data):
     path = RES / path
@@ -75,6 +78,8 @@ def main():
                     "has_the_recipe": {"trigger": "minecraft:recipe_unlocked", "conditions": {"recipe": f"{ID}:{recipe}"}}},
                 "requirements": [["has_the_recipe", "has_it"]],
                 "rewards": {"recipes": [f"{ID}:{recipe}"]}})
+    lang[f"gui.{ID}.hood_lower"] = "Lower hood"
+    lang[f"gui.{ID}.hood_raise"] = "Raise hood"
     write(f"assets/{ID}/lang/en_us.json", lang)
     tag(ID, "back", ours + ["minecraft:elytra", {"id": "reliable_gliders:glider", "required": False}])
     tag(ID, "cloak_leather", ["minecraft:leather", "minecraft:rabbit_hide"])
@@ -89,6 +94,18 @@ def main():
     out = RES / f"assets/{ID}/textures/gui/sprites/container/slot/back.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     icon.save(out)
+
+    for name, art in HOOD.items():
+        for lit in (False, True):
+            b = Image.new("RGBA", (7, 7), (0, 0, 0, 255))
+            for y in range(1, 6):
+                for x in range(1, 6):
+                    edge = 0xFFFFFF if lit else 0xC6C6C6 if x == 1 or y == 1 else 0x555555 if x == 5 or y == 5 else 0x8B8B8B
+                    if lit and x > 1 and y > 1:
+                        edge = 0x5A6AA0 if x == 5 or y == 5 else 0x7E8EC4
+                    c = 0xFFFFFF if art[y - 1][x - 1] == "o" else edge
+                    b.putpixel((x, y), (c >> 16, c >> 8 & 255, c & 255, 255))
+            b.save(RES / f"assets/{ID}/textures/gui/sprites/hood_{name}{'_lit' if lit else ''}.png")
 
 
 if __name__ == "__main__":
