@@ -132,7 +132,7 @@ final class Trades {
 
     private BlockState candle() { return Blocks.CANDLE.defaultBlockState().setValue(BlockStateProperties.LIT, kept); }
 
-    /** Whoever sleeps there: one for each bed, those with a trade first, then a child or two. */
+    /** Whoever sleeps there: those with a trade first, then a child or two. Larger houses have a bed to spare, or a stranger who takes one leaves somebody without. */
     private void people() {
         String[] work = switch (h.trade()) {
             case SMITH -> new String[]{"toolsmith", "armorer", "weaponsmith"};
@@ -148,7 +148,8 @@ final class Trades {
             default -> new String[]{};
         };
         String from = of.decay.dust() > 0.45 ? "desert" : of.decay.green() > 0.5 ? "plains" : "taiga";
-        for (int n = 0; n < beds; n++) {
+        int folk = beds > 1 && h.trade() != Trade.SMITH ? beds - 1 : beds;
+        for (int n = 0; n < folk; n++) {
             CompoundTag tag = Ruin.being("villager", r), data = new CompoundTag();
             data.putString("type", "minecraft:" + from);
             data.putString("profession", "minecraft:" + (n < work.length ? work[n] : "none"));
@@ -346,8 +347,8 @@ final class Trades {
                 for (int i = 0; i < 2 * h.half() - 3; i++) if (in(2 - h.length(), back + i, 1, Blocks.BOOKSHELF.defaultBlockState()) && !gone()) in(2 - h.length(), back + i, 2, r.nextInt(3) == 0 ? facing(Blocks.CHISELED_BOOKSHELF, toHearth()) : Blocks.BOOKSHELF.defaultBlockState());
                 beds(1);
             }
-            case HOME -> { hearth(); table(-1, 0); beds(1 + r.nextInt(3)); barrels(r.nextInt(3)); if (!gone()) garden(2 + r.nextInt(2)); if (kept) in(end, 3, 1, Blocks.COMPOSTER.defaultBlockState()); }
-            case FARM -> { hearth(); table(-1, 0); beds(2); barrels(2); garden(4); heap(HAY, 3); in(end, 3, 1, Blocks.COMPOSTER.defaultBlockState()); if (kept) fold(4, r.nextBoolean() ? "cow" : "pig"); }
+            case HOME -> { hearth(); table(-1, 0); beds((kept ? 2 : 1) + r.nextInt(3)); barrels(r.nextInt(3)); if (!gone()) garden(2 + r.nextInt(2)); if (kept) in(end, 3, 1, Blocks.COMPOSTER.defaultBlockState()); }
+            case FARM -> { hearth(); table(-1, 0); beds(kept ? 3 : 2); barrels(2); garden(4); heap(HAY, 3); in(end, 3, 1, Blocks.COMPOSTER.defaultBlockState()); if (kept) fold(4, r.nextBoolean() ? "cow" : "pig"); }
             case SHEPHERD -> {
                 hearth(); beds(1); in(-3, back, 1, facing(Blocks.LOOM, toDoor()));
                 rack(Ruin.named("white_wool"));

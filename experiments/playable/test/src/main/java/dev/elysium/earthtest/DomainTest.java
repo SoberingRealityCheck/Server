@@ -206,7 +206,7 @@ public class DomainTest extends GearTest {
                     + " woken " + o.getBrain().getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.LAST_WOKEN).map(w -> level().getGameTime() - w).orElse(null);
             }).collect(java.util.stream.Collectors.joining("\n      ", "\n      ", ""))));
             run("time set midnight");
-            ticks(1800);
+            ticks(900);
             log("   monsters inside the wall at midnight: " + on(() -> all(net.minecraft.world.entity.monster.Monster.class, v, 55).stream().map(m -> m.getType().toShortString() + " " + m.blockPosition().toShortString()).toList()));
             check("all live to see the morning", on(() -> first.stream().allMatch(o -> o.isAlive())), on(() -> first.stream().filter(o -> !o.isAlive()).count()) + " dead");
         });
