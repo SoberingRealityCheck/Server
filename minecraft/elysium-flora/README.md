@@ -25,7 +25,10 @@ Trapdoors are drawn from one quarter (`mirrored`), so they match whichever side 
 
 `elysium_flora:maple_leaves` and `red_maple_leaves` (for *Acer rubrum*, so it can turn red beside gold sugar maples): maple leaves the atlas can color by region and season. Both mods' own maple leaves are red, orange or yellow all year. They drop Wilder Wild's maple saplings.
 
-- 6 px core with arms to any of the six faces. A face joins another thin log or any `#minecraft:logs` block. On placement it also joins the clicked face if that is sturdy, and the bottom joins sturdy ground.
+- 6 px core with arms to any of the six faces. A face joins, without anyone placing it, another thin log, any `#minecraft:logs` block, sturdy ground below, and whatever is fixed to that face.
+- Holds what a fence post would not: lanterns, chains, bells and hanging signs below; lanterns, torches, candles, pots, signs, banners and carpets on top; torches, signs, banners, buttons, levers, ladders and tripwire hooks on the sides. The log grows a stub to them and takes it back when they go. Mod blocks: add them to the block tags `stands_on_thin_logs` or `hangs_from_thin_logs`.
+- Planks, stone, fences, walls, panes, bars and gates join on all sides when a **player** places the log or the block. Fences, walls and panes join back, on their straight sides. Soil, sand, snow and leaves (`not_joined_by_thin_logs`) join only where the player clicked.
+- Blocks that no player placed (worldgen, a falling tree, leaf decay) never make a log reach out sideways, so trees keep their shape. Keep it so: trees stand against cliffs and ruins.
 - 128 states per block (6 faces x waterlogged), about 2k in total. No block entity, no ticking.
 - Textures are the full log's own side and top, cropped by UV. A free face shows end grain where the log runs through it (pole tips), bark otherwise.
 - Axe strips it. Burns like a log. In `#minecraft:logs` (leaves next to it do not decay; fuel; charcoal), not in `#oak_logs` etc.
@@ -128,6 +131,7 @@ Demo trees: `toned_oak` (sun cap + shade interior), `toned_aspen` (sun patches),
 - `src/main/java/dev/elysium/flora/`: `ElysiumFlora` (registration), `ThinLogBlock`, `LeafTone`, `worldgen/`, `client/` (tone colours), `mixin/` (`LeavesBlockMixin`; `client/BlockColorsMixin`, a `@WrapMethod` on `getTintSources` so the tone lands on top of the atlas's leaf tints).
 - `tools/gen_assets.py`: writes every JSON under `src/main/resources/assets` and `data` (blockstates, models, items, lang, loot, recipes, tags, test trees). Edit it, not the JSON.
 - `tools/build_trees.py`: writes the signature tree templates (`data/elysium_flora/structure/tree/`) and `tools/tree_models.json`.
+- `test/run.sh OLD_JAR WORK`: grows trees with an earlier jar, checks that they load and react the same with the new one, then places about 60 kinds of block on thin logs. About 35 s.
 - `build.sh`: plain javac like `elysium-atlas/build.sh`; writes `../overrides/mods/elysium_flora.jar`.
 
 ## To check in game
