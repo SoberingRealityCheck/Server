@@ -20,7 +20,7 @@ and rabbit's feet (food). Sculk and echo shards lie only under a few of the larg
 
 All take dye like leather armor and wash clean in a cauldron. No durability.
 
-- The cloak's hood is up, over any helmet. Right-click the cloak in the inventory with an empty cursor to lower or raise it.
+- The cloak's hood is up, over any helmet. A small button on the cloak in the back slot lowers and raises it (`client/HoodButton.java`).
 - There is one shape of each piece, low on the left so the right arm is free. The dye picks the pattern as well as the colour:
   one for each of the 16 dyes and one for undyed (`client/Pattern.java`). A mixed colour takes the pattern of the nearest dye.
 - To change or add a figure, edit its rows of `a`, `b` and `.` in `Pattern.java`; `client/Weave.java` places it on each piece.
@@ -28,7 +28,12 @@ All take dye like leather armor and wash clean in a cauldron. No durability.
   strips of two to four panels hinged end to end, moved every tick on the client (`client/Cloth.java`) by Living Wind's wind
   (`LivingWind.java`; a light breeze without that mod), only for players drawn lately and within 64 blocks.
 - Dyes are faded (`Weave.faded`); the armour's cloth uses the same colours.
-- Other mods' models: `client/CloakApi.java` (`worn`, `hoodUp`, `breeze`). Room for armor: 1.2 pixels (`Shape.ARMOR`), 2.5 at the chest, 3 behind. The hood is close to a bare head, and over a helmet leaves 2.3 at the sides and back and 3.4 on top.
+- Other mods' models: `client/CloakApi.java` (`worn`, `hoodUp`, `breeze`). Room for armor: 1.2 pixels (`Shape.ARMOR`), 2.5 at the chest, 3 behind.
+- A raised hood takes its size from the shape of the helmet under it (`client/HoodFit.java`), read from Elysium Armor: the smallest that
+  covers all of it but the face, with a peaked roof over a crest. New sets need no work here. Other helmets count as the game's own size.
+- On a mask or a visor, the scarf of the cape and the serape and the band of the cloak sit below its chin (`HoodFit.masked`, `Shape.scarf`).
+- Icons: one drawing for each piece, tinted by `client/ClothTint.java`, and one of each pattern over it, picked by `client/WeaveProperty.java`.
+- On a ship (Sable) the wearer's real speed through the air counts, and the cloth hangs calm in a closed cabin (`client/Ships.java`, `Body.java`).
 - What fits the slot: item tag `elysium_cloaks:back`.
 - Knobs: `Effects.java`, `LivingWind.SPEED`; cut and size in `Shape.java`.
 - `tools/gen_data.py` writes recipes, tags, models and names; `../tools/item_sprites.py` draws the icons.

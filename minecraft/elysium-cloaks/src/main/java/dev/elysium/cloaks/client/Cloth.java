@@ -21,7 +21,8 @@ final class Cloth {
     /** So that two people side by side do not flutter in step. */
     private final int beat;
     final Shape shape;
-    final boolean armored, hoodUp, helmet;
+    final boolean armored, hoodUp;
+    final HoodFit fit;
     private final int n;
     /** For each hinge: its strip, its row in the strip, and where it was cut to hang. */
     private final Shape.Strip[] strip;
@@ -37,13 +38,13 @@ final class Cloth {
     private double phase;
     private boolean settled;
 
-    Cloth(Cut cut, int beat, boolean armored, boolean hoodUp, boolean helmet) {
+    Cloth(Cut cut, int beat, boolean armored, boolean hoodUp, HoodFit fit) {
         this.cut = cut;
         this.beat = beat;
         this.armored = armored;
         this.hoodUp = hoodUp;
-        this.helmet = helmet;
-        shape = new Shape(cut, armored, hoodUp, helmet);
+        this.fit = fit;
+        shape = new Shape(cut, armored, hoodUp, fit);
         n = shape.points;
         strip = new Shape.Strip[n];
         row = new int[n];
