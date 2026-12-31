@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/spear_in_hand",
   "textures": {
-    "layer0": "elysium_combat:item/adamant_halberd_in_hand"
+    "layer0": "elysium_combat:item/hepatizon_halberd_in_hand"
   }
 }

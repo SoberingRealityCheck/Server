@@ -31,11 +31,17 @@ public class SpearAnimationsMixin {
         if (on > 0) pose.mulPose(Axis.XP.rotationDegrees(on * Mth.clamp(Vaulting.pitch(p.getId(), partial) + p.getViewXRot(partial), -80, 10)));
     }
 
-    /** A halberd's blow, your own view: levelled, once round the player, off to the left and back in from the right. */
+    /** A halberd's sweep, your own view: levelled, once round the player, off to the left and back in from the right. */
     @Inject(method = "firstPersonAttack", at = @At("HEAD"), cancellable = true)
     private static void elysium$sweep(float swing, PoseStack pose, int side, HumanoidArm arm, CallbackInfo ci) {
         LocalPlayer p = Minecraft.getInstance().player;
         if (p == null || swing <= 0 || !Spears.halberd(p.getMainHandItem())) return;
+        if (!Sweeping.on(p.getId())) {
+            // its stab has weight: drawn back, then thrown further forward than a spear, and slow to come back
+            float draw = Mth.sin(Mth.clamp(swing / 0.12F, 0, 1) * Mth.PI), drive = Mth.clamp((swing - 0.08F) / 0.1F, 0, 1) * Mth.clamp((1 - swing) / 0.5F, 0, 1);
+            pose.translate(-side * 0.12F * drive, 0.05F * drive, 0.25F * draw - 0.55F * drive);
+            return;
+        }
         float level = Sweeping.level(swing);
         // from where the game puts the hand, back to the eye, and round it
         pose.translate(-side * 0.56F, 0.52F, 0.72F);

@@ -21,7 +21,7 @@ public final class Spears {
         return stack.is(ItemTags.SPEARS) && stack.has(DataComponents.PIERCING_WEAPON) && stack.has(DataComponents.KINETIC_WEAPON);
     }
 
-    /** An axe on a spear's shaft: its blow goes all the way round. */
+    /** An axe on a spear's shaft: a heavy stab, and now and then a sweep all the way round ({@link Sweep}). */
     public static boolean halberd(ItemStack stack) {
         CustomData data = stack.get(DataComponents.CUSTOM_DATA);
         return data != null && is(stack) && data.copyTag().getBooleanOr(ElysiumCombat.ID + ":halberd", false);

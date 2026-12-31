@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Makes the two halberds: pictures, models, recipes. usage: halberds.py
+"""Makes the halberds: pictures, models, recipes. usage: halberds.py
 
 Colours: 1-5 metal dark to light, e f the flat of the axe, w W o shaft light to dark, b B d grip.
 The numbers in HALBERDS must match Jab.STATS.
@@ -11,15 +11,18 @@ from PIL import Image, ImageOps
 
 RES = Path(__file__).resolve().parents[1] / "src/main/resources"
 ID = "elysium_combat"
-STEEL = {"1": "322933", "2": "4c424c", "3": "7c7b7c", "4": "a4a2a4", "5": "f7f3f9", "w": "6e4023", "W": "4d2919", "o": "28190a", "b": "3a506c", "B": "487c96", "d": "2d3e54", "e": "7c7b7c", "f": "5b565b"}
-ADAMANT = {"1": "752802", "2": "9a550a", "3": "e9b115", "4": "fad64a", "5": "ffffff", "w": "3b393b", "W": "31292a", "o": "111111", "b": "9a550a", "B": "e9b115", "d": "752802", "e": "4d494d", "f": "31292a"}
+# from Matcha's spears of the same alloy
+SHAKUDO = {"1": "30212c", "2": "453040", "3": "73475a", "4": "965773", "5": "c887a3", "w": "734543", "W": "603432", "o": "231012", "b": "80654a", "B": "b29477", "d": "514539", "e": "73475a", "f": "563849"}
+HEPATIZON = {"1": "472927", "2": "553836", "3": "7f5c46", "4": "ac7b5c", "5": "c69d6e", "w": "734543", "W": "603432", "o": "231012", "b": "80654a", "B": "b29477", "d": "514539", "e": "7f5c46", "f": "6a483e"}
+ELECTRUM = {"1": "604f37", "2": "7e6848", "3": "b19a67", "4": "e1d38f", "5": "fff8c3", "w": "67442d", "W": "523809", "o": "2a1a09", "b": "907a56", "B": "ceb277", "d": "422a0f", "e": "b19a67", "f": "907a56"}
 
+COPPER = dict(base="minecraft:copper_spear", item="minecraft:stone_spear", wear=1500, repair="minecraft:copper_block")
+# the alloys that have no claymore. Each keeps what its Matcha spear has: enchantments, and hepatizon's quicker step
 HALBERDS = {
-    "steel": dict(colours=STEEL, base="minecraft:iron_spear", alloy="minecraft:resin_brick", item="minecraft:stone_spear", damage=6, speed=0.7, wear=2000,
-                  repair=["minecraft:iron_ingot"], extra={}, name={}),
-    "adamant": dict(colours=ADAMANT, base="minecraft:diamond_spear", alloy="minecraft:netherite_ingot", item="minecraft:netherite_spear", damage=7, speed=0.9, wear=4000,
-                    repair=["minecraft:diamond_block", "minecraft:netherite_scrap"], name={"color": "gold"},
-                    extra={"minecraft:stored_enchantments": {"minecraft:sharpness": 1, "minecraft:unbreaking": 2, "matcha:adamant_weapon": 1}}),
+    "shakudo": dict(COPPER, colours=SHAKUDO, alloy="minecraft:shulker_shell", damage=8, speed=0.8, name="#c96691", enchantments={"matcha:shakudo_weapon": 1}),
+    "hepatizon": dict(COPPER, colours=HEPATIZON, alloy="minecraft:phantom_membrane", damage=8, speed=0.9, name="#ac7b5c", enchantments={"minecraft:lunge": 3}, step=0.0105),
+    "electrum": dict(colours=ELECTRUM, base="minecraft:diamond_spear", alloy="minecraft:heart_of_the_sea", item="minecraft:netherite_spear", damage=9, speed=0.9, wear=3000,
+                     repair="minecraft:diamond_block", name="yellow", enchantments={"minecraft:smite": 4, "minecraft:looting": 2, "matcha:warding_2": 1}),
 }
 
 
@@ -74,19 +77,21 @@ def main():
         put(f"assets/{ID}/items/{name}.json", {"model": {"type": "minecraft:select", "property": "minecraft:display_context",
             "cases": [{"when": ["gui", "ground", "fixed", "on_shelf"], "model": model(name)}], "fallback": model(f"{name}_in_hand")}, "swap_animation_scale": 1.95})
         modifier = lambda what, much: {"type": f"minecraft:{what}", "id": what, "amount": round(much, 2), "operation": "add_value", "slot": "mainhand"}
-        repair = [line(("item." if "block" not in r else "block.") + r.replace(":", ".")) for r in h["repair"]]
+        step = h.get("step")
         # as Matcha makes its claymores: a base-metal weapon, an alloy and the template
         put(f"data/{ID}/recipe/{name}.json", {"type": "minecraft:smithing_transform", "template": "minecraft:netherite_upgrade_smithing_template",
             "base": h["base"], "addition": h["alloy"], "result": {"id": h["item"], "components": {
-                "minecraft:max_damage": h["wear"], "minecraft:item_name": {"translate": f"item.{ID}.{name}", **h["name"]}, "minecraft:item_model": f"{ID}:{name}",
-                "minecraft:attribute_modifiers": [modifier("attack_damage", h["damage"] - 1), modifier("attack_speed", h["speed"] - 4)],
+                "minecraft:max_damage": h["wear"], "minecraft:item_name": {"translate": f"item.{ID}.{name}", "color": h["name"]}, "minecraft:item_model": f"{ID}:{name}",
+                "minecraft:attribute_modifiers": [modifier("attack_damage", h["damage"] - 1), modifier("attack_speed", h["speed"] - 4),
+                                                  *([{**modifier("movement_speed", 0), "id": name, "amount": step}] if step else [])],
                 "minecraft:lore": [line("desc.kleispack.attack_damage", str(h["damage"]), colour="dark_green"), line("desc.kleispack.cooldown", str(h["speed"]), colour="dark_green"),
-                                   line("desc.kleispack.repaired_with", colour="gray"), *repair],
-                "minecraft:tooltip_display": {"hidden_components": ["minecraft:attribute_modifiers"]}, "minecraft:repairable": {"items": h["repair"]},
+                                   *([line("desc.kleispack.speed_attribute", "+0.01", colour="dark_green")] if step else []),
+                                   line("desc.kleispack.repaired_with", colour="gray"), line("block." + h["repair"].replace(":", "."))],
+                "minecraft:tooltip_display": {"hidden_components": ["minecraft:attribute_modifiers"]}, "minecraft:repairable": {"items": [h["repair"]]},
                 "minecraft:enchantment_glint_override": False,
                 # no shove of its own: that goes the way you face, and would pull those behind you through you
-                "minecraft:piercing_weapon": {"deals_knockback": False, "dismounts": True, "sound": "minecraft:entity.player.attack.sweep", "hit_sound": "minecraft:item.spear.hit"},
-                "minecraft:custom_data": {f"{ID}:halberd": True, **({"has_intrinsic_enchants": 1, "version": 1} if h["extra"] else {})}, **h["extra"]}}})
+                "minecraft:piercing_weapon": {"deals_knockback": False, "dismounts": True, "sound": "minecraft:item.spear.attack", "hit_sound": "minecraft:item.spear.hit"},
+                "minecraft:custom_data": {f"{ID}:halberd": True, "has_intrinsic_enchants": 1, "version": 1}, "minecraft:stored_enchantments": h["enchantments"]}}})
 
 
 if __name__ == "__main__":

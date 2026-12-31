@@ -2,6 +2,7 @@ package dev.elysium.combat.mixin;
 
 import dev.elysium.combat.Jab;
 import dev.elysium.combat.Spears;
+import dev.elysium.combat.Sweep;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -9,6 +10,7 @@ import net.minecraft.world.item.component.AttackRange;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(LivingEntity.class)
@@ -18,6 +20,12 @@ public abstract class LivingEntityMixin {
     private void elysium$reach(ItemStack weapon, CallbackInfoReturnable<AttackRange> cir) {
         LivingEntity self = (LivingEntity) (Object) this;
         if (self instanceof Player && !self.isUsingItem() && Spears.is(weapon)) cir.setReturnValue(Jab.range(cir.getReturnValue()));
+    }
+
+    /** A sweep keeps its feet: Lunge is for the stab. */
+    @Inject(method = "postPiercingAttack", at = @At("HEAD"), cancellable = true)
+    private void elysium$stand(CallbackInfo ci) {
+        if ((LivingEntity) (Object) this instanceof Player p && Sweep.striking(p)) ci.cancel();
     }
 
     /** The jab's motion never outlasts its cooldown, now that players jab faster than the item says. */

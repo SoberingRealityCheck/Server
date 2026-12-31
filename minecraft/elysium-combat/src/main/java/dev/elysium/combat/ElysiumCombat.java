@@ -3,7 +3,9 @@ package dev.elysium.combat;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -20,6 +22,8 @@ public final class ElysiumCombat implements ModInitializer {
         Jab.register();
 
         PayloadTypeRegistry.serverboundPlay().register(VaultPayload.TYPE, VaultPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(SweepSeenPayload.TYPE, SweepSeenPayload.CODEC);
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> Sweep.forgetServer(handler.getPlayer().getUUID()));
         PayloadTypeRegistry.clientboundPlay().register(VaultSeenPayload.TYPE, VaultSeenPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(VaultPayload.TYPE, (payload, context) -> vault(context.player(), payload));
     }
@@ -32,9 +36,13 @@ public final class ElysiumCombat implements ModInitializer {
         p.setIgnoreFallDamageFromCurrentImpulse(true, p.position());
         p.getUseItem().hurtAndBreak(1, p, p.getUsedItemHand());
         p.level().playSound(p, p.getX(), p.getY(), p.getZ(), SoundEvents.SPEAR_WOOD_HIT, SoundSource.PLAYERS, 1, 0.7F);
-        VaultSeenPayload seen = new VaultSeenPayload(p.getId(), payload.plant());
+        show(p, new VaultSeenPayload(p.getId(), payload.plant()));
+    }
+
+    /** To everyone else who can see this player. */
+    public static void show(ServerPlayer p, CustomPacketPayload what) {
         for (ServerPlayer other : PlayerLookup.tracking(p)) {
-            if (other != p && ServerPlayNetworking.canSend(other, VaultSeenPayload.TYPE)) ServerPlayNetworking.send(other, seen);
+            if (other != p && ServerPlayNetworking.canSend(other, what.type())) ServerPlayNetworking.send(other, what);
         }
     }
 }

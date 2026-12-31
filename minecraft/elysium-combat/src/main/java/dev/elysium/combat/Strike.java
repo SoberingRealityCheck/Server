@@ -40,16 +40,16 @@ public final class Strike {
 
     private Strike() {}
 
-    /** How far a halberd reaches on every side, from the eye to the nearest part of a mob, and how far above the head and below the feet. */
+    /** How far a sweep reaches on every side, from the eye to the nearest part of a mob, and how far above the head and below the feet. */
     private static final double ROUND = 3.5, HEIGHT = 0.5;
 
-    /** Everything a spear or halberd would hit. */
+    /** Everything a spear would hit now, whether the blow is a jab or a halberd's sweep. */
     public static List<EntityHitResult> spear(Player p, AttackRange range) {
-        return Spears.halberd(p.getMainHandItem()) ? sweep(p) : jab(p, range);
+        return Sweep.next(p) ? sweep(p) : jab(p, range);
     }
 
     /** Everyone around the player, except those behind a wall. */
-    private static List<EntityHitResult> sweep(Player p) {
+    public static List<EntityHitResult> sweep(Player p) {
         Vec3 eye = p.getEyePosition();
         List<EntityHitResult> hits = new ArrayList<>();
         for (LivingEntity e : p.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(ROUND, HEIGHT, ROUND),

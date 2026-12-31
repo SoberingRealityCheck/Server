@@ -1,29 +1,29 @@
 {
   "type": "minecraft:smithing_transform",
   "template": "minecraft:netherite_upgrade_smithing_template",
-  "base": "minecraft:diamond_spear",
-  "addition": "minecraft:netherite_ingot",
+  "base": "minecraft:copper_spear",
+  "addition": "minecraft:shulker_shell",
   "result": {
-    "id": "minecraft:netherite_spear",
+    "id": "minecraft:stone_spear",
     "components": {
-      "minecraft:max_damage": 4000,
+      "minecraft:max_damage": 1500,
       "minecraft:item_name": {
-        "translate": "item.elysium_combat.adamant_halberd",
-        "color": "gold"
+        "translate": "item.elysium_combat.shakudo_halberd",
+        "color": "#c96691"
       },
-      "minecraft:item_model": "elysium_combat:adamant_halberd",
+      "minecraft:item_model": "elysium_combat:shakudo_halberd",
       "minecraft:attribute_modifiers": [
         {
           "type": "minecraft:attack_damage",
           "id": "attack_damage",
-          "amount": 6,
+          "amount": 7,
           "operation": "add_value",
           "slot": "mainhand"
         },
         {
           "type": "minecraft:attack_speed",
           "id": "attack_speed",
-          "amount": -3.1,
+          "amount": -3.2,
           "operation": "add_value",
           "slot": "mainhand"
         }
@@ -32,7 +32,7 @@
         {
           "translate": "desc.kleispack.attack_damage",
           "with": [
-            "7"
+            "8"
           ],
           "color": "dark_green",
           "italic": false
@@ -40,7 +40,7 @@
         {
           "translate": "desc.kleispack.cooldown",
           "with": [
-            "0.9"
+            "0.8"
           ],
           "color": "dark_green",
           "italic": false
@@ -51,12 +51,7 @@
           "italic": false
         },
         {
-          "translate": "block.minecraft.diamond_block",
-          "color": "dark_gray",
-          "italic": false
-        },
-        {
-          "translate": "item.minecraft.netherite_scrap",
+          "translate": "block.minecraft.copper_block",
           "color": "dark_gray",
           "italic": false
         }
@@ -68,15 +63,14 @@
       },
       "minecraft:repairable": {
         "items": [
-          "minecraft:diamond_block",
-          "minecraft:netherite_scrap"
+          "minecraft:copper_block"
         ]
       },
       "minecraft:enchantment_glint_override": false,
       "minecraft:piercing_weapon": {
         "deals_knockback": false,
         "dismounts": true,
-        "sound": "minecraft:entity.player.attack.sweep",
+        "sound": "minecraft:item.spear.attack",
         "hit_sound": "minecraft:item.spear.hit"
       },
       "minecraft:custom_data": {
@@ -85,9 +79,7 @@
         "version": 1
       },
       "minecraft:stored_enchantments": {
-        "minecraft:sharpness": 1,
-        "minecraft:unbreaking": 2,
-        "matcha:adamant_weapon": 1
+        "matcha:shakudo_weapon": 1
       }
     }
   }

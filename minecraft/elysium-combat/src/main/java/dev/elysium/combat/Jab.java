@@ -30,8 +30,9 @@ public final class Jab {
             Map.entry("shakudo_spear", new Stats(6, 1.2)), Map.entry("hepatizon_spear", new Stats(6, 1.43)),
             Map.entry("diamond_spear", new Stats(7, 1.2)), Map.entry("electrum_spear", new Stats(7, 1.43)),
             Map.entry("netherite_spear", new Stats(8, 1.2)),
-            // halberds, slower still: they hit everyone around. The same figures are in tools/halberds.py
-            Map.entry("steel_halberd", new Stats(6, 0.7)), Map.entry("adamant_halberd", new Stats(7, 0.9)));
+            // halberds: as heavy as Matcha's claymores (steel 8 at 0.7, adamant 9 at 1). The same figures are in tools/halberds.py
+            Map.entry("shakudo_halberd", new Stats(8, 0.8)), Map.entry("hepatizon_halberd", new Stats(8, 0.9)),
+            Map.entry("electrum_halberd", new Stats(9, 0.9)));
 
     private static final Identifier DAMAGE = ElysiumCombat.id("jab_damage"), SPEED = ElysiumCombat.id("jab_speed");
 

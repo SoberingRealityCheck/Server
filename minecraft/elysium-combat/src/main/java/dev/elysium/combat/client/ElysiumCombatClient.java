@@ -11,6 +11,9 @@ import java.util.Locale;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
+import dev.elysium.combat.Sweep;
+import dev.elysium.combat.SweepSeenPayload;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
@@ -28,9 +31,11 @@ public final class ElysiumCombatClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ClientTickEvents.START_CLIENT_TICK.register(Vaulting::start);
-        ClientTickEvents.END_CLIENT_TICK.register(Sweeping::trail);
+        ClientTickEvents.END_CLIENT_TICK.register(Sweeping::tick);
         ClientTickEvents.END_CLIENT_TICK.register(c -> ((QueuedJab) c).elysium$tickJab());
         ClientPlayNetworking.registerGlobalReceiver(VaultSeenPayload.TYPE, (payload, context) -> Vaulting.seen(payload));
+        ClientPlayNetworking.registerGlobalReceiver(SweepSeenPayload.TYPE, (payload, context) -> Sweeping.begin(payload.player()));
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> Sweep.forgetClient());
         // a small arrow over the crosshair while jumping would be a vault
         HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, ElysiumCombat.id("vault"), (g, delta) -> {
             if (Vaulting.ready() && Minecraft.getInstance().options.getCameraType().isFirstPerson()) {
@@ -45,7 +50,7 @@ public final class ElysiumCombatClient implements ClientModInitializer {
         Jab.Stats jab = Jab.of(stack);
         lines.replaceAll(line -> figures(line, jab));
         Component use = Component.keybind("key.use"), jump = Component.keybind("key.jump");
-        if (Spears.halberd(stack)) lines.add(Component.translatable("tooltip.elysium_combat.sweep").withStyle(ChatFormatting.GRAY));
+        if (Spears.halberd(stack)) lines.add(Component.translatable("tooltip.elysium_combat.sweep", Component.keybind("key.sneak"), Component.keybind("key.attack")).withStyle(ChatFormatting.GRAY));
         lines.add(Component.translatable("tooltip.elysium_combat.vault", use, jump).withStyle(ChatFormatting.GRAY));
     }
 

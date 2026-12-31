@@ -2,6 +2,7 @@ package dev.elysium.combat.client;
 
 import dev.elysium.combat.Spears;
 import dev.elysium.combat.Strike;
+import dev.elysium.combat.Sweep;
 import java.util.Comparator;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -18,6 +19,11 @@ public final class Aim {
         LocalPlayer p = client.player;
         if (p == null || client.hitResult == null || client.getCameraEntity() != p) return null;
         return Strike.behindPlants(p, client.hitResult, 1);
+    }
+
+    /** Someone a halberd's sweep would catch right now, crouching or not; null while it recharges. */
+    public static Entity sweepable(LocalPlayer p) {
+        return !Sweep.ready(p) || p.isUsingItem() ? null : Strike.sweep(p).stream().map(EntityHitResult::getEntity).findFirst().orElse(null);
     }
 
     /** The nearest thing in the way of the blow; null when it would hit nothing, or nothing out of the ordinary is in play. */
