@@ -13,9 +13,8 @@ dahurian_larch:
   leaf_note: Soft light-green deciduous needles in tufts; gold in autumn.
   autumn: "#d0a83a"
   range: Permafrost taiga of eastern Siberia, the Greater Khingan and the Amur.
-  render: 'tree("spruce_log", "birch_leaves", straight(7, 3, 0), sprucef(U(1, 2), U(0, 1), U(2, 3)))'
-  sapling: spruce_sapling
-  stand_in: Birch leaves on a spruce trunk for the pale deciduous needles.
+  render: 'tree("elysium_flora:larch_log", "elysium_flora:larch_leaves", straight(7, 3, 0), sprucef(U(1, 2), U(0, 1), U(2, 3)))'
+  sapling: elysium_flora:larch_sapling
 
 siberian_larch:
   name: Siberian larch
@@ -25,9 +24,8 @@ siberian_larch:
   leaf_note: Light green deciduous needles in tufts.
   autumn: "#d0a83a"
   range: Altai, Sayan, Khangai and the north-facing slopes of the Mongolian forest steppe.
-  render: 'tree("spruce_log", "birch_leaves", straight(8, 3, 0), sprucef(U(1, 2), U(0, 1), U(2, 4)))'
-  sapling: spruce_sapling
-  stand_in: Birch leaves on a spruce trunk.
+  render: 'tree("elysium_flora:larch_log", "elysium_flora:larch_leaves", straight(8, 3, 0), sprucef(U(1, 2), U(0, 1), U(2, 4)))'
+  sapling: elysium_flora:larch_sapling
 
 japanese_larch:
   name: Japanese larch
@@ -37,9 +35,8 @@ japanese_larch:
   leaf_note: Blue-tinged light green deciduous needles.
   autumn: "#c8902e"
   range: Subalpine central Honshu; planted widely in Japan.
-  render: 'tree("spruce_log", "birch_leaves", straight(8, 3, 1), sprucef(U(1, 2), U(0, 1), U(2, 4)))'
-  sapling: spruce_sapling
-  stand_in: Birch leaves on a spruce trunk.
+  render: 'tree("elysium_flora:larch_log", "elysium_flora:larch_leaves", straight(8, 3, 1), sprucef(U(1, 2), U(0, 1), U(2, 4)))'
+  sapling: elysium_flora:larch_sapling
 
 siberian_pine:
   name: Siberian pine
@@ -48,7 +45,7 @@ siberian_pine:
   leaf: "#3e6438"
   leaf_note: Dark green needles in fives.
   range: Altai, Sayan and Khangai mountain taiga.
-  render: 'tree("spruce_log", "spruce_leaves", straight(9, 3, 1), blob(2, 4, 0))'
+  render: 'tree("biomesoplenty:pine_log", "biomesoplenty:pine_leaves", straight(9, 3, 1), blob(2, 4, 0))'
   sapling: spruce_sapling
 
 korean_pine:
@@ -124,7 +121,7 @@ siberian_dwarf_pine:
   leaf: "#3e6a44"
   leaf_note: Dark blue-green needles in fives on prostrate stems.
   range: Above the treeline in Japan, Kamchatka, the Kurils and northeast Siberia; the Bald Mountains.
-  render: 'tree("spruce_log", "spruce_leaves", straight(1, 0, 0), bushf(2, 1, 0))'
+  render: 'tree("biomesoplenty:pine_log", "biomesoplenty:pine_leaves", straight(1, 0, 0), bushf(2, 1, 0))'
   sapling: spruce_sapling
 
 schrenk_spruce:
@@ -189,7 +186,7 @@ chinese_pine:
   leaf: deep_green_pine
   leaf_note: Dark green needles in pairs; crown flattens with age.
   range: Mountains of North China, the Loess Plateau and the Qinling.
-  render: 'tree("spruce_log", "spruce_leaves", forking(5, 2, 1), blob(2, 2, 0))'
+  render: 'tree("biomesoplenty:pine_log", "biomesoplenty:pine_leaves", forking(5, 2, 1), blob(2, 2, 0))'
   sapling: spruce_sapling
 
 chinese_arborvitae:
@@ -210,9 +207,8 @@ japanese_red_pine:
   leaf_note: Soft bright green needles in pairs.
   range: Dry ridges and disturbed ground in Japan, Korea and northeast China.
   look: Red-orange upper bark, leaning trunk.
-  render: 'tree("acacia_log", "spruce_leaves", forking(6, 2, 1), blob(2, 2, 0))'
+  render: 'tree("biomesoplenty:pine_log", "biomesoplenty:pine_leaves", forking(6, 2, 1), blob(2, 2, 0))'
   sapling: spruce_sapling
-  stand_in: Acacia log for the orange bark.
 
 japanese_black_pine:
   name: Japanese black pine
@@ -221,7 +217,7 @@ japanese_black_pine:
   leaf: "#365a34"
   leaf_note: Stiff dark green needles in pairs.
   range: Coasts of Japan and southern Korea.
-  render: 'tree("dark_oak_log", "spruce_leaves", forking(4, 2, 1), acaciaf(2))'
+  render: 'tree("biomesoplenty:pine_log", "biomesoplenty:pine_leaves", forking(4, 2, 1), acaciaf(2))'
   sapling: spruce_sapling
 
 japanese_cedar:
@@ -297,7 +293,7 @@ yunnan_pine:
   leaf: "#5a7e44"
   leaf_note: Long drooping needles in threes.
   range: Yunnan-Guizhou Plateau and the lower Hengduan.
-  render: 'tree("spruce_log", "spruce_leaves", straight(9, 3, 1), pinef(2, U(4, 5)))'
+  render: 'tree("biomesoplenty:pine_log", "biomesoplenty:pine_leaves", straight(9, 3, 1), pinef(2, U(4, 5)))'
   sapling: spruce_sapling
 
 # ---------------------------------------------------------------- northern broadleaves
@@ -339,9 +335,8 @@ japanese_beech:
   leaf: fresh_green
   leaf_note: Thin bright green wavy-edged leaves.
   range: Montane forest of Japan, especially the snowy Sea of Japan side.
-  render: 'tree("terrestria:rubber_log", "oak_leaves", fancy(7, 4, 0), fancyf(2, 4, 4), size=FANCY_SIZE)'
-  sapling: oak_sapling
-  stand_in: Pale oak log for the smooth grey bark.
+  render: 'tree("elysium_flora:beech_log", "elysium_flora:beech_leaves", fancy(7, 4, 0), fancyf(2, 4, 4), size=FANCY_SIZE)'
+  sapling: elysium_flora:beech_sapling
 
 amur_linden:
   name: Amur linden
@@ -373,9 +368,8 @@ mono_maple:
   leaf_note: Five- to seven-lobed bright green leaves; yellow in autumn.
   autumn: "#e0b030"
   range: Mixed and deciduous forests from the Amur to Japan.
-  render: 'tree("oak_log", "jungle_leaves", fancy(6, 3, 0), fancyf(2, 4, 4), size=FANCY_SIZE)'
+  render: 'tree("wilderwild:maple_log", "elysium_flora:maple_leaves", fancy(6, 3, 0), fancyf(2, 4, 4), size=FANCY_SIZE)'
   sapling: oak_sapling
-  stand_in: Jungle leaves for the broad maple leaf; no permanent autumn leaf blocks.
 
 japanese_maple:
   name: Japanese maple
@@ -386,9 +380,8 @@ japanese_maple:
   leaf_note: Deeply cut light green leaves; scarlet in autumn.
   autumn: "#c83a2a"
   range: Understorey and stream sides in Japan, Korea and eastern China.
-  render: 'tree("oak_log", "jungle_leaves", forking(3, 1, 1), blob(2, 2, 0))'
+  render: 'tree("wilderwild:maple_log", "elysium_flora:maple_leaves", forking(3, 1, 1), blob(2, 2, 0))'
   sapling: oak_sapling
-  stand_in: Jungle leaves; no permanent red maple blocks.
 
 asian_white_birch:
   name: Asian white birch
@@ -443,8 +436,8 @@ siberian_elm:
   leaf: "#5e9440"
   leaf_note: Small rough dark green leaves.
   range: Sandy plains, steppe valleys and the North China Plain.
-  render: 'tree("oak_log", "oak_leaves", forking(4, 2, 1), blob(2, 2, 0))'
-  sapling: oak_sapling
+  render: 'tree("elysium_flora:elm_log", "elysium_flora:elm_leaves", forking(4, 2, 1), blob(2, 2, 0))'
+  sapling: elysium_flora:elm_sapling
 
 chinese_scholar_tree:
   name: Pagoda tree
@@ -522,7 +515,7 @@ ring_cup_oak:
   leaf: "#3a6a30"
   leaf_note: Glossy dark leaves, grey-white below.
   range: Evergreen forest from southern Japan to the Himalaya.
-  render: 'tree("dark_oak_log", "jungle_leaves", straight(6, 2, 0), blob(2, 3, 0))'
+  render: 'tree("dark_oak_log", "dark_oak_leaves", straight(6, 2, 0), blob(2, 3, 0))'
   sapling: oak_sapling
 
 camphor_tree:

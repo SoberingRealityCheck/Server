@@ -19,13 +19,13 @@ Data: data/unit_biomes.json and data/ecoregions.json (bake/bake_regions.py).
 Feature patch: "remove" names placed features of the parent; "add" names placed features (existing ones are
 copied under elysium:variant/<namespace>/<path>), appended to the step so feature order stays acyclic.
 """
-import functools, colorsys, glob, importlib.util, json, math, os, re, shutil, sys, zipfile, gzip
+import collections, functools, colorsys, glob, importlib.util, json, math, os, re, shutil, sys, zipfile, gzip
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RES = os.path.join(HERE, "..", "src", "main", "resources")
 sys.path.insert(0, HERE)
 from regions import REGIONS, unit_names, profile_id
-import db, seasons
+import db, seasons, woods
 BARE = 0x7a6c5c     # leafless crowns read as grey-brown twigs until leaf blocks can be swapped out (art direction ask 2)
 
 FOREST_ATTRS = "minecraft:forest"   # plain overworld sky, fog and music, for variants of stylized parents
@@ -58,6 +58,35 @@ VARIANTS = {}     # hand-written variants; none since the ecoregion database too
 # plant id -> (kind, feature or feature id, sapling, look), from the database
 PLANT_DB = db.plants()
 PLANTS = {k: (e["kind"], e["feature"], e.get("sapling"), e.get("look", e["name"])) for k, e in db.plants().items()}
+
+
+# Leaf blocks a species' tree used to place, as {plant: [blocks]}. Land made then still holds them, so its regions keep the colours
+# they had: two_ages() lays the blocks trees place now beside those. Add a plant when its leaves change; never take one out.
+OLD_LEAVES = json.load(open(os.path.join(HERE, "data", "old_leaves.json")))
+
+
+def two_ages(eid, prof, leaves_of):
+    """Season palettes, leaf colours and evergreen leaf blocks of a region, and the species whose leaf block moves. Every block the
+    region's trees ever held keeps the colour it had with those trees; only blocks new to the region get theirs from today's."""
+    P = db.plants()
+    def look(leaves, choices=None):
+        spal, tropical, moves = seasons.palettes(eid, prof, leaves, choices)
+        here = lambda p: {moves[p][1]} if p in moves else leaves(p)
+        return spal, tropical, moves, db.colours(prof, here), db.evergreen_blocks(prof, here), here
+    then = look(lambda p: set(OLD_LEAVES[p]) if p in OLD_LEAVES else leaves_of(p))
+    now = look(leaves_of, lambda p: (woods.of(P[p].get("latin")) or {}).get("leaves"))
+    spal, hexes, ever = {**now[0], **then[0]}, {**now[3][2], **then[3][2]}, set(then[4])
+    here = {p: w for L in ("trees", "shrubs") + tuple(db.TINT_LAYERS) for p, w in (prof.get(L) or {}).items() if w > 0 and P[p].get("leaf")}
+    for b in set(now[3][2]) - set(then[3][2]):
+        if b in now[4]: ever.add(b)
+        # the region's hand-authored palette follows its trees to their new block
+        came = collections.Counter()
+        for p, w in here.items():
+            if b in now[5](p):
+                for old in then[5](p): came[old] += w
+        old = came.most_common(1)[0][0] if came else None
+        if old in seasons.hand_blocks(eid) and old in then[0] and b not in seasons.hand_blocks(eid): spal[b] = then[0][old]
+    return spal, now[1], now[2], (*now[3][:2], hexes), ever
 
 
 def leaf_blocks(src):
@@ -98,12 +127,16 @@ def leaf_blocks(src):
 class Sources:
     def __init__(self, *jars): self.z = [zipfile.ZipFile(j) for j in jars]
     def leaves_in_structure(self, ident):
-        """Leaf block ids named in a structure template's palette."""
+        return {b for b in self.structure_blocks(ident) if b.endswith("leaves")}
+
+    @functools.cache
+    def structure_blocks(self, ident):
+        """Leaf and wood block ids named in a structure template's palette."""
         ns, path = ident.split(":")
         for z in reversed(self.z):
             try: raw = gzip.decompress(z.read(f"data/{ns}/structure/{path}.nbt"))
             except KeyError: continue
-            return {m.decode() for m in re.findall(rb"(?:minecraft|wilderwild|biomesoplenty|terrestria):[a-z_]*leaves", raw)}
+            return {m.decode() for m in re.findall(rb"[a-z_]+:[a-z_]*(?:leaves|log|wood)(?![a-z_])", raw)}
         raise SystemExit(f"no structure {ident} in the given jars")
 
     def get(self, kind, ident):
@@ -637,6 +670,8 @@ class Flora:
             pl = place(share * 256 / 6) + tail; feat = f"minecraft:fallen_{sort}_tree"
             main = max((prof.get("trees") or {"": 1}).items(), key=lambda kv: kv[1])[0]
             logs = db.plants().get(main, {}).get("fallen_log")       # the main tree's own fallen wood: {block: weight}
+            own = woods.of(db.plants().get(main, {}).get("latin"))
+            if not logs and own and not own["log"].startswith("minecraft:"): logs = {own["log"]: 1}
             if logs:
                 self.files[f"data/elysium/worldgen/configured_feature/{key}.json"] = {"type": "minecraft:fallen_tree", "config": {
                     "log_decorators": [], "stump_decorators": [], "log_length": {"type": "minecraft:uniform", "min_inclusive": 5, "max_inclusive": 12},
@@ -771,6 +806,7 @@ def title(ident):
 
 
 def generate(src, check=False):
+    woods.check(src)
     flora_db = db.ecoregions(); leaves_of = leaf_blocks(src); P = db.plants(); species_db = {}; surfaces = {}
     data = os.path.join(HERE, "data")
     unit_biomes = json.load(open(os.path.join(data, "unit_biomes.json")))
@@ -829,13 +865,11 @@ def generate(src, check=False):
         eid = profile_id(unit); prof = flora_db.get(int(eid))
         if not prof: continue
         total = sum(counts.values()); habitat = ecos.get(eid, {}).get("biome_num", 4)
-        spal, tropical, moves = seasons.palettes(int(eid), prof, leaves_of)
-        leaves_here = (lambda p, mv=moves: {mv[p][1]} if p in mv else leaves_of(p))
+        spal, tropical, moves, (g_hex, f_hex, leaf_hex), evergreen = two_ages(int(eid), prof, leaves_of)
         if eid not in season_out:
             season_out[eid] = {"tropical": tropical, **({"wet_from": seasons.wet_from(int(eid))} if tropical else {}),
                                "blocks": {b: [-1 if c == "bare" else int(c[1:], 16) for c in v]
                                           for b, v in spal.items() if b == "grass" or b in leaf_table}}
-        g_hex, f_hex, leaf_hex = db.colours(prof, leaves_here)
         if prof.get("lighten"):          # the shader reads the humid Southeast darker than its photos
             k = 1 + prof["lighten"]; up = lambda h: hexc(tuple(min(255, round(c * k)) for c in rgb(h)))
             g_hex, f_hex, leaf_hex = up(g_hex), up(f_hex), {b: up(h) for b, h in leaf_hex.items()}
@@ -928,7 +962,7 @@ def generate(src, check=False):
             if a != base_id: table[vid]["replaces"] = [a]
             if prof.get("fauna") and not WATER_PARENT.search(base_id): table[vid]["fauna"] = fauna_json(prof["fauna"], eid)
             lang[f"biome.elysium.{path.replace('/', '.')}"] = prof["name"] if a == main else f"{prof['name']} ({title(a)})"
-            palettes[vid] = palette(f_hex, leaf_hex, leaf_table, db.evergreen_blocks(prof, leaves_here))
+            palettes[vid] = palette(f_hex, leaf_hex, leaf_table, evergreen)
             n_flora += 1
     # Terrestria builds its dune surface in code for terrestria:dunes only, so variants of it came out as grass
     dunes = [v for v, t in table.items() if t["parent"] == "terrestria:dunes"]

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_shelf_left",
+  "textures": {
+    "all": "elysium_flora:block/beech_shelf",
+    "particle": "elysium_flora:block/stripped_beech_log"
+  }
+}

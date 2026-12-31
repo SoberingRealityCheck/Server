@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_shelf_unconnected",
+  "textures": {
+    "all": "elysium_flora:block/larch_shelf",
+    "particle": "elysium_flora:block/stripped_larch_log"
+  }
+}

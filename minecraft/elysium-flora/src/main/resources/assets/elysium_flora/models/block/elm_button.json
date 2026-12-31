@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/button",
+  "textures": {
+    "texture": "elysium_flora:block/elm_planks"
+  }
+}

@@ -216,4 +216,10 @@ a grass without a colour, an ecoregion without a grass, a render that calls anyt
 a niche with an unknown key or value, a `niches` entry for a species the ecoregion does not list, a `ground_surface`
 with an unknown key or amount.
 
+`woods.py` stops it on a tree made of another tree's wood. `woods.yaml` names the wood, thin log and leaves of each genus the pack
+has a wood for: a pine is pine wood under pine leaves. `python3 variants/woods.py check JARS` lists what breaks it, and the genera
+the pack has no wood for (poplar, elm, ash, beech, larch and more), whose trees stand on another's; `woods.py fix JARS` rewrites
+the plants and the tree models. When a plant's leaf block changes, add its old one to `data/old_leaves.json`: explored land still
+holds those leaves, and its regions keep their colour for them.
+
 In game, `/atlas here` prints the ecoregion, its colours and its species (from `elysium_atlas/ecoregions.json`).
