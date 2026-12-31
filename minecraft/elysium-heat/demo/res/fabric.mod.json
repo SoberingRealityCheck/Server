@@ -1,0 +1,1 @@
+{"schemaVersion": 1, "id": "elysium_heat_demo", "version": "1", "environment": "*", "entrypoints": {"main": ["dev.elysium.heat.demo.HeatDemo"]}, "depends": {"elysium_heat": "*"}}
