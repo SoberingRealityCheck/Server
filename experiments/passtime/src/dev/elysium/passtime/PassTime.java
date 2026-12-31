@@ -65,6 +65,7 @@ public final class PassTime {
     }
 
     public static void frameBegin() {
+        SlowFrames.begin();
         Walk.begin();
         if (!on) {
             file = System.getProperty("elysium.passtime");
