@@ -77,7 +77,7 @@ public final class CapitalTest extends GearTest {
             goTo(at.above(3));
             check("a find of " + b.table() + " lies there", on(() -> id(level().getBlockState(at).getBlock())).contains("suspicious_gravel"), at.toShortString() + " " + on(() -> level().getBlockState(at)));
         }
-        section("the riders", () -> {
+        if (!kind.equals("FlowerCity")) section("the riders", () -> {
             Set<String> who = new HashSet<>();
             boolean there = until(400, () -> { for (Mob m : level().getEntitiesOfClass(Mob.class, new AABB(middle).inflate(reach))) if (m.getVehicle() != null) who.add(worn(m) + " at " + m.blockPosition().subtract(middle).toShortString()); return !who.isEmpty(); });
             check("someone rides on the path", there, who);
@@ -100,6 +100,33 @@ public final class CapitalTest extends GearTest {
             check("wardens stand in the court", !inward.isEmpty(), inward);
             check("a pack animal is on the road", !load.isEmpty(), load);
         });
+        if (kind.equals("FlowerCity")) {
+            section("the wrangler", () -> {
+                goTo(middle.above(12));
+                Set<String> led = new HashSet<>();
+                boolean there = until(600, () -> { for (Mob m : level().getEntitiesOfClass(Mob.class, new AABB(middle).inflate(130, 50, 130)))
+                    if (m.isLeashed()) led.add(kind(m) + " led by " + (m.getLeashHolder() instanceof Mob h ? worn(h) : "nobody") + " at " + m.blockPosition().subtract(middle).toShortString()); return led.stream().anyMatch(l -> l.startsWith("minecraft:armadillo led by minecraft")); });
+                check("someone walks an armadillo", there, led);
+            });
+            section("the water", () -> {
+                // Whatever was going to run has done so after a minute.
+                Set<BlockPos> running = new HashSet<>();
+                int[] still = {0};
+                for (int i = -5; i <= 5; i++) for (int k = -5; k <= 5; k++) {
+                    BlockPos at = middle.offset(56 * i, 12, 56 * k);
+                    goTo(at);
+                    ticks(i % 5 == 0 && k == 0 ? 200 : 40);
+                    on(() -> { for (int x = -28; x < 28; x++) for (int z = -28; z < 28; z++) for (int y = -40; y < 60; y++) {
+                        BlockPos q = at.offset(x, y - 12, z);
+                        var f = level().getFluidState(q);
+                        if (f.isEmpty()) continue;
+                        if (f.isSource()) still[0]++; else running.add(q.immutable());
+                    } return null; });
+                }
+                check("pools and streams are full", still[0] > 500, still[0]);
+                check("and little of it runs", running.size() < 400, running.size() + " " + running.stream().limit(12).map(q -> q.subtract(middle).toShortString()).toList());
+            });
+        }
         if (kind.equals("Almenar") && boxes.size() == 2) {
             boolean lower = boxes.get(0).getY() < boxes.get(1).getY();
             BlockPos camp = boxes.get(lower ? 0 : 1), lamp = boxes.get(lower ? 1 : 0);

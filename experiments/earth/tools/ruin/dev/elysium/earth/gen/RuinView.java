@@ -69,6 +69,7 @@ final class RuinView {
             case "tinahar" -> new Tinahar(0, 0, own, gloom, noise, decay, foot(noise), java.util.Map.of("minecraft:donkey", 1));
             case "jarcity" -> new JarCity(0, 0, own, gloom, noise, decay, foot(noise), java.util.Map.of("minecraft:donkey", 1));
             case "mananthal" -> new Mananthal(0, 0, own, gloom, noise, decay, foot(noise));
+            case "flowercity" -> new FlowerCity(0, 0, own, gloom, noise, decay, rise(noise));
             case "dig" -> new Dig(0, 0, own, Boolean.getBoolean("open"), noise, decay, (x, z) -> 0.35 * swells(noise).applyAsDouble(x, z));
             default -> new Castle(0, 0, own, gloom, noise, decay, hill(noise));
         };
@@ -81,6 +82,12 @@ final class RuinView {
     static DoubleBinaryOperator foot(Noise noise) {
         double way = 2 * Math.PI * noise.hash(1, 0, 7), off = 48 + 30 * noise.hash(2, 0, 7), high = 30 + 45 * noise.hash(3, 0, 7), steep = 8 + 9 * noise.hash(4, 0, 7);
         return (x, z) -> 0.7 * swells(noise).applyAsDouble(x, z) + high / (1 + Math.exp((off - x * Math.cos(way) - z * Math.sin(way) + 24 * noise.at(x, z, 60, 8)) / steep));
+    }
+
+    /** Easy ground that climbs a little to one side, as below a spring. */
+    static DoubleBinaryOperator rise(Noise noise) {
+        double way = 2 * Math.PI * noise.hash(1, 0, 7), high = 12 + 22 * noise.hash(3, 0, 7);
+        return (x, z) -> swells(noise).applyAsDouble(x, z) + high / (1 + Math.exp((90 - x * Math.cos(way) - z * Math.sin(way) + 40 * noise.at(x, z, 90, 8)) / 45));
     }
 
     /** A hill with a flat top, broader one way than the other, falling faster on some sides. */

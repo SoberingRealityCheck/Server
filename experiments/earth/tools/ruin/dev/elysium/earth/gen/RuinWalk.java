@@ -77,10 +77,30 @@ Ruin c = RuinView.made(seed, seed * 0x9E3779B97F4A7C15L, EarthCastles.gloom(seed
             int loose = loose(c);
             hanging += loose;
             if (loose > 0) lost.append(" | hanging ").append(loose);
+            int runs = runs(c);
+            if (runs > 0) lost.append(" | water that would run ").append(runs);
             if (!lost.isEmpty()) System.out.println("seed " + seed + " cannot reach" + lost);
         }
         asked.forEach((name, n) -> System.out.println(name + ": " + n[0] + " of " + n[1]));
         System.out.println("blocks that hang on nothing: " + hanging);
+    }
+
+    /** Still water with nothing beside or under it to hold it. */
+    private static int runs(Ruin c) {
+        var at = new it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<BlockState>();
+        for (var cube : c.blocks().cubes().values()) for (var b : cube) at.put(BlockPos.asLong(b.x(), b.y() - c.base, b.z()), b.state());
+        int all = 0;
+        for (var e : at.long2ObjectEntrySet()) {
+            if (!e.getValue().getFluidState().isSource()) continue;
+            int x = BlockPos.getX(e.getLongKey()), y = BlockPos.getY(e.getLongKey()), z = BlockPos.getZ(e.getLongKey());
+            for (var d : net.minecraft.core.Direction.values()) {
+                if (d == net.minecraft.core.Direction.UP) continue;
+                BlockState by = at.get(BlockPos.asLong(x + d.getStepX(), y + d.getStepY(), z + d.getStepZ()));
+                boolean open = by == null ? y + d.getStepY() + c.base > c.dug(x + d.getStepX(), z + d.getStepZ()) : by.canBeReplaced() && by.getFluidState().isEmpty();
+                if (open) { if (all++ < 4 && Boolean.getBoolean("name")) System.out.println("runs at " + x + " " + (y + c.base) + " " + z + " to " + d); }
+            }
+        }
+        return all;
     }
 
     /** Blocks no face of which leads, from block to block, to the ground. */

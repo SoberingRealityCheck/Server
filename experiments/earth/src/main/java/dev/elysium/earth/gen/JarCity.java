@@ -22,8 +22,8 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
  * <p>Everything has a use: homes, potters' kilns, a cistern, a seed store, bakers' ovens, barracks. One field still bears, gone wild.
  */
 final class JarCity extends City {
-    private static final BlockState AIR = Masonry.AIR, BRICK = named("mud_bricks"), MUD = named("packed_mud"), CLAY = named("orange_terracotta"), PALE = named("white_terracotta"), SAND = Blocks.SAND.defaultBlockState(),
-            PLANK = named("oak_planks"), BEAM = named("stripped_oak_log"), POT = named("decorated_pot"), DIRT = Blocks.COARSE_DIRT.defaultBlockState();
+    private static final BlockState BRICK = named("mud_bricks"), MUD = named("packed_mud"), CLAY = named("orange_terracotta"), PALE = named("white_terracotta"), SAND = Blocks.SAND.defaultBlockState(),
+            POT = named("decorated_pot");
     /** The outline of a squat store jar. */
     private static final double[] UP = {0, 0.15, 0.45, 0.72, 0.86, 0.92, 1}, OUT = {0.8, 0.96, 1, 0.82, 0.5, 0.46, 0.58};
     private static final double FIELDS = 196;
@@ -36,10 +36,11 @@ final class JarCity extends City {
     private final int alive;
     /** What stands in the wall's line: middle and girth. */
     private final List<double[]> posts = new ArrayList<>();
-    private final Map<String, int[]> marks = new LinkedHashMap<>();
 
     JarCity(int x, int z, long seed, double gloom, Noise noise, Decay decay, DoubleBinaryOperator land, Map<String, Integer> mounts) {
-        super(x, z, seed, gloom, noise, decay, land, 92, 285 + 40 * RandomSource.create(seed ^ 0x52494DL).nextDouble());
+        super(x, z, seed, gloom, noise, decay, land);
+        double most = 285 + 40 * RandomSource.create(seed ^ 0x52494DL).nextDouble();
+        reachOut(92, a -> most);
         Tinahar jars = new Tinahar(x, z, seed, gloom, noise, decay, eased(), mounts);
         heart = jars;
         stone = jars.stone;
@@ -78,7 +79,6 @@ final class JarCity extends City {
             if (rim(a) - 14 > lane && rim(b) - 14 > lane) street(1.4, at(a, lane + 3 * Math.sin(3 * a + lane)), at(b, lane + 3 * Math.sin(3 * b + lane)));
         }
     }
-    static double turned(double a, double b) { return Math.abs(Math.IEEEremainder(a - b, 2 * Math.PI)); }
 
     private void walls(RandomSource r) {
         double[] stand = along(way, 31 + 6 * r.nextDouble());
@@ -155,15 +155,7 @@ final class JarCity extends City {
         }
         // Homes one should be able to walk into.
         lots.stream().filter(o -> o.of().equals("home")).limit(3).forEach(o -> marks.put("home " + (marks.size()), new int[]{(int) Math.floor(o.x()), o.floor() + 1, (int) Math.floor(o.z())}));
-        // Patrols in the streets, far enough apart that one waking does not wake the next.
-        List<double[]> posted = new ArrayList<>();
-        for (int tries = 0; tries < 400 && posted.size() < 6; tries++) {
-            double[] p = at(r.nextDouble() * 2 * Math.PI, lanes[0] + r.nextDouble() * 90);
-            if (way(p[0], p[1]) > -0.8 || in(p[0], p[1]) < 20 || posted.stream().anyMatch(q -> Math.hypot(q[0] - p[0], q[1] - p[1]) < 60)) continue;
-            posted.add(p);
-            int archers = r.nextInt(3);
-            part("patrol", p[0], p[1], 2, floor(p[0], p[1]) + 5, w -> { int[] c = {(int) Math.floor(p[0]), (int) Math.floor(p[1])}; Tinahar.warden(w.pile(), c, dug(c[0], c[1]) + 1, 3 + archers, 2, new int[]{3, 1 + archers, 0, 0}); });
-        }
+        patrols(r, lanes[0], 90);
     }
     private void home(RandomSource r, double[] p, double l, double b, double a) {
         settle(new Lot("home", p[0], p[1], floor(p[0], p[1]), l, b, a + Math.PI / 2, a + Math.PI, Math.clamp(0.1 + 0.95 * r.nextDouble(), 0, 1)), 1.3, 9);
@@ -249,9 +241,15 @@ final class JarCity extends City {
 
     // Mud ---------------------------------------------------------------------------------------
 
+    @Override protected double road() { return way; }
+    @Override protected BlockState wall(int px, int y, int pz) { return mud(px, y, pz); }
+    @Override protected BlockState paving(int px, int pz) { return noise.hash(px, pz, 756) < 0.6 ? MUD : BRICK; }
+    @Override protected BlockState band() { return CLAY; }
+    @Override protected BlockState crest() { return PALE; }
+    @Override protected Guards.Colors colors() { return Tinahar.ORANGE; }
+    @Override protected void keepers(Masonry pile, int[] at, int y, int all, int atOnce, int[] weights) { Tinahar.warden(pile, at, y, all, atOnce, weights); }
+    @Override protected String heap(Lot o) { return switch (o.of()) { case "kilns" -> Trade.POTTER.heap(); case "ovens" -> Trade.BAKER.heap(); case "weavers" -> Trade.WEAVER.heap(); default -> null; }; }
     private BlockState mud(int px, int y, int pz) { return 0.7 * noise.even(px + 0.6 * y, pz - 0.4 * y, 8, 747) + 0.3 * noise.hash(px * 7L + y, pz * 3L - y, 748) < 0.5 ? MUD : BRICK; }
-    /** How far a place has worn down: 0 to 1, in the round. */
-    private double wear(double px, double y, double pz) { return 0.65 * noise.even(px + 0.5 * y, pz - 0.35 * y, 7, 749) + 0.35 * noise.even(px - 0.4 * y, pz + 0.6 * y, 3, 750); }
 
     private static double out(double k) {
         int i = 0;
@@ -334,8 +332,6 @@ final class JarCity extends City {
         int[] c = {(int) Math.floor(p[0]), (int) Math.floor(p[1])};
         Tinahar.warden(w.pile(), c, dug(c[0], c[1]) + 1, 4 + w.r().nextInt(2), 2, new int[]{3, 2, g == way ? 1 : 0, 0});
     }
-    /** Sixteenths of a turn for something that faces a way. */
-    private static int facing(double a) { return (int) Math.round(Math.toDegrees(a - Math.PI / 2) / 22.5) & 15; }
 
     /** A drum on the wall: a store below, a stair round the inside, and a deck with a flag. */
     private void fort(RandomSource r, double a, double[] p) {
@@ -346,45 +342,6 @@ final class JarCity extends City {
         posts.add(new double[]{p[0], p[1], wide});
         part("fort", p[0], p[1], wide + 4, foot + high + 9, w -> drum(w, p[0], p[1], foot, wide, high, slope, a + Math.PI, from, whole));
         if (!marks.containsKey("fort")) marks.put("fort", new int[]{(int) Math.floor(p[0]), foot + high + 1, (int) Math.floor(p[1])});
-    }
-    private void drum(Work w, double cx, double cz, int foot, double wide, int high, double slope, double door, double from, double whole) {
-        int reach = (int) wide + 4;
-        double inner = wide - 2.4, turn = high / (slope * (inner - 1.2));
-        for (int px = (int) cx - reach; px <= cx + reach; px++) for (int pz = (int) cz - reach; pz <= cz + reach; pz++) {
-            double dx = px + 0.5 - cx, dz = pz + 0.5 - cz, q = Math.hypot(dx, dz), a = Math.atan2(dz, dx), round = a - from;
-            round -= 2 * Math.PI * Math.floor(round / (2 * Math.PI));
-            double lean = 1.8 * Math.exp(-0.0);
-            double up0 = round < turn ? round * slope * (inner - 1.2) : 99;
-            // Its outer side is the one that has given way.
-            double broken = whole + 0.5 * wear(px, 0, pz) - 0.55 * Math.max(0, Math.cos(a - door - Math.PI)) * (1 - whole) * 2;
-            int low = Math.min(dug(px, pz), foot) - 2;
-            for (int y = low; y <= foot + high + 3; y++) {
-                double up = y - foot, side = wide + lean * Math.exp(-Math.max(0, up) / 5) - 0.04 * up;
-                if (q > side) continue;
-                BlockState state = null;
-                if (up <= 0) state = up == 0 && q < inner ? noise.hash(px, pz, 756) < 0.6 ? MUD : BRICK : mud(px, y, pz);
-                else if (q > inner) {
-                    boolean hatch = turned(a, door) * q < 1.6 && up < 4.2, slit = up > 5 && up < 8 && Math.abs(Math.IEEEremainder(a - door - 0.4, Math.PI / 3)) * q < 0.6;
-                    if (hatch || slit) state = AIR;
-                    else if (up <= high * Math.min(1, broken * 1.35) + (up > high ? -1 : 0) && up <= high) state = Math.abs(up - high + 3) < 0.6 && q > side - 1 ? CLAY : mud(px, y, pz);
-                    else if (up > high && broken > 0.8 && q > side - 1.3 && (up < high + 2 || Math.floorMod((int) (a * wide / 1.7), 2) == 0) && up < high + 3.5) state = up > high + 1.5 ? PALE : mud(px, y, pz);
-                } else {
-                    boolean onStair = q > inner - 2.9;
-                    if (onStair && up <= up0 && up > up0 - 2 && up0 < 99) state = mud(px, y, pz);
-                    else if (up == high && !(onStair && up0 < 99 && up0 > high - 4.5)) state = Math.floorMod(px, 4) == 0 ? BEAM.setValue(BlockStateProperties.AXIS, Direction.Axis.Z) : PLANK;
-                    else state = AIR;
-                    // Boards rot where nobody has to walk.
-                    if (up == high && !onStair && noise.even(px, pz, 3.5, 757) > 0.8 && q > 3) state = AIR;
-                }
-                if (state != null) w.pile().put(px, y, pz, state);
-            }
-        }
-        int mx = (int) Math.floor(cx), mz = (int) Math.floor(cz);
-        Guards.flag(w.pile(), mx, foot + high + 1, mz, 5, Tinahar.ORANGE, facing(door));
-        int[] c = {(int) Math.floor(cx + 2 * Math.cos(door + 2)), (int) Math.floor(cz + 2 * Math.sin(door + 2))};
-        Tinahar.warden(w.pile(), c, foot + 1, 3 + w.r().nextInt(2), 2, new int[]{2, 2, 1, 0});
-        double b = door + Math.PI;
-        store(w.pile(), w.r(), (int) Math.floor(cx + 3 * Math.cos(b)), foot + 1, (int) Math.floor(cz + 3 * Math.sin(b)), Blocks.BARREL.defaultBlockState(), "barrel", "elysium_atlas:chests/court/store");
     }
 
     // Works and homes ----------------------------------------------------------------------------
@@ -424,8 +381,6 @@ final class JarCity extends City {
         furnish(w, o, high);
     }
 
-    private int[] spot(Lot o, double u, double v) { return new int[]{(int) Math.floor(o.x() + u * Math.cos(o.turn()) - v * Math.sin(o.turn())), (int) Math.floor(o.z() + u * Math.sin(o.turn()) + v * Math.cos(o.turn()))}; }
-    private boolean free(Work w, int[] p, int y) { BlockState here = w.pile().get(p[0], y, p[1]); return (here == null || here.isAir()) && (w.pile().solid(p[0], y - 1, p[1]) || dug(p[0], p[1]) == y - 1); }
     private void pot(Work w, int[] p, int y) {
         if (!free(w, p, y)) return;
         w.pile().put(p[0], y, p[1], POT);
@@ -433,7 +388,6 @@ final class JarCity extends City {
         pot.putString("id", "minecraft:decorated_pot");
         w.pile().tag(p[0], y, p[1], pot);
     }
-    private void set(Work w, int[] p, int y, BlockState state) { if (free(w, p, y)) w.pile().put(p[0], y, p[1], state); }
 
     /** What is left in a room says what it was for. */
     private void furnish(Work w, Lot o, int high) {
@@ -511,28 +465,4 @@ final class JarCity extends City {
 
     // For those who look ------------------------------------------------------------------------
 
-    @Override int[] approach() { double[] p = at(way, rim(way) + 9); return new int[]{(int) Math.floor(p[0]), (int) Math.floor(p[1])}; }
-    @Override Map<String, int[]> landmarks() { Map<String, int[]> all = new LinkedHashMap<>(heart.landmarks()); all.putAll(marks); return all; }
-    /** The heart's own, and what potters and bakers threw out. */
-    @Override protected List<Buried> buried() {
-        List<Buried> all = new ArrayList<>(heart.buried());
-        for (Lot o : lots) {
-            String of = switch (o.of()) { case "kilns" -> Trade.POTTER.heap(); case "ovens" -> Trade.BAKER.heap(); case "weavers" -> Trade.WEAVER.heap(); default -> null; };
-            if (of == null) continue;
-            for (double d = o.b() + 2; d < o.b() + 5; d++) {
-                double px = o.x() - d * Math.cos(o.door()), pz = o.z() - d * Math.sin(o.door());
-                if (way(px, pz) < 1 || lotsBy((int) px, (int) pz).stream().anyMatch(q -> q.outside(px, pz) < 1)) continue;
-                all.add(find(px, pz, "heap/" + of));
-                break;
-            }
-        }
-        return all;
-    }
-    @Override String plan() {
-        Map<String, Integer> what = new java.util.TreeMap<>();
-        for (Part p : parts) what.merge(p.what, 1, Integer::sum);
-        double least = 1e9, most = 0;
-        for (double d : rim) { least = Math.min(least, d); most = Math.max(most, d); }
-        return "city wall " + (int) least + ".." + (int) most + " gates " + gates.size() + " forts " + forts.size() + " " + what + " | " + heart.plan();
-    }
 }

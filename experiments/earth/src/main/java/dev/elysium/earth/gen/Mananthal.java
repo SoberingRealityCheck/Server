@@ -100,6 +100,9 @@ final class Mananthal extends Ruin {
         double d = Math.hypot(cx - x - 0.5, cz - z - 0.5), t = smooth((d - 14) / 52);
         return base * (1 - t) + natural * t + mound * Math.exp(-Math.pow(d / 44, 3)) + 1.6 * noise.at(cx, cz, 11, 740) * smooth((d - 16) / 14) * (1 - smooth((d - 60) / 20));
     }
+    /** Where its road leaves it, and which way. */
+    double[] end() { return path(100); }
+    double begins() { return begin; }
     private double[] path(double s) {
         double off = bend * Math.sin(Math.clamp((s - ring - 14) / (PATH - ring - 14), 0, 1) * Math.PI * 1.2);
         return new double[]{x + 0.5 + s * Math.cos(begin) - off * Math.sin(begin), z + 0.5 + s * Math.sin(begin) + off * Math.cos(begin)};
@@ -283,6 +286,8 @@ final class Mananthal extends Ruin {
         return lip ? PALE[(int) (one * PALE.length)] : CREAM[(int) (one * CREAM.length)];
     }
 
+    /** One more of them, for the city: whole but for a bite. */
+    void lily(Masonry pile, RandomSource r, double cx, double cz, int foot, double high, double wide) { lily(pile, new Lily(cx, cz, foot, high, wide, 7 + r.nextInt(4), 6 * r.nextDouble(), r.nextDouble() * 2 * Math.PI, 0.3 + 0.8 * r.nextDouble(), false)); }
     private void lily(Masonry pile, Lily l) {
         int w = (int) l.wide + 2;
         boolean great = l == lilies.get(0);
@@ -446,19 +451,22 @@ final class Mananthal extends Ruin {
             double a = r.nextDouble() * 2 * Math.PI, cx = p.cx + (p.wide - 2) * Math.cos(a), cz = p.cz + (p.wide - 2) * Math.sin(a);
             int foot = dug((int) Math.floor(cx), (int) Math.floor(cz)) - 1, high = 12 + r.nextInt(8);
             if (aside(cx, cz) < 6 || lilies.stream().anyMatch(l -> Math.hypot(l.cx - cx, l.cz - cz) < 0.8 * l.wide)) continue;
-            for (int up = 0; up <= high; up++) {
-                double wide = 0.9 + 2.6 * Math.exp(-up / 2.2);
-                for (int i = -4; i <= 4; i++) for (int j = -4; j <= 4; j++) {
-                    double q = Math.hypot(i, j), b = Math.atan2(j, i);
-                    if (q <= wide * (up < 6 ? 0.75 + 0.25 * Math.cos(5 * b + p.phase) : 1)) pile.put((int) Math.floor(cx) + i, foot + up, (int) Math.floor(cz) + j, BEAM);
-                }
+            cypress(pile, r, cx, cz, foot, high, p.phase);
+        }
+    }
+    void cypress(Masonry pile, RandomSource r, double cx, double cz, int foot, int high, double phase) {
+        for (int up = 0; up <= high; up++) {
+            double wide = 0.9 + 2.6 * Math.exp(-up / 2.2);
+            for (int i = -4; i <= 4; i++) for (int j = -4; j <= 4; j++) {
+                double q = Math.hypot(i, j), b = Math.atan2(j, i);
+                if (q <= wide * (up < 6 ? 0.75 + 0.25 * Math.cos(5 * b + phase) : 1)) pile.put((int) Math.floor(cx) + i, foot + up, (int) Math.floor(cz) + j, BEAM);
             }
-            for (int n = 6 + r.nextInt(3); n > 0; n--) {
-                double b = r.nextDouble() * 2 * Math.PI, d = n < 3 ? 0 : 3.2 * r.nextDouble(), wide = 2.3 + 1.5 * r.nextDouble(), up = high - 6 + 7 * r.nextDouble();
-                for (int i = -4; i <= 4; i++) for (int j = -4; j <= 4; j++) for (int h = -2; h <= 2; h++) {
-                    int px = (int) Math.floor(cx + d * Math.cos(b)) + i, pz = (int) Math.floor(cz + d * Math.sin(b)) + j, y = foot + (int) up + h;
-                    if (Math.sqrt(i * i + j * j + 2.4 * h * h) < wide + 0.7 * (noise.hash(px * 3L + y, pz, 757) - 0.5) && pile.get(px, y, pz) == null) pile.put(px, y, pz, LEAF);
-                }
+        }
+        for (int n = 6 + r.nextInt(3); n > 0; n--) {
+            double b = r.nextDouble() * 2 * Math.PI, d = n < 3 ? 0 : 3.2 * r.nextDouble(), wide = 2.3 + 1.5 * r.nextDouble(), up = high - 6 + 7 * r.nextDouble();
+            for (int i = -4; i <= 4; i++) for (int j = -4; j <= 4; j++) for (int h = -2; h <= 2; h++) {
+                int px = (int) Math.floor(cx + d * Math.cos(b)) + i, pz = (int) Math.floor(cz + d * Math.sin(b)) + j, y = foot + (int) up + h;
+                if (Math.sqrt(i * i + j * j + 2.4 * h * h) < wide + 0.7 * (noise.hash(px * 3L + y, pz, 757) - 0.5) && pile.get(px, y, pz) == null) pile.put(px, y, pz, LEAF);
             }
         }
     }
@@ -507,7 +515,7 @@ final class Mananthal extends Ruin {
     // Those who are still here ------------------------------------------------------------------
 
     /** White water on teal. */
-    private static final Guards.Colors TEAL = new Guards.Colors(0x22E0CC, "gold", "flow", "cyan", "flow", "white", "border", "white");
+    static final Guards.Colors TEAL = new Guards.Colors(0x22E0CC, "gold", "flow", "cyan", "flow", "white", "border", "white");
     private enum Soul { PATIENT, HEALER, CAPTAIN, GIANT }
 
     /**
@@ -549,7 +557,7 @@ final class Mananthal extends Ruin {
     }
     private int top(Masonry pile, int px, int pz) { for (int y = summit(); y > base; y--) if (pile.solid(px, y, pz)) return y; return dug(px, pz); }
     private void soul(Masonry pile, int px, int pz, int all, int atOnce, int[] weights) { soul(pile, px, dug(px, pz) + 1, pz, all, atOnce, weights); }
-    private static void soul(Masonry pile, int px, int y, int pz, int all, int atOnce, int[] weights) {
+    static void soul(Masonry pile, int px, int y, int pz, int all, int atOnce, int[] weights) {
         List<Guards.Post> posts = new ArrayList<>();
         for (Soul s : Soul.values()) if (weights[s.ordinal()] > 0) posts.add(new Guards.Post(who(s), weights[s.ordinal()]));
         Guards.spawner(pile, new int[]{px, pz}, y, all, atOnce, "drowned", posts);

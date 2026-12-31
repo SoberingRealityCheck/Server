@@ -9,9 +9,12 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.DoubleBinaryOperator;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 
 /**
@@ -24,6 +27,8 @@ import net.minecraft.world.level.chunk.LevelChunkSection;
 abstract class City extends Ruin {
     static final int WIDE = 350;
     private static final int ROUND = 180, CELL = 5;
+    protected static final BlockState AIR = Masonry.AIR, PLANK = named("oak_planks"), BEAM = named("stripped_oak_log"), DIRT = Blocks.COARSE_DIRT.defaultBlockState(), WATER = Blocks.WATER.defaultBlockState(),
+            BARREL = Blocks.BARREL.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP);
 
     /** One thing built: made when first asked for. */
     final class Part {
@@ -69,10 +74,11 @@ abstract class City extends Ruin {
     /** Blocks from the middle of the nearest street, up to 8, and how wide that one is by half. */
     private final float[] ways = new float[(2 * WIDE + 1) * (2 * WIDE + 1)];
     protected Ruin heart;
+    /** Places one should be able to walk to. */
+    protected final Map<String, int[]> marks = new java.util.LinkedHashMap<>();
     private final DoubleBinaryOperator eased, shaped;
 
-    /** @param least how near the wall may come to the heart  @param most how far out it goes on easy ground */
-    City(int x, int z, long seed, double gloom, Noise noise, Decay decay, DoubleBinaryOperator natural, double least, double most) {
+    City(int x, int z, long seed, double gloom, Noise noise, Decay decay, DoubleBinaryOperator natural) {
         super(x, z, WIDE, seed, gloom, noise, decay, natural);
         java.util.Arrays.fill(ways, 8);
         eased = remembered(x, z, WIDE + 20, (px, pz) -> {
@@ -81,16 +87,16 @@ abstract class City extends Ruin {
             return sum / 25;
         });
         shaped = remembered(x, z, WIDE + 20, this::shape);
-        reachOut(least, most);
     }
 
     // The wall's line ----------------------------------------------------------------------------
 
-    private void reachOut(double least, double most) {
+    /** Draws the wall's line. @param least how near it may come to the heart  @param far how far out it goes on easy ground, by the way */
+    protected void reachOut(double least, java.util.function.DoubleUnaryOperator far) {
         double[] free = new double[ROUND];
         double middle = eased.applyAsDouble(x, z);
         for (int i = 0; i < ROUND; i++) {
-            double a = i * 2 * Math.PI / ROUND, d = least, last = eased.applyAsDouble(x + d * Math.cos(a), z + d * Math.sin(a));
+            double a = i * 2 * Math.PI / ROUND, most = far.applyAsDouble(a), d = least, last = eased.applyAsDouble(x + d * Math.cos(a), z + d * Math.sin(a));
             for (; d < most; d += 6) {
                 double there = eased.applyAsDouble(x + (d + 6) * Math.cos(a), z + (d + 6) * Math.sin(a));
                 if (Math.abs(there - last) > 3.4 || Math.abs(there - middle) > 34) break;
@@ -100,7 +106,7 @@ abstract class City extends Ruin {
         }
         // Held in by what lies to either side, then drawn in one easy line.
         double[] least3 = new double[ROUND];
-        for (int i = 0; i < ROUND; i++) { least3[i] = most; for (int k = -4; k <= 4; k++) least3[i] = Math.min(least3[i], free[Math.floorMod(i + k, ROUND)]); }
+        for (int i = 0; i < ROUND; i++) { least3[i] = 1e9; for (int k = -4; k <= 4; k++) least3[i] = Math.min(least3[i], free[Math.floorMod(i + k, ROUND)]); }
         for (int i = 0; i < ROUND; i++) {
             double sum = 0, all = 0;
             for (int k = -9; k <= 9; k++) { double w = Math.exp(-k * k / 30.0); sum += w * least3[Math.floorMod(i + k, ROUND)]; all += w; }
@@ -160,7 +166,7 @@ abstract class City extends Ruin {
         double r = lot.reach();
         for (double u = -1; u <= 1; u += 0.5) for (double v = -1; v <= 1; v += 0.5) {
             double px = lot.x + u * lot.a * Math.cos(lot.turn) - v * lot.b * Math.sin(lot.turn), pz = lot.z + u * lot.a * Math.sin(lot.turn) + v * lot.b * Math.cos(lot.turn);
-            if (way(px, pz) < 1.2 || in(px, pz) < wall || !level(px, pz, lot.floor, 2.6)) return false;
+            if (way(px, pz) < 1.2 || in(px, pz) < wall || !open(px, pz) || !level(px, pz, lot.floor, 2.6)) return false;
         }
         for (Lot o : lots) {
             // Works need room about them to be worked in.
@@ -172,6 +178,8 @@ abstract class City extends Ruin {
         for (int cx = (int) lot.x - m >> CELL; cx <= (int) lot.x + m >> CELL; cx++) for (int cz = (int) lot.z - m >> CELL; cz <= (int) lot.z + m >> CELL; cz++) lotsBy.computeIfAbsent(key(cx, cz), k -> new ArrayList<>()).add(lot);
         return true;
     }
+    /** Whether a plot may take this ground. */
+    protected boolean open(double px, double pz) { return true; }
     protected List<Lot> lotsBy(int px, int pz) { return lotsBy.getOrDefault(key(px >> CELL, pz >> CELL), List.of()); }
     protected int floor(double px, double pz) { return (int) Math.round(eased.applyAsDouble(px, pz)); }
     /** Whether the ground at a place, with what the heart does to it, is near enough to a floor's height to build on. */
@@ -193,14 +201,88 @@ abstract class City extends Ruin {
         return all;
     }
 
+    // What all of them build -----------------------------------------------------------------------
+
+    /** The way its main road goes out. */
+    protected abstract double road();
+    /** What its walls are made of, by the place. */
+    protected abstract BlockState wall(int px, int y, int pz);
+    protected abstract BlockState paving(int px, int pz);
+    protected abstract BlockState band();
+    protected abstract BlockState crest();
+    protected abstract Guards.Colors colors();
+    /** Those who guard it. @param weights of the fighters, archers, captains and giants among them */
+    protected abstract void keepers(Masonry pile, int[] at, int y, int all, int atOnce, int[] weights);
+
+    static double turned(double a, double b) { return Math.abs(Math.IEEEremainder(a - b, 2 * Math.PI)); }
+    /** How far a place has worn down: 0 to 1, in the round. */
+    protected double wear(double px, double y, double pz) { return 0.65 * noise.even(px + 0.5 * y, pz - 0.35 * y, 7, 749) + 0.35 * noise.even(px - 0.4 * y, pz + 0.6 * y, 3, 750); }
+    /** Sixteenths of a turn for something that faces a way. */
+    protected static int facing(double a) { return (int) Math.round(Math.toDegrees(a - Math.PI / 2) / 22.5) & 15; }
+    protected void drum(Work w, double cx, double cz, int foot, double wide, int high, double slope, double door, double from, double whole) {
+        int reach = (int) wide + 4;
+        double inner = wide - 2.4, turn = high / (slope * (inner - 1.2));
+        for (int px = (int) cx - reach; px <= cx + reach; px++) for (int pz = (int) cz - reach; pz <= cz + reach; pz++) {
+            double dx = px + 0.5 - cx, dz = pz + 0.5 - cz, q = Math.hypot(dx, dz), a = Math.atan2(dz, dx), round = a - from;
+            round -= 2 * Math.PI * Math.floor(round / (2 * Math.PI));
+            double lean = 1.8 * Math.exp(-0.0);
+            double up0 = round < turn ? round * slope * (inner - 1.2) : 99;
+            // Its outer side is the one that has given way.
+            double broken = whole + 0.5 * wear(px, 0, pz) - 0.55 * Math.max(0, Math.cos(a - door - Math.PI)) * (1 - whole) * 2;
+            int low = Math.min(dug(px, pz), foot) - 2;
+            for (int y = low; y <= foot + high + 3; y++) {
+                double up = y - foot, side = wide + lean * Math.exp(-Math.max(0, up) / 5) - 0.04 * up;
+                if (q > side) continue;
+                BlockState state = null;
+                if (up <= 0) state = up == 0 && q < inner ? paving(px, pz) : wall(px, y, pz);
+                else if (q > inner) {
+                    boolean hatch = turned(a, door) * q < 1.6 && up < 4.2, slit = up > 5 && up < 8 && Math.abs(Math.IEEEremainder(a - door - 0.4, Math.PI / 3)) * q < 0.6;
+                    if (hatch || slit) state = AIR;
+                    else if (up <= high * Math.min(1, broken * 1.35) + (up > high ? -1 : 0) && up <= high) state = Math.abs(up - high + 3) < 0.6 && q > side - 1 ? band() : wall(px, y, pz);
+                    else if (up > high && broken > 0.8 && q > side - 1.3 && (up < high + 2 || Math.floorMod((int) (a * wide / 1.7), 2) == 0) && up < high + 3.5) state = up > high + 1.5 ? crest() : wall(px, y, pz);
+                } else {
+                    boolean onStair = q > inner - 2.9;
+                    if (onStair && up <= up0 && up > up0 - 2 && up0 < 99) state = wall(px, y, pz);
+                    else if (up == high && !(onStair && up0 < 99 && up0 > high - 4.5)) state = Math.floorMod(px, 4) == 0 ? BEAM.setValue(BlockStateProperties.AXIS, Direction.Axis.Z) : PLANK;
+                    else state = AIR;
+                    // Boards rot where nobody has to walk.
+                    if (up == high && !onStair && noise.even(px, pz, 3.5, 757) > 0.8 && q > 3) state = AIR;
+                }
+                if (state != null) w.pile().put(px, y, pz, state);
+            }
+        }
+        int mx = (int) Math.floor(cx), mz = (int) Math.floor(cz);
+        Guards.flag(w.pile(), mx, foot + high + 1, mz, 5, colors(), facing(door));
+        int[] c = {(int) Math.floor(cx + 2 * Math.cos(door + 2)), (int) Math.floor(cz + 2 * Math.sin(door + 2))};
+        keepers(w.pile(), c, foot + 1, 3 + w.r().nextInt(2), 2, new int[]{2, 2, 1, 0});
+        double b = door + Math.PI;
+        store(w.pile(), w.r(), (int) Math.floor(cx + 3 * Math.cos(b)), foot + 1, (int) Math.floor(cz + 3 * Math.sin(b)), Blocks.BARREL.defaultBlockState(), "barrel", "elysium_atlas:chests/court/store");
+    }
+    /** Patrols in the streets, far enough apart that one waking does not wake the next. */
+    protected void patrols(RandomSource r, double from, double deep) {
+        List<double[]> posted = new ArrayList<>();
+        for (int tries = 0; tries < 400 && posted.size() < 6; tries++) {
+            double[] p = at(r.nextDouble() * 2 * Math.PI, from + r.nextDouble() * deep);
+            if (way(p[0], p[1]) > -0.8 || in(p[0], p[1]) < 20 || posted.stream().anyMatch(q -> Math.hypot(q[0] - p[0], q[1] - p[1]) < 60)) continue;
+            posted.add(p);
+            int archers = r.nextInt(3);
+            part("patrol", p[0], p[1], 2, floor(p[0], p[1]) + 5, w -> { int[] c = {(int) Math.floor(p[0]), (int) Math.floor(p[1])}; keepers(w.pile(), c, dug(c[0], c[1]) + 1, 3 + archers, 2, new int[]{3, 1 + archers, 0, 0}); });
+        }
+    }
+    protected int[] spot(Lot o, double u, double v) { return new int[]{(int) Math.floor(o.x() + u * Math.cos(o.turn()) - v * Math.sin(o.turn())), (int) Math.floor(o.z() + u * Math.sin(o.turn()) + v * Math.cos(o.turn()))}; }
+    protected boolean free(Work w, int[] p, int y) { BlockState here = w.pile().get(p[0], y, p[1]); return (here == null || here.isAir()) && (w.pile().solid(p[0], y - 1, p[1]) || dug(p[0], p[1]) == y - 1); }
+    protected void set(Work w, int[] p, int y, BlockState state) { if (free(w, p, y)) w.pile().put(p[0], y, p[1], state); }
+
     // Ground -------------------------------------------------------------------------------------
 
     private double shape(double px, double pz) {
         double h = eased.applyAsDouble(px, pz), off = 7, floor = 0;
         for (Lot o : lotsBy((int) Math.floor(px), (int) Math.floor(pz))) { double d = o.outside(px, pz); if (d < off) { off = d; floor = o.floor; } }
         if (off < 7) { double k = Math.clamp((off - 1.5) / 5.5, 0, 1); h = floor * (1 - k) + h * k; }
-        return heart.ground((int) Math.floor(px), (int) Math.floor(pz), h);
+        return dig(px, pz, heart.ground((int) Math.floor(px), (int) Math.floor(pz), h));
     }
+    /** What else is done to the ground, once houses have their floors: ditches, say. */
+    protected double dig(double px, double pz, double height) { return height; }
     @Override double ground(int px, int pz, double natural) {
         double cx = px + 0.5, cz = pz + 0.5;
         if (Math.hypot(cx - x, cz - z) >= WIDE) return natural;
@@ -258,5 +340,32 @@ abstract class City extends Ruin {
         int top = heart.summit(x0, z0, x1, z1);
         for (Part p : over(x0, z0, x1, z1)) top = Math.max(top, p.top);
         return top;
+    }
+
+    /** What lies thrown out behind a building, or null. */
+    protected String heap(Lot o) { return null; }
+    @Override int[] approach() { double[] p = at(road(), rim(road()) + 9); return new int[]{(int) Math.floor(p[0]), (int) Math.floor(p[1])}; }
+    @Override Map<String, int[]> landmarks() { Map<String, int[]> all = new java.util.LinkedHashMap<>(heart.landmarks()); all.putAll(marks); return all; }
+    /** The heart's own, and what those who worked there threw out. */
+    @Override protected List<Buried> buried() {
+        List<Buried> all = new ArrayList<>(heart.buried());
+        for (Lot o : lots) {
+            String of = heap(o);
+            if (of == null) continue;
+            for (double d = o.b() + 2; d < o.b() + 5; d++) {
+                double px = o.x() - d * Math.cos(o.door()), pz = o.z() - d * Math.sin(o.door());
+                if (way(px, pz) < 1 || lotsBy((int) px, (int) pz).stream().anyMatch(q -> q.outside(px, pz) < 1)) continue;
+                all.add(find(px, pz, "heap/" + of));
+                break;
+            }
+        }
+        return all;
+    }
+    @Override String plan() {
+        Map<String, Integer> what = new java.util.TreeMap<>();
+        for (Part p : parts) what.merge(p.what, 1, Integer::sum);
+        double least = 1e9, most = 0;
+        for (double d : rim) { least = Math.min(least, d); most = Math.max(most, d); }
+        return "city wall " + (int) least + ".." + (int) most + " " + what + " | " + heart.plan();
     }
 }
