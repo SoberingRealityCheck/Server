@@ -24,7 +24,7 @@ final class DigFind {
             Decay decay = Decay.at(Double.parseDouble(p[2]), Double.parseDouble(p[3]));
             Land land = new Land(new TileSource.Folder(Path.of(a[0])), 0, seed, (px, pz) -> 0.5);
             Noise noise = new Noise(seed);
-            var castles = new EarthCastles(land, noise, (px, pz) -> decay, (px, pz, r) -> true, (px, pz, r) -> true, (px, pz, r) -> false, seed);
+            var castles = new EarthCastles(land, noise, (px, pz) -> decay, (px, pz, r) -> true, (px, pz, r) -> true, (px, pz) -> 0, (kind, px, pz, r) -> false, seed);
             var digs = new EarthDigs(land, noise, (px, pz) -> decay, (px, pz, r) -> !castles.within(px, pz, r), castles::seated, (px, pz, r) -> false, seed);
             long start = System.nanoTime();
             var found = digs.about(x, z, reach);

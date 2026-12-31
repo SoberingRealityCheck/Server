@@ -33,7 +33,13 @@ abstract class Ruin {
     protected GateHall.Stone stone;
     private volatile Masonry made;
 
-    Ruin(int x, int z, int wide, long seed, double gloom, Noise noise, Decay decay, DoubleBinaryOperator land) {
+    /** Whether people still live there, and keep it up. */
+    final boolean lived;
+
+    Ruin(int x, int z, int wide, long seed, double gloom, Noise noise, Decay decay, DoubleBinaryOperator land) { this(x, z, wide, seed, gloom, false, noise, decay, land); }
+
+    Ruin(int x, int z, int wide, long seed, double gloom, boolean lived, Noise noise, Decay decay, DoubleBinaryOperator land) {
+        this.lived = lived;
         this.x = x; this.z = z; this.wide = wide; this.seed = seed; this.gloom = gloom; this.noise = noise; this.decay = decay;
         this.land = remembered(x, z, wide + 80, land);
         base = (int) Math.round(this.land.applyAsDouble(x, z));
@@ -99,11 +105,33 @@ abstract class Ruin {
         all = buried();
         return finds = all.isEmpty() || known.at(x, z, wide) ? List.of() : List.copyOf(all);
     }
-    /** Those with nothing built in or over them. */
+    /** Those that can be got at: in the ground or a floor, with nothing over them. */
     final List<Buried> uncovered(EarthCastles.Free known) {
         List<Buried> all = finds(known);
-        return all.isEmpty() ? all : all.stream().filter(b -> blocks().get(b.x(), b.y(), b.z()) == null && !blocks().solid(b.x(), b.y() + 1, b.z())).toList();
+        return all.isEmpty() ? all : all.stream().filter(b -> {
+            BlockState in = blocks().get(b.x(), b.y(), b.z()), over = blocks().get(b.x(), b.y() + 1, b.z());
+            return (in == null || in.isSolidRender()) && (over == null || over.isAir());
+        }).toList();
     }
+    private volatile List<Buried> shown;
+    /** Those that lie in the turf, where a patch of gravel gives them away. */
+    final List<Buried> shown(EarthCastles.Free known) {
+        List<Buried> all = shown;
+        return all != null ? all : (shown = finds(known).stream().filter(b -> b.y() == dug(b.x(), b.z())).toList());
+    }
+    /** A shaft or pit that finds lie in, dug and filled again; null where there is none. It must not rise over the ground. */
+    protected Masonry fill() { return null; }
+    private volatile java.util.Optional<Masonry> filled;
+    /** The same, left out where there are no finds either. */
+    final Masonry filled(EarthCastles.Free known) {
+        var made = filled;
+        if (made == null) filled = made = finds(known).isEmpty() ? java.util.Optional.empty() : java.util.Optional.ofNullable(fill());
+        return made.orElse(null);
+    }
+    /** How a place ended, by what its finds say: taken by the dark, or left. */
+    protected String fate() { return gloom > 0.5 ? "taken" : "left"; }
+    /** A find in the ground as dug. */
+    protected Buried find(double px, double pz, String table) { int bx = (int) Math.floor(px), bz = (int) Math.floor(pz); return new Buried(bx, dug(bx, bz), bz, table); }
 
     Masonry blocks() {
         Masonry known = made;
@@ -132,7 +160,7 @@ abstract class Ruin {
 
     /** Ivy down the walls and over their heads, as much as the climate allows and the dark has left. */
     protected void ivy(Masonry pile, RandomSource r) {
-        double share = (1 - gloom) * Math.clamp(0.35 + decay.climbers() * 0.5 + decay.green() * 0.4 - 0.8 * decay.dust(), 0, 1);
+        double share = (lived ? 0.2 : 1) * (1 - gloom) * Math.clamp(0.35 + decay.climbers() * 0.5 + decay.green() * 0.4 - 0.8 * decay.dust(), 0, 1);
         if (share < 0.08) return;
         List<int[]> edges = new java.util.ArrayList<>();
         pile.each((px, y, pz, state) -> {
@@ -176,9 +204,20 @@ abstract class Ruin {
         pile.tag(px, y, pz, tag);
     }
 
+    /** Someone, or some animal, who lives there: set down when the place is first made, and from then on their own. */
+    protected static CompoundTag being(String kind, RandomSource r) {
+        CompoundTag tag = new CompoundTag();
+        tag.putString("id", "minecraft:" + kind);
+        net.minecraft.nbt.ListTag turn = new net.minecraft.nbt.ListTag();
+        turn.add(net.minecraft.nbt.FloatTag.valueOf(360 * r.nextFloat())); turn.add(net.minecraft.nbt.FloatTag.valueOf(0));
+        tag.put("Rotation", turn);
+        return tag;
+    }
+
     // Into the world -----------------------------------------------------------------------------
 
     int roof(int px, int pz) { return blocks().roof(px, pz); }
     void place(LevelChunkSection section, int cx, int cy, int cz, List<CompoundTag> blockEntities) { blocks().place(section, cx, cy, cz, blockEntities); }
+    void beings(int cx, int cy, int cz, List<CompoundTag> entities) { if (lived) blocks().beings(cx, cy, cz, entities); }
     void far(int level, int x0, int y0, int z0, int height, Built.Voxels out) { blocks().far(level, x0, y0, z0, height, out); }
 }

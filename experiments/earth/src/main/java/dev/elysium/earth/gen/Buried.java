@@ -31,6 +31,18 @@ public record Buried(int x, int y, int z, String table) {
         }
     }
 
+    /** Silt or rubble spread about finds that lie on a floor or in a street: loose gravel in place of what is there, wherever nothing stands on it. */
+    public static void spread(List<Buried> all, Noise noise, LevelChunkSection section, int cx, int cy, int cz) {
+        for (Buried b : all) {
+            if (b.y >> 4 != cy || (b.y & 15) == 15 || (b.y & 15) == 0) continue;
+            for (int px = Math.max(b.x - 2, cx << 4); px <= Math.min(b.x + 2, (cx << 4) + 15); px++) for (int pz = Math.max(b.z - 2, cz << 4); pz <= Math.min(b.z + 2, (cz << 4) + 15); pz++) {
+                if (noise.hash(px, pz, 811) <= 0.18 + 0.28 * Math.hypot(px - b.x, pz - b.z)) continue;
+                int lx = px & 15, ly = b.y & 15, lz = pz & 15;
+                if (section.getBlockState(lx, ly, lz).isSolidRender() && section.getBlockState(lx, ly + 1, lz).isAir() && section.getBlockState(lx, ly - 1, lz).isSolidRender()) section.setBlockState(lx, ly, lz, GRAVEL, false);
+            }
+        }
+    }
+
     /** A ragged patch of gravel in the turf about each find: what gives it away. */
     static BlockState patch(List<Buried> all, Noise noise, int px, int pz) {
         for (Buried b : all) {

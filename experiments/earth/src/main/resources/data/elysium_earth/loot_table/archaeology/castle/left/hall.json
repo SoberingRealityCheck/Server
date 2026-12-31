@@ -1,0 +1,40 @@
+{
+ "type": "minecraft:archaeology",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:bowl",
+     "weight": 4
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:item_frame",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:goat_horn",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:string",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:candle",
+     "weight": 3
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:white_wool",
+     "weight": 2
+    }
+   ]
+  }
+ ]
+}

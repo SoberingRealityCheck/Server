@@ -23,7 +23,7 @@ final class RuinWalk {
         int from = Integer.parseInt(a[0]), to = Integer.parseInt(a[1]);
         for (int seed = from; seed <= to; seed++) {
             Noise noise = new Noise(seed);
-Ruin c = RuinView.made(seed, seed * 0x9E3779B97F4A7C15L, EarthCastles.gloom(seed), noise, Decay.at(-106 + seed % 30, 36 + seed % 9));
+Ruin c = RuinView.made(seed, seed * 0x9E3779B97F4A7C15L, EarthCastles.gloom(seed, Double.parseDouble(System.getProperty("dark", "0"))), noise, Decay.at(-106 + seed % 30, 36 + seed % 9));
             var land = c.land;
             BitSet solid = new BitSet(SIDE * SIDE * (DEEP + TALL));
             for (int z = -REACH; z < REACH; z++) for (int x = -REACH; x < REACH; x++) for (int y = -DEEP, h = (int) c.ground(x, z, land.applyAsDouble(x + 0.5, z + 0.5)) - c.base; y <= h && y < TALL; y++) solid.set(at(x, y, z));

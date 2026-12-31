@@ -1,0 +1,35 @@
+{
+ "type": "minecraft:archaeology",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:tripwire_hook",
+     "weight": 4
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:paper",
+     "weight": 3
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:map",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:item_frame",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:glass_pane",
+     "weight": 3
+    }
+   ]
+  }
+ ]
+}

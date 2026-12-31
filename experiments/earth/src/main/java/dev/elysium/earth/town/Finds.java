@@ -24,8 +24,10 @@ final class Finds {
     record Stash(BlockPos at, BlockState box, String table, long seed) {}
     /** A building with guards: the middle of its foot, how far out they circle and how high it stands. */
     record Guarded(BlockPos foot, int radius, int height) {}
-    record Found(List<Stash> stashes, List<Guarded> guarded, List<Buried> silt) {}
-    static final Found NONE = new Found(List.of(), List.of(), List.of());
+    /** What lies in a held tower: a chest or a spawner. */
+    record Kept(BlockPos at, BlockState state, CompoundTag tag) {}
+    record Found(List<Stash> stashes, List<Guarded> guarded, List<Kept> kept, List<Buried> silt) {}
+    static final Found NONE = new Found(List.of(), List.of(), List.of(), List.of());
 
     private final Towns towns;
     private final Ruins ruins;
@@ -66,18 +68,158 @@ final class Finds {
                 Stash s = stash(pick[q][0], pick[q][1], i, j);
                 if (s != null && Math.floorDiv(s.at.getX(), TownFiles.BLOCK) == bx && Math.floorDiv(s.at.getZ(), TownFiles.BLOCK) == bz) stashes.add(s);
             }
-            if (low[q] != null && noise.hash(i, j, 135) < 0.6 && towns.inside(low[q][0], low[q][1]) > 1) {
-                BlockPos at = cellar(low[q][0], low[q][1], i, j);
-                if (at != null && Math.floorDiv(at.getX(), TownFiles.BLOCK) == bx && Math.floorDiv(at.getZ(), TownFiles.BLOCK) == bz && !towns.known.at(at.getX(), at.getZ(), 24)
-                        && stashes.stream().noneMatch(s -> s.at.closerThan(at, 3))) silt.add(new Buried(at.getX(), at.getY(), at.getZ(), "silt"));
-            }
+            if (low[q] != null && noise.hash(i, j, 135) < 0.6 && towns.inside(low[q][0], low[q][1]) > 1) bury(cellar(low[q][0], low[q][1], i, j), "cellar", bx, bz, stashes, silt);
+            if (pick[q] != null && noise.hash(i, j, 136) < 0.5 && towns.inside(pick[q][0], pick[q][1]) > 1) bury(lobby(pick[q][0], pick[q][1]), "lobby", bx, bz, stashes, silt);
+            if (noise.hash(i, j, 137) < 0.35) bury(park(x0 + q % 2 * SQUARE, z0 + q / 2 * SQUARE), "park", bx, bz, stashes, silt);
             if (tall[q] != null && noise.hash(i, j, 122) < 0.4) {
                 Tile t = towns.tile(0, tall[q][0], tall[q][1]);
                 Building b = t.building(t.at(tall[q][0], tall[q][1]));
-                if (b != null && b.stump == 0) guarded.add(new Guarded(new BlockPos((int) b.cx, b.base, (int) b.cz), (int) (b.whole.long_ / 2) + 12, (int) Math.min(190, b.whole.height)));
+                if (b != null && b.whole.hold == null && b.stump == 0) guarded.add(new Guarded(new BlockPos((int) b.cx, b.base, (int) b.cz), (int) (b.whole.long_ / 2) + 12, (int) Math.min(190, b.whole.height)));
             }
         }
-        return new Found(List.copyOf(stashes), List.copyOf(guarded), List.copyOf(silt));
+        for (int m = 0; m < block.mark().length; m++) {
+            int x = block.markX()[m] / 2, z = block.markZ()[m] / 2;
+            if (block.mark()[m] == 0 && x >= x0 && z >= z0 && x < x0 + TownFiles.BLOCK && z < z0 + TownFiles.BLOCK && noise.hash(x, z, 138) < 0.6) bury(station(x, z), "station", bx, bz, stashes, silt);
+        }
+        List<Kept> kept = new ArrayList<>();
+        for (Building h : towns.heldNear(x0, z0, TownFiles.BLOCK)) hall(h, Math.floorDiv((int) h.cx, TownFiles.BLOCK) == bx && Math.floorDiv((int) h.cz, TownFiles.BLOCK) == bz, kept);
+        // A hall may lie across the edge of the square: each square keeps what stands in it.
+        kept.removeIf(k -> Math.floorDiv(k.at.getX(), TownFiles.BLOCK) != bx || Math.floorDiv(k.at.getZ(), TownFiles.BLOCK) != bz);
+        return new Found(List.copyOf(stashes), List.copyOf(guarded), List.copyOf(kept), List.copyOf(silt));
+    }
+
+    /** By the hearth an offering, up in the gallery a store, the hoard in the cellar; and the dead, the more the darker it is. */
+    private void hall(Building tower, boolean tell, List<Kept> kept) {
+        int x = (int) tower.cx, z = (int) tower.cz;
+        Tile t = towns.tile(0, x, z);
+        Building b = t.level < 0 ? null : t.building(t.at(x, z));
+        if (b == null || b.whole.hold == null) return;
+        b = b.whole;
+        Hold h = b.hold;
+        double g = h.gloom(), back = (h.round - h.nave - (h.mid() - h.halfP)) / 2;
+        int cellar = b.base - b.cellars * b.storey;
+        chest(h.at(h.round - 1.5, 0), b.base + 1, "shrine", b, 1, kept);
+        // Behind the round end, or where that leaves no room somewhere along the gallery.
+        if (!chest(h.at(h.mid() - h.halfP + Math.max(3.5, back), h.nave * 0.6), b.base + h.gallery + 1, "store", b, 2, kept))
+            for (int n = 0; n < 12 && !chest(h.at(h.round + n / 2 * b.bay, (n % 2 * 2 - 1) * (h.nave + h.halfQ) / 2), b.base + h.gallery + 1, "store", b, 2, kept); n++);
+        if (b.cellars > 0) chest(h.at(h.round, 1), cellar + 1, "hoard", b, 3, kept);
+        if (b.cellars > 0) dead(h.at(h.round + 6, 0), cellar + 1, b.roll(231) < 0.5 ? "zombie" : "skeleton", b, 4, kept);
+        if (g > 0.35) dead(h.at(h.mid() + 3, 0), b.base + 1, "zombie", b, 5, kept);
+        if (g > 0.6) dead(h.at(h.mid(), h.nave + 4), b.base + h.gallery + 1, "skeleton", b, 6, kept);
+        if (!tell) return;
+        StringBuilder all = new StringBuilder("[halls] " + (int) b.cx + " " + b.base + " " + (int) b.cz + String.format(java.util.Locale.ROOT, " in a tower of %.0f m, gloom %.2f", b.height, g));
+        for (Kept k : kept) all.append(", ").append(k.tag.getStringOr("id", "")).append(' ').append(k.at.toShortString());
+        System.out.println(all);
+    }
+
+    private boolean chest(int[] at, int y, String table, Building b, int salt, List<Kept> kept) {
+        BlockPos p = spot(at, y, b);
+        if (p == null) return false;
+        CompoundTag tag = new CompoundTag();
+        tag.putString("id", "minecraft:chest");
+        tag.putString("LootTable", "elysium_atlas:chests/court/" + table);
+        tag.putLong("LootTableSeed", (long) (noise.hash(b.key, salt, 134) * (1L << 53)));
+        keep(p, Palette.block("chest"), tag, kept);
+        return true;
+    }
+
+    private void dead(int[] at, int y, String mob, Building b, int salt, List<Kept> kept) {
+        BlockPos p = spot(at, y, b);
+        if (p == null) return;
+        CompoundTag tag = dev.elysium.atlas.site.StationSpawners.tag(mob, 4 + (int) (4 * noise.hash(b.key, salt, 135)), 2 + (int) (2 * noise.hash(b.key, salt, 136)), "elysium_atlas:spawners/gate");
+        tag.putString("id", "minecraft:trial_spawner");
+        keep(p, Palette.block("trial_spawner"), tag, kept);
+    }
+
+    private static void keep(BlockPos p, BlockState state, CompoundTag tag, List<Kept> kept) {
+        tag.putInt("x", p.getX()); tag.putInt("y", p.getY()); tag.putInt("z", p.getZ());
+        for (Kept k : kept) if (k.at.equals(p)) return;
+        kept.add(new Kept(p, state, tag));
+    }
+
+    /** The nearest place to one in a building, up to some blocks off and a few higher, with a floor under it and room over it. */
+    private BlockPos spot(int[] at, int y, Building b) {
+        BlockState[] c = new BlockState[16];
+        for (int d = 0; d <= 5; d++) for (int dz = -d; dz <= d; dz++) for (int dx = -d; dx <= d; dx++) {
+            if (Math.max(Math.abs(dx), Math.abs(dz)) != d) continue;
+            int x = at[0] + dx, z = at[1] + dz;
+            Tile t = towns.tile(0, x, z);
+            Building there = t.level < 0 ? null : t.building(t.at(x, z));
+            if (there == null || there.whole.key != b.key) continue;
+            held.column(x, y - 1, z, c);
+            for (int up = 0; up < 5; up++) if (solid(c[up]) && clear(c[up + 1]) && clear(c[up + 2])) return new BlockPos(x, y + up, z);
+        }
+        return null;
+    }
+
+    /** Notes a find at a place, if any, unless it lies in the next square, beside a stash or where people have been. */
+    private void bury(BlockPos at, String kind, int bx, int bz, List<Stash> stashes, List<Buried> silt) {
+        if (at == null || Math.floorDiv(at.getX(), TownFiles.BLOCK) != bx || Math.floorDiv(at.getZ(), TownFiles.BLOCK) != bz || towns.known.at(at.getX(), at.getZ(), 24)) return;
+        for (Stash s : stashes) if (s.at.closerThan(at, 3)) return;
+        for (Buried b : silt) if (at.distToCenterSqr(b.x(), b.y(), b.z()) < 9) return;
+        // All of a town tells the same: its people went, waited, or had no time for either.
+        double how = noise.even(at.getX(), at.getZ(), 60_000, 139);
+        silt.add(new Buried(at.getX(), at.getY(), at.getZ(), "town/" + (how < 0.36 ? "went" : how < 0.64 ? "sudden" : "waited") + "/" + kind));
+    }
+
+    /** A block of the rubble that came down on a ground floor, near the building's middle, with room to stand over it. */
+    private BlockPos lobby(int mx, int mz) {
+        Tile t = towns.tile(0, mx, mz);
+        Building b = t.level < 0 ? null : t.building(t.at(mx, mz));
+        if (b == null || b.whole.hold != null || b.whole.state == Building.State.FOOTINGS) return null;
+        b = b.whole;
+        BlockState[] c = new BlockState[16];
+        BlockPos best = null;
+        double most = -1;
+        for (int dz = -14; dz <= 14; dz++) for (int dx = -14; dx <= 14; dx++) {
+            int x = b.coreX + dx, z = b.coreZ + dz;
+            Tile in = towns.tile(0, x, z);
+            Building there = in.level < 0 ? null : in.building(in.at(x, z));
+            if (there == null || there.whole.key != b.key || in.edge != null && in.edge[in.at(x, z)] < 4) continue;
+            held.column(x, b.base, z, c);
+            if (!solid(c[0]) || !solid(c[1]) || !clear(c[2]) || !clear(c[3])) continue;
+            double score = noise.hash(x, z, 140) - 0.02 * Math.hypot(dx, dz);
+            if (score > most) { most = score; best = new BlockPos(x, b.base + 1, z); }
+        }
+        return best;
+    }
+
+    /** Open ground in a town, well away from any building, street or bridge: once a park or a yard. */
+    private BlockPos park(int x0, int z0) {
+        for (int k = 0; k < 24; k++) {
+            int x = x0 + (int) (noise.hash(x0 + k, z0, 141) * SQUARE), z = z0 + (int) (noise.hash(x0 + k, z0, 142) * SQUARE);
+            if (towns.inside(x, z) < 1.5) continue;
+            Tile t = towns.tile(0, x, z);
+            if (t.level < 0) continue;
+            int at = t.at(x, z), y = ruins.ground(x, z);
+            if (t.who != null && t.who[at] != 0 || t.edge != null && t.edge[at] != -128 && t.edge[at] > -24 || t.way != null && t.way[at] != 0 || t.deck != null && t.deck[at] != Short.MIN_VALUE
+                    || t.under != null && t.under[at] != 0 || t.wreck(at) != null || ruins.wet(x, z)) continue;
+            if (Math.abs(ruins.ground(x + 3, z) - y) <= 1 && Math.abs(ruins.ground(x - 3, z) - y) <= 1 && Math.abs(ruins.ground(x, z + 3) - y) <= 1 && Math.abs(ruins.ground(x, z - 3) - y) <= 1) return new BlockPos(x, y, z);
+        }
+        return null;
+    }
+
+    /** The floor at the foot of a station's stairs, where the street has washed down. */
+    private BlockPos station(int mx, int mz) {
+        int low = Integer.MAX_VALUE, sx = 0, sz = 0;
+        for (int dz = -44; dz <= 44; dz++) for (int dx = -44; dx <= 48; dx++) {
+            Tile t = towns.tile(0, mx + dx, mz + dz);
+            if (t.level < 0 || t.under == null || t.under[t.at(mx + dx, mz + dz)] != Tile.STAIRS) continue;
+            int f = t.floor[t.at(mx + dx, mz + dz)];
+            if (f < low) { low = f; sx = mx + dx; sz = mz + dz; }
+        }
+        if (low == Integer.MAX_VALUE) return null;
+        BlockState[] c = new BlockState[16];
+        BlockPos best = null;
+        double most = -1;
+        for (int dz = -4; dz <= 4; dz++) for (int dx = -7; dx <= 0; dx++) {
+            int x = sx + dx, z = sz + dz;
+            held.column(x, low - 1, z, c);
+            if (!solid(c[1]) || !clear(c[2]) || c[2] == null || !clear(c[3])) continue;
+            double score = noise.hash(x, z, 143) - 0.05 * Math.hypot(dx, dz);
+            if (score > most) { most = score; best = new BlockPos(x, low, z); }
+        }
+        return best;
     }
 
     /** A block in the floor of the lowest cellar of a building, where silt has settled in a corner; null where there is none. */

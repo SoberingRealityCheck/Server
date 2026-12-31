@@ -18,6 +18,9 @@ import net.minecraft.world.level.block.state.BlockState;
  * castle; the street between them bends through a market place with a stepped cross and a bell tower, and a lane runs
  * round inside the wall. Along both stand houses built on crucks: pairs of curved timbers that meet at the ridge, between
  * stepped stone gables, each with a round hearth end. How much of each still stands differs from house to house.
+ *
+ * <p>Or, rarely, not left: then the wall is whole, fires burn, there are stalls on the market and people in the houses, though
+ * fewer than there once were, and some houses have been let go.
  */
 final class WalledVillage extends Ruin {
     static final int WIDE = 116;
@@ -32,8 +35,8 @@ final class WalledVillage extends Ruin {
     private final int gateHigh, wallHigh, posts;
 
     /** @param toward the direction of the castle, in radians */
-    WalledVillage(int x, int z, double toward, long seed, double gloom, Noise noise, Decay decay, DoubleBinaryOperator land) {
-        super(x, z, WIDE, seed, gloom, noise, decay, land);
+    WalledVillage(int x, int z, double toward, long seed, double gloom, boolean lived, Noise noise, Decay decay, DoubleBinaryOperator land) {
+        super(x, z, WIDE, seed, gloom, lived, noise, decay, land);
         RandomSource r = RandomSource.create(seed ^ 0x56494C4CL);
         size = 60 + 20 * r.nextDouble(); turn = r.nextDouble() * 2 * Math.PI;
         gates = new double[]{toward, toward + Math.PI + (r.nextDouble() - 0.5) * 1.8};
@@ -97,7 +100,7 @@ final class WalledVillage extends Ruin {
             }
             for (Cottage h : houses) fits &= Math.abs(h.x() - hx) > (h.alongX() ? h.length() : h.half()) + (alongX ? length : half) + 3 || Math.abs(h.z() - hz) > (h.alongX() ? h.half() : h.length()) + (alongX ? half : length) + 3;
             if (!fits) continue;
-            double whole = Math.clamp(0.15 + 0.9 * r.nextDouble() - 0.25 * gloom, 0, 1);
+            double whole = lived ? r.nextDouble() < 0.16 ? 0.12 : 1 : Math.clamp(0.15 + 0.9 * r.nextDouble() - 0.25 * gloom, 0, 1);
             // The door looks to whichever street is nearer.
             int door = alongX ? near(hx, hz + half + 3) < near(hx, hz - half - 3) ? 1 : -1 : near(hx + half + 3, hz) < near(hx - half - 3, hz) ? 1 : -1;
             houses.add(new Cottage(hx, hz, (int) Math.round(eased(hx, hz)), length, half, alongX, r.nextBoolean() ? 1 : -1, 3 + r.nextInt(3), whole, door, Trade.HOME));
@@ -108,12 +111,13 @@ final class WalledVillage extends Ruin {
     private void work(RandomSource r) {
         if (houses.isEmpty()) return;
         int inn = 0;
-        for (int i = 1; i < houses.size(); i++) if (houses.get(i).length() * houses.get(i).half() > houses.get(inn).length() * houses.get(inn).half()) inn = i;
+        while (lived && inn < houses.size() - 1 && houses.get(inn).whole() < 1) inn++;
+        for (int i = inn + 1; i < houses.size(); i++) if ((!lived || houses.get(i).whole() == 1) && houses.get(i).length() * houses.get(i).half() > houses.get(inn).length() * houses.get(inn).half()) inn = i;
         List<Trade> rest = new ArrayList<>(List.of(Trade.WEAVER, Trade.COOPER, Trade.BREWER, Trade.APOTHECARY, Trade.CHANDLER, Trade.FLETCHER, Trade.MASON, Trade.SCRIBE));
         java.util.Collections.shuffle(rest, new java.util.Random(r.nextLong()));
         rest.addAll(0, List.of(Trade.SMITH, Trade.BAKER));
         List<Integer> order = new ArrayList<>();
-        for (int i = 0; i < houses.size(); i++) if (i != inn) order.add(i);
+        for (int i = 0; i < houses.size(); i++) if (i != inn && (!lived || houses.get(i).whole() == 1)) order.add(i);
         java.util.Collections.shuffle(order, new java.util.Random(r.nextLong()));
         houses.set(inn, houses.get(inn).as(Trade.INN));
         for (int n = 0; n < order.size() && n < rest.size() && n < 2 + houses.size() * 0.55; n++) houses.set(order.get(n), houses.get(order.get(n)).as(rest.get(n)));
@@ -149,6 +153,7 @@ final class WalledVillage extends Ruin {
         for (Cottage h : houses) { double off = h.outside(cx, cz); if (off < 0) return mix < 0.75 - 0.35 * decay.green() * (1 - h.whole()) ? paving(px, pz) : null; }
         if (d < 12.5) return mix < 0.8 - 0.3 * decay.green() ? Math.floorMod((int) d, 4) == 0 ? stone.trim() : paving(px, pz) : null;
         double way = Math.min(way(cx, cz) - 2.6, in > 0 ? lane(cx, cz) - 1.5 : 9);
+        if (way < 0 && lived) return mix < 0.62 ? paving(px, pz) : mix < 0.7 ? GRAVEL : PATH;
         if (way < 0) return mix < 0.4 ? paving(px, pz) : mix < 0.7 ? GRAVEL : mix < 0.82 ? PATH : null;
         return in > 0 && mix < 0.06 + 0.35 * gloom ? Blocks.COARSE_DIRT.defaultBlockState() : null;
     }
@@ -157,19 +162,20 @@ final class WalledVillage extends Ruin {
         double cx = px + 0.5, cz = pz + 0.5, in = in(cx, cz);
         if (in < 0) return Math.clamp((-in - 8) / 14, 0, 1) * Math.clamp((way(cx, cz) - 5) / 7, 0, 1);
         if (in < 8 || Math.hypot(cx - x, cz - z) < 22 || way(cx, cz) < 6 || lane(cx, cz) < 4) return 0;
-        for (Cottage h : houses) if (h.outside(cx, cz) < 4) return 0;
-        return 0.5 * (1 - gloom);
+        for (Cottage h : houses) if (h.outside(cx, cz) < (lived ? 9 : 4)) return 0;
+        return lived ? 0.15 : 0.5 * (1 - gloom);
     }
 
     @Override boolean covers(int px, int pz) { return in(px + 0.5, pz + 0.5) > -5; }
     @Override int summit() { return base + 75; }
     @Override String plan() {
-        return "village gloom " + (int) (100 * gloom) + " size " + (int) size + " houses " + houses.stream().map(h -> h.trade().name().toLowerCase()).toList() + " gates " + (int) Math.toDegrees(gates[0]) + " " + (int) Math.toDegrees(gates[1]) + " tower " + (int) tower[0] + " " + (int) tower[1] + " high " + (int) tower[3];
+        return (lived ? "people live here, " : "") + "village gloom " + (int) (100 * gloom) + " size " + (int) size + " houses " + houses.stream().map(h -> h.trade().name().toLowerCase()).toList() + " gates " + (int) Math.toDegrees(gates[0]) + " " + (int) Math.toDegrees(gates[1]) + " tower " + (int) tower[0] + " " + (int) tower[1] + " high " + (int) tower[3];
     }
     @Override protected boolean black(int px, int y, int pz) { return gloom > 0.6 && noise.even(px + pz * 0.6, y * 0.55 + pz * 0.8, 15, 704) > 1.5 - 0.85 * gloom; }
 
     /** Rubbish heaps behind a few of the houses where a trade was followed: what each threw out. */
     @Override protected List<Buried> buried() {
+        if (lived) return List.of();
         RandomSource r = RandomSource.create(seed ^ 0x46494E44L);
         List<Cottage> of = new ArrayList<>();
         for (Cottage h : houses) if (h.trade() != Trade.HOME) of.add(h);
@@ -205,8 +211,193 @@ final class WalledVillage extends Ruin {
             risen.add(new int[]{qx, qz});
             dead(pile, r, qx, dug(qx, qz) + 1, qz, "zombie");
         }
+        if (lived) { stalls(pile, r); lamps(pile); }
         ivy(pile, r);
+        if (lived) {
+            for (int i = 0; i < 2; i++) { double[] p = street[20 + 24 * i]; pile.live((int) p[0], dug((int) p[0], (int) p[1]) + 1, (int) p[1], being("iron_golem", r)); }
+            for (int i = 0; i < 2 + r.nextInt(3); i++) { double[] p = street[14 + r.nextInt(36)]; pile.live((int) p[0], dug((int) p[0], (int) p[1]) + 1, (int) p[1], being("cat", r)); }
+        }
         return pile.finish(this::dug);
+    }
+
+    private static final String[] CLOTH = {"red", "yellow", "orange", "brown", "green", "light_blue", "white"};
+
+    /** Round stalls about the market, each a pole with a canopy of two colours over a counter, and something to sell. */
+    private void stalls(Masonry pile, RandomSource r) {
+        BlockState[] wares = {Blocks.HAY_BLOCK.defaultBlockState(), Blocks.MELON.defaultBlockState(), Blocks.PUMPKIN.defaultBlockState(), named("composter"), stone.carved(), named("honeycomb_block"), named("dried_kelp_block")};
+        double from = r.nextDouble() * 2 * Math.PI;
+        int most = 3 + r.nextInt(3), set = 0;
+        for (int n = 0; n < 24 && set < most; n++) {
+            double a = from + n * 2 * Math.PI / 24 * 5;
+            int sx = (int) Math.floor(x + 10.5 * Math.cos(a)), sz = (int) Math.floor(z + 10.5 * Math.sin(a));
+            boolean fits = way(sx, sz) > 5.4 && Math.hypot(sx - tower[0], sz - tower[1]) > tower[2] + 4;
+            for (Cottage h : houses) fits &= h.outside(sx, sz) > 4.5;
+            for (int k = 0; k < 9 && fits; k++) { BlockState there = pile.get(sx + 2 * (k % 3 - 1), dug(sx, sz) + 4, sz + 2 * (k / 3 - 1)); fits = there == null; }
+            if (!fits) continue;
+            set++;
+            int foot = dug(sx, sz);
+            BlockState one = named(CLOTH[r.nextInt(CLOTH.length)] + "_wool"), two = named(CLOTH[r.nextInt(CLOTH.length)] + "_wool"), ware = wares[r.nextInt(wares.length)];
+            for (int i = -3; i <= 3; i++) for (int j = -3; j <= 3; j++) {
+                double d = Math.hypot(i, j), open = Math.atan2(z - sz, x - sx), b = Math.atan2(j, i);
+                int px = sx + i, pz = sz + j;
+                if (d < 3.3) {
+                    int up = foot + (d < 1.1 ? 5 : 4);
+                    pile.put(px, up, pz, Math.floorMod((int) Math.floor((b + Math.PI) / (Math.PI / 4)), 2) == 0 ? one : two);
+                    for (int y = Math.min(foot, dug(px, pz)); y <= foot; y++) pile.put(px, y, pz, paving(px, pz));
+                }
+                if (d > 1.5 && d < 2.3 && Math.cos(b - open) > -0.3) {
+                    pile.put(px, foot + 1, pz, Blocks.BARREL.defaultBlockState().setValue(net.minecraft.world.level.block.BarrelBlock.FACING, Direction.UP));
+                    if (noise.hash(px, pz, 718) < 0.45) pile.put(px, foot + 2, pz, ware);
+                }
+            }
+            for (int k = 1; k <= 4; k++) pile.put(sx, foot + k, sz, k == 3 ? Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState() : Blocks.SPRUCE_FENCE.defaultBlockState());
+        }
+    }
+
+    /** Lanterns on posts along the ways, on the wall and in the towers: nobody here goes out in the dark. */
+    private void lamps(Masonry pile) {
+        double[] last = null;
+        int side = 1;
+        for (double[] p : street) if (last == null || Math.hypot(p[0] - last[0], p[1] - last[1]) > 11) {
+            double a = last == null ? gates[0] + Math.PI : Math.atan2(p[1] - last[1], p[0] - last[0]);
+            if (in(p[0], p[1]) > 5) post(pile, p[0] - 3.4 * side * Math.sin(a), p[1] + 3.4 * side * Math.cos(a));
+            last = p; side = -side;
+        }
+        int n = (int) (2 * Math.PI * size * 0.58 / 12);
+        for (int i = 0; i < n; i++) { double a = turn + i * 2 * Math.PI / n, d = rim(a) - 0.42 * size - 2.4; post(pile, x + d * Math.cos(a), z + d * Math.sin(a)); }
+        n = (int) (2 * Math.PI * size / 9);
+        for (int i = 0; i < n; i++) {
+            double a = turn + (i + 0.5) * 2 * Math.PI / n;
+            for (double d = rim(a) - 3; d < rim(a) + 3; d += 0.5) {
+                int px = (int) Math.floor(x + d * Math.cos(a)), pz = (int) Math.floor(z + d * Math.sin(a)), top = (int) Math.round(eased(px, pz)) + wallHigh;
+                if (pile.solid(px, top, pz) && !pile.solid(px, top + 1, pz)) { pile.put(px, top + 1, pz, Blocks.LANTERN.defaultBlockState()); break; }
+            }
+        }
+        for (int i = 0; i < posts; i++) {
+            double a = turn + i * 2 * Math.PI / posts, d = rim(a) + 1;
+            int px = (int) Math.floor(x + d * Math.cos(a)), pz = (int) Math.floor(z + d * Math.sin(a)), foot = (int) Math.round(eased(px, pz));
+            BlockState there = pile.get(px, foot + 1, pz);
+            if (there != null && there.isAir() && pile.solid(px, foot, pz)) pile.put(px, foot + 1, pz, Blocks.LANTERN.defaultBlockState());
+        }
+        pile.put((int) Math.floor(tower[0]), (int) Math.round(eased(tower[0], tower[1])) + 1, (int) Math.floor(tower[1]), Blocks.LANTERN.defaultBlockState());
+        new Glow(pile).fill();
+    }
+
+    /** How far the village's lights reach on its ground floor, to find the corners they leave dark and set a lantern there. */
+    private final class Glow {
+        private static final int HIGH = 66;
+        final Masonry pile;
+        final int half = (int) size + 12, wide = 2 * half + 1;
+        final int[] foot = new int[wide * wide];
+        final byte[] light;
+        final int low;
+        final it.unimi.dsi.fastutil.ints.IntArrayFIFOQueue next = new it.unimi.dsi.fastutil.ints.IntArrayFIFOQueue();
+
+        Glow(Masonry pile) {
+            this.pile = pile;
+            int least = Integer.MAX_VALUE, most = Integer.MIN_VALUE;
+            for (int i = 0; i < foot.length; i++) { foot[i] = dug(x - half + i % wide, z - half + i / wide); if (in(x - half + i % wide, z - half + i / wide) > 0) { least = Math.min(least, foot[i]); most = Math.max(most, foot[i]); } }
+            low = least - 1;
+            light = new byte[wide * wide * (most - low + HIGH)];
+            pile.each((px, y, pz, state) -> { if (state.getLightEmission() > 0) shine(px, y, pz, state.getLightEmission()); });
+            spread();
+        }
+
+        private int at(int px, int y, int pz) {
+            int i = px - x + half, j = pz - z + half, k = y - low;
+            return i < 0 || j < 0 || k < 0 || i >= wide || j >= wide || k >= light.length / foot.length ? -1 : (k * wide + j) * wide + i;
+        }
+
+        private boolean open(int px, int y, int pz) {
+            BlockState there = pile.get(px, y, pz);
+            return there == null ? y > foot[(pz - z + half) * wide + px - x + half] : !there.isSolidRender();
+        }
+
+        private void shine(int px, int y, int pz, int much) { int i = at(px, y, pz); if (i >= 0 && light[i] < much) { light[i] = (byte) much; next.enqueue(i); } }
+
+        private void spread() {
+            while (!next.isEmpty()) {
+                int i = next.dequeueInt(), much = light[i] - 1;
+                if (much <= 0) continue;
+                int px = x - half + i % wide, pz = z - half + i / wide % wide, y = low + i / (wide * wide);
+                for (Direction d : Direction.values()) {
+                    int qx = px + d.getStepX(), qy = y + d.getStepY(), qz = pz + d.getStepZ();
+                    if (at(qx, qy, qz) >= 0 && open(qx, qy, qz)) shine(qx, qy, qz, much);
+                }
+            }
+        }
+
+        private boolean empty(int px, int y, int pz) { BlockState there = pile.get(px, y, pz); return there == null ? open(px, y, pz) : there.isAir(); }
+
+        /** Whether one could stand here, on something a lantern could stand on too. */
+        private boolean floor(int px, int y, int pz) {
+            BlockState under = pile.get(px, y - 1, pz);
+            return at(px, y, pz) >= 0 && empty(px, y, pz) && empty(px, y + 1, pz) && (under == null ? !open(px, y - 1, pz) : under.isSolidRender());
+        }
+
+        private int walls(int px, int y, int pz) {
+            int n = 0;
+            for (Direction d : Direction.Plane.HORIZONTAL) {
+                BlockState by = pile.get(px + d.getStepX(), y, pz + d.getStepZ());
+                if (by != null && by.getBlock() instanceof net.minecraft.world.level.block.DoorBlock) return -1;
+                if (by != null && by.isSolidRender()) n++;
+            }
+            return n;
+        }
+
+        void fill() {
+            for (int i = 0; i < foot.length; i++) {
+                int k = (int) ((long) i * 7919 % foot.length), px = x - half + k % wide, pz = z - half + k / wide;
+                if (in(px + 0.5, pz + 0.5) < 1) continue;
+                for (int y = foot[k]; y <= foot[k] + 3; y++) if (floor(px, y, pz) && light[at(px, y, pz)] == 0) { set(px, y, pz); break; }
+            }
+            // Over their heads: nothing rises on a slab, so the roofs' steps are capped with them, and stone floors get a lantern.
+            for (int i = 0; i < foot.length; i++) {
+                int k = (int) ((long) i * 7919 % foot.length), px = x - half + k % wide, pz = z - half + k / wide;
+                if (in(px + 0.5, pz + 0.5) < -6) continue;
+                for (int y = foot[k] + 4; y < low + light.length / foot.length - 2; y++) if (floor(px, y, pz)) {
+                    BlockState under = pile.get(px, y - 1, pz);
+                    if (under == null) continue;
+                    if (under.is(net.minecraft.tags.BlockTags.PLANKS) || under.is(net.minecraft.tags.BlockTags.LOGS))
+                        pile.put(px, y, pz, (under.is(Blocks.SPRUCE_PLANKS) || under.is(Blocks.STRIPPED_SPRUCE_LOG) ? Blocks.SPRUCE_SLAB : Blocks.DARK_OAK_SLAB).defaultBlockState());
+                    else if (light[at(px, y, pz)] == 0) { pile.put(px, y, pz, Blocks.LANTERN.defaultBlockState()); shine(px, y, pz, 15); spread(); }
+                }
+            }
+        }
+
+        /** A lantern by a wall near a dark place, or else a post. */
+        private void set(int px, int y, int pz) {
+            int most = 0, bx = 0, bz = 0;
+            for (int i = -4; i <= 4; i++) for (int j = -4; j <= 4; j++) if (floor(px + i, y, pz + j) && light[at(px + i, y, pz + j)] <= 4 && reaches(px, y, pz, px + i, pz + j)) {
+                int walls = walls(px + i, y, pz + j);
+                if (walls > most) { most = walls; bx = px + i; bz = pz + j; }
+            }
+            if (most > 0) { pile.put(bx, y, bz, Blocks.LANTERN.defaultBlockState()); shine(bx, y, bz, 15); spread(); return; }
+            for (int out = 0; out <= 4; out++) for (int i = -out; i <= out; i++) for (int j = -out; j <= out; j++) if (Math.max(Math.abs(i), Math.abs(j)) == out) {
+                double qx = px + i + 0.5, qz = pz + j + 0.5;
+                if (way(qx, qz) < 2.6 || lane(qx, qz) < 1.6 || !floor(px + i, y, pz + j)) continue;
+                post(pile, qx, qz);
+                int up = dug(px + i, pz + j) + 4;
+                BlockState there = pile.get(px + i, up, pz + j);
+                if (there != null && there.is(Blocks.LANTERN)) { shine(px + i, up, pz + j, 15); spread(); return; }
+            }
+        }
+
+        /** Whether nothing stands between two places on one floor. */
+        private boolean reaches(int px, int y, int pz, int qx, int qz) {
+            int n = Math.max(Math.abs(qx - px), Math.abs(qz - pz));
+            for (int k = 1; k < n; k++) if (!open(px + Math.round((qx - px) * k / (float) n), y, pz + Math.round((qz - pz) * k / (float) n))) return false;
+            return true;
+        }
+    }
+
+    private void post(Masonry pile, double cx, double cz) {
+        int px = (int) Math.floor(cx), pz = (int) Math.floor(cz), foot = dug(px, pz);
+        for (Cottage h : houses) if (h.outside(cx, cz) < 1.3) return;
+        for (int k = 1; k <= 4; k++) { BlockState there = pile.get(px, foot + k, pz); if (there != null && !there.isAir()) return; }
+        for (int k = 1; k <= 3; k++) pile.put(px, foot + k, pz, Blocks.SPRUCE_FENCE.defaultBlockState());
+        pile.put(px, foot + 4, pz, Blocks.LANTERN.defaultBlockState());
+        pile.put(px, foot, pz, stone.trim());
     }
 
     @Override int[] approach() { return new int[]{(int) street[0][0], (int) street[0][1]}; }
@@ -239,7 +430,7 @@ final class WalledVillage extends Ruin {
             boolean open = toGate(a) * size < 9;
             double round = Math.hypot(off, in + 1);
             int number = Math.floorMod((int) Math.round(post), posts), foot = (int) Math.round(eased(px, pz)), high = wallHigh, up = wallHigh + 4 + (int) (6 * noise.hash(number, 0, 705));
-            double stands = wallHigh * (0.45 + 1.5 * noise.even(px, pz, 24, 706)) + 2 * noise.at(px, pz, 3, 707), tall = up * (0.35 + 1.1 * noise.hash(number, 1, 706)) + 2 * noise.at(px, pz, 3, 708);
+            double stands = lived ? 99 : wallHigh * (0.45 + 1.5 * noise.even(px, pz, 24, 706)) + 2 * noise.at(px, pz, 3, 707), tall = lived ? 99 : up * (0.35 + 1.1 * noise.hash(number, 1, 706)) + 2 * noise.at(px, pz, 3, 708);
             boolean drum = round < 5.6 && !open;
             for (int y = Math.min(dug(px, pz), foot) - 3; y <= foot + up + 3; y++) {
                 int k = y - foot;
@@ -267,7 +458,7 @@ final class WalledVillage extends Ruin {
     private void gate(Masonry pile, RandomSource r, double a) {
         double c = Math.cos(a), s = Math.sin(a), gx = x + rim(a) * c, gz = z + rim(a) * s;
         int foot = (int) Math.round(eased(gx, gz));
-        double stands = gateHigh + (r.nextInt(3) == 0 ? -4 : 20);
+        double stands = gateHigh + (r.nextInt(3) == 0 && !lived ? -4 : 20);
         for (int px = (int) gx - 14; px <= gx + 14; px++) for (int pz = (int) gz - 14; pz <= gz + 14; pz++) {
             double dx = px + 0.5 - gx, dz = pz + 0.5 - gz, u = dx * c + dz * s, w = -dx * s + dz * c, aw = Math.abs(w), body = Math.pow(Math.pow(Math.abs(u) / 4.6, 4) + Math.pow(aw / 8.2, 4), 0.25);
             if (aw < 2.6 && Math.abs(u) < 11) for (int k = 1; k <= 5; k++) pile.put(px, dug(px, pz) + k, pz, AIR);
@@ -287,13 +478,39 @@ final class WalledVillage extends Ruin {
                 pile.put(px, y, pz, state);
             }
         }
+        if (lived) {
+            shut(pile, gx, gz, foot, Math.abs(c) >= Math.abs(s));
+            // The room over the passage.
+            for (int k = 9; k < 13; k++) { int px = (int) Math.floor(gx), pz = (int) Math.floor(gz); if (pile.solid(px, foot + k, pz) && !pile.solid(px, foot + k + 1, pz)) { pile.put(px, foot + k + 1, pz, Blocks.LANTERN.defaultBlockState()); break; } }
+        }
+    }
+
+    /** Timber across the passage of a gate, with a pair of doors in it: people pass, the dead do not. */
+    private void shut(Masonry pile, double gx, double gz, int foot, boolean across) {
+        int mx = (int) Math.floor(gx), mz = (int) Math.floor(gz);
+        for (int side = -1; side <= 1; side += 2) for (int n = side < 0 ? 0 : 1; n < 9; n++) {
+            int px = across ? mx : mx + side * n, pz = across ? mz + side * n : mz;
+            BlockState low = pile.get(px, foot + 1, pz);
+            if (low == null || !low.isAir()) break;
+            boolean door = n == (side < 0 ? 0 : 1);
+            for (int k = 1; k < gateHigh; k++) {
+                BlockState there = pile.get(px, foot + k, pz);
+                if (there == null || !there.isAir()) break;
+                pile.put(px, foot + k, pz, n % 3 == 2 || k == 3 ? Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, k == 3 && n % 3 != 2 ? across ? Direction.Axis.Z : Direction.Axis.X : Direction.Axis.Y) : Blocks.SPRUCE_PLANKS.defaultBlockState());
+            }
+            pile.put(px, foot, pz, stone.trim());
+            if (door) for (int k = 1; k <= 2; k++) pile.put(px, foot + k, pz, Blocks.SPRUCE_DOOR.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.DoorBlock.FACING, across ? Direction.EAST : Direction.SOUTH)
+                .setValue(net.minecraft.world.level.block.DoorBlock.HINGE, side < 0 == across ? net.minecraft.world.level.block.state.properties.DoorHingeSide.LEFT : net.minecraft.world.level.block.state.properties.DoorHingeSide.RIGHT)
+                .setValue(net.minecraft.world.level.block.DoorBlock.HALF, k == 1 ? net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER : net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER));
+        }
     }
 
     /** The bell tower on the market: round, banded, open arches at the top and a cone, the bell still hanging in some. */
     private void belfry(Masonry pile) {
         double radius = tower[2];
         int high = (int) tower[3], foot = (int) Math.round(eased(tower[0], tower[1])), n = (int) radius + 4;
-        double lost = noise.hash(7, 0, 715) < 0.4 ? high * (0.5 + 0.35 * noise.hash(8, 0, 715)) : 1e9;
+        double lost = !lived && noise.hash(7, 0, 715) < 0.4 ? high * (0.5 + 0.35 * noise.hash(8, 0, 715)) : 1e9;
         double door = Math.atan2(z - tower[1], x - tower[0]), turnUp = 8;
         for (int px = (int) tower[0] - n; px <= tower[0] + n; px++) for (int pz = (int) tower[1] - n; pz <= tower[1] + n; pz++) {
             double dx = px + 0.5 - tower[0], dz = pz + 0.5 - tower[1], d = Math.hypot(dx, dz), a = Math.atan2(dz, dx);
@@ -331,7 +548,7 @@ final class WalledVillage extends Ruin {
                 if (k <= 2 && d < 6.2 - 1.1 * k) state = d > 5.1 - 1.1 * k ? stone.trim() : paving(x + dx, z + dz);
                 else if (k > 2 && k <= 7 && d > 2.4 && d < 3.7 && (off < 0.7 || k > 5)) state = k == 7 || k == 3 ? stone.trim() : wall(x + dx, foot + k, z + dz, 7);
                 else if (k > 7 && d < 3.9 - (k - 7) * 0.85) state = wall(x + dx, foot + k, z + dz, 7);
-                if (dx == 0 && dz == 0 && k > 2) state = k == 3 ? Blocks.GILDED_BLACKSTONE.defaultBlockState() : stone.trim();
+                if (dx == 0 && dz == 0 && k > 2) state = k == 3 && !lived ? Blocks.GILDED_BLACKSTONE.defaultBlockState() : stone.trim();
                 if (state != null) pile.put(x + dx, foot + k, z + dz, state);
             }
         }

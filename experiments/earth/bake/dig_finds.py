@@ -39,8 +39,33 @@ FINDS = {
     "heap/kitchen": {"bone": 5, "bowl": 4, "glass_bottle": 3, "brick": 2, "wheat_seeds": 2},
     # Thrown into the water of a court, with a wish.
     "offering": {"gold_nugget": 5, "emerald": 3, "candle": 2, "amethyst_shard": 3, "lapis_lazuli": 3, "bell": 1},
-    # Silt in the cellars of old world towns.
-    "silt": {"glass_pane": 4, "iron_nugget": 4, "copper_nugget": 3, "quartz": 3, "redstone": 3, "clock": 1, "compass": 1, "#elysium_atlas:old_world_common": 1},
+    # A castle taken by the dark: they ate their horses, burnt their chairs and prayed.
+    "castle/taken/pit": {"bone": 5, "rabbit_hide": 3, "saddle": 1, "leather": 3, "bowl": 2, "charcoal": 2},
+    "castle/taken/well": {"arrow": 3, "bone": 4, "iron_helmet!": 1, "bell": 1, "coal": 3},
+    "castle/taken/hall": {"candle": 4, "stick": 3, "iron_nugget": 3, "arrow": 2, "shield!": 1, "paper": 1},
+    "castle/taken/crypt": {"candle": 4, "bone": 4, "name_tag": 2, "wither_rose": 1, "gold_nugget": 2},
+    # One that was only left: a household packed, and what stayed was not worth the cart.
+    "castle/left/pit": {"brick": 3, "bone": 3, "glass_bottle": 3, "feather": 3, "string": 2, "oak_sapling": 1},
+    "castle/left/well": {"flower_pot": 3, "tripwire_hook": 3, "bucket": 1, "painting": 2, "clay_ball": 2},
+    "castle/left/hall": {"bowl": 4, "item_frame": 2, "goat_horn": 1, "string": 2, "candle": 3, "white_wool": 2},
+    "castle/left/crypt": {"poppy": 3, "candle": 3, "gold_nugget": 3, "name_tag": 2, "emerald": 1},
+    # What fell in while the well was drawn from.
+    "castle/drawn": {"bucket": 2, "gold_nugget": 4, "tripwire_hook": 3, "iron_nugget": 3, "glass_bottle": 2, "clay_ball": 2},
+    # A city of the old world whose people packed and went: bags put down on the way, keys, a map with the way out.
+    "town/went/station": {"bundle": 2, "lead": 3, "paper": 4, "name_tag": 3, "compass": 1},
+    "town/went/lobby": {"tripwire_hook": 4, "paper": 3, "map": 2, "item_frame": 2, "glass_pane": 3},
+    "town/went/cellar": {"lead": 2, "tripwire_hook": 3, "string": 3, "glass_bottle": 3, "copper_nugget": 3},
+    "town/went/park": {"name_tag": 3, "bone": 3, "lead": 3, "copper_nugget": 2},
+    # One whose people waited, below ground, for something that was to come.
+    "town/waited/station": {"candle": 5, "white_wool": 3, "bowl": 3, "clock": 2, "book": 1},
+    "town/waited/lobby": {"candle": 3, "clock": 2, "white_dye": 3, "paper": 3, "glass_pane": 3},
+    "town/waited/cellar": {"glass_bottle": 4, "bowl": 3, "candle": 4, "wheat_seeds": 2, "iron_nugget": 3},
+    "town/waited/park": {"flower_pot": 3, "beetroot_seeds": 3, "poppy": 3, "clock": 1, "gold_nugget": 2},
+    # One where it came in the middle of a day.
+    "town/sudden/station": {"disc_fragment_5": 1, "paper": 3, "clock": 2, "glass_pane": 4, "gold_nugget": 2},
+    "town/sudden/lobby": {"clock": 2, "flower_pot": 3, "glass_pane": 4, "ink_sac": 2, "quartz": 2},
+    "town/sudden/cellar": {"redstone": 3, "copper_nugget": 4, "quartz": 2, "disc_fragment_5": 1, "glass_pane": 3},
+    "town/sudden/park": {"bowl": 2, "white_wool": 2, "slime_ball": 2, "glass_bottle": 3, "copper_nugget": 3},
 }
 
 
