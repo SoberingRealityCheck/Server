@@ -19,12 +19,18 @@ class Fig:
            'R':((x1,y1,z1),(0,0,-1),(0,-1,0),dz,dy),'L':((x0,y1,z0),(0,0,1),(0,-1,0),dz,dy),
            'T':((x0,y1,z0),(1,0,0),(0,0,1),dx,dz),'D':((x0,y0,z1),(1,0,0),(0,0,-1),dx,dz)}
         N={'F':(0,0,1),'B':(0,0,-1),'R':(1,0,0),'L':(-1,0,0),'T':(0,1,0),'D':(0,-1,0)}
+        torn={}                                      # a thin panel is torn right through: its back has the holes of its front
         for k in faces:
             o,u,v,w,h=D[k]
             if w<=0.01 or h<=0.01: continue
             tw,th=max(1,int(np.ceil(w-.05))),max(1,int(np.ceil(h-.05)))
             rng=random.Random(zlib.crc32(f'{s.seed}.{s.n}.{k}'.encode()))
             t=paint(k,tw,th,rng)
+            if k in 'FB' and dz<=1.6 or k in 'RL' and dx<=1.6:
+                m=torn.get({'F':'B','B':'F','R':'L','L':'R'}[k])
+                if m is not None and m.shape==t.shape and m[...,3].any() and t[...,3].any():
+                    m=m[:,::-1];t=t.copy();gap=(t[...,3]==0)&(m[...,3]>0);t[gap]=m[gap];t[m[...,3]==0]=0
+                torn[k]=t
             th,tw=t.shape[:2];o=np.array(o,float);u=np.array(u,float)*w/tw;v=np.array(v,float)*h/th;n=np.array(N[k],float)
             for a,d in (r or []):
                 R=rot(a,d);o=R@(o-piv)+piv;u=R@u;v=R@v;n=R@n
