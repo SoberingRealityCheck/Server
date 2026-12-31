@@ -176,6 +176,7 @@ public class Walker extends Machine {
         Vec3 feet = new Vec3(at.x, at.y - (stance.ground == 0 ? RIDE : Mth.clamp(at.y - stance.ground, RIDE - 1.3, RIDE + 0.4)), at.z);
         poseFeet();
         Vec3 going = new Vec3(speed.x, 0, speed.z).scale(0.05);
+        stance.wish = want.scale(0.05);
         stance.tick(level, feet, r.facing(), going, ride, 0, this::landedFoot);
         boolean fallen = act() == DOWN || !isAlive();
         for (int i = 0; i < r.legs.size(); i++) {
@@ -184,6 +185,7 @@ public class Walker extends Machine {
             l.goalWas.set(l.goal);
             l.goal.set(f.tip.x, f.tip.y + 0.17, f.tip.z);
             l.planted = f.planted() && f.sure && !r.aloft() && at.y - f.tip.y < thigh + shin;
+            l.load = f.load;
         }
         r.go.set(want.x, 0, want.z);
         r.height = stance.ground + ride;
@@ -191,6 +193,7 @@ public class Walker extends Machine {
         r.roll = stance.slopeRoll + roll;
         r.grip = act() == CHARGE ? 1.8 : act() == SPENT && !wall ? 0.35 : 1;
         r.limp = fallen;
+        r.help = switch (act()) { case REAR, KICK, BUCK -> 0.5; default -> 0; };
         setPos(at.x, Math.max(at.y - RIDE, fallen ? stance.ground - 0.4 : -1e9), at.z);
         setDeltaMovement(speed.scale(0.05));
         setOnGround(r.standing() > 0);
@@ -209,8 +212,9 @@ public class Walker extends Machine {
         var q = r.hull.getPose().orientation();
         Vec3[] joints = new Vec3[r.legs.size() * 2];
         for (int i = 0; i < r.legs.size(); i++) {
-            joints[i * 2] = r.legs.get(i).knee().subtract(at);
-            joints[i * 2 + 1] = r.legs.get(i).ankle().subtract(at);
+            Vec3[] leg = r.legs.get(i).shown(r);
+            joints[i * 2] = leg[0].subtract(at);
+            joints[i * 2 + 1] = leg[1].subtract(at);
         }
         Body b = new Body(getId(), at, new org.joml.Quaternionf((float) q.x(), (float) q.y(), (float) q.z(), (float) q.w()), joints);
         for (var p : PlayerLookup.tracking(this)) ServerPlayNetworking.send(p, b);
@@ -936,6 +940,7 @@ public class Walker extends Machine {
             feet[i] = new Stance.Foot((wide + (six && row == 1 ? 0.35 : 0) + odd.getAsDouble()) * side, z + odd.getAsDouble(), (row + (side > 0 ? 0 : 1)) % 2);
         }
         stance = new Stance(feet, 0.95 + r.nextDouble() * 0.3, 0.7 + r.nextDouble() * 0.25, 2.4, 8);
+        stance.heavy = true;
         cables = new Cable[2 + r.nextInt(5)];
         for (int i = 0; i < cables.length; i++) {
             cables[i] = new Cable((r.nextDouble() - 0.5) * 1.6, -0.85, (r.nextDouble() - 0.6) * 2, 0.6 + r.nextDouble() * 0.9, 4 + r.nextInt(2));

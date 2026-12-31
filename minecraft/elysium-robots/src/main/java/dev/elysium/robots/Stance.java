@@ -25,6 +25,9 @@ public final class Stance {
         float step = 1;
         /** Whether there is ground where it stands or is about to. */
         boolean sure = true;
+        /** How much of its share of the weight it carries, 0 to 1, and whether it is being relieved of it to step. Only a heavy body minds. */
+        float load = 1;
+        boolean leaving;
         public Vec3 tip, was;
         /** While set, the foot is held up here instead of standing. */
         public Vec3 hoist;
@@ -58,6 +61,10 @@ public final class Stance {
     }
 
     public final Foot[] feet;
+    /** A heavy body takes the weight off a foot before it lifts it, and one at a time unless it is in a hurry. */
+    boolean heavy;
+    /** How fast it means to go, a tick, for a heavy body: it sets its feet further out on the side it is falling to. */
+    Vec3 wish = Vec3.ZERO;
     /** The height of the ground its feet found, in the world, and how that slopes, nose down and right side down. */
     double ground, slopePitch, slopeRoll;
     private final double stride, lift, reach;
@@ -92,6 +99,7 @@ public final class Stance {
         for (Foot f : feet) if (f.step < 1) up[f.group] = true;
         double speed = going.horizontalDistance();
         int quick = Math.max(3, (int) (swing / (1 + speed * 4)));
+        Foot turn = heavy ? next(at, yaw, speed) : null;
         for (Foot f : feet) {
             Vec3 home = at.add(turned(f.x, 0, f.z, yaw));
             if (f.tip == null || f.tip.distanceTo(home) > reach * 2) {
@@ -101,6 +109,8 @@ public final class Stance {
             }
             f.was = f.tip;
             if (f.hoist != null) {
+                f.load = Math.max(0, f.load - 0.34f);
+                f.leaving = false;
                 f.tip = f.tip.lerp(f.hoist, 0.3);
                 f.from = f.to = f.tip;
                 f.step = 0.6f;                                     // let go, it comes straight down
@@ -114,12 +124,20 @@ public final class Stance {
                 f.tip = f.from.lerp(f.to, t).add(0, Math.sin(Math.PI * Math.sqrt(f.step)) * lift, 0);
                 if (f.step >= 1) {
                     f.tip = f.to;
+                    f.load = 0.15f;
                     height.speed -= lift * 0.05;
                     landed.accept(f.tip);
                 }
                 continue;
             }
             double behind = f.tip.subtract(home).horizontalDistance();
+            if (heavy) {
+                boolean hurry = speed > HURRY;
+                if (turn == f || hurry && turn != null && turn.group == f.group && behind > stride * 0.35) f.leaving = true;
+                f.load = f.leaving ? Math.max(0, f.load - (hurry ? 0.5f : 0.2f)) : Math.min(1, f.load + (hurry ? 0.5f : 0.3f));
+                if (f.leaving && f.load <= 0 || behind > trail(speed) * 1.6) lift(level, at, home, f, going, speed, quick);
+                continue;
+            }
             boolean due = behind > (speed > 0.01 ? stride : stride * 0.45) || Math.abs(f.tip.y - at.y) > reach;
             boolean clear = true;
             for (int g = 0; g < up.length; g++) if (g != f.group && up[g]) clear = false;
@@ -155,6 +173,43 @@ public final class Stance {
         roll.to(slopeRoll - px * 0.3);
         sideways.to(px);
         ahead.to(pz);
+    }
+
+    /** Blocks a tick past which it goes on pairs of feet. */
+    private static final double HURRY = 0.06;
+
+    /** The foot whose turn it is: the one left furthest behind, once those that must carry the body meanwhile have taken the weight. */
+    private Foot next(Vec3 at, float yaw, double speed) {
+        boolean hurry = speed > HURRY;
+        Foot best = null;
+        double most = speed > 0.01 ? trail(speed) - speed * (hurry ? 2 : 4) : stride * 0.45;
+        for (Foot f : feet) {
+            if (f.tip == null || f.step < 1 || f.leaving || f.hoist != null) return null;
+            double behind = f.tip.subtract(at.add(turned(f.x, 0, f.z, yaw))).horizontalDistance();
+            if (Math.abs(f.tip.y - at.y) > reach) behind += reach;
+            if (behind > most) {
+                most = behind;
+                best = f;
+            }
+        }
+        for (Foot f : feet) if (best != null && (hurry ? f.group != best.group : f != best) && f.load < 0.75f) return null;
+        return best;
+    }
+
+    /** How far a foot may be left behind: longer strides the faster it goes. */
+    private double trail(double speed) { return stride * (0.8 + Math.min(0.8, speed * 2)); }
+
+    private void lift(Level level, Vec3 at, Vec3 home, Foot f, Vec3 going, double speed, int quick) {
+        f.leaving = false;
+        // as far ahead of where the hip will be by then as it will be let trail behind: any less and its push would drive the body on
+        Vec3 level_ = going.multiply(1, 0, 1), ahead = speed > 0.01 ? level_.scale(quick + Math.min(6, trail(speed) / speed)).add(level_.subtract(wish).scale(2.5)) : Vec3.ZERO;
+        if (ahead.length() > 3) ahead = ahead.normalize().scale(3);
+        Vec3 next = hold(level, at, home.add(ahead), f);
+        if (next.distanceTo(f.tip) < 0.08) return;
+        f.from = f.tip;
+        f.to = next;
+        f.step = 0;
+        f.load = 0;
     }
 
     private static double ground(Foot f) { return f.hoist != null ? f.to.y : f.step < 1 ? Mth.lerp(f.step, f.from.y, f.to.y) : f.tip.y; }

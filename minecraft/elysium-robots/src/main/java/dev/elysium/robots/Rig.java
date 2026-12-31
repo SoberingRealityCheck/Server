@@ -25,14 +25,17 @@ import java.util.WeakHashMap;
 
 /**
  * A walking machine's body in Sable's physics: a hull and two-boned legs, each a rigid box with its own weight, on
- * ball joints with motors. The legs are told where their feet should be and the hull is held up by as much as the
- * standing legs can bear, so a blow shoves it, a wall stops it, a lamed leg lets its corner down, and with the
- * motors off it falls in a heap. Lengths are blocks, times seconds; x is to the left hand, z ahead.
+ * ball joints with motors. Nothing moves the hull but its feet: what it wants to do is shared out among those on the
+ * ground, and each can only push, mostly along its own leg, and only as hard as the weight on it lets it grip. So it
+ * has to lean over the legs that stand before it can lift another, surges as they push off and sinks as one lands. A
+ * blow shoves it, a wall stops it, a lamed leg lets its corner down, and with the motors off it falls in a heap. Lengths are blocks, times seconds; x is to the left hand, z ahead.
  */
 final class Rig {
     private static final Map<ServerLevel, List<Rig>> ALL = new WeakHashMap<>();
     private static final Quaterniond NONE = new Quaterniond();
     /** Motors work on accelerations, so these fit a leg of any weight. */
+    /** How much of the leaning over its standing feet goes fore and aft; and what is made up for at any time of what the feet can't do. */
+    private static final double FORE = 0.25, SPARE = 0.3;
     private static final double STIFF = 1800, DAMP = 85;
 
     static void register() {
@@ -50,6 +53,10 @@ final class Rig {
         /** Where the foot should be, in the world, at the last two ticks. */
         final Vector3d goal = new Vector3d(), goalWas = new Vector3d();
         boolean planted = true;
+        /** How much of its share it may bear, 0 to 1. */
+        double load = 1;
+        /** Its push on the hull at the last step, in the world. */
+        final Vector3d force = new Vector3d();
         /** Ticks until it bears weight again. */
         int lame;
 
@@ -73,6 +80,21 @@ final class Rig {
             second.set(d).mul(m).sub(first);
             a = along(first, out);
             b = along(second, out);
+        }
+
+        /** Knee and ankle as they are to be seen: where the physics has them, but a leg that has its strength is shown with its foot just where it was put, not a hair's lag off it. */
+        private final Vector3d shown = new Vector3d();
+        private double sure;
+        Vec3[] shown(Rig r) {
+            Vec3 real = ankle(), knee = knee();
+            boolean able = !r.limp && lame <= 0 && !r.aloft();
+            sure = Math.clamp(sure + (able ? 0.25 : -0.25), 0, 1);
+            if (sure <= 0) return new Vec3[] {knee, real};
+            shown.set(real.x, real.y, real.z).lerp(goal, sure);
+            Vec3 hip = r.on(this.hip.x, this.hip.y, this.hip.z);
+            bend(new Vector3d(hip.x, hip.y, hip.z), r.hull.getPose().orientation(), shown);
+            Vec3 k = hip.add(first.x, first.y, first.z);
+            return new Vec3[] {knee.lerp(k, sure), real.lerp(k.add(second.x, second.y, second.z), sure)};
         }
 
         /** The far end of a bone. */
@@ -100,6 +122,9 @@ final class Rig {
     /** How hard it may push itself along, and hold itself upright: 1 is a machine in good order, 0 a wreck. */
     double grip = 1, balance = 1;
     boolean limp;
+    /** The share of what its feet can't manage that it gets anyway, for getting up again and for tricks on two legs. */
+    double help;
+    private final Vector3d lean = new Vector3d();
     private double airborne;
 
     /** The legs' goals must be set: they are put together standing there. */
@@ -231,6 +256,67 @@ final class Rig {
         }
     }
 
+    /** How fast to move over the feet that carry it, and back once they all do. */
+    private Vector3d shift(double dt) {
+        Vector3d all = new Vector3d(), held = new Vector3d();
+        double n = 0, w = 0;
+        for (Leg l : legs) {
+            if (l.lame <= 0) { all.add(l.goal); n++; }
+            if (l.planted && l.lame <= 0) { held.fma(l.load, l.goal); w += l.load; }
+        }
+        if (n == 0 || w < 0.1) return new Vector3d();
+        Vector3d by = held.div(w).sub(all.div(n)).mul(0.9, 0, 0.9);
+        if (by.length() > 1.1) by.normalize(1.1);
+        // mostly to the side: ahead and back the stride itself sees to it
+        Vector3d ahead = new Vector3d(Math.sin(yaw), 0, Math.cos(yaw));
+        by.fma(-(1 - FORE) * by.dot(ahead), ahead).sub(lean).mul(5);
+        if (by.length() > 1.6) by.normalize(1.6);
+        lean.fma(dt, by);
+        return by;
+    }
+
+    /**
+     * Shares a push and a twist among the feet on the ground, by going round them a few times and letting each take what
+     * the others leave. Gives back what they manage between them.
+     */
+    private Vector3d[] share(Pose3d pose, Vector3dc push, Vector3dc torque, double g) {
+        double reach = 1.6, soft = 0.04, steep = 1.1 * grip;                   // the arm a twist is weighed by; a leaning to spread the load; how far off its leg a foot can push
+        List<Leg> on = new ArrayList<>();
+        List<Vector3d> arms = new ArrayList<>(), axes = new ArrayList<>();
+        Vector3d left = new Vector3d(push), turn = new Vector3d(torque);
+        for (Leg l : legs) {
+            if (!l.planted || l.lame > 0 || l.load <= 0) { l.force.zero(); continue; }
+            Vector3d arm = new Vector3d(l.goal).sub(pose.position());
+            Vector3d hip = pose.orientation().transform(l.hip, new Vector3d()).sub(arm).normalize();
+            on.add(l);
+            arms.add(arm);
+            axes.add(hip.mul(0.45).add(0, 0.55, 0).normalize());
+            left.sub(l.force);
+            turn.sub(arm.cross(l.force, new Vector3d()));
+        }
+        for (int round = 0; round < 14; round++) for (int i = 0; i < on.size(); i++) {
+            Leg l = on.get(i);
+            Vector3d r = arms.get(i), axis = axes.get(i), was = new Vector3d(l.force);
+            // downhill for |left|^2 + |turn|^2 / reach^2 + soft |f|^2, solved outright for this one foot
+            double k = 1 / (reach * reach), rr = r.lengthSquared();
+            Matrix3d h = new Matrix3d(1 + soft + k * (rr - r.x * r.x), -k * r.x * r.y, -k * r.x * r.z,
+                    -k * r.x * r.y, 1 + soft + k * (rr - r.y * r.y), -k * r.y * r.z,
+                    -k * r.x * r.z, -k * r.y * r.z, 1 + soft + k * (rr - r.z * r.z));
+            Vector3d down = new Vector3d(left).fma(k, turn.cross(r, new Vector3d())).fma(-soft, l.force);
+            l.force.add(h.invert().transform(down));
+            // within its grip and its strength
+            double along = Math.clamp(l.force.dot(axis), 0, mass * g * 2.2 * l.load);
+            Vector3d side = new Vector3d(l.force).fma(-l.force.dot(axis), axis);
+            double off = side.length();
+            if (off > steep * along) side.mul(steep * along / off);
+            l.force.set(axis).mul(along).add(side);
+            Vector3d more = new Vector3d(l.force).sub(was);
+            left.sub(more);
+            turn.sub(r.cross(more, new Vector3d()));
+        }
+        return new Vector3d[] {new Vector3d(push).sub(left), new Vector3d(torque).sub(turn)};
+    }
+
     private void step(double dt) {
         if (gone()) return;
         read();
@@ -242,11 +328,12 @@ final class Rig {
         Vector3d gravity = new Vector3d(DimensionPhysicsData.getGravity(level));
         double bear = limp ? 0 : Math.min(1, standing() / (legs.size() * 0.5));
         if (bear > 0 && airborne <= 0) {
-            Vector3d push = new Vector3d((go.x - speed.x) * 9, (height - pose.position().y) * 90 - speed.y * 17, (go.z - speed.z) * 9);
+            Vector3d shift = shift(dt);
+            Vector3d push = new Vector3d((go.x + shift.x - speed.x) * 7, (height - pose.position().y) * 70 - speed.y * 11, (go.z + shift.z - speed.z) * 7);
             double flat = Math.hypot(push.x, push.z), most = 34 * grip;
             if (flat > most) { push.x *= most / flat; push.z *= most / flat; }
             push.y = Math.clamp(push.y, -30, 60);
-            push.sub(gravity).mul(mass * dt * bear);
+            push.sub(gravity).mul(mass);
             Quaterniond want = new Quaterniond().rotateY(yaw).rotateX(pitch).rotateZ(roll);
             // a corner whose leg is lame hangs down
             for (Leg l : legs) if (l.lame > 0) want.rotateX(0.13 * Math.signum(l.hip.z)).rotateZ(-0.16 * Math.signum(l.hip.x));
@@ -254,8 +341,12 @@ final class Rig {
             if (error.w < 0) error.set(-error.x, -error.y, -error.z, -error.w);
             Vector3d twist = new Vector3d(error.x, error.y, error.z).mul(2 * 220 * balance).sub(new Vector3d(spin).mul(30 * (0.2 + 0.8 * balance)));
             if (twist.length() > 130) twist.normalize(130);
-            Vector3d torque = inertia.transform(stands.transformInverse(twist)).mul(dt * Math.pow(mass / hull.getMass(), 0.6));
-            handle.applyLinearAndAngularImpulse(stands.transformInverse(push), torque);
+            Vector3d torque = stands.transform(inertia.transform(stands.transformInverse(twist)).mul(Math.pow(mass / hull.getMass(), 0.6)));
+            Vector3d[] got = share(pose, push, torque, gravity.length());
+            double aid = Math.clamp(Math.max(Math.max(help, SPARE), (tilt() - 0.55) * 3), 0, 1) * bear;
+            push.sub(got[0]).mul(aid).add(got[0]).mul(dt);
+            torque.sub(got[1]).mul(aid).add(got[1]).mul(dt);
+            handle.applyLinearAndAngularImpulse(stands.transformInverse(push), stands.transformInverse(torque));
         }
         for (Leg l : legs) {
             boolean dead = limp || l.lame > 0;
