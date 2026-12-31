@@ -336,7 +336,7 @@ leather.bare=True;sturdy.bare=True;gold.bare=True                               
 SETS=dict(NEW+v11.SETS);DYE={'Leather':dict(H=[TAT],C=[TAT],L=[TAT],B=[TAT]),'Sturdy Leather':dict(H=[MUST],C=[MUST],L=[MUST],B=[OAT]),'Chainmail':dict(H=[MOS],C=[MOS],L=[MOS],B=[MOS]),
  'Copper':dict(H=[AEG],C=[AEG],L=[AEG],B=[AEG]),'Iron':dict(H=[OCH],C=[OCH],L=[OCH],B=[OCH]),'Gold':dict(H=[BONE],C=[BONE],L=[BONE],B=[BONE]),'Diamond':dict(H=[SLA],C=[SLA],L=[SLA],B=[SLA]),
  'Electrum':dict(H=[NIT],C=[NIT],L=[NIT],B=[NIT]),'Adamant':dict(H=[WINE],C=[WINE],L=[WINE],B=[WINE]),'Steel':dict(H=[IND],C=[IND],L=[IND],B=[IND]),
- 'Hepatizon':dict(H=[COT],C=[COT],L=[SAND],B=[OAT]),'Shakudo':dict(H=[SAGE],C=[OAT,SAGE],L=[SAGE],B=[OAT])}
+ 'Hepatizon':dict(H=[COT],C=[COT],L=[SAND],B=[OAT]),'Shakudo':dict(H=[SAGE],C=[SAGE],L=[SAGE],B=[SAGE])}
 if __name__=='__main__':
     import sys
     im=Image.new('RGB',(5*400,4*520),(203,205,196));pose(IDLE)
