@@ -76,59 +76,75 @@ INK={
 'copper':dict(v=VER[5],V=VER[3],o=VER[1],p=COT[6],q=COT[3]),
 'iron':dict(p=BONE[7],P=BONE[5],q=BONE[3],o=LEA[0],d=OCH[5]),
 'golden':dict(r=GLD[1],L=GLD[7],g=GLD[5],h=GLD[4],k=GLD[2]),
-'diamond':dict(w=SNOW[6],g=SNOW[4],s=SNOW[1],x=SLA[1],d=DIA[7],D=DIA[5],E=DIA[1],r=ROPE[5],R=ROPE[2]),
+'diamond':dict(w=SNOW[6],g=SNOW[4],s=SNOW[1],x=SLA[1],d=DIA[7],D=DIA[5],E=DIA[1],r=ROPE[5],R=ROPE[2],a=SLA[5],b=SLA[3],o=SLA[0]),
 'steel':dict(p=STEEL[7],P=STEEL[5],q=STEEL[4],o=STEEL[0]),
-'hepatizon':dict(t=TRQ[5],T=TRQ[3],u=TRQ[1],p=COT[6],q=COT[3],x=LEA[0]),
+'hepatizon':dict(t=TRQ[5],T=TRQ[3],u=TRQ[1],p=COT[6],q=COT[3],x=LEA[0],b=BRZ[5],B=BRZ[1]),
 'shakudo':dict(m=SHK[6],M=SHK[4],n=SHK[2],o=SHK[0]),
 'electrum':dict(E=ELE[7],e=ELE[5],f=ELE[4],r=ELE[1],n=NIT[1]),
 'netherite':dict(m=ADA[7],M=ADA[5],n=ADA[3],o=ADA[0]),
 }
 ORN={
 'copper':{'axe':{7:(6,'oo'),8:(6,'ovVo'),9:(6,'ovvVo'),10:(7,'oVVo'),11:(8,'oo'),12:(9,'52'),13:(9,'552'),14:(9,'52'),15:(8,'p2')},   # collar and sash
+ 'mattock':{10:(8,'5541'),11:(8,'pppq'),12:(8,'5541'),13:(8,'pppq'),14:(8,'5.41')},           # striped cloth
+ 'dolabra':{10:(8,'v'),11:(8,'o'),12:(8,'vo'),13:(8,'vVo'),14:(8,'Voo')},                    # a green copper drop
  'pickaxe':{12:(5,'51'),13:(5,'5541'),14:(6,'5541'),15:(8,'pq')},                       # a sash end at the butt
  'shovel':{'m':{10:(8,'551'),11:(8,'5.51'),12:(9,'441')},9:(7,'p')},                    # a bow
  'hoe':{10:(9,'pq'),11:(8,'pqpqo'),12:(8,'pqpqo'),13:(9,'pqo'),14:(9,'oo')},             # a scallop shell
  'spear':{10:(8,'5541'),11:(8,'55554'),12:(8,'41.554'),13:(12,'pq')}},                   # a streamer
 
 'iron':{'axe':{9:(9,'do'),10:(8,'dPPo'),11:(8,'oppPo'),12:(9,'oppo'),13:(10,'pPo'),14:(9,'opqo'),15:(9,'oo')},                       # a tusk
+ 'mattock':{10:(8,'440'),11:(8,'4.40'),12:(7,'4.4.4'),13:(7,'p.4.4'),14:(9,'p.4'),15:(11,'p')}, # strips tipped with bone
+ 'dolabra':{10:(8,'d'),11:(8,'4540'),12:(7,'455440'),13:(7,'454440'),14:(8,'0000')},         # a hide pouch
  'pickaxe':{10:(8,'650'),11:(7,'66540'),12:(7,'640650'),13:(7,'540.640'),14:(7,'00..00')},# ochre cloth ends
  'shovel':{'m':{9:(7,'pq'),11:(5,'pq')}},                                               # two bone bands
  'spear':{10:(8,'dddd'),11:(8,'po.po'),12:(8,'po.po'),13:(8,'oqooqo'),14:(9,'o..o')},   # two claws on a cord
  'hoe':{10:(8,'d'),11:(8,'od'),12:(8,'oppo'),13:(9,'pPo'),14:(9,'oPo'),15:(10,'o')}},   # one fang
 'golden':{'axe':{9:(9,'k'),10:(8,'k.k'),11:(8,'k.k'),12:(7,'Lgr.k'),13:(7,'rhr.k'),14:(10,'Lgr'),15:(10,'rhr')},                          # gold drops on two cords
  'spear':{6:(4,'r'),7:(5,'hrrr'),8:(5,'rLgr'),9:(5,'rLkhr'),10:(5,'rghhr'),11:(6,'rrrh'),12:(10,'r')},                           # a sun
- 'pickaxe':{10:(8,'r'),11:(8,'gr'),12:(7,'Lghr'),13:(7,'Lghr'),14:(6,'rrrrrr'),15:(8,'h')},  # a bell
+ 'pickaxe':{'m':{7:(9,'gr'),8:(8,'Lgr'),9:(7,'ghr'),10:(6,'hr'),11:(5,'gr')}},               # a flared gold socket
  'shovel':{10:(8,'552'),11:(8,'5542'),12:(8,'5542'),13:(8,'gghr'),14:(8,'r.r')},        # white linen with a gold hem
  'hoe':{11:(7,'rr'),12:(6,'rggr'),13:(5,'rg..hr'),14:(6,'rhhr'),15:(7,'rr')}},          # a gold hoop
 'diamond':{'axe':{10:(8,'664'),11:(8,'6641'),12:(9,'664'),13:(9,'6641'),14:(10,'641'),15:(10,'xx')},                                     # an ermine tail
- 'pickaxe':{9:(7,'rR'),10:(7,'rDE'),11:(7,'dDDE'),12:(8,'dDE'),13:(9,'DE'),14:(10,'E')},# a crystal lashed on
- 'shovel':{'m':{8:(8,'wg'),9:(7,'wwgs'),10:(6,'wwgs'),11:(7,'gs')}},                    # a fur cuff
+ 'mattock':{10:(8,'r'),11:(8,'dDE'),12:(9,'r'),13:(8,'dDE'),14:(9,'r'),15:(9,'dE')},             # crystal beads on a cord
+ 'dolabra':{10:(8,'rR'),11:(8,'rrR'),12:(8,'R.rR'),13:(8,'r..R'),14:(8,'R')},                # a knotted rope
+ 'pickaxe':{10:(5,'rrR'),11:(4,'rrR'),12:(3,'dDE'),13:(2,'dDDE'),14:(1,'dDDE'),15:(1,'DEE')},         # a rough crystal for a pommel
+ 'shovel':{10:(8,'ab'),11:(8,'aab'),12:(8,'aaab'),13:(8,'wwgws'),14:(8,'g.gs')},          # slate cloth with a fur hem
  'spear':{9:(9,'wgs'),10:(8,'wwwgs'),11:(7,'wwgwgs'),12:(7,'wgs.gs'),13:(7,'gs'),14:(7,'s')},         # a shaggy ruff
  'hoe':{11:(7,'r'),12:(7,'Rr'),13:(8,'dE'),14:(8,'DE'),15:(8,'E')}},                    # a shard on a cord
 'steel':{'axe':{10:(8,'5551'),11:(7,'55p51'),12:(7,'5ppP1'),13:(7,'55P51'),14:(7,'51.51'),15:(7,'1...1')},                              # a banner
+ 'mattock':{10:(8,'551'),11:(9,'pP1'),12:(10,'551'),13:(11,'pP1'),14:(12,'51')},             # a striped ribbon
+ 'dolabra':{10:(8,'51'),11:(7,'oppo'),12:(6,'op.opo'),13:(6,'oP.oPo'),14:(7,'oPPo'),15:(8,'oo')},            # a steel ring
  'pickaxe':{10:(8,'51'),11:(7,'5551'),12:(7,'5pp41'),13:(7,'5541'),14:(7,'51')},        # a pennant
  'shovel':{12:(5,'5'),13:(5,'551'),14:(4,'5415541'),15:(5,'41.141')},                   # ribbon ends at the butt
  'hoe':{10:(8,'55PPo'),11:(8,'55PPo'),12:(8,'PP55o'),13:(8,'PP55o'),14:(9,'P5o'),15:(10,'o')}, # a small quartered shield
  'spear':{9:(9,'55'),10:(8,'555554'),11:(8,'5ppppP4'),12:(8,'555541'),13:(8,'111')}},      # a knight's streamer
 
 'hepatizon':{'axe':{9:(9,'u'),10:(8,'tu'),11:(8,'5p2'),12:(8,'55p2'),13:(9,'55p2'),14:(10,'ppxq'),15:(12,'x')},                         # a feather
+ 'mattock':{10:(8,'5'),11:(8,'BBB'),12:(7,'BbtbB'),13:(7,'BbTbB'),14:(8,'BBB')},             # turquoise set in bronze
+ 'dolabra':{10:(8,'pq'),11:(8,'ppq'),12:(8,'5p5'),13:(8,'ppq'),14:(8,'p.q')},                # a cream strip with a red band
  'pickaxe':{8:(7,'tTu'),9:(6,'tTu'),10:(5,'tTu'),11:(8,'5'),12:(8,'pq'),13:(8,'52')},        # a turquoise sleeve
  'spear':{10:(8,'552q'),11:(8,'52pq'),12:(8,'52.pq'),13:(8,'2..pq'),14:(12,'q')},           # two strips of cloth
  'shovel':{10:(8,'tu'),11:(9,'pq'),12:(9,'52'),13:(9,'tu'),14:(9,'pq'),15:(9,'x')},     # a string of beads
  'hoe':{10:(8,'pq'),11:(8,'552'),12:(8,'5452'),13:(8,'5452'),14:(8,'4.42')}},           # a red tassel
 'shakudo':{'axe':{9:(9,'2'),10:(8,'541'),11:(8,'25541'),12:(9,'125554'),13:(11,'11245'),14:(14,'41')},                                  # a scarf
+ 'mattock':{10:(8,'5'),11:(8,'mMo'),12:(7,'mMMno'),13:(7,'MMnno'),14:(8,'oMo')},             # a round bell
+ 'dolabra':{10:(8,'51'),11:(8,'oMo'),12:(8,'mMo'),13:(8,'mMo'),14:(9,'mo'),15:(9,'o')},   # a small throwing knife
  'pickaxe':{10:(8,'551'),11:(7,'54151'),12:(7,'41.541'),13:(7,'1..41')},                # a knot
- 'shovel':{'m':{9:(7,'mM'),10:(7,'MMm'),11:(7,'oMMo'),12:(8,'oo')}},                    # a sword's guard
+ 'shovel':{10:(8,'m'),11:(8,'m1'),12:(8,'1551'),13:(8,'5mm1'),14:(8,'5541'),15:(8,'111')},   # a charm in a cloth pouch
  'spear':{10:(8,'MM'),11:(8,'MmMn'),12:(8,'MnMMn'),13:(8,'n.Mn'),14:(8,'o..n')},          # dark horsehair
  'sword':{14:(3,'54'),15:(4,'554')},                                                        # a sword knot
- 'hoe':{12:(6,'m'),13:(7,'M'),14:(8,'m.oo'),15:(9,'Mmno')}},                            # a weight on a chain
+ 'hoe':{11:(6,'541'),12:(6,'5.41'),13:(6,'5.41'),14:(7,'541'),15:(7,'5.4')}},                            # a loop of cord
 'electrum':{'axe':{9:(9,'eE'),10:(8,'e..e'),11:(8,'f..e'),12:(9,'f.f'),13:(10,'E'),14:(9,'552'),15:(9,'4.2')},                             # prayer beads
+ 'mattock':{10:(8,'5551'),11:(8,'5E51'),12:(8,'5eE1'),13:(8,'5551'),14:(9,'541'),15:(10,'1')}, # a pointed banner with a moon
+ 'dolabra':{10:(8,'4'),11:(9,'Er'),12:(8,'EEer'),13:(9,'er')},                               # a star
  'spear':{9:(9,'rrr'),10:(8,'rEer'),11:(8,'Eer'),12:(8,'Eer'),13:(8,'rEeerr'),14:(9,'reeer'),15:(10,'rrr')},                    # a crescent moon
  'pickaxe':{10:(8,'552'),11:(8,'5542'),12:(9,'542'),13:(9,'Eef'),14:(9,'r.r')},         # a sash with a pale hem
  'shovel':{'m':{9:(7,'nnr'),10:(7,'Eer'),11:(7,'rr')}},                                 # a ring with a dark eye
  'hoe':{12:(5,'er'),13:(5,'Eef'),14:(5,'5452'),15:(5,'4.42')}},                         # a tassel at the butt
 'netherite':{'axe':{10:(8,'551'),11:(7,'55541'),12:(7,'545541'),13:(7,'4.5441'),14:(7,'1.41'),15:(9,'1')},                              # a torn cloak
- 'pickaxe':{9:(9,'oMo'),10:(8,'oM.M'),11:(7,'oMMMMo'),12:(7,'oMooMo'),13:(7,'omMMno'),14:(8,'oooo')},   # a padlock
+ 'mattock':{10:(8,'m'),11:(9,'o'),12:(9,'m'),13:(8,'omMo'),14:(8,'oMno'),15:(9,'oo')},       # an iron weight
+ 'dolabra':{10:(8,'51'),11:(8,'541'),12:(9,'541'),13:(9,'541'),14:(8,'541')},                # a long rag
+ 'pickaxe':{8:(7,'Mmn'),9:(6,'MMn'),10:(5,'Mmn'),11:(7,'52'),12:(7,'541'),13:(8,'51')},      # riveted iron straps, a scrap of cloth
  'spear':{10:(8,'551'),11:(8,'54.5'),12:(8,'41.54'),13:(8,'5..41'),14:(8,'1..5')},           # two tatters
  'shovel':{10:(8,'mo'),11:(9,'mo'),12:(8,'mo'),13:(9,'mo'),14:(8,'mMo'),15:(8,'ooo')},  # a chain
  'hoe':{12:(6,'o'),13:(5,'mMo'),14:(6,'mMo'),15:(6,'omo')}},                            # a claw at the butt
@@ -146,7 +162,7 @@ def wear(p,s,k,t='axe',dx=0,dy=0):
 def grip(k,t):
     """An axe has the set's full wrap, a pickaxe one in the middle, a shovel a short one at the end, a hoe two short ones."""
     g=GRIP[k];w=g[-1] if k!='electrum' else 'w';c=g[2:]
-    return {'axe':g,'pickaxe':g[:2]+w*3+c[1:9]+w*12,'shovel':g[:2]+c[:5]+w*18,'hoe':g[:2]+c[:3]+w*4+c[2:6]+w*12}[t]
+    return {'axe':g,'pickaxe':g[:2]+w*3+c[1:9]+w*12,'shovel':g[:2]+c[:5]+w*18,'hoe':g[:2]+c[:3]+w*4+c[2:6]+w*12,'dolabra':g[:2]+w*2+c[:4]+w*16,'mattock':g[:2]+c[:2]+w*2+c[:2]+w*2+c[:2]+w*14}[t]
 def shaft(p,s,lo,grip,top=99):
     """The handle from the butt. m metal, c cloth, b its band, w wood, k black, r rope (on hepatizon the red band), x a crossed wrap."""
     M=s['metal'];C=s['cloth'];wd=s.get('wd',0)
@@ -226,7 +242,30 @@ def spear(k,n=16):
     wear(p,s,k,'spear',*((2,-3) if n==16 else (15,0)))
     return p.im if n==16 else p.im.transpose(Image.FLIP_LEFT_RIGHT)
 # heads: 'y' 'z' 'x' the wood's dark, light, darkest
-HEAD={'axe':"""
+HEAD={'dolabra':"""
+........21......
+.......2761.....
+......27651.....
+.....2765541x...
+....27655541z...
+....275411441...
+....211.yz1241..
+........zx.141..
+...........151..
+...........161..
+...........171..
+............1...""",
+'mattock':"""
+................
+.....2222.......
+....2776541.....
+.....11655541x..
+.......1465541..
+.........125541.
+.........yz1551.
+.........zx.141.
+............11..""",
+'axe':"""
 ........21......
 .......2761.....
 ......27651.....
@@ -260,7 +299,7 @@ HEAD={'axe':"""
 .........zx.1..."""}
 def tool(k,t):
     s=SETS[k];p=Pic(16,16);m=s['metal'];w=s['wood'];wd=s.get('wd',0);T=s.get('tone',(7,5,4))
-    shaft(p,s,-14,grip(k,t),4 if t=='shovel' else 9 if t!='axe' else 5)
+    shaft(p,s,-14,grip(k,t),4 if t=='shovel' else 9 if t not in('axe','dolabra') else 5)
     if min(ORN[k][t],key=lambda y:99 if y=='m' else y) in(9,10):
         a=s['tie'];p.part(lambda d,q:abs(q)<=1 and -3<=d<=0,lambda d,q:a[5 if (d//2)%2 else 4],(a[2],a[1]))
     wear(p,s,k,t)
@@ -287,15 +326,15 @@ def rust(im,t):
                 if q[3] and q[:3] in to and (x*7+y*11+(x//2)*(y//2)*5)%20<t*20:im.putpixel((x,y),to[q[:3]]+(255,))
     return im
 TOOLS=('sword','axe','pickaxe','shovel','hoe','spear')
+BOTH=('dolabra','mattock')                                 # Matcha's two-in-one tools; there is no gold one
 def dump(p,o):
     os.makedirs(os.path.dirname(p),exist_ok=True);open(p,'w').write(json.dumps(o)+'\n')
 def main(D,out=None):
     from PIL import ImageDraw
-    sheet=Image.new('RGB',(7*110+10,len(SETS)*110+10),(120,120,125))
+    sheet=Image.new('RGB',(9*110+10,len(SETS)*110+10),(120,120,125))
     for r,(k,s) in enumerate(SETS.items()):
-        ns=s['ns']
-        for c,t in enumerate(TOOLS+('spear_in_hand',)):
-            im=draw(k,t);n=f'{k}_{t}';p=f'worn/{ns}/{n}'
+        for c,t in enumerate(TOOLS+('spear_in_hand',)+(() if k=='golden' else BOTH)):
+            ns='matcha' if t in BOTH else s['ns'];im=draw(k,t);n=('adamant' if t in BOTH and k=='netherite' else k)+'_'+t;p=f'worn/{ns}/{n}'
             f=f'{D}/textures/item/{p}.png';os.makedirs(os.path.dirname(f),exist_ok=True);im.save(f)
             if k=='copper' and 'spear' not in t:           # the wear at which it turns is Matcha's
                 for r_,q in list(RUST.items())[1:]:
