@@ -460,6 +460,6 @@ abstract class City extends Ruin {
         for (Part p : parts) what.merge(p.what, 1, Integer::sum);
         double least = 1e9, most = 0;
         for (double d : rim) { least = Math.min(least, d); most = Math.max(most, d); }
-        return "city wall " + (int) least + ".." + (int) most + " " + what + " | " + heart.plan();
+        return "city wall " + (int) least + ".." + (int) most + " " + what + (marks.containsKey("market") ? " market at " + java.util.Arrays.toString(marks.get("market")) : "") + " | " + heart.plan();
     }
 }
