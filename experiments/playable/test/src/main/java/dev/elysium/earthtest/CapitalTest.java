@@ -83,7 +83,7 @@ public final class CapitalTest extends GearTest {
             check("a find of " + b.table() + " lies there", on(() -> id(level().getBlockState(at).getBlock())).contains("suspicious_gravel"), at.toShortString() + " " + on(() -> level().getBlockState(at)));
         }
         // Where nothing lives that carries a rider, as in the lowlands about Kigume, nobody rides.
-        if (!Set.of("FlowerCity", "TwinCity", "HearthCity").contains(kind)) section("the riders", () -> {
+        if (!Set.of("FlowerCity", "TwinCity", "HearthCity", "LeveeCity", "StarCity").contains(kind)) section("the riders", () -> {
             Set<String> who = new HashSet<>();
             goTo(middle.above(40));
             boolean there = until(400, () -> { for (Mob m : level().getEntitiesOfClass(Mob.class, new AABB(middle).inflate(reach))) if (m.getVehicle() != null) who.add(worn(m) + " at " + m.blockPosition().subtract(middle).toShortString()); return !who.isEmpty(); });
@@ -114,7 +114,7 @@ public final class CapitalTest extends GearTest {
                 if (m.isLeashed()) led.add(kind(m) + " led by " + (m.getLeashHolder() instanceof Mob h ? worn(h) : "nobody") + " at " + m.blockPosition().subtract(middle).toShortString()); return led.stream().anyMatch(l -> l.startsWith((kind.equals("FlowerCity") ? "minecraft:armadillo" : "minecraft:wolf") + " led by minecraft")); });
             check("someone leads an animal", there, led);
         });
-        if (Set.of("FlowerCity", "TwinCity", "FanCity").contains(kind)) {
+        if (Set.of("FlowerCity", "TwinCity", "FanCity", "LeveeCity", "StarCity").contains(kind)) {
             section("the water", () -> {
                 // Whatever was going to run has done so after a minute.
                 Set<BlockPos> running = new HashSet<>();

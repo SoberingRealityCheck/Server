@@ -8,5 +8,6 @@
   "pleyamar": {"seat": [-122.2, 38.05], "reach": 40000, "on": "shore", "strong": 28, "room": 230, "off": 1300, "tries": 900},
   "tealloch": {"seat": [-114.75, 51.05], "reach": 34000, "on": "foot", "strong": 5, "room": 308, "off": 1300, "tries": 400},
   "umrith": {"seat": [-100.4, 44.4], "reach": 34000, "on": "foot", "strong": 3, "room": 312, "off": 1300, "tries": 400},
-  "battour": {"seat": [-90.9, 32.35], "reach": 60000, "on": "river", "strong": 8, "room": 230, "off": 1300, "tries": 1200}
+  "battour": {"seat": [-90.9, 32.35], "reach": 60000, "on": "river", "strong": 8, "room": 230, "off": 1300, "tries": 1200},
+  "kuparsaar": {"seat": [-86.6, 45.3], "reach": 70000, "on": "lake", "strong": 7, "room": 230, "off": 1300, "tries": 1200}
 }
