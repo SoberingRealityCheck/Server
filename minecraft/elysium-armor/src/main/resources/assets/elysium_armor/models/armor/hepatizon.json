@@ -1,4 +1,5 @@
 {"size": [128,64],
+"stride": 1,
 "pieces": {
  "chest": {
   "larm": [

@@ -27,7 +27,7 @@ def edge(p,col,rows=(-1,)):
                 for x in range(a.shape[1]):
                     y=rr
                     while y>=0 and a[y,x,3]==0:y-=1
-                    if y>=0:a[y,x,:3]=col
+                    if y>=0:a[y,x,:3]=col;a[y,x,3]=254                 # 254 marks where an armor trim goes
         return a
     return g
 def baggy(f,pal,mid=3.5,full=1.0,seed=0):

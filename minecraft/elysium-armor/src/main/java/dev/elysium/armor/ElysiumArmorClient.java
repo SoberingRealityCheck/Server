@@ -8,6 +8,9 @@ import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 public final class ElysiumArmorClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
-        ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(ElysiumArmor.id("shapes"), (ResourceManagerReloadListener) ArmorModels::load);
+        ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(ElysiumArmor.id("shapes"), (ResourceManagerReloadListener) manager -> {
+            ArmorModels.load(manager);
+            ItemLooks.load(manager);
+        });
     }
 }

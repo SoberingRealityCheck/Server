@@ -4,7 +4,7 @@ from export import export,quads
 from v12 import SETS,DYE
 D=sys.argv[1]
 for n,fn in SETS.items():
-    export(n.lower().replace(' ','_'),fn,DYE[n],D)
+    export(n.lower().replace(' ','_'),fn,DYE[n],D,{'H':33.2} if n=='Sturdy Leather' else {})
     P={k:np.concatenate([[O+u*(x+a)+v*(y+b)] for o,p,O,u,v,_,t in quads(fn) if o==k for y,x in zip(*np.nonzero(t[...,3]>0)) for a in(0,1) for b in(0,1)]) for k in'HCL'}
     h,c,l=P['H'],P['C'],P['L'];arm=c[abs(c[:,0])>6];mid=c[abs(c[:,0])<4.5];top=h[abs(h[:,0])>5]
     for what,v,lim in(('helmet side',abs(h[:,0]).max()-4,2.2),('helmet back',-4-h[:,2].min(),2.2),('helmet top',h[:,1].max()-32,3.2),('helmet top at the side',top[:,1].max()-32 if len(top) else 0,2.2),('chest back',-2-mid[:,2].min(),1.2),('chest front',mid[:,2].max()-2,2.5),

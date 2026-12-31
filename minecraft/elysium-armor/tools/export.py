@@ -1,18 +1,18 @@
 """Write the armor sketches as game models: <set>.json (quads by worn piece and body part), <set>.png (as designed),
-<set>_cloth.png (which pixels are cloth that takes dye, red = its shade 0..7)."""
+<set>_cloth.png (blue = cloth that takes dye, red = its shade 0..7 times 32; green = where an armor trim goes)."""
 import json,sys,os,numpy as np
 import fig
 from tk import pose
 from fig import Fig
 from PIL import Image
-MC={'head':(0,24,0),'body':(0,24,0),'rarm':(-5,22,0),'larm':(5,22,0),'rleg':(-1.9,12,0),'lleg':(1.9,12,0),'tailf':(0,12.5,0),'tailb':(0,12.5,0)}
+MC={'head':(0,24,0),'body':(0,24,0),'rarm':(-5,22,0),'larm':(5,22,0),'rleg':(-1.9,12,0),'lleg':(1.9,12,0),'tailf':(0,12.5,0),'tailb':(0,12.5,0),'hemf':(0,6.5,3.6),'hemb':(0,6.5,-3.3),**{'side'+k:(0,12.5,0) for k in('f2','f1','b1','b2')}}
 NAME={'H':'head','C':'chest','L':'legs','B':'feet'}
 def quads(fn):
     pose({});out=[];o=Fig.box
     def box(s,part,x0,y0,z0,x1,y1,z1,p,**k):
         a=len(s.f);o(s,part,x0,y0,z0,x1,y1,z1,p,**k)
         if s.n<=6:                                   # the plain figure: only its sleeves are clothing
-            if s.n in(3,4):
+            if s.n in(3,4) and not getattr(fn,'bare',False):
                 c=np.array([(x0+x1)/2,(y0+y1)/2,(z0+z1)/2]);g=np.array([4.6/4,1,4.6/4])
                 for O,u,v,n,t in s.f[a:]:
                     if abs(n[1])>.5:continue
@@ -23,14 +23,43 @@ def quads(fn):
     try:fn()
     finally:Fig.box=o
     return [q for q in out if q[6][...,3].any()]
-def export(name,fn,dye,D):
-    Q=quads(fn);pal={k:{tuple(int(v) for v in c):i for r in rs for i,c in enumerate(r)} for k,rs in dye.items()}
+BAND={'H':30.9,'B':3.1}
+def trims(Q,band):
+    """Plate edges carry an armor trim. A helmet or boot without any gets a band around it at this height."""
+    out=[]
+    for own in band:
+        if sum(int((q[6][...,3]==254).sum()) for q in Q if q[0]==own)>=12:band={k:v for k,v in band.items() if k!=own}
+    for own,part,O,u,v,n,t in Q:
+        t=t.copy()
+        if own in band and abs(n[1])<.5:
+            for y,x in zip(*np.nonzero(t[...,3])):
+                if abs((O+u*(x+.5)+v*(y+.5))[1]-band[own])<=.5:t[y,x,3]=254
+        out.append((own,part,O,u,v,n,t))
+    return out
+def shared(a,b):
+    """how many pixels of face b lie in the plane of face a and over it"""
+    if a[1]!=b[1] or abs(a[5]@b[5])<.9995 or abs((b[2]-a[2])@a[5])>.035:return 0
+    ys,xs=np.nonzero(b[6][...,3]);p=b[2][None]+np.outer(xs+.5,b[3])+np.outer(ys+.5,b[4]);h,w=a[6].shape[:2]
+    uv=np.linalg.solve(np.stack([a[3],a[4],a[5]],1),(p-a[2]).T).T
+    return sum(1 for u,v,_ in uv if 0<=u<w and 0<=v<h and a[6][int(v),int(u),3]>0)
+def apart(Q):
+    """faces in one plane flicker in game: the later one moves out until it lies over the others"""
+    out=[]
+    for q in Q:
+        q=list(q)
+        for _ in range(6):
+            if not any(shared(a,q)>0 for a in out):break
+            q[2]=q[2]+q[5]*.06
+        out.append(tuple(q))
+    return out
+def export(name,fn,dye,D,band={}):
+    Q=apart(trims(quads(fn),{**BAND,**band}));pal={k:{tuple(int(v) for v in c):i for r in rs for i,c in enumerate(r)} for k,rs in dye.items()}
     cells={};order=[]
     for own,part,O,u,v,n,t in Q:
-        t8=t.astype('uint8').copy();t8[t8[...,3]==0]=0;lv=np.zeros(t8.shape,'uint8')
+        t8=t.astype('uint8').copy();t8[t8[...,3]==0]=0;lv=np.zeros(t8.shape,'uint8');lv[t8[...,3]==254]=(0,255,0,255);t8[t8[...,3]>0,3]=255
         for y,x in zip(*np.nonzero(t8[...,3])):
             i=pal.get(own,{}).get(tuple(int(c) for c in t8[y,x,:3]))
-            if i is not None:lv[y,x]=(i*32,0,0,255)
+            if i is not None:lv[y,x]=(i*32,lv[y,x,1],255,255)
         key=(t8.shape,t8.tobytes(),lv.tobytes())
         if key not in cells:cells[key]=(t8,lv)
         order.append(key)
@@ -53,6 +82,6 @@ def export(name,fn,dye,D):
         P.setdefault(NAME[own],{}).setdefault(part,[]).append([round(float(f),3)+0 for f in row])
     os.makedirs(D+'/models/armor',exist_ok=True);os.makedirs(D+'/textures/armor',exist_ok=True)
     s=',\n'.join(f' "{p}": {{\n'+',\n'.join(f'  "{q}": [\n   '+',\n   '.join(json.dumps(r,separators=(',',':')) for r in rs)+']' for q,rs in d.items())+'}' for p,d in P.items())
-    open(f'{D}/models/armor/{name}.json','w').write(f'{{"size": [{W},{H}],\n"pieces": {{\n{s}}}}}\n')
+    open(f'{D}/models/armor/{name}.json','w').write(f'{{"size": [{W},{H}],\n"stride": {getattr(fn,"stride",1)},\n"pieces": {{\n{s}}}}}\n')
     Image.fromarray(im).save(f'{D}/textures/armor/{name}.png');Image.fromarray(cl).save(f'{D}/textures/armor/{name}_cloth.png')
-    print(name,len(Q),'quads',W,H,{NAME[s]:sum(int((l[...,3]>0).sum()) for (o,*_),k in zip(Q,order) if o==s for l in[cells[k][1]]) for s in 'HCLB'},'dyeable pixels')
+    print(name,len(Q),'quads',W,H,{NAME[s]:sum(int((l[...,2]>0).sum()) for (o,*_),k in zip(Q,order) if o==s for l in[cells[k][1]]) for s in 'HCLB'},'dyeable,',{NAME[s]:sum(int((l[...,1]>0).sum()) for (o,*_),k in zip(Q,order) if o==s for l in[cells[k][1]]) for s in 'HCLB'},'trim pixels')

@@ -22,6 +22,6 @@ public abstract class HumanoidArmorLayerMixin<S extends HumanoidRenderState, M e
 
     @Inject(method = "renderArmorPiece", at = @At("HEAD"), cancellable = true)
     private void elysium$shape(PoseStack stack, SubmitNodeCollector out, ItemStack item, EquipmentSlot slot, int light, S state, CallbackInfo ci) {
-        if (!state.isBaby && ArmorDraw.submit(stack, out, item, slot, light, getParentModel())) ci.cancel();
+        if (!state.isBaby && ArmorDraw.submit(stack, out, item, slot, light, getParentModel(), state)) ci.cancel();
     }
 }
