@@ -64,7 +64,15 @@ final class Settings {
         Path path = path();
         Settings s = null;
         try {
-            if (Files.exists(path)) s = gson.fromJson(Files.readString(path), Settings.class);
+            if (Files.exists(path)) {
+                String text = Files.readString(path);
+                s = gson.fromJson(text, Settings.class);
+                // a file from before grass parted holds the old default of raise, which nobody chose
+                if (s != null && s.raise == 0F && !text.contains("\"part\"")) {
+                    s.raise = new Settings().raise;
+                    Files.writeString(path, gson.toJson(s));
+                }
+            }
             if (s == null) {
                 s = new Settings();
                 Files.writeString(path, gson.toJson(s));
