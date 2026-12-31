@@ -187,7 +187,7 @@ final class Workshop {
     private BlockState along(String name, char axis) { return with(create(name), "axis", axis(axis).getName()); }
 
     /** What kind of thing a block that holds something is saved as. */
-    private static String entity(BlockState s) {
+    static String entity(BlockState s) {
         return ENTITIES.computeIfAbsent(s.getBlock(), b -> {
             for (var type : BuiltInRegistries.BLOCK_ENTITY_TYPE) if (type.isValid(s)) return BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type).toString();
             throw new IllegalStateException("nothing is kept in " + s);
