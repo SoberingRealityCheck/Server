@@ -105,6 +105,10 @@ To see a town without starting the game, on flat ground, in some seconds (`tools
     java -cp "out:$CP" TownView TILES - 1008448 -276630                      # stashes, guarded towers, tunnels nearby
 
 `FloatCheck TILES x z [x z ...]`, beside it, lists blocks and plants of a town that nothing holds up; there should be none.
+Give it the real height of the place too (`-Dground=2239` for Mexico City): heights over 2,047 do not fit in a packed `BlockPos`.
+
+`SeenCheck TILES OUT.txt -Dvisited=FILE` sums up the town blocks of columns people have been in, and round them. Run it with two
+builds and compare the files, to see what a change to the towns does to explored land.
 
 Two switches for judging a change: `-Dseed=N` draws another world's ruins, to look for repetition, and `-Dfar=true`
 draws what lies past 200 m in far voxels, as the game does. Compare the same view with and without it: the last line
