@@ -63,6 +63,7 @@ final class RuinView {
             case "homestead" -> new Homestead(0, 0, seed, List.of(Trade.FARM, Trade.MILLER, Trade.SHEPHERD, Trade.POTTER, Trade.TANNER, Trade.WOODCUTTER, Trade.BEEKEEPER, Trade.HOME).get((int) seed % 8), own, gloom, Boolean.getBoolean("lived"), noise, decay, swells(noise));
             case "almenar" -> new Almenar(0, 0, own, gloom, noise, decay, hill(noise), java.util.Map.of("minecraft:horse", 1));
             case "tinahar" -> new Tinahar(0, 0, own, gloom, noise, decay, foot(noise), java.util.Map.of("minecraft:donkey", 1));
+            case "mananthal" -> new Mananthal(0, 0, own, gloom, noise, decay, foot(noise));
             case "dig" -> new Dig(0, 0, own, Boolean.getBoolean("open"), noise, decay, (x, z) -> 0.35 * swells(noise).applyAsDouble(x, z));
             default -> new Castle(0, 0, own, gloom, noise, decay, hill(noise));
         };

@@ -110,7 +110,7 @@ abstract class Ruin {
         List<Buried> all = finds(known);
         return all.isEmpty() ? all : all.stream().filter(b -> {
             BlockState in = blocks().get(b.x(), b.y(), b.z()), over = blocks().get(b.x(), b.y() + 1, b.z());
-            return (in == null || in.isSolidRender()) && (over == null || over.isAir());
+            return (in == null || in.isSolidRender()) && (over == null || over.isAir() || over.is(Blocks.WATER));
         }).toList();
     }
     private volatile List<Buried> shown;
