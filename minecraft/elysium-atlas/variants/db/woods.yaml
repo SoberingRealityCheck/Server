@@ -1,6 +1,7 @@
 # Which wood a species is made of. A genus listed here must be built from this wood's own log and leaves: `woods.py check` (run by
 # biome_variants.py) stops the build at a tree that is not, and `woods.py fix` rewrites it.
-# A genus that is not listed has no wood of its own in the pack (poplar, elm, ash, beech, larch, ...): its trees stand on another's.
+# `species` names single species of a genus whose others have no wood (aspens among the poplars).
+# A genus that is not listed has no wood of its own in the pack (poplar, ash, hickory, ...): its trees stand on another's.
 #   genera  Latin genera
 #   log     trunk, with elysium_flora's thin log of it for limbs; `logs` names others that also pass (another mod's wood of the same name)
 #   leaves  leaf blocks that pass. A region colours each leaf block by itself, so two species of one wood that should differ
@@ -17,6 +18,10 @@ cypress:  {genera: [Taxodium, Cupressus, Hesperocyparis, Chamaecyparis, Juniperu
 oak:      {genera: [Quercus], log: "minecraft:oak_log", logs: ["minecraft:dark_oak_log"], leaves: ["minecraft:oak_leaves", "minecraft:dark_oak_leaves"]}
 birch:    {genera: [Betula], log: "minecraft:birch_log", leaves: ["minecraft:birch_leaves"]}
 maple:    {genera: [Acer], log: "wilderwild:maple_log", leaves: ["elysium_flora:maple_leaves", "elysium_flora:red_maple_leaves"]}
+aspen:    {genera: [], species: [Populus tremuloides, Populus grandidentata, Populus tremula], log: "elysium_flora:aspen_log", leaves: ["elysium_flora:aspen_leaves"]}
+larch:    {genera: [Larix], log: "elysium_flora:larch_log", leaves: ["elysium_flora:larch_leaves"]}
+elm:      {genera: [Ulmus], log: "elysium_flora:elm_log", leaves: ["elysium_flora:elm_leaves"]}
+beech:    {genera: [Fagus], log: "elysium_flora:beech_log", leaves: ["elysium_flora:beech_leaves"]}
 willow:   {genera: [Salix], log: "biomesoplenty:willow_log", leaves: ["biomesoplenty:willow_leaves"]}
 # cherry leaves are pink all year: wild cherries keep a green leaf (Japan's cherries are pink by Clay's choice)
 cherry:   {genera: [Prunus], log: "minecraft:cherry_log"}

@@ -14,6 +14,8 @@ import zlib
 import shutil
 from pathlib import Path
 
+import own_woods
+
 NS = "elysium_flora"
 RES = Path(__file__).resolve().parent.parent / "src" / "main" / "resources"
 
@@ -30,8 +32,8 @@ MOD_WOODS = {"biomesoplenty": ["pine", "fir", "willow", "mahogany", "palm", "dea
 DIRS = ["north", "south", "east", "west", "up", "down"]
 OPP = {"north": "south", "south": "north", "east": "west", "west": "east", "up": "down", "down": "up"}
 
-# Arms: 6 px square, 5 px long, from the core (5..11) to the block face. No end face: an arm only exists
-# when something is joined there, which covers it.
+# Arms: 6 px square, 5 px long, from the core (5..11) to the block face. The end shows where the arm holds something
+# narrower, such as a lantern; ThinLogBlock.skipRendering leaves it out where two thin logs meet.
 ARM_BOX = {
     "north": ([5, 5, 0], [11, 11, 5]), "south": ([5, 5, 11], [11, 11, 16]),
     "west": ([0, 5, 5], [5, 11, 11]), "east": ([11, 5, 5], [16, 11, 11]),
@@ -42,7 +44,7 @@ STRIP = [5, 0, 11, 5]
 
 
 def arm_faces(d):
-    faces = {}
+    faces = {d: {"uv": [5, 5, 11, 11], "texture": "#end", "cullface": d}}
     for f in DIRS:
         if f in (d, OPP[d]):
             continue
@@ -142,6 +144,16 @@ def tags(ids):
         # Item #logs and #logs_that_burn: fuel and charcoal. Not #oak_logs etc., which would add a planks recipe.
         write(f"data/minecraft/tags/item/{t}.json", {"replace": False, "values": ids})
     write("data/minecraft/tags/block/mineable/axe.json", {"replace": False, "values": ids})
+    # What a thin log reaches out to (ThinLogBlock.attaches knows lanterns, torches, chains, signs and buttons by class).
+    for t, values in {
+        "stands_on_thin_logs": ["#minecraft:candles", "#minecraft:flower_pots", "#minecraft:wool_carpets",
+                                "#minecraft:pressure_plates"],
+        "hangs_from_thin_logs": ["#minecraft:ceiling_hanging_signs", "minecraft:spore_blossom"],
+        "not_joined_by_thin_logs": ["#minecraft:substrate_overworld", "#minecraft:dirt", "#minecraft:sand", "#minecraft:leaves", "minecraft:gravel",
+                                    "minecraft:clay", "minecraft:farmland", "minecraft:dirt_path", "minecraft:snow_block",
+                                    "minecraft:powder_snow"],
+    }.items():
+        write(f"data/{NS}/tags/block/{t}.json", {"replace": False, "values": values})
 
 
 # --- maple leaves ----------------------------------------------------------------------------------
@@ -186,13 +198,12 @@ def maple_leaves(name, seed, lang):
 
 # --- sagebrush ----------------------------------------------------------------------------------
 def png(path, pixels):
-    """A square RGBA PNG from rows of (r, g, b, a), with the standard library only."""
+    """An RGBA PNG from rows of (r, g, b, a), with the standard library only."""
     def chunk(tag, data): return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data))
-    n = len(pixels)
     raw = b"".join(b"\x00" + bytes(c for px in row for c in px) for row in pixels)
     p = RES / path
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", n, n, 8, 6, 0, 0, 0))
+    p.write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", len(pixels[0]), len(pixels), 8, 6, 0, 0, 0))
                   + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
 
 
@@ -429,7 +440,7 @@ def shrub(name, texture, tint=None):
 # --- test trees ---------------------------------------------------------------------------------
 def leaves(block):
     return {"type": "minecraft:simple_state_provider",
-            "state": {"Name": f"minecraft:{block}",
+            "state": {"Name": block if ":" in block else f"minecraft:{block}",
                       "Properties": {"distance": "7", "persistent": "false", "waterlogged": "false"}}}
 
 
@@ -492,9 +503,19 @@ TREES = {
                            "acacia_leaves", {"type": "minecraft:acacia_foliage_placer", "radius": 2, "offset": 0},
                            []),
     # Quaking aspen (Populus tremuloides): one tall straight pole, a small high crown, a few twigs below it.
-    "quaking_aspen": tree(simple(f"{NS}:thin_birch_log"), multi_stem(8, 4, 1, 0, 0.08, 0.0),
-                          "birch_leaves", {"type": "minecraft:blob_foliage_placer", "radius": 2, "offset": 0, "height": 4},
-                          [stubs("thin_birch_log", 0.25, 0.5, 1, 0.3)]),
+    "quaking_aspen": tree(simple(f"{NS}:thin_aspen_log"), multi_stem(8, 4, 1, 0, 0.08, 0.0),
+                          f"{NS}:aspen_leaves", {"type": "minecraft:blob_foliage_placer", "radius": 2, "offset": 0, "height": 4},
+                          [stubs("thin_aspen_log", 0.25, 0.5, 1, 0.3)]),
+    # What a sapling of our own larch, elm and beech grows into.
+    "small_larch": tree(simple(f"{NS}:thin_larch_log"), multi_stem(8, 4, 1, 0, 0.03, 0.0),
+                        f"{NS}:larch_leaves", {"type": "minecraft:spruce_foliage_placer", "radius": uniform(1, 2), "offset": uniform(0, 1), "trunk_height": uniform(2, 3)},
+                        [stubs("thin_larch_log", 0.2, 0.2, 1, 0.1)]),
+    "small_elm": tree(simple(f"{NS}:thin_elm_log"), multi_stem(5, 3, uniform(1, 2), 0, 0.25, 0.4),
+                      f"{NS}:elm_leaves", {"type": "minecraft:blob_foliage_placer", "radius": 2, "offset": 0, "height": 3},
+                      [stubs("thin_elm_log", 0.3, 0.5, 1, 0.6)]),
+    "small_beech": tree(simple(f"{NS}:thin_beech_log"), multi_stem(6, 3, 1, 0, 0.05, 0.2),
+                        f"{NS}:beech_leaves", {"type": "minecraft:blob_foliage_placer", "radius": 2, "offset": 0, "height": 4},
+                        [stubs("thin_beech_log", 0.35, 0.3, 2, 0.2)]),
     # Grey alder / hazel clump: 3-5 thin stems from a 3x3 stool, each with its own small leaf clump.
     "alder_clump": tree(simple(f"{NS}:thin_oak_log"), multi_stem(4, 2, uniform(3, 5), 1, 0.35, 0.2),
                         "oak_leaves", {"type": "minecraft:blob_foliage_placer", "radius": 1, "offset": 0, "height": 2},
@@ -677,9 +698,10 @@ def main():
     lang[f"block.{NS}.stony_desert"] = "Stony Desert"
     lang[f"block.{NS}.red_earth"] = "Red Earth"; lang[f"block.{NS}.red_rock"] = "Red Rock"
     write("data/minecraft/tags/block/replaceable_by_trees.json", {"replace": False, "values": [f"{NS}:sagebrush", f"{NS}:rabbitbrush", f"{NS}:palmetto"]})
-    write(f"assets/{NS}/lang/en_us.json", dict(sorted(lang.items())))
     for name, feature in TREES.items():
         write(f"data/{NS}/worldgen/configured_feature/{name}.json", feature)
+    own_woods.generate(lang)
+    write(f"assets/{NS}/lang/en_us.json", dict(sorted(lang.items())))
     print("signature trees, mean crown area in blocks (crown_area in the atlas plant database):", signature_trees())
     print(f"{len(ids)} thin logs, {len(TREES)} test trees -> {RES}")
 

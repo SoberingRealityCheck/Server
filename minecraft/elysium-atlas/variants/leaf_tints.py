@@ -36,7 +36,8 @@ VANILLA = {"minecraft:spruce_leaves": 0x619961, "minecraft:birch_leaves": 0x80A7
 # leaves that already follow the foliage colour (vanilla, or tinted by their own mod): listed so a region's palette
 # (profile "leaves", leaf_palettes.json) can recolour them; their default offset is none
 FOLLOW = ["minecraft:oak_leaves", "minecraft:dark_oak_leaves", "minecraft:acacia_leaves", "minecraft:jungle_leaves",
-          "biomesoplenty:pine_leaves", "elysium_flora:maple_leaves", "elysium_flora:red_maple_leaves"]
+          "biomesoplenty:pine_leaves", "elysium_flora:maple_leaves", "elysium_flora:red_maple_leaves", "elysium_flora:aspen_leaves",
+          "elysium_flora:larch_leaves", "elysium_flora:elm_leaves", "elysium_flora:beech_leaves"]
 # default character for greyscale mod leaves that have no colour of their own to measure (conifers a little bluer
 # and darker than broadleaves); a region's palette overrides it
 CHARACTER = {"terrestria:hemlock_leaves": (0.04, 0.70, 0.85), "terrestria:redwood_leaves": (0.02, 0.75, 0.85),

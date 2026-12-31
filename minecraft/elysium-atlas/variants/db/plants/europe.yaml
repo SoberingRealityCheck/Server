@@ -14,7 +14,7 @@ european_beech:
   look: Smooth grey column clear for nearly half its height, steep limbs, tall oval dome. 13 to 30 blocks.
   render: 'ref("elysium_flora:european_beech")'
   crown_area: 135   # mean over the forms, from elysium-flora/tools/build_trees.py
-  sapling: oak_sapling
+  sapling: elysium_flora:beech_sapling
 
 pedunculate_oak:
   name: Pedunculate oak
@@ -224,8 +224,8 @@ european_larch:
   leaf_note: Soft bright light green needles in tufts; gold in autumn.
   autumn: "#d8a830"
   range: Inner Alps, Carpathians.
-  render: 'tree("spruce_log", "birch_leaves", straight(7, 3, 0), sprucef(U(1, 2), U(0, 1), U(2, 3)))'
-  sapling: spruce_sapling
+  render: 'tree("elysium_flora:larch_log", "elysium_flora:larch_leaves", straight(7, 3, 0), sprucef(U(1, 2), U(0, 1), U(2, 3)))'
+  sapling: elysium_flora:larch_sapling
 
 black_pine:
   name: Austrian black pine

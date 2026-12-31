@@ -370,7 +370,7 @@ cedar_elm:
   range: Creek bottoms of central and north Texas.
   render: 'ref("elysium_flora:cedar_elm")'
   crown_area: 97
-  sapling: oak_sapling
+  sapling: elysium_flora:elm_sapling
   stand_in: Elysium model, oak wood under mangrove leaves.
 
 cottonwood:
@@ -409,7 +409,7 @@ quaking_aspen:
   range: Montane forest of the Rockies and Mogollon Rim.
   render: 'ref("elysium_flora:rocky_mountain_aspen")'
   crown_area: 31
-  sapling: birch_sapling
+  sapling: elysium_flora:aspen_sapling
 
 # ---------------------------------------------------------------- dryland trees and palms
 honey_mesquite:
