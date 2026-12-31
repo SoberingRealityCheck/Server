@@ -156,7 +156,7 @@ public final class CapitalTest extends GearTest {
             goTo(middle.above(12));
             Set<String> led = new HashSet<>();
             boolean there = until(600, () -> { for (Mob m : level().getEntitiesOfClass(Mob.class, new AABB(middle).inflate(130, 50, 130)))
-                if (m.isLeashed()) led.add(kind(m) + " led by " + (m.getLeashHolder() instanceof Mob h ? worn(h) : "nobody") + " at " + m.blockPosition().subtract(middle).toShortString()); return led.stream().anyMatch(l -> l.startsWith((kind.equals("FlowerCity") ? "minecraft:armadillo" : kind.equals("VigilCity") ? "minecraft:fox" : kind.equals("MirrorCity") ? "naturalist:snake" : "minecraft:wolf") + " led by minecraft")); });
+                if (m.isLeashed()) led.add(kind(m) + " led by " + (m.getLeashHolder() instanceof Mob h ? worn(h) : "nobody") + " at " + m.blockPosition().subtract(middle).toShortString()); return led.stream().anyMatch(l -> l.startsWith((kind.equals("FlowerCity") ? "minecraft:armadillo" : kind.equals("VigilCity") ? "minecraft:fox" : kind.equals("MirrorCity") ? "naturalist:snake" : "minecraft:wolf") + (lives ? " led by guardvillagers" : " led by minecraft"))); });
             check("someone leads an animal", there, led);
         });
         if (Set.of("FlowerCity", "TwinCity", "FanCity", "LeveeCity", "StarCity", "HavenCity", "MirrorCity").contains(kind)) {
