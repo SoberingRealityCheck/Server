@@ -1,17 +1,17 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "particle": "elysium_crafting:block/engineering_table_wood",
-    "top": "elysium_crafting:block/engineering_table_top",
-    "edge": "elysium_crafting:block/engineering_table_edge",
-    "drawers": "elysium_crafting:block/engineering_table_drawers",
-    "blueprint": "elysium_crafting:block/engineering_table_blueprint",
-    "paper": "elysium_crafting:block/engineering_table_paper",
-    "wood": "elysium_crafting:block/engineering_table_wood",
-    "dark": "elysium_crafting:block/engineering_table_dark",
-    "steel": "elysium_crafting:block/engineering_table_steel",
-    "bright": "elysium_crafting:block/engineering_table_bright",
-    "copper": "elysium_crafting:block/engineering_table_copper"
+    "particle": "elysium_crafting:block/station_wood",
+    "top": "elysium_crafting:block/station_top",
+    "edge": "elysium_crafting:block/station_edge",
+    "drawers": "elysium_crafting:block/station_drawers",
+    "blueprint": "elysium_crafting:block/station_blueprint",
+    "paper": "elysium_crafting:block/station_paper",
+    "wood": "elysium_crafting:block/station_wood",
+    "dark": "elysium_crafting:block/station_dark",
+    "steel": "elysium_crafting:block/station_steel",
+    "bright": "elysium_crafting:block/station_bright",
+    "copper": "elysium_crafting:block/station_copper"
   },
   "elements": [
     {

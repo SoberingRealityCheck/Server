@@ -33,7 +33,13 @@ abstract class Ruin {
     protected GateHall.Stone stone;
     private volatile Masonry made;
 
-    Ruin(int x, int z, int wide, long seed, double gloom, Noise noise, Decay decay, DoubleBinaryOperator land) {
+    /** Whether people still live there, and keep it up. */
+    final boolean lived;
+
+    Ruin(int x, int z, int wide, long seed, double gloom, Noise noise, Decay decay, DoubleBinaryOperator land) { this(x, z, wide, seed, gloom, false, noise, decay, land); }
+
+    Ruin(int x, int z, int wide, long seed, double gloom, boolean lived, Noise noise, Decay decay, DoubleBinaryOperator land) {
+        this.lived = lived;
         this.x = x; this.z = z; this.wide = wide; this.seed = seed; this.gloom = gloom; this.noise = noise; this.decay = decay;
         this.land = remembered(x, z, wide + 80, land);
         base = (int) Math.round(this.land.applyAsDouble(x, z));
@@ -116,7 +122,7 @@ abstract class Ruin {
 
     /** Ivy down the walls and over their heads, as much as the climate allows and the dark has left. */
     protected void ivy(Masonry pile, RandomSource r) {
-        double share = (1 - gloom) * Math.clamp(0.35 + decay.climbers() * 0.5 + decay.green() * 0.4 - 0.8 * decay.dust(), 0, 1);
+        double share = (lived ? 0.2 : 1) * (1 - gloom) * Math.clamp(0.35 + decay.climbers() * 0.5 + decay.green() * 0.4 - 0.8 * decay.dust(), 0, 1);
         if (share < 0.08) return;
         List<int[]> edges = new java.util.ArrayList<>();
         pile.each((px, y, pz, state) -> {
@@ -160,9 +166,20 @@ abstract class Ruin {
         pile.tag(px, y, pz, tag);
     }
 
+    /** Someone, or some animal, who lives there: set down when the place is first made, and from then on their own. */
+    protected static CompoundTag being(String kind, RandomSource r) {
+        CompoundTag tag = new CompoundTag();
+        tag.putString("id", "minecraft:" + kind);
+        net.minecraft.nbt.ListTag turn = new net.minecraft.nbt.ListTag();
+        turn.add(net.minecraft.nbt.FloatTag.valueOf(360 * r.nextFloat())); turn.add(net.minecraft.nbt.FloatTag.valueOf(0));
+        tag.put("Rotation", turn);
+        return tag;
+    }
+
     // Into the world -----------------------------------------------------------------------------
 
     int roof(int px, int pz) { return blocks().roof(px, pz); }
     void place(LevelChunkSection section, int cx, int cy, int cz, List<CompoundTag> blockEntities) { blocks().place(section, cx, cy, cz, blockEntities); }
+    void beings(int cx, int cy, int cz, List<CompoundTag> entities) { if (lived) blocks().beings(cx, cy, cz, entities); }
     void far(int level, int x0, int y0, int z0, int height, Built.Voxels out) { blocks().far(level, x0, y0, z0, height, out); }
 }

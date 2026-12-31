@@ -64,15 +64,15 @@ final class Country extends Ruin {
     private volatile Plan plan;
 
     /** @param domain the castle and what stands about it, the castle first */
-    Country(List<Ruin> domain, long seed, double gloom, Noise noise, Decay decay, DoubleBinaryOperator ground, Land map, EarthCastles.Free free, JsonObject data) {
-        super(domain.get(0).x, domain.get(0).z, reach(domain), seed, gloom, noise, decay, ground);
+    Country(List<Ruin> domain, long seed, double gloom, boolean lived, Noise noise, Decay decay, DoubleBinaryOperator ground, Land map, EarthCastles.Free free, JsonObject data) {
+        super(domain.get(0).x, domain.get(0).z, reach(domain), seed, gloom, lived, noise, decay, ground);
         this.domain = List.copyOf(domain); this.map = map; this.free = free; this.data = data;
         like(domain.get(0));
         hedges = decay.green() > 0.4 && decay.dust() < 0.45;
     }
 
     private static int reach(List<Ruin> domain) {
-        double far = 420;
+        double far = domain.get(0) instanceof WalledVillage ? 600 : 420;
         for (Ruin o : domain) far = Math.max(far, Math.hypot(o.x - domain.get(0).x, o.z - domain.get(0).z) + (o instanceof WalledVillage ? TILLED + 60 : o.wide + 60));
         return (int) far;
     }
@@ -211,7 +211,7 @@ final class Country extends Ruin {
 
     /** A lane as it has worn: cobbled in stretches near the village, else earth and gravel, with grass down the middle. */
     private BlockState worn(Near lane, int px, int pz) {
-        double mix = 0.55 * noise.even(px, pz, 5, 765) + 0.45 * noise.hash(px, pz, 766), kept = noise.even(lane.along, lane.piece.lane * 91, 55, 767), grown = 0.3 + 0.35 * decay.green() * (1 - 0.5 * gloom);
+        double mix = 0.55 * noise.even(px, pz, 5, 765) + 0.45 * noise.hash(px, pz, 766), kept = noise.even(lane.along, lane.piece.lane * 91, 55, 767), grown = (lived ? 0.5 : 1) * 0.3 + 0.35 * decay.green() * (1 - 0.5 * gloom);
         if (lane.piece.half > 2.3 && kept > 0.45) return mix < 0.72 - 0.2 * decay.green() ? paving(px, pz) : mix < 0.85 ? GRAVEL : null;
         if (lane.off < 0.7 && mix < grown) return null;
         return mix < 0.45 ? PATH : mix < 0.62 ? COARSE : mix < 0.78 ? GRAVEL : null;
@@ -239,7 +239,7 @@ final class Country extends Ruin {
     private BlockState crop(Field f, int px, int pz) {
         if (f.in.use != Use.CROP || f.edge < 4 || Math.floorMod((long) Math.floor(across(f.in, px + 0.5, pz + 0.5)), 6L) == 0) return null;
         double stand = 0.75 * noise.even(px, pz, 13, 772) + 0.25 * noise.hash(px, pz, 773);
-        if (stand < 0.42 + 0.22 * gloom + 0.1 * decay.dust()) return null;
+        if (stand < (lived ? 0.08 : 0.42) + 0.22 * gloom + 0.1 * decay.dust()) return null;
         CropBlock of = (CropBlock) (f.in.salt % 9 == 0 ? Blocks.BEETROOTS : f.in.salt % 9 == 1 ? Blocks.CARROTS : Blocks.WHEAT);
         return of.getStateForAge(Math.max(1, of.getMaxAge() - (int) (3 * noise.hash(px, pz, 774))));
     }
@@ -328,6 +328,9 @@ final class Country extends Ruin {
     @Override void place(LevelChunkSection section, int cx, int cy, int cz, List<CompoundTag> blockEntities) {
         for (Masonry m : about(cx << 4, cz << 4, (cx << 4) + 15, (cz << 4) + 15)) m.place(section, cx, cy, cz, blockEntities);
     }
+    @Override void beings(int cx, int cy, int cz, List<CompoundTag> entities) {
+        if (lived) for (Masonry m : about(cx << 4, cz << 4, (cx << 4) + 15, (cz << 4) + 15)) m.beings(cx, cy, cz, entities);
+    }
     @Override void far(int level, int x0, int y0, int z0, int height, Built.Voxels out) {
         // Hedges and houses show some way off; farther out the colour of the fields does it.
         if (level > 3) return;
@@ -350,6 +353,7 @@ final class Country extends Ruin {
             BlockState crop = f.edge < 2.5 ? null : crop(f, px, pz);
             if (crop != null && soilHolds(f, cx, cz)) pile.put(px, dug(px, pz) + 1, pz, crop);
             else if (f.in.use == Use.MEADOW && f.edge > 8) hay(pile, f, px, pz);
+            else if (lived && f.in.use == Use.PASTURE && f.edge > 12 && Math.floorMod(px, 21) == 9 && Math.floorMod(pz, 21) == 9) graze(pile, f, px, pz);
         }
         for (int a = i - 1; a <= i + 1; a++) for (int b = j - 1; b <= j + 1; b++)
             for (Tree t : plan.trees.getOrDefault((long) a << 32 | b & 0xFFFFFFFFL, List.of())) tree(pile, t, x0, z0, leaf);
@@ -367,9 +371,9 @@ final class Country extends Ruin {
     /** Low walls that keep a lane from the fields, in the stretches where they still stand. */
     private void verge(Masonry pile, Near lane, int px, int pz) {
         double out = lane.off - lane.piece.half;
-        if (lane.piece.bridge || out < 1.7 || out > 2.6 || noise.even(lane.along + 7 * lane.piece.lane, lane.piece.lane * 37 + (((px + pz) & 1) == 0 ? 0 : 0.01), 34, 776) < 0.52) return;
+        if (lane.piece.bridge || out < 1.7 || out > 2.6 || noise.even(lane.along + 7 * lane.piece.lane, lane.piece.lane * 37 + (((px + pz) & 1) == 0 ? 0 : 0.01), 34, 776) < (lived ? 0.3 : 0.52)) return;
         int foot = dug(px, pz);
-        double stands = 2.3 * noise.even(px, pz, 6, 777);
+        double stands = lived ? 1 + noise.even(px, pz, 6, 777) : 2.3 * noise.even(px, pz, 6, 777);
         if (stands > 0.5) pile.put(px, foot + 1, pz, worn(px, foot, pz));
         if (stands > 1.45) pile.put(px, foot + 2, pz, noise.hash(px, pz, 778) < 0.5 ? slab(px, foot, pz) : worn(px, foot + 1, pz));
     }
@@ -378,7 +382,7 @@ final class Country extends Ruin {
         // One side of a shared boundary draws it.
         if (f.shared && f.in.salt < f.next.salt) return;
         double kept = noise.even(px, pz, 22, 779), ragged = noise.even(px, pz, 4, 780);
-        if (kept < 0.3) return;
+        if (kept < (lived ? 0.1 : 0.3)) return;
         int foot = dug(px, pz);
         if (hedges && (f.in.salt & 3) != 0) {
             int high = 1 + (int) (2.4 * ragged * kept + 0.5);
@@ -396,6 +400,12 @@ final class Country extends Ruin {
         double mx = a * 19 + 5 + 9 * noise.hash(a, b, 782), mz = b * 19 + 5 + 9 * noise.hash(a, b, 783), d = Math.hypot(px + 0.5 - mx, pz + 0.5 - mz), high = 3.4 - 1.5 * d + 0.8 * noise.at(px, pz, 2, 784);
         int foot = dug(px, pz);
         for (int k = 1; k <= high; k++) pile.put(px, foot + k, pz, HAY);
+    }
+
+    /** A few of the village's animals, one kind to a pasture. */
+    private void graze(Masonry pile, Field f, int px, int pz) {
+        RandomSource r = RandomSource.create(seed ^ px * 341873128712L ^ pz * 132897987541L);
+        for (int n = r.nextInt(3); n > 0; n--) { int bx = px + r.nextInt(5) - 2, bz = pz + r.nextInt(5) - 2; pile.live(bx, dug(bx, bz) + 1, bz, being(f.in.salt % 3 == 0 ? "cow" : "sheep", r)); }
     }
 
     private void tree(Masonry pile, Tree t, int x0, int z0, BlockState leaf) {
@@ -468,7 +478,10 @@ final class Country extends Ruin {
             // From the castle's gate down to the village, then out to whatever else there is.
             Ruin castle = domain.get(0);
             int[] gate = mouth(castle, castle.approach());
-            if (village != null) {
+            if (village == castle) {
+                way(gate, null, 0);
+                way(mouth(village, village.beyond()), null, 0);
+            } else if (village != null) {
                 int[] near = mouth(village, village.approach()), far = mouth(village, village.beyond());
                 way(gate, near, 2.8);
                 way(far, null, 0);
@@ -549,7 +562,7 @@ final class Country extends Ruin {
             if (joined && trodden[end] > 0) {
                 double[] on = nearest(trodden[end] - 1, cx(end), cz(end));
                 knots.set(0, on);
-                if (knots.size() > 4) marks.add(new Mark((int) on[0], (int) on[1], r.nextDouble() * 6.28, r.nextInt(5) < 2));
+                if (knots.size() > 4) marks.add(new Mark((int) on[0], (int) on[1], r.nextDouble() * 6.28, r.nextInt(5) < 2 && !lived));
             } else if (joined) { int[] at = gates.get(end); knots.set(0, new double[]{at[0] + 0.5, at[1] + 0.5}); }
             else if (to != null) knots.set(0, new double[]{to[0] + 0.5, to[1] + 0.5});
             knots.set(knots.size() - 1, new double[]{from[0] + 0.5, from[1] + 0.5});
@@ -618,7 +631,7 @@ final class Country extends Ruin {
                     j = Math.min(n - 1, j + 1);
                     int a = Math.max(0, i - 1);
                     double[] p = even.get(a), q = even.get(j);
-                    places.add(new Bridge(p[0], p[1], Math.round(level[a]), q[0], q[1], Math.round(level[j]), seed + 7000 + places.size(), gloom, noise, decay, land).like(domain.get(0)));
+                    places.add(new Bridge(p[0], p[1], Math.round(level[a]), q[0], q[1], Math.round(level[j]), seed + 7000 + places.size(), gloom, lived, noise, decay, land).like(domain.get(0)));
                 } else j = i + 1;
                 for (int k = i; k < j; k++) {
                     double[] p = even.get(k), q = even.get(k + 1);
@@ -666,7 +679,7 @@ final class Country extends Ruin {
             return best;
         }
 
-        void settle(double px, double pz, double toward, Trade trade) { places.add(new Homestead((int) px, (int) pz, toward, trade, seed + 9000 + places.size(), gloom, noise, decay, land).like(domain.get(0))); }
+        void settle(double px, double pz, double toward, Trade trade) { places.add(new Homestead((int) px, (int) pz, toward, trade, seed + 9000 + places.size(), gloom, lived, noise, decay, land).like(domain.get(0))); }
 
         /** The trades that want room stand along the lanes before the gates, closer together the nearer they are. */
         void before(WalledVillage village) {
@@ -764,8 +777,8 @@ final class Country extends Ruin {
                 if (!dry || steep > 0.38 || !free.at((int) fx, (int) fz, FURLONG * 2 / 3)) continue;
                 // Ploughed along the slope; on the flat, any way that suited.
                 double way = steep > 0.05 ? Math.atan2(ez, ex) + Math.PI / 2 : noise.hash(i, j, 791) * Math.PI, pick = noise.hash(i, j, 792);
-                Use use = steep > 0.24 ? pick < 0.4 ? Use.ORCHARD : Use.PASTURE : pick < 0.28 ? Use.STRIPS : pick < 0.52 ? Use.CROP : pick < 0.7 ? Use.MEADOW : pick < 0.84 ? Use.ORCHARD : Use.PASTURE;
-                Furlong f = new Furlong(fx, fz, way, use, steep, noise.hash(i, j, 793) < 0.25 ? 0.25 + 0.3 * noise.hash(i, j, 794) : 0.04, (int) (noise.hash(i, j, 795) * 1e6));
+                Use use = steep > 0.24 ? pick < 0.4 ? Use.ORCHARD : Use.PASTURE : pick < 0.28 ? lived ? Use.CROP : Use.STRIPS : pick < 0.52 ? Use.CROP : pick < 0.7 ? Use.MEADOW : pick < 0.84 ? Use.ORCHARD : Use.PASTURE;
+                Furlong f = new Furlong(fx, fz, way, use, steep, noise.hash(i, j, 793) < 0.25 && !lived ? 0.25 + 0.3 * noise.hash(i, j, 794) : 0.04, (int) (noise.hash(i, j, 795) * 1e6));
                 made.put((long) i << 32 | j & 0xFFFFFFFFL, f);
                 touch(fx - FURLONG, fz - FURLONG, fx + FURLONG, fz + FURLONG);
             }
@@ -785,7 +798,7 @@ final class Country extends Ruin {
                 Field in = field(so, tx + 0.5, tz + 0.5);
                 Near lane = lane(so, tx + 0.5, tz + 0.5);
                 if (in == null || in.in != f || in.edge < 6 || lane != null && lane.off < lane.piece.half + 6 || smooth(tx, tz) == WET) continue;
-                trees.computeIfAbsent(key(tx, tz, PATCH), k -> new ArrayList<>()).add(new Tree(tx, tz, high, crown, fate < 0.42 + 0.5 * gloom));
+                trees.computeIfAbsent(key(tx, tz, PATCH), k -> new ArrayList<>()).add(new Tree(tx, tz, high, crown, !lived && fate < 0.42 + 0.5 * gloom));
             }
         }
     }

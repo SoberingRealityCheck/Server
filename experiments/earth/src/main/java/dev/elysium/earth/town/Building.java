@@ -14,6 +14,8 @@ final class Building {
     final double cx, cz, cos, sin;
     /** Metres of ground it covers, its narrowest and longest side. */
     final double area, wide, long_, alongU, alongV;
+    /** The middle of its outline, from the place it is counted from. */
+    final double midU, midV;
     final int kind, material, roofShape, wallColour, roofColour;
     /** Metres above the ground floor. */
     final double height;
@@ -40,7 +42,10 @@ final class Building {
     /** How the outer walls and the inside have fared, 0 whole to 1 gone. Each has a history of its own: bare bones may stand beside a shut-up building. */
     final double skin, inside;
     /** Blocks between posts, width of a post line, and the numbers wear is drawn from. */
-    final double bay, line, wear, slump, bite, biteTurn, biteReach;
+    final double bay, line, wear, biteTurn, biteReach;
+    double slump, bite;
+    /** The hall in its lower storeys, for the few that the after age held. */
+    Hold hold;
     final long key;
     final Noise noise;
     Palette palette;
@@ -71,6 +76,7 @@ final class Building {
         }
         wide = Math.min(highU - lowU, highV - lowV); long_ = Math.max(highU - lowU, highV - lowV);
         alongU = highU - lowU; alongV = highV - lowV;
+        midU = (lowU + highU) / 2 - (cx * cos + cz * sin); midV = (lowV + highV) / 2 - (cz * cos - cx * sin);
         this.noise = noise;
         double metres = decimetres / 10.0;
         if (kind == UNKNOWN) kind = whole != null ? whole.kind : metres > 25 ? roll(1) < 0.6 ? OFFICE : FLATS : this.area > 1500 && metres < 12 ? WORKS
@@ -113,6 +119,9 @@ final class Building {
     void like(Building b) {
         base = b.base; decay = b.decay; flora = b.flora; soil = b.soil; growth = b.growth; burnt = b.burnt; tide = b.tide; coreX = b.coreX; coreZ = b.coreZ; coreRoom = b.coreRoom; palette = b.palette;
     }
+
+    /** Makes it one that was held: kept whole by those who lived in it. */
+    void held(Hold h) { hold = h; slump = Math.min(slump, 0.12); bite = 0; }
 
     boolean desert() { return soil != null; }
 

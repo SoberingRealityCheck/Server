@@ -46,6 +46,18 @@ final class Masonry {
         tags.computeIfAbsent(BlockPos.asLong(x >> 4, y >> 4, z >> 4), k -> new ArrayList<>()).add(tag);
     }
 
+    private final Map<Long, List<CompoundTag>> beings = new HashMap<>();
+
+    /** Sets someone down, standing on the floor of a block. */
+    void live(int x, int y, int z, CompoundTag being) {
+        net.minecraft.nbt.ListTag at = new net.minecraft.nbt.ListTag();
+        for (double d : new double[]{x + 0.5, y, z + 0.5}) at.add(net.minecraft.nbt.DoubleTag.valueOf(d));
+        being.put("Pos", at);
+        beings.computeIfAbsent(BlockPos.asLong(x >> 4, y >> 4, z >> 4), k -> new ArrayList<>()).add(being);
+    }
+
+    void beings(int cx, int cy, int cz, List<CompoundTag> entities) { for (CompoundTag tag : beings.getOrDefault(BlockPos.asLong(cx, cy, cz), List.of())) entities.add(tag.copy()); }
+
     /** Joins or clears loose pieces and sorts everything into cubes. Nothing may be put afterwards.
      *  @param ground height of the ground as dug, which holds things up */
     Masonry finish(IntBinaryOperator ground) {
@@ -85,7 +97,7 @@ final class Masonry {
     }
 
     /** Takes away what no chain of blocks joins to the ground: ivy and steps whose wall has gone, and crumbs they touched. */
-    private void sweep(IntBinaryOperator land) {
+    void sweep(IntBinaryOperator land) {
         var left = new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
         var queue = new it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue();
         for (var e : at.long2ObjectEntrySet()) {

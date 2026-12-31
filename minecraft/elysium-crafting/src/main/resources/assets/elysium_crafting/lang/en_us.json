@@ -1,5 +1,9 @@
 {
-  "block.elysium_crafting.engineering_table": "Engineering Table",
+  "itemGroup.elysium_crafting": "Elysium Crafting",
+  "block.elysium_crafting.engineering_table": "Engineering Bench",
   "container.elysium_crafting.engineering": "Engineering",
-  "itemGroup.elysium_crafting": "Elysium Crafting"
+  "block.elysium_crafting.aviation_station": "Aviation Station",
+  "container.elysium_crafting.aviation": "Aviation",
+  "block.elysium_crafting.mech_workshop": "Mech Workshop",
+  "container.elysium_crafting.mechs": "Mechs"
 }

@@ -18,7 +18,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * With a slice, everything nearer than that many blocks from the middle is cut away, to look inside.
  */
 final class RuinView {
-    static final int W = Integer.getInteger("w", 640), H = Integer.getInteger("h", W * 3 / 4), REACH = 170, DEEP = 70, TALL = 170;
+    static final int W = Integer.getInteger("w", 640), H = Integer.getInteger("h", W * 3 / 4), REACH = Integer.getInteger("reach", 170), DEEP = 70, TALL = Integer.getInteger("tall", 170);
 
     public static void main(String[] a) throws Exception {
         net.minecraft.SharedConstants.tryDetectVersion();
@@ -36,7 +36,7 @@ final class RuinView {
             Noise noise = new Noise(seed);
             DoubleBinaryOperator land = hill(noise);
             long start = System.nanoTime();
-            double gloom = at.length > 3 ? Double.parseDouble(at[3]) : EarthCastles.gloom(seed);
+            double gloom = at.length > 3 ? Double.parseDouble(at[3]) : EarthCastles.gloom(seed, Double.parseDouble(System.getProperty("dark", "0")));
             long own = seed * 0x9E3779B97F4A7C15L;
             Ruin castle = made(seed, own, gloom, noise, decay);
             land = castle.land;
@@ -59,8 +59,8 @@ final class RuinView {
         return switch (System.getProperty("kind", "castle")) {
             case "hall" -> new GrandHall(0, 0, own, gloom, noise, decay, swells(noise));
             case "battle" -> new Battlefield(0, 0, seed, own, gloom, noise, decay, swells(noise));
-            case "village" -> new WalledVillage(0, 0, seed, own, gloom, noise, decay, swells(noise));
-            case "homestead" -> new Homestead(0, 0, seed, List.of(Trade.FARM, Trade.MILLER, Trade.SHEPHERD, Trade.POTTER, Trade.TANNER, Trade.WOODCUTTER, Trade.BEEKEEPER, Trade.HOME).get((int) seed % 8), own, gloom, noise, decay, swells(noise));
+            case "village" -> new WalledVillage(0, 0, seed, own, gloom, Boolean.getBoolean("lived"), noise, decay, swells(noise));
+            case "homestead" -> new Homestead(0, 0, seed, List.of(Trade.FARM, Trade.MILLER, Trade.SHEPHERD, Trade.POTTER, Trade.TANNER, Trade.WOODCUTTER, Trade.BEEKEEPER, Trade.HOME).get((int) seed % 8), own, gloom, Boolean.getBoolean("lived"), noise, decay, swells(noise));
             default -> new Castle(0, 0, own, gloom, noise, decay, hill(noise));
         };
     }
