@@ -14,10 +14,10 @@ import net.minecraft.world.inventory.Slot;
 
 import java.util.List;
 
-/** The small button on a cloak in the back slot that raises and lowers its hood. It gives way while something is held on the cursor. */
+/** The small see-through arrow on a cloak in the back slot that raises and lowers its hood. It gives way while something is held on the cursor. */
 public final class HoodButton {
-    /** Its size, and where its corner lies in the slot. */
-    private static final int SIZE = 7, AT = 10;
+    /** The size of the part that can be clicked, the top right quarter of the slot, where the icon leaves room. The arrow in it is smaller. */
+    private static final int SIZE = 8, ACROSS = 8;
 
     private HoodButton() {}
 
@@ -35,11 +35,11 @@ public final class HoodButton {
 
     /** At: from the corner of the screen's window. */
     public static boolean over(Slot slot, double x, double y) {
-        return slot != null && x >= slot.x + AT && x < slot.x + AT + SIZE && y >= slot.y + AT && y < slot.y + AT + SIZE;
+        return slot != null && x >= slot.x + ACROSS && x < slot.x + ACROSS + SIZE && y >= slot.y && y < slot.y + SIZE;
     }
 
     public static void draw(GuiGraphicsExtractor graphics, Slot slot, boolean lit) {
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ElysiumCloaks.id("hood_" + (up() ? "lower" : "raise") + (lit ? "_lit" : "")), slot.x + AT, slot.y + AT, SIZE, SIZE);
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ElysiumCloaks.id("hood_" + (up() ? "lower" : "raise") + (lit ? "_lit" : "")), slot.x + ACROSS, slot.y, SIZE, SIZE);
     }
 
     public static Component says() { return Component.translatable("gui.elysium_cloaks.hood_" + (up() ? "lower" : "raise")); }

@@ -40,7 +40,7 @@ SLOT = """
 """
 
 # the hood button: an arrow the way the hood will go
-HOOD = {"raise": [".....", "..o..", ".ooo.", ".....", "....."], "lower": [".....", ".....", ".ooo.", "..o..", "....."]}
+HOOD = {"raise": ["..o..", ".o.o.", "o...o"], "lower": ["o...o", ".o.o.", "..o.."]}
 
 
 def write(path, data):
@@ -97,14 +97,13 @@ def main():
 
     for name, art in HOOD.items():
         for lit in (False, True):
-            b = Image.new("RGBA", (7, 7), (0, 0, 0, 255))
-            for y in range(1, 6):
-                for x in range(1, 6):
-                    edge = 0xFFFFFF if lit else 0xC6C6C6 if x == 1 or y == 1 else 0x555555 if x == 5 or y == 5 else 0x8B8B8B
-                    if lit and x > 1 and y > 1:
-                        edge = 0x5A6AA0 if x == 5 or y == 5 else 0x7E8EC4
-                    c = 0xFFFFFF if art[y - 1][x - 1] == "o" else edge
-                    b.putpixel((x, y), (c >> 16, c >> 8 & 255, c & 255, 255))
+            # a thin arrow and its faint shadow, so that it reads on light and dark cloth
+            b = Image.new("RGBA", (8, 8))
+            for down, colour in ((1, (0, 0, 0, 200 if lit else 120)), (0, (255, 255, 255, 255 if lit else 165))):
+                for y, row in enumerate(art):
+                    for x, dot in enumerate(row):
+                        if dot == "o":
+                            b.putpixel((x + 3, y + down), colour)
             b.save(RES / f"assets/{ID}/textures/gui/sprites/hood_{name}{'_lit' if lit else ''}.png")
 
 
