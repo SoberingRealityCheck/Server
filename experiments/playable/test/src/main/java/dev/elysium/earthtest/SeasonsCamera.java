@@ -129,6 +129,10 @@ public final class SeasonsCamera implements ClientModInitializer {
         });
     }
 
+    private static String sky(ServerLevel level, BlockPos at) {
+        return switch (RegionRain.at(level, at)) { case RAIN -> "rain"; case THUNDER -> RegionRain.severeAt(level, at) ? "bad_storm" : "storm"; case DUST -> "dust"; case DRY_THUNDER -> "dry"; case CLEAR -> "clear"; };
+    }
+
     private static void storm(ServerLevel level, BlockPos at) {
         command((IntegratedServer) level.getServer(), "weather rain 1000000");
         level.setRainLevel(1);
@@ -136,12 +140,17 @@ public final class SeasonsCamera implements ClientModInitializer {
         var players = level.getServer().getPlayerList();
         players.broadcastAll(new ClientboundGameEventPacket(ClientboundGameEventPacket.START_RAINING, 0));
         players.broadcastAll(new ClientboundGameEventPacket(ClientboundGameEventPacket.RAIN_LEVEL_CHANGE, 1));
+        // Weather that also lasts: drawing the picture can take ten minutes of game time.
+        var clock = level.getServer().getWorldData().overworldData();
         for (int i = 0; i < 4000; i++) {
-            String here = switch (RegionRain.at(level, at)) { case RAIN -> "rain"; case THUNDER -> RegionRain.severeAt(level, at) ? "bad_storm" : "storm"; case DUST -> "dust"; case DRY_THUNDER -> "dry"; case CLEAR -> "clear"; };
-            if (here.equals(SKY)) break;
-            level.getServer().getWorldData().overworldData().setGameTime(level.getGameTime() + 24000);
+            long now = level.getGameTime();
+            boolean found = sky(level, at).equals(SKY);
+            clock.setGameTime(now + 14000);
+            found &= sky(level, at).equals(SKY);
+            clock.setGameTime(found ? now : now + 25000);
+            if (found) break;
         }
-        SurvivalTest.log("sky wanted " + SKY + ": region " + RegionRain.regionAt(level, at) + ", rain " + RegionRain.reaches(level, at) + ", dust " + RegionRain.dust(level, at));
+        SurvivalTest.log("sky wanted " + SKY + ": region " + RegionRain.regionAt(level, at) + ", rain " + RegionRain.reaches(level, at) + ", dust " + RegionRain.dust(level, at) + ", got " + sky(level, at));
     }
 
     private static void command(IntegratedServer server, String command) {
