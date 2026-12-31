@@ -1,0 +1,87 @@
+"""The halberds' pictures, in the colours, handles and rims of elysium-armor's weapons (its tools/weapons.py, PR 262): shakudo a glaive with
+a paper charm, hepatizon a bronze crescent with a coyote's tail, electrum an upright moon with a lantern. draw(metal, 16) is the icon,
+draw(metal, 32) the picture in the hand, point at the top left. d runs up the shaft, q across it, q<0 the side that faces the foe."""
+import math
+from PIL import Image
+R=lambda s:[tuple(bytes.fromhex(c)) for c in s.split()]
+SHK=R('09080d 121019 1c1826 292337 3e3551 62567a 9c91b0 e9e4f0');SAGE=R('232d25 31402f 45583f 5e7353 7a8f6a 9bae87 bfcdaa e2e9cd')
+BRZ=R('23130e 432411 673a19 8c5626 b0783a cf9c58 e6c088 f8e3bb');LEA=R('2c1e16 3a291d 503b2c 624632 7f5c46 a0754f c69d6e e4c79a')
+COT=R('6a5a44 8a775c ab9777 c8b594 dfd0b3 eee3cb f7f0de fffaf0');BRICK=R('3a1416 561d1b 752a22 96392b b34e38 ca694c de8c6c f2b797');TRQ=R('12383c 1c5557 2a7a78 3f9e97 5fc0b4 8edccd bdf0e2 e8fff8')
+ELE=R('5b412e 7a6146 907a56 baa16a dbcc83 ebe3a1 fff8c3 fcfcfc');NIT=R('151523 1d1e34 272948 343865 474f84 6a75a7 9aa4c8 d0d5e7')
+class Pic:
+    def __init__(p,n):p.n=n;p.im=Image.new('RGBA',(n,n))
+    def part(p,inside,colour,rim):
+        on={(x,y) for y in range(p.n) for x in range(p.n) if inside(x-y,x+y-p.n+1)}
+        for x,y in on:
+            out=lambda a,b:(a,b) not in on
+            c=rim[1] if out(x+1,y) or out(x,y+1) else rim[0] if out(x-1,y) or out(x,y-1) else colour(x-y,x+y-p.n+1)
+            p.im.putpixel((x,y),tuple(c)+(255,))
+    def dots(p,x0,y0,rows,ink):
+        for j,l in enumerate(rows):
+            for i,c in enumerate(l):
+                x,y=x0+i,y0+j
+                if c!='.' and 0<=x<p.n and 0<=y<p.n:p.im.putpixel((x,y),tuple(ink[c])+(255,))
+def shaft(p,grip,top):
+    lo=1-p.n
+    for y in range(p.n):
+        for x in range(p.n):
+            d,q=x-y,x+y-p.n+1
+            if abs(q)<=1 and d<top:
+                k=min(d-lo,len(grip)-1);ramp,mid=grip[k];p.im.putpixel((x,y),ramp[mid if q==0 else 2 if q<0 else 1]+(255,))
+def pole(k,n):
+    W=lambda ramp,m,wd=0:[(ramp,(4 if (i//2)%3 else 3)+wd) for i in range(m)]
+    C=lambda ramp,m:[(ramp,5 if (i//2)%2 else 4) for i in range(m)]
+    X=[((SAGE,6) if (i//2)%2 else (SHK,2)) for i in range(12)];e=n==32
+    if k=='shakudo':return [(SHK,5)]*2+X+(W(SHK,8)+X if e else [])+W(SHK,9)
+    if k=='hepatizon':
+        c=C(COT,4)+[(BRICK,4)]*2+C(COT,4);return [(BRZ,6)]*2+c+(W(LEA,10)+c if e else [])+W(LEA,9)
+    return [(ELE,6)]*2+C(NIT,6)+[(ELE,6)]*2+(C(NIT,12)+[(ELE,6)]*2 if e else [])+C(NIT,9)
+def shakudo(n):
+    """A glaive: one long curved edge, pale towards the foe."""
+    p=Pic(n);T=n-1;L=17 if n==16 else 23;b=T-L;k=1 if n==16 else 1.25
+    t=lambda d:(d-b)/L
+    mid=lambda d:k*(-3.1*math.sin(math.pi*min(1,t(d)*1.02))+1.2*t(d)**2+.2)
+    half=lambda d:k*(2.3 if t(d)<.72 else 2.3*(1-((t(d)-.72)/.3)**2))
+    shaft(p,pole('shakudo',n),b+2)
+    p.part(lambda d,q:b<=d<=T and abs(q-mid(d))<=half(d),lambda d,q:SHK[6 if q-mid(d)<-.6*k else 4 if q-mid(d)<.7*k else 3],(SHK[7],SHK[0]))
+    p.part(lambda d,q:abs(q)<=4 and b-1<=d<=b+1,lambda d,q:SHK[5 if q<0 else 4],(SHK[3],SHK[0]))
+    p.part(lambda d,q:abs(q)<=2 and b-4<=d<=b-1,lambda d,q:SAGE[5 if q<1 else 4],(SAGE[2],SAGE[1]))
+    return p
+def hepatizon(n):
+    """A bronze crescent on the shaft, a short leaf point above it."""
+    p=Pic(n);T=n-1;m=T-(11 if n==16 else 17);r=8 if n==16 else 11;tip=5 if n==16 else 9
+    shaft(p,pole('hepatizon',n),T-tip)
+    p.part(lambda d,q:abs(q)<=(2 if d<T-2 else 1) and T-tip-1<=d and d+abs(q)<=T,lambda d,q:BRZ[7 if q<0 else 5 if q==0 else 4],(BRZ[2],BRZ[1]))
+    def face(d,q):
+        e=abs(d-m)
+        return math.hypot(e,q+1.2)<=r and q<=-1 and e+q*.12<=r*.86 and not math.hypot(e-r*.8,q-r*.02)<r*.62
+    p.part(lambda d,q:face(d,q) or(abs(d-m)<=2 and -2<=q<=3+(n==32)),lambda d,q:BRZ[7 if q<-r*.72 else 6 if q<-r*.5 else 5 if q<-1 else 4],(BRZ[2],BRZ[1]))
+    return p,m
+def electrum(n):
+    """An upright crescent moon with a point rising out of it."""
+    p=Pic(n);T=n-1;r=8.2 if n==16 else 10.5;c=T-(12 if n==16 else 15);s=r*.52
+    shaft(p,pole('electrum',n),c-r*.5)
+    moon=lambda d,q:math.hypot(d-c,q)<=r and math.hypot(d-c-s,q)>r*.79 and d<=c+r*.62
+    p.part(lambda d,q:abs(q)<=(2 if d<T-3 else 1) and c-r*.6<=d and d+abs(q)<=T,lambda d,q:ELE[6 if q<0 else 5 if q==0 else 4],(ELE[3],ELE[1]))
+    p.part(moon,lambda d,q:ELE[7 if q<-1 else 6 if q<3 else 5],(ELE[3],ELE[1]))
+    return p,c,r
+def draw(k,n):
+    big=n==32
+    if k=='shakudo':                                        # a paper charm on a cord
+        p=shakudo(n);o={'g':SAGE[7],'h':SAGE[6],'i':SAGE[4],'d':SAGE[0],'m':SHK[4],'c':SAGE[3]}
+        if big:p.dots(18,14,['cc','.c','.dddd','.dghid','.dmmmd','.dghid','.dgmmd','.dghid','.dmmmd','.dhhid','.ddddd'],o)
+        else:p.dots(8,9,['c','.ddd','.dmmd','.dghd','.dmmd','.dghd','.dddd'],o)
+    elif k=='hepatizon':                                    # a coyote's tail
+        p,m=hepatizon(n);o={'t':TRQ[5],'T':TRQ[3],'u':TRQ[1],'a':OCH[6],'b':OCH[4],'c':OCH[2],'w':COT[7],'v':COT[4],'x':LEA[0],'r':BRICK[5],'R':BRICK[2]}
+        if big:p.dots(22,8,['tT','Tu'],o);p.dots(17,14,['.rrR','.xrRx','.xabcx','.xaabcx','.xaabbcx','..xaabbcx','..xaabbcx','...xwwbcx','...xwwvcx','....xwwvx','.....xwx','......x'],o)
+        else:p.dots(9,4,['tT','Tu'],o);p.dots(7,9,['.rR','.xabx','.xaabx','..xabcx','..xabcx','..xwwvx','...xxx'],o)
+    else:                                                   # a lantern
+        p,c,r=electrum(n);o={'K':ELE[0],'e':ELE[4],'f':ELE[2],'W':ELE[7],'y':GLD[6],'o':GLD[4],'n':NIT[4]}
+        if big:p.dots(17,15,['n','.n','.KKK','KeefK','KKKKK','KWyoK','KWWyK','KyWyK','KKKKK','.KfK'],o)
+        else:p.dots(6,9,['.','.KKK','KeefK','KWyoK','KWWyK','KKKKK'],o)
+    px=p.im.load();on=lambda x,y:0<=x<n and 0<=y<n and px[x,y][3]>0
+    for x,y in [(x,y) for x in range(n) for y in range(n) if on(x,y) and not(on(x-1,y) or on(x+1,y) or on(x,y-1) or on(x,y+1))]:
+        px[x,y]=(0,0,0,0)                                   # rim corners that hang on by nothing
+    return p.im if n==16 else p.im.transpose(Image.FLIP_LEFT_RIGHT)
+GLD=R('5e300a 9a550a b26411 d07b18 e9b115 fad64a fdf55f fffbd6')
+OCH=R('492d18 674021 88582d a7723e c18e54 d5aa75 e5c89d f3e2c9')
