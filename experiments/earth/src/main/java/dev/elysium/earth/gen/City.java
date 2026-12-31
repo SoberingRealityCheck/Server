@@ -385,7 +385,11 @@ abstract class City extends Ruin {
         if (t <= 0 && Math.hypot(cx - x, cz - z) >= heart.wide) return natural;
         double made = shaped.applyAsDouble(px, pz);
         if (t < 1 && Math.hypot(cx - x, cz - z) < heart.wide) return Math.round(heart.ground(px, pz, natural) * (1 - t) + made * t);
-        return Math.round(natural * (1 - t) + made * t);
+        long here = Math.round(natural * (1 - t) + made * t);
+        if (t < 1) return here;
+        // One lone block higher or lower than all about it is only a rounding: it goes with the rest.
+        long side = Math.round(shaped.applyAsDouble(px + 1, pz));
+        return Math.abs(side - here) == 1 && side == Math.round(shaped.applyAsDouble(px - 1, pz)) && side == Math.round(shaped.applyAsDouble(px, pz + 1)) && side == Math.round(shaped.applyAsDouble(px, pz - 1)) ? side : here;
     }
     @Override boolean within(int px, int pz, int margin) { double d = Math.hypot(px - x, pz - z); return d < WIDE + margin && d < Math.max(heart.wide, rim(Math.atan2(pz - z, px - x)) + 24) + margin; }
     @Override double trees(int px, int pz) {
