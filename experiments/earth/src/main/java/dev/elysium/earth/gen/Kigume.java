@@ -175,7 +175,7 @@ final class Kigume extends Ruin {
         all.add(find(c[0], c[1], "old_world"));
         return all;
     }
-    @Override String plan() { return "kigume hall " + hallFloor + " footing " + emptyFloor + " pond " + level + " over " + base + " runs " + (int) Math.toDegrees(way) + " tall " + tall + " logs " + logs + " fell " + (int) Math.toDegrees(fall); }
+    @Override String plan() { return "kigume hall " + hallFloor + " footing " + emptyFloor + " pond " + level + " over " + base + " runs " + (int) Math.toDegrees(way) + " tall " + tall + " logs " + logs + " fell " + (int) Math.toDegrees(fall) + " rides " + mounts.keySet(); }
 
     // Building -----------------------------------------------------------------------------------
 

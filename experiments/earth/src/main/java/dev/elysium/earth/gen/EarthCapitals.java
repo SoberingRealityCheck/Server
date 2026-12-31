@@ -25,7 +25,7 @@ import net.minecraft.world.level.chunk.LevelChunkSection;
  * The capitals of the after age's kingdoms, one of each in a world. Each has a seat in the real country
  * (data/capitals.json); the seed picks the place among the best about it, heights for one and feet of mesas for another, on the coarse map, clear of towns,
  * highways, castles and all else, and where nobody had been before there were capitals. So far {@link Almenar} is built, as a castle
- * alone, and {@link Tinahar}, {@link Mananthal} and {@link Kigume} with the whole of their cities about them, {@link JarCity}, {@link FlowerCity} and {@link TwinCity}.
+ * alone, and {@link Tinahar}, {@link Mananthal}, {@link Kigume} and {@link Gatsaga} with the whole of their cities about them, {@link JarCity}, {@link FlowerCity}, {@link TwinCity} and {@link SaltCity}.
  *
  * <p>One can also be asked for, to be looked at: -Delysium.earth.capitals=x,z,seed;x,z,seed,tinahar
  */
@@ -191,6 +191,7 @@ public final class EarthCapitals implements Built {
                 case "tinahar" -> new JarCity(s.x, s.z, s.seed, 0, noise, decay, ground(level), mounts);
                 case "mananthal" -> new FlowerCity(s.x, s.z, s.seed, 0, noise, decay, ground(level));
                 case "kigume" -> new TwinCity(s.x, s.z, s.seed, 0, noise, decay, ground(level), mounts);
+                case "gatsaga" -> new SaltCity(s.x, s.z, s.seed, 0, noise, decay, ground(level), mounts);
                 default -> throw new IllegalStateException("no capital " + s.of);
             };
             if (close) System.out.println("[capitals] " + s.x + " " + one.base + " " + s.z + " " + one.plan());

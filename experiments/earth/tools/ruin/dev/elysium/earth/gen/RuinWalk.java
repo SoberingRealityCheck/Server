@@ -72,7 +72,13 @@ Ruin c = RuinView.made(seed, seed * 0x9E3779B97F4A7C15L, EarthCastles.gloom(seed
                 boolean got = false;
                 for (int d = 0; d < 125 && !got; d++) got = seen.get(at(s[0] + d % 5 - 2, s[1] - c.base + d / 25 - 2, s[2] + d / 5 % 5 - 2));
                 tally[1]++;
-                if (got) tally[0]++; else lost.append(' ').append(spot.getKey());
+                if (got) tally[0]++; else {
+                    lost.append(' ').append(spot.getKey());
+                    // How far up from it one does get, for finding what is in the way.
+                    if (Boolean.getBoolean("name")) for (int y = s[1] - c.base + 2; y > s[1] - c.base - 24; y--) { int n = 0; for (int i = -9; i <= 9; i++) for (int k = -9; k <= 9; k++) if (Math.hypot(i, k) < 9 && y > -DEEP && seen.get(at(s[0] + i, y, s[2] + k))) n++; System.out.println("reached to " + (y + c.base - s[1]) + ": " + n); }
+                    // And in cuts through it, toward the middle and across: # solid, . where one gets to.
+                    if (Boolean.getBoolean("name")) for (int cut = 0; cut < 2; cut++) for (int y = 4; y >= -16; y--) { StringBuilder row = new StringBuilder(); for (int i = -20; i <= 20; i++) { double far = Math.hypot(s[0], s[2]), ux = -s[0] / far, uz = -s[2] / far; int q = at((int) Math.floor(s[0] + 0.5 + i * (cut == 0 ? ux : -uz)), s[1] - c.base + y, (int) Math.floor(s[2] + 0.5 + i * (cut == 0 ? uz : ux))); row.append(solid.get(q) ? '#' : seen.get(q) ? '.' : ' '); } System.out.println("cut " + row); }
+                }
             }
             int loose = loose(c);
             hanging += loose;

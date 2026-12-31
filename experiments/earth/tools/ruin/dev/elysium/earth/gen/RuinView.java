@@ -72,6 +72,8 @@ final class RuinView {
             case "flowercity" -> new FlowerCity(0, 0, own, gloom, noise, decay, rise(noise));
             case "kigume" -> new Kigume(0, 0, own, gloom, noise, decay, rise(noise), java.util.Map.of("elysium_mounts:elk", 1));
             case "twincity" -> new TwinCity(0, 0, own, gloom, noise, decay, rise(noise), java.util.Map.of("elysium_mounts:elk", 1));
+            case "gatsaga" -> new Gatsaga(0, 0, own, gloom, noise, decay, rise(noise), 0.6 * seed, java.util.Map.of("minecraft:horse", 1));
+            case "saltcity" -> new SaltCity(0, 0, own, gloom, noise, decay, rise(noise), java.util.Map.of("minecraft:horse", 1));
             case "dig" -> new Dig(0, 0, own, Boolean.getBoolean("open"), noise, decay, (x, z) -> 0.35 * swells(noise).applyAsDouble(x, z));
             default -> new Castle(0, 0, own, gloom, noise, decay, hill(noise));
         };

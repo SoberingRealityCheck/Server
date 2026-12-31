@@ -3,5 +3,6 @@
   "almenar": {"seat": [-105.99, 38.53], "reach": 12000, "on": "height", "strong": 26, "off": 1300, "tries": 90},
   "tinahar": {"seat": [-108.2, 32.3], "reach": 24000, "on": "foot", "strong": 17, "room": 190, "off": 1300, "tries": 300},
   "mananthal": {"seat": [-98.35, 29.85], "reach": 26000, "on": "foot", "strong": 5, "room": 312, "off": 1300, "tries": 300},
-  "kigume": {"seat": [-122.6, 46.55], "reach": 30000, "on": "foot", "strong": 5, "room": 316, "off": 1300, "tries": 300}
+  "kigume": {"seat": [-122.6, 46.55], "reach": 30000, "on": "foot", "strong": 5, "room": 316, "off": 1300, "tries": 300},
+  "gatsaga": {"seat": [-113.6, 40.75], "reach": 32000, "on": "foot", "strong": 4, "room": 318, "off": 1300, "tries": 300}
 }

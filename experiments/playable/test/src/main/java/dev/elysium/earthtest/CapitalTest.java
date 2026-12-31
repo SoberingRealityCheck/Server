@@ -77,8 +77,10 @@ public final class CapitalTest extends GearTest {
             goTo(at.above(3));
             check("a find of " + b.table() + " lies there", on(() -> id(level().getBlockState(at).getBlock())).contains("suspicious_gravel"), at.toShortString() + " " + on(() -> level().getBlockState(at)));
         }
-        if (!kind.equals("FlowerCity")) section("the riders", () -> {
+        // Where nothing lives that carries a rider, as in the lowlands about Kigume, nobody rides.
+        if (!kind.equals("FlowerCity") && !kind.equals("TwinCity")) section("the riders", () -> {
             Set<String> who = new HashSet<>();
+            goTo(middle.above(40));
             boolean there = until(400, () -> { for (Mob m : level().getEntitiesOfClass(Mob.class, new AABB(middle).inflate(reach))) if (m.getVehicle() != null) who.add(worn(m) + " at " + m.blockPosition().subtract(middle).toShortString()); return !who.isEmpty(); });
             check("someone rides on the path", there, who);
             // A wild horse would have thrown its rider by now.
