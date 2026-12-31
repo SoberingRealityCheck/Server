@@ -25,7 +25,7 @@ import net.minecraft.world.level.chunk.LevelChunkSection;
  * The capitals of the after age's kingdoms, one of each in a world. Each has a seat in the real country
  * (data/capitals.json); the seed picks the place among the best about it, heights for one, feet of mesas for another and a slope down to the sea for a third, on the coarse map, clear of towns,
  * highways, castles and all else, and where nobody had been before there were capitals. So far {@link Almenar} is built, as a castle
- * alone, and {@link Tinahar}, {@link Mananthal}, {@link Kigume}, {@link Gatsaga}, {@link Pleyamar}, {@link Tealloch}, {@link Umrith}, {@link Battour} and {@link Kuparsaar} with the whole of their cities about them, {@link JarCity}, {@link FlowerCity}, {@link TwinCity}, {@link SaltCity}, {@link FanCity}, {@link HearthCity} and {@link WagonCity}.
+ * alone, and {@link Tinahar}, {@link Mananthal}, {@link Kigume}, {@link Gatsaga}, {@link Pleyamar}, {@link Tealloch}, {@link Umrith}, {@link Battour}, {@link Kuparsaar} and {@link Bielden} with the whole of their cities about them, {@link JarCity}, {@link FlowerCity}, {@link TwinCity}, {@link SaltCity}, {@link FanCity}, {@link HearthCity} and {@link WagonCity}.
  *
  * <p>One can also be asked for, to be looked at: -Delysium.earth.capitals=x,z,seed;x,z,seed,tinahar
  */
@@ -290,6 +290,7 @@ public final class EarthCapitals implements Built {
                 case "umrith" -> new WagonCity(s.x, s.z, s.seed, 0, noise, decay, ground(level), mounts);
                 case "battour" -> new LeveeCity(s.x, s.z, s.seed, 0, noise, decay, ground(level), water(level));
                 case "kuparsaar" -> new StarCity(s.x, s.z, s.seed, 0, noise, decay, ground(level), water(level));
+                case "bielden" -> new HollowCity(s.x, s.z, s.seed, 0, noise, decay, ground(level));
                 default -> throw new IllegalStateException("no capital " + s.of);
             };
             if (close) System.out.println("[capitals] " + s.x + " " + one.base + " " + s.z + " " + one.plan());
