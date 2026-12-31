@@ -1,0 +1,125 @@
+import dev.elysium.walkers.*;
+import dev.ryanhcode.sable.Sable;
+import dev.ryanhcode.sable.sublevel.ServerSubLevel;
+import dev.ryanhcode.sable.api.sublevel.*;
+import java.util.*;
+import java.util.function.*;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.*;
+import net.minecraft.core.*;
+import net.minecraft.server.level.*;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.state.*;
+import org.joml.*;
+
+/** Builds walkers, drives them by the redstone on their connectors, and says how far and how steadily they went. */
+public final class Trial implements ModInitializer {
+    record Case(String name, int legs, int x, String land, double least) { }
+    static final List<Case> CASES = List.of(new Case("biped", 2, 0, "flat", 25), new Case("quad", 4, 60, "flat", 25), new Case("hexapod", 6, 120, "flat", 25),
+            new Case("biped hills", 2, 180, "hills", 20), new Case("quad hills", 4, 240, "hills", 20), new Case("quad stairs", 4, 300, "stairs", 15), new Case("biped cliff", 2, 360, "cliff", 5), new Case("quad turns", 4, 420, "turn", 0));
+    static final int TOP = -60;
+    int tick; boolean good = true;
+    final Map<Case, UUID> walkers = new LinkedHashMap<>();
+    final Map<Case, double[]> stats = new HashMap<>();
+    long busy;
+
+    @Override public void onInitialize() {
+        ServerTickEvents.START_SERVER_TICK.register(s -> busy = System.nanoTime());
+        ServerTickEvents.END_SERVER_TICK.register(s -> { try { run(s.overworld()); } catch (Throwable t) { t.printStackTrace(); say("RESULT FAIL " + t); s.halt(false); } });
+    }
+    static void say(String s) { System.out.println("[trial] " + s); }
+
+    static int land(Case c, int dx, int z) {
+        return switch (c.land) {
+            case "hills" -> z < 8 ? 0 : (int) java.lang.Math.round(1.6 + 1.6 * java.lang.Math.sin((z - 8) * 0.35 - 1.57) + 0.8 * java.lang.Math.sin(dx * 0.8 + z * 0.2));
+            case "stairs" -> z < 8 ? 0 : java.lang.Math.min(12, (z - 6) / 2);
+            case "cliff" -> z < 16 ? 0 : -3;
+            default -> 0;
+        };
+    }
+
+    void run(ServerLevel w) {
+        tick++;
+        if (tick == 2) w.getServer().tickRateManager().requestGameToSprint(500);
+        if (tick == 1) for (Case c : CASES) for (int cx = (c.x - 12) >> 4; cx <= (c.x + 12) >> 4; cx++) for (int cz = -2; cz <= 6; cz++) w.setChunkForced(cx, cz, true);
+        if (tick == 20) for (Case c : CASES) {
+            for (int dx = -9; dx <= 9; dx++) for (int z = 0; z < 90; z++) {
+                int h = land(c, dx, z);
+                for (int y = 0; y < h; y++) w.setBlock(new BlockPos(c.x + dx, TOP + y, z), Blocks.STONE.defaultBlockState(), 2);
+                if (h < 0) for (int y = -1; y >= -12; y--) w.setBlock(new BlockPos(c.x + dx, TOP + y, z), Blocks.AIR.defaultBlockState(), 2);
+            }
+            BlockPos core = build(w, new BlockPos(c.x, TOP, 2), c.legs);
+            say(c.name + ": " + use(w, core));
+            ServerSubLevelContainer all = SubLevelContainer.getContainer(w);
+            for (ServerSubLevel s : all.getAllSubLevels()) if (!walkers.containsValue(s.getUniqueId()) && s.getPlot().getCenterBlock() != null && w.getBlockEntity(s.getPlot().getCenterBlock()) instanceof ConnectorEntity) walkers.put(c, s.getUniqueId());
+            stats.put(c, new double[]{0, 0, 0, 1e9});
+        }
+        if (tick > 20) for (var e : walkers.entrySet()) {
+            ServerSubLevel s = (ServerSubLevel) SubLevelContainer.getContainer(w).getSubLevel(e.getValue());
+            if (s == null) continue;
+            BlockPos core = s.getPlot().getCenterBlock();
+            if (tick == 60) {
+                w.setBlockAndUpdate(core.north(), Blocks.REDSTONE_BLOCK.defaultBlockState());
+                if (e.getKey().land.equals("turn")) w.setBlockAndUpdate(core.west(), Blocks.REDSTONE_BLOCK.defaultBlockState());
+            }
+            Vector3d p = s.logicalPose().position(), up = s.logicalPose().orientation().transform(new Vector3d(0, 1, 0));
+            double[] st = stats.get(e.getKey());
+            st[0] = p.z; st[1] = java.lang.Math.max(st[1], java.lang.Math.toDegrees(java.lang.Math.acos(java.lang.Math.min(1, up.y)))); st[3] = java.lang.Math.min(st[3], p.y);
+            if (tick % 40 == 0 && tick <= 300 && Boolean.getBoolean("trial.talk")) {
+                Gait g = ((ConnectorEntity) w.getBlockEntity(core)).gait();
+                say(String.format("%-12s t=%d x=%.1f y=%.2f z=%.1f tilt=%.0f yaw=%.0f feet=%d speed=%.1f", e.getKey().name, tick, p.x - e.getKey().x, p.y - TOP, p.z, java.lang.Math.toDegrees(java.lang.Math.acos(java.lang.Math.min(1, up.y))), g == null ? 0 : java.lang.Math.toDegrees(g.yaw()), g == null ? -1 : g.planted(), s.latestLinearVelocity.length()));
+            }
+            if (Boolean.getBoolean("trial.close") && e.getKey().name.equals("biped") && tick >= 60 && tick < 200 && tick % 3 == 0) {
+                Vector3d f = s.logicalPose().orientation().transform(new Vector3d(0, 0, 1)), l = s.logicalPose().orientation().transform(new Vector3d(1, 0, 0)), v = s.latestLinearVelocity, o = s.latestAngularVelocity;
+                say(String.format("t=%d y=%.2f nose=%.0f left=%.0f v=%.1f,%.1f,%.1f spin=%.1f,%.1f,%.1f feet=%d", tick, p.y - TOP, java.lang.Math.toDegrees(java.lang.Math.asin(f.y)), java.lang.Math.toDegrees(java.lang.Math.asin(l.y)), v.x, v.y, v.z, o.x, o.y, o.z, ((ConnectorEntity) w.getBlockEntity(core)).gait().planted()));
+            }
+            if (tick == 300) w.setBlockAndUpdate(core.north(), Blocks.AIR.defaultBlockState());
+            if (tick == 300 && e.getKey().land.equals("turn")) w.setBlockAndUpdate(core.west(), Blocks.AIR.defaultBlockState());
+        }
+        if (tick == 200) say(String.format("one tick with %d walkers: %.1f ms", walkers.size(), (System.nanoTime() - busy) / 1e6));
+        if (tick == 360) for (var e : walkers.entrySet()) {
+            Case c = e.getKey(); double[] st = stats.get(c);
+            boolean ok = st[0] - 2 >= c.least && st[1] < 40 && st[3] > TOP - 1;
+            good &= ok;
+            say((ok ? "ok   " : "FAIL ") + String.format("%-12s went %.1f, most tilt %.0f, lowest %.1f", c.name, st[0] - 2, st[1], st[3] - TOP));
+            ServerSubLevel s = (ServerSubLevel) SubLevelContainer.getContainer(w).getSubLevel(e.getValue());
+            if (s != null) say(c.name + ": " + use(w, s.getPlot().getCenterBlock()));
+        }
+        if (tick == 380) {
+            int left = SubLevelContainer.getContainer(w).getAllSubLevels().size();
+            say("moving parts left after taking apart: " + left);
+            say("RESULT " + (good && walkers.size() == CASES.size() && left == 0 ? "PASS" : "FAIL"));
+            w.getServer().halt(false);
+        }
+    }
+
+    static String use(ServerLevel w, BlockPos core) {
+        ConnectorEntity e = (ConnectorEntity) w.getBlockEntity(core);
+        try {
+            var m = ConnectorEntity.class.getDeclaredMethod(e.walking() ? "takeApart" : "putTogether", ServerLevel.class);
+            m.setAccessible(true);
+            return ((net.minecraft.network.chat.Component) m.invoke(e, w)).toString();
+        } catch (ReflectiveOperationException x) { throw new RuntimeException(x.getCause() == null ? x : x.getCause()); }
+    }
+
+    /** A walker facing south, standing on y = at.y. Two legs straight and human, four or six with hips at the sides. */
+    static BlockPos build(ServerLevel w, BlockPos at, int legs) {
+        BlockState steel = Blocks.IRON_BLOCK.defaultBlockState(), wood = Blocks.SPRUCE_PLANKS.defaultBlockState(), log = Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState();
+        int rows = legs / 2, half = rows == 1 ? 1 : rows * 2 - 1, y = 5;
+        for (int x = -1; x <= 1; x++) for (int z = -half; z <= half; z++) for (int h = 0; h < 2; h++) w.setBlock(at.offset(x, y + h, z), h == 0 ? wood : steel, 3);
+        BlockPos core = at.offset(0, y + 1, 0);
+        w.setBlock(core, ElysiumWalkers.CONNECTOR.defaultBlockState().setValue(ConnectorBlock.FACING, Direction.SOUTH), 3);
+        w.setBlock(core.north(), Blocks.AIR.defaultBlockState(), 3); w.setBlock(core.west(), Blocks.AIR.defaultBlockState(), 3);
+        w.setBlock(at.offset(0, y + 2, half), ElysiumWalkers.CONTROLS.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.SOUTH), 3);
+        for (int r = 0; r < rows; r++) for (int s = -2; s <= 2; s += 4) {
+            BlockPos hip = at.offset(s, y, rows == 1 ? 0 : (int) java.lang.Math.round(-half + r * (2.0 * half / (rows - 1))));
+            w.setBlock(hip, ElysiumWalkers.JOINT.defaultBlockState(), 3);
+            w.setBlock(hip.below(), log, 3);
+            w.setBlock(hip.below(2), log, 3);
+            w.setBlock(hip.below(3), ElysiumWalkers.JOINT.defaultBlockState(), 3);
+            w.setBlock(hip.below(4), log, 3);
+            w.setBlock(hip.below(5), ElysiumWalkers.FEET[1].defaultBlockState(), 3);
+        }
+        return core;
+    }
+}

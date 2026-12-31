@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "elysium_walkers",
+  "version": "0.1.0",
+  "name": "Elysium Walkers",
+  "description": "Walking machines built from ordinary blocks.",
+  "authors": [
+    "Elysium pack"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "dev.elysium.walkers.ElysiumWalkers"
+    ],
+    "client": [
+      "dev.elysium.walkers.client.WalkersClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.2",
+    "fabric-api": "*",
+    "sable": ">=2.0.0"
+  }
+}
