@@ -103,10 +103,10 @@ public final class StarCavernFeature extends Feature<NoneFeatureConfiguration> {
         if (y < floor - 2) return Blocks.BLACKSTONE.defaultBlockState();
         double r = hash(x, z, 6);
         if (bank < 0) return Blocks.CONCRETE.black().defaultBlockState();
-        if (bank < 3.5 + 2 * Math.sin(z / 6.0))
+        if (bank < 1.5 + 4 * NetherLand.noise(x / 9.0, z / 9.0, 123))
             return (r < 0.55 ? Blocks.CALCITE : r < 0.8 ? Blocks.DIORITE : Blocks.TUFF).defaultBlockState();
-        double patch = Math.sin(x / 11.0) + Math.sin(z / 14.0) + Math.sin((x + z) / 23.0) + (r - 0.5);
-        return (patch > 1.0 ? Blocks.SMOOTH_BASALT : patch < -0.8 ? Blocks.BLACKSTONE : r < 0.12 ? Blocks.COBBLED_DEEPSLATE : Blocks.DEEPSLATE).defaultBlockState();
+        double patch = 0.7 * NetherLand.noise(x / 52.0, z / 52.0, 121) + 0.3 * NetherLand.noise(x / 13.0, z / 13.0, 122) + 0.16 * (r - 0.5);
+        return (patch > 0.62 ? Blocks.SMOOTH_BASALT : patch < 0.38 ? Blocks.BLACKSTONE : r < 0.12 ? Blocks.COBBLED_DEEPSLATE : Blocks.DEEPSLATE).defaultBlockState();
     }
 
     /** A star for this column, or null. A thick band of them runs east to west: a compass for a place without one. */

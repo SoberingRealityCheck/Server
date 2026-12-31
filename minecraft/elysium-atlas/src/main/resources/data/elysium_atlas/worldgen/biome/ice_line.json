@@ -32,21 +32,7 @@
   "effects": {
     "water_color": "#3f76e4"
   },
-  "features": [
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [
-      "elysium_atlas:ice_line"
-    ]
-  ],
+  "features": [[], [], [], [], [], [], [], [], [], ["elysium_atlas:folded_ground", "elysium_atlas:great_roots"], ["elysium_atlas:ice_line"]],
   "has_precipitation": false,
   "spawn_costs": {},
   "spawners": {

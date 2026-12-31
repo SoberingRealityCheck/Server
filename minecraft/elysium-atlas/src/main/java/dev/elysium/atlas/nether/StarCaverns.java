@@ -37,7 +37,7 @@ public final class StarCaverns {
         double n = course(x, z), gx = course(x + 2, z) - course(x - 2, z), gz = course(x, z + 2) - course(x, z - 2);
         double off = Math.abs(n) / Math.max(0.0011, Math.hypot(gx, gz) / 4);
         double half = 7.5 + 5 * (NetherLand.noise(x / 60.0, z / 60.0, 107) - 0.5);
-        double ends = Math.min(1, Math.max(0, (inside - 34) / 40));
+        double ends = Math.min(1, Math.max(0, (inside - 10) / 30));
         return off - half * ends + (1 - ends) * 6;
     }
 

@@ -102,8 +102,7 @@ public final class GreatRootsFeature extends Feature<NoneFeatureConfiguration> {
         BlockState there = level.getBlockState(p.set(x, y, z));
         if (there.isAir() || KEEP.contains(there.getBlock()) || !there.getFluidState().isEmpty()) return;
         double r = hash(x, z, 1);
-        double patch = Math.sin(x / 9.0 + Math.sin(z / 13.0) * 2) + Math.sin(z / 11.0 - Math.sin(x / 17.0) * 2)
-                + 0.6 * Math.sin((x + z) / 29.0) + (r - 0.5) * 0.8;
+        double patch = NetherLand.patch(x, z, 26, 200) + (r - 0.5) * 0.8;
         Block top = patch > 1.1 ? Blocks.MOSS_BLOCK : patch > 0.2 ? Blocks.ROOTED_DIRT
                 : patch > -0.8 ? Blocks.COARSE_DIRT : patch > -1.5 ? Blocks.MUD : Blocks.SOUL_SOIL;
         level.setBlock(p, top.defaultBlockState(), 2);
@@ -121,7 +120,7 @@ public final class GreatRootsFeature extends Feature<NoneFeatureConfiguration> {
             BlockState there = level.getBlockState(p.set(x, y, z));
             if (there.isAir()) continue;
             if (KEEP.contains(there.getBlock()) || there.is(GreatRootsBlocks.ROOT) || there.is(GreatRootsBlocks.HEART) || !level.getBlockState(p.set(x, y - 1, z)).isAir()) return;
-            double patch = Math.sin(x / 8.0 + Math.sin(z / 11.0) * 2) + Math.sin(z / 10.0) + (hash(x, z, 3) - 0.5);
+            double patch = NetherLand.patch(x, z, 21, 202) + (hash(x, z, 3) - 0.5);
             double knot = hash(Math.floorDiv(x, 5), Math.floorDiv(z, 5), 4);
             boolean glow = knot < 0.07 && hash(x, z, 5) < 0.45;
             Block skin = glow ? Blocks.SHROOMLIGHT : patch > 0.3 ? GreatRootsBlocks.ROOT : patch > -1.1 ? Blocks.ROOTED_DIRT : Blocks.COARSE_DIRT;

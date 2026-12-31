@@ -109,13 +109,36 @@ public final class NetherLand {
 
     // ------------------------------------------------------------------ shared by the biomes' features
 
-    /** Smooth value noise in 0..1. */
+    /** Simplex noise in 0..1, about 0.5 with a spread of 0.21. Shows no grid, which plain value noise does over large areas. */
     static double noise(double x, double z, int salt) {
-        int i = (int) Math.floor(x), j = (int) Math.floor(z);
-        double fx = x - i, fz = z - j;
-        fx = fx * fx * fx * (fx * (fx * 6 - 15) + 10); fz = fz * fz * fz * (fz * (fz * 6 - 15) + 10);
-        return (hash(i, j, salt) * (1 - fx) + hash(i + 1, j, salt) * fx) * (1 - fz) + (hash(i, j + 1, salt) * (1 - fx) + hash(i + 1, j + 1, salt) * fx) * fz;
+        // each use has its own offset, so that several added together don't share their corners
+        x = x * 0.8 + salt * 7.313; z = z * 0.8 - salt * 3.719;
+        double skew = (x + z) * 0.3660254037844386;
+        int i = (int) Math.floor(x + skew), j = (int) Math.floor(z + skew);
+        double back = (i + j) * 0.21132486540518713, ax = x - i + back, az = z - j + back;
+        int right = ax > az ? 1 : 0;
+        double sum = corner(i, j, salt, ax, az)
+                + corner(i + right, j + 1 - right, salt, ax - right + 0.21132486540518713, az - 1 + right + 0.21132486540518713)
+                + corner(i + 1, j + 1, salt, ax - 1 + 0.42264973081037427, az - 1 + 0.42264973081037427);
+        return Math.clamp(0.5 + SPREAD * sum, 0, 1);
     }
+
+    /** Blotches of ground cover: about 0 with a spread of 1, large ones broken up by small. */
+    static double patch(double x, double z, double size, int salt) {
+        return 6 * (0.75 * noise(x / size, z / size, salt) + 0.25 * noise(x * 3.7 / size, z * 3.7 / size, salt + 1000) - 0.5);
+    }
+
+    private static final double SPREAD = 38.6;
+
+    private static double corner(int i, int j, int salt, double x, double z) {
+        double t = 0.5 - x * x - z * z;
+        if (t <= 0) return 0;
+        int turn = (int) (hash(i, j, salt) * 32);
+        return t * t * t * t * (COS[turn] * x + COS[turn + 8 & 31] * z);
+    }
+
+    private static final double[] COS = new double[32];
+    static { for (int i = 0; i < 32; i++) COS[i] = Math.cos(Math.PI * i / 16); }
 
     static double hash(int x, int z, int salt) {
         return (StarCaverns.mix(x * 0x9E3779B97F4A7C15L + z * 0xC2B2AE3D27D4EB4FL + salt * 0x165667B19E3779F9L) >>> 11) * 0x1.0p-53;

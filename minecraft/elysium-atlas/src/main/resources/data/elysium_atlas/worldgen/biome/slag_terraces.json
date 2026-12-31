@@ -36,20 +36,7 @@
   "effects": {
     "water_color": "#3f76e4"
   },
-  "features": [
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [
-      "elysium_atlas:slag_terraces"
-    ]
-  ],
+  "features": [[], [], [], [], [], [], [], [], [], ["elysium_atlas:folded_ground", "elysium_atlas:great_roots", "elysium_atlas:slag_terraces"]],
   "has_precipitation": false,
   "spawn_costs": {},
   "spawners": {

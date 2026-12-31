@@ -141,7 +141,7 @@ public final class SporeFieldFeature extends Feature<NoneFeatureConfiguration> {
             set(level, p.set(x, floor + 1, z), SporeBlocks.SPRING_CAP.defaultBlockState());
             return;
         }
-        double r = hash(x, z, 45), thick = Math.sin(x / 14.0) * Math.sin(z / 17.0) + Math.sin((x - z) / 31.0);
+        double r = hash(x, z, 45), thick = 0.85 * NetherLand.patch(x, z, 38, 210);
         p.set(x, floor, z);
         if ((level.getBlockState(p).is(Blocks.MYCELIUM) || level.getBlockState(p).is(Blocks.PODZOL)) && r < (thick > 0.5 ? 0.13 : 0.012))
             set(level, p.set(x, floor + 1, z), (hash(x >> 3, z >> 3, 46) < 0.5 ? Blocks.BROWN_MUSHROOM : Blocks.RED_MUSHROOM).defaultBlockState());
