@@ -45,6 +45,12 @@ the live save, once with the live build and once with the new one (`--before`). 
 would come out differently inside visited land (which stays as saved) and up to 192 blocks beside it. "Not kept as noted" must be 0,
 "tops not in the save" near 0. In a cloud thread, `cloudflare/earth/nearby.py` stands in for the tile service.
 
+When trees change their wood, those cut by the edge of visited land would come out in two woods. `retree.py` in the same folder
+gives the trees of visited land the new wood too, block for block, on a stopped world's files: run `audit.py --changes` on one copy of
+the save with the live build and with the new one, `retree.py plan`, then `retree.py apply` on the newest save. What players placed, cut or
+planted is left alone, and `--undo` turns the trees back on any later save. `sites.py` lists where players have built. `remake.py`
+forgets visited land outside a list of columns, so that all of it is made again; that loses its animals and dropped items.
+
 Not to be changed in a world meant to last: its seed, the map projection and Y scale, the sea level (`sea_level.txt`), and
 the names of blocks and biomes, as saved cubes lose what they can't find. Not covered: the Nether, a river that moves
 sideways (it ends in a bank), towns, sunken courts, gates and workshops whose place or height changes near visited land,
