@@ -17,6 +17,9 @@
       "dev.elysium.walkers.client.WalkersClient"
     ]
   },
+  "mixins": [
+    "elysium_walkers.mixins.json"
+  ],
   "depends": {
     "fabricloader": ">=0.20.1",
     "minecraft": "~26.2",

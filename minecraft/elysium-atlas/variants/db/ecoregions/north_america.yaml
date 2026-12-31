@@ -798,6 +798,13 @@
     soil: {podzol: few}
     subsoil: terracotta
   why: "Piedmont pine-oak-hickory woodland."
+  fauna:   # Whitetails, turkeys and gopher-tortoise country.
+    - {type: naturalist:deer, weight: 6, group: [1, 3]}
+    - {type: naturalist:turkey, weight: 4, group: [2, 5]}
+    - {type: naturalist:boar, weight: 2, group: [2, 4]}
+    - {type: minecraft:rabbit, weight: 3, group: [1, 2]}
+    - {type: naturalist:snake, weight: 2, group: [1, 1]}
+    - {type: naturalist:lizard, weight: 2, group: [1, 2]}
 
 346:
   name: Arizona Highlands
@@ -905,6 +912,7 @@
     - {type: rabbit, weight: 4, group: [1, 3]}
     - {type: elysium_mounts:elk, weight: 4, group: [3, 6]}
     - {type: minecraft:horse, weight: 1, group: [3, 7]}
+    - {type: elysium_north:moose, weight: 1, group: [1, 2]}
   why: "Spruce-fir, lodgepole and aspen above ponderosa, pinyon and Gambel oak foothills."
 
 429:
@@ -964,6 +972,7 @@
   fauna:   # coyote and California condor are on the wishlist; the vulture stands in for the condor
     - {type: naturalist:lizard, weight: 8, group: [1, 2]}
     - {type: rabbit, weight: 8, group: [1, 3]}
+    - {type: naturalist:snake, weight: 3, group: [1, 1]}
     - {type: naturalist:deer, weight: 4, group: [2, 3]}
     - {type: goat, weight: 2, group: [2, 4]}
     - {type: naturalist:vulture, weight: 2, group: [1, 2]}

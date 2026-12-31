@@ -2,6 +2,7 @@ package dev.elysium.robots;
 
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -21,6 +22,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RedstoneLampBlock;
 import net.minecraft.world.phys.AABB;
@@ -94,8 +96,11 @@ public class Climber extends Machine {
             if (post(level, p) && (best == null || p.distSqr(blockPosition()) < best.distSqr(blockPosition()))) best = p.immutable();
         if (best == null) return;
         BlockPos low = best, high = best;
-        while (post(level, low.below())) low = low.below();
-        while (post(level, high.above())) high = high.above();
+        // a mast has lost a segment here and there, and its foot is in a hut
+        boolean mast = mast(level.getBlockState(best));
+        while (post(level, low.below()) || mast && (post(level, low.below(2)) || post(level, low.below(3)))) low = low.below();
+        while (post(level, high.above()) || mast && (post(level, high.above(2)) || post(level, high.above(3)))) high = high.above();
+        if (mast) low = low.above(Math.min(7, Math.max(0, best.getY() - low.getY())));
         if (high.getY() - low.getY() < 5) return;
         entityData.set(MAST, new Vec3(best.getX() + 0.5, low.getY(), best.getZ() + 0.5).toVector3f());
         entityData.set(TALL, high.getY() - low.getY() + 1f);
@@ -103,7 +108,9 @@ public class Climber extends Machine {
         angle = toAngle = Math.atan2(getZ() - best.getZ() - 0.5, getX() - best.getX() - 0.5);
     }
 
-    private static boolean post(ServerLevel level, BlockPos p) { return level.getBlockState(p).isCollisionShapeFullBlock(level, p) && !level.getBlockState(p.east()).isCollisionShapeFullBlock(level, p.east()) && !level.getBlockState(p.north()).isCollisionShapeFullBlock(level, p.north()); }
+    /** A segment of a radio tower's mast, of our own radio mod, which need not be there. */
+    static boolean mast(BlockState s) { return BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath().endsWith("antenna_mast"); }
+    private static boolean post(ServerLevel level, BlockPos p) { return mast(level.getBlockState(p)) || level.getBlockState(p).isCollisionShapeFullBlock(level, p) && !level.getBlockState(p.east()).isCollisionShapeFullBlock(level, p.east()) && !level.getBlockState(p.north()).isCollisionShapeFullBlock(level, p.north()); }
     private double height() { return entityData.get(TALL) - 2; }
 
     @Override protected boolean attacking() { return act() != IDLE && act() != SPENT && act() != MEND; }

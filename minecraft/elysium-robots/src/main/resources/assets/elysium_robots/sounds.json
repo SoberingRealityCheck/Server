@@ -476,5 +476,48 @@
     "name": "elysium_robots:kindle_1"
    }
   ]
+ },
+ "wind": {
+  "subtitle": "subtitles.elysium_robots.wind",
+  "sounds": [
+   {
+    "name": "elysium_robots:wind_0",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "elysium_robots:wind_1",
+    "attenuation_distance": 64
+   }
+  ]
+ },
+ "seat": {
+  "subtitle": "subtitles.elysium_robots.seat",
+  "sounds": [
+   {
+    "name": "elysium_robots:seat_0",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "elysium_robots:seat_1",
+    "attenuation_distance": 64
+   }
+  ]
+ },
+ "whistle": {
+  "subtitle": "subtitles.elysium_robots.whistle",
+  "sounds": [
+   {
+    "name": "elysium_robots:whistle_0",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "elysium_robots:whistle_1",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "elysium_robots:whistle_2",
+    "attenuation_distance": 64
+   }
+  ]
  }
 }

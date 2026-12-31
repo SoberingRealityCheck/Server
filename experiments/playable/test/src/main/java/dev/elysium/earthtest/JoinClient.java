@@ -121,10 +121,10 @@ public final class JoinClient implements ClientModInitializer {
         }
         if (shot == null || game.level == null) return;
         var cubes = cubes(game);
-        still = cubes.renderer().pendingCount() == 0 ? still + 1 : 0;
+        still = cubes == null || cubes.renderer().pendingCount() == 0 ? still + 1 : 0;  // null: the Nether has no cubes
         if (++waited < LEAST || still < 40 && waited < LONGEST) return;
         Screenshot.grab(new File(OUT), shot + ".png", game.gameRenderer.mainRenderTarget(), 1, saved -> {});
-        say(game, "taken after " + waited + " ticks, far " + cubes.far().drawnCount() + " of " + cubes.far().columnCount());
+        say(game, "taken after " + waited + " ticks" + (cubes == null ? "" : ", far " + cubes.far().drawnCount() + " of " + cubes.far().columnCount()));
         shot = null;
     }
 }
