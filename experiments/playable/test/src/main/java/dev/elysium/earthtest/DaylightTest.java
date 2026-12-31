@@ -15,7 +15,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 /**
  * -Dearthtest.daylight=true: undead that burn in daylight do so in the open, whether they were there at dawn or arrive by day,
  * and none come out
- * under the open sky by day. A thunderstorm changes that only in the regions it reaches.
+ * under the open sky by day. A thunderstorm changes that only in the regions it reaches, with rain or, in dry country, with dust.
  */
 public final class DaylightTest extends SurvivalTest {
     @Override boolean wanted() { return Boolean.getBoolean("earthtest.daylight"); }
@@ -30,10 +30,25 @@ public final class DaylightTest extends SurvivalTest {
             ticks(200);
         });
         placed("clear noon", true);
-        section("storm that skips the region", () -> { storm(false); String reached = reached(); check("no patch near the start has the storm to itself", reached.startsWith("0 of"), reached); });
+        section("dust storm over the region", () -> {
+            storm(Sky.DUST);
+            check("no rain falls in it", on(() -> !level().isRainingAt(player.blockPosition().above(3))), on(() -> level().precipitationAt(player.blockPosition())));
+        });
+        placed("noon in the dust", false);
+        natural("noon in the dust", false);
+        // The start is dry country: whenever a storm brings it no rain, it brings dust. The Tetons' ground never blows.
+        section("off to Jenny Lake", () -> {
+            run("weather clear 1d");
+            run("tp @s -850990 2300 -460600");
+            ticks(600);
+            on(() -> { BlockPos at = player.blockPosition(); player.teleportTo(level(), at.getX() + 0.5, level().getHeight(Heightmap.Types.MOTION_BLOCKING, at.getX(), at.getZ()) + 1, at.getZ() + 0.5, java.util.Set.of(), 0, 0, true); return null; });
+            ticks(200);
+            log("   now at " + on(() -> player.blockPosition().toShortString()));
+        });
+        section("storm that skips the region", () -> { storm(Sky.CLEAR); String reached = reached(); check("no patch near by has the storm to itself", reached.startsWith("0 of"), reached); });
         placed("noon, dry under the storm", true);
         natural("noon, dry under the storm", true);
-        section("storm over the region", () -> { storm(true); log("   within 128 blocks: " + reached()); });
+        section("storm over the region", () -> { storm(Sky.RAIN); log("   within 128 blocks: " + reached()); });
         placed("noon in the rain", false);
         natural("noon in the rain", false);
         run("weather clear 1d");
@@ -51,20 +66,24 @@ public final class DaylightTest extends SurvivalTest {
         natural("clear noon", true);
     }
 
-    /** Thunder over the whole world, at a time when this region is, or is not, among those that get it. */
-    private void storm(boolean here) {
+    private enum Sky { CLEAR, RAIN, DUST }
+
+    private Sky here() { return RegionRain.reaches(level(), player.blockPosition()) ? Sky.RAIN : RegionRain.dust(level(), player.blockPosition()) > 0 ? Sky.DUST : Sky.CLEAR; }
+
+    /** Thunder over the whole world, at a time when this region gets the sky wanted. */
+    private void storm(Sky wanted) {
         run("time set noon");
         run("weather thunder 1d");
         until(600, () -> level().isThundering());
         boolean found = on(() -> {
             for (int i = 0; i < 400; i++) {
-                if (RegionRain.reaches(level(), player.blockPosition()) == here) return true;
+                if (here() == wanted) return true;
                 server.getWorldData().overworldData().setGameTime(level().getGameTime() + 24000);
             }
             return false;
         });
         ticks(20);
-        check("a thunderstorm that " + (here ? "reaches" : "skips") + " the region", found && on(() -> level().isThundering() && RegionRain.reaches(level(), player.blockPosition()) == here), on(() -> "darkened by " + level().getSkyDarken()));
+        check("a thunderstorm that is " + wanted + " in the region", found && on(() -> level().isThundering() && here() == wanted), on(() -> "darkened by " + level().getSkyDarken() + ", dust " + RegionRain.dust(level(), player.blockPosition())));
     }
 
     /** How many of the spots around are in the storm. */

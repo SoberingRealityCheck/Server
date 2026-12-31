@@ -19,13 +19,15 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
-/** A model from geo/(name).json (tools/models.py), with its parts by name. */
-final class Geo {
-    final ModelPart root;
+/** A model from geo/(name).json (tools/models.py), with its parts by name. Elysium Mounts reads its own with it too. */
+public final class Geo {
+    public final ModelPart root;
     private final Map<String, ModelPart> parts = new HashMap<>();
 
-    Geo(String name) {
-        try (var in = new InputStreamReader(Geo.class.getResourceAsStream("/assets/elysium_moments/geo/" + name + ".json"), StandardCharsets.UTF_8)) {
+    public Geo(String name) { this("elysium_moments", name); }
+
+    public Geo(String mod, String name) {
+        try (var in = new InputStreamReader(Geo.class.getResourceAsStream("/assets/" + mod + "/geo/" + name + ".json"), StandardCharsets.UTF_8)) {
             JsonObject all = JsonParser.parseReader(in).getAsJsonObject();
             MeshDefinition mesh = new MeshDefinition();
             int size = all.get("size").getAsInt();
@@ -37,7 +39,7 @@ final class Geo {
         }
     }
 
-    ModelPart part(String name) {
+    public ModelPart part(String name) {
         ModelPart p = parts.get(name);
         if (p == null) throw new IllegalArgumentException("no part " + name);
         return p;

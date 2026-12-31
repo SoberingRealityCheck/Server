@@ -1,0 +1,14 @@
+{
+  "wants": {
+    "id": "minecraft:hay_block",
+    "count": 6
+  },
+  "gives": {
+    "id": "minecraft:emerald",
+    "count": 1
+  },
+  "given_item_modifiers": [],
+  "max_uses": 16,
+  "reputation_discount": 0,
+  "xp": 5
+}
