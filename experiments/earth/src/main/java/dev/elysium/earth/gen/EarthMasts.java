@@ -27,7 +27,8 @@ import net.minecraft.world.level.chunk.LevelChunkSection;
  * have always been, so whoever wants one looks for the mountain it must be on. The places come from a survey of the whole
  * continent (data/summits.tsv); the world's seed picks among them (data/masts.json). Without the walkie-talkie mod there are none.
  *
- * <p>None stands where players had been before there were towers: land that was visited stays as it was.
+ * <p>None stands where players had been before there were towers: land that was visited stays as it was. One that was there
+ * when they came stays through later updates.
  *
  * <p>One can also be asked for, to be looked at: -Delysium.earth.masts=x,z,seed;x,z,seed
  */
@@ -69,8 +70,8 @@ public final class EarthMasts implements Built {
     static int most(String of) { return DATA.getAsJsonArray(of).get(1).getAsInt(); }
     static int least(String of) { return DATA.getAsJsonArray(of).get(0).getAsInt(); }
 
-    /** Whether a cube column was visited while another edition made the land. */
-    interface Visited { boolean at(int cx, int cz); }
+    /** Whether players had been within some blocks of a place before this world had old towers. */
+    interface Visited { boolean at(int x, int z, int reach); }
 
     private final Land land;
     private final Noise noise;
@@ -137,12 +138,6 @@ public final class EarthMasts implements Built {
         return h[15] - h[1] > UNEVEN || h[0] < land.sea + 4 ? null : (int) Math.round(h[11]);
     }
 
-    private boolean touched(int x, int z) {
-        int w = OldTower.WIDE;
-        for (int cz = z - w >> 4; cz <= z + w >> 4; cz++) for (int cx = x - w >> 4; cx <= x + w >> 4; cx++) if (visited.at(cx, cz)) return true;
-        return false;
-    }
-
     /** The tower of a chosen summit, on the highest spot of it with room for the legs. */
     private List<OldTower> tower(Summit s) {
         return Squares.of(towers, (long) s.x << 32 | s.z & 0xFFFFFFFFL, key -> {
@@ -158,7 +153,7 @@ public final class EarthMasts implements Built {
             if (spots.isEmpty()) return List.of();
             int[] at = java.util.Collections.max(spots, java.util.Comparator.comparingInt(c -> c[2]));
             // Not moved to another summit: a later edition, for which this one is visited land, must not raise a second.
-            return !free.at(at[0], at[1], DOMAIN) || touched(at[0], at[1]) ? List.of() : List.of(raise(at[0], at[1], at[2], r.nextLong()));
+            return !free.at(at[0], at[1], DOMAIN) || visited.at(at[0], at[1], OldTower.WIDE) ? List.of() : List.of(raise(at[0], at[1], at[2], r.nextLong()));
         });
     }
 
