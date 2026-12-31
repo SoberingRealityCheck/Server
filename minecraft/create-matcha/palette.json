@@ -1,0 +1,336 @@
+{
+ "min_pixels": 3,
+ "default": [
+  "brass",
+  "andesite"
+ ],
+ "metals": {
+  "andesite": {
+   "becomes": "Steel",
+   "tolerance": 0,
+   "source": [
+    "#353b39",
+    "#404543",
+    "#494c4a",
+    "#505351",
+    "#585b58",
+    "#60635f",
+    "#686c68",
+    "#707570",
+    "#828784",
+    "#8f9691",
+    "#9aa49d",
+    "#a8b3ab",
+    "#b4c1b8",
+    "#5a5d5a",
+    "#626662",
+    "#696e69",
+    "#797e7b",
+    "#2b3635",
+    "#374141",
+    "#4a5451",
+    "#5e6963",
+    "#6d7d73",
+    "#829789",
+    "#a9afa1",
+    "#c9caba",
+    "#e6e6db"
+   ],
+   "tint_rule": {
+    "min_sat": 0.02,
+    "max_sat": 0.16,
+    "blue_slack": 8
+   },
+   "range": [
+    50,
+    205
+   ],
+   "target": [
+    "#322933",
+    "#4a464b",
+    "#5b565b",
+    "#7c7b7c",
+    "#a4a2a4",
+    "#cccacc",
+    "#f7f3f9"
+   ]
+  },
+  "brass": {
+   "becomes": "Hepatizon",
+   "tolerance": 7,
+   "source": [
+    "#592424",
+    "#724731",
+    "#9e6947",
+    "#af794f",
+    "#bf8e55",
+    "#c79758",
+    "#cea05a",
+    "#d7aa5e",
+    "#e4b763",
+    "#eec168",
+    "#f7cb6c",
+    "#fbdc7d",
+    "#ffeb8c",
+    "#602f24",
+    "#76462d",
+    "#995a3d",
+    "#b57849",
+    "#d3a155",
+    "#fbcc68",
+    "#ffeb94",
+    "#fff9c7",
+    "#fffef5"
+   ],
+   "range": [
+    50,
+    252
+   ],
+   "target": [
+    "#30212c",
+    "#472927",
+    "#6a483e",
+    "#8a6249",
+    "#ac7b5c",
+    "#c69d6e",
+    "#dcb98a"
+   ]
+  },
+  "brass_loose": {
+   "becomes": "Hepatizon",
+   "tolerance": 7,
+   "source": [
+    "#592424",
+    "#724731",
+    "#9e6947",
+    "#af794f",
+    "#bf8e55",
+    "#c79758",
+    "#cea05a",
+    "#d7aa5e",
+    "#e4b763",
+    "#eec168",
+    "#f7cb6c",
+    "#fbdc7d",
+    "#ffeb8c",
+    "#602f24",
+    "#76462d",
+    "#995a3d",
+    "#b57849",
+    "#d3a155",
+    "#fbcc68",
+    "#ffeb94",
+    "#fff9c7",
+    "#fffef5"
+   ],
+   "range": [
+    50,
+    252
+   ],
+   "target": [
+    "#30212c",
+    "#472927",
+    "#6a483e",
+    "#8a6249",
+    "#ac7b5c",
+    "#c69d6e",
+    "#dcb98a"
+   ],
+   "loose": {
+    "hue": [
+     33,
+     62
+    ],
+    "min_sat": 0.1,
+    "min_val": 0.5
+   }
+  },
+  "top": {
+   "becomes": "Shakudo",
+   "tolerance": 7,
+   "source": [
+    "#592424",
+    "#724731",
+    "#9e6947",
+    "#af794f",
+    "#bf8e55",
+    "#c79758",
+    "#cea05a",
+    "#d7aa5e",
+    "#e4b763",
+    "#eec168",
+    "#f7cb6c",
+    "#fbdc7d",
+    "#ffeb8c",
+    "#602f24",
+    "#76462d",
+    "#995a3d",
+    "#b57849",
+    "#d3a155",
+    "#fbcc68",
+    "#ffeb94",
+    "#fff9c7",
+    "#fffef5"
+   ],
+   "range": [
+    50,
+    252
+   ],
+   "target": [
+    "#30212c",
+    "#453040",
+    "#563849",
+    "#73475a",
+    "#965773",
+    "#b8768f",
+    "#dba3b9"
+   ]
+  },
+  "top_loose": {
+   "becomes": "Shakudo",
+   "tolerance": 7,
+   "source": [
+    "#592424",
+    "#724731",
+    "#9e6947",
+    "#af794f",
+    "#bf8e55",
+    "#c79758",
+    "#cea05a",
+    "#d7aa5e",
+    "#e4b763",
+    "#eec168",
+    "#f7cb6c",
+    "#fbdc7d",
+    "#ffeb8c",
+    "#602f24",
+    "#76462d",
+    "#995a3d",
+    "#b57849",
+    "#d3a155",
+    "#fbcc68",
+    "#ffeb94",
+    "#fff9c7",
+    "#fffef5"
+   ],
+   "range": [
+    50,
+    252
+   ],
+   "target": [
+    "#30212c",
+    "#453040",
+    "#563849",
+    "#73475a",
+    "#965773",
+    "#b8768f",
+    "#dba3b9"
+   ],
+   "loose": {
+    "hue": [
+     33,
+     62
+    ],
+    "min_sat": 0.1,
+    "min_val": 0.5
+   }
+  },
+  "tube": {
+   "becomes": "Electrum",
+   "tolerance": 0,
+   "source": [
+    "#ff00ff"
+   ],
+   "loose": {
+    "hue": [
+     320,
+     25
+    ],
+    "min_sat": 0.08,
+    "min_val": 0.35
+   },
+   "range": [
+    60,
+    240
+   ],
+   "target": [
+    "#705c3e",
+    "#907a56",
+    "#baa16a",
+    "#dbcc83",
+    "#ebe3a1",
+    "#fff8c3",
+    "#fcfcfc"
+   ]
+  }
+ },
+ "files": [
+  {
+   "match": [
+    "create/block/palettes/*",
+    "create/gui/*",
+    "create/ponder/*",
+    "create/map/*",
+    "create/block/copper/*",
+    "create/block/zinc*",
+    "create/block/raw_zinc*",
+    "create/block/deepslate_zinc*",
+    "create/item/zinc*",
+    "create/item/raw_zinc*",
+    "create/item/crushed*",
+    "create/misc/*",
+    "create/item/golden_sheet.png"
+   ],
+   "metals": []
+  },
+  {
+   "match": [
+    "create/item/precision_mechanism.png",
+    "create/item/incomplete_precision_mechanism.png",
+    "create/block/mechanical_arm*",
+    "create/block/rotation_speed_controller*",
+    "create/block/factory_panel*"
+   ],
+   "metals": [
+    "top",
+    "andesite"
+   ]
+  },
+  {
+   "match": [
+    "create/item/extendo_grip*",
+    "create/block/controls*",
+    "simulated/block/linked_typewriter/*",
+    "simulated/block/navigation_table/*"
+   ],
+   "metals": [
+    "top_loose",
+    "andesite"
+   ]
+  },
+  {
+   "match": [
+    "create/item/wrench*",
+    "create/item/goggles*",
+    "create/block/goggles*",
+    "create/item/brass_hand*",
+    "create/block/deployer*",
+    "create/block/flywheel*",
+    "create/block/tunnel/brass*"
+   ],
+   "metals": [
+    "brass_loose",
+    "andesite"
+   ]
+  },
+  {
+   "match": [
+    "create/item/electron_tube.png"
+   ],
+   "metals": [
+    "tube",
+    "andesite"
+   ]
+  }
+ ]
+}
