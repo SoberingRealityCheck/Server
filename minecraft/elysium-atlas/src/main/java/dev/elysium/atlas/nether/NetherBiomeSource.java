@@ -127,6 +127,9 @@ public final class NetherBiomeSource extends BiomeSource {
         net.fabricmc.fabric.api.biome.v1.BiomeModifications.addFeature(c -> others.contains(c.getBiomeKey()),
                 net.minecraft.world.level.levelgen.GenerationStep.Decoration.RAW_GENERATION,
                 ResourceKey.create(Registries.PLACED_FEATURE, Identifier.fromNamespaceAndPath("elysium_atlas", "loose_rock")));
+        net.fabricmc.fabric.api.biome.v1.BiomeModifications.addFeature(c -> others.contains(c.getBiomeKey()),
+                net.minecraft.world.level.levelgen.GenerationStep.Decoration.TOP_LAYER_MODIFICATION,
+                ResourceKey.create(Registries.PLACED_FEATURE, Identifier.fromNamespaceAndPath("elysium_atlas", "loose_bits")));
         for (String n : List.of("folded_ground", "star_cavern", "spore_field", "slag_terraces", "great_roots"))
             net.fabricmc.fabric.api.biome.v1.BiomeModifications.addFeature(c -> others.contains(c.getBiomeKey()),
                     net.minecraft.world.level.levelgen.GenerationStep.Decoration.VEGETAL_DECORATION,

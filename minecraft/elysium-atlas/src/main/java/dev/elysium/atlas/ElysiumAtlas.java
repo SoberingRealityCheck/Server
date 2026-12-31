@@ -83,6 +83,8 @@ public final class ElysiumAtlas implements ModInitializer {
         dev.elysium.atlas.nether.SporeBlocks.register();
         Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "loose_rock"),
                 new dev.elysium.atlas.nether.LooseRockFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
+        Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "loose_bits"),
+                new dev.elysium.atlas.nether.LooseBitsFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
         Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "spore_field"),
                 new dev.elysium.atlas.nether.SporeFieldFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
         Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "great_roots"),
