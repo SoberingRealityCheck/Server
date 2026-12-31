@@ -9,8 +9,10 @@ import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.level.LightLayer;
 
 /**
- * Daylight where a region sits out the world's rain. The game darkens the whole overworld in a storm, so monsters came
- * out at noon and didn't burn under a clear regional sky. A dust storm is no clear sky: it is dark and they are out. Server thread only, like the light it corrects.
+ * Daylight by regional weather. The game darkens the whole overworld alike, so monsters came out at noon and didn't burn
+ * under a clear regional sky. Here a region the weather passes by is as light as on a clear day, and one with a bad storm
+ * of its own, of rain, dust or dry thunder, as dark as in the game's thunderstorms. Server thread only, like the light it
+ * corrects.
  */
 public final class DrySky {
     /** True while a level's attributes are built without the weather's. */
@@ -28,18 +30,18 @@ public final class DrySky {
         finally { leaveOutWeather = false; }
     }
 
-    /** Whether the storm over the world leaves this spot a clear sky: neither its rain nor a dust storm. */
-    public static boolean over(ServerLevel level, BlockPos pos) {
-        return level.isRaining() && !RegionRain.reaches(level, pos) && RegionRain.dust(level, pos) == 0;
-    }
+    /** What a thunderstorm takes off the light of noon. */
+    private static final int STORM = 6;
 
     /** How bright a spot is, given how bright it is under the world's weather. */
-    public static int brightness(ServerLevel level, BlockPos pos, int stormy) {
-        if (!level.isRaining() || !level.getServer().isSameThread()) return stormy;
-        int darken = darken(level);
+    public static int brightness(ServerLevel level, BlockPos pos, int worlds) {
+        if (!level.isRaining() || !level.getServer().isSameThread()) return worlds;
+        int clear = darken(level), storm = Math.max(clear, STORM);
         // The region is asked for last: it takes a biome lookup, and most spots asked about are caves.
-        if (darken >= level.getSkyDarken() || level.getBrightness(LightLayer.SKY, pos) - darken <= stormy || !over(level, pos)) return stormy;
-        return level.getMaxLocalRawBrightness(pos, darken);
+        if (level.getBrightness(LightLayer.SKY, pos) - clear <= level.getBrightness(LightLayer.BLOCK, pos)) return worlds;
+        RegionRain.Kind kind = RegionRain.at(level, pos);
+        if (kind.stormy() && RegionRain.severeAt(level, pos)) return level.getMaxLocalRawBrightness(pos, storm);
+        return kind.wet() ? worlds : level.getMaxLocalRawBrightness(pos, clear);
     }
 
     /** What the level's sky takes off its light by the hour alone, as Level.updateSkyBrightness works it out. */

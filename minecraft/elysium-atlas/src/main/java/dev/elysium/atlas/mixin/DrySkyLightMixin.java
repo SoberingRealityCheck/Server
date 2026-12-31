@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Undead burn and monsters keep away by day where a storm leaves the region dry, see {@link DrySky}. */
+/** Undead burn and monsters keep away by day where the weather leaves the region alone, see {@link DrySky}. */
 @Mixin(LevelReader.class)
 interface DrySkyLightMixin {
     @Inject(method = "getMaxLocalRawBrightness(Lnet/minecraft/core/BlockPos;)I", at = @At("RETURN"), cancellable = true)
