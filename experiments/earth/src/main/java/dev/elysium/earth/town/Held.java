@@ -11,6 +11,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CarpetBlock;
 import net.minecraft.world.level.block.HangingRootsBlock;
+import net.minecraft.world.level.block.MultifaceBlock;
 import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.VineBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -172,6 +173,10 @@ final class Held {
     private boolean grows(BlockState s, int x, int y, int z, int up) {
         if (s.getBlock() instanceof HangingRootsBlock) return firm(x, y + 1, z, Direction.DOWN);
         if (s.is(Blocks.SHORT_GRASS)) { BlockState under = at(x, y - 1, z); return under == null ? y - 1 <= land.surfaceY(x, z) : soil(under); }
+        if (s.is(Blocks.GLOW_LICHEN)) {
+            for (Direction d : SIDES) if (s.getValue(MultifaceBlock.getFaceProperty(d)) && !firm(x + d.getStepX(), y + d.getStepY(), z + d.getStepZ(), d.getOpposite())) return false;
+            return true;
+        }
         if (!(s.getBlock() instanceof VineBlock)) return firm(x, y - 1, z, Direction.UP);
         for (Direction d : Direction.Plane.HORIZONTAL) if (s.getValue(VineBlock.getPropertyForFace(d))) {
             if (firm(x + d.getStepX(), y, z + d.getStepZ(), d.getOpposite())) return true;

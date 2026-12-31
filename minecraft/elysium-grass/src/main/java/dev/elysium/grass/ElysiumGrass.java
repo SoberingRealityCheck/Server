@@ -78,6 +78,7 @@ public final class ElysiumGrass implements ClientModInitializer {
         // Tufts belong to the grass block, and cast no shadow under Illuminate. Chunks3 then need not draw them for one.
         FabricLoader.getInstance().getObjectShare().put("chunks3:no_shadow", (Predicate<BlockState>) state -> !settings.shadows && Worn.ground(state));
         if (settings.density > 0F) ClientTickEvents.END_CLIENT_TICK.register(Rings::tick);
+        ClientTickEvents.END_CLIENT_TICK.register(Loose::tick);
     }
 
     private static BlockStateModel grass(BlockStateModel model, ModelModifier.AfterBakeBlock.Context context) {
@@ -86,6 +87,7 @@ public final class ElysiumGrass implements ClientModInitializer {
             blades[i] = sprite(context, "blades_" + i);
             tufts[i] = sprite(context, "tuft_" + i);
         }
+        Loose.sprites = new Material.Baked[] {sprite(context, "loose_0"), sprite(context, "loose_1")};
         return new GrassModel(model, blades, tufts, sprite(context, "thatch"), sprite(context, "stems"),
                 vanilla(context, "snow"), vanilla(context, "grass_block_snow"));
     }

@@ -99,11 +99,13 @@ def main():
     tag("minecraft", "cauldron_can_remove_dye", ours + [{"id": "reliable_gliders:glider", "required": False}])
     tag("minecraft", "freeze_immune_wearables", [f"{ID}:serape"])
 
+    # only its outline, like the shield's beside it, and see-through black, so that it suits light and dark inventories
     icon = Image.new("RGBA", (16, 16))
-    for y, row in enumerate(SLOT.split()):
+    rows = SLOT.split()
+    for y, row in enumerate(rows):
         for x, dot in enumerate(row):
-            if dot == "b":
-                icon.putpixel((x, y), (0x55, 0x55, 0x55, 255))
+            if dot == "b" and any(rows[y + j][x + i] != "b" for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                icon.putpixel((x, y), (0, 0, 0, 140))
     out = RES / f"assets/{ID}/textures/gui/sprites/container/slot/back.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     icon.save(out)

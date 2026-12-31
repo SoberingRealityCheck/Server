@@ -20,6 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(CreativeModeInventoryScreen.class)
 public abstract class CreativeScreenMixin extends AbstractContainerScreen<CreativeModeInventoryScreen.ItemPickerMenu> {
     @Unique private static final int X = 127, Y = 20;
+    @Unique private static final Identifier elysium$PAGE = Identifier.withDefaultNamespace("textures/gui/container/creative_inventory/tab_inventory.png");
 
     private CreativeScreenMixin(CreativeModeInventoryScreen.ItemPickerMenu menu, Inventory inventory, Component title) { super(menu, inventory, title); }
 
@@ -38,7 +39,7 @@ public abstract class CreativeScreenMixin extends AbstractContainerScreen<Creati
     @Inject(method = "extractBackground", at = @At("TAIL"))
     private void elysium$frame(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a, CallbackInfo ci) {
         if (((CreativeModeInventoryScreen) (Object) this).isInventoryOpen()) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.withDefaultNamespace("container/slot"), leftPos + X - 1, topPos + Y - 1, 18, 18);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, elysium$PAGE, leftPos + X - 1, topPos + Y - 1, 34, 19, 18, 18, 256, 256); // the off hand's frame
         }
     }
 }
