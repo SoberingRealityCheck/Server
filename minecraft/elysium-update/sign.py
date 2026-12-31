@@ -72,13 +72,24 @@ def new_key():
     return public
 
 
+def ask_code(prompt):
+    """A code can also come in parts: of a paste with several lines the terminal keeps only the first."""
+    got = re.sub(r"\s", "", getpass.getpass(prompt))
+    while got and len(got) < 64:
+        more = re.sub(r"\s", "", getpass.getpass(f"That was {len(got)} of 64 characters. The rest, or just Enter to start over: "))
+        if not more:
+            return ""
+        got += more
+    return got.lower()
+
+
 def new_backup():
     public, seed = fresh("backup")
     code = seed.hex()
     print("\nThis is the backup code. It can sign without the passphrase, for the day this Mac or the passphrase is gone.\n")
-    print("    " + "\n    ".join(" ".join(code[i + j:i + j + 8] for j in range(0, 32, 8)) for i in (0, 32)))
+    print("    " + " ".join(code[i:i + 8] for i in range(0, 64, 8)))
     print("\nWrite it down on paper, or put it into a password manager that isn't only on this Mac.\nDon't put it in a chat, an email, a repo or a photo.\n")
-    while re.sub(r"\s", "", getpass.getpass("Type or paste it from there to check it (it stays hidden): ")).lower() != code:
+    while ask_code("Type or paste it from there to check it (it stays hidden): ") != code:
         print("That isn't the same code. Look again.")
     print("\033[3J\033[2J\033[H", end="", flush=True)
     print("The backup code is right, and gone from this screen. It isn't stored on this Mac.")
@@ -97,16 +108,26 @@ def save(keys):
 
 
 def setup():
-    if PUBLIC.exists():
-        sys.exit(f"There is a key already, in {HOME}. See --help for new-key and new-backup.")
     HOME.mkdir(mode=0o700, exist_ok=True)
     HOME.chmod(0o700)
     here = pathlib.Path(__file__).resolve()
+    if PUBLIC.exists():
+        print("There is a finished key already. It stays as it is.")
+        return finish(here)
+    if KEY.exists():
+        print("The setup was started before but not finished. It starts over: a passphrase or backup code from then no longer counts.")
     SETTINGS.write_text(json.dumps({"folder": str(here.parent)}))
-    save({"release": new_key(), "backup": new_backup()})
-    shutil.copy(here, HOME / "sign")
-    (HOME / "sign").chmod(0o700)
-    print(f"\nDone. For each release, run:   {str(HOME / 'sign').replace(str(pathlib.Path.home()), '~')}")
+    keys = {"release": new_key(), "backup": new_backup()}
+    PUBLIC.write_text("".join(keys[n] + "\n" for n in ("release", "backup")))
+    finish(here)
+
+
+def finish(here):
+    if not (HOME / "sign").exists():
+        shutil.copy(here, HOME / "sign")
+        (HOME / "sign").chmod(0o700)
+    save(publics())
+    print(f"\nSETUP FINISHED. For each release, run:   {str(HOME / 'sign').replace(str(pathlib.Path.home()), '~')}")
 
 
 def read(body):
@@ -184,8 +205,8 @@ def sign(backup):
     with tempfile.TemporaryDirectory(dir=HOME) as d:
         name, key = ("backup", None) if backup else ("release", KEY)
         if backup:
-            code = re.sub(r"\s", "", getpass.getpass("Backup code (it stays hidden), or Ctrl-C to stop: "))
-            if not re.fullmatch("[0-9a-fA-F]{64}", code):
+            code = ask_code("Backup code (it stays hidden), or Ctrl-C to stop: ")
+            if not re.fullmatch("[0-9a-f]{64}", code):
                 sys.exit("A backup code has 64 letters and digits. Not signed.")
             key = private_file(d, keys["backup"], bytes.fromhex(code))
         else:
@@ -228,4 +249,4 @@ if __name__ == "__main__":
     try:
         main()
     except (KeyboardInterrupt, EOFError):
-        sys.exit("\nStopped. Nothing was signed.")
+        sys.exit("\nStopped. THE SETUP IS NOT FINISHED: run it again." if sys.argv[1:] == ["setup"] else "\nStopped. Nothing was signed.")

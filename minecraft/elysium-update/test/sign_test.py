@@ -3,7 +3,7 @@
 
 usage: sign_test.py          needs ssh-keygen and Python's cryptography
 """
-import base64, hashlib, json, os, pathlib, pty, re, select, subprocess, sys, tempfile, time
+import base64, hashlib, json, os, pathlib, pty, re, select, signal, subprocess, sys, tempfile, time
 
 sys.dont_write_bytecode = True
 HERE = pathlib.Path(__file__).resolve().parent
@@ -27,6 +27,7 @@ def run(program, *args, answers=(), **env):
     """Answers are (what to wait for, what to type); a function gets the screen so far."""
     pid, tty = pty.fork()
     if pid == 0:
+        signal.signal(signal.SIGINT, signal.SIG_DFL)  # a shell in the background passes on that it is ignored
         os.environ.update(ELYSIUM_SIGN=str(home), **env)
         os.execvp(sys.executable, [sys.executable, str(program), *args])
     screen, seen, answers, end = "", 0, list(answers), time.time() + 60
@@ -44,10 +45,13 @@ def run(program, *args, answers=(), **env):
             if not part:
                 break
             screen += part.decode(errors="replace")
+    else:
+        os.kill(pid, signal.SIGKILL)
+        screen += "\n(killed after a minute)"
     return os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1]), screen
 
 
-code = lambda screen: "".join(re.findall(r"^    ((?:[0-9a-f]{8} ?){4})\r?$", screen, re.M)[-2:]).replace(" ", "")
+code = lambda screen: "".join(re.findall(r"^    ((?:[0-9a-f]{8} ?){8})\r?$", screen, re.M)[-1:]).replace(" ", "")
 new = [("Enter passphrase[^:]*: ", "four random pirate words"), ("again: ", "four random pirate words")]
 kept = {}
 
@@ -73,7 +77,9 @@ def by(body):
 
 
 now = int(time.time())
-status, screen = run(repo / "sign.py", "setup", answers=[("Enter passphrase[^:]*: ", ""), ("again: ", ""), *new, ("hidden\\): ", "not the code"), ("hidden\\): ", keep)])
+status, screen = run(repo / "sign.py", "setup", answers=[*new, ("hidden\\): ", "\x03")])
+check("stopped at the backup code, it says the setup isn't finished", status != 0 and "NOT FINISHED" in screen and not (repo / "keys.pub").exists(), screen)
+status, screen = run(repo / "sign.py", "setup", answers=[("Enter passphrase[^:]*: ", ""), ("again: ", ""), *new, ("hidden\\): ", "not the code"), ("start over: ", ""), ("hidden\\): ", lambda s: keep(s)[:40]), ("start over: ", lambda _: kept["code"][40:])])
 check("setup, after an empty passphrase and a mistyped code", status == 0 and len(kept.get("code", "")) == 64, screen)
 sign = home / "sign"
 check("only its owner can read the folder and the key", home.stat().st_mode & 0o077 == 0 and (home / "key").stat().st_mode & 0o077 == 0)
@@ -81,7 +87,10 @@ raw = bytes.fromhex(kept["code"])
 stored = b"".join(p.read_bytes() for top in (home, repo) for p in top.rglob("*") if p.is_file())
 check("the backup code is nowhere on the disk", raw not in stored and kept["code"].encode() not in stored and base64.b64encode(raw)[:40] not in stored)
 check("the key needs the passphrase", subprocess.run(["ssh-keygen", "-y", "-P", "", "-f", home / "key"], capture_output=True).returncode != 0)
-check("setup doesn't run twice", run(repo / "sign.py", "setup")[0] != 0)
+finished = (repo / "keys.pub").read_text(), (home / "key").read_bytes()
+(repo / "keys.pub").unlink()
+status, screen = run(repo / "sign.py", "setup")
+check("setup once more only brings the public keys back", status == 0 and finished == ((repo / "keys.pub").read_text(), (home / "key").read_bytes()), screen)
 
 passphrase = [("passphrase[^:]*: ", "four random pirate words")]
 body = write(now - 500, a="1", gone="1")
