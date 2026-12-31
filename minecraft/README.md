@@ -295,12 +295,17 @@ What else we change in the two cozy mods (Joy of Painting, Immersive Melodies):
 
 A small partner to Diagonal Fences (both sides):
 
-- Diagonal Fences only accepts fences with vanilla's five properties. Wilder Wild adds a sixth to every fence, the snow round
-  the post, so on its own the mod does nothing in our pack and says nothing about it. A mixin leaves that property out of the count.
-- The diagonal fences don't carry the snow property. That keeps them to 21,000 block states instead of 189,000.
+- Every fence joins diagonally, with no switch (Clay, 2026-12-30). Diagonal Fences alone only looks at fences a player places.
+  `Joining` goes over fences as their land loads (old and generated ones, chunks and 1:1 cubes) and at the end of any tick in
+  which one is set or has a neighbour change. Loading writes straight into the section and does not count as an edit.
+- A fence without a diagonal rail is the ordinary block, so it keeps the snow round its post. One with a rail has no snow property,
+  which keeps the diagonal fences to 21,000 block states instead of 189,000.
+- Diagonal Fences only accepts fences with vanilla's five properties. Wilder Wild adds a sixth to every fence, the snow, so on its
+  own the mod does nothing in our pack and says nothing about it. A mixin leaves that property out of the count.
 - With Diagonal Fences gone, saved diagonal fences load as the ordinary fence of the same wood. Never take both out at once.
 
-`build.sh` writes `overrides/mods/elysium_fences.jar`. `test/run.sh` checks standing fences, new ones and the removal.
+`build.sh` writes `overrides/mods/elysium_fences.jar`. `test/run.sh` checks standing fences, new ones and the removal in a flat
+world, `test/cubes.sh` the same on the 1:1 world's cubes.
 
 ### elysium-soundscape/
 

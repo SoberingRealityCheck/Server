@@ -3,7 +3,7 @@
   "id": "elysium_fences",
   "version": "${version}",
   "name": "Elysium Fences",
-  "description": "Makes Diagonal Fences accept the fences of a pack with Wilder Wild, and turns diagonal fences into ordinary ones if that mod is ever taken out.",
+  "description": "Makes every fence join diagonally, new, old or generated, with Diagonal Fences and Wilder Wild in the pack. Turns diagonal fences into ordinary ones if that mod is ever taken out.",
   "authors": ["Elysium pack"],
   "license": "MIT",
   "environment": "*",

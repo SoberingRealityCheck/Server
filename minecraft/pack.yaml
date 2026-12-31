@@ -323,8 +323,8 @@ mods:
   # walls of the rock, earth, slag and wood our mods add), built by
   # elysium-shapes/build.sh and shipped as overrides/mods/elysium_shapes.jar (both sides).
 
-  # Elysium Fences is NOT listed here either. It is our own mod (lets Diagonal Fences
-  # work beside Wilder Wild, and keeps its fences if that mod goes), built by
+  # Elysium Fences is NOT listed here either. It is our own mod (makes every fence join
+  # diagonally with Diagonal Fences, and keeps the fences if that mod goes), built by
   # elysium-fences/build.sh and shipped as overrides/mods/elysium_fences.jar (both sides).
 
   # Elysium Fauna is NOT listed here either. It is our own data-only mod
@@ -1220,9 +1220,9 @@ mods:
     env: both
     reason: >-
       Fences join diagonally, all 41 kinds in the pack. Clay's ask (2026-12-30).
-      Needs Puzzles Lib, Forge Config API Port and our elysium_fences. Fences
-      already standing stay as they are; sneak and use one with an empty hand
-      to switch it. Placed fences are saved as the mod's own blocks
+      Needs Puzzles Lib, Forge Config API Port and our elysium_fences. Every
+      fence joins, standing and generated ones too, with no switch. Joined
+      fences are saved as the mod's own blocks
       (diagonalfences:minecraft/oak_fence): if it is ever taken out, keep
       elysium_fences, which turns them into ordinary fences. Without both they
       load as air.

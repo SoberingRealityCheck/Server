@@ -72,6 +72,17 @@ public final class FencesTest implements ModInitializer {
 
     private static boolean joins(BlockState s, String side) { return s.toString().contains(side + "=true"); }
 
+    /** The end of a tick; none passes while the test runs. */
+    private void tick() { net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_LEVEL_TICK.invoker().onEndTick(level); }
+
+    /** Whether four oak fences going up from (x, 0) to (x + 3, 3) are joined corner to corner and nowhere else. */
+    private boolean stairs(int x) {
+        boolean ok = true;
+        for (int i = 0; i < 4; i++) ok &= diagonal(at(x + i, i), Blocks.OAK_FENCE) && joins(at(x + i, i), "south_east") == (i < 3) && joins(at(x + i, i), "north_west") == (i > 0)
+            && !joins(at(x + i, i), "north_east") && !joins(at(x + i, i), "south_west");
+        return ok;
+    }
+
     private static boolean plain(BlockState s, Block block) { return s.is(block); }
 
     private static boolean diagonal(BlockState s, Block block) {
@@ -82,40 +93,50 @@ public final class FencesTest implements ModInitializer {
     private void run(MinecraftServer server, String phase) {
         level = server.overworld();
         for (int cx = -1; cx <= 3; cx++) for (int cz = -1; cz <= 1; cz++) level.getChunk(cx, cz);
+        tick();
         Block oak = Blocks.OAK_FENCE;
         if (phase.equals("old")) {
             for (int x = 0; x < 60; x++) for (int z = 0; z < 12; z++) level.setBlock(new BlockPos(x, Y - 1, z), Blocks.STONE.defaultBlockState(), 3);
             for (int i = 0; i < 4; i++) place(oak, i, i);              // a staircase of posts
             for (int i = 0; i < 4; i++) place(oak, 8 + i, 0);           // a straight run
-            place(oak, 16, 0); place(oak, 17, 1);                       // two corners, one gets a new neighbour later
+            place(oak, 16, 0); place(oak, 15, 1);                       // two corners in two chunks
+            place(oak, 52, 6); place(oak, 53, 7); snow(52, 6, 3);       // two corners in snow
             place(oak, 20, 6); snow(20, 6, 3);                          // a post with snow round it
             check(name(0, 0).equals(oak.defaultBlockState().toString()), "a staircase starts unjoined");
         } else if (phase.equals("new")) {
-            for (int i = 0; i < 4; i++) check(at(i, i) == oak.defaultBlockState(), "standing post " + i + " unchanged: " + name(i, i));
-            for (int i = 0; i < 4; i++) check(plain(at(8 + i, 0), oak), "standing run unchanged: " + name(8 + i, 0));
-            level.setBlock(new BlockPos(1, Y, 0), Blocks.STONE.defaultBlockState(), 3);
-            level.setBlock(new BlockPos(1, Y, 0), Blocks.AIR.defaultBlockState(), 3);
-            check(plain(at(0, 0), oak) && plain(at(1, 1), oak), "still unchanged after a block beside them comes and goes: " + name(0, 0) + " " + name(1, 1));
-            place(oak, 18, 2);
-            check(at(17, 1) == oak.defaultBlockState() && diagonal(at(18, 2), oak), "building at a standing post's corner leaves that post alone: " + name(17, 1));
-            place(oak, 12, 0);
+            check(stairs(0), "standing posts join as their land loads: " + name(1, 1));
+            for (int i = 0; i < 4; i++) check(plain(at(8 + i, 0), oak), "standing run stays as it was: " + name(8 + i, 0));
+            check(joins(at(15, 1), "north_east") && joins(at(16, 0), "south_west"), "standing posts join across the edge of two chunks: " + name(16, 0));
+            check(at(20, 6).toString().contains("snow_layers=3"), "a standing post alone keeps its snow: " + name(20, 6));
+            check(joins(at(52, 6), "south_east"), "a snowy standing post with a diagonal neighbour joins: " + name(52, 6));
+
+            level.setBlock(new BlockPos(1, Y, 0), Blocks.STONE.defaultBlockState(), 3); tick();
+            check(!joins(at(0, 0), "south_east") && !joins(at(1, 1), "north_west"), "a block between two posts parts them: " + name(0, 0) + " " + name(1, 1));
+            level.setBlock(new BlockPos(1, Y, 0), Blocks.AIR.defaultBlockState(), 3); tick();
+            check(stairs(0), "and they join again when it is gone: " + name(0, 0));
+
+            place(oak, 21, 7); tick();
+            check(joins(at(20, 6), "south_east") && joins(at(21, 7), "north_west"), "a new fence joins a standing one: " + name(20, 6));
+            use(21, 7); tick();
+            check(joins(at(21, 7), "north_west"), "sneaking and using it with an empty hand changes nothing: " + name(21, 7));
+            place(oak, 12, 0); tick();
             check(at(11, 0).toString().contains("east=true") && at(12, 0).toString().contains("west=true"), "a new fence joins a standing one in a straight line: " + name(11, 0));
-            use(17, 1);
-            check(joins(at(17, 1), "south_east") && joins(at(18, 2), "north_west"), "sneak and use with an empty hand joins a standing post: " + name(17, 1));
-            use(17, 1);
-            check(at(17, 1) == oak.defaultBlockState() && !joins(at(18, 2), "north_west"), "and again parts it: " + name(17, 1));
-            check(at(20, 6).toString().contains("snow_layers=3"), "standing snowy post unchanged: " + name(20, 6));
-            use(20, 6);
-            check(diagonal(at(20, 6), oak), "a snowy post can be switched, and loses its snow: " + name(20, 6));
-            use(20, 6);
-            check(at(20, 6) == oak.defaultBlockState(), "and back, without snow: " + name(20, 6));
+
             for (int i = 0; i < 4; i++) place(oak, 24 + i, i);
-            for (int i = 0; i < 4; i++) check(diagonal(at(24 + i, i), oak) && (i == 3 || joins(at(24 + i, i), "south_east")) && (i == 0 || joins(at(24 + i, i), "north_west")), "new staircase joined: " + name(24 + i, i));
+            check(stairs(24), "a new staircase joins at once, without waiting for the end of the tick: " + name(25, 1));
+            tick();
+            check(stairs(24), "and stays joined");
+            for (int i = 0; i < 4; i++) level.setBlock(new BlockPos(44 + i, Y, i), oak.defaultBlockState(), 2);
+            tick();
+            check(stairs(44), "fences set by a command or a machine join: " + name(45, 1));
             for (int i = 0; i < 3; i++) place(oak, 32 + i, 0);
-            for (int i = 0; i < 3; i++) check(at(32 + i, 0).toString().contains("east=" + (i < 2)), "new straight run: " + name(32 + i, 0));
+            tick();
+            for (int i = 0; i < 3; i++) check(plain(at(32 + i, 0), oak) && at(32 + i, 0).toString().contains("east=" + (i < 2)), "a new straight run is made of ordinary fences: " + name(32 + i, 0));
+            snow(33, 0, 2); tick();
+            check(at(33, 0).toString().contains("snow_layers=2"), "which snow can lie round: " + name(33, 0));
             place(oak, 40, 0); place(oak, 41, 1);
-            level.destroyBlock(new BlockPos(41, Y, 1), false);
-            check(!joins(at(40, 0), "south_east"), "the rail goes when the diagonal neighbour is broken: " + name(40, 0));
+            level.destroyBlock(new BlockPos(41, Y, 1), false); tick();
+            check(at(40, 0) == oak.defaultBlockState(), "the rail goes when the diagonal neighbour is broken: " + name(40, 0));
             int drops = Block.getDrops(at(25, 1), level, new BlockPos(25, Y, 1), null).stream().filter(s -> s.is(oak.asItem())).mapToInt(ItemStack::getCount).sum();
             check(drops == 1 && at(25, 1).getBlock().asItem() == oak.asItem(), "a diagonal fence drops one ordinary fence");
             check(at(25, 1).is(net.minecraft.tags.BlockTags.WOODEN_FENCES) && at(25, 1).is(net.minecraft.tags.BlockTags.FENCES), "a diagonal fence is tagged as a fence");
@@ -132,15 +153,15 @@ public final class FencesTest implements ModInitializer {
                     continue;
                 }
                 per.merge(id.getNamespace(), 1, Integer::sum);
-                BlockPos a = new BlockPos(50, Y, 0), b = new BlockPos(51, Y, 1);
-                place(block, 50, 0); place(block, 51, 1);
-                if (!diagonal(at(50, 0), block) || !diagonal(at(51, 1), block)) check(false, id + " does not join: " + name(50, 0));
+                BlockPos a = new BlockPos(56, Y, 0), b = new BlockPos(57, Y, 1);
+                place(block, 56, 0); place(block, 57, 1);
+                if (!diagonal(at(56, 0), block) || !diagonal(at(57, 1), block)) check(false, id + " does not join: " + name(56, 0));
                 level.setBlock(a, Blocks.AIR.defaultBlockState(), 3); level.setBlock(b, Blocks.AIR.defaultBlockState(), 3);
             }
             System.out.println("fences: info with a diagonal form " + per + ", without " + missing + "; added states " + states + " of " + Block.BLOCK_STATE_REGISTRY.size());
         } else {
             for (int i = 0; i < 4; i++) check(plain(at(24 + i, i), oak), "diagonal fence came back as an ordinary one: " + name(24 + i, i));
-            check(plain(at(17, 1), oak) && plain(at(18, 2), oak) && plain(at(0, 0), oak) && plain(at(8, 0), oak) && plain(at(32, 0), oak), "all others still there");
+            check(plain(at(16, 0), oak) && plain(at(21, 7), oak) && plain(at(0, 0), oak) && plain(at(8, 0), oak) && plain(at(32, 0), oak), "all others still there");
         }
     }
 }
