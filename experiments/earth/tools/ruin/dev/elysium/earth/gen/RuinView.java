@@ -80,6 +80,7 @@ final class RuinView {
             case "umrith" -> new Umrith(0, 0, own, gloom, noise, decay, swells(noise), 1.1 * seed, java.util.Map.of("minecraft:horse", 5));
             case "wagoncity" -> new WagonCity(0, 0, own, gloom, noise, decay, swells(noise), java.util.Map.of("minecraft:horse", 5));
             case "battour" -> new Battour(0, 0, own, gloom, noise, decay, bank(noise), wetBank(noise), coastWay(noise));
+            case "leveecity" -> new LeveeCity(0, 0, own, gloom, noise, decay, bank(noise), wetBank(noise));
             case "saltcity" -> new SaltCity(0, 0, own, gloom, noise, decay, rise(noise), java.util.Map.of("minecraft:horse", 1));
             case "dig" -> new Dig(0, 0, own, Boolean.getBoolean("open"), noise, decay, (x, z) -> 0.35 * swells(noise).applyAsDouble(x, z));
             default -> new Castle(0, 0, own, gloom, noise, decay, hill(noise));

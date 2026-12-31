@@ -25,7 +25,7 @@ import net.minecraft.world.level.chunk.LevelChunkSection;
  * The capitals of the after age's kingdoms, one of each in a world. Each has a seat in the real country
  * (data/capitals.json); the seed picks the place among the best about it, heights for one, feet of mesas for another and a slope down to the sea for a third, on the coarse map, clear of towns,
  * highways, castles and all else, and where nobody had been before there were capitals. So far {@link Almenar} is built, as a castle
- * alone, and {@link Tinahar}, {@link Mananthal}, {@link Kigume}, {@link Gatsaga}, {@link Pleyamar}, {@link Tealloch} and {@link Umrith} with the whole of their cities about them, {@link JarCity}, {@link FlowerCity}, {@link TwinCity}, {@link SaltCity}, {@link FanCity}, {@link HearthCity} and {@link WagonCity}.
+ * alone, and {@link Tinahar}, {@link Mananthal}, {@link Kigume}, {@link Gatsaga}, {@link Pleyamar}, {@link Tealloch}, {@link Umrith} and {@link Battour} with the whole of their cities about them, {@link JarCity}, {@link FlowerCity}, {@link TwinCity}, {@link SaltCity}, {@link FanCity}, {@link HearthCity} and {@link WagonCity}.
  *
  * <p>One can also be asked for, to be looked at: -Delysium.earth.capitals=x,z,seed;x,z,seed,tinahar
  */
@@ -116,6 +116,7 @@ public final class EarthCapitals implements Built {
         if (m.room == 0) return true;
         Land.Sample s = samples.get();
         if (m.on.equals("shore")) return bay(COARSE, x, z)[0] >= m.strong && slope(m, x, z, bay(COARSE, x, z)[1]);
+        if (m.on.equals("river")) return bank(COARSE, x, z)[0] >= m.strong && slope(m, x, z, bank(COARSE, x, z)[1]);
         land.at(COARSE, x, z, s);
         double here = s.ground, all = 0;
         for (int k = 0; k < 24; k++) {
@@ -150,7 +151,7 @@ public final class EarthCapitals implements Built {
         return all >= m.room;
     }
 
-    private double worth(Realm m, int level, int x, int z) { return switch (m.on) { case "foot" -> foot(level, x, z); case "shore" -> bay(level, x, z)[0]; default -> strength.at(level, x, z); }; }
+    private double worth(Realm m, int level, int x, int z) { return switch (m.on) { case "foot" -> foot(level, x, z); case "shore" -> bay(level, x, z)[0]; case "river" -> bank(level, x, z)[0]; default -> strength.at(level, x, z); }; }
 
     /**
      * How good a place is that looks down on open water: how far the land rises behind it, less how uneven that is. The water has to
@@ -186,6 +187,34 @@ public final class EarthCapitals implements Built {
             // And dry to either hand.
             for (int side = -1; side <= 1 && open; side += 2) { land.at(level, x - side * 150 * w - 60 * c, z + side * 150 * c - 60 * w, s); open = Double.isNaN(s.water); }
             if (open && rise - 2 * uneven > best) { best = rise - 2 * uneven; way = k * Math.PI / 8; }
+        }
+        return new double[]{best, way};
+    }
+
+    /**
+     * How good a place is on the flat bank of a great river, which has to begin between 90 and 150 blocks away and be 150 across: the
+     * flatter behind it the better. With it the way to the water; below zero where there is none.
+     */
+    double[] bank(int level, int x, int z) {
+        Land.Sample s = samples.get();
+        double[] none = {-1, 0};
+        land.at(level, x, z, s);
+        if (!Double.isNaN(s.water)) return none;
+        double here = s.ground, best = -1, way = 0;
+        for (int k = 0; k < 16; k++) {
+            double c = Math.cos(k * Math.PI / 8), w = Math.sin(k * Math.PI / 8), uneven = 0, stands = 0;
+            land.at(level, x + 90 * c, z + 90 * w, s);
+            if (!Double.isNaN(s.water)) continue;
+            boolean open = true;
+            for (int d : new int[]{150, 200, 250, 300}) { land.at(level, x + d * c, z + d * w, s); open &= !Double.isNaN(s.water); stands = s.water; if (!open) break; }
+            if (!open || here < stands + 1.5 || here > stands + 18) continue;
+            for (int side = -2; side <= 2 && open; side++) for (int d = 60; d <= 300 && open; d += 60) {
+                double e = 0.45 * side;
+                land.at(level, x - d * Math.cos(k * Math.PI / 8 + e), z - d * Math.sin(k * Math.PI / 8 + e), s);
+                open = Double.isNaN(s.water);
+                uneven = Math.max(uneven, Math.abs(s.ground - here));
+            }
+            if (open && 20 - uneven > best) { best = 20 - uneven; way = k * Math.PI / 8; }
         }
         return new double[]{best, way};
     }
@@ -258,6 +287,7 @@ public final class EarthCapitals implements Built {
                 case "pleyamar" -> new FanCity(s.x, s.z, s.seed, 0, noise, decay, ground(level), water(level));
                 case "tealloch" -> new HearthCity(s.x, s.z, s.seed, 0, noise, decay, ground(level));
                 case "umrith" -> new WagonCity(s.x, s.z, s.seed, 0, noise, decay, ground(level), mounts);
+                case "battour" -> new LeveeCity(s.x, s.z, s.seed, 0, noise, decay, ground(level), water(level));
                 default -> throw new IllegalStateException("no capital " + s.of);
             };
             if (close) System.out.println("[capitals] " + s.x + " " + one.base + " " + s.z + " " + one.plan());
