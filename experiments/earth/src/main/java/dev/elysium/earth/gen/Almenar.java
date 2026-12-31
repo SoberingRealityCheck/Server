@@ -658,10 +658,8 @@ final class Almenar extends Ruin {
             for (int k = 0; k < 9; k++) { double ex = dx + k % 3 - 1, ez = dz + k / 3 - 1; edge |= Math.hypot(ex, ez) > fence(Math.atan2(ez, ex)); }
             int y = dug(px, pz) + 1;
             if (edge) {
-                // Higher where the hay lies: an elk would climb it and step over.
-                boolean post = noise.hash(px, pz, 641) < 0.16 || Math.abs(Math.IEEEremainder(a - penWay - Math.PI, 2 * Math.PI)) < 1.25;
-                pile.put(px, y, pz, RAIL);
-                if (post) pile.put(px, y + 1, pz, RAIL);
+                // Two high all round: an elk on the hay would step over one.
+                pile.put(px, y, pz, RAIL); pile.put(px, y + 1, pz, RAIL);
                 // In a straight stretch only, so that it closes.
                 Direction side = out.getClockWise();
                 boolean straight = Math.abs(Math.IEEEremainder(a - penWay, 2 * Math.PI)) < 0.7;
@@ -670,14 +668,13 @@ final class Almenar extends Ruin {
             }
         }
         if (gate != null) { pile.put(gate[0], gate[1], gate[2], named("spruce_fence_gate").setValue(BlockStateProperties.HORIZONTAL_FACING, out)); pile.put(gate[0], gate[1] + 1, gate[2], AIR); }
-        // Hay heaped against the far side, under a bit of roof, and water.
+        // Hay heaped against the far side, one high, and water.
         double back = penWay + Math.PI;
         for (int k = -2; k <= 2; k++) {
             double a = back + k * 0.36;
             int px = (int) Math.floor(penX + (pen - 2.3) * Math.cos(a)), pz = (int) Math.floor(penZ + (pen - 2.3) * Math.sin(a)), y = dug(px, pz) + 1;
             if (k == 2) { pile.put(px, y, pz, Blocks.WATER_CAULDRON.defaultBlockState().setValue(BlockStateProperties.LEVEL_CAULDRON, 3)); continue; }
             pile.put(px, y, pz, named("hay_block").setValue(BlockStateProperties.AXIS, r.nextBoolean() ? Direction.Axis.X : Direction.Axis.Z));
-            if (r.nextInt(3) == 0) pile.put(px, y + 1, pz, named("hay_block"));
         }
         // Whichever of them is most at home here.
         String kind = mounts.entrySet().stream().max(Map.Entry.<String, Integer>comparingByValue().thenComparing(Map.Entry.comparingByKey())).orElseThrow().getKey();

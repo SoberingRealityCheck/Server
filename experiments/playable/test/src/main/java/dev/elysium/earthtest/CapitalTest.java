@@ -85,10 +85,10 @@ public final class CapitalTest extends GearTest {
             BlockPos camp = boxes.get(lower ? 0 : 1), lamp = boxes.get(lower ? 1 : 0);
             section("the camp", () -> {
                 goTo(camp.above(6));
-                ticks(600);
+                ticks(1200);
                 Map<String, Integer> who = new TreeMap<>();
-                on(() -> { for (Mob m : level().getEntitiesOfClass(Mob.class, new AABB(camp).inflate(16))) who.merge(kind(m) + " " + m.blockPosition().subtract(camp).toShortString() + (m.isPersistenceRequired() ? " kept" : ""), 1, Integer::sum); return null; });
-                check("animals in the pen", who.keySet().stream().anyMatch(k -> k.endsWith("kept")), who);
+                on(() -> { for (Mob m : level().getEntitiesOfClass(Mob.class, new AABB(camp).inflate(24))) who.merge(kind(m) + " " + m.blockPosition().subtract(camp).toShortString() + (m.isPersistenceRequired() ? " kept" : "") + (m.isVehicle() ? " ridden" : ""), 1, Integer::sum); return null; });
+                check("animals in the pen", who.keySet().stream().anyMatch(k -> k.contains("elk") && k.endsWith("kept")), who);
                 log("   camp box " + on(() -> level().getBlockEntity(camp).saveWithoutMetadata(level().registryAccess())));
                 log("   lamp box " + on(() -> level().getBlockState(lamp) + " " + (level().getBlockEntity(lamp) == null ? null : level().getBlockEntity(lamp).saveWithoutMetadata(level().registryAccess()))));
             });
