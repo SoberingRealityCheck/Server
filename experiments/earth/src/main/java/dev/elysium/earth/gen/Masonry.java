@@ -28,6 +28,9 @@ final class Masonry {
 
     Masonry(int base) { this.base = base; highest = base; }
 
+    /** How high water stands in a column, or NOTHING; null where there is none anywhere. Rooms below it are full of it. */
+    IntBinaryOperator water;
+
     void put(int x, int y, int z, BlockState state) { at.put(BlockPos.asLong(x, y - base, z), state); }
     BlockState get(int x, int y, int z) { return at.get(BlockPos.asLong(x, y - base, z)); }
 
@@ -76,7 +79,9 @@ final class Masonry {
         Mend.all(low[0], low[1], low[2], high[0], high[1], high[2], 12, 3, s -> !s.isSolidRender(), (px, py, pz) -> {
             BlockState state = get(px, py, pz);
             if (state != null) return state;
-            return py <= land[(pz - z0) * wide + px - x0] ? null : AIR;
+            // A piece of its own may be joined to by way of ground beyond it.
+            boolean known = px >= x0 && px < x0 + wide && pz >= z0 && (pz - z0) * wide + px - x0 < land.length;
+            return py <= (known ? land[(pz - z0) * wide + px - x0] : ground.applyAsInt(px, pz)) ? null : AIR;
         }, this::put);
         sweep((px, pz) -> land[(pz - z0) * wide + px - x0]);
         return sorted();
@@ -88,6 +93,7 @@ final class Masonry {
         for (var e : at.long2ObjectEntrySet()) {
             int x = BlockPos.getX(e.getLongKey()), y = BlockPos.getY(e.getLongKey()) + base, z = BlockPos.getZ(e.getLongKey());
             BlockState state = e.getValue();
+            if (water != null && state.isAir() && y <= water.applyAsInt(x, z)) state = Blocks.WATER.defaultBlockState();
             cubes.computeIfAbsent(BlockPos.asLong(x >> 4, y >> 4, z >> 4), k -> new ArrayList<>()).add(new GateHall.Block(x, y, z, state));
             if (state.isAir()) continue;
             highest = Math.max(highest, y);
@@ -134,6 +140,8 @@ final class Masonry {
             for (GateHall.Block b : cube.getValue()) {
                 int vx = Math.floorDiv(b.x() - x0, v), vy = Math.floorDiv(b.y() - y0, v), vz = Math.floorDiv(b.z() - z0, v);
                 if (vx < 0 || vz < 0 || vy < 0 || vx > 15 || vz > 15 || vy >= height || b.state().isAir() || b.state().is(Blocks.VINE)) continue;
+                // Dry grass and dead bushes would each look like a whole block from afar.
+                if (level > 0 && b.state().canBeReplaced() && b.state().getFluidState().isEmpty() && !b.state().is(Blocks.SNOW)) continue;
                 int key = (vy * 16 + vz) * 16 + vx;
                 full.computeIfAbsent(key, k -> new int[1])[0]++;
                 seen.putIfAbsent(key, b.state());

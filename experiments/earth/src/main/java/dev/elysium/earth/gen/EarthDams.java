@@ -240,7 +240,7 @@ public final class EarthDams implements Built {
         s0 = Math.max(s0, middleAt - MOST / 2.0); s1 = Math.min(s1, middleAt + MOST / 2.0);
         if (high >= HELD && s1 - s0 >= 80 && world.unbuilt(cx, cz)) {
             long own = seed ^ (cx * 0x9E3779B97F4A7C15L + cz * 0xC2B2AE3D27D4EB4FL);
-            keep = DamKeep.on(crest, s0, s1, own, EarthCastles.gloom(own, world.dark(cx, cz)), noise, world.decay(cx, cz), (px, pz) -> world.land(1, px, pz));
+            keep = DamKeep.on(crest, s0, s1, own, EarthCastles.gloom(own, world.dark(cx, cz)), noise, world.decay(cx, cz), (px, pz) -> world.land(1, px, pz)).of(world.whose(cx, cz), world.rival(cx, cz));
             System.out.println("[dams] " + cx + " " + (int) level + " " + cz + " high " + high + " steep " + (int) (100 * steep) + " " + keep.plan());
         }
         int x0 = Integer.MAX_VALUE, z0 = x0, x1 = Integer.MIN_VALUE, z1 = x1;

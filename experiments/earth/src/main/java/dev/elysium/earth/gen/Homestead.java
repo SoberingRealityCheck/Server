@@ -97,6 +97,8 @@ final class Homestead extends Ruin {
         return near(cx, cz) > 0.6 && near(cx, cz) < 14 && Math.hypot(dx, dz) < WIDE - 7 && (u < 0 || w > 2.2);
     }
 
+    /** One small flag by the way in, at some of them. */
+    @Override protected List<int[]> flagged() { return noise.hash(x, z, 773) < 0.45 ? beside(new double[]{x + 19 * Math.cos(toward), z + 19 * Math.sin(toward)}, new double[]{x, z}, 0, 4).subList(0, 1) : List.of(); }
     @Override int[] approach() { return new int[]{(int) (x + 26 * Math.cos(toward)), (int) (z + 26 * Math.sin(toward))}; }
     @Override java.util.Map<String, int[]> landmarks() {
         var marks = new java.util.LinkedHashMap<String, int[]>();
@@ -114,6 +116,7 @@ final class Homestead extends Ruin {
         if (well != null) well(pile);
         Trades.dress(this, pile, r, houses.get(0), r.nextInt(3) == 0);
         ivy(pile, r);
+        flags(pile);
         return pile.finish(this::dug);
     }
 

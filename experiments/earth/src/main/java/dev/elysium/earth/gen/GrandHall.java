@@ -84,6 +84,7 @@ final class GrandHall extends Ruin {
     @Override String plan() { return "grand hall gloom " + (int) (100 * gloom) + " length " + length + " nave " + nave + " aisle " + aisle + " bay " + bay + " high " + high + " along " + (alongX ? "x" : "z") + " front " + front; }
 
     private int[] place(int u, int y, int w) { return alongX ? new int[]{x + front * u, y, z + w} : new int[]{x + w, y, z + front * u}; }
+    @Override protected java.util.List<int[]> flagged() { int[] p = place(-length - 20, 0, 0); return beside(new double[]{p[0] + 0.5, p[2] + 0.5}, new double[]{x + 0.5, z + 0.5}, 0, 5); }
     @Override int[] approach() { int[] p = place(-length - 24, 0, 0); return new int[]{p[0], p[2]}; }
     @Override java.util.Map<String, int[]> landmarks() { return java.util.Map.of("nave", place(-length + 5, base + 1, 0), "round end", place(length - 6, base + 1, 0), "aisle", place(-length / 2, base + 1, (fallW > 0 ? -1 : 1) * (nave + 2 + aisle / 2))); }
 
@@ -216,6 +217,15 @@ final class GrandHall extends Ruin {
         }
         altar(pile, r);
         ivy(pile, r);
+        flags(pile);
+        // A cloth to either side of the door.
+        RandomSource cloths = RandomSource.create(seed ^ 0x434C4F5448L);
+        int[] from = place(0, 0, 0), to = place(-length, 0, 0);
+        double looks = Math.atan2(to[2] - from[2], to[0] - from[0]);
+        for (int side = -1; side <= 1; side += 2) {
+            int[] at = place(-length, 0, side * (nave - 1));
+            hang(pile, cloths, at[0] + 0.5, at[2] + 0.5, looks, base + low + 1, 1.4, low - 3);
+        }
         return pile.finish(this::dug);
     }
 

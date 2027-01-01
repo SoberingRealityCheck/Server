@@ -712,7 +712,7 @@ final class Almenar extends Ruin {
             tag.put("pigeons", birds);
             pile.tag(hx, y + 2, hz, tag);
         }
-        CompoundTag letter = new CompoundTag(), more = new CompoundTag(), to = new CompoundTag(), seeds = item("wheat_seeds"), barrel = new CompoundTag();
+        CompoundTag letter = new CompoundTag(), more = new CompoundTag(), to = new CompoundTag(), seeds = Guards.item("wheat_seeds"), barrel = new CompoundTag();
         letter.putString("id", "envelope:sealed_letter"); letter.putInt("count", 1);
         to.putString("type", "block"); to.putString("id", "Lamp");
         more.put("envelope:mail_address_tag", to);
@@ -744,8 +744,8 @@ final class Almenar extends Ruin {
 
     // Those who still keep it -------------------------------------------------------------------
 
-    private static final int BLUE = 0x2F5BE0;
-    private static final String[][] PARTS = {{"head", "helmet"}, {"chest", "chestplate"}, {"legs", "leggings"}, {"feet", "boots"}};
+    /** The lamp over the fires below it, gold on blue. */
+    private static final Guards.Colors BLUE = new Guards.Colors(0x2F5BE0, "gold", "rib", "blue", "circle", "yellow", "triangles_bottom", "yellow");
 
     private enum Keeper { LAMPLIGHTER, ARCHER, WATCHER, CAPTAIN, GIANT }
     /** One sort that a spawner may send. */
@@ -784,42 +784,30 @@ final class Almenar extends Ruin {
     private int[] about(double angle, double d, double s) { return new int[]{(int) Math.floor(x + 0.5 + s * leanX + d * Math.cos(angle)), (int) Math.floor(z + 0.5 + s * leanZ + d * Math.sin(angle))}; }
 
     private static void keepers(Masonry pile, int[] at, int y, int all, int atOnce, List<Post> posts) {
-        CompoundTag tag = dev.elysium.atlas.site.StationSpawners.tag("stray", all, atOnce, "elysium_atlas:spawners/gate");
-        tag.putString("id", "minecraft:trial_spawner");
-        net.minecraft.nbt.ListTag choices = new net.minecraft.nbt.ListTag();
-        for (Post p : posts) {
-            CompoundTag choice = new CompoundTag(), data = new CompoundTag(), who = keeper(p.who);
-            data.put("entity", who);
-            choice.putInt("weight", p.weight);
-            choice.put("data", data);
-            choices.add(choice);
-        }
-        for (String config : new String[]{"normal_config", "ominous_config"}) tag.getCompoundOrEmpty(config).put("spawn_potentials", choices.copy());
-        pile.put(at[0], y, at[1], Blocks.TRIAL_SPAWNER.defaultBlockState());
-        pile.tag(at[0], y, at[1], tag);
+        Guards.spawner(pile, at, y, all, atOnce, "stray", posts.stream().map(p -> new Guards.Post(keeper(p.who), p.weight)).toList());
     }
 
     /** A stray dressed for its post. All have something on their heads, or the day would burn them. None of it is dropped. */
     private static CompoundTag keeper(Keeper who) {
         CompoundTag one = new CompoundTag(), worn = new CompoundTag(), none = new CompoundTag();
         one.putString("id", "minecraft:stray");
-        for (String[] part : PARTS) {
+        for (String[] part : Guards.PARTS) {
             boolean head = part[0].equals("head");
             switch (who) {
-                case LAMPLIGHTER -> { if (head || part[0].equals("legs")) worn.put(part[0], armor(head ? "chainmail" : "leather", part, null)); }
-                case ARCHER, WATCHER -> worn.put(part[0], armor("chainmail", part, null));
-                case CAPTAIN -> worn.put(part[0], head ? banner() : armor("iron", part, "matcha:steel"));
-                case GIANT -> worn.put(part[0], armor(head ? "diamond" : "iron", part, head || part[0].equals("chest") ? null : "matcha:steel"));
+                case LAMPLIGHTER -> { if (head || part[0].equals("legs")) worn.put(part[0], Guards.armor(BLUE, head ? "chainmail" : "leather", part, null)); }
+                case ARCHER, WATCHER -> worn.put(part[0], Guards.armor(BLUE, "chainmail", part, null));
+                case CAPTAIN -> worn.put(part[0], head ? Guards.banner(BLUE) : Guards.armor(BLUE, "iron", part, "matcha:steel"));
+                case GIANT -> worn.put(part[0], Guards.armor(BLUE, head ? "diamond" : "iron", part, head || part[0].equals("chest") ? null : "matcha:steel"));
             }
         }
-        worn.put("mainhand", item(switch (who) { case LAMPLIGHTER -> "torch"; case ARCHER, WATCHER -> "bow"; case CAPTAIN -> "iron_sword"; case GIANT -> "iron_axe"; }));
-        if (who == Keeper.CAPTAIN) worn.put("offhand", item("lantern"));
+        worn.put("mainhand", Guards.item(switch (who) { case LAMPLIGHTER -> "torch"; case ARCHER, WATCHER -> "bow"; case CAPTAIN -> "iron_sword"; case GIANT -> "iron_axe"; }));
+        if (who == Keeper.CAPTAIN) worn.put("offhand", Guards.item("lantern"));
         for (String slot : worn.keySet()) none.putFloat(slot, 0);
         if (who == Keeper.WATCHER && BuiltInRegistries.ITEM.containsKey(GLIDER)) {
             // Knocked off the ledge, it sails down. Now and then the glider can be had.
-            CompoundTag glider = item("glider"), dye = new CompoundTag(), sail = new CompoundTag();
+            CompoundTag glider = Guards.item("glider"), dye = new CompoundTag(), sail = new CompoundTag();
             glider.putString("id", GLIDER.toString());
-            dye.putInt("minecraft:dyed_color", BLUE);
+            dye.putInt("minecraft:dyed_color", BLUE.dye());
             glider.put("components", dye);
             worn.put("offhand", glider);
             none.putFloat("offhand", 0.15f);
@@ -831,54 +819,9 @@ final class Almenar extends Ruin {
         one.put("equipment", worn);
         one.put("drop_chances", none);
         // The lamplighters go down in a blow or two. The giant is slow, and takes three times as many as a stray.
-        if (who == Keeper.LAMPLIGHTER) strong(one, 10, null);
-        if (who == Keeper.GIANT) strong(one, 60, new double[]{1.5, 0.6, 0.2});
+        if (who == Keeper.LAMPLIGHTER) Guards.strong(one, 10, null);
+        if (who == Keeper.GIANT) Guards.strong(one, 60, new double[]{1.5, 0.6, 0.2});
         return one;
-    }
-
-    private static void strong(CompoundTag one, float health, double[] build) {
-        net.minecraft.nbt.ListTag all = new net.minecraft.nbt.ListTag();
-        all.add(attribute("max_health", health));
-        if (build != null) { all.add(attribute("scale", build[0])); all.add(attribute("knockback_resistance", build[1])); all.add(attribute("movement_speed", build[2])); }
-        one.put("attributes", all);
-        one.putFloat("Health", health);
-    }
-    private static CompoundTag attribute(String of, double base) {
-        CompoundTag a = new CompoundTag();
-        a.putString("id", "minecraft:" + of);
-        a.putDouble("base", base);
-        return a;
-    }
-
-    private static CompoundTag item(String name) {
-        CompoundTag item = new CompoundTag();
-        item.putString("id", "minecraft:" + name);
-        item.putInt("count", 1);
-        return item;
-    }
-
-    /** A piece in the kingdom's blue, trimmed with gold. Matcha's own metals are vanilla's pieces that look different when worn. */
-    private static CompoundTag armor(String of, String[] part, String look) {
-        CompoundTag item = item(of + "_" + part[1]), more = new CompoundTag(), trim = new CompoundTag();
-        more.putInt("minecraft:dyed_color", BLUE);
-        trim.putString("material", "minecraft:gold"); trim.putString("pattern", "minecraft:rib");
-        more.put("minecraft:trim", trim);
-        if (look != null) { CompoundTag worn = new CompoundTag(); worn.putString("slot", part[0]); worn.putString("asset_id", look); more.put("minecraft:equippable", worn); }
-        item.put("components", more);
-        return item;
-    }
-
-    /** The lamp over the fires below it, gold on blue. */
-    private static net.minecraft.nbt.ListTag signs() {
-        net.minecraft.nbt.ListTag signs = new net.minecraft.nbt.ListTag();
-        for (String of : new String[]{"circle", "triangles_bottom"}) { CompoundTag sign = new CompoundTag(); sign.putString("pattern", "minecraft:" + of); sign.putString("color", "yellow"); signs.add(sign); }
-        return signs;
-    }
-    private static CompoundTag banner() {
-        CompoundTag item = item("blue_banner"), more = new CompoundTag();
-        more.put("minecraft:banner_patterns", signs());
-        item.put("components", more);
-        return item;
     }
 
     // Time --------------------------------------------------------------------------------------

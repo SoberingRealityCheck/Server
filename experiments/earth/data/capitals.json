@@ -1,4 +1,17 @@
 {
-  "about": "Capitals of the after age's kingdoms: one of each in a world, at the best place for it within reach blocks of its seat (longitude, latitude). The world's seed picks among the best. strong is how far the land must fall away about it, on the whole; off is how far it keeps from castles.",
-  "almenar": {"seat": [-105.99, 38.53], "reach": 12000, "strong": 26, "off": 1300}
+  "about": "Capitals of the after age's kingdoms: one of each in a world, at the best place for it within reach blocks of its seat (longitude, latitude). The world's seed picks among the best. on is the kind of place: a height, the foot of one, or the shore below one. strong is how good it must be: for a height, how far the land must fall away about it on the whole; for a foot, how far it must rise on one side; for a shore, how far it must rise behind. off is how far it keeps from castles, tries how many places are looked at, and room, for those with a whole city about them, how far easy dry ground must reach on the whole.",
+  "almenar": {"seat": [-105.99, 38.53], "reach": 12000, "on": "height", "strong": 26, "off": 1300, "tries": 90},
+  "tinahar": {"seat": [-108.2, 32.3], "reach": 24000, "on": "foot", "strong": 17, "room": 190, "off": 1300, "tries": 300},
+  "mananthal": {"seat": [-98.35, 29.85], "reach": 26000, "on": "foot", "strong": 5, "room": 312, "off": 1300, "tries": 300},
+  "kigume": {"seat": [-122.6, 46.55], "reach": 30000, "on": "foot", "strong": 5, "room": 316, "off": 1300, "tries": 300},
+  "gatsaga": {"seat": [-113.6, 40.75], "reach": 32000, "on": "foot", "strong": 4, "room": 318, "off": 1300, "tries": 300},
+  "pleyamar": {"seat": [-122.2, 38.05], "reach": 40000, "on": "shore", "strong": 28, "room": 230, "off": 1300, "tries": 900},
+  "tealloch": {"seat": [-114.75, 51.05], "reach": 34000, "on": "foot", "strong": 5, "room": 308, "off": 1300, "tries": 400},
+  "umrith": {"seat": [-100.4, 44.4], "reach": 34000, "on": "foot", "strong": 3, "room": 312, "off": 1300, "tries": 400},
+  "battour": {"seat": [-90.9, 32.35], "reach": 60000, "on": "river", "strong": 8, "room": 230, "off": 1300, "tries": 1200},
+  "kuparsaar": {"seat": [-86.6, 45.3], "reach": 70000, "on": "lake", "strong": 7, "room": 230, "off": 1300, "tries": 1200},
+  "bielden": {"seat": [-81.1, 37.8], "reach": 34000, "on": "foot", "strong": 3, "room": 215, "off": 1300, "tries": 900},
+  "veillaye": {"seat": [-73.97, 41.35], "reach": 34000, "on": "foot", "strong": 3, "room": 300, "off": 1300, "tries": 900},
+  "boukane": {"seat": [-77.0, 20.3], "reach": 70000, "on": "haven", "strong": 7, "room": 230, "off": 1300, "tries": 1200},
+  "azogar": {"seat": [-101.3, 21.0], "reach": 34000, "on": "foot", "strong": 3, "room": 290, "off": 1300, "tries": 900}
 }

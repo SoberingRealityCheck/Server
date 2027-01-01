@@ -378,6 +378,8 @@ final class Castle extends Ruin {
         greatTower(pile, r);
         deadTrees(pile, r);
         ivy(pile, r);
+        flags(pile);
+        hangings(pile);
         return pile.finish(this::dug);
     }
 
@@ -766,9 +768,27 @@ final class Castle extends Ruin {
         }
     }
 
+    /** Cloths on the two towers of the gate and round the great tower. */
+    private void hangings(Masonry pile) {
+        RandomSource r = RandomSource.create(seed ^ 0x434C4F5448L);
+        double toward = Math.atan2(gateZ - keepZ, gateX - keepX);
+        for (int side = -1; side <= 1; side += 2) hang(pile, r, gateX + 3 * Math.cos(out) - side * 10 * Math.sin(out), gateZ + 3 * Math.sin(out) + side * 10 * Math.cos(out), out, threshold + 18, 2.4, 13);
+        int top = base + floors[2] - 1, length = Math.min(24, floors[2] - floors[1] + 2);
+        for (int i = 0; i < 3; i++) {
+            double a = toward + i * 2 * Math.PI / 3;
+            hang(pile, r, keepX + keep * Math.cos(a), keepZ + keep * Math.sin(a), a, top, 3.4, length);
+        }
+    }
+
     /** Which way the gate looks, in radians. */
     double looks() { return out; }
 
+    @Override protected List<int[]> flagged() {
+        double c = Math.cos(out), s = Math.sin(out);
+        List<int[]> all = new java.util.ArrayList<>(beside(new double[]{gateX + 22 * c, gateZ + 22 * s}, new double[]{gateX, gateZ}, 0, 5));
+        all.addAll(beside(new double[]{gateX - 15 * c, gateZ - 15 * s}, new double[]{gateX - 30 * c, gateZ - 30 * s}, 0, 5));
+        return all;
+    }
     @Override int[] approach() { return new int[]{(int) Math.floor(gateX + 34 * Math.cos(out)), (int) Math.floor(gateZ + 34 * Math.sin(out))}; }
 
     @Override java.util.Map<String, int[]> landmarks() {

@@ -40,8 +40,13 @@ public final class EarthPower implements Built {
         boolean free(int x, int z);
         boolean clear(int x, int z);
         boolean older(int x, int z, int reach);
+        /** Whose land it is, and who else laid claim to it, where that is to be seen. */
+        Kingdom whose(int x, int z);
+        Kingdom rival(int x, int z);
         /** Whether nothing of the after age stands there. */
         boolean unbuilt(int x, int z);
+        /** Turbines the map does not have, in a box: those about a capital. */
+        default List<int[]> more(int x0, int z0, int x1, int z1) { return List.of(); }
     }
 
     private static final int CELL = 1024, FARTHEST = 3, REACH = 260;
@@ -102,6 +107,9 @@ public final class EarthPower implements Built {
     /** How hard the ages were on a place: some farms fared well, others hardly stand. */
     private double worn(double x, double z) { return 0.6 * noise.even(x, z, 7000, 520) + 0.4 * noise.even(x, z, 900, 521); }
 
+    /** The way the wind mostly comes from. */
+    static double wind(Noise noise, double x, double z) { return 1.4 * noise.at(x, z, 60_000, 522) + 0.35 * noise.at(x, z, 5000, 523) + Math.PI; }
+
     // Turbines -----------------------------------------------------------------------------------
 
     /** A turbine as it is built near, and as it is drawn from afar. */
@@ -128,16 +136,23 @@ public final class EarthPower implements Built {
 
     private List<Standing> cell(int i, int j) {
         int[] in = TURBINES_IN.get(key(i, j));
-        if (in == null) return List.of();
+        List<int[]> more = world.more(i * CELL, j * CELL, i * CELL + CELL - 1, j * CELL + CELL - 1);
+        if (in == null && more.isEmpty()) return List.of();
         if (cells.size() > 600) cells.clear();
         return Squares.of(cells, key(i, j), k -> {
             List<Standing> made = new ArrayList<>();
-            for (int n : in) {
+            for (int n : in == null ? new int[0] : in) {
                 int x = X[n], z = Z[n];
                 if (world.older(x, z, 400) || !world.free(x, z)) continue;
-                double wind = 1.4 * noise.at(x, z, 60_000, 522) + 0.35 * noise.at(x, z, 5000, 523) + Math.PI, water = world.water(1, x, z), land = world.land(1, x, z);
+                double wind = wind(noise, x, z), water = world.water(1, x, z), land = world.land(1, x, z);
                 if (water - land > 60) continue;
                 made.add(new Standing(new Turbine(x, z, HUB[n] & 255, ROTOR[n] & 255, worn(x, z), wind, noise, world.decay(x, z)), (int) Math.round(Double.isNaN(water) ? land : water), water));
+            }
+            for (int[] m : more) {
+                int x = m[0], z = m[1];
+                if (!world.free(x, z) || made.stream().anyMatch(o -> Math.hypot(o.what.x - x, o.what.z - z) < 190)) continue;
+                // Whoever lived among them kept more of them up.
+                made.add(new Standing(new Turbine(x, z, 0, 0, 0.35 * worn(x, z), wind(noise, x, z), noise, world.decay(x, z)), (int) Math.round(world.land(1, x, z)), Double.NaN));
             }
             return List.copyOf(made);
         });

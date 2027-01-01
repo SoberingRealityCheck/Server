@@ -145,6 +145,7 @@ final class Finds {
         BlockPos p = spot(at, y, b);
         if (p == null) return;
         CompoundTag tag = dev.elysium.atlas.site.StationSpawners.tag(mob, 4 + (int) (4 * noise.hash(b.key, salt, 135)), 2 + (int) (2 * noise.hash(b.key, salt, 136)), "elysium_atlas:spawners/gate");
+        if (b.hold.kingdom != null) b.hold.kingdom.send(tag, mob.equals("skeleton"));
         tag.putString("id", "minecraft:trial_spawner");
         keep(p, Palette.block("trial_spawner"), tag, kept);
     }

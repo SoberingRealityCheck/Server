@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * and how many of their blocks hang on nothing. RuinWalk FIRST LAST, with -Dkind as for {@link RuinView}
  */
 final class RuinWalk {
-    static final int REACH = 120, DEEP = 60, TALL = 110, SIDE = 2 * REACH;
+    static final int REACH = Integer.getInteger("reach", 120), DEEP = 60, TALL = 110, SIDE = 2 * REACH;
 
     public static void main(String[] a) {
         net.minecraft.SharedConstants.tryDetectVersion();
@@ -72,15 +72,62 @@ Ruin c = RuinView.made(seed, seed * 0x9E3779B97F4A7C15L, EarthCastles.gloom(seed
                 boolean got = false;
                 for (int d = 0; d < 125 && !got; d++) got = seen.get(at(s[0] + d % 5 - 2, s[1] - c.base + d / 25 - 2, s[2] + d / 5 % 5 - 2));
                 tally[1]++;
-                if (got) tally[0]++; else lost.append(' ').append(spot.getKey());
+                if (got) tally[0]++; else {
+                    lost.append(' ').append(spot.getKey());
+                    // And from above, about it: how high one gets there, in letters.
+                    if (Boolean.getBoolean("map")) for (int k = -26; k <= 26; k++) { StringBuilder row = new StringBuilder("map "); for (int i = -26; i <= 26; i++) { int top = -99; for (int y = s[1] - c.base + 3; y > s[1] - c.base - 24 && top < -90; y--) if (Math.abs(s[0] + i) < REACH && Math.abs(s[2] + k) < REACH && y > -DEEP && seen.get(at(s[0] + i, y, s[2] + k))) top = y; row.append(top < -90 ? '.' : (char) ('a' + Math.floorMod(top, 26))); } System.out.println(row); }
+                    // How far up from it one does get, for finding what is in the way.
+                    if (Boolean.getBoolean("name")) for (int y = s[1] - c.base + 2; y > s[1] - c.base - 24; y--) { int n = 0; for (int i = -9; i <= 9; i++) for (int k = -9; k <= 9; k++) if (Math.hypot(i, k) < 9 && y > -DEEP && seen.get(at(s[0] + i, y, s[2] + k))) n++; System.out.println("reached to " + (y + c.base - s[1]) + ": " + n); }
+                    // And in cuts through it, toward the middle and across: # solid, . where one gets to.
+                    if (Boolean.getBoolean("name")) for (int cut = 0; cut < 2; cut++) for (int y = 4; y >= -16; y--) { StringBuilder row = new StringBuilder(); for (int i = -20; i <= 20; i++) { double far = Math.hypot(s[0], s[2]), ux = -s[0] / far, uz = -s[2] / far; int q = at((int) Math.floor(s[0] + 0.5 + i * (cut == 0 ? ux : -uz)), s[1] - c.base + y, (int) Math.floor(s[2] + 0.5 + i * (cut == 0 ? uz : ux))); row.append(solid.get(q) ? '#' : seen.get(q) ? '.' : ' '); } System.out.println("cut " + row); }
+                }
             }
             int loose = loose(c);
             hanging += loose;
             if (loose > 0) lost.append(" | hanging ").append(loose);
+            String shut = shut(c);
+            if (!shut.isEmpty()) lost.append(" | shut in").append(shut);
+            int runs = runs(c);
+            if (runs > 0) lost.append(" | water that would run ").append(runs);
             if (!lost.isEmpty()) System.out.println("seed " + seed + " cannot reach" + lost);
         }
         asked.forEach((name, n) -> System.out.println(name + ": " + n[0] + " of " + n[1]));
         System.out.println("blocks that hang on nothing: " + hanging);
+    }
+
+    /** Spawners with no place near them to stand up in. */
+    private static String shut(Ruin c) {
+        var at = new it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<BlockState>();
+        for (var cube : c.blocks().cubes().values()) for (var b : cube) at.put(BlockPos.asLong(b.x(), b.y() - c.base, b.z()), b.state());
+        java.util.function.Predicate<int[]> clear = p -> { BlockState s = at.get(BlockPos.asLong(p[0], p[1], p[2])); return s == null ? p[1] + c.base > c.dug(p[0], p[2]) : s.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty(); };
+        StringBuilder all = new StringBuilder();
+        for (var e : at.long2ObjectEntrySet()) {
+            if (!e.getValue().is(net.minecraft.world.level.block.Blocks.TRIAL_SPAWNER)) continue;
+            int x = BlockPos.getX(e.getLongKey()), y = BlockPos.getY(e.getLongKey()), z = BlockPos.getZ(e.getLongKey()), n = 0;
+            for (int i = -4; i <= 4; i++) for (int k = -4; k <= 4; k++) for (int j = -1; j <= 1; j++) if (clear.test(new int[]{x + i, y + j, z + k}) && clear.test(new int[]{x + i, y + j + 1, z + k}) && !clear.test(new int[]{x + i, y + j - 1, z + k})) n++;
+            if (n < 8) all.append(' ').append(x).append(',').append(y + c.base).append(',').append(z).append('(').append(n).append(')');
+        }
+        return all.toString();
+    }
+
+    /** Still water with nothing beside or under it to hold it. */
+    private static int runs(Ruin c) {
+        var at = new it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<BlockState>();
+        for (var cube : c.blocks().cubes().values()) for (var b : cube) at.put(BlockPos.asLong(b.x(), b.y() - c.base, b.z()), b.state());
+        int all = 0;
+        for (var e : at.long2ObjectEntrySet()) {
+            if (!e.getValue().getFluidState().isSource()) continue;
+            int x = BlockPos.getX(e.getLongKey()), y = BlockPos.getY(e.getLongKey()), z = BlockPos.getZ(e.getLongKey());
+            for (var d : net.minecraft.core.Direction.values()) {
+                if (d == net.minecraft.core.Direction.UP) continue;
+                BlockState by = at.get(BlockPos.asLong(x + d.getStepX(), y + d.getStepY(), z + d.getStepZ()));
+                // What the sea fills is its own.
+                if (by == null && y + d.getStepY() + c.base <= c.sea(x + d.getStepX(), z + d.getStepZ())) continue;
+                boolean open = by == null ? y + d.getStepY() + c.base > c.dug(x + d.getStepX(), z + d.getStepZ()) : by.canBeReplaced() && by.getFluidState().isEmpty();
+                if (open) { if (all++ < 4 && Boolean.getBoolean("name")) System.out.println("runs at " + x + " " + (y + c.base) + " " + z + " to " + d); }
+            }
+        }
+        return all;
     }
 
     /** Blocks no face of which leads, from block to block, to the ground. */
@@ -90,7 +137,7 @@ Ruin c = RuinView.made(seed, seed * 0x9E3779B97F4A7C15L, EarthCastles.gloom(seed
         for (var cube : c.blocks().cubes().values()) for (var b : cube) {
             if (b.state().isAir()) continue;
             long key = BlockPos.asLong(b.x(), b.y() - c.base, b.z());
-            if (b.y() <= c.dug(b.x(), b.z()) + 1) queue.enqueue(key); else left.add(key);
+            if (b.y() <= c.dug(b.x(), b.z()) + 1 || b.state().is(net.minecraft.world.level.block.Blocks.WATER) && b.y() <= c.sea(b.x(), b.z())) queue.enqueue(key); else left.add(key);
         }
         while (!queue.isEmpty()) {
             long at = queue.dequeueLong();

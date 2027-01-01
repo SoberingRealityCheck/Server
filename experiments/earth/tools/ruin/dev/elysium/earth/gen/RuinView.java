@@ -43,6 +43,9 @@ final class RuinView {
             var cubes = castle.blocks().cubes();
             System.out.println(seed + " " + castle.plan() + " blocks " + cubes.values().stream().mapToInt(List::size).sum() + " in " + (System.nanoTime() - start) / 1000000 + " ms");
             int[] cells = fill(castle, cubes.values(), land, decay);
+            // -Dat=market: looks at a place one can walk to, by its name.
+            int[] at0 = castle.landmarks().get(System.getProperty("at", ""));
+            AT = at0 == null ? new double[3] : new double[]{at0[0] - castle.x, at0[1] - castle.base, at0[2] - castle.z};
             for (String view : views) {
                 double[] v = java.util.Arrays.stream(view.split(",")).mapToDouble(Double::parseDouble).toArray();
                 g.drawImage(view(cells, castle.base, v), W * (n % columns), H * (n / columns), null);
@@ -56,19 +59,76 @@ final class RuinView {
 
     /** A ruin of the kind asked for, on ground such as it would pick. */
     static Ruin made(long seed, long own, double gloom, Noise noise, Decay decay) {
+        // -Dkingdom=almenar: built, flagged and guarded by one.
+        return plain(seed, own, gloom, noise, decay).of(Kingdom.named(System.getProperty("kingdom", "")), Kingdom.named("umrith"));
+    }
+    private static Ruin plain(long seed, long own, double gloom, Noise noise, Decay decay) {
         return switch (System.getProperty("kind", "castle")) {
             case "hall" -> new GrandHall(0, 0, own, gloom, noise, decay, swells(noise));
             case "battle" -> new Battlefield(0, 0, seed, own, gloom, noise, decay, swells(noise));
             case "village" -> new WalledVillage(0, 0, seed, own, gloom, Boolean.getBoolean("lived"), noise, decay, swells(noise));
             case "homestead" -> new Homestead(0, 0, seed, List.of(Trade.FARM, Trade.MILLER, Trade.SHEPHERD, Trade.POTTER, Trade.TANNER, Trade.WOODCUTTER, Trade.BEEKEEPER, Trade.HOME).get((int) seed % 8), own, gloom, Boolean.getBoolean("lived"), noise, decay, swells(noise));
             case "almenar" -> new Almenar(0, 0, own, gloom, noise, decay, hill(noise), java.util.Map.of("minecraft:horse", 1));
+            case "tinahar" -> new Tinahar(0, 0, own, gloom, noise, decay, foot(noise), java.util.Map.of("minecraft:donkey", 1));
+            case "jarcity" -> new JarCity(0, 0, own, gloom, noise, decay, foot(noise), java.util.Map.of("minecraft:donkey", 1));
+            case "mananthal" -> new Mananthal(0, 0, own, gloom, noise, decay, foot(noise));
+            case "flowercity" -> new FlowerCity(0, 0, own, gloom, noise, decay, rise(noise));
+            case "kigume" -> new Kigume(0, 0, own, gloom, noise, decay, rise(noise), java.util.Map.of("elysium_mounts:elk", 1));
+            case "twincity" -> new TwinCity(0, 0, own, gloom, noise, decay, rise(noise), java.util.Map.of("elysium_mounts:elk", 1));
+            case "gatsaga" -> new Gatsaga(0, 0, own, gloom, noise, decay, rise(noise), 0.6 * seed, java.util.Map.of("minecraft:horse", 1));
+            case "pleyamar" -> new Pleyamar(0, 0, own, gloom, noise, decay, coast(noise), wet(noise), coastWay(noise), 0);
+            case "fancity" -> new FanCity(0, 0, own, gloom, noise, decay, coast(noise), wet(noise));
+            case "tealloch" -> new Tealloch(0, 0, own, gloom, noise, decay, swells(noise), 1.1 * seed);
+            case "hearthcity" -> new HearthCity(0, 0, own, gloom, noise, decay, swells(noise));
+            case "umrith" -> new Umrith(0, 0, own, gloom, noise, decay, swells(noise), 1.1 * seed, java.util.Map.of("minecraft:horse", 5));
+            case "wagoncity" -> new WagonCity(0, 0, own, gloom, noise, decay, swells(noise), java.util.Map.of("minecraft:horse", 5));
+            case "battour" -> new Battour(0, 0, own, gloom, noise, decay, bank(noise), wetBank(noise), coastWay(noise));
+            case "leveecity" -> new LeveeCity(0, 0, own, gloom, noise, decay, bank(noise), wetBank(noise));
+            case "kuparsaar" -> new Kuparsaar(0, 0, own, gloom, noise, decay, bank(noise), wetBank(noise), coastWay(noise));
+            case "starcity" -> new StarCity(0, 0, own, gloom, noise, decay, bank(noise), wetBank(noise));
+            case "bielden" -> new Bielden(0, 0, own, gloom, noise, decay, swells(noise), 1.1 * seed);
+            case "vigilcity" -> new VigilCity(0, 0, own, gloom, noise, decay, swells(noise));
+            case "boukane" -> new Boukane(0, 0, own, gloom, noise, decay, bank(noise), wetBank(noise), coastWay(noise));
+            case "havencity" -> new HavenCity(0, 0, own, gloom, noise, decay, bank(noise), wetBank(noise));
+            case "azogar" -> new Azogar(0, 0, own, gloom, noise, decay, swells(noise), 1.1 * seed);
+            case "mirrorcity" -> new MirrorCity(0, 0, own, gloom, noise, decay, swells(noise));
+            case "hollowcity" -> new HollowCity(0, 0, own, gloom, noise, decay, swells(noise));
+            case "veillaye" -> new Veillaye(0, 0, own, gloom, noise, decay, swells(noise), 1.1 * seed);
+            case "saltcity" -> new SaltCity(0, 0, own, gloom, noise, decay, rise(noise), java.util.Map.of("minecraft:horse", 1));
             case "dig" -> new Dig(0, 0, own, Boolean.getBoolean("open"), noise, decay, (x, z) -> 0.35 * swells(noise).applyAsDouble(x, z));
             default -> new Castle(0, 0, own, gloom, noise, decay, hill(noise));
         };
     }
 
-    /** Easy ground. */
-    static DoubleBinaryOperator swells(Noise noise) { return (x, z) -> 5 * noise.at(x, z, 90, 5) + 1.5 * noise.at(x, z, 26, 6); }
+    /** Easy ground. -Dlift=2200 raises it, for inland kinds: a plan that only holds near the height of the sea shows at once. */
+    static final int LIFT = Integer.getInteger("lift", 0);
+    static DoubleBinaryOperator swells(Noise noise) { return (x, z) -> LIFT + 5 * noise.at(x, z, 90, 5) + 1.5 * noise.at(x, z, 26, 6); }
+
+    /** Easy ground at the foot of a mesa, which rises on one side. */
+    static DoubleBinaryOperator foot(Noise noise) {
+        double way = 2 * Math.PI * noise.hash(1, 0, 7), off = 48 + 30 * noise.hash(2, 0, 7), high = 30 + 45 * noise.hash(3, 0, 7), steep = 8 + 9 * noise.hash(4, 0, 7);
+        return (x, z) -> 0.3 * LIFT + 0.7 * swells(noise).applyAsDouble(x, z) + high / (1 + Math.exp((off - x * Math.cos(way) - z * Math.sin(way) + 24 * noise.at(x, z, 60, 8)) / steep));
+    }
+
+    /** Easy ground that climbs a little to one side, as below a spring. */
+    static DoubleBinaryOperator rise(Noise noise) {
+        double way = 2 * Math.PI * noise.hash(1, 0, 7), high = 12 + 22 * noise.hash(3, 0, 7);
+        return (x, z) -> swells(noise).applyAsDouble(x, z) + high / (1 + Math.exp((90 - x * Math.cos(way) - z * Math.sin(way) + 40 * noise.at(x, z, 90, 8)) / 45));
+    }
+
+    /** A slope to the sea, which stands at 0. */
+    static double coastWay(Noise noise) { return 2 * Math.PI * noise.hash(5, 0, 7); }
+    static DoubleBinaryOperator coast(Noise noise) {
+        double way = coastWay(noise), steep = 0.26 + 0.2 * noise.hash(6, 0, 7);
+        return (x, z) -> { double u = x * Math.cos(way) + z * Math.sin(way) + 90 + 26 * noise.at(x, z, 130, 8); return swells(noise).applyAsDouble(x, z) * Math.clamp(u / 60, 0, 1) + (u < 0 ? Math.max(-26, 0.16 * u - 2) : 1.5 + steep * u * (1 - 0.0011 * Math.min(400, u))); };
+    }
+    /** Flat land by a river, which stands at 0. */
+    static DoubleBinaryOperator bank(Noise noise) {
+        double way = coastWay(noise);
+        return (x, z) -> { double u = x * Math.cos(way) + z * Math.sin(way) + 100 + 16 * noise.at(x, z, 130, 8); return u < 0 ? Math.max(-9, 0.3 * u - 1) : 2 + Math.min(4, 0.1 * u) + 0.25 * swells(noise).applyAsDouble(x, z) * Math.clamp(u / 60, 0, 1); };
+    }
+    static DoubleBinaryOperator wetBank(Noise noise) { var land = bank(noise); return (x, z) -> land.applyAsDouble(x, z) < 0 ? 0 : -1e9; }
+    static DoubleBinaryOperator wet(Noise noise) { var land = coast(noise); return (x, z) -> land.applyAsDouble(x, z) < 0 ? 0 : -1e9; }
 
     /** A hill with a flat top, broader one way than the other, falling faster on some sides. */
     static DoubleBinaryOperator hill(Noise noise) {
@@ -97,9 +157,10 @@ final class RuinView {
         return cells;
     }
 
+    private static double[] AT = new double[3];
     static BufferedImage view(int[] cells, int base, double[] v) {
         double turn = Math.toRadians(v[2]), pitch = -Math.toRadians(v[3]), yaw = turn + Math.PI, tan = 0.75;
-        double ox = v[0] * Math.cos(turn), oy = v[1], oz = v[0] * Math.sin(turn), slice = v.length > 4 ? v[4] : 1e9;
+        double ox = AT[0] + v[0] * Math.cos(turn), oy = AT[1] + v[1], oz = AT[2] + v[0] * Math.sin(turn), slice = v.length > 4 ? v[4] : 1e9;
         double fx = Math.cos(yaw) * Math.cos(pitch), fy = Math.sin(pitch), fz = Math.sin(yaw) * Math.cos(pitch), rx = -Math.sin(yaw), rz = Math.cos(yaw);
         double ux = -Math.cos(yaw) * Math.sin(pitch), uy = Math.cos(pitch), uz = -Math.sin(yaw) * Math.sin(pitch);
         BufferedImage image = new BufferedImage(W, H, BufferedImage.TYPE_INT_RGB);

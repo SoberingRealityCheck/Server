@@ -143,7 +143,7 @@ final class Battlefield extends Ruin {
             boolean attack = i % 5 < 3;
             double u = -50 + 100 * r.nextDouble(), v = attack ? -8 - 40 * r.nextDouble() * r.nextDouble() : 14 + 18 * r.nextDouble();
             if (attack && r.nextInt(4) == 0) { double[] b = breaches[r.nextInt(breaches.length)]; u = b[0] + 3 * r.nextGaussian(); v = 6 + 22 * r.nextDouble(); }
-            banner(pile, r, px(u, v), pz(u, v), CLOTH[attack ? theirs : ours]);
+            banner(pile, r, px(u, v), pz(u, v), CLOTH[attack ? theirs : ours], attack ? rival : kingdom);
         }
         // Rings of stones about the mounds of the dead.
         for (double[] m : mounds) for (int i = 0; i < 18; i++) {
@@ -159,13 +159,15 @@ final class Battlefield extends Ruin {
         return pile.finish(this::dug);
     }
 
-    private void banner(Masonry pile, RandomSource r, int bx, int bz, String colour) {
+    private void banner(Masonry pile, RandomSource r, int bx, int bz, String colour, Kingdom whose) {
+        if (whose != null) colour = whose.colors.banner();
         Block block = named(colour + "_banner").getBlock();
         int foot = dug(bx, bz), high = r.nextInt(3);
         for (int k = 1; k <= high; k++) pile.put(bx, foot + k, bz, Blocks.DARK_OAK_FENCE.defaultBlockState());
         pile.put(bx, foot + high + 1, bz, block.defaultBlockState().setValue(BannerBlock.ROTATION, r.nextInt(16)));
         CompoundTag tag = new CompoundTag();
         tag.putString("id", "minecraft:banner");
+        if (whose != null) tag.put("patterns", Guards.signs(whose.colors));
         pile.tag(bx, foot + high + 1, bz, tag);
     }
 

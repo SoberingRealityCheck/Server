@@ -52,7 +52,11 @@ final class Hold {
     private final java.util.function.DoubleSupplier dark;
     private double gloom = -1;
 
-    Hold(Building b, Noise noise, java.util.function.DoubleSupplier dark) {
+    /** Whose hall it was, or null. */
+    final dev.elysium.earth.gen.Kingdom kingdom;
+
+    Hold(Building b, Noise noise, java.util.function.DoubleSupplier dark, dev.elysium.earth.gen.Kingdom kingdom) {
+        this.kingdom = kingdom;
         tower = b; this.noise = noise; this.dark = dark; key = b.key; bay = b.bay;
         along = b.alongV > b.alongU;
         // The door is in the broader end where one is broader.
@@ -71,9 +75,11 @@ final class Hold {
         spring = high - 2 - rise;
         low = 0.45 * gallery; lowRise = gallery - 2 - low;
         Stone[] of = b.decay.dust() > 0.45 ? DRY : b.decay.green() > 0.6 ? WET : FAIR;
-        stone = of[(int) (b.roll(225) * of.length)];
+        if (kingdom == null) stone = of[(int) (b.roll(225) * of.length)];
+        else { BlockState[][] own = kingdom.stone(b.roll(225)); stone = new Stone(own[0], own[1][0], own[1][1], own[1][2]); }
         String[] colour = CLOTHS[(int) (b.roll(226) * CLOTHS.length)];
-        cloth = Palette.block(colour[0]); glass = Palette.block(colour[1] + "_stained_glass");
+        String dyed = kingdom == null ? null : kingdom.cloth();
+        cloth = Palette.block(dyed == null ? colour[0] : dyed + "_wool"); glass = Palette.block((dyed == null ? colour[1] : dyed) + "_stained_glass");
     }
 
     /** Whether a building can be one: broad enough for a nave between aisles, and of one piece. */
