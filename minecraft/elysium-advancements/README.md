@@ -83,7 +83,7 @@ only decides when an entry appears; it can be earned at any time. `build.py` sto
 - The game shuffles the branches from top to bottom at every server start. Only the order inside a chain is ours.
 - The Alps and Japan are written but listed in `UNREACHABLE`, so they are not loaded on the North America map.
 - Matcha Flavoured removes the vanilla advancement tabs, so nothing here can use a vanilla parent.
-- An advancement that needs a mod carries a load condition for it and for its ancestors' mods. Tag entries are all optional. Dropping a mod removes its advancements and leaves the rest, except `elysium_map` and `elysium_guide`: the whole tab hangs from their entries.
+- An advancement that needs a mod carries a load condition for it and for its ancestors' mods. Tag entries are all optional. Dropping a mod removes its advancements and those after them in the chain (give those a new parent). Mind `elysium_map` and `elysium_guide`: the whole tab hangs from their entries.
 - Collection criteria are named by what they record: an entity id (`birdsandflocks:dusk_owl`) or a region (`japan`). A guidebook can read them from the player's advancement progress.
 - Glides count on landing, from the point where the player left the ground, with the glider still in hand. The glider drops 1 block per 4.4 forward, so 500 blocks needs a launch about 115 blocks up.
 - Regions are RESOLVE ecoregions, which ignore borders. "Texas" also covers the parts of those ecoregions in Oklahoma, Louisiana and Mexico, and leaves out far West Texas and the Panhandle.
