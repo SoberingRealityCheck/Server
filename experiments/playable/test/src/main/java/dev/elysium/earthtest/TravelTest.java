@@ -344,9 +344,10 @@ public final class TravelTest extends SurvivalTest {
         var ancient = on(() -> level().registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(net.minecraft.world.level.levelgen.structure.BuiltinStructures.ANCIENT_CITY));
         var first = earth.deepCities().all().getFirst();
         check("no vanilla ancient city", gen.locate(s -> s == ancient.value(), first.x(), first.z(), 60) == null, first.name());
-        for (var deep : earth.deepCities().all()) {
+        for (var deep : earth.deepCities().all().stream().limit(Integer.getInteger("earthtest.travel.cities.most", 1000)).toList()) {
             int plates = 0, sculk = 0, shriekers = 0, chests = 0, machines = 0, highest = Integer.MIN_VALUE, ground = Integer.MAX_VALUE;
             String top = "";
+            List<Integer> silver = new java.util.ArrayList<>();
             int base = dev.elysium.earth.Land.await(gen, () -> earth.surfaceY(deep.x(), deep.z()));
             for (int cx = (deep.x() >> 4) - 5; cx <= (deep.x() >> 4) + 5; cx++) for (int cz = (deep.z() >> 4) - 5; cz <= (deep.z() >> 4) + 5; cz++) {
                 int x = cx, z = cz;
@@ -366,11 +367,13 @@ public final class TravelTest extends SurvivalTest {
                     for (CompoundTag t : at) {
                         if (t.getStringOr("id", "?").equals("minecraft:chest")) chests++;
                         if (t.getStringOr("id", "?").equals("minecraft:barrel") && t.toString().contains("thinking_machine")) machines++;
+                        for (var item : t.getListOrEmpty("Items")) if (item instanceof CompoundTag i && i.getStringOr("id", "").equals("minecraft:prismarine_crystals")) silver.add(i.getIntOr("count", 0));
                     }
                 }
             }
             check(deep.name() + " has a computer below", plates > 5000 && sculk > 500 && machines >= 2 && ground - highest > 15,
                     plates + " plates, " + sculk + " sculk, " + shriekers + " shriekers, " + chests + " chests, " + machines + " thinking machines, top " + (ground - highest) + " under the lowest ground, " + top);
+            check(deep.name() + " has one cache of silver", silver.size() == 1 && silver.getFirst() >= 5 && silver.getFirst() <= 8, silver);
         }
         // Here with every mod's own shapes, which the tool that looks at computers without the game does not have.
         for (long seed = 1; seed <= 12; seed++) {

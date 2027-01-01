@@ -48,7 +48,7 @@ public final class CourtTest extends GearTest {
             for (BlockPos box : all) {
                 goTo(box);
                 until(400, () -> cubes().readyAround(box) && level().isPositionEntityTicking(box));
-                String table = on(() -> { BlockEntity entity = level().getBlockEntity(box); return entity == null ? "nothing" : entity.saveWithoutMetadata(level().registryAccess()).toString().replaceAll(".*chests/court/([a-z]+).*", "$1"); });
+                String table = on(() -> { BlockEntity entity = level().getBlockEntity(box); return entity == null ? "nothing" : entity.saveWithoutMetadata(level().registryAccess()).toString().replaceAll(".*chests/court/([a-z_]+).*", "$1"); });
                 String kind = id(at(box).getBlock()) + " " + (table.length() > 20 ? "without a court table" : table);
                 run("gamemode survival");
                 useOn(box);

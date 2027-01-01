@@ -2,140 +2,30 @@
  "type": "minecraft:chest",
  "pools": [
   {
-   "rolls": {
-    "type": "minecraft:uniform",
-    "min": 3,
-    "max": 5
-   },
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:loot_table",
+     "value": "elysium_atlas:chests/court/treasure"
+    }
+   ]
+  },
+  {
+   "rolls": 1,
    "entries": [
     {
      "type": "minecraft:item",
-     "name": "minecraft:gold_ingot",
-     "weight": 5,
+     "name": "minecraft:prismarine_crystals",
      "functions": [
       {
        "function": "minecraft:set_count",
        "count": {
         "type": "minecraft:uniform",
         "min": 2,
-        "max": 7
-       }
-      }
-     ]
-    },
-    {
-     "type": "minecraft:item",
-     "name": "minecraft:copper_ingot",
-     "weight": 3,
-     "functions": [
-      {
-       "function": "minecraft:set_count",
-       "count": {
-        "type": "minecraft:uniform",
-        "min": 3,
-        "max": 10
-       }
-      }
-     ]
-    },
-    {
-     "type": "minecraft:item",
-     "name": "minecraft:emerald",
-     "weight": 2,
-     "functions": [
-      {
-       "function": "minecraft:set_count",
-       "count": {
-        "type": "minecraft:uniform",
-        "min": 1,
         "max": 4
        }
       }
      ]
-    },
-    {
-     "type": "minecraft:loot_table",
-     "value": "matcha:treasure/ruby",
-     "weight": 1
-    },
-    {
-     "type": "minecraft:loot_table",
-     "value": "matcha:treasure/opal",
-     "weight": 1
-    },
-    {
-     "type": "minecraft:loot_table",
-     "value": "matcha:treasure/amber",
-     "weight": 1
-    }
-   ]
-  },
-  {
-   "rolls": 1,
-   "entries": [
-    {
-     "type": "minecraft:loot_table",
-     "value": "matcha:equipment/misc/silver_sword",
-     "weight": 2
-    },
-    {
-     "type": "minecraft:loot_table",
-     "value": "matcha:equipment/misc/ruby_circlet",
-     "weight": 2
-    },
-    {
-     "type": "minecraft:loot_table",
-     "value": "matcha:equipment/misc/amber_earrings",
-     "weight": 2
-    },
-    {
-     "type": "minecraft:loot_table",
-     "value": "matcha:equipment/misc/opal_earrings",
-     "weight": 2
-    },
-    {
-     "type": "minecraft:loot_table",
-     "value": "matcha:equipment/misc/topaz_earrings",
-     "weight": 2
-    },
-    {
-     "type": "minecraft:loot_table",
-     "value": "matcha:equipment/misc/nazar",
-     "weight": 2
-    },
-    {
-     "type": "minecraft:loot_table",
-     "value": "matcha:equipment/misc/warding_sword",
-     "weight": 2
-    },
-    {
-     "type": "minecraft:loot_table",
-     "value": "matcha:equipment/misc/warding_shield",
-     "weight": 2
-    },
-    {
-     "type": "minecraft:loot_table",
-     "value": "matcha:equipment/electrum/sword",
-     "weight": 1
-    },
-    {
-     "type": "minecraft:loot_table",
-     "value": "matcha:equipment/electrum/helmet",
-     "weight": 1
-    }
-   ]
-  },
-  {
-   "rolls": 1,
-   "entries": [
-    {
-     "type": "minecraft:loot_table",
-     "value": "matcha:treasure/divine_fragment",
-     "weight": 1
-    },
-    {
-     "type": "minecraft:empty",
-     "weight": 3
     }
    ]
   }
