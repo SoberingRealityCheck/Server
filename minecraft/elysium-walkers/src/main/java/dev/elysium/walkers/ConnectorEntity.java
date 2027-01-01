@@ -220,7 +220,7 @@ public final class ConnectorEntity extends BlockEntity implements BlockEntitySub
                     gait.begin(body.logicalPose(), limb, end.logicalPose().transformPosition(middle(end.getPlot().getCenterBlock()).add(limb.foot).sub(limb.joint[last]), new Vector3d()));
             }
         }
-        double mass = body.getMassTracker().getMass();
+        double mass = body.getMassTracker().getMass(), lift = ((Felt) body).elysium_walkers$lift();
         boolean whole = true;
         for (int i = 0; i < held.length; i++) {
             ServerSubLevel before = body;
@@ -229,6 +229,7 @@ public final class ConnectorEntity extends BlockEntity implements BlockEntitySub
                 Limb limb = limbs.get(i);
                 if (!(part(server, limb.built.parts().get(j)) instanceof ServerSubLevel part) || part.isRemoved() || part.getMassTracker().isInvalid()) { whole &= limb.foot == null; break; }
                 mass += part.getMassTracker().getMass();
+                lift += ((Felt) part).elysium_walkers$lift();
                 // The same point, as each of the two parts has it.
                 Vector3d here = middle(before.getPlot().getCenterBlock()).add(limb.joint[j]).sub(origin);
                 if (held[i][j] == null || !held[i][j].isValid()) {
@@ -244,7 +245,7 @@ public final class ConnectorEntity extends BlockEntity implements BlockEntitySub
             }
         }
         for (int i = 0; i < firm.length; i++) firm[i] = limbs.get(i).firm();
-        gait.step(body, handle, mass, DimensionPhysicsData.getGravity(server), dt, whole);
+        gait.step(body, handle, mass, lift, DimensionPhysicsData.getGravity(server), dt, whole);
     }
 
     /** A limb that works is carried by its motors; an arm that hangs only has some friction. */

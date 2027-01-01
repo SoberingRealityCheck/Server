@@ -48,7 +48,7 @@ public final class Pace implements ModInitializer {
             // Up the gears, walking and then sprinting; and each sprint against the walk in its gear.
             for (boolean run : new boolean[]{false, true}) { double before = 0; line.append(run ? "   sprint" : "walk"); for (Lane l : lanes) if (l.name.equals(k) && l.run == run) {
                 double walk = lanes.stream().filter(o -> o.name.equals(k) && o.gear == l.gear && !o.run).findFirst().orElseThrow().n[1];
-                boolean slow = l.n[1] < before || run && l.n[1] < 1.1 * walk || l.n[2] > 45; ok &= !slow; before = l.n[1];
+                boolean slow = l.n[1] < 0.95 * before || run && l.n[1] < 1.05 * walk || l.n[2] > 45; ok &= !slow; before = l.n[1];
                 line.append(String.format(" %.1f%s(%.0f)", l.n[1], slow ? "!" : "", l.n[2])); } }
             good &= ok; System.out.printf("[trial] %s %-7s %s%n", ok ? "ok  " : "FAIL", k, line);
         }

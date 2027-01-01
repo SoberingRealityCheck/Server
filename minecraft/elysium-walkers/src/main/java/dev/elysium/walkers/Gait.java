@@ -33,9 +33,13 @@ import org.joml.Vector3dc;
  */
 public final class Gait {
     /** How long a step takes, how long the weight goes over first, and how far past the standing feet it may be pushed from. */
+    /** How much of its weight the feet really carry: 1 on its own, less under a balloon, and how long they have carried none. */
+    private double borne = 1, weightless, leaning;
+    /** How far the middle of the weight lies from the middle of the feet, as it stands; the feet go that far to be under it. */
+    private final Vector3d shift = new Vector3d();
     private static final double BEAT = 0.28, SHIFT = 0.15, ROOM = 0.22;
     /** How far the body leans over the feet that carry it, how much of a stretched leg it comes down for, and how far it may leave its feet behind. */
-    private static final double TIP = 0.3, SINK = 0.9, OVER = 0.45;
+    private static final double GRIP = 1, TIP = 0.3, SINK = 0.9, OVER = 0.45;
     /** How hard it is held to its speed and to its lean. */
     private static final double HOLD = 5, LEVEL = 4;
     /** How far ahead a foot lands: for a weight that strays, and in parts of a step. */
@@ -106,7 +110,7 @@ public final class Gait {
     public String say(Vector3dc near) {
         StringBuilder all = new StringBuilder();
         for (Limb l : legs) all.append(String.format(" [%s %.1f %.1f %.1f]", l.swinging ? "up" : l.planted ? "on" : "off", l.at.x - near.x(), l.at.y - near.y(), l.at.z - near.z()));
-        return all + String.format(" low=%.2f,%.2f f=%.1f sway=%.2f", lowPitch, lowRoll, forward, sway);
+        return all + String.format(" low=%.2f,%.2f f=%.1f sway=%.2f carries=%.2f", lowPitch, lowRoll, forward, sway, borne);
     }
 
     /** How long its legs are, in blocks; steps, speed and the height it can climb all go by this. */
@@ -115,6 +119,7 @@ public final class Gait {
     /** Drives it from code, such as a mob's brain: holds for ten ticks unless repeated. A pilot aboard has the last word. */
     public void steer(Drive order) {
         orders = order;
+        cruise = null; // whoever steers it now also decides when it stops
         ordered = 10;
     }
 
@@ -167,11 +172,14 @@ public final class Gait {
 
     private double signal(Direction from) { return level.getSignal(core.relative(from), from) / 15.0; }
 
-    void step(ServerSubLevel body, RigidBodyHandle handle, double mass, Vector3dc gravity, double dt, boolean whole) {
+    void step(ServerSubLevel body, RigidBodyHandle handle, double mass, double lift, Vector3dc gravity, double dt, boolean whole) {
         Pose3d pose = body.logicalPose();
         Quaterniond stands = pose.orientation();
         Vector3d heart = pose.transformPosition(ConnectorEntity.middle(core), new Vector3d());
         Vector3d speed = handle.getLinearVelocity(new Vector3d()), spin = handle.getAngularVelocity(new Vector3d());
+        // Balloons, propellers and the like take their share of the weight; the feet carry the rest.
+        double share = 1 - lift / (mass * gravity.length() * dt);
+        borne += (Mth.clamp(share, -1, 1.5) - borne) * Math.min(1, 4 * dt);
         if (!whole) return;
 
         // ---- what is wanted
@@ -209,6 +217,21 @@ public final class Gait {
         int free = 0;
         for (Limb l : legs) if (!l.held) { ahead0.add(heart).sub(l.at).add(new Vector3d(l.foot).rotateY(yaw)); free++; }
         ahead0.div(Math.max(1, free)).y = 0;
+        // The feet stand under the middle of the weight, wherever cargo or a broken wall has moved it.
+        Vector3d lop = new Vector3d(pose.rotationPoint()).sub(ConnectorEntity.middle(core)), mean = new Vector3d();
+        for (Limb l : legs) mean.add(l.foot);
+        lop.sub(mean.div(legs.size())).y = 0;
+        // Well between the feet is good enough; how far that is goes by how widely they stand, each way.
+        double long0 = 0, wide0 = 0;
+        for (Limb l : legs) { Vector3d off = new Vector3d(l.foot).sub(mean); long0 += Math.pow(off.dot(fore), 2) / legs.size(); wide0 += Math.pow(off.dot(side), 2) / legs.size(); }
+        double a = lop.dot(fore), b = lop.dot(side);
+        a -= Mth.clamp(a, -Math.sqrt(long0), Math.sqrt(long0));
+        b -= Mth.clamp(b, -Math.sqrt(wide0), Math.sqrt(wide0));
+        lop.set(fore).mul(a).fma(b, side);
+        if (lop.length() > 0.35 * size) lop.normalize(0.35 * size);
+        shift.lerp(lop, Math.min(1, 1.5 * dt));
+        Vector3d under0 = new Vector3d(shift).rotateY(yaw);
+        ahead0.add(under0);
         double gone;
         // Leaning over the feet that carry it is no drift.
         double drift = ahead0.dot(flank);
@@ -226,7 +249,9 @@ public final class Gait {
         double told = Math.hypot(forward, sideways), made = told < 0.1 ? 0 : (speed.x * (head.x * forward + flank.x * sideways) + speed.z * (head.z * forward + flank.z * sideways)) / told;
         stuck = Mth.clamp(stuck + (told > 0.5 && made < 0.35 * told ? dt : -0.7 * dt), 0, 1.5);
         double fast = go.length();
-        double beat = Math.min(BEAT * Math.sqrt(size) + 0.05, fast < 0.1 ? 9 : 0.8 * size / fast);
+        // With less weight on them everything falls slower: a light walker takes long, slow steps.
+        double light = Mth.clamp(borne, 0.2, 1), g = gravity.length();
+        double beat = Math.min((BEAT * Math.sqrt(size) + 0.05) / Math.sqrt(light), fast < 0.1 ? 9 : 0.8 * size / fast / Math.sqrt(light));
 
         // ---- getting up: after a second on its side, a walker lets go of its footing and is raised over the spot it lies on
         lying = stands.transform(new Vector3d(0, 1, 0)).y < 0.5 ? lying + dt : 0;
@@ -246,8 +271,10 @@ public final class Gait {
 
         // ---- feet
         // Where the weight is really going, not only where it is told to.
-        double fall = Math.sqrt(tall / gravity.length()); // how long a weight this high takes to tip
+        double fall = Math.sqrt(tall / (g * light)); // how long a weight this high takes to tip
         Vector3d will = new Vector3d(go), stray = new Vector3d(speed.x - go.x, 0, speed.z - go.z);
+        // Leaning over on purpose is no fall to catch.
+        if (told < 0.1) stray.fma(-leaning, flank);
         // Held back is no reason to step short.
         double behind = fast < 0.5 ? 0 : Math.min(0, stray.dot(go) / fast);
         if (behind < 0) stray.fma(-0.8 * behind / fast, go);
@@ -260,7 +287,7 @@ public final class Gait {
         // Legs of one turn leave together; nobody else may until they are down and have taken the weight.
         settled = stepping ? 0 : settled + dt;
         boolean busy = stepping || settled < 0.12 * beat;
-        Vector3d base = new Vector3d(heart).fma(-sway, flank);
+        Vector3d base = new Vector3d(heart).fma(-sway, flank), stand = new Vector3d(base).add(under0);
         int standing = 0, reachable = 0;
         double under = 0;
         // One leg that has fallen behind takes its whole turn along, and goes before its turn if it is stretched to its end.
@@ -271,7 +298,7 @@ public final class Gait {
             int next = turnOf;
             for (Limb l : legs) if (l.planted && !l.held) {
                 double far = l.at.distance(pose.transformPosition(ConnectorEntity.middle(core).add(l.joint[0]), new Vector3d())) / (l.length + Math.abs(l.foot.y - l.end().y()));
-                Vector3d from = new Vector3d(l.foot).rotateY(yaw).add(base).sub(l.at);
+                Vector3d from = new Vector3d(l.foot).rotateY(yaw).add(stand).sub(l.at);
                 if (far <= 1.04 || from.dot(onward) < 0) continue;
                 // With several stretched, the one that is already shifting its weight goes first, or none ever would.
                 if (l.group == turnOf) { next = turnOf; break; }
@@ -285,7 +312,7 @@ public final class Gait {
         for (Limb l : legs) {
             if (!l.planted || l.held) continue;
             if (l.group != turnOf) { staying++; continue; }
-            double off = Math.hypot(l.at.x - base.x - new Vector3d(l.foot).rotateY(yaw).x, l.at.z - base.z - new Vector3d(l.foot).rotateY(yaw).z);
+            double off = Math.hypot(l.at.x - stand.x - new Vector3d(l.foot).rotateY(yaw).x, l.at.z - stand.z - new Vector3d(l.foot).rotateY(yaw).z);
             due |= told > 0.15 || Math.abs(turning) > 0.05 ? off > 0.12 * fast * beat + 0.03 : off > 0.13 * size;
             shed += l.foot.dot(side) / legs.size();
         }
@@ -296,7 +323,7 @@ public final class Gait {
         boolean ready = leave && (shifting > SHIFT * beat * (fast > 0.5 ? 1 : 2) || shifting > 0.06 && (sway - drift) * Math.signum(shed) > -0.04 * size);
         for (Limb l : legs) {
             if (l.held) { continue; }
-            Vector3d home = new Vector3d(l.foot).rotateY(yaw).add(base);
+            Vector3d home = new Vector3d(l.foot).rotateY(yaw).add(stand);
             double level0 = heart.y + l.foot.y + 0.1 * size - hull;
             if (l.swinging) {
                 l.time += dt / beat;
@@ -319,6 +346,8 @@ public final class Gait {
                 if (!Double.isNaN(y) && airborne <= 0 && rising <= 0.8) { l.to.set(home.x, y, home.z); if (l.at.y - y < 0.35 * size) { l.at.set(l.to); land(l); } }
                 Vector3d drop = new Vector3d(home.x, Double.isNaN(y) ? home.y : Math.max(home.y, y), home.z);
                 if (!l.planted) l.at.lerp(drop, Math.min(1, 10 * dt)); // once it stands it stays where it stands
+            } else if (weightless > 0.1 && speed.y > 0 && l.at.distance(pose.transformPosition(ConnectorEntity.middle(core).add(l.joint[0]), new Vector3d())) > l.length + Math.abs(l.foot.y - l.end().y())) {
+                l.planted = false; // carried off by something lighter than air
             } else {
                 if (l.locked) { under += l.at.y - l.foot.y; standing++; continue; }
                 l.leaving = leave && l.group == turnOf;
@@ -327,6 +356,9 @@ public final class Gait {
             if (l.planted) { standing++; }
             under += (l.swinging ? l.to.y : l.at.y) - l.foot.y;
         }
+        // Half carried by a balloon, each step is a bound.
+        if (light < 0.8 && !parked() && fast > 0.5 && legs.stream().anyMatch(l -> l.swinging && l.time == 0))
+            handle.addLinearAndAngularVelocity(new Vector3d(0, Math.max(0, Math.sqrt(2 * g * light * 0.3 * (1 - light) * size) - Math.max(0, speed.y)), 0), new Vector3d());
         shifting = leave && !ready ? shifting + dt : 0;
         double carried = 0;
         for (Limb l : legs) {
@@ -342,7 +374,7 @@ public final class Gait {
             Limb l = legs.getFirst();
             boolean go0 = fast > 0.3 || Math.abs(turning) > 0.1;
             if (l.planted && !l.held && !drive.jump && charge == 0) {
-                Vector3d home = new Vector3d(l.foot).rotateY(yaw).add(base);
+                Vector3d home = new Vector3d(l.foot).rotateY(yaw).add(stand);
                 if (go0 || Math.hypot(l.at.x - home.x, l.at.z - home.z) > 0.2 * size) hop += dt; else hop = 0;
                 if (hop > 0.16 * Math.sqrt(size)) {
                     hop = 0;
@@ -394,6 +426,7 @@ public final class Gait {
             slope(dt);
             double tip = rising > 0 ? 0 : Mth.clamp(TIP * Math.min(1, 2.5 / legs.size()) * (lean - middle), -0.12 * size, 0.12 * size), before = sway;
             sway += (tip - sway) * Math.min(1, 3 / beat * dt);
+            leaning = (sway - before) / dt;
             // A landing foot gives a little, then takes the weight.
             sinking += (-dip * 60 / size - sinking * 9 / Math.sqrt(size)) * dt;
             dip += sinking * dt;
@@ -402,22 +435,28 @@ public final class Gait {
             Quaterniond want = new Quaterniond().rotateAxis(lowPitch + leanPitch + 0.012 * forward / Math.sqrt(size) + 0.02 * surge, new Vector3d(side).rotateY(yaw))
                     .rotateAxis(lowRoll + leanRoll - 0.09 * sway / Math.sqrt(size), head).rotateY(yaw);
             Vector3d weight = new Vector3d(pose.rotationPoint()).sub(ConnectorEntity.middle(core)), held = want.transform(weight, new Vector3d());
-            double goal = floor - crouch + held.y, g = gravity.length();
+            double goal = floor - crouch + held.y;
             above = hull < -0.02 * size ? 0.35 * Mth.clamp(pose.position().y - goal, 0, 0.35 * size) : 0;
             double off = (sway - drift) * LEVEL + (sway - before) / dt;
             Vector3d push = new Vector3d((go.x + flank.x * off + turning * held.z - speed.x) * HOLD, 0, (go.z + flank.z * off - turning * held.x - speed.z) * HOLD);
             Vector3d whole0 = new Vector3d(push);
-            if (rising <= 0) tips(push, heart, Math.max(0.5 * size, tall), g, Math.max(0, over));
+            if (rising <= 0) tips(push, pose.position(), Math.max(0.5 * size, tall), g * light, Math.max(0, over));
             if (rising <= 0) push.lerp(whole0, Math.min(1, HELP + 0.7 * Math.max(0, stuck - 0.4))); // the feet of a real one would be cleverer
             surge += (Mth.clamp(push.dot(head), -8, 8) - surge) * Math.min(1, 5 * dt);
             double spring = 17 / Math.sqrt(size);
             push.y = Mth.clamp((goal - pose.position().y) * spring * spring - speed.y * 1.3 * spring, -2.5 * g, 2.5 * g);
-            push.sub(gravity).mul(mass * dt);
+            push.sub(gravity);
+            // Feet stand, they don't cling: they never pull the body down, and hold on sideways only by the weight on them.
+            double most = Math.max(0, borne) * g, slide = Math.hypot(push.x, push.z);
+            push.y = Math.max(push.y, -1.5 * most);
+            if (slide > GRIP * most) { push.x *= GRIP * most / slide; push.z *= GRIP * most / slide; }
+            weightless = borne > 0 ? 0 : weightless + dt;
+            push.mul(mass * dt);
 
             // The more legs, the more level they hold it; two let it rock.
             double stiff = Math.min(15, 30 / Math.sqrt(size)) * Mth.clamp(0.5 + 0.25 * legs.size(), 1, 1.5);
             handle.applyLinearAndAngularImpulse(stands.transformInverse(push), new Vector3d());
-            level(body, handle, want, stands, spin, stiff, mass, dt);
+            level(body, handle, want, stands, spin, stiff * Math.sqrt(light), mass, dt);
         } else {
             floor = Double.NaN;
             if (legs.size() == 1) {
@@ -506,10 +545,10 @@ public final class Gait {
      * Cuts a sideways push down to what standing feet can give: the weight, high up, tips away from the point it is carried on, and that
      * point can only lie on the ground between the feet that carry, give or take the feet's own size and some help.
      */
-    private void tips(Vector3d push, Vector3d heart, double tall, double g, double help) {
+    private void tips(Vector3d push, Vector3dc heart, double tall, double g, double help) {
         List<Limb> on = legs.stream().filter(l -> l.load > 0.02).toList();
         if (on.isEmpty()) { push.x = push.z = 0; return; }
-        double pull = g / tall, x = heart.x - push.x / pull, z = heart.z - push.z / pull;
+        double pull = g / tall, x = heart.x() - push.x / pull, z = heart.z() - push.z / pull;
         double best = Double.MAX_VALUE, bx = x, bz = z;
         for (Limb a : on) for (Limb b : on) {
             double dx = b.at.x - a.at.x, dz = b.at.z - a.at.z, long2 = dx * dx + dz * dz, t = long2 < 1e-6 ? 0 : Mth.clamp(((x - a.at.x) * dx + (z - a.at.z) * dz) / long2, 0, 1);
@@ -519,8 +558,8 @@ public final class Gait {
         }
         double room = ROOM * size + on.getFirst().built.sole() + 2 * help;
         if (best <= room) return;
-        push.x = (heart.x - bx - (x - bx) * room / best) * pull;
-        push.z = (heart.z - bz - (z - bz) * room / best) * pull;
+        push.x = (heart.x() - bx - (x - bx) * room / best) * pull;
+        push.z = (heart.z() - bz - (z - bz) * room / best) * pull;
         double most = 0.9 * g, much = Math.hypot(push.x, push.z);
         if (much > most) { push.x *= most / much; push.z *= most / much; }
     }

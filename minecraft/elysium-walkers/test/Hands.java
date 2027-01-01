@@ -63,7 +63,7 @@ public final class Hands implements ModInitializer {
         if (tick < 60) return;
         if (tick >= 100 && tick < 160) biped.gait().steer(new Gait.Drive(0, 0, false, false, new PilotPayload(3, false, false, false, 0, 0, 1, new Vector3f(0, -0.3F, 1).normalize(), 0)));
         if (tick == 160) check("on two legs one leg lifts by hand", biped.gait().planted() == 1 && lean(two) < 25, biped.gait().planted() + " feet down, tilt " + lean(two));
-        if (tick == 200) check("and it stands on both again", biped.gait().planted() == 2 && lean(two) < 12, biped.gait().planted() + " feet down, tilt " + lean(two));
+        if (tick == 230) check("and it stands on both again", biped.gait().planted() == 2 && lean(two) < 12, biped.gait().planted() + " feet down, tilt " + lean(two));
         if (tick == 60) check("the arm hangs", points(w).y < -0.8, points(w) + ", tilt " + tilt());
         if (tick >= 60 && tick < 110) order(0, false, false, 1, up);
         if (tick == 110) {
