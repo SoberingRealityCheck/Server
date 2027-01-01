@@ -324,12 +324,13 @@ public class Stage implements ClientModInitializer {
                 parts.put(a[1], Integer.parseInt(a[2]));
                 t.setAttached(ElysiumGuide.PROGRESS, new Progress(p.id(), p.species(), p.regions(), parts, p.carried()));
             });
-            case "book" -> {                                           // book ECO SPECIES | book shut
+            case "book" -> {                                           // book ECO [SPECIES] | book shut
                 if (rest.equals("shut")) { mc.setScreenAndShow(null); return true; }
                 try {
                     Class<?> c = Class.forName("dev.elysium.guide.client.GuideScreen");
                     set(c, "chapter", Integer.parseInt(a[0]));
-                    set(c, "species", a[1]);
+                    set(c, "species", a.length > 1 ? a[1] : null);
+                    set(c, "animals", true);
                     var make = c.getDeclaredConstructor();
                     make.setAccessible(true);
                     mc.setScreenAndShow((Screen) make.newInstance());
