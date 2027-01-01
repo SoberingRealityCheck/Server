@@ -15,6 +15,8 @@ final class Ship {
     private static final double CLEAR = 8, OVER = 24;
     /** The climb it asks for, in blocks a second. */
     private static final double CLIMB = 3;
+    /** How far it may lean, as the sine of the angle. */
+    private static final double LEAN = 0.35;
     /** How long it leaves the controls to somebody who touched them, in ticks. */
     private static final int HANDS_OFF = 200;
     private static final int FAR = 40, CELL = 16;
@@ -24,7 +26,7 @@ final class Ship {
     Helm helm;
     private boolean ticket;
     private long held, hands = -HANDS_OFF, saved;
-    private double trim;
+    private double trim, leant;
     private String told = "";
     /** Land far ahead, each cell the highest of what is there, and where the reading began. */
     private double[] ahead;
@@ -81,7 +83,8 @@ final class Ship {
             boolean last = march.next == march.route.stops().size() - 1 && !march.route.patrol();
             var box = body.boundingBox();
             double half = Math.max(box.maxX() - box.minX(), box.maxZ() - box.minZ()) / 2;
-            if (left < (last ? Math.max(8, half) : Math.max(half + 6, 2 * speed))) { march.passed(); return true; }
+            // A ship with a rudder takes a wide turn: one that is already past a stop would circle round it for ever.
+            if (left < (last ? Math.max(8, half) : Math.max(half + 6, 2 * speed)) || !helm.spins && left < 45 && Math.abs(err(dx, dz, f)) > 1.3) { march.passed(); return true; }
             double ground = land((int) stop.x(), (int) stop.z());
             march.high = stop.height() != Route.Stop.GROUND ? stop.height() : Double.isNaN(ground) ? Double.isNaN(march.high) ? at.y : march.high : ground + OVER;
             double need = Double.NEGATIVE_INFINITY, pace = Double.MAX_VALUE;
@@ -95,14 +98,17 @@ final class Ship {
                 if (rise > 2) pace = Math.min(pace, Math.max(0, d - half - 6) / (rise / CLIMB + 1));
             }
             march.high = Math.max(march.high, need);
-            Vector3d to = new Vector3d(dx / left, 0, dz / left);
-            err = Math.atan2(to.x * f.z - to.z * f.x, to.x * f.x + to.z * f.z);
+            err = err(dx, dz, f);
             if (last) pace = Math.min(pace, 0.5 + 0.14 * left);
-            boolean facing = Math.abs(err) < 0.7;
+            boolean facing = Math.abs(err) < 0.7 || !helm.spins;
             push = speed > pace ? -strong : facing ? strong * march.route.pace() / 5.0 * Math.min(1, 1.5 * (pace - speed)) : 0;
             march.state = pace < 1 || at.y < march.high - 12 && speed < 1 ? March.State.CLIMBING : March.State.WALKING;
         } else if (Math.abs(speed) > 0.5) push = -Math.signum(speed) * strong * Math.min(1, Math.abs(speed) / 3);
 
+        // Screws hang below the balloon and lift the nose. Too much of that and it stands on its tail, where no push takes it anywhere.
+        double lean = helm.lean(), soon = lean + (lean - leant) * 4;
+        leant = lean;
+        push *= Math.clamp((LEAN - Math.max(Math.abs(lean), Math.abs(soon))) / (LEAN / 2), 0, 1);
         double mass = helm.mass(), spin = body.latestAngularVelocity.y;
         double inertia = body.getMassTracker().getInertiaTensor().m11();
         double turn = hover ? -2 * inertia * spin : inertia * 1.5 * (Math.clamp(0.5 * err, -0.35, 0.35) - spin);
@@ -119,6 +125,9 @@ final class Ship {
         told = String.format("speed %.1f climb %.1f off %.2f push %.0f turn %.0f", speed, v.y, err, push, turn);
         return save;
     }
+
+    /** How far the nose has to turn. */
+    private static double err(double dx, double dz, Vector3d f) { return Math.atan2(dx * f.z - dz * f.x, dx * f.x + dz * f.z); }
 
     private void drop(Navigator nav) { if (ticket) nav.keep(body, false); ticket = false; }
 
@@ -174,5 +183,5 @@ final class Ship {
         }, Util.backgroundExecutor());
     }
 
-    @Override public String toString() { return String.format("%s trim %.2f aloft %.0f %s", told, trim, helm.aloft(), helm); }
+    @Override public String toString() { return String.format("%s %s trim %.2f aloft %.0f %s", told, helm.feel(), trim, helm.aloft(), helm); }
 }

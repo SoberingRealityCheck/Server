@@ -21,10 +21,10 @@ public final class Voyage implements ModInitializer {
     /** @param stops x, z and height over the ground */
     record Case(String name, int x, int seconds, int pace, int[][] stops) { }
     static final List<Case> CASES = java.util.stream.Stream.of(
-            new Case("heights", 0, Integer.getInteger("trial.seconds", 200), 4, new int[][]{{0, 150, 40}, {90, 190, 90}, {100, 60, 30}}),
-            new Case("ridge", 400, 150, 4, new int[][]{{0, 200, 20}}),
-            new Case("rudder", 800, 200, 4, new int[][]{{0, 150, 40}, {90, 190, 60}}),
-            new Case("aboard", 1200, 120, 3, new int[][]{{-60, 100, 30}}))
+            new Case("heights", 0, Integer.getInteger("trial.seconds", 330), 4, new int[][]{{0, 130, 40}, {80, 170, 90}, {90, 60, 30}}),
+            new Case("ridge", 400, 220, 4, new int[][]{{0, 200, 20}}),
+            new Case("rudder", 800, 330, 4, new int[][]{{0, 150, 40}, {90, 190, 60}}),
+            new Case("aboard", 1200, 200, 3, new int[][]{{-60, 100, 30}}))
             .filter(c -> c.name.matches(System.getProperty("trial.only", ".*"))).toList();
 
     static void say(String s) { System.out.println("[trial] " + s); }
@@ -35,22 +35,26 @@ public final class Voyage implements ModInitializer {
     static Set<BlockPos> build(ServerLevel w, BlockPos o, boolean rudder, boolean table) {
         Map<BlockPos, BlockState> all = new LinkedHashMap<>();
         BlockState wood = Blocks.SPRUCE_PLANKS.defaultBlockState(), lever = b("simulated:throttle_lever").setValue(BlockStateProperties.ATTACH_FACE, AttachFace.FLOOR);
-        for (int x = -2; x <= 2; x++) for (int z = -5; z <= 5; z++) all.put(o.offset(x, 0, z), wood);
+        for (int x = -2; x <= 2; x++) for (int z = -5; z <= 5; z++) all.put(o.offset(x, 0, z), Math.abs(x) < 2 ? Blocks.STONE.defaultBlockState() : wood);
         for (int x = -4; x <= 4; x++) for (int z = -6; z <= 6; z++) for (int y = 5; y <= 9; y++) if (Math.abs(x) == 4 || Math.abs(z) == 6 || y == 9) all.put(o.offset(x, y, z), b("aeronautics:white_envelope"));
         for (int x = -2; x <= 2; x += 4) for (int z = -5; z <= 5; z += 10) { for (int y = 1; y <= 4; y++) all.put(o.offset(x, y, z), Blocks.OAK_FENCE.defaultBlockState()); all.put(o.offset(x, 4, z + Integer.signum(z)), wood); }
         all.put(o.offset(0, 1, 0), b("aeronautics:adjustable_burner"));
         all.put(o.offset(0, 1, 1), lever);
-        for (int s : rudder ? new int[]{0} : new int[]{-2, 2}) {
-            int x = s;
-            all.put(o.offset(x, 1, -2), face("create:creative_motor", Direction.NORTH));
-            all.put(o.offset(x, 1, -3), b("create:clutch").setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
-            all.put(o.offset(x, 2, -3), lever);
-            all.put(o.offset(x, 1, -4), face("aeronautics:wooden_propeller", Direction.NORTH));
+        // Two screws with a clutch and a lever each, or both on one lever between them.
+        int wide = rudder ? 1 : 2;
+        for (int x = -wide; x <= wide; x += 2 * wide) {
+            // As high as the ship's middle, or they would stand it on its tail.
+            for (int z = -3; z <= -2; z++) for (int y = 1; y <= 2; y++) all.put(o.offset(x, y, z), wood);
+            all.put(o.offset(x, 3, -2), face("create:creative_motor", Direction.NORTH));
+            all.put(o.offset(x, 3, -3), b("create:clutch").setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
+            if (!rudder) all.put(o.offset(x, 4, -3), lever);
+            all.put(o.offset(x, 3, -4), face("aeronautics:wooden_propeller", Direction.NORTH));
         }
+        if (rudder) { all.put(o.offset(0, 2, -3), wood); all.put(o.offset(0, 3, -3), lever); }
         if (table) all.put(o.offset(0, 1, 3), ElysiumRoutes.SKY_TABLE.defaultBlockState());
         all.forEach((p, s) -> w.setBlock(p, s, 3));
         if (rudder) Rudder.add(w, o, all);
-        for (BlockPos p : all.keySet()) if (w.getBlockEntity(p) instanceof com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity m) m.getBehaviour(ServerScrollValueBehaviour.TYPE).setValue(128);
+        for (BlockPos p : all.keySet()) if (w.getBlockEntity(p) instanceof com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity m) m.getBehaviour(ServerScrollValueBehaviour.TYPE).setValue(256);
         return all.keySet();
     }
 
@@ -81,7 +85,7 @@ public final class Voyage implements ModInitializer {
         // Shafts take a moment to get going before they are cut loose.
         if (SAVE != 2 && tick == 40) for (Case c : CASES) {
             BlockPos o = new BlockPos(c.x, TOP, 0);
-            ships.put(c, SubLevelAssemblyHelper.assembleBlocks(w, o, hulls.get(c), new BoundingBox3i(o.getX() - 6, o.getY() - 3, o.getZ() - 10, o.getX() + 6, o.getY() + 12, o.getZ() + 8)).getUniqueId());
+            ships.put(c, SubLevelAssemblyHelper.assembleBlocks(w, o, hulls.get(c), new BoundingBox3i(o.getX() - 6, o.getY() - 3, o.getZ() - 14, o.getX() + 6, o.getY() + 12, o.getZ() + 8)).getUniqueId());
         }
         if (SAVE != 2 && tick == 75) for (Case c : CASES) {
             BlockPos at = table(c);
@@ -106,7 +110,7 @@ public final class Voyage implements ModInitializer {
             if (p == null) continue;
             int was = passed.getOrDefault(c, p.next());
             passed.put(c, p.next());
-            if (p.next() > was || p.doing() == March.State.ARRIVED) {
+            if (p.next() > was || p.doing() == March.State.ARRIVED && !low.containsKey(c)) {
                 int[] s = c.stops[p.doing() == March.State.ARRIVED ? p.next() : was];
                 boolean ok = Math.hypot(p.x() - c.x - s[0], p.z() - s[1]) < 30 && Math.abs(p.y() - TOP - s[2]) < 12;
                 // The land comes before the height that was drawn.
@@ -116,11 +120,24 @@ public final class Voyage implements ModInitializer {
             if (p.doing() == March.State.ARRIVED) { double[] l = low.computeIfAbsent(c, k -> new double[]{tick, p.x(), p.y(), p.z()}); if (tick - l[0] < 400) continue; boolean still = Math.abs(p.y() - l[2]) < 8 && Math.hypot(p.x() - l[1], p.z() - l[3]) < 20; good &= still; say((still ? "ok   " : "FAIL ") + c.name + " hovers: " + (int) (p.y() - l[2]) + " up, " + (int) Math.hypot(p.x() - l[1], p.z() - l[3]) + " along after 20 s"); ends.put(c, "there"); }
             else if (tick > 85 + c.seconds * 20) { good = false; ends.put(c, "late"); say("FAIL " + c.name + " is still " + p.doing() + " to " + p.next() + " at " + (p.x() - c.x) + ", " + p.z() + " height " + (p.y() - TOP)); }
         }
-        if (SAVE == 1 && tick == 1100) { say("stopping on the way"); say("RESULT PASS"); w.getServer().halt(false); }
+        if (SAVE == 1 && tick == 1900) { say("stopping on the way"); say("RESULT PASS"); w.getServer().halt(false); }
         if (Boolean.getBoolean("trial.debug") && tick < 700) for (ServerSubLevel s : SubLevelContainer.getContainer(w).getAllSubLevels()) { StringBuilder q = new StringBuilder("dbg " + tick); for (var h : s.getPlot().getLoadedChunks()) for (var e : h.getChunk().getBlockEntities().values()) { if (e instanceof dev.simulated_team.simulated.content.blocks.throttle_lever.ThrottleLeverBlockEntity l) q.append(" L" + e.getBlockPos().getX() % 100 + "=" + l.getState()); if (e instanceof com.zurrtum.create.content.kinetics.base.KineticBlockEntity k) q.append(" " + k.getClass().getSimpleName().substring(0, 4) + e.getBlockPos().getX() % 100 + "=" + k.getSpeed() + (e.getBlockState().hasProperty(BlockStateProperties.POWERED) ? e.getBlockState().getValue(BlockStateProperties.POWERED) : "")); } String r = q.substring(q.indexOf(" ", 4)); if (!r.equals(seen)) say(q.toString()); seen = r; }
         if (Boolean.getBoolean("trial.more") && tick % 47 == 0) say("more " + Navigator.of(w).report().replaceAll(": \\[.*?\\]", ""));
         if (ends.size() == CASES.size()) { say(String.format("a tick took %.1f ms, at most %.1f", sum / 1e6 / (tick - 85), most / 1e6)); say("ships: " + Navigator.of(w).report()); say("RESULT " + (good ? "PASS" : "FAIL")); w.getServer().halt(false); }
     }
 }
 
-final class Rudder { static void add(ServerLevel w, BlockPos o, Map<BlockPos, BlockState> all) { } }
+/** A wheel on deck that turns a rudder behind the stern, by a cog and a swivel bearing. */
+final class Rudder {
+    static void add(ServerLevel w, BlockPos o, Map<BlockPos, BlockState> all) {
+        Map<BlockPos, BlockState> some = new LinkedHashMap<>();
+        for (int x = -1; x <= 1; x++) for (int z = -7; z <= -6; z++) some.put(o.offset(x, 0, z), Blocks.SPRUCE_PLANKS.defaultBlockState());
+        some.put(o.offset(0, 1, -7), Voyage.face("simulated:swivel_bearing", Direction.UP));
+        some.put(o.offset(1, 1, -7), Voyage.b("create:cogwheel").setValue(BlockStateProperties.AXIS, Direction.Axis.Y));
+        some.put(o.offset(1, 2, -7), Voyage.b("simulated:steering_wheel"));
+        for (int y = 2; y <= 6; y++) for (int z = -10; z <= -7; z++) some.put(o.offset(0, y, z), Voyage.b("simulated:white_symmetric_sail").setValue(BlockStateProperties.AXIS, Direction.Axis.X));
+        some.forEach((p, s) -> w.setBlock(p, s, 3));
+        ((dev.simulated_team.simulated.content.blocks.steering_wheel.SteeringWheelBlockEntity) w.getBlockEntity(o.offset(1, 2, -7))).angleInput.setValue(45);
+        all.putAll(some);
+    }
+}

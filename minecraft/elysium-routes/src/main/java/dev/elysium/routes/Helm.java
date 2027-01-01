@@ -97,6 +97,8 @@ final class Helm {
     boolean learned;
     /** The most it can push ahead, turn and lift in air of pressure 1. */
     double push, turn, lift;
+    /** It can turn where it stands, by its screws alone. Otherwise it has to be under way for a rudder to bite. */
+    boolean spins;
 
     private Helm(ServerLevel level, ServerSubLevel body) {
         this.level = level;
@@ -201,11 +203,20 @@ final class Helm {
     double weight() { return mass() * DimensionPhysicsData.getGravity(level, new Vector3d(body.logicalPose().position())).length(); }
     double mass() { double m = 0; for (ServerSubLevel s : parts) m += s.getMassTracker().getMass(); return m; }
 
+    /** For tests: what pushes now, how the nose stands, and how much of the screws' push is left at this speed. */
+    String feel() {
+        double[] r = read();
+        Vector3d up = body.logicalPose().orientation().transform(new Vector3d(0, 1, 0)), f = fore();
+        StringBuilder s = new StringBuilder(String.format("real push %.0f turn %.0f lift %.0f lean %.2f", ahead(r), r[TURN], r[LIFT], up.dot(f)));
+        for (BlockEntityPropeller p : propellers) s.append(String.format(" [%.0f flow %.1f left %.2f]", p.getThrust(), p.getAirflow(), p.getAirflowScaling()));
+        return s.toString();
+    }
+
     // ---- learning
 
     private ArrayDeque<Control> queue;
     private Control trying;
-    private int step, waited, calm, shaken;
+    private int step, waited, calm, shaken, settling;
     private double was;
     private double[] last;
 
@@ -215,7 +226,8 @@ final class Helm {
         if (queue == null) queue = new ArrayDeque<>(controls);
         if (trying == null) {
             trying = queue.poll();
-            if (trying == null) { finish(); return true; }
+            // What was put back a moment ago has to come to rest before the rest is read.
+            if (trying == null) { if (++settling < 40) return false; finish(); return true; }
             was = trying.set;
             step = waited = shaken = 0;
             // A wheel turns nothing while the propellers stand still, nor does a lever behind another lever.
@@ -298,13 +310,15 @@ final class Helm {
         push = ahead(rest);
         turn = lift = 0;
         lift = rest[LIFT];
+        double screws = 0;
         for (Control c : controls) {
             double f = 0, n = 0, l = 0;
             for (double[] d : c.does) { f = Math.max(f, ahead(d)); n = Math.max(n, Math.abs(d[TURN]) + Math.abs(d[RUDDER])); l = Math.max(l, d[LIFT]); }
-            if (!c.wheel) push += f;
+            if (!c.wheel) { push += f; screws += n; }
             turn += n;
             lift += l;
         }
+        spins = screws > 0.3 * turn;
     }
     private double ahead(double[] d) { return d[X] * foreX + d[Z] * foreZ; }
 
@@ -340,7 +354,10 @@ final class Helm {
         return f.lengthSquared() < 1e-6 ? new Vector3d(0, 0, 1) : f.normalize();
     }
 
-    private double carry;
+    private double carry, owed;
+
+    /** How far it leans back (below 0) or forward, from -1 to 1. */
+    double lean() { return body.logicalPose().orientation().transform(new Vector3d(0, 1, 0)).dot(fore()); }
 
     /**
      * Sets the controls to push, turn and lift as nearly as they can like this. Burners are left alone unless {@code burners} says so: they answer slowly,
@@ -351,6 +368,9 @@ final class Helm {
         push /= air;
         turn /= air;
         lift /= air;
+        // A clutch is on or off: half a push is a push every other time.
+        double ask = push;
+        if (Math.abs(push) > 1) push += owed; else owed = 0;
         double want = lift + carry, rush = Math.clamp(speed / BREEZE, 0, 2);
         double[] at = null;
         double least = Double.MAX_VALUE;
@@ -362,6 +382,7 @@ final class Helm {
             if (cost < least) { least = cost; at = some; }
         }
         for (int k = 0; k < at.length; k++) if (Math.abs(at[k] - controls.get(k).set) > 0.01) controls.get(k).put(at[k]);
+        if (Math.abs(ask) > 1) owed = Math.clamp(push - push(at), -0.6 * this.push, 0.6 * this.push);
         if (burners) carry = Math.clamp(want - total(at, LIFT, 1), -0.1 * this.lift, 0.1 * this.lift);
     }
 
@@ -390,9 +411,14 @@ final class Helm {
         for (int k = 0; k < at.length; k++) sum += controls.get(k).does(kind, at[k]) * (controls.get(k).wheel ? wheels : 1);
         return sum;
     }
-    private double miss(double[] at, double push, double turn, double lift, double rush, boolean burners) {
-        double f = rest[X] * foreX + rest[Z] * foreZ;
+    /** The push ahead of the levers set like this. */
+    private double push(double[] at) {
+        double f = ahead(rest);
         for (int k = 0; k < at.length; k++) if (!controls.get(k).wheel) f += controls.get(k).does(X, at[k]) * foreX + controls.get(k).does(Z, at[k]) * foreZ;
+        return f;
+    }
+    private double miss(double[] at, double push, double turn, double lift, double rush, boolean burners) {
+        double f = push(at);
         double n = total(at, TURN, Math.clamp(f / Math.max(1, this.push), 0, 1)) + total(at, RUDDER, 1) * rush;
         double a = (f - push) / Math.max(1, this.push), b = (n - turn) / Math.max(1, this.turn), c = burners ? (total(at, LIFT, 1) - lift) / Math.max(1, this.lift) : 0;
         return a * a + 4 * b * b + 4 * c * c;
