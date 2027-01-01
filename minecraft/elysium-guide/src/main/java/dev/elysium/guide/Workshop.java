@@ -384,6 +384,7 @@ final class Workshop {
         }
         for (String t : templates.stream().sorted().toList()) {
             if (!held.contains(t)) continue;
+            if (entries.stream().noneMatch(e -> e.templates.contains(t) && e.trim == null)) continue;      // one that only trims armor has no work to list
             List<Card> cards = known.stream().filter(e -> e.templates.contains(t)).map(e -> card(e, held)).toList();
             out.add(new WorkshopPage(TEMPLATE + t, new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(t))), cards));
         }
