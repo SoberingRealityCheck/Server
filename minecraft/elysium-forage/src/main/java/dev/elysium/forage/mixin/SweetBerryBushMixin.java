@@ -18,7 +18,7 @@ abstract class SweetBerryBushMixin {
     @Inject(method = "entityInside", cancellable = true, at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/entity/Entity;makeStuckInBlock(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/phys/Vec3;)V"))
     private void elysium$touch(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effects, boolean precise, CallbackInfo ci) {
-        Thorns.touch(entity, state.getValue(SweetBerryBushBlock.AGE) > 0 ? level.damageSources().sweetBerryBush() : null);
+        Thorns.touch(state, pos, entity, state.getValue(SweetBerryBushBlock.AGE) > 0 ? level.damageSources().sweetBerryBush() : null);
         ci.cancel();
     }
 }

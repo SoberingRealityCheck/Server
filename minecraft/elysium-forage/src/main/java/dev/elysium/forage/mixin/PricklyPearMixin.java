@@ -22,7 +22,7 @@ abstract class PricklyPearMixin {
     @Inject(method = "entityInside", at = @At("HEAD"), cancellable = true)
     private void elysium$touch(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effects, boolean precise, CallbackInfo ci) {
         if (entity instanceof net.minecraft.world.entity.item.ItemEntity) return;
-        Thorns.touch(entity, level.damageSources().cactus());
+        Thorns.touch(state, pos, entity, level.damageSources().cactus());
         ci.cancel();
     }
 

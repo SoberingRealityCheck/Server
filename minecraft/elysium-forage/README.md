@@ -76,14 +76,18 @@ content for about a day and leaves Obols alone; other ravens of the flock may st
 Wilder Wild's prickly pear and the game's sweet berry bush stopped whatever touched them dead on every tick, like a cobweb, and
 hurt it twice a second while it was stuck. `Thorns.java` (through a mixin for each) replaces that:
 
-- A ridden animal goes through at full speed. Anyone on foot, and animals left alone, are slowed by about a tenth for each plant touched.
-- A scratch is a quarter of a heart, at most one every two seconds and only while moving. The rider is not scratched.
-- Leggings and boots together, or an animal's armor, keep the spines off altogether.
+- A ridden animal goes through at full speed. Anyone on foot, and animals left alone, are slowed by about a tenth for each plant touched, and
+  not in the air.
+- A scratch is a quarter of a heart, at most one every two seconds and only while moving. The rider is not scratched. It neither
+  makes a horse rear nor sends the player's game the server's idea of the speed: both stopped a horse short among the plants.
+- Leggings and boots together, or an animal's armor, keep the spines off altogether. Elk, donkeys and mules wear none.
+- Brushing through rustles and throws up a few bits of the plant, armor or not.
 - Foxes and bees pass berry bushes untouched and a seedling has no thorns, as before.
 - Picking a prickly pear pricks only without a tool, weapon or shears in either hand.
 
 Because mobs are no longer held either, a berry bush makes no trap. Cactus, saguaro and agave hurt but never held anyone.
-`test/pears.txt` and `test/berries.txt` measure it (`../elysium-moments/test/run.py LAYOUT pears.txt OUT --with test/Pears.java`).
+`test/pears.txt` and `test/berries.txt` measure it in one player's game (`../elysium-moments/test/run.py LAYOUT pears.txt OUT --with test/Pears.java`),
+`test/server/server.py` with a real client on a dedicated server: every kind of mount, a passenger, animals by themselves.
 
 ## Build
 
