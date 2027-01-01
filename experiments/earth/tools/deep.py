@@ -3,6 +3,7 @@
 
 usage: deep.py run SAVE LAYOUT --tiles EARTH_TILES.json --out DIR [--engine CHUNKS3.jar] [--every N] [--port N]
        deep.py compare BEFORE AFTER     two OUTs of "run": the live build's engine, and the new one's
+       deep.py ore SAVE LAYOUT PLACES.txt BLOCK --tiles EARTH_TILES.json --out DIR [--engine CHUNKS3.jar]     how much of an ore lies under places
 SAVE and LAYOUT as for audit.py. Each run takes every N-th visited cube column and, along the edge of visited land, pairs on either side of it.
 Under visited land no block may differ. Beside it the differences are listed by block, and silver is counted.
 """
@@ -52,11 +53,23 @@ def unnoted(world):
 
 def run(a):
     unnoted(a.save / "world")
+    start(a, f"deep;{a.out.resolve()};{a.every}", "deep")
+    print((a.out / "notes.txt").read_text()[:3000])
+
+
+def ore(a):
+    start(a, f"ore;{a.places.resolve()};{(a.out / 'ore.txt').resolve()};{a.block}", "ore")
+    print((a.out / "ore.txt").read_text())
+
+
+def start(a, job, name):
     server = a.out / "server"
     shutil.rmtree(server, ignore_errors=True)
     shutil.copytree(a.layout / "server/files", server)
     shutil.copytree(a.layout / "server/mods", server / "mods")
-    for jar in (a.engine or EXP / "chunks3/.build/chunks3.jar", EXP / "playable/.build/earthgen.jar", EXP / "playable/.build/elysium_earth.jar"):
+    # Under the layout's own name: with two copies of the engine the loader would pick one.
+    shutil.copy(a.engine or EXP / "chunks3/.build/chunks3.jar", server / "mods/chunks3.jar")
+    for jar in (EXP / "playable/.build/earthgen.jar", EXP / "playable/.build/elysium_earth.jar"):
         shutil.copy(jar, server / "mods")
     shutil.copytree(a.save / "world", server / "world")
     shutil.copytree(a.layout / "server/packs", server / "world/datapacks", dirs_exist_ok=True)
@@ -69,8 +82,7 @@ def run(a):
         shutil.copy(tiles, server / "config/earth_tiles.json")
         tiles = a.out / "tiles"
         tiles.mkdir(exist_ok=True)
-    boot(server, tiles, f"deep;{a.out.resolve()};{a.every}", a.out / "deep.log", a.port, "deep", "8G")
-    print((a.out / "notes.txt").read_text()[:3000])
+    boot(server, tiles, job, a.out / f"{name}.log", a.port, name, "8G")
 
 
 def read(out):
@@ -102,14 +114,19 @@ def compare(a):
 p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 sub = p.add_subparsers(required=True)
 r = sub.add_parser("run")
-r.add_argument("save", type=pathlib.Path)
-r.add_argument("layout", type=pathlib.Path)
-r.add_argument("--tiles", type=pathlib.Path, required=True)
-r.add_argument("--out", type=pathlib.Path, required=True)
-r.add_argument("--engine", type=pathlib.Path)
+o = sub.add_parser("ore")
+for q in (r, o):
+    q.add_argument("save", type=pathlib.Path)
+    q.add_argument("layout", type=pathlib.Path)
+    q.add_argument("--tiles", type=pathlib.Path, required=True)
+    q.add_argument("--out", type=pathlib.Path, required=True)
+    q.add_argument("--engine", type=pathlib.Path)
+    q.add_argument("--port", type=int, default=25596)
 r.add_argument("--every", type=int, default=40)
-r.add_argument("--port", type=int, default=25596)
 r.set_defaults(do=run)
+o.add_argument("places", type=pathlib.Path, help='lines of "name x z"')
+o.add_argument("block", help="such as emerald_ore")
+o.set_defaults(do=ore)
 c = sub.add_parser("compare")
 c.add_argument("before", type=pathlib.Path)
 c.add_argument("after", type=pathlib.Path)
