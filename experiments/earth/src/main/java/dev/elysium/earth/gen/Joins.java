@@ -20,7 +20,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 
 /**
- * -Delysium.earth.joins=visit;PLACES, look;PLACES;FOLDER, find;PLACES audit;FILE or changes;FILE, with PLACES as name,x,z,cubes/name,x,z,cubes...: what a changed map or
+ * -Delysium.earth.joins=visit;PLACES, look;PLACES;FOLDER, find;PLACES, audit;FILE, changes;FILE, ruins;FILE;CUBES, haunts;FILE;BLOCKS or made;COLUMNS;FILE, with PLACES as name,x,z,cubes/name,x,z,cubes...: what a changed map or
  * generator does to a world that was played in. "visit" saves the land within so many cubes of each place as a player's visit
  * would. "find" lists the ruins about each place. "look", in a later start with other tiles or another build, writes FOLDER/name.bin: every block about the edge of
  * that land as a player would find it, and the far view of it. tools/joins.py runs both and judges the result.
@@ -32,12 +32,21 @@ final class Joins {
     private static final int PAST = 14;
     static final int AIR = 0, GROUND = 1, WATER = 2, PLANT = 3;
 
-    static void run(MinecraftServer server, String set) throws IOException {
+    /** Several jobs may follow each other, with | between them; those that forget the visited land (audit, whole, changes without "kept") go last. */
+    static void run(MinecraftServer server, String jobs) throws IOException {
+        for (String set : jobs.split("\\|")) one(server, set);
+    }
+
+    private static void one(MinecraftServer server, String set) throws IOException {
         String[] parts = set.split(";");
         for (ServerLevel level : server.getAllLevels()) {
             if (!(CubicLevel.of(level) instanceof ServerCubeWorld world) || !(world.generator() instanceof EarthGenerator gen)) continue;
             if (parts[0].equals("whole")) { whole(gen, Path.of(parts[1]), Path.of(parts[2])); continue; }
-            if (parts[0].equals("changes")) { changes(world, gen, Path.of(parts[1])); continue; }
+            if (parts[0].equals("changes")) { changes(world, gen, Path.of(parts[1]), parts.length > 2 && parts[2].equals("kept"), parts.length > 3 ? Path.of(parts[3]) : null); continue; }
+            if (parts[0].equals("forget")) { gen.remember(null); continue; }
+            if (parts[0].equals("made")) { made(gen, Path.of(parts[1]), Path.of(parts[2])); continue; }
+            if (parts[0].equals("ruins")) { ruins(world, gen, Path.of(parts[1]), Integer.parseInt(parts[2])); continue; }
+            if (parts[0].equals("haunts")) { haunts(world, gen, Path.of(parts[1]), Integer.parseInt(parts[2])); continue; }
             if (parts[0].equals("audit")) { audit(world, gen, Path.of(parts[1])); continue; }
             if (parts[0].equals("deep")) { Deep.run(world, gen, Path.of(parts[1]), Integer.parseInt(parts[2])); continue; }
             if (parts[0].equals("ore")) { for (String ore : parts[3].split(",")) Deep.ore(gen, Path.of(parts[1]), Path.of(parts[2]), ore); continue; }
@@ -197,9 +206,10 @@ final class Joins {
      * What play changed: for each saved cube that differs from what the generator makes there, a line "cube x y z edited", then one for each kind
      * of change: the block that was made, the block that is there, and the places (y * 256 + z * 16 + x within the cube).
      */
-    private static void changes(ServerCubeWorld world, EarthGenerator gen, Path out) throws IOException {
+    private static void changes(ServerCubeWorld world, EarthGenerator gen, Path out, boolean kept, Path only) throws IOException {
         var visited = world.explored().visited();
-        gen.remember(null);
+        if (only != null) { var some = new java.util.HashSet<>(Files.readAllLines(only)); visited.removeIf(v -> !some.contains(v.x() + " " + v.z())); }
+        if (!kept) gen.remember(null);
         visited.sort(java.util.Comparator.comparingInt((io.github.pirut.chunks3.gen.Explored.Visited v) -> v.x() >> 4).thenComparingInt(v -> v.z() >> 4));
         try (var file = new java.io.PrintWriter(new java.io.OutputStreamWriter(new java.util.zip.GZIPOutputStream(Files.newOutputStream(out)), java.nio.charset.StandardCharsets.UTF_8))) {
             visited.parallelStream().forEach(v -> {
@@ -228,6 +238,125 @@ final class Joins {
         }
         System.out.printf("[earth] joins: compared %d columns%n", visited.size());
     }
+    /** For cube columns, "x z" a line: how many of each block stand in them from under the ground up, as players would find them. */
+    private static void made(EarthGenerator gen, Path in, Path out) throws IOException {
+        java.util.concurrent.ConcurrentLinkedQueue<String> lines = new java.util.concurrent.ConcurrentLinkedQueue<>();
+        Files.readAllLines(in).parallelStream().forEach(line -> {
+            String[] w = line.split(" ");
+            int x = Integer.parseInt(w[0]), z = Integer.parseInt(w[1]);
+            for (int tries = 0; ; tries++) {
+                try {
+                    java.util.Map<String, Integer> kinds = new java.util.TreeMap<>();
+                    for (int y = (gen.lowestGround(x, z) >> 4) - 1; y <= gen.highestCube(x, z); y++) {
+                        LevelChunkSection made = gen.generate(x, y, z);
+                        for (int b = 0; b < 4096; b++) kinds.merge(BuiltInRegistries.BLOCK.getKey(made.getBlockState(b & 15, b >> 8, b >> 4 & 15).getBlock()).toString(), 1, Integer::sum);
+                    }
+                    lines.add(line + " " + kinds);
+                    return;
+                } catch (RuntimeException failure) {
+                    if (!gen.missingData(failure) || tries > 200) throw failure;
+                    try { Thread.sleep(1000); } catch (InterruptedException stop) { return; }
+                }
+            }
+        });
+        Files.write(out, lines.stream().sorted().toList());
+    }
+
+    /** Where old machines may live within so many blocks of visited land: a line with the blocks to that land, the kind and the place. */
+    private static void haunts(ServerCubeWorld world, EarthGenerator gen, Path out, int reach) throws IOException {
+        var visited = java.util.List.copyOf(world.explored().visited());
+        java.util.Set<Long> blocks = new java.util.HashSet<>();
+        for (var v : visited) for (int i = Math.floorDiv((v.x() << 4) - reach, 2048); i <= Math.floorDiv((v.x() << 4) + 15 + reach, 2048); i++)
+            for (int j = Math.floorDiv((v.z() << 4) - reach, 2048); j <= Math.floorDiv((v.z() << 4) + 15 + reach, 2048); j++) blocks.add((long) i << 32 | j & 0xFFFFFFFFL);
+        java.util.List<String> lines = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
+        blocks.parallelStream().forEach(key -> {
+            for (int tries = 0; ; tries++) {
+                try {
+                    for (var h : gen.haunts().find((int) (key >> 32), (int) (long) key)) {
+                        double least = visited.stream().mapToDouble(v -> Math.hypot(Math.max(0, Math.max((v.x() << 4) - h.x(), h.x() - (v.x() << 4) - 15)), Math.max(0, Math.max((v.z() << 4) - h.z(), h.z() - (v.z() << 4) - 15)))).min().orElse(0);
+                        if (least <= reach) lines.add(String.format("%6.0f %s %d %d %d", least, h.kind(), h.x(), h.y(), h.z()));
+                    }
+                    return;
+                } catch (RuntimeException failure) {
+                    if (!gen.missingData(failure) || tries > 200) throw failure;
+                    try { Thread.sleep(1000); } catch (InterruptedException stop) { return; }
+                }
+            }
+        });
+        Files.write(out, lines.stream().sorted().toList());
+        System.out.printf("[earth] joins: %d haunts in %d squares%n", lines.size(), blocks.size());
+    }
+
+    /**
+     * Every ruin and structure within so many cubes of visited land, as players would find them: a line with its distance from that land in
+     * cubes (0 stands in it), lowest and highest block, how many cube columns it stands in and which, and what it is called.
+     */
+    private static void ruins(ServerCubeWorld world, EarthGenerator gen, Path out, int reach) throws IOException {
+        java.util.Set<Long> known = new java.util.HashSet<>();
+        for (var v : world.explored().visited()) known.add(io.github.pirut.chunks3.CubeKey.column(v.x(), v.z()));
+        // Rings about the visited land, a cube wide each.
+        java.util.Map<Long, Integer> away = new java.util.HashMap<>();
+        java.util.List<Long> ring = new java.util.ArrayList<>(known);
+        for (long c : ring) away.put(c, 0);
+        for (int d = 1; d <= reach; d++) {
+            java.util.List<Long> next = new java.util.ArrayList<>();
+            for (long c : ring) for (int i = 0; i < 9; i++) {
+                long near = io.github.pirut.chunks3.CubeKey.column(io.github.pirut.chunks3.CubeKey.columnX(c) + i % 3 - 1, io.github.pirut.chunks3.CubeKey.columnZ(c) + i / 3 - 1);
+                if (away.putIfAbsent(near, d) == null) next.add(near);
+            }
+            ring = next;
+        }
+        java.util.Set<String> lines = ConcurrentHashMap.newKeySet();
+        away.keySet().stream().sorted(java.util.Comparator.comparingLong(k -> (k >> 36) * 1_000_000_000L + ((int) (long) k >> 4))).toList().parallelStream().forEach(column -> {
+            int x = io.github.pirut.chunks3.CubeKey.columnX(column), z = io.github.pirut.chunks3.CubeKey.columnZ(column);
+            for (int tries = 0; ; tries++) {
+                try {
+                    for (var whole : gen.wholes(x, z)) {
+                        long[] stands = whole.columns().longStream().sorted().toArray();
+                        // Told by the first of its columns that is looked at.
+                        if (Arrays.stream(stands).filter(away::containsKey).findFirst().orElse(column) != column) continue;
+                        int least = Arrays.stream(stands).mapToInt(c -> away.getOrDefault(c, reach + 1)).min().orElse(0);
+                        long middle = stands[stands.length / 2];
+                        int mx = (io.github.pirut.chunks3.CubeKey.columnX(middle) << 4) + 8, mz = (io.github.pirut.chunks3.CubeKey.columnZ(middle) << 4) + 8;
+                        lines.add(least + " " + whole.low() + " " + whole.high() + " " + stands.length + " " + Arrays.stream(stands)
+                                .mapToObj(c -> io.github.pirut.chunks3.CubeKey.columnX(c) + "," + io.github.pirut.chunks3.CubeKey.columnZ(c)).collect(java.util.stream.Collectors.joining("/"))
+                                + " " + gen.structuresAt(mx, whole.low() > whole.high() ? gen.surfaceY(mx, mz) : Math.clamp(gen.surfaceY(mx, mz), whole.low(), whole.high()), mz).replace('\n', ' '));
+                    }
+                    return;
+                } catch (RuntimeException failure) {
+                    if (!gen.missingData(failure) || tries > 200) throw failure;
+                    try { Thread.sleep(1000); } catch (InterruptedException stop) { return; }
+                }
+            }
+        });
+        // Our own ruins, by what makes them: those past a size are no "whole", such as dams, solar fields and towns.
+        for (var maker : gen.makers()) {
+            java.util.Set<Long> stands = ConcurrentHashMap.newKeySet();
+            away.keySet().parallelStream().forEach(column -> {
+                int x = io.github.pirut.chunks3.CubeKey.columnX(column) << 4, z = io.github.pirut.chunks3.CubeKey.columnZ(column) << 4;
+                for (int tries = 0; ; tries++) {
+                    try { if (maker.top(x, z, x + 15, z + 15) != io.github.pirut.chunks3.gen.Built.NOTHING) stands.add(column); return; }
+                    catch (RuntimeException failure) {
+                        if (!gen.missingData(failure) || tries > 200) throw failure;
+                        try { Thread.sleep(1000); } catch (InterruptedException stop) { return; }
+                    }
+                }
+            });
+            while (!stands.isEmpty()) {
+                java.util.List<Long> one = new java.util.ArrayList<>(java.util.List.of(stands.iterator().next()));
+                stands.remove(one.get(0));
+                for (int at = 0; at < one.size(); at++) for (int i = 0; i < 9; i++) {
+                    long near = io.github.pirut.chunks3.CubeKey.column(io.github.pirut.chunks3.CubeKey.columnX(one.get(at)) + i % 3 - 1, io.github.pirut.chunks3.CubeKey.columnZ(one.get(at)) + i / 3 - 1);
+                    if (stands.remove(near)) one.add(near);
+                }
+                lines.add(one.stream().mapToInt(away::get).min().orElse(0) + " 0 0 " + one.size() + " " + one.stream().sorted()
+                        .map(c -> io.github.pirut.chunks3.CubeKey.columnX(c) + "," + io.github.pirut.chunks3.CubeKey.columnZ(c)).collect(java.util.stream.Collectors.joining("/")) + " " + maker.getClass().getSimpleName());
+            }
+        }
+        Files.write(out, lines.stream().sorted().toList());
+        System.out.printf("[earth] joins: %d ruins in %d columns%n", lines.size(), away.size());
+    }
+
     private static int[] saved(ServerCubeWorld world, int x, int z) {
         try { return world.savedIn(x, z); } catch (IOException failure) { throw new java.io.UncheckedIOException(failure); }
     }

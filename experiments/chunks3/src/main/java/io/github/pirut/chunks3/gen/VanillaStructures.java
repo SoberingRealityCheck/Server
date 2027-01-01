@@ -595,6 +595,14 @@ final class VanillaStructures {
         return old > 0 && old < all;
     }
 
+    /** Which structures stand where depends on the notes on visited land ({@link #cut}), so with other notes all is decided anew. */
+    void forget() {
+        starts.clear();
+        columns.clear();
+        overlays.clear();
+        realStarts.clear();
+    }
+
     /** The highest block of the surface structures over a chunk column, or the lowest int. */
     int top(int cx, int cz) {
         int top = Integer.MIN_VALUE;

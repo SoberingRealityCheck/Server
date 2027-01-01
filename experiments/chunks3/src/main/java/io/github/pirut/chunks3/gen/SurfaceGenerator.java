@@ -117,6 +117,8 @@ public abstract class SurfaceGenerator implements CubeGenerator {
         this.explored = explored;
         columns.clear();
         bases.clear();
+        VanillaStructures structures = vanilla;
+        if (structures != null) structures.forget();
     }
 
     /** {@link #ground} as it is in this world: kept to where land was visited before, and bent to meet that nearby. */
@@ -170,6 +172,8 @@ public abstract class SurfaceGenerator implements CubeGenerator {
         }
         return found;
     }
+    /** For checks: all that builds on this land. */
+    public final List<Built> makers() { return List.copyOf(built); }
     private static boolean stands(Built b, int cx, int cz) { return b.top(cx << 4, cz << 4, (cx << 4) + 15, (cz << 4) + 15) != Built.NOTHING; }
 
     // What stands in the land --------------------------------------------------------------------
