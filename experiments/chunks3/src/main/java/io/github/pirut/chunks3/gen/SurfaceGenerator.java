@@ -774,6 +774,11 @@ public abstract class SurfaceGenerator implements CubeGenerator {
         return structures == null ? List.of() : structures.startsAt(chunkX, chunkZ);
     }
 
+    @Override public boolean structuresKnown(int chunkX, int chunkZ) {
+        VanillaStructures structures = vanilla;
+        return structures == null || structures.ready(chunkX, chunkZ);
+    }
+
     @Override public @Nullable net.minecraft.world.level.levelgen.structure.StructureStart structureStart(net.minecraft.world.level.levelgen.structure.Structure structure, int chunkX, int chunkZ) {
         VanillaStructures structures = vanilla;
         return structures == null ? null : structures.startOf(structure, chunkX, chunkZ);
