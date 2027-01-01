@@ -185,14 +185,19 @@ final class Migration {
         Habit habit = HABITS.get(who.kind);
         double way = Calendar.way(who.form, near.x, near.z) + r.nextGaussian() * 0.22, aside = (r.nextDouble() - 0.5) * 90;
         double x = near.x - Math.sin(way) * aside, z = near.z + Math.cos(way) * aside;
-        int top = level.getMinY();
-        for (int far = -160; far <= 160; far += 8) {                       // over the highest ground and trees on their way
-            BlockPos p = BlockPos.containing(x + Math.cos(way) * far, near.y, z + Math.sin(way) * far);
-            if (level.isLoaded(p)) top = Math.max(top, level.getHeight(Heightmap.Types.MOTION_BLOCKING, p.getX(), p.getZ()));
+        // Over the ground and trees on their way, higher where those are. Small birds fly lower than ducks and herons.
+        double[] top = new double[3];
+        for (int part = 0; part < 3; part++) {
+            top[part] = part == 0 ? near.y + 4 : top[0];
+            for (int far = -64; far <= 64; far += 8) {
+                int along = far + new int[]{0, -124, 124}[part];
+                BlockPos p = BlockPos.containing(x + Math.cos(way) * along, near.y, z + Math.sin(way) * along);
+                if (level.isLoaded(p)) top[part] = Math.max(part == 0 || far > -64 ? top[part] : -1e9, level.getHeight(Heightmap.Types.MOTION_BLOCKING, p.getX(), p.getZ()));
+            }
         }
-        // Small birds fly lower than ducks and herons. The square makes large flocks the rarer ones.
-        double high = Math.max(top + 10, near.y + 14) + r.nextDouble() * (habit.line ? 26 : 14), share = r.nextDouble();
-        return Passage.over(level, who.form, who.kind, new Vec3(x, high, z), way, habit.few + (int) (share * share * (habit.many - habit.few + 1)), habit.line);
+        double high = top[0] + 10 + r.nextDouble() * (habit.line ? 26 : 14), share = r.nextDouble();        // squared: large flocks are the rarer ones
+        return Passage.over(level, who.form, who.kind, new Vec3(x, high, z), way, top[1] - top[0], top[2] - top[0],
+                habit.few + (int) (share * share * (habit.many - habit.few + 1)), habit.line);
     }
 
     private Migration() {}

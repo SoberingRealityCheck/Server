@@ -36,6 +36,10 @@ public final class Passage extends Entity {
     private static final EntityDataAccessor<Float> WAY = SynchedEntityData.defineId(Passage.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> TURNED = SynchedEntityData.defineId(Passage.class, EntityDataSerializers.FLOAT);
 
+    /** How much higher a flock flies at the start and the end of its way than in the middle, where the land is higher there. */
+    private static final EntityDataAccessor<Float> FIRST = SynchedEntityData.defineId(Passage.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> LAST = SynchedEntityData.defineId(Passage.class, EntityDataSerializers.FLOAT);
+
     /** For the client's renderer: the birds it draws. */
     public Object drawn;
 
@@ -56,6 +60,8 @@ public final class Passage extends Entity {
         b.define(BEGAN, 0L);
         b.define(WAY, 0f);
         b.define(TURNED, 0f);
+        b.define(FIRST, 0f);
+        b.define(LAST, 0f);
     }
 
     private static Passage make(ServerLevel level, Forms.Form form, String kind, Vec3 at, double way) {
@@ -72,10 +78,12 @@ public final class Passage extends Entity {
     }
 
     /** A flock that will fly over a place at its height. line: one behind the other in a wedge, as geese do. */
-    static Passage over(ServerLevel level, Forms.Form form, String kind, Vec3 middle, double way, int count, boolean line) {
+    static Passage over(ServerLevel level, Forms.Form form, String kind, Vec3 middle, double way, double first, double last, int count, boolean line) {
         Passage p = make(level, form, kind, middle, way);
         p.entityData.set(COUNT, count);
         p.entityData.set(LINE, line);
+        p.entityData.set(FIRST, (float) first);
+        p.entityData.set(LAST, (float) last);
         p.follow();
         return level.addFreshEntity(p) ? p : null;
     }
@@ -114,7 +122,7 @@ public final class Passage extends Entity {
         } else {
             along = PACE * s - REACH;
             across = Math.sin(s * (0.13 + unit(-1, 4) * 0.1) + unit(-1, 5) * 6) * 5;
-            high = Math.sin(s * 0.11 + unit(-1, 6) * 6) * 2.5;
+            high = Math.sin(s * 0.11 + unit(-1, 6) * 6) * 2.5 + entityData.get(along < 0 ? FIRST : LAST) * Mth.smoothstep(Mth.clamp(Math.abs(along) / 130, 0, 1));
             double own = s * (0.5 + unit(bird, 7) * 0.5) + unit(bird, 8) * 6;
             if (entityData.get(LINE)) {                                     // behind and to one side of the first, one arm longer than the other
                 int longer = 1 + (int) (unit(-1, 9) * 3), k = bird - 1, pairs = k / (longer + 1);
