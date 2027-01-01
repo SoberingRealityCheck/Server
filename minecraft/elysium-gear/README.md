@@ -14,11 +14,14 @@ Two materials and what they make. Needed on client and server. Built jar: `../ov
 | Longshot book | book, 3 carbon fiber, string | crossbow: bolts 1.5x faster and further, same damage |
 | EMP book | book, thinking machine, carbon fiber, redstone | crossbow: drones, phantoms, vexes, ghasts, blazes and breezes drop and stop for 1-2 s. Never players |
 
-Each power is named by a built-in enchantment, as on Matcha's gear, and explained nowhere: Fathom (mask), Cliffhanger (pauldron), Undertow (trousers), Sidewinder and Ricochet (boots). The enchantment does nothing itself;
-`Intrinsic.java` keeps it on the pieces players carry, and off everything else.
+Each power is named by a built-in enchantment, as on Matcha's gear, and explained nowhere: Fathom (mask), Cliffhanger (pauldron), Undertow (trousers), Sidewinder and Ricochet (boots). These do nothing themselves;
+`Intrinsic.java` keeps them on the pieces players carry, and off everything else.
 
 **Carbon Leather** keeps the piece's dye, wear, trim and enchantments. Armor 14 in all (Sturdy Leather 12, iron 15), 12 blocks of
-safer falls, 800 uses, repaired with carbon fiber. Sturdy Leather can't be upgraded: it keeps its arrow protection, step and path speed.
+safer falls, 1000 uses (as Steel, Adamant and Electrum), repaired with carbon fiber. It has all that the matching Sturdy Leather piece has, by
+the same names: Projectile Protection III, IV, III, II from mask to boots, and on the boots Feather Falling II, Trailblaze I and one block more step.
+Where the piece already has one of these, the higher level counts, as on Matcha's gear; a grindstone takes them off for good. Sturdy Leather itself can't be upgraded.
+Pieces made by an older recipe are brought up to the current one while carried (`VERSION` in `Intrinsic.java` and `gen_data.py`); wear, dye and enchantments stay.
 
 | Piece | Armor | Does |
 |---|---|---|

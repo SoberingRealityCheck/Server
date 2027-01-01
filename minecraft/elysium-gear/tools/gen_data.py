@@ -38,12 +38,17 @@ LEATHER = {
     "trousers": ("leggings", "legs", 4, "Carbon Leather Trousers", ("water_movement_efficiency", 0.66), ["Undertow"]),
     "boots": ("boots", "feet", 2, "Carbon Leather Boots", None, ["Sidewinder", "Ricochet"]),
 }
-SAFE_FALL, WEAR = 3, 800
+SAFE_FALL, WEAR = 3, 1000     # wear as Matcha's Steel, Adamant and Electrum armor
+VERSION = 2                   # raise with Intrinsic.VERSION when a number here changes: the pieces players own follow
+# what Sturdy Leather has, by the same names and as strong (matcha/loot_table/equipment/sturdy_leather)
+STURDY = {"mask": {"minecraft:projectile_protection": 3}, "pauldron": {"minecraft:projectile_protection": 4}, "trousers": {"minecraft:projectile_protection": 3},
+          "boots": {"minecraft:projectile_protection": 2, "minecraft:feather_falling": 2, "matcha:traversal": 1}}
+STEP = {"boots": 1}
 LEATHER_NAMES = {}
 for piece, (item, slot, armor, name, extra, powers) in LEATHER.items():
     key = f"item.elysium_gear.carbon_leather_{piece}"
     LEATHER_NAMES |= {key: name} | {f"enchantment.elysium_gear.{p.lower()}": p for p in powers}
-    stats = [("armor", armor), ("safe_fall_distance", SAFE_FALL)] + ([extra] if extra else [])
+    stats = [("armor", armor), ("safe_fall_distance", SAFE_FALL)] + ([extra] if extra else []) + ([("step_height", STEP[piece])] if piece in STEP else [])
     plain = {"italic": False}
     data(f"recipe/carbon_leather_{piece}", {
         "type": "minecraft:smithing_transform",
@@ -52,7 +57,9 @@ for piece, (item, slot, armor, name, extra, powers) in LEATHER.items():
             "minecraft:item_name": {"translate": key},
             "minecraft:item_model": f"{GEAR}carbon_leather_{piece}",
             "minecraft:equippable": {"slot": slot, "asset_id": GEAR + "carbon_leather"},
-            "minecraft:custom_data": {"elysium_carbon": True},
+            "minecraft:custom_data": {"elysium_carbon": True, "elysium_version": VERSION},
+            # waiting here, so that the base's own enchantments stay: Intrinsic.java adds them
+            "minecraft:stored_enchantments": STURDY[piece] | {GEAR + p.lower(): 1 for p in powers},
             "minecraft:rarity": "uncommon",     # the game raises it one step for the enchantment
             "minecraft:enchantment_glint_override": False,
             "minecraft:max_damage": WEAR,
@@ -65,6 +72,7 @@ for piece, (item, slot, armor, name, extra, powers) in LEATHER.items():
             "minecraft:lore": [
                 {"translate": "desc.kleispack.armour", "with": [str(armor)], "color": "dark_green", **plain},
                 {"translate": "desc.kleispack.fall_height_attribute", "with": [str(SAFE_FALL)], "color": "dark_green", **plain},
+                *([{"translate": "desc.kleispack.step_height", "with": [str(STEP[piece])], "color": "dark_green", **plain}] if piece in STEP else []),
             ],
         }},
     })

@@ -61,7 +61,7 @@ def main():
                 "minecraft:enchantment_glint_override": False,
                 # no shove of its own: that goes the way you face, and would pull those behind you through you
                 "minecraft:piercing_weapon": {"deals_knockback": False, "dismounts": True, "sound": "minecraft:item.spear.attack", "hit_sound": "minecraft:item.spear.hit"},
-                "minecraft:custom_data": {f"{ID}:halberd": True, "has_intrinsic_enchants": 1, "version": 1}, "minecraft:stored_enchantments": h["enchantments"]}}})
+                "minecraft:custom_data": {f"{ID}:halberd": True, "has_intrinsic_enchants": 1, "version": 1}, "minecraft:stored_enchantments": h["enchantments"] | {f"{ID}:reaping": 1}}}})
 
 
 if __name__ == "__main__":

@@ -15,11 +15,16 @@
         "asset_id": "elysium_gear:carbon_leather"
       },
       "minecraft:custom_data": {
-        "elysium_carbon": true
+        "elysium_carbon": true,
+        "elysium_version": 2
+      },
+      "minecraft:stored_enchantments": {
+        "minecraft:projectile_protection": 4,
+        "elysium_gear:cliffhanger": 1
       },
       "minecraft:rarity": "uncommon",
       "minecraft:enchantment_glint_override": false,
-      "minecraft:max_damage": 800,
+      "minecraft:max_damage": 1000,
       "minecraft:repairable": {
         "items": "elysium_gear:carbon_fiber"
       },

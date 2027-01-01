@@ -4,17 +4,18 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Rarity;
-import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.crafting.SmithingRecipeInput;
+import net.minecraft.world.item.crafting.SmithingTransformRecipe;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -27,6 +28,10 @@ import java.util.function.Predicate;
  * pass it to another item.
  */
 final class Intrinsic {
+    /** In step with tools/gen_data.py: raise both when a recipe's numbers change, and the pieces players own follow. */
+    private static final int VERSION = 2;
+    private static final Map<EquipmentSlot, String> PIECES = Map.of(EquipmentSlot.HEAD, "mask", EquipmentSlot.CHEST, "pauldron",
+            EquipmentSlot.LEGS, "trousers", EquipmentSlot.FEET, "boots");
     private static final Map<String, Predicate<ItemStack>> NAMES = new LinkedHashMap<>();
 
     static {
@@ -43,8 +48,21 @@ final class Intrinsic {
         return CarbonLeather.is(stack) && stack.get(DataComponents.EQUIPPABLE).slot() == slot;
     }
 
-    private static boolean stays(Component line) {
-        return !line.getString().isEmpty() && !(line.getContents() instanceof TranslatableContents t && t.getKey().startsWith("item.elysium_gear."));
+    /**
+     * Brings a piece made by an older recipe up to today's: uses, step, names. Wear, dye, trim and enchantments stay, as when
+     * smithing. Then the enchantments waiting on a new piece take hold, each as Matcha does it: the higher level wins.
+     */
+    private static void update(ItemStack stack, MinecraftServer server) {
+        if (!CarbonLeather.is(stack)) return;
+        if (stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getIntOr("elysium_version", 1) < VERSION) {
+            String piece = PIECES.get(stack.get(DataComponents.EQUIPPABLE).slot());
+            server.getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, ElysiumGear.id("carbon_leather_" + piece))).ifPresent(r -> {
+                if (r.value() instanceof SmithingTransformRecipe smithing)
+                    stack.applyComponents(smithing.assemble(new SmithingRecipeInput(ItemStack.EMPTY, new ItemStack(stack.getItem()), ItemStack.EMPTY)).getComponentsPatch());
+            });
+        }
+        ItemEnchantments waiting = stack.remove(DataComponents.STORED_ENCHANTMENTS);
+        if (waiting != null) EnchantmentHelper.updateEnchantments(stack, now -> waiting.entrySet().forEach(e -> now.upgrade(e.getKey(), e.getIntValue())));
     }
 
     static void register() {
@@ -55,6 +73,7 @@ final class Intrinsic {
 
     private static void check(ServerPlayer p) {
         Inventory carried = p.getInventory();
+        for (int i = 0; i < carried.getContainerSize(); i++) update(carried.getItem(i), p.level().getServer());
         var all = p.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
         NAMES.forEach((name, has) -> all.get(ResourceKey.create(Registries.ENCHANTMENT, ElysiumGear.id(name))).ifPresent(e -> {
             for (int i = 0; i < carried.getContainerSize(); i++) name(carried.getItem(i), e, has);
@@ -66,11 +85,5 @@ final class Intrinsic {
         boolean wanted = has.test(stack);
         if (wanted == (EnchantmentHelper.getItemEnchantmentLevel(e, stack) > 0)) return;
         EnchantmentHelper.updateEnchantments(stack, names -> names.set(e, wanted ? 1 : 0));
-        if (wanted) {
-            stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, false);
-            stack.set(DataComponents.RARITY, Rarity.UNCOMMON);      // the game raises it one step for the enchantment: the name keeps its color
-            ItemLore lore = stack.get(DataComponents.LORE);                  // older pieces explained themselves here
-            if (lore != null) stack.set(DataComponents.LORE, new ItemLore(lore.lines().stream().filter(Intrinsic::stays).toList()));
-        }
     }
 }
