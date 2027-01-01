@@ -6,6 +6,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
+import org.lwjgl.glfw.GLFW;
 
 /** Leaning in over a pot, with the world still in view and the mouse as a hand. */
 public abstract class CloseUp extends Screen {
@@ -45,6 +46,9 @@ public abstract class CloseUp extends Screen {
         double up = Math.tan(Math.toRadians(FOV / 2)) * -v.z;
         return new double[]{(v.x / up * height / width + 1) / 2 * width, (1 - v.y / up) / 2 * height};
     }
+
+    /** A brush or a hand takes the place of the mouse pointer. */
+    protected void pointer(boolean shown) { GLFW.glfwSetInputMode(minecraft.getWindow().handle(), GLFW.GLFW_CURSOR, shown ? GLFW.GLFW_CURSOR_NORMAL : GLFW.GLFW_CURSOR_HIDDEN); }
 
     @Override public boolean mouseDragged(MouseButtonEvent e, double dx, double dy) { mouseX = e.x(); mouseY = e.y(); return super.mouseDragged(e, dx, dy); }
     @Override public void mouseMoved(double x, double y) { mouseX = x; mouseY = y; }

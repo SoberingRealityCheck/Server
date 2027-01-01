@@ -170,7 +170,8 @@ public class Bench implements ClientModInitializer {
     }
     long frames() { return Counter.n; }
 
-    static void press(String name) { for (var c : List.copyOf(Minecraft.getInstance().gui.screen().children())) if (c instanceof net.minecraft.client.gui.components.Button b && b.getMessage().getString().equals(name)) b.onPress(new MouseButtonEvent(0, 0, new MouseButtonInfo(0, 0))); }
+    /** Clicks on the bench beside the wheel, this far from the left end and the top of one of its boards. */
+    static void tool(double x, double y, boolean right) { var s = Minecraft.getInstance().gui.screen(); var e = new MouseButtonEvent((right ? Math.max(s.width - 174, s.width / 2 + 40) : 0) + x, s.height - 43 + y, new MouseButtonInfo(0, 0)); s.mouseClicked(e, false); s.mouseReleased(e); }
 
     /** Hands as a potter would: [frames, x from, y from, x to, y to], in pixels out from the middle and up from the wheel. */
     void throwing() {
@@ -195,10 +196,11 @@ public class Bench implements ClientModInitializer {
                 if (at == m[0]) s.mouseReleased(ev); });
             then(0, () -> Screenshot.grab(Minecraft.getInstance().gameDirectory, String.format("clip-%03d.png", n[0]++), Minecraft.getInstance().gameRenderer.mainRenderTarget(), 1, q -> {}));
         }
-        then(2, () -> press("No Handle"));
+        then(2, () -> tool(18 + 8, 8, true));
         for (int i = 0; i < 14; i++) then(1, () -> Screenshot.grab(Minecraft.getInstance().gameDirectory, String.format("clip-%03d.png", n[0]++), Minecraft.getInstance().gameRenderer.mainRenderTarget(), 1, q -> {}));
+        then(4, () -> tool(10 + 4 + 21 * 2 + 10, -4, false)); then(10, () -> Minecraft.getInstance().gui.screen().mouseMoved(10 + 46, Minecraft.getInstance().gui.screen().height - 43 - 2));
         shot("thrown");
-        then(20, () -> press("Lift Off"));
+        then(20, () -> tool(82 + 30, 12, true));
         shot("lifted");
         server(1, l -> say("in hand: " + me().getInventory().getItem(0) + " " + me().getInventory().getItem(0).get(ElysiumPottery.POT).height()));
     }

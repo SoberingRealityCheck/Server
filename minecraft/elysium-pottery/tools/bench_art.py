@@ -90,26 +90,96 @@ for k in range(5):                                  # a few strokes of a loaded 
 sheet.paste(outline(tile), (40, 192)); sheet.paste(dab, (72, 192)); sheet.paste(glaze, (104, 192))
 sheet.save(sys.argv[2])
 
-# the board: 176 x 44, on its own sheet of 192 x 48
-board = Image.new("RGBA", (192, 48)); r = random.Random(21); W, H, TOP = 176, 44, 31
-grain = [r.uniform(-.07, .07) for _ in range(H)]; knots = [(r.randrange(20, W - 10), r.randrange(6, TOP - 5), r.uniform(2, 4)) for _ in range(3)]
-for y in range(H):
-    left = 1 if y > 1 else 2
-    for x in range(left + (1 if (y * 7) % 11 == 0 else 0), W):
-        wave = y + 2.2 * math.sin(x * .045) + sum(3 * math.exp(-((x - a) ** 2 / 60 + (y - b) ** 2 / 14)) for a, b, _ in knots)
-        f = 1 + grain[int(wave) % H] + .025 * r.uniform(-1, 1)
-        if any(((x - a) / 1.7) ** 2 + (y - b) ** 2 < c * c for a, b, c in knots): f *= .74
-        c = (176, 120, 74) if y < TOP else (118, 74, 48)
-        if y in (0, TOP): f *= 1.18
-        if y in (TOP - 1, 15): f *= .72
-        board.putpixel((x, y), shade(c, f))
-DYES = [(58, 92, 168), (176, 62, 52), (232, 224, 206), (92, 138, 74), (222, 170, 58), (122, 74, 148)]
-for _ in range(17):                                 # splashes: a blot, and drops thrown from it
-    x, y, c, s = r.uniform(6, W - 6), r.uniform(3, TOP - 4), r.choice(DYES), r.uniform(.8, 2.9); way = r.uniform(0, 6.28)
-    drops = [(x, y, s)] + [(x + math.cos(way + r.uniform(-.5, .5)) * d, y + .6 * math.sin(way + r.uniform(-.5, .5)) * d, s * r.uniform(.2, .45)) for d in (s * 2.2, s * 3.4, s * 5)]
-    for a, b, q in drops:
-        for py in range(int(b - q - 1), int(b + q + 2)):
-            for px in range(int(a - 2 * q - 1), int(a + 2 * q + 2)):
-                if 1 <= px < W and 1 <= py < TOP - 1 and ((px + .5 - a) / 1.35) ** 2 + (py + .5 - b) ** 2 <= max(.4, q * q):
-                    old = board.getpixel((px, py)); board.putpixel((px, py), tuple(round(o * .25 + n * .75) for o, n in zip(old[:3], shade(c, 1.1 if py < b - q * .3 else .92)[:3])) + (255,))
-outline(board).save(sys.argv[2].replace(".png", "_board.png"))
+
+
+def board(seed, dyes, name):
+    """176 x 44 on a sheet of 192 x 48"""
+    im = Image.new("RGBA", (192, 48)); r = random.Random(seed); W, H, TOP = 176, 44, 31
+    grain = [r.uniform(-.07, .07) for _ in range(H)]; knots = [(r.randrange(20, W - 10), r.randrange(6, TOP - 5), r.uniform(2, 4)) for _ in range(3)]
+    for y in range(H):
+        left = 1 if y > 1 else 2
+        for x in range(left + (1 if (y * 7) % 11 == 0 else 0), W):
+            wave = y + 2.2 * math.sin(x * .045) + sum(3 * math.exp(-((x - a) ** 2 / 60 + (y - b) ** 2 / 14)) for a, b, _ in knots)
+            f = 1 + grain[int(wave) % H] + .025 * r.uniform(-1, 1)
+            if any(((x - a) / 1.7) ** 2 + (y - b) ** 2 < c * c for a, b, c in knots): f *= .74
+            c = (176, 120, 74) if y < TOP else (118, 74, 48)
+            if y in (0, TOP): f *= 1.18
+            if y in (TOP - 1, 15): f *= .72
+            im.putpixel((x, y), shade(c, f))
+    for _ in range(17):                             # splashes: a blot, and drops thrown from it
+        x, y, c, s = r.uniform(6, W - 6), r.uniform(3, TOP - 4), r.choice(dyes), r.uniform(.8, 2.9); way = r.uniform(0, 6.28)
+        drops = [(x, y, s)] + [(x + math.cos(way + r.uniform(-.5, .5)) * d, y + .6 * math.sin(way + r.uniform(-.5, .5)) * d, s * r.uniform(.2, .45)) for d in (s * 2.2, s * 3.4, s * 5)]
+        for a, b, q in drops:
+            for py in range(int(b - q - 1), int(b + q + 2)):
+                for px in range(int(a - 2 * q - 1), int(a + 2 * q + 2)):
+                    if 1 <= px < W and 1 <= py < TOP - 1 and ((px + .5 - a) / 1.35) ** 2 + (py + .5 - b) ** 2 <= max(.4, q * q):
+                        old = im.getpixel((px, py)); im.putpixel((px, py), tuple(round(o * .25 + n * .75) for o, n in zip(old[:3], shade(c, 1.1 if py < b - q * .3 else .92)[:3])) + (255,))
+    outline(im).save(sys.argv[2].replace("bench.png", name))
+
+
+board(21, [(58, 92, 168), (176, 62, 52), (232, 224, 206), (92, 138, 74), (222, 170, 58), (122, 74, 148)], "bench_board.png")
+CLAYS = [(150, 128, 112), (170, 150, 134), (128, 100, 86), (186, 172, 158)]
+board(5, CLAYS, "wheel_board.png"); board(8, CLAYS, "wheel_board_2.png")
+
+# ---- the wheel's tools, 128 x 128
+tools = Image.new("RGBA", (128, 128))
+
+
+def drawn(rows, key):
+    im = Image.new("RGBA", (max(map(len, rows)), len(rows)))
+    for y, row in enumerate(rows):
+        for x, k in enumerate(row):
+            if k in key: im.putpixel((x, y), key[k])
+    return im
+
+
+# 0,0: a slate in a wooden frame, 72 x 32, with what a pot can be for in chalk
+r = random.Random(3); slate = Image.new("RGBA", (72, 32))
+for y in range(1, 31):
+    for x in range(1, 71):
+        frame = x < 4 or x > 67 or y < 4 or y > 27
+        if frame: slate.putpixel((x, y), shade((186, 128, 78), (1.12 if x == 1 or y == 1 else .78 if x in (3, 70) or y in (3, 30) else 1) * (.95 + .1 * r.random())))
+        else: slate.putpixel((x, y), shade((58, 62, 68), .94 + .1 * r.random() + (.10 if math.sin(x * .31 + y * .7) + math.sin(y * .5 - x * .13) > 1.5 else 0)))
+ICONS = [[  # cup, bowl, flower in a vase
+    "...#..#.......", "..#..#........", "...#..#.......", "..............", ".########.....", ".#......###...", ".#......#..#..", ".#......#..#..", ".#......###...", ".#......#.....", "..######......"],
+    ["..............", ".....#..#.....", "....#..#......", "..............", "############..", "#..........#..", ".#........#...", "..#......#....", "...######.....", "....####......", ".............."],
+    ["....#.#.......", "...#.#.#..#...", "....#.#..#.#..", ".....#....#...", "......#..#....", "....#######...", ".....#...#....", "....#.....#...", "...#.......#..", "....#.....#...", ".....#####...."]]
+for i, icon in enumerate(ICONS):
+    for y, row in enumerate(icon):
+        for x, k in enumerate(row):
+            if k == "#": slate.putpixel((8 + i * 21 + x, 11 + y), shade((226, 224, 214), r.uniform(.78, 1.04)))
+tools.paste(outline(slate), (0, 0))
+# 72,0: the chalk ring around the one chosen, 22 x 20
+for k in range(150):
+    a = k / 150 * 6.9 - .6; x, y = 11 + math.cos(a) * (9.6 - k * .004), 10 + math.sin(a) * (8.4 + k * .003)
+    if r.random() < .93: tools.putpixel((72 + int(x), int(y)), shade((240, 206, 120), r.uniform(.85, 1.05)))
+# 0,32: a lump of clay, 30 x 22, in greys; 32,32 a handle, 16 x 24; 48,32 the cutting wire, 64 x 20
+for y in range(1, 21):
+    for x in range(1, 29):
+        d = ((x - 14.5) / 13.4) ** 2 + ((y - 12.5) / (10.6 if y < 13 else 8)) ** 2 + .12 * math.sin(x * .9 + y * .5)
+        if d < 1: tools.putpixel((x, 32 + y), shade((206, 206, 206), 1.16 - .0105 * (x + 1.4 * y) + .04 * r.uniform(-1, 1) + (-.14 if (x * 2 + y * 3) % 23 == 0 else 0)))
+for y in range(24):
+    for x in range(16):
+        d = math.hypot((x - 2.5) / 10.5, (y - 11.5) / 9.5)
+        if .66 < d < 1.05 and x > 1: tools.putpixel((32 + x, 32 + y), shade((206, 206, 206), 1.1 - .012 * (x + y * 1.6) + (.1 if .8 < d < .9 else 0)))
+for x in range(6, 58): tools.putpixel((48 + x, 32 + 10 + round(5 * math.sin(x / 52 * 6.3))), (214, 210, 198, 255) if x % 5 else (150, 146, 138, 255))
+for cx in (4, 59):
+    for y in range(2, 18):
+        for x in range(-3, 4):
+            if abs(x) <= (2.6 if 4 < y < 15 else 3.2): tools.putpixel((48 + cx + x, 32 + y), shade((178, 108, 62), (1.15 if x < -1 else .8 if x > 1 else 1) * (.7 if y in (4, 15) else 1)))
+for box in ((0, 32, 30, 54), (32, 32, 48, 56), (48, 32, 112, 52)):
+    tools.paste(outline(tools.crop(box)), box[:2])
+# 0,64 and 24,64: a potter's hand, open and closed, 20 x 22
+SKIN = {"o": OUTLINE, "s": (222, 222, 222, 255), "l": (246, 246, 246, 255), "d": (184, 184, 184, 255), "c": (204, 204, 204, 255), "m": (168, 168, 168, 255)}     # all clay, and takes its colour
+OPEN = ["......oo............", ".....olsooo.........", "..oo.olsolsoo.......", ".olsoolsolsolso.....", ".olssolsolsolso.....", "..olsolsolsolso.....", "..olssssssssslso....", "ooo.olsssssssssso...",
+        "olsoolsssssssssso...", "olssosssssssssso....", ".olssssssssssdo.....", "..olsssssssssdo.....", "...olssssssssdo.....", "....olssssssdo......", ".....olssssddo......", ".....occcccmmo......", ".....omcccccmo......", "......oooooo........"]
+SHUT = ["....................", "....................", "....................", "......oooooo........", ".....olsolsoloo.....", "....oolsolsolslo....", "...olosssssssslso...", "...olsssssssssslo...",
+        "..oolssssssssssdo...", ".olslsssssssssdo....", ".olssssssssssddo....", "..olsssssssssdo.....", "...olssssssssdo.....", "....olssssssdo......", ".....olssssddo......", ".....occcccmmo......", ".....omcccccmo......", "......oooooo........"]
+r2 = random.Random(6)
+for i, rows in enumerate((OPEN, SHUT)):
+    im = drawn(rows, SKIN)
+    for _ in range(16):                             # clay on it
+        x, y = r2.randrange(3, 14), r2.randrange(1, 14)
+        if im.getpixel((x, y))[3] and im.getpixel((x, y)) != OUTLINE: im.putpixel((x, y), SKIN["c"])
+    tools.paste(im, (i * 24, 64))
+tools.save(sys.argv[2].replace("bench.png", "wheel.png"))

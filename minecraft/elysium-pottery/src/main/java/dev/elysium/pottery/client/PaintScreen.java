@@ -18,7 +18,6 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
-import org.lwjgl.glfw.GLFW;
 
 /**
  * Painting on a pot at a potter's bench, with Joy of Painting's palette on one side and brushes on the other. Dragging on the
@@ -58,10 +57,8 @@ public final class PaintScreen extends CloseUp {
     @Override protected void init() {
         palette.lay(width, height, 4, Math.max(2, height - HeldPalette.HEIGHT - 6));
         bench.place(width, height);
-        cursor(false);
+        pointer(false);
     }
-    /** The brush takes the place of the mouse pointer. */
-    private void cursor(boolean shown) { GLFW.glfwSetInputMode(minecraft.getWindow().handle(), GLFW.GLFW_CURSOR, shown ? GLFW.GLFW_CURSOR_NORMAL : GLFW.GLFW_CURSOR_HIDDEN); }
     private void sound(String name, float volume) { BuiltInRegistries.SOUND_EVENT.get(Identifier.fromNamespaceAndPath("xercapaint", name)).ifPresent(e -> minecraft.getSoundManager().play(SimpleSoundInstance.forUI(e.value(), .9f + .2f * minecraft.level.getRandom().nextFloat(), volume))); }
     private void take(int next) { if (next != brush) { brush = next; minecraft.getSoundManager().play(SimpleSoundInstance.forUI(next < 0 ? SoundEvents.SLIME_BLOCK_HIT : SoundEvents.BAMBOO_WOOD_HIT, 1.5f, .25f)); } }
 
@@ -189,7 +186,7 @@ public final class PaintScreen extends CloseUp {
 
     @Override public void removed() {
         super.removed();
-        cursor(true);
+        pointer(true);
         quiet();
         palette.putAway();
         if (changed && !entity.isRemoved() && entity.pot() != null) {                              // someone else may have painted on it meanwhile
