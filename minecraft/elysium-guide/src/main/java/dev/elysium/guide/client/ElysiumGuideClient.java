@@ -44,7 +44,6 @@ public final class ElysiumGuideClient implements ClientModInitializer {
     private static double shootHalf;          // tangent of half the angle the photograph takes in
     private static String shootKey;
     private static boolean ringed;           // the picture is what the ring shows, not framed for the player
-    private static final float SCOPE = 0.1f;  // the spyglass's own narrowing of the view
     private static final int FLASH = 6;
     private static int flash;
 
@@ -63,6 +62,7 @@ public final class ElysiumGuideClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         KeyMappingHelper.registerKeyMapping(PHOTO);
+        Scope.init();
         GuidebookItem.open = () -> {
             if (ClientPlayNetworking.canSend(Net.Read.TYPE)) ClientPlayNetworking.send(new Net.Read());
             Minecraft.getInstance().setScreenAndShow(new GuideScreen());
@@ -95,6 +95,7 @@ public final class ElysiumGuideClient implements ClientModInitializer {
         ClientTickEvents.START_CLIENT_TICK.register(ElysiumGuideClient::snap);
         ClientTickEvents.END_CLIENT_TICK.register(ElysiumGuideClient::tick);
         ClientTickEvents.END_CLIENT_TICK.register(Critters::tick);
+        ClientTickEvents.END_CLIENT_TICK.register(Scope::tick);
         HudElementRegistry.addLast(ElysiumGuide.id("record"), (g, delta) -> hud(g, delta.getGameTimeDeltaPartialTick(false)));
     }
 
@@ -113,10 +114,10 @@ public final class ElysiumGuideClient implements ClientModInitializer {
         shootEntity = focus.entity();
         shootPoint = focus.point();
         float distance = (float) mc.player.getEyePosition().distanceTo(where(shootKey, shootEntity, shootPoint, 1)), extent = focus.size() * 3.6f + 0.5f;
-        double ring = Math.tan(Math.toRadians(mc.options.fov().get()) * SCOPE / 2) * CROP;
+        double ring = Math.tan(Math.toRadians(mc.options.fov().get()) * Scope.zoom() / 2) * CROP;
         ringed = focus.entity() != -1 && extent / 2 / Math.max(1, distance) < ring;     // too near to fit: widen the view instead
         if (ringed) {
-            Shutter.zoom = SCOPE;                                 // the spyglass's own, held should the player lower it now
+            Shutter.zoom = Scope.zoom();                          // the spyglass's own, held should the player lower it now
             if (!mc.gui.hud.isHidden()) { mc.gui.hud.toggle(); Shutter.hid = true; }
             shoot = 1;
         } else {
@@ -222,7 +223,7 @@ public final class ElysiumGuideClient implements ClientModInitializer {
         var mc = Minecraft.getInstance();
         if (mc.player == null || (shoot >= 0)) return;           // keep our own text out of the photograph
         if (flash > 0) g.fill(0, 0, g.guiWidth(), g.guiHeight(), flash * 20 << 24 | 0xffffff);
-        int cx = g.guiWidth() / 2, y = g.guiHeight() - 34;
+        int cx = g.guiWidth() / 2, y = g.guiHeight() - 62;      // clear of the hearts and the hotbar, where the game puts such words
         boolean scoping = mc.player.isScoping(), done = focus.ticks() >= focus.need();
         if (scoping && !focus.species().isEmpty()) marker(g, partial, done ? 0xffffe29a : 0xd0ffffff);
         if (doneFor > 0 && !doneName.isEmpty()) {

@@ -251,12 +251,13 @@ final class GuideScreen extends Screen {
         heading(g, title.getString(), "", 0, 0, left, top);
         long animals = p.species().entrySet().stream().filter(e -> species(e.getKey(), e.getValue()).animal()).count();
         int y = top + 18;
-        y = tally(g, "ridge", Component.translatable("elysium_guide.tally.regions", p.regions().size()), left, y);
-        y = tally(g, "woods", Component.translatable("elysium_guide.tally.plants", p.species().size() - animals), left, y);
-        y = tally(g, "track", Component.translatable("elysium_guide.tally.animals", animals), left, y);
+        y = tally(g, "ridge", "regions", p.regions().size(), left, y);
+        y = tally(g, "woods", "plants", p.species().size() - animals, left, y);
+        y = tally(g, "track", "animals", animals, left, y);
         wrapped(g, Component.translatable("elysium_guide.intro", ElysiumGuideClient.PHOTO.getTranslatedKeyMessage()), left, y + 6, SOFT, (bottom() + 14 - y - 6) / 9);
 
         heading(g, Component.translatable("elysium_guide.contents").getString(), "", 0, 0, right, top);
+        if (open.isEmpty()) wrapped(g, Component.translatable("elysium_guide.none.regions"), right, top + 21, SOFT, 6);
         int row = 22, y0 = top + 17, fit = (bottom() + 12 - y0) / row;
         scroll = Math.max(0, Math.min(scroll, open.size() - fit));
         boolean long_ = open.size() > fit;
@@ -281,7 +282,8 @@ final class GuideScreen extends Screen {
         bar(g, right + text - 1, y0, fit * row - 3, open.size(), fit, scroll, at -> scroll = at);
     }
 
-    private int tally(GuiGraphicsExtractor g, String icon, Component words, int x, int y) {
+    private int tally(GuiGraphicsExtractor g, String icon, String what, long n, int x, int y) {
+        Component words = Component.translatable("elysium_guide.tally." + what + (n == 1 ? ".one" : ""), n);
         hint(g, icon, x, y, 16, INK);
         fitted(g, words.getString(), x + 21, y + 5, text - 21, INK);
         return y + 17;
@@ -293,7 +295,8 @@ final class GuideScreen extends Screen {
         String wanted = find.toLowerCase(Locale.ROOT).strip();
         p.species().forEach((id, eco) -> {
             Guide.Species s = species(id, eco);
-            if ((s.name() + "\n" + s.latin()).toLowerCase(Locale.ROOT).contains(wanted)) (s.animal() ? animals : plants).add(s);
+            Guide.Chapter in = Guide.CHAPTERS.get(eco);
+            if ((s.name() + "\n" + s.latin() + "\n" + (in == null ? "" : in.title())).toLowerCase(Locale.ROOT).contains(wanted)) (s.animal() ? animals : plants).add(s);
         });
         plants.sort(Comparator.comparing(Guide.Species::name));
         animals.sort(Comparator.comparing(Guide.Species::name));
@@ -496,8 +499,11 @@ final class GuideScreen extends Screen {
         } else {
             g.fill(0, 0, w, h, 0x18402810);
             Pencil.frame(g, key.hashCode(), 0, 0, w, h, FAINT);
-            Component none = Component.translatable("elysium_guide.nophoto");
-            g.text(font, none, (w - font.width(none)) / 2, h / 2 - 4, SOFT, false);
+            // A plant or a place is photographed by itself; an animal's picture is the player's to take, so it says how.
+            Component none = h > 70 && species(key, 0).animal() && !key.startsWith("region_")
+                    ? Component.translatable("elysium_guide.nophoto.how", ElysiumGuideClient.PHOTO.getTranslatedKeyMessage()) : Component.translatable("elysium_guide.nophoto");
+            List<FormattedCharSequence> lines = font.split(none, w - 10);
+            for (int i = 0; i < lines.size(); i++) g.text(font, lines.get(i), (w - font.width(lines.get(i))) / 2, h / 2 - lines.size() * 9 / 2 + i * 9, SOFT, false);
         }
         g.pose().popMatrix();
     }
@@ -505,7 +511,7 @@ final class GuideScreen extends Screen {
     // ---- words
 
     /** The smaller size of text, in whole screen pixels where it can be. */
-    private float small() {
+    float small() {
         int scale = minecraft.getWindow().getGuiScale();
         return Math.max(0.66f, (scale - 1f) / scale);
     }

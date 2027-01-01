@@ -1,5 +1,6 @@
 package dev.elysium.guide.client;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import dev.elysium.guide.WorkshopPage;
 import dev.elysium.guide.WorkshopPage.Card;
 import dev.elysium.guide.WorkshopPage.Out;
@@ -96,6 +97,8 @@ final class WorkshopSpread {
         book.wrapped(g, tr("intro"), left, top + 18, SOFT, (book.bottom() - top - 18) / 9);
         if (!find.isEmpty()) { rows(g, pages, right, top, mx, my); return; }
         if (!pages.isEmpty()) type(g, right);
+        title(g, tr("pages"), right, top);
+        top += 16;
         int fit = fit(top), w = book.text - (pages.size() > fit ? 7 : 0);
         scroll = Math.max(0, Math.min(scroll, pages.size() - fit));
         for (int i = 0; i < fit && i + scroll < pages.size(); i++) {
@@ -173,8 +176,9 @@ final class WorkshopSpread {
             Row row = rows.get(i + scroll);
             int ly = y + i * (ROW + 1);
             if (row.heading() != null) {
-                book.fitted(g, tr("kind." + row.heading().replace(':', '.')), x, ly + 5, w, INK);
-                Pencil.rule(g, row.heading().hashCode(), x, ly + 16, w, SOFT);
+                int hy = i == 0 ? ly : ly + 5;                       // the top one in line with the page beside it
+                book.fitted(g, tr("kind." + row.heading().replace(':', '.')), x, hy, w, INK);
+                Pencil.rule(g, row.heading().hashCode(), x, hy + 11, w, SOFT);
             } else {
                 Card c = row.card();
                 book.row(g, x, ly, w, ROW, mx, my, () -> { page = row.page().id(); show(c); });
@@ -186,14 +190,18 @@ final class WorkshopSpread {
 
     /** What goes in, an arrow, what comes out; whatever does not fit is left for the recipe's card. */
     private void line(GuiGraphicsExtractor g, Card c, int x, int y, int w, int mx, int my) {
-        int room = w / ICON - 1, outs = Math.min(c.out().size(), Math.max(1, room - Math.min(c.in().size(), 4)));
+        int end = x + w, room = w / ICON - 1, outs = Math.min(c.out().size(), Math.max(1, room - Math.min(c.in().size(), 4)));
         int ins = Math.min(c.in().size(), room - outs);
         for (int i = 0; i < ins; i++, x += ICON) slot(g, c.in().get(i), x, y, mx, my);
         if (ins < c.in().size()) g.text(font, "…", x - 3, y + 8, SOFT, false);
         g.text(font, "→", x + 4, y + 4, SOFT, false);
         x += ICON;
         for (int i = 0; i < outs; i++, x += ICON) out(g, c.out().get(i), x, y, mx, my);
-        if (outs < c.out().size()) g.text(font, "…", x - 3, y + 8, SOFT, false);
+        if (outs < c.out().size()) { g.text(font, "…", x - 3, y + 8, SOFT, false); return; }
+        // What it is called, where the line has the room to say it.
+        Component name = c.out().isEmpty() ? Component.empty() : called(c.out().getFirst().stack());
+        int left = end - x - 4;
+        if (outs == 1 && font.width(name) * book.small() <= left) book.fitted(g, Component.literal(name.getString()), x + 4, y + 4, left, SOFT);
     }
 
     private static ItemStack now(List<ItemStack> options) {
@@ -304,5 +312,20 @@ final class WorkshopSpread {
         int a = droplets, b = WorkshopPage.BUCKET;
         while (b != 0) { int r = a % b; a = b; b = r; }
         return a == WorkshopPage.BUCKET ? Integer.toString(droplets / a) : droplets / a + "/" + WorkshopPage.BUCKET / a;
+    }
+
+    /** A made thing's name; of a seal stamp, which all share one, by the picture it prints. */
+    private static Component called(ItemStack stack) {
+        for (var part : stack.getComponents()) {
+            if (!"envelope:seal_stamp_die".equals(String.valueOf(BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(part.type())))) continue;
+            var ops = net.minecraft.client.Minecraft.getInstance().level.registryAccess().createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE);
+            var die = part.encodeValue(ops).result();
+            if (die.isEmpty() || !die.get().isJsonPrimitive()) break;
+            StringBuilder words = new StringBuilder();
+            for (String w : net.minecraft.resources.Identifier.parse(die.get().getAsString()).getPath().split("_"))
+                words.append(words.isEmpty() ? "" : " ").append(w.length() > 3 || words.isEmpty() ? Character.toUpperCase(w.charAt(0)) + w.substring(1) : w);
+            return tr("seal", words.toString());
+        }
+        return stack.getHoverName();
     }
 }
