@@ -36,6 +36,11 @@ Titles and descriptions are Clay's own wording: keep it as written. For new entr
 player would get stuck and stay vague where finding out is the fun. Don't reuse
 a Matcha title.
 
+Layout: the game draws one row for each entry that has nothing after it, so a branch is a chain, easiest first. Put a
+new entry inside or at the end of the chain it fits, and not straight on the Field Guide (`START`). The order in a chain
+only decides when an entry appears; it can be earned at any time. `build.py` stops if the tab grows past what fits on a
+1080p screen at GUI scale 3.
+
 | Title | Description | Frame | Id |
 |---|---|---|---|
 | Elysium |  | task | `elysium:field/root` |
@@ -44,12 +49,11 @@ a Matcha title.
 | Touch Grass | Break tall grass with a hoe, then craft it with two sticks to start a fire | task | `elysium:field/trail/touch_grass` |
 | Bonfire Lit | Use Estus Ash on a lit campfire, then touch it with an empty hand to respawn there | goal | `elysium:field/trail/bonfire` |
 | Goodnight, Moon | Sleep under the open sky | task | `elysium:field/trail/under_the_stars` |
-| Olympian | The air is thin | task | `elysium:field/trail/thin_air` |
-| Olympian | The air is thin | task | `elysium:field/trail/thin_air_earth` |
 | Hyah! | Craft a glider from phantom membranes, leather and sticks | task | `elysium:field/flight/glider` |
 | Airborne | Glide 30 blocks and land | task | `elysium:field/flight/first_flight` |
-| The Long Way Home | Warm air will carry you a very long way | goal | `elysium:field/flight/long_haul` |
 | Yeet | Get an Unstable Core from a machine | task | `elysium:field/flight/core` |
+| Patched with Care | Upgrade your Glider | goal | `elysium:field/gear/carbon_glider` |
+| The Long Way Home | Warm air will carry you a very long way | goal | `elysium:field/flight/long_haul` |
 | Ozymandias | Look on my works, ye Mighty, and despair. | task | `elysium:field/ruins/city` |
 | Access Control | A path upwards | goal | `elysium:field/ruins/warp_station` |
 | Perch | Stand on a ruined tower above Y 200 | goal | `elysium:field/ruins/observation_deck` |
@@ -57,7 +61,6 @@ a Matcha title.
 | Hello World | It's still humming! | task | `elysium:field/gear/thinking` |
 | Of Course I Put A Grappling Hook In This Game | i had no choice | task | `elysium:field/gear/hook` |
 | Antiques | Get a very Old upgrade... | task | `elysium:field/gear/books` |
-| Patched with Care | Upgrade your Glider | goal | `elysium:field/gear/carbon_glider` |
 | Reprogrammed | a new friend? | goal | `elysium:field/gear/pet_drone` |
 | Argus | Get a spyglass | task | `elysium:field/watch/spyglass` |
 | Good Morning, Bird | Observe a bird through a spyglass | task | `elysium:field/watch/bird` |
@@ -67,10 +70,12 @@ a Matcha title.
 | Personal Space | Observe a bear from at least 20 blocks away | task | `elysium:field/watch/bear` |
 | A Very Big Sigh | Watch the open sea for a spout | task | `elysium:field/watch/whale` |
 | The Long Grass | Observe an elephant, giraffe, hippo, lion, rhino and zebra | goal | `elysium:field/watch/safari` |
-| Postcards | Visit the Northeast, Texas and Yellowstone | challenge | `elysium:field/regions/grand_tour` |
-| Old Colonies | Red leaves and old stone walls, far to the east | task | `elysium:field/regions/northeast` |
-| Lone Star | Blue flowers along southern roads | task | `elysium:field/regions/texas` |
 | Wolf... Quest? | Up north, the ground still steams | task | `elysium:field/regions/yellowstone` |
+| Lone Star | Blue flowers along southern roads | task | `elysium:field/regions/texas` |
+| Old Colonies | Red leaves and old stone walls, far to the east | task | `elysium:field/regions/northeast` |
+| Postcards | Visit the Northeast, Texas and Yellowstone | challenge | `elysium:field/regions/grand_tour` |
+| Olympian | The air is thin | task | `elysium:field/trail/thin_air` |
+| Olympian | The air is thin | task | `elysium:field/trail/thin_air_earth` |
 
 ## Notes
 

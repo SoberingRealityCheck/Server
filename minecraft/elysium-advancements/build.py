@@ -21,7 +21,7 @@ import icons
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / "overrides" / "mods" / "elysium_advancements.jar"
 BIOMES = HERE.parent / "elysium-atlas" / "src" / "main" / "resources" / "data" / "elysium" / "worldgen" / "biome"
-VERSION = "0.6.1"
+VERSION = "0.7.1"
 NS = "elysium"
 TAB = "field"  # ids are elysium:field/<key>
 
@@ -161,6 +161,12 @@ CARBON_GLIDER = {"id": "reliable_gliders:glider", "components": {"minecraft:cust
 
 START = "trail/field_guide"  # the entry every branch grows from
 
+# The game draws one row for every entry that has nothing after it, and shows entries two steps past a finished one.
+# So a branch is a chain, easiest first: a new entry goes at the end of (or inside) the chain it fits, not straight on START.
+# A chain is only an order of appearance. Any entry can be earned at any time, and earning it shows all those before it.
+# MAX_ROWS by MAX_COLUMNS is what fits on a 1080p screen at GUI scale 3 without dragging; the build stops past it.
+MAX_ROWS, MAX_COLUMNS = 9, 8
+
 ADVANCEMENTS = [
     ("root", None,
      "Elysium", "", "minecraft:mossy_cobblestone", "task", [],
@@ -195,14 +201,6 @@ ADVANCEMENTS = [
      "Goodnight, Moon", "Sleep under the open sky",
      "minecraft:green_bed", "task", [],
      {"slept": crit("slept_in_bed", player=[me(location={"can_see_sky": True})])}),
-    ("trail/thin_air", START,
-     "Olympian", "The air is thin",
-     drawn("summit"), "task", [],
-     {"summit": stand(340, {"condition": "minecraft:inverted", "term": IN_CITY})}),
-    # The same on the 1:1 Earth, at real heights: the valley floor is near 2000 there and the summit near 4200.
-    ("trail/thin_air_earth", START,
-     "Olympian", "The air is thin",
-     drawn("summit"), "task", ["elysium_earth"], {"summit": stand(3650)}),
 
     # Flight
     ("flight/glider", START,
@@ -212,15 +210,19 @@ ADVANCEMENTS = [
     ("flight/first_flight", "flight/glider",
      "Airborne", "Glide 30 blocks and land",
      "minecraft:feather", "task", ["reliable_gliders"], {"landed": glide(30)}),
-    ("flight/long_haul", "flight/first_flight",
-     "The Long Way Home",
-     "Warm air will carry you a very long way",
-     "minecraft:wind_charge", "goal", ["reliable_gliders"], {"landed": glide(500)}),
-
-    ("flight/core", "flight/glider",
+    ("flight/core", "flight/first_flight",
      "Yeet", "Get an Unstable Core from a machine",
      "elysium_thermal:unstable_core", "task", ["elysium_thermal", "reliable_gliders"],
      {"core": has("elysium_thermal:unstable_core")}),
+    ("gear/carbon_glider", "flight/core",
+     "Patched with Care", "Upgrade your Glider",
+     CARBON_GLIDER, "goal", ["elysium_gear", "reliable_gliders"],
+     {"glider": crit("inventory_changed", items=[{"items": "reliable_gliders:glider", "predicates": {
+         "minecraft:custom_data": {"elysium_carbon": True}}}])}),
+    ("flight/long_haul", "gear/carbon_glider",
+     "The Long Way Home",
+     "Warm air will carry you a very long way",
+     "minecraft:wind_charge", "goal", ["reliable_gliders"], {"landed": glide(500)}),
 
     # Ruins
     ("ruins/city", START,
@@ -248,17 +250,12 @@ ADVANCEMENTS = [
     ("gear/hook", "gear/carbon",
      "Of Course I Put A Grappling Hook In This Game", "i had no choice",
      "elysium_gear:grappling_hook", "task", ["elysium_gear"], {"hook": has("elysium_gear:grappling_hook")}),
-    ("gear/books", "gear/carbon",
+    ("gear/books", "gear/hook",
      "Antiques", "Get a very Old upgrade...",
      "minecraft:enchanted_book", "task", ["elysium_gear"],
      {"book": crit("inventory_changed", items=[{"items": "minecraft:enchanted_book", "predicates": {
          "minecraft:stored_enchantments": [{"enchantments": [
              "elysium_gear:force_shield", "elysium_gear:longshot", "elysium_gear:emp"]}]}}])}),
-    ("gear/carbon_glider", "flight/glider",
-     "Patched with Care", "Upgrade your Glider",
-     CARBON_GLIDER, "goal", ["elysium_gear", "reliable_gliders"],
-     {"glider": crit("inventory_changed", items=[{"items": "reliable_gliders:glider", "predicates": {
-         "minecraft:custom_data": {"elysium_carbon": True}}}])}),
     ("gear/pet_drone", "gear/thinking",
      "Reprogrammed", "a new friend?",
      "elysium_sentry:pet_drone", "goal", ["elysium_gear", "elysium_sentry"],
@@ -278,11 +275,11 @@ ADVANCEMENTS = [
      "Observe a heron, a duck and a gull",
      looks_like("naturalist:duck_spawn_egg"), "task", ["birdsandflocks"],
      {k: spyglass(f"#elysium:{k}s") for k in ("heron", "duck", "gull")}),
-    ("watch/owl", "watch/bird",
+    ("watch/owl", "watch/waterside",
      "Who? Who?", "Observe an owl",
      drawn("owl"), "task", ["birdsandflocks"],
      {"birdsandflocks:dusk_owl": spyglass("birdsandflocks:dusk_owl")}),
-    ("watch/life_list", "watch/waterside",
+    ("watch/life_list", "watch/owl",
      "Everyone's Here",
      "Observe a swift, dove, hoopoe, owl, puffin, penguin, finch, heron, mallard, raven, gull and parakeet",
      "minecraft:writable_book", "challenge", ["birdsandflocks"], {b: spyglass(b) for b in BIRDS_AND_FLOCKS}),
@@ -290,30 +287,38 @@ ADVANCEMENTS = [
      "Personal Space", "Observe a bear from at least 20 blocks away",
      looks_like("naturalist:bear_spawn_egg"), "task", [],
      {"bear": spyglass("#elysium:bears", distance={"absolute": {"min": 20}})}),
-    ("watch/whale", "watch/spyglass",
+    ("watch/whale", "watch/bear",
      "A Very Big Sigh", "Watch the open sea for a spout",
      looks_like("naturalist:whale_spawn_egg"), "task", ["naturalist"], {"naturalist:whale": spyglass("naturalist:whale")}),
-    ("watch/safari", "watch/bear",
+    ("watch/safari", "watch/whale",
      "The Long Grass",
      "Observe an elephant, giraffe, hippo, lion, rhino and zebra",
      looks_like("naturalist:lion_spawn_egg"), "goal", ["naturalist"],
      {f"naturalist:{a}": spyglass(f"naturalist:{a}")
       for a in ("elephant", "giraffe", "hippo", "lion", "rhino", "zebra")}),
 
-    # Regions. The hub comes first so every place shows with it.
-    ("regions/grand_tour", START,
+    # Regions, nearest to the spawn camp first, and the tour of them all last.
+    ("regions/yellowstone", START,
+     "Wolf... Quest?", "Up north, the ground still steams",
+     "minecraft:wolf_spawn_egg", "task", [], {"yellowstone": region("yellowstone")}),
+    ("regions/texas", "regions/yellowstone",
+     "Lone Star", "Blue flowers along southern roads",
+     drawn("bluebonnet"), "task", [], {"texas": region("texas")}),
+    ("regions/northeast", "regions/texas",
+     "Old Colonies", "Red leaves and old stone walls, far to the east",
+     drawn("maple"), "task", [], {"northeast": region("northeast")}),
+    ("regions/grand_tour", "regions/northeast",
      "Postcards",
      "Visit the Northeast, Texas and Yellowstone",
      drawn("postcard"), "challenge", [], {r: region(r) for r in REGIONS if r not in UNREACHABLE}),
-    ("regions/northeast", "regions/grand_tour",
-     "Old Colonies", "Red leaves and old stone walls, far to the east",
-     drawn("maple"), "task", [], {"northeast": region("northeast")}),
-    ("regions/texas", "regions/grand_tour",
-     "Lone Star", "Blue flowers along southern roads",
-     drawn("bluebonnet"), "task", [], {"texas": region("texas")}),
-    ("regions/yellowstone", "regions/grand_tour",
-     "Wolf... Quest?", "Up north, the ground still steams",
-     "minecraft:wolf_spawn_egg", "task", [], {"yellowstone": region("yellowstone")}),
+    ("trail/thin_air", "regions/grand_tour",
+     "Olympian", "The air is thin",
+     drawn("summit"), "task", [],
+     {"summit": stand(340, {"condition": "minecraft:inverted", "term": IN_CITY})}),
+    # The same on the 1:1 Earth, at real heights: the valley floor is near 2000 there and the summit near 4200.
+    ("trail/thin_air_earth", "regions/grand_tour",
+     "Olympian", "The air is thin",
+     drawn("summit"), "task", ["elysium_earth"], {"summit": stand(3650)}),
     ("regions/alps", "regions/grand_tour",
      "Sugared Peaks",
      "Snowy peaks across the eastern ocean",
@@ -391,18 +396,31 @@ def files() -> dict[str, dict | bytes]:
     return out
 
 
+def size() -> tuple[int, int]:
+    """Rows and columns of the tab: entries with nothing after them, and the longest chain."""
+    parents = {key: parent for key, parent, *_ in ADVANCEMENTS if key not in WITHOUT}
+
+    def depth(key):
+        return 1 + (depth(parents[key]) if parents[key] else 0)
+
+    return len(set(parents) - set(parents.values())), max(map(depth, parents))
+
+
 def main() -> None:
     if "--list" in sys.argv:
         for key, _, title, desc, _, frame, _, _ in ADVANCEMENTS:
             print(f"| {title} | {desc} | {frame} | `{NS}:{TAB}/{key}` |")
         return
+    rows, columns = size()
+    if rows > MAX_ROWS or columns > MAX_COLUMNS:
+        raise SystemExit(f"the tab would be {rows} rows by {columns} columns, over {MAX_ROWS} by {MAX_COLUMNS}: see START")
     OUT.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(OUT, "w", zipfile.ZIP_DEFLATED) as z:
         for name, obj in sorted(files().items()):
             info = zipfile.ZipInfo(name, (2026, 1, 1, 0, 0, 0))  # fixed time: same input, same jar
             info.compress_type = zipfile.ZIP_DEFLATED
             z.writestr(info, obj if isinstance(obj, bytes) else json.dumps(obj, indent=2) + "\n")
-    print(f"wrote {OUT} ({OUT.stat().st_size // 1024} KB, {len(ADVANCEMENTS)} advancements)")
+    print(f"wrote {OUT} ({OUT.stat().st_size // 1024} KB, {len(ADVANCEMENTS)} advancements, {rows} rows by {columns} columns)")
 
 
 if __name__ == "__main__":
