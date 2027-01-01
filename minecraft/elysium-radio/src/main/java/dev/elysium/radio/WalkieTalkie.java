@@ -26,7 +26,7 @@ public final class WalkieTalkie extends Item {
     public static int channel(ItemStack stack) { return Math.clamp(stack.getOrDefault(ElysiumRadio.CHANNEL, 1), OFF, CHANNELS); }
 
     /** Lamps, one for each channel, from the elysium-glyphs pack. */
-    private static final char DARK = '\uEE30', LIT = '\uEE31';
+    private static final char DARK = '\uEF30', LIT = '\uEF31';
 
     /** A row of lamps with the tuned channel's lit; all dark is off. */
     static Component dial(int channel) {

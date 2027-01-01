@@ -33,10 +33,10 @@ data("recipe/carbon_glider", {
 # stay. Its name differs from Matcha's, which keeps Matcha's own item updates away from it.
 # piece: item, slot, armor (Sturdy Leather has 2 5 3 2, iron 2 6 5 2), name, attribute, what it does in icons (tools/glyphs.py)
 LEATHER = {
-    "mask": ("helmet", "head", 2, "Carbon Leather Mask", ("oxygen_bonus", 3), "\u00a7f\uEE00"),
-    "pauldron": ("chestplate", "chest", 6, "Carbon Leather Pauldron", None, "\u00a7f\uEE10"),
-    "trousers": ("leggings", "legs", 4, "Carbon Leather Trousers", ("water_movement_efficiency", 0.66), "\u00a7f\uEE01"),
-    "boots": ("boots", "feet", 2, "Carbon Leather Boots", None, "\u00a7f\uEE11 \uEE12"),
+    "mask": ("helmet", "head", 2, "Carbon Leather Mask", ("oxygen_bonus", 3), "\u00a7f\uEF00"),
+    "pauldron": ("chestplate", "chest", 6, "Carbon Leather Pauldron", None, "\u00a7f\uEF10"),
+    "trousers": ("leggings", "legs", 4, "Carbon Leather Trousers", ("water_movement_efficiency", 0.66), "\u00a7f\uEF01"),
+    "boots": ("boots", "feet", 2, "Carbon Leather Boots", None, "\u00a7f\uEF11 \uEF12"),
 }
 SAFE_FALL, WEAR = 3, 800
 LEATHER_NAMES = {}
@@ -167,9 +167,9 @@ write("assets/elysium_gear/lang/en_us.json", {
     "enchantment.elysium_gear.force_shield": "Force Shield",
     "enchantment.elysium_gear.longshot": "Longshot",
     "enchantment.elysium_gear.emp": "EMP",
-    "enchantment.elysium_gear.force_shield.icons": "\u00a7f\uEE0A \uEE08",
-    "enchantment.elysium_gear.longshot.icons": "\u00a7f\uEE0B \uEE02",
-    "enchantment.elysium_gear.emp.icons": "\u00a7f\uEE0B \uEE0D",
+    "enchantment.elysium_gear.force_shield.icons": "\u00a7f\uEF0A \uEF08",
+    "enchantment.elysium_gear.longshot.icons": "\u00a7f\uEF0B \uEF02",
+    "enchantment.elysium_gear.emp.icons": "\u00a7f\uEF0B \uEF0D",
     **LEATHER_NAMES,
     # Pieces and books made before the icons carry these lines: kept. Icons where there is an empty line for them to hang over.
     "item.elysium_gear.carbon_leather_pauldron.lore1": LEATHER["pauldron"][5],

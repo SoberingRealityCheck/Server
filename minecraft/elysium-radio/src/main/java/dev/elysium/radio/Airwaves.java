@@ -59,7 +59,7 @@ public final class Airwaves {
         speaker.level().playSound(null, speaker.getX(), speaker.getY(), speaker.getZ(), SoundEvents.COPPER_BULB_TURN_ON, SoundSource.PLAYERS, 0.4f, 1.5f);
         // somebody for each who hears, or the crossed bars for nobody
         speaker.sendOverlayMessage(WalkieTalkie.dial(channel).copy().append("  ").append(
-                others == 0 ? Component.translatable("item.elysium_radio.walkie_talkie.nobody") : Component.literal("\uEE32".repeat(Math.min(others, 12)))));
+                others == 0 ? Component.translatable("item.elysium_radio.walkie_talkie.nobody") : Component.literal("\uEF32".repeat(Math.min(others, 12)))));
     }
 
     static void tick(MinecraftServer server) {

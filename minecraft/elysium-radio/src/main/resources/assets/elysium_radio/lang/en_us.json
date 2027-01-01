@@ -1,13 +1,13 @@
 {
   "item.elysium_radio.walkie_talkie": "Walkie-Talkie",
-  "item.elysium_radio.walkie_talkie.nobody": "\u00a7f\uEE33",
+  "item.elysium_radio.walkie_talkie.nobody": "\u00a7f\uEF33",
   "block.elysium_radio.antenna_mast": "Antenna Mast",
   "block.elysium_radio.rusted_antenna_mast": "Rusted Antenna Mast",
   "block.elysium_radio.transmitter": "Radio Transmitter",
-  "block.elysium_radio.transmitter.tubes": "\u00a7f\uEE24",
-  "block.elysium_radio.transmitter.mast": "\u00a7f\uEE25",
-  "block.elysium_radio.transmitter.short": "\u00a7f\uEE25\u2191",
-  "block.elysium_radio.transmitter.still": "\u00a78\uEE26",
-  "block.elysium_radio.transmitter.stressed": "\u00a7c\uEE26",
+  "block.elysium_radio.transmitter.tubes": "\u00a7f\uEF24",
+  "block.elysium_radio.transmitter.mast": "\u00a7f\uEF25",
+  "block.elysium_radio.transmitter.short": "\u00a7f\uEF25\u2191",
+  "block.elysium_radio.transmitter.still": "\u00a78\uEF26",
+  "block.elysium_radio.transmitter.stressed": "\u00a7c\uEF26",
   "voicechat.elysium_radio.category": "Walkie-Talkies"
 }

@@ -63,8 +63,8 @@ public final class ReturnBone extends Item {
 
     /** Shows what is missing, as an icon of the elysium-glyphs pack: a kindled fire, the bone already carried, or Estus Ash. */
     public static void refused(ServerPlayer player, BlockState fire) {
-        String what = !Rest.burning(fire) ? "\uEE20"
-                : player.getInventory().hasAnyMatching(s -> s.getItem() instanceof ReturnBone) ? "\uEE21" : "\uEE22";
+        String what = !Rest.burning(fire) ? "\uEF20"
+                : player.getInventory().hasAnyMatching(s -> s.getItem() instanceof ReturnBone) ? "\uEF21" : "\uEF22";
         player.sendOverlayMessage(Component.literal(what));
     }
 

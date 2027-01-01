@@ -103,7 +103,7 @@ public final class Travel {
     public static boolean go(ServerPlayer player, BlockPos there) {
         ServerLevel level = player.level().getServer().overworld();
         if (!player.hasInfiniteMaterials() && !player.getInventory().hasAnyMatching(s -> s.is(FARE))) {
-            player.sendOverlayMessage(Component.literal("\uEE23"));
+            player.sendOverlayMessage(Component.literal("\uEF23"));
             return false;
         }
         return Passage.go(player, level, () -> {
