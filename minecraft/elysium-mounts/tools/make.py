@@ -96,6 +96,53 @@ SHOE = """
 IRON = {"o": (53, 53, 53), "l": (236, 236, 236), "m": (182, 182, 182), "d": (127, 127, 127), "n": (68, 68, 68)}
 
 
+# What an empty slot shows: outlines, one colour, like those for the saddle and the armor beside them.
+SHOE_SLOT = """
+................
+..####....####..
+..#..#....#..#..
+..#..#....#..#..
+.#..#......#..#.
+.#..#......#..#.
+.#..#......#..#.
+.#..#......#..#.
+.#..#......#..#.
+.#..##....##..#.
+..#..#....#..#..
+..#...####...#..
+...#........#...
+....##....##....
+......####......
+................"""
+BAG_SLOT = """
+................
+....########....
+...#........#...
+..#..######..#..
+.#..#......#..#.
+######....######
+#....#....#....#
+#....#....#....#
+#....#....#....#
+######....######
+#..#.#....#..#.#
+#....#....#....#
+#....#....#....#
+#....#....#....#
+.####......####.
+................"""
+
+
+def outline(name, rows):
+    img = Image.new("RGBA", (16, 16))
+    for y, row in enumerate(rows.strip("\n").split("\n")):
+        for x, c in enumerate(row):
+            if c == "#": img.putpixel((x, y), (27, 21, 17, 255))
+    out = ART / f"textures/gui/sprites/container/slot/{name}.png"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    img.save(out)
+
+
 def adamant():
     """The colours of Matcha's own Adamant ingot, dark to light."""
     return {"o": (17, 17, 17), "l": (124, 118, 122), "m": (77, 73, 77), "d": (49, 41, 42), "n": (30, 24, 26)}
@@ -121,6 +168,7 @@ LANG = {
     f"key.category.{ID}.riding": "Riding",
     f"key.{ID}.whistle": "Whistle for your mount, or pat it",
     f"{ID}.keys": "%s: faster    %s: slower, hold to stop    %s: pat",
+    f"{ID}.bags_full": "Empty them to take them off",
     f"{ID}.no_answer": "Nothing answers",
     f"{ID}.cannot_come": "It cannot find a way to you",
     f"death.attack.{ID}.trample": "%1$s was trampled by %2$s",
@@ -300,6 +348,7 @@ if __name__ == "__main__":
         (ART / "textures/entity").mkdir(parents=True, exist_ok=True)
         Image.fromarray(sheet).save(ART / f"textures/entity/{name}.png")
         if out: render(root, sheet, spots, 0.75, 0.4, 14).save(out / f"{name}.png")
+    outline("horseshoes", SHOE_SLOT); outline("saddlebags", BAG_SLOT)
     icons = [item("saddlebags", POUCHES, LEATHER, "Saddlebags"), item("iron_horseshoes", SHOE, IRON, "Iron Horseshoes"),
              item("adamant_horseshoes", SHOE, adamant(), "Adamant Horseshoes")]
     data()

@@ -222,6 +222,11 @@ public final class SurfaceTiling {
 		return near != null ? near : places.named(far.nameAt(x, z));
 	}
 
+	/** The height of the land or water at a block, or NaN where nobody has looked. */
+	public float heightAt(int x, int z) {
+		return isMirror() ? Float.NaN : SketchPainter.groundAt(this::patch, far, x, z, 1);
+	}
+
 	/** What the sketch draws for a landmark, or null for one that keeps its own texture. */
 	public static SketchPainter.@Nullable Sign signOf(Identifier landmark) {
 		if (landmark.getNamespace().equals("elysium_map")) {

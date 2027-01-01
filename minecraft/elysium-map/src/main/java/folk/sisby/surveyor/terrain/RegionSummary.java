@@ -56,6 +56,8 @@ public class RegionSummary {
 	protected ChunkSummary[][] chunks;
 	@Nullable
 	protected BitSet bitSet;
+	/** Which records may be FarSurvey guesses; known without loading the region, as the other set is. */
+	protected BitSet guesses = new BitSet(1024);
 	protected boolean dirty = false;
 	protected boolean saving = false;
 
@@ -143,11 +145,13 @@ public class RegionSummary {
 		CompoundTag chunksCompound = nbt.getCompound("chunks").orElse(new CompoundTag());
 		BitSet oldSet = this.bitSet;
 		this.bitSet = new BitSet(1024);
+		this.guesses = new BitSet(1024);
 		if (bitsOnly) {
 			for (String posKey : chunksCompound.keySet()) {
 				int x = RegionPos.regionRelative(Integer.parseInt(posKey.split(",")[0]));
 				int z = RegionPos.regionRelative(Integer.parseInt(posKey.split(",")[1]));
 				this.bitSet.set(RegionPos.chunkToBit(x, z));
+				if (ChunkSummary.mayBeGuess(chunksCompound.getCompound(posKey).flatMap(chunk -> chunk.getInt("air")).orElse(null))) this.guesses.set(RegionPos.chunkToBit(x, z));
 			}
 
 			if (oldSet != null && oldSet.cardinality() > this.bitSet.cardinality()) {
@@ -248,6 +252,7 @@ public class RegionSummary {
 
 		this.chunks[x][z] = summary;
 		this.bitSet.set(RegionPos.chunkToBit(x, z), summary != null);
+		this.guesses.set(RegionPos.chunkToBit(x, z), summary != null && summary.mayBeGuess());
 	}
 
 	public BitSet bitSet() {
@@ -256,6 +261,12 @@ public class RegionSummary {
 		}
 
 		return (BitSet)this.bitSet.clone();
+	}
+
+	/** The records that may be FarSurvey guesses. */
+	public BitSet guesses() {
+		if (this.bitSet == null) this.readNbt(this.regionPos, true);
+		return (BitSet)this.guesses.clone();
 	}
 
 	public void putChunk(Level world, LevelChunk chunk) {

@@ -39,6 +39,8 @@ final class Joins {
             if (parts[0].equals("whole")) { whole(gen, Path.of(parts[1]), Path.of(parts[2])); continue; }
             if (parts[0].equals("changes")) { changes(world, gen, Path.of(parts[1])); continue; }
             if (parts[0].equals("audit")) { audit(world, gen, Path.of(parts[1])); continue; }
+            if (parts[0].equals("deep")) { Deep.run(world, gen, Path.of(parts[1]), Integer.parseInt(parts[2])); continue; }
+            if (parts[0].equals("ore")) { Deep.ore(gen, Path.of(parts[1]), Path.of(parts[2]), parts[3]); continue; }
             for (String place : parts[1].split("/")) {
                 String[] p = place.split(",");
                 int cx = Integer.parseInt(p[1]) >> 4, cz = Integer.parseInt(p[2]) >> 4, reach = Integer.parseInt(p[3]);

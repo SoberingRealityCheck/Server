@@ -3,6 +3,7 @@ package folk.sisby.antique_atlas.gui;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import dev.elysium.map.RiverRenderer;
 import folk.sisby.antique_atlas.AntiqueAtlas;
+import folk.sisby.antique_atlas.AntiqueAtlasKeybindings;
 import folk.sisby.antique_atlas.MarkerTexture;
 import folk.sisby.antique_atlas.TileTexture;
 import folk.sisby.antique_atlas.WorldAtlasData;
@@ -62,6 +63,8 @@ public interface AtlasRenderer {
 	Identifier ICON_DELETE_MARKER = AntiqueAtlas.id("textures/gui/icons/del_marker.png");
 	Identifier ICON_SHOW_MARKERS = AntiqueAtlas.id("textures/gui/icons/show_markers.png");
 	Identifier ICON_HIDE_MARKERS = AntiqueAtlas.id("textures/gui/icons/hide_markers.png");
+	Identifier ICON_EDIT_MARKER = AntiqueAtlas.id("textures/gui/icons/edit_marker.png");
+	Identifier ICON_MEASURE = AntiqueAtlas.id("textures/gui/icons/measure.png");
 	Identifier ICON_UNKNOWN = AntiqueAtlas.id("textures/gui/icons/unknown.png");
 	Component TEXT_ADD_MARKER = Component.translatable("gui.antique_atlas.addMarker");
 	Component TEXT_ADD_MARKER_HERE = Component.translatable("gui.antique_atlas.addMarkerHere");
@@ -80,12 +83,14 @@ public interface AtlasRenderer {
 	ScreenState.State<AtlasScreen> NORMAL = new ScreenState.ToggleState<>();
 	ScreenState.State<AtlasScreen> PLACING_MARKER = new ScreenState.ToggleState<>(s -> s.addMarkerBookmark);
 	ScreenState.State<AtlasScreen> DELETING_MARKER = new ScreenState.ToggleState<>(s -> s.deleteMarkerBookmark, s -> s.addChild(s.eraser), s -> s.removeChild(s.eraser));
+	ScreenState.State<AtlasScreen> EDITING_MARKER = new ScreenState.ToggleState<>(s -> s.editMarkerBookmark);
+	ScreenState.State<AtlasScreen> MEASURING = new ScreenState.ToggleState<>(s -> s.measureBookmark, s -> s.ruler.clear(), s -> s.ruler.clear());
 	ScreenState.State<AtlasScreen> HIDING_MARKERS = new ScreenState.ToggleState<>(s -> s.markerVisibilityBookmark, s -> {
-		s.markerVisibilityBookmark.setTitle(Component.translatable("gui.antique_atlas.showMarkers"));
+		s.markerVisibilityBookmark.setTitle(AntiqueAtlasKeybindings.hint(Component.translatable("gui.antique_atlas.showMarkers"), AntiqueAtlasKeybindings.HIDE_MARKERS));
 		s.markerVisibilityBookmark.setIconTexture(ICON_SHOW_MARKERS);
 	}, s -> {
 		s.clearTargetBookmarks(s.playerBookmark);
-		s.markerVisibilityBookmark.setTitle(Component.translatable("gui.antique_atlas.hideMarkers"));
+		s.markerVisibilityBookmark.setTitle(AntiqueAtlasKeybindings.hint(Component.translatable("gui.antique_atlas.hideMarkers"), AntiqueAtlasKeybindings.HIDE_MARKERS));
 		s.markerVisibilityBookmark.setIconTexture(ICON_HIDE_MARKERS);
 	});
 

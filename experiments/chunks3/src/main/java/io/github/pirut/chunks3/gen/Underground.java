@@ -292,6 +292,16 @@ final class Underground {
             new Vein(Blocks.DIAMOND_ORE, Blocks.DEEPSLATE_DIAMOND_ORE, 1 / 9.0, 12, Spread.TRIANGLE, -144, 16, Replace.ORE, false),
             new Vein(Blocks.EMERALD_ORE, Blocks.DEEPSLATE_EMERALD_ORE, 100, 3, Spread.TRIANGLE, -16, 480, Replace.ORE, true));
 
+    /**
+     * Matcha's silver (its emerald ore) deep under nearly all land: 3 tries a chunk, or 5 under mountains, thickest at the
+     * bottom of vanilla's world. It came after the world had opened, so it stays out of every cube column visited before
+     * then, at any depth, as only the ground there is in the save. A pass of its own leaves the other veins' draws alone.
+     */
+    private static final List<Vein> DEEP_SILVER = deepSilver(3), DEEP_MOUNTAIN_SILVER = deepSilver(5);
+    private static List<Vein> deepSilver(int perChunk) {
+        return List.of(new Vein(Blocks.EMERALD_ORE, Blocks.DEEPSLATE_EMERALD_ORE, perChunk, 3, Spread.TRIANGLE, -144, 16, Replace.ORE, false));
+    }
+
     /** Vanilla spreads its tries over a 384-block chunk column; this is the share falling in one 16-block layer. */
     private static double share(Vein vein, int vy) {
         int y = Mth.clamp(vy, ORE_FLOOR, ORE_CEILING);
@@ -307,7 +317,8 @@ final class Underground {
      * cube's tries come from its own seed, so whichever cube asks gets the same veins.
      */
     private void veins(LevelChunkSection section, int cx, int cy, int cz) {
-        for (List<Vein> pass : List.of(ROCK_VEINS, ORE_VEINS)) {
+        boolean silver = !terrain.older("deep silver", (cx << 4) + 8, (cz << 4) + 8, 0);
+        for (List<Vein> pass : silver ? List.of(ROCK_VEINS, ORE_VEINS, DEEP_SILVER) : List.of(ROCK_VEINS, ORE_VEINS)) {
             for (int dy = -1; dy <= 1; dy++) for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) {
                 int nx = cx + dx, ny = cy + dy, nz = cz + dz;
                 int x = (nx << 4) + 8, z = (nz << 4) + 8, ground = terrain.surfaceY(x, z);
@@ -315,8 +326,8 @@ final class Underground {
                 if ((ny << 4) > ground + 16) continue;
                 int vy = vanillaY((ny << 4) + 8, floor(x, z, ground));
                 boolean mountains = terrain.emeralds(ground);
-                RandomSource random = random(seed ^ mix(nx, ny, nz) ^ (pass == ORE_VEINS ? 0x4F5245L : 0x524F434BL));
-                for (Vein vein : pass) {
+                RandomSource random = random(seed ^ mix(nx, ny, nz) ^ (pass == ORE_VEINS ? 0x4F5245L : pass == DEEP_SILVER ? 0x53494C564552L : 0x524F434BL));
+                for (Vein vein : pass == DEEP_SILVER && mountains ? DEEP_MOUNTAIN_SILVER : pass) {
                     double expected = vein.mountains && !mountains ? 0 : vein.perChunk * share(vein, vy);
                     int tries = (int) expected;
                     if (random.nextDouble() < expected - tries) tries++;

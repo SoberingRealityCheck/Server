@@ -79,8 +79,8 @@ final class CubeMesher {
      * @param groups  the quads by the way they face, or null when they are in the order built
      */
     record Layer(int index, MeshData mesh, ByteBufferBuilder memory, @Nullable ByteBuffer extended, int casting, @Nullable FaceGroups groups) {}
-    /** {@code leaves}: whether there are any, and {@code farLeaves}: whether they are meshed as {@link FarLeaves} does. {@code moving}: see {@link MovingTextures}. */
-    record Built(long key, int version, List<Layer> layers, byte[] light, boolean leaves, boolean farLeaves, List<TextureAtlasSprite> moving) {
+    /** {@code leaves}: whether there are any, and {@code farLeaves}: whether they are meshed as {@link FarLeaves} does. {@code moving}: see {@link MovingTextures}, {@code openings}: {@link CubeSight}. */
+    record Built(long key, int version, List<Layer> layers, byte[] light, boolean leaves, boolean farLeaves, List<TextureAtlasSprite> moving, long openings) {
         void free() { for (Layer layer : layers) { layer.mesh.close(); layer.memory.close(); MemoryUtil.memFree(layer.extended); } }
     }
 
@@ -97,7 +97,7 @@ final class CubeMesher {
         NearShaders.skipExtension(true);
         FarLeaves.meshing(s.farLeaves);
         try {
-            return new Built(s.key, s.version, mesh(s, field, view), CubeLight.centre(field), leaves(field), s.farLeaves, moving(field));
+            return new Built(s.key, s.version, mesh(s, field, view), CubeLight.centre(field), leaves(field), s.farLeaves, moving(field), openings(field));
         } finally {
             FarLeaves.meshing(false);
             NearShaders.skipExtension(false);
@@ -113,6 +113,14 @@ final class CubeMesher {
             last = state;
         }
         return states.isEmpty() ? MovingTextures.NONE : MovingTextures.of(states);
+    }
+
+    private static long openings(CubeLight.Field field) {
+        CubeSight.Graph graph = new CubeSight.Graph();
+        for (int y = 0; y < 16; y++) for (int z = 0; z < 16; z++) for (int x = 0; x < 16; x++) {
+            if (field.states[CubeLight.index(x + 16, y + 16, z + 16)].isSolidRender()) graph.solid(x, y, z);
+        }
+        return graph.openings();
     }
 
     private static boolean leaves(CubeLight.Field field) {

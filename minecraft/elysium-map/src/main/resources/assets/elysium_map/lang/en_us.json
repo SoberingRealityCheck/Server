@@ -1,4 +1,7 @@
 {
+	"gui.elysium_map.metres": "%s m",
+	"gui.elysium_map.kilometres": "%s km",
+	"gui.elysium_map.blocks": "%s blocks",
 	"item.elysium_map.atlas": "Atlas",
 	"message.elysium_map.no_atlas": "You need an atlas to open the map",
 	"map.elysium_map.castle": "Fallen castle",
