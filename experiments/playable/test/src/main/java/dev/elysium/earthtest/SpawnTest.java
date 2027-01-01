@@ -1,5 +1,6 @@
 package dev.elysium.earthtest;
 
+import com.teamtea.eclipticseasons.common.core.solar.SolarDataManager;
 import dev.elysium.earth.Land;
 import java.util.HashSet;
 import java.util.List;
@@ -16,10 +17,11 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 
 /**
- * -Dearthtest.spawns="NAME,x,z;NAME,x,z": how often a player meets animals. Walks over new land at each place and prints a
+ * -Dearthtest.spawns="NAME,x,z;NAME,x,z,TERM": how often a player meets animals. Walks over new land at each place and prints a
  * "meet" line for every land animal that comes within sight, then stands still at night and counts every kind of mob.
  * tools/sightings.py turns the lines into herds. -Dearthtest.walk= sets the blocks walked at each place (default 900, 0 to stand
- * and look), -Dearthtest.pace= the blocks a second (default 5.6, a running player), -Dearthtest.nights=0 skips the night.
+ * and look), TERM the solar term (10 is July, 22 January; default the world's own), -Dearthtest.rate= the game's ticks a second
+ * (more is the same walk in less time, if the machine keeps up), -Dearthtest.pace= the blocks a second (default 5.6, a running player), -Dearthtest.nights=0 skips the night.
  */
 public final class SpawnTest extends SurvivalTest {
     private static final String PLACES = System.getProperty("earthtest.spawns", "");
@@ -47,10 +49,18 @@ public final class SpawnTest extends SurvivalTest {
         run("gamemode creative");
         run("gamerule advance_time false");
         run("gamerule advance_weather false");
+        if (System.getProperty("earthtest.rate") != null) run("tick rate " + System.getProperty("earthtest.rate"));
         for (String place : PLACES.split(";")) {
             String[] p = place.split(",");
-            section(p[0], () -> walk(p[0], Integer.parseInt(p[1]), Integer.parseInt(p[2])));
+            section(p[0], () -> {
+                if (p.length > 3) { term(Integer.parseInt(p[3])); ticks(100); }
+                walk(p[0], Integer.parseInt(p[1]), Integer.parseInt(p[2]));
+            });
         }
+    }
+
+    private void term(int term) {
+        on(() -> { SolarDataManager year = SolarDataManager.get(level()); year.setSolarTermsDay(term * year.getSolarTermLastingDays() + year.getSolarTermLastingDays() / 2); return null; });
     }
 
     private void walk(String name, int fromX, int fromZ) {
@@ -118,7 +128,7 @@ public final class SpawnTest extends SurvivalTest {
             met.add(mob.getUUID());
             BlockPos at = mob.blockPosition();
             log("meet " + place + " " + (int) walked + " " + BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()) + " " + at.getX() + " " + at.getZ()
-                    + " " + look(mob) + " " + level().getBiome(at).getRegisteredName() + (WILD ? " " + form(mob) : ""));
+                    + " " + look(mob) + " " + level().getBiome(at).getRegisteredName() + " " + form(mob));
         }
     }
 
