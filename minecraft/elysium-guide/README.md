@@ -54,6 +54,9 @@ to the window as the map is. Everything drawn on the paper besides text is penci
   (`kinds.json`), after a darker drawing of where to look (cattails for the water's edge, waves, a cave, the moon, or a far herd
   for a rare scene; none for dry land). No words, on purpose.
 - **The line under a heading or chapter** is dark as far as that part of the guide is filled in.
+- **The year of an animal that comes and goes** is a small wheel beside its picture (`client/Wheel`): midwinter at the top,
+  midsummer at the foot, a stroke in the color of the season for each solar term it is there, a dot for today. Nothing says so in
+  words. In a chapter's list of what is missing, an animal that is away is drawn fainter.
 - Text that does not fit is set one size smaller; a species' photograph gives way to its words.
 
 ## The workshop chapter
@@ -61,9 +64,6 @@ to the window as the map is. Everything drawn on the paper besides text is penci
 Recipes the vanilla recipe book has no page for (Create's machines, the smithing table, mail orders), and those of the three stations of
 `../elysium-crafting`, which only show at the station itself.
 
-- **The year of an animal that comes and goes** is a small wheel beside its picture (`client/Wheel`): midwinter at the top,
-  midsummer at the foot, a stroke in the color of the season for each solar term it is there, a dot for today. Nothing says so in
-  words. In a chapter's list of what is missing, an animal that is away is drawn fainter.
 - **A machine's page** opens when the player rests their eyes on it for half a second (12 blocks, 64 through a spyglass,
   nothing in the way) or holds it as an item. **A smithing template's page** opens when they first hold the template.
   Most of Matcha's upgrades need no template: those are on the smithing table's page.
