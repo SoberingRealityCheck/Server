@@ -1,0 +1,328 @@
+{
+ "providers": [
+  {
+   "type": "bitmap",
+   "file": "minecraft:mob_effect/water_breathing.png",
+   "height": 18,
+   "ascent": 7,
+   "chars": [
+    "\uee00"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:mob_effect/dolphins_grace.png",
+   "height": 18,
+   "ascent": 7,
+   "chars": [
+    "\uee01"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:mob_effect/speed.png",
+   "height": 18,
+   "ascent": 7,
+   "chars": [
+    "\uee02"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:mob_effect/jump_boost.png",
+   "height": 18,
+   "ascent": 7,
+   "chars": [
+    "\uee03"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:mob_effect/slow_falling.png",
+   "height": 18,
+   "ascent": 7,
+   "chars": [
+    "\uee04"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:mob_effect/invisibility.png",
+   "height": 18,
+   "ascent": 7,
+   "chars": [
+    "\uee05"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:mob_effect/regeneration.png",
+   "height": 18,
+   "ascent": 7,
+   "chars": [
+    "\uee06"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:mob_effect/levitation.png",
+   "height": 18,
+   "ascent": 7,
+   "chars": [
+    "\uee07"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:mob_effect/resistance.png",
+   "height": 18,
+   "ascent": 7,
+   "chars": [
+    "\uee08"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "elysium_glyphs:font/campfire.png",
+   "height": 16,
+   "ascent": 7,
+   "chars": [
+    "\uee09"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/iron_chestplate.png",
+   "height": 16,
+   "ascent": 7,
+   "chars": [
+    "\uee0a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/crossbow_standby.png",
+   "height": 16,
+   "ascent": 7,
+   "chars": [
+    "\uee0b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "elysium_gear:item/carbon_fiber.png",
+   "height": 16,
+   "ascent": 7,
+   "chars": [
+    "\uee0c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "elysium_glyphs:font/spark.png",
+   "height": 16,
+   "ascent": 7,
+   "chars": [
+    "\uee0d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "elysium_glyphs:font/grip.png",
+   "height": 18,
+   "ascent": 7,
+   "chars": [
+    "\uee10"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "elysium_glyphs:font/run.png",
+   "height": 18,
+   "ascent": 7,
+   "chars": [
+    "\uee11"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "elysium_glyphs:font/kick.png",
+   "height": 18,
+   "ascent": 7,
+   "chars": [
+    "\uee12"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "elysium_glyphs:font/sweep.png",
+   "height": 18,
+   "ascent": 7,
+   "chars": [
+    "\uee13"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "elysium_glyphs:font/kindled.png",
+   "height": 16,
+   "ascent": 13,
+   "chars": [
+    "\uee20"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "elysium_atlas:item/charred_bone.png",
+   "height": 16,
+   "ascent": 13,
+   "chars": [
+    "\uee21"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/glowstone_dust.png",
+   "height": 16,
+   "ascent": 13,
+   "chars": [
+    "\uee22"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/blaze_rod.png",
+   "height": 16,
+   "ascent": 13,
+   "chars": [
+    "\uee23"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "create:item/electron_tube.png",
+   "height": 16,
+   "ascent": 13,
+   "chars": [
+    "\uee24"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "elysium_radio:block/antenna_mast.png",
+   "height": 16,
+   "ascent": 13,
+   "chars": [
+    "\uee25"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "elysium_glyphs:font/cog.png",
+   "height": 16,
+   "ascent": 13,
+   "chars": [
+    "\uee26"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "elysium_glyphs:font/moon.png",
+   "height": 16,
+   "ascent": 13,
+   "chars": [
+    "\uee27"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "elysium_map:item/atlas.png",
+   "height": 16,
+   "ascent": 13,
+   "chars": [
+    "\uee28"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "elysium_glyphs:font/dark.png",
+   "height": 7,
+   "ascent": 7,
+   "chars": [
+    "\uee30"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "elysium_glyphs:font/lit.png",
+   "height": 7,
+   "ascent": 7,
+   "chars": [
+    "\uee31"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "elysium_glyphs:font/person.png",
+   "height": 8,
+   "ascent": 7,
+   "chars": [
+    "\uee32"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:gui/sprites/icon/ping_unknown.png",
+   "height": 8,
+   "ascent": 7,
+   "chars": [
+    "\uee33"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:gui/sprites/icon/ping_1.png",
+   "height": 8,
+   "ascent": 7,
+   "chars": [
+    "\uee34"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:gui/sprites/icon/ping_2.png",
+   "height": 8,
+   "ascent": 7,
+   "chars": [
+    "\uee35"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:gui/sprites/icon/ping_3.png",
+   "height": 8,
+   "ascent": 7,
+   "chars": [
+    "\uee36"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:gui/sprites/icon/ping_4.png",
+   "height": 8,
+   "ascent": 7,
+   "chars": [
+    "\uee37"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:gui/sprites/icon/ping_5.png",
+   "height": 8,
+   "ascent": 7,
+   "chars": [
+    "\uee38"
+   ]
+  }
+ ]
+}

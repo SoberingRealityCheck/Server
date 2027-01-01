@@ -15,8 +15,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
@@ -34,14 +32,14 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Once the dragon has been slain, a player can go from one bonfire to any other they kindled: sneak and use an empty
- * hand on one. The choice is an ordinary chest screen, each fire named by how far off it is and which way. A trip costs
+ * hand on one. The choice is an ordinary chest screen, each fire named by which way it lies, north up, and how far. A trip costs
  * one Stabilized Estus (the item tag elysium_atlas:travel_fare), taken only on arriving.
  */
 public final class Travel {
     private static final AttachmentType<List<BlockPos>> KINDLED = AttachmentRegistry.create(
             Identifier.fromNamespaceAndPath("elysium_atlas", "kindled_fires"),
             b -> b.persistent(BlockPos.CODEC.listOf()).copyOnDeath());
-    private static final String[] WAYS = {"east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"};
+    private static final String[] WAYS = {"\u2192", "\u2198", "\u2193", "\u2199", "\u2190", "\u2196", "\u2191", "\u2197"};
 
     /** What a trip costs: Matcha's Stabilized Estus, which is a blaze rod underneath. */
     public static final TagKey<Item> FARE = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("elysium_atlas", "travel_fare"));
@@ -94,7 +92,7 @@ public final class Travel {
         double angle = Math.atan2(there.getZ() - here.getZ(), there.getX() - here.getX());
         String distance = far < 1000 ? Math.round(far) + " m" : String.format("%.1f km", far / 1000);
         ItemStack stack = new ItemStack(Items.CAMPFIRE);
-        stack.set(DataComponents.CUSTOM_NAME, Component.literal(distance + " " + WAYS[Math.floorMod(Math.round((float) (angle / (Math.PI / 4))), 8)]));
+        stack.set(DataComponents.CUSTOM_NAME, Component.literal(WAYS[Math.floorMod(Math.round((float) (angle / (Math.PI / 4))), 8)] + " " + distance));
         return stack;
     }
 
@@ -105,7 +103,7 @@ public final class Travel {
     public static boolean go(ServerPlayer player, BlockPos there) {
         ServerLevel level = player.level().getServer().overworld();
         if (!player.hasInfiniteMaterials() && !player.getInventory().hasAnyMatching(s -> s.is(FARE))) {
-            player.sendOverlayMessage(Component.literal("Needs a Stabilized Estus"));
+            player.sendOverlayMessage(Component.literal("\uEE23"));
             return false;
         }
         return Passage.go(player, level, () -> {
@@ -117,8 +115,8 @@ public final class Travel {
                     fires.remove(there);
                     keep(player, fires);
                 }
-                player.level().playSound(null, player.blockPosition(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.6f, 0.7f);
-                return Passage.Look.shut(Component.literal("That fire is out"));
+                Bonfire.out(player);
+                return Passage.Look.shut(null);
             }
             return Passage.Look.open(new TeleportTransition(level, stand.get(), Vec3.ZERO, player.getYRot(), 0, arrived -> {
                 Bonfire.flare(level, stand.get(), 0.6f);

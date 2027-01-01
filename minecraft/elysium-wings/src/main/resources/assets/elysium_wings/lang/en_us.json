@@ -1,7 +1,5 @@
 {
   "item.elysium_wings.hover_elytra": "Dragonfly Elytra",
-  "item.elysium_wings.hover_elytra.lore1": "Double-tap jump to hover. Jump to rise,",
-  "item.elysium_wings.hover_elytra.lore2": "sneak to sink, sprint for speed.",
-  "item.elysium_wings.hover_elytra.lore3": "Double-tap again to fold into a glide.",
+  "item.elysium_wings.hover_elytra.lore": "\u00a7f\uEE07",
   "subtitles.elysium_wings.hum": "Wings hum"
 }

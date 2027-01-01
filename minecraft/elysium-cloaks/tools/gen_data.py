@@ -10,11 +10,11 @@ ID = "elysium_cloaks"
 # colour of undyed cloth: keep in step with Cut.java
 # "learn": holding this shows the recipe in the book. "mod": left out without that mod.
 PIECES = {
-    "cape": dict(undyed=0xB9A98C, name="Wind Cape", lore="Sprint faster, jump higher and land softer",
+    "cape": dict(undyed=0xB9A98C, name="Wind Cape", lore="\u00a7f\uEE02 \uEE03 \uEE04",
                  rows=["CFC", "WWW", "C C"], learn="C"),
-    "cloak": dict(undyed=0x6E5440, name="Stealth Cloak", lore="Creatures notice you later, later still when sneaking",
+    "cloak": dict(undyed=0x6E5440, name="Stealth Cloak", lore="\u00a7f\uEE05",
                   rows=["LBL", "WBW", "W W"], learn="B", mod="elysium_gear"),
-    "serape": dict(undyed=0xB98A46, name="Hearth Serape", lore="Keeps out the cold, and mends you beside a campfire",
+    "serape": dict(undyed=0xB98A46, name="Hearth Serape", lore="\u00a7f\uEE09 \uEE06",
                    rows=["WWW", "AEA", "WWW"], learn="A"),
 }
 # Matcha gives some items another name: blaze rods are Stabilized Estus and glowstone dust is Estus Ash

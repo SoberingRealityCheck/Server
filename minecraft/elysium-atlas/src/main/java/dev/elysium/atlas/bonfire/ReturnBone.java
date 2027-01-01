@@ -13,8 +13,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -63,12 +61,11 @@ public final class ReturnBone extends Item {
                 && bag.hasAnyMatching(s -> s.is(Bonfire.KINDLING));
     }
 
-    /** Says why a fire would not char a bone: nothing else in the game does. */
+    /** Shows what is missing, as an icon of the elysium-glyphs pack: a kindled fire, the bone already carried, or Estus Ash. */
     public static void refused(ServerPlayer player, BlockState fire) {
-        String why = !Rest.burning(fire) ? "Only a kindled, golden fire will char a bone"
-                : player.getInventory().hasAnyMatching(s -> s.getItem() instanceof ReturnBone) ? "You already carry a bone"
-                : "Charring a bone takes one more Estus Ash";
-        player.sendOverlayMessage(Component.literal(why));
+        String what = !Rest.burning(fire) ? "\uEE20"
+                : player.getInventory().hasAnyMatching(s -> s.getItem() instanceof ReturnBone) ? "\uEE21" : "\uEE22";
+        player.sendOverlayMessage(Component.literal(what));
     }
 
     public static void chr(ServerLevel level, BlockPos fire, ItemStack bone, ServerPlayer player) {
@@ -154,9 +151,9 @@ public final class ReturnBone extends Item {
         Passage.go(player, home, () -> {
             if (!Passage.ready(home, fire.get())) return Passage.Look.LATER;
             Optional<Vec3> stand = Rest.home(home, fire.get());
-            if (stand.isEmpty()) {          // that fire is out or gone: nothing happens but a dull sound
-                player.level().playSound(null, player.blockPosition(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.6f, 0.7f);
-                return Passage.Look.shut(Component.literal("That fire is out"));
+            if (stand.isEmpty()) {          // that fire is out or gone: nothing happens but smoke and a dull sound
+                Bonfire.out(player);
+                return Passage.Look.shut(null);
             }
             return Passage.Look.open(new TeleportTransition(home, stand.get(), Vec3.ZERO, player.getYRot(), 0, arrived -> {
                 Bonfire.flare(home, stand.get(), 0.6f);

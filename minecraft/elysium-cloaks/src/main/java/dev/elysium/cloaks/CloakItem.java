@@ -22,7 +22,7 @@ public final class CloakItem extends Item {
                 .component(DataComponents.EQUIPPABLE, Equippable.builder(BackSlot.SLOT)
                         .setEquipSound(SoundEvents.ARMOR_EQUIP_LEATHER).setDamageOnHurt(false).build())
                 .component(DataComponents.LORE, new ItemLore(List.of(Component.translatable("item.elysium_cloaks." + cut.id + ".lore")
-                        .withStyle(s -> s.withColor(ChatFormatting.GRAY).withItalic(false))))));
+                        .withStyle(s -> s.withColor(ChatFormatting.WHITE).withItalic(false)), Component.empty()))));
         this.cut = cut;
     }
 

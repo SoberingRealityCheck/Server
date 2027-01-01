@@ -19,6 +19,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -187,7 +188,12 @@ public final class SlagBlocks {
                 int power = state.getValue(POWER) % REACH.length + 1;
                 level.setBlock(pos, state.setValue(POWER, power), 3);
                 level.playSound(null, pos, VENT_BLOW, SoundSource.BLOCKS, 0.5f, 0.8f + power * 0.1f);
-                player.sendOverlayMessage(Component.translatable("block.elysium_atlas.slag_vent.reach", REACH[power - 1]));
+                // a column of smoke as tall as it throws, with a cloud where the throw ends
+                ServerLevel server = (ServerLevel) level;
+                double x = pos.getX() + 0.5, z = pos.getZ() + 0.5;
+                for (int up = 1; up <= REACH[power - 1]; up++)
+                    for (ServerPlayer near : server.players()) server.sendParticles(near, ParticleTypes.CAMPFIRE_COSY_SMOKE, true, false, x, pos.getY() + up, z, 1, 0.1, 0.2, 0.1, 0.002);
+                for (ServerPlayer near : server.players()) server.sendParticles(near, ParticleTypes.CLOUD, true, false, x, pos.getY() + 1 + REACH[power - 1], z, 40, 0.9, 0.1, 0.9, 0.03);
             }
             return InteractionResult.SUCCESS;
         }

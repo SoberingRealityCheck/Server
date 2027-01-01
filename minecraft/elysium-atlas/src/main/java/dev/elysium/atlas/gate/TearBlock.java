@@ -9,7 +9,6 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -82,7 +81,7 @@ public final class TearBlock extends Block implements Portal {
 
     @Override protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (state.getValue(OPEN)) return InteractionResult.PASS;
-        if (!level.isClientSide()) player.sendOverlayMessage(Component.translatable("block.elysium_atlas.tear.asleep"));
+        if (level instanceof ServerLevel server) Gates.stir(server, pos);
         return InteractionResult.SUCCESS;
     }
 
@@ -127,7 +126,6 @@ public final class TearBlock extends Block implements Portal {
             }
             // Asked again on the next tick: the game starts a cooldown before it asks, which would keep a waiting traveller out.
             entity.setPortalCooldown(0);
-            if (entity instanceof ServerPlayer player && player.tickCount % 20 == 0) player.sendOverlayMessage(Component.translatable("block.elysium_atlas.tear.far"));
             return null;
         }
         return through(to, at, entity, TeleportTransition.PLAY_PORTAL_SOUND.then(TeleportTransition.PLACE_PORTAL_TICKET));

@@ -24,12 +24,11 @@ import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.equipment.Equippable;
 
-import java.util.stream.IntStream;
+import java.util.List;
 
 /** Elytra with four wings. They glide as elytra do, and hover. */
 public final class ElysiumWings implements ModInitializer {
     public static final String ID = "elysium_wings";
-    private static final int LORE_LINES = 3;
     public static Item WINGS;
     public static SoundEvent HUM;
     /** Set while a player hovers, so that others see it: the game tells nobody else who is flying. */
@@ -47,9 +46,8 @@ public final class ElysiumWings implements ModInitializer {
                 // no durability: nothing about them runs out. The chest slot, like any elytra, so the back slot takes them too
                 .component(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.CHEST)
                         .setEquipSound(SoundEvents.ARMOR_EQUIP_ELYTRA).setDamageOnHurt(false).build())
-                .component(DataComponents.LORE, new ItemLore(IntStream.rangeClosed(1, LORE_LINES)
-                        .<Component>mapToObj(i -> Component.translatable("item.elysium_wings.hover_elytra.lore" + i)
-                                .withStyle(s -> s.withColor(ChatFormatting.GRAY).withItalic(false))).toList()))));
+                .component(DataComponents.LORE, new ItemLore(List.of(Component.translatable("item.elysium_wings.hover_elytra.lore")
+                        .withStyle(s -> s.withColor(ChatFormatting.WHITE).withItalic(false)), Component.empty())))));
         ServerTickEvents.END_SERVER_TICK.register(server -> server.getPlayerList().getPlayers().forEach(Hover::tick));
         ServerPlayConnectionEvents.JOIN.register((listener, sender, server) -> Hover.resume(listener.getPlayer()));
     }

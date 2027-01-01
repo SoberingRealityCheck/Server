@@ -224,7 +224,6 @@ public class Colossus extends Machine implements Part.Body {
                 if (age % 15 == 0) level.playSound(null, getX(), getY() + DECK + 5, getZ(), ElysiumRobots.TICKING, getSoundSource(), 2, 0.7f + age / 100f);
                 if (age >= SURVEY_TICKS) {
                     if (surveyor != null) {
-                        surveyor.sendOverlayMessage(Component.literal("Survey taken. In the full world, this draws the country around you on the Atlas."));
                         level.playSound(null, surveyor.blockPosition(), ElysiumRobots.CHIRP, getSoundSource(), 1.5f, 0.6f);
                     }
                     act(WALK);

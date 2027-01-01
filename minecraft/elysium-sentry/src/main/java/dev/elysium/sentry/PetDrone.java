@@ -257,7 +257,6 @@ public class PetDrone extends PathfinderMob {
             level.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getY() + 0.4, getZ(), 12, 0.2, 0.2, 0.2, 0.02);
             playSound(ElysiumSentry.DEATH, 1f, 1.5f);
             ServerPlayer player = level.getServer().getPlayerList().getPlayer(owner);
-            if (player != null) player.sendOverlayMessage(Component.translatable("message.elysium_sentry.pet_downed"));
             ItemStack item = player == null ? ItemStack.EMPTY : PetDroneItem.find(player, link);
             if (link == null) pack(player, true);
             else {

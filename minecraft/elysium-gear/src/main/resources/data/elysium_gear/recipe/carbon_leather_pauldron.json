@@ -61,15 +61,11 @@
           "italic": false
         },
         {
-          "translate": "item.elysium_gear.carbon_leather_pauldron.lore1",
-          "color": "gray",
+          "translate": "item.elysium_gear.carbon_leather_pauldron.icons",
+          "color": "white",
           "italic": false
         },
-        {
-          "translate": "item.elysium_gear.carbon_leather_pauldron.lore2",
-          "color": "gray",
-          "italic": false
-        }
+        ""
       ]
     }
   }

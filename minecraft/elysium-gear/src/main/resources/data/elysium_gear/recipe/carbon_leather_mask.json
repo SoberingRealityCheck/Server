@@ -68,10 +68,11 @@
           "italic": false
         },
         {
-          "translate": "item.elysium_gear.carbon_leather_mask.lore1",
-          "color": "gray",
+          "translate": "item.elysium_gear.carbon_leather_mask.icons",
+          "color": "white",
           "italic": false
-        }
+        },
+        ""
       ]
     }
   }

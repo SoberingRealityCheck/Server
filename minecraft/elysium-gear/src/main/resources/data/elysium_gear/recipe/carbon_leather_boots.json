@@ -61,25 +61,11 @@
           "italic": false
         },
         {
-          "translate": "item.elysium_gear.carbon_leather_boots.lore1",
-          "color": "gray",
+          "translate": "item.elysium_gear.carbon_leather_boots.icons",
+          "color": "white",
           "italic": false
         },
-        {
-          "translate": "item.elysium_gear.carbon_leather_boots.lore2",
-          "color": "gray",
-          "italic": false
-        },
-        {
-          "translate": "item.elysium_gear.carbon_leather_boots.lore3",
-          "color": "gray",
-          "italic": false
-        },
-        {
-          "translate": "item.elysium_gear.carbon_leather_boots.lore4",
-          "color": "gray",
-          "italic": false
-        }
+        ""
       ]
     }
   }

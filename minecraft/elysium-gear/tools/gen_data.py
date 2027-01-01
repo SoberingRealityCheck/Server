@@ -31,19 +31,18 @@ data("recipe/carbon_glider", {
 })
 # Carbon Leather: Tattered Leather with the same template. Only the components change, so dye, wear, trim and enchantments
 # stay. Its name differs from Matcha's, which keeps Matcha's own item updates away from it.
-# piece: item, slot, armor (Sturdy Leather has 2 5 3 2, iron 2 6 5 2), name, attribute, what it does
+# piece: item, slot, armor (Sturdy Leather has 2 5 3 2, iron 2 6 5 2), name, attribute, what it does in icons (tools/glyphs.py)
 LEATHER = {
-    "mask": ("helmet", "head", 2, "Carbon Leather Mask", ("oxygen_bonus", 3), ["Breath lasts four times as long underwater."]),
-    "pauldron": ("chestplate", "chest", 6, "Carbon Leather Pauldron", None, ["Sneak in the air to grip a wall", "and slide down it."]),
-    "trousers": ("leggings", "legs", 4, "Carbon Leather Trousers", ("water_movement_efficiency", 0.66), ["Wade and swim faster."]),
-    "boots": ("boots", "feet", 2, "Carbon Leather Boots", None, ["Sprint in the air beside a wall and hold", "toward it to run along it.", "Jump in the air to kick off a wall.",
-        "Never the same wall twice in a row."]),
+    "mask": ("helmet", "head", 2, "Carbon Leather Mask", ("oxygen_bonus", 3), "\u00a7f\uEE00"),
+    "pauldron": ("chestplate", "chest", 6, "Carbon Leather Pauldron", None, "\u00a7f\uEE10"),
+    "trousers": ("leggings", "legs", 4, "Carbon Leather Trousers", ("water_movement_efficiency", 0.66), "\u00a7f\uEE01"),
+    "boots": ("boots", "feet", 2, "Carbon Leather Boots", None, "\u00a7f\uEE11 \uEE12"),
 }
 SAFE_FALL, WEAR = 3, 800
 LEATHER_NAMES = {}
-for piece, (item, slot, armor, name, extra, says) in LEATHER.items():
+for piece, (item, slot, armor, name, extra, icons) in LEATHER.items():
     key = f"item.elysium_gear.carbon_leather_{piece}"
-    LEATHER_NAMES |= {key: name, **{f"{key}.lore{i}": line for i, line in enumerate(says, 1)}}
+    LEATHER_NAMES |= {key: name, f"{key}.icons": icons}
     stats = [("armor", armor), ("safe_fall_distance", SAFE_FALL)] + ([extra] if extra else [])
     plain = {"italic": False}
     data(f"recipe/carbon_leather_{piece}", {
@@ -61,11 +60,11 @@ for piece, (item, slot, armor, name, extra, says) in LEATHER.items():
                 {"type": f"minecraft:{stat}", "id": f"elysium_gear:carbon_leather_{piece}", "amount": amount,
                  "operation": "add_value", "slot": slot} for stat, amount in stats],
             "minecraft:tooltip_display": {"hidden_components": ["minecraft:attribute_modifiers"]},
-            # the first two lines are Matcha's own, with its icons
+            # the first two lines are Matcha's own, with its icons; ours hang over an empty line
             "minecraft:lore": [
                 {"translate": "desc.kleispack.armour", "with": [str(armor)], "color": "dark_green", **plain},
                 {"translate": "desc.kleispack.fall_height_attribute", "with": [str(SAFE_FALL)], "color": "dark_green", **plain},
-                *({"translate": f"{key}.lore{i}", "color": "gray", **plain} for i in range(1, len(says) + 1))],
+                {"translate": f"{key}.icons", "color": "white", **plain}, ""],
         }},
     })
     tint = [{"type": "minecraft:dye", "default": -6265536}]
@@ -125,7 +124,7 @@ def book(name, ingredients):
         "result": {"id": "minecraft:enchanted_book",
                    "components": {
             "minecraft:stored_enchantments": {GEAR + name: 1},
-            "minecraft:lore": [{"translate": f"enchantment.elysium_gear.{name}.lore", "color": "gray", "italic": False}],
+            "minecraft:lore": [{"translate": f"enchantment.elysium_gear.{name}.icons", "color": "white", "italic": False}, ""],
         }},
     })
 
@@ -168,16 +167,15 @@ write("assets/elysium_gear/lang/en_us.json", {
     "enchantment.elysium_gear.force_shield": "Force Shield",
     "enchantment.elysium_gear.longshot": "Longshot",
     "enchantment.elysium_gear.emp": "EMP",
-    "enchantment.elysium_gear.force_shield.lore": "Chestplate. Stops one hit, then recharges for a minute.",
-    "enchantment.elysium_gear.longshot.lore": "Crossbow. Faster bolts that carry further.",
-    "enchantment.elysium_gear.emp.lore": "Crossbow. Drops flying machines and beasts for a moment.",
-    "item.elysium_gear.grappling_hook.lore1": "Swing: your view and move keys push you.",
-    "item.elysium_gear.grappling_hook.lore2": "Jump to sling off. Sneak to drop.",
-    "item.elysium_gear.carbon_fiber.lore1": "Old world weave. City stashes and downed robots.",
-    "item.elysium_gear.thinking_machine.lore1": "It still hums. Found deep in city stashes.",
+    "enchantment.elysium_gear.force_shield.icons": "\u00a7f\uEE0A \uEE08",
+    "enchantment.elysium_gear.longshot.icons": "\u00a7f\uEE0B \uEE02",
+    "enchantment.elysium_gear.emp.icons": "\u00a7f\uEE0B \uEE0D",
     **LEATHER_NAMES,
-    "message.elysium_gear.shield_down": "Force shield spent",
-    "message.elysium_gear.shield_ready": "Force shield ready",
+    # Pieces and books made before the icons carry these lines: kept. Icons where there is an empty line for them to hang over.
+    "item.elysium_gear.carbon_leather_pauldron.lore1": LEATHER["pauldron"][5],
+    "item.elysium_gear.carbon_leather_boots.lore1": LEATHER["boots"][5],
+    **{f"item.elysium_gear.carbon_leather_{line}": "" for line in ("mask.lore1", "trousers.lore1", "pauldron.lore2", "boots.lore2", "boots.lore3", "boots.lore4")},
+    **{f"enchantment.elysium_gear.{name}.lore": "" for name in ("force_shield", "longshot", "emp")},
 })
 
 for name in ("carbon_fiber", "thinking_machine", "glider_upgrade_template", "grappling_hook"):
