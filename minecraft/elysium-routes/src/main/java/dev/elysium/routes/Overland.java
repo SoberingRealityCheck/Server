@@ -11,11 +11,12 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Util;
 
-/** Plans the long stretch between two stops over land nobody has loaded: round lakes, bays and canyons too wide to see across from close by. */
+/** Plans the long stretch between two stops over land nobody has loaded: round lakes, bays, woods and canyons too wide to see across from close by. */
 final class Overland {
-    /** Ground and water of far land. Null where it isn't known. Any thread. */
+    /** Ground, water and woods of far land. Null where it isn't known. Any thread. */
     interface Land { Lie at(int x, int z); }
-    record Lie(float ground, float deep) { }
+    /** @param woods the share of the ground under trees, 0 to 1 */
+    record Lie(float ground, float deep, float woods) { }
 
     private static final boolean CUBES = FabricLoader.getInstance().isModLoaded("chunks3");
     /** At most this many places are looked at; past that a straight line must do. */
@@ -46,6 +47,12 @@ final class Overland {
         java.util.HashMap<Long, Lie> seen = new java.util.HashMap<>();
         it.unimi.dsi.fastutil.longs.LongOpenHashSet done = new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
         record Open(float guess, int i, int j) { }
+        // Long legs step over much of what stops short ones between the trunks.
+        float thick = (float) Math.clamp(4 * (24 / size) * (24 / size), 1, 20);
+        // Where all the land is hard going it must not look everywhere for better, or it would look at too many places and give up.
+        float toll = 0;
+        for (int k = 1; k < 16; k++) { Lie l = land.at((int) (x0 + (x1 - x0) * k / 16), (int) (z0 + (z1 - z0) * k / 16)); toll += (l == null ? 0 : thick * woods(l)) / 15; }
+        float pull = Math.max(1, 0.6f * (1 + toll));
         PriorityQueue<Open> open = new PriorityQueue<>((a, b) -> Float.compare(a.guess, b.guess));
         open.add(new Open(0, 0, 0));
         best.put(key(0, 0), 0);
@@ -70,7 +77,7 @@ final class Overland {
                 if (done.contains(to)) continue;
                 double run = Math.hypot(di, dj);
                 Lie there = look.apply(i, j);
-                float c = 1;
+                float c = 1 + (there == null ? 0 : thick * woods(there));
                 if (here != null && there != null) {
                     double slope = Math.abs(there.ground - here.ground) / (run * cell);
                     c += 15 * (float) (slope * slope);
@@ -83,11 +90,14 @@ final class Overland {
                 if (sum >= best.get(to)) continue;
                 best.put(to, sum);
                 from.put(to, at);
-                open.add(new Open(sum + (float) Math.hypot(i - gi, j - gj), i, j));
+                open.add(new Open(sum + pull * (float) Math.hypot(i - gi, j - gj), i, j));
             }
         }
         return null;
     }
+
+    /** Scattered trees are no hindrance; over half under crowns, it is all trunks. */
+    private static float woods(Lie l) { return Math.clamp((l.woods - 0.15f) / 0.45f, 0, 1); }
 
     private static long key(int i, int j) { return (long) i << 32 | j & 0xFFFFFFFFL; }
 

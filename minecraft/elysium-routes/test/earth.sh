@@ -6,6 +6,7 @@ here="$(cd "$(dirname "$0")" && pwd)"; mc="$here/../.."; play="$mc/../experiment
 mkdir -p "$w/src" "$w/classes" "$w/mods"
 sed '1i package dev.elysium.earthtest;' "$mc/elysium-walkers/test/Trial.java" > "$w/src/Trial.java"; main="${MAIN:-EarthRoute}"; cp "$here/$main.java" "$w/src/"
 [ "$main" != EarthVoyage ] || sed '1i package dev.elysium.earthtest;' "$here/Voyage.java" > "$w/src/Voyage.java"
+[ "$main" != EarthWoods ] || cp "$here/Woods.java" "$w/src/"
 walkers="$mc/create-mods/elysium_walkers.jar"
 javac --release 25 -proc:none -nowarn -Xlint:-classfile -d "$w/classes" -cp "$MC_CP:$SABLE:${AERO:-}:$walkers:$OUR_JAR:$play/.build/earthtest.jar:$play/.build/elysium_earth.jar:$play/.build/earthgen.jar:$play/../chunks3/.build/chunks3.jar" "$w"/src/*.java
 echo '{"schemaVersion":1,"id":"routes_earthtrial","version":"1","entrypoints":{"main":["dev.elysium.earthtest.'$main'"],"preLaunch":["dev.elysium.earthtest.'$main'"]}}' > "$w/classes/fabric.mod.json"

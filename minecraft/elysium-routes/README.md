@@ -18,7 +18,7 @@ Three plans, one inside the other. Each is thought out off the game's thread.
 
 | Plan | Reach | Made from |
 |---|---|---|
-| `Overland` | between two stops | the 1:1 world's own map, 32 to 256 blocks a cell: round lakes, bays and cliffs. Other worlds: a straight line |
+| `Overland` | between two stops | the 1:1 world's own map, 32 to 256 blocks a cell: round lakes, bays, cliffs and thick woods. Other worlds: a straight line |
 | `Trail` | 64 blocks about the mech, every 2.5 s | the real blocks, in cells a third of a leg wide |
 | `Navigator.follow` | the next few steps | turns toward a point a leg's length ahead on the trail |
 
@@ -34,7 +34,9 @@ The screens have no writing but the distance still to go, heights and names that
 
 On the sky table `Lights` turns every icon of the atlas into light as it is first drawn: paper to light, ink to shade, and the accent of a marker in the color its owner gave it. A new icon needs nothing done for it.
 
-Limits: it does not push trees over, so dense forest stops it. It plans on the surface only, so it doesn't use caves, bridges under roofs or tunnels.
+Woods cost more the shorter the legs: on 12-block legs a mech hardly gets through, on 24 it goes at a quarter of its pace. So a long route goes round where that is the quicker way. How thick they stand comes from the generator's own map of tree cover (`FarLand.Woods`), pixels of 64 blocks.
+
+Limits: it does not push trees over, so dense forest with no way round stops it, and so does one it meets on a leg shorter than 128 blocks. It plans on the surface only, so it doesn't use caves, bridges under roofs or tunnels.
 
 `Route.Stop` has a height that mechs ignore.
 
@@ -88,4 +90,5 @@ Three levels of map, three frames, with the buttons in the same places: the atla
 - `test/film.py OUT JAR SABLE`: the real client, drawn on with the mouse, with pictures, 2 min. `FILM=-Dfilm.aboard=true` only looks at a table aboard a mech.
 - `test/earth.sh PACK OUT`: the whole pack on the 1:1 world. The player leaves at once, then the server restarts. `MAIN=EarthVoyage` for the airship.
 - `TEST=Voyage test/run.py JAR AERONAUTICS CREATE_FLY CONFIG_API`: nine airships (heights, a 55-block ridge, a rudder, a table aboard, landing, water below, a roof above, a lost lever, a lost burner); `TRIAL=-Dtrial.only=ridge` picks one, 1 to 2 min. `SAVE=1` as above.
+- `MAIN=EarthWoods BOOTS=play test/earth.sh ...`: plans routes across the real Jemez and compares the woods on them with the straight line.
 - `MAIN=SkyFilm test/film.py ...`: the sky table in the real client. Its head says what it needs.
