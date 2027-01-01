@@ -29,6 +29,8 @@ public abstract class CampfireBlockMixin {
             result.setReturnValue(InteractionResult.SUCCESS);
             return;
         }
+        if (stack.is(net.minecraft.world.item.Items.BONE) && state.getValue(CampfireBlock.LIT)
+                && player instanceof net.minecraft.server.level.ServerPlayer server) ReturnBone.refused(server, state);
         // The hearths of a sleeping gate have gone cold, and take the offering as they are.
         if (stack.is(Bonfire.KINDLING) && state.is(net.minecraft.world.level.block.Blocks.CAMPFIRE) && !state.getValue(CampfireBlock.LIT)
                 && level instanceof net.minecraft.server.level.ServerLevel server && dev.elysium.atlas.gate.Gates.offer(server, pos)) {
