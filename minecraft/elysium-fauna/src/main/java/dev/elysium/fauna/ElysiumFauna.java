@@ -86,7 +86,10 @@ public final class ElysiumFauna implements ModInitializer {
         if (old != null && Forms.get(old) != null) return;
         int region = region(level, e.getX(), e.getZ());
         Forms.Form form = company(e, level, region);
-        if (form == null) form = Forms.choose(e, region);
+        if (form == null) {
+            Spot spot = swims(e.getType()) ? Spot.WATER : shore(level, e.blockPosition()) ? Spot.SHORE : Spot.LAND;
+            form = Forms.choose(e, region, Home.at(level, e.getBlockX(), e.getBlockZ(), spot));
+        }
         else Forms.dress(e, form, region);
         if (form != null) keeper.setAttached(FORM, form.id());
     }
@@ -123,9 +126,9 @@ public final class ElysiumFauna implements ModInitializer {
     /** Where an animal is to appear: away from water, beside it, or in it. */
     enum Spot { LAND, SHORE, WATER }
 
-    private record Key(int region, MobCategory category, Spot spot, Holder<Biome> biome, WeightedList<SpawnerData> list) {
-        @Override public int hashCode() { return (((region * 31 + category.ordinal()) * 3 + spot.ordinal()) * 31 + System.identityHashCode(biome)) * 31 + System.identityHashCode(list); }
-        @Override public boolean equals(Object o) { return o instanceof Key k && k.region == region && k.category == category && k.spot == spot && k.biome == biome && k.list == list; }
+    private record Key(int region, MobCategory category, Spot spot, int place, Holder<Biome> biome, WeightedList<SpawnerData> list) {
+        @Override public int hashCode() { return ((((region * 31 + category.ordinal()) * 3 + spot.ordinal()) * 128 + place) * 31 + System.identityHashCode(biome)) * 31 + System.identityHashCode(list); }
+        @Override public boolean equals(Object o) { return o instanceof Key k && k.region == region && k.category == category && k.spot == spot && k.place == place && k.biome == biome && k.list == list; }
     }
     private static final Map<Key, WeightedList<SpawnerData>> LISTS = new ConcurrentHashMap<>();
     private static volatile Habitats all;
@@ -140,7 +143,7 @@ public final class ElysiumFauna implements ModInitializer {
         int region = region(level, pos.getX(), pos.getZ());
         if (!Forms.written(region)) return list;
         Spot spot = water(biome) ? Spot.WATER : shore(level, pos) ? Spot.SHORE : Spot.LAND;
-        return LISTS.computeIfAbsent(new Key(region, category, spot, biome, list), k -> list(level.getServer(), k));
+        return LISTS.computeIfAbsent(new Key(region, category, spot, Home.at(level, pos.getX(), pos.getZ(), spot), biome, list), k -> list(level.getServer(), k));
     }
 
     private static boolean water(Holder<Biome> biome) {
@@ -176,6 +179,21 @@ public final class ElysiumFauna implements ModInitializer {
         return false;
     }
 
+    /** Each species' share of what spawns at a place, out of the herds or out of the rest, before the season's rules, and "" for the kinds of ground there. For tests. */
+    public static Map<String, Double> odds(ServerLevel level, MobCategory category, BlockPos pos) {
+        Holder<Biome> biome = level.getBiome(pos);
+        Spot spot = water(biome) ? Spot.WATER : shore(level, pos) ? Spot.SHORE : Spot.LAND;
+        int place = Home.at(level, pos.getX(), pos.getZ(), spot), region = region(level, pos.getX(), pos.getZ());
+        Map<String, Double> out = new HashMap<>(Map.of("", (double) place));
+        var list = here(level, category, pos, biome, biome.value().getMobSettings().getMobs(category)).unwrap();
+        for (Weighted<SpawnerData> w : list) {
+            boolean herd = herds(w.value().type());
+            double all = list.stream().filter(o -> herds(o.value().type()) == herd).mapToInt(Weighted::weight).sum();
+            Forms.odds(Forms.of(region).getOrDefault(id(w.value().type()), List.of()), place).forEach((form, share) -> out.merge((herd ? "herd " : "") + form, share * w.weight() / all, Double::sum));
+        }
+        return out;
+    }
+
     /** Whether any region's chapter has this creature. */
     public static boolean regional(EntityType<?> type) { return Forms.regions().stream().anyMatch(r -> Forms.of(r).containsKey(id(type))); }
 
@@ -202,29 +220,24 @@ public final class ElysiumFauna implements ModInitializer {
         Habitats habitats = habitats(server);
         Map<EntityType<?>, SpawnerData> who = new LinkedHashMap<>();
         Map<EntityType<?>, Double> weight = new HashMap<>();
-        for (Weighted<SpawnerData> w : k.list.unwrap()) if (present(forms.get(id(w.value().type()))) > 0) {
+        for (Weighted<SpawnerData> w : k.list.unwrap()) if (Home.present(forms.get(id(w.value().type())), k.place) > 0) {
             who.putIfAbsent(w.value().type(), w.value());
             weight.merge(w.value().type(), (double) w.weight(), Double::sum);
         }
         for (String id : new TreeSet<>(forms.keySet())) {
             EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.parse(id)).orElse(null);
-            if (type != null && type.getCategory() == k.category && present(forms.get(id)) > 0 && fits(habitats, type, k))
+            if (type != null && type.getCategory() == k.category && Home.present(forms.get(id), k.place) > 0 && fits(habitats, type, k))
                 who.putIfAbsent(type, habitats.groups.getOrDefault(type, new SpawnerData(type, 1, 2)));
         }
         // Herds are drawn apart from the rest.
         WeightedList.Builder<SpawnerData> out = WeightedList.builder();
         for (boolean herd : new boolean[]{true, false}) {
             List<EntityType<?>> all = who.keySet().stream().filter(t -> herds(t) == herd).toList();
-            double[] w = Forms.floor(all.stream().mapToDouble(t -> weight.getOrDefault(t, 0.0)).toArray(),
-                    all.stream().mapToDouble(t -> present(forms.get(id(t)))).toArray());
-            for (int i = 0; i < w.length; i++) out.add(who.get(all.get(i)), (int) Math.ceil(w[i]));
+            double[] w = Forms.floor(all.stream().mapToDouble(t -> weight.getOrDefault(t, 0.0) * Home.present(forms.get(id(t)), k.place) / Home.present(forms.get(id(t)), 0)).toArray(),
+                    all.stream().mapToDouble(t -> Home.present(forms.get(id(t)), k.place)).toArray());
+            for (int i = 0; i < w.length; i++) out.add(who.get(all.get(i)), (int) Math.ceil(10 * w[i]));
         }
         return out.build();
-    }
-
-    /** How many species of a creature are in the region at this time of year. */
-    private static double present(List<Forms.Form> forms) {
-        return forms == null ? 0 : forms.stream().mapToDouble(f -> Calendar.here(f, Calendar.now)).sum();
     }
 
     /**
@@ -269,7 +282,8 @@ public final class ElysiumFauna implements ModInitializer {
     static WeightedList<SpawnerData> herds(ServerLevel level, int x, int z, Holder<Biome> biome, WeightedList<SpawnerData> list) {
         int region = region(level, x, z);
         if (!Forms.written(region)) return list;
-        return LISTS.computeIfAbsent(new Key(region, MobCategory.CREATURE, water(biome) ? Spot.WATER : Spot.LAND, biome, list), k -> list(level.getServer(), k));
+        return LISTS.computeIfAbsent(new Key(region, MobCategory.CREATURE, water(biome) ? Spot.WATER : Spot.LAND,
+                Home.at(level, x, z, water(biome) ? Spot.WATER : Spot.LAND), biome, list), k -> list(level.getServer(), k));
     }
 
     /**
@@ -288,7 +302,7 @@ public final class ElysiumFauna implements ModInitializer {
             Set<String> can = new HashSet<>(Forms.SCENE);
             for (MobCategory c : MobCategory.values()) if (Spawns.ANIMALS.contains(c.getName())) for (Spot spot : Spot.values())
                 for (Holder<Biome> b : spot == Spot.WATER ? rivers : land.getOrDefault(region, List.of()))
-                    for (Weighted<SpawnerData> w : list(server, new Key(region, c, spot, b, b.value().getMobSettings().getMobs(c))).unwrap())
+                    for (Weighted<SpawnerData> w : list(server, new Key(region, c, spot, 0, b, b.value().getMobSettings().getMobs(c))).unwrap())
                         if (season.best(b, region, w.value().type()) > 0) can.add(id(w.value().type()));
             Set<String> missing = new TreeSet<>(), found = new HashSet<>();
             for (var e : Forms.of(region).entrySet()) for (Forms.Form f : e.getValue()) (can.contains(e.getKey()) && Calendar.ever(f) ? found : missing).add(f.id());

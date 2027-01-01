@@ -34,7 +34,7 @@ public final class Forms {
     public record Cast(int dust, float strength, float dark, float saturation) {}
 
     /** skin is the Naturalist or vanilla look it goes with ("deer/mule"), or null for animals that have none. */
-    public record Form(String id, int region, String skin, int weight, Coat coat, Cast cast, float dusty) {}
+    public record Form(String id, int region, String skin, int weight, Coat coat, Cast cast, float dusty, int home) {}
 
     private static final Map<String, Form> BY_ID = new java.util.concurrent.ConcurrentHashMap<>();
     private static final Map<Integer, Map<String, List<Form>>> BY_REGION = new HashMap<>();
@@ -70,7 +70,7 @@ public final class Forms {
                 JsonObject f = el.getAsJsonObject();
                 String species = f.get("species").getAsString();
                 Form form = new Form(f.get("id").getAsString(), region, f.has("skin") ? f.get("skin").getAsString() : null,
-                        f.get("weight").getAsInt(), COATS.get(species), cast, f.has("dusty") ? f.get("dusty").getAsFloat() : 1);
+                        f.get("weight").getAsInt(), COATS.get(species), cast, f.has("dusty") ? f.get("dusty").getAsFloat() : 1, f.has("home") ? f.get("home").getAsInt() : 0);
                 for (JsonElement entity : f.getAsJsonArray("entities")) here.computeIfAbsent(entity.getAsString(), k -> new ArrayList<>()).add(form);
                 BY_ID.put(form.id(), form);
             }
@@ -108,7 +108,7 @@ public final class Forms {
         if (form != null) return form;
         int region = Locals.region(id);
         if (!CASTS.containsKey(region) || Locals.plain(id).equals(id)) return null;
-        form = new Form(id, region, null, 1, OWN, CASTS.get(region), 1);
+        form = new Form(id, region, null, 1, OWN, CASTS.get(region), 1, 0);
         BY_ID.put(id, form);
         return form;
     }
@@ -137,31 +137,46 @@ public final class Forms {
      * The form for an animal that belongs to a region. A Naturalist animal is drawn among all the region's species of its kind and
      * then wears the look that goes with it; others keep the look the game gave them, and it says which species they are.
      */
-    static Form choose(Entity e, int region) {
+    static Form choose(Entity e, int region, int place) {
         Map<String, List<Form>> here = BY_REGION.get(region);
         List<Form> all = here == null ? null : here.get(type(e));
         if (all == null) return get(Locals.stray(type(e), region));
         if (!e.hasCustomName() && !(e instanceof TamableAnimal t && t.isTame()) && dress(e, null, region)) {
-            Form form = draw(e.getUUID(), all);
+            Form form = draw(e.getUUID(), all, place);
             dress(e, form, region);
             return form;
         }
         String skin = SKINS.get(variant(e));
         List<Form> alike = all.stream().filter(f -> skin != null && skin.equals(f.skin())).toList();
-        if (!alike.isEmpty()) return draw(e.getUUID(), alike);
+        if (!alike.isEmpty()) return draw(e.getUUID(), alike, place);
         List<Form> free = all.stream().filter(f -> f.skin() == null).toList();
         if (free.isEmpty()) return skin == null ? all.getFirst() : null;       // a stray with a look of somewhere else keeps it
-        return draw(e.getUUID(), free);
+        return draw(e.getUUID(), free, place);
     }
 
-    /** One of these species, by weight, from the animal's own number. */
-    private static Form draw(java.util.UUID animal, List<Form> from) {
-        double[] weights = floor(from.stream().mapToDouble(f -> f.weight() * Calendar.here(f, Calendar.now)).toArray(),
-                from.stream().mapToDouble(f -> Calendar.here(f, Calendar.now)).toArray());
-        if (java.util.Arrays.stream(weights).sum() <= 0) return from.getFirst();      // none is here now: one that was brought
-        double left = (animal.getLeastSignificantBits() & 0xfffffffffffffL) * 0x1p-52 * java.util.Arrays.stream(weights).sum();
+    /** One of these species, by weight and by the ground it lives on, from the animal's own number. */
+    private static Form draw(java.util.UUID animal, List<Form> from, int place) {
+        double[] weights = weights(from, place);
+        double all = java.util.Arrays.stream(weights).sum();
+        if (all <= 0) return from.getFirst();      // none is here now: one that was brought
+        double left = (animal.getLeastSignificantBits() & 0xfffffffffffffL) * 0x1p-52 * all;
         for (int i = 0; i < weights.length; i++) if ((left -= weights[i]) < 0) return from.get(i);
         return from.getLast();
+    }
+
+    private static double[] weights(List<Form> from, int place) {
+        double[] parts = from.stream().mapToDouble(f -> Home.present(List.of(f), place)).toArray(), weights = new double[parts.length];
+        for (int i = 0; i < parts.length; i++) weights[i] = from.get(i).weight() * parts[i];
+        return floor(weights, parts);
+    }
+
+    /** What part of a creature's animals is of each species, by form id. */
+    static Map<String, Double> odds(List<Form> from, int place) {
+        double[] weights = weights(from, place);
+        double all = java.util.Arrays.stream(weights).sum();
+        Map<String, Double> out = new HashMap<>();
+        for (int i = 0; i < weights.length; i++) out.put(from.get(i).id(), all <= 0 ? 0 : weights[i] / all);
+        return out;
     }
 
     /** Forms of any region that no animal of theirs turns out to be, in so many draws of each. For tests. */
@@ -172,7 +187,7 @@ public final class Forms {
             Set<String> left = new java.util.HashSet<>();
             for (Form f : all) if (Calendar.here(f, Calendar.now) > 0) left.add(f.id());
             for (int i = 0; i < draws && !left.isEmpty(); i++)
-                left.remove(draw(new java.util.UUID(random.nextLong(), random.nextLong() >>> 2 | Long.MIN_VALUE), all).id());
+                left.remove(draw(new java.util.UUID(random.nextLong(), random.nextLong() >>> 2 | Long.MIN_VALUE), all, 0).id());
             out.addAll(left);
         }
         return out;

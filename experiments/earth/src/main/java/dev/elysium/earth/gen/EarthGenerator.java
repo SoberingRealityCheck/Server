@@ -1187,6 +1187,9 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     @Override public double slope(int x, int z) { return broad.slope(x, z); }
     @Override public double latitude(int x, int z) { return broad.latitude(x, z); }
     @Override public double shelter(int x, int z) { return broad.shelter(x, z); }
+    @Override public double woods(int x, int z) { return covers.trees(CoverTiles.FINEST, x, z); }
+    @Override public int cover(int x, int z) { return covers.kind(CoverTiles.FINEST, x, z); }
+    @Override public double bank(int x, int z) { return sample(BROAD, x, z).bank; }
 
     /** By the map's own border, without the ragged edge the plants have, so that a stray patch is not another region. */
     @Override public int ecoregion(int x, int z) {

@@ -189,9 +189,28 @@ def library(batch=None):
     return out
 
 
+HABITATS = ["wood", "grass", "scrub", "rock", "marsh", "stream", "deep"]  # in the order of Home.java's bits
+
+
+def habitats(species):
+    """The ground each species lives on, by species, as bits for Home.java; 0 is anywhere. From habitats.yaml."""
+    h = yaml.safe_load((HERE / "habitats.yaml").read_text())
+    bits = lambda words: sum(1 << HABITATS.index(w) for w in words.split())
+    own, entities = {}, {e for s in species.values() for e in s["entity"]}
+    for words, slugs in h["species"].items():
+        for slug in slugs.split():
+            if slug not in species: raise ValueError(f"habitats.yaml: no species {slug}")
+            if slug in own: raise ValueError(f"habitats.yaml: {slug} is there twice")
+            own[slug] = bits(words)
+    for e in h["creatures"]:
+        if e not in entities: raise ValueError(f"habitats.yaml: no species is a {e}")
+    return {k: own.get(k, bits(h["creatures"].get(s["entity"][0], ""))) for k, s in species.items()}
+
+
 def forms(index, only=None, batch=None):
     """forms.json: each region's animals, one of its own for every species that lives there. index: species.json."""
     species, regions, names, texts, used = library(batch), {}, {}, {}, {}
+    home = habitats(species)
     for f in sorted((HERE / "regions").glob("*.yaml")):
         eco = f.stem
         if only and eco not in only: continue
@@ -209,6 +228,7 @@ def forms(index, only=None, batch=None):
             form = {"id": f"{NS}:{kind}/{slug}/{eco}", "species": slug, "entities": s["entity"], "weight": a["weight"],
                     "name": a.get("name") or f"{r['place']} {short}", "latin": a.get("latin", s["latin"]), "text": a["text"]}
             if skin: form["skin"] = skin
+            if home[slug]: form["home"] = home[slug]
             if skin or "old" in s: form["like"] = skin or s["old"]
             if "dusty" in a: form["dusty"] = a["dusty"]
             for what, seen in ((form["name"], names), (form["text"], texts)):

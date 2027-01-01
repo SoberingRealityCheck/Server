@@ -1,0 +1,159 @@
+# The ground each species lives on, as the real land cover map of the 1:1 world tells it apart:
+#   wood   a quarter of the ground or more under trees      rock    cliffs, steep slopes, bare ground
+#   grass  meadow, prairie, tundra, fields                  marsh   marsh, mangrove, and 30 blocks beside a river or lake
+#   scrub  shrubs, sagebrush, thorn                         stream / deep   for fish: within 7 blocks of a bank, or farther out
+# Away from it a species turns up at an eighth of its usual share (ElysiumFauna.STRAY), so it is never impossible to meet.
+# A species under none of these lives anywhere its creature does. Its own line wins over its creature's.
+
+creatures:
+  ambient_creatures:raccoon: wood marsh
+  birdsandflocks:cloud_dove: grass scrub
+  birdsandflocks:verdant_parakeet: wood
+  crittersandcompanions:ladybug: grass scrub
+  crittersandcompanions:snail: wood rock
+  crittersandcompanions:stag_beetle: wood
+  crittersandcompanions:stick_bug: wood scrub
+  crittersandcompanions:weevil: wood scrub
+  elysium_mounts:elk: grass wood
+  elysium_north:caribou: grass
+  elysium_north:moose: wood marsh
+  elysium_north:musk_ox: grass rock
+  minecraft:armadillo: wood scrub grass
+  minecraft:cow: grass
+  minecraft:donkey: scrub rock
+  minecraft:goat: rock
+  minecraft:horse: grass scrub
+  minecraft:parrot: wood
+  naturalist:bear: grass wood
+  naturalist:bird: wood
+  naturalist:black_bear: wood
+  naturalist:mammoth: grass
+  naturalist:snail: wood marsh
+  naturalist:turkey: wood grass
+  naturalist:vulture: rock grass scrub
+  wilderwild:butterfly: grass scrub
+
+species:
+  wood: >-
+    altamira_oriole arctic_warbler azure_hooded_jay bairds_junco band_backed_wren banded_wren bicknells_thrush
+    black_billed_nightingale_thrush black_capped_chickadee black_crested_titmouse blackburnian_warbler blackpoll_warbler
+    blue_crowned_chlorophonia blue_jay blue_mockingbird boreal_chickadee brown_backed_solitaire brown_headed_nuthatch
+    carolina_chickadee carolina_wren cassins_finch cerulean_warbler chestnut_backed_chickadee collared_redstart collared_towhee
+    common_chlorospingus crimson_collared_grosbeak dark_eyed_junco dark_eyed_junco_grove_finch dwarf_jay flame_throated_warbler
+    fox_sparrow golden_cheeked_warbler golden_collared_manakin golden_crowned_kinglet graces_warbler gray_barred_wren
+    gray_cheeked_thrush green_jay hepatic_tanager hermit_thrush hispaniolan_crossbill jamaican_oriole jamaican_streamertail
+    juniper_titmouse lessons_motmot long_tailed_manakin masked_tityra montezuma_oropendola mountain_chickadee navas_wren
+    northern_cardinal oak_titmouse orange_oriole ovenbird pacific_wren pine_grosbeak pine_warbler pink_headed_warbler pinyon_jay
+    puerto_rican_bullfinch purple_finch purple_honeycreeper pygmy_nuthatch red_breasted_nuthatch red_capped_manakin red_crossbill
+    red_legged_honeycreeper red_warbler ruby_crowned_kinglet scarlet_tanager slate_colored_solitaire slate_throated_redstart
+    slaty_vented_wrenbird socorro_parula sooty_thrush sumichrasts_wren summer_tanager townsends_solitaire tufted_titmouse
+    turquoise_browed_motmot unicolored_jay_grove_finch varied_thrush western_tanager white_bearded_manakin white_breasted_nuthatch
+    white_throated_jay white_throated_sparrow white_winged_crossbill white_winged_junco wood_thrush yellow_rumped_warbler
+    yellow_throated_euphonia yellow_winged_tanager yellowish_flycatcher yucatan_jay
+    abaco_boa bahamian_boa black_headed_bushmaster black_rat_snake black_speckled_palm_pitviper central_american_bushmaster
+    central_american_coral_snake cuban_boa cuban_boa_snake dominican_clouded_boa eyelash_viper godmans_pitviper gray_rat_snake
+    green_vine_snake hispaniolan_boa hispaniolan_boa_snake jamaican_boa jumping_pitviper mexican_horned_pitviper
+    mexican_pine_snake mussurana northern_pine_snake puerto_rican_boa redbellied_snake rough_green_snake rubber_boa
+    side_striped_palm_pitviper st_lucia_boa terciopelo tropical_rat_snake variable_coral_snake woodland_copperhead yellow_rat_snake
+    barbados_anole clouded_anole crab_cay_anole crested_anole cuban_green_anole cuban_knight_anole dominican_anole emerald_anole
+    golfo_dulce_anole grahams_anole grahams_anole_lizard green_anole guadeloupe_anole hispaniolan_green_anole jamaican_brown_anole
+    large_headed_anole montserrat_anole puerto_rican_ground_lizard san_andres_anole serranos_anole st_lucia_anole
+    yellow_headed_gecko emerald_swift
+    arizona_sister california_sister canadian_tiger_swallowtail colorado_hairstreak common_blue_morpho diana_fritillary
+    echo_azure glasswing_butterfly glasswing_butterfly_butterfly goatweed_leafwing hackberry_emperor kamehameha_butterfly
+    mexican_silverspot mourning_cloak owl_butterfly pale_swallowtail red_spotted_purple spicebush_swallowtail white_admiral
+    zebra_longwing zebra_swallowtail pine_elfin pine_white mourning_cloak_wilderwild
+    balsas_screech_owl bare_legged_owl bare_shanked_screech_owl barred_owl black_and_white_owl black_and_white_owl_dusk_owl
+    boreal_owl california_spotted_owl colima_pygmy_owl costa_rican_pygmy_owl crested_owl cuban_pygmy_owl eastern_screech_owl
+    flammulated_owl fulvous_owl jamaican_owl mottled_owl mottled_owl_dusk_owl northern_pygmy_owl northern_spotted_owl
+    puerto_rican_owl saw_whet_owl saw_whet_owl_dusk_owl spectacled_owl vermiculated_screech_owl western_screech_owl
+    band_tailed_pigeon pale_vented_pigeon red_billed_pigeon ruddy_pigeon ruddy_quail_dove scaly_naped_pigeon short_billed_pigeon
+    tuxtla_quail_dove white_crowned_pigeon white_faced_quail_dove white_tipped_dove
+    brown_jay canada_jay clarks_nutcracker crested_oropendola cuban_crow jamaican_crow purplish_backed_jay stellers_jay
+    unicolored_jay white_necked_crow
+    coues_deer northern_whitetail eastern_whitetail sitka_black_tailed_deer virginia_whitetail central_american_red_brocket
+    red_brocket cascade_red_fox gray_fox sierra_nevada_red_fox snowshoe_hare great_lakes_wolf eastern_wolf woodland_caribou
+    acorn_weevil bearded_weevil blue_green_citrus_weevil conifer_seedling_weevil filbert_weevil fir_weevil_volcanic
+    lodgepole_weevil mountain_pine_beetle pales_weevil palm_weevil pecan_weevil plum_curculio poplar_willow_weevil
+    warrens_root_collar_weevil white_pine_weevil yellow_poplar_weevil yosemite_bark_weevil white_lipped_peccary
+    ozark_blue_ghost blue_ghost synchronous_firefly treetop_firefly winter_firefly winter_firefly_firefly glacier_bear
+
+  grass: >-
+    american_goldfinch american_pipit bobolink brown_capped_rosy_finch chestnut_collared_longspur clay_colored_sparrow
+    dickcissel eastern_bluebird eastern_meadowlark fork_tailed_flycatcher grasshopper_sparrow gray_crowned_rosy_finch horned_lark
+    house_finch lapland_longspur lark_bunting mountain_bluebird savannah_sparrow scissor_tailed_flycatcher sierra_madre_sparrow
+    smiths_longspur snow_bunting striped_sparrow western_bluebird western_meadowlark worthens_sparrow cassins_sparrow
+    bullsnake massasauga plains_garter_snake prairie_kingsnake prairie_rattlesnake smooth_green_snake speckled_kingsnake
+    yellow_bellied_racer eastern_hognose
+    grass_anole prairie_lizard texas_horned_lizard little_striped_whiptail
+    anise_swallowtail beckers_white fenders_blue great_spangled_fritillary karner_blue monarch old_world_swallowtail queen
+    regal_fritillary regal_fritillary_butterfly rocky_mountain_parnassian milberts_tortoiseshell white_peacock_butterfly
+    arctic_fritillary great_spangled_fritillary_wilderwild little_yellow orange_sulphur sleepy_orange southern_dogface
+    taylors_checkerspot variegated_fritillary western_white
+    barn_owl burrowing_owl clarion_burrowing_owl short_eared_owl
+    american_crow black_billed_magpie barn_swallow purple_martin tree_swallow rock_pigeon
+    alaska_hare arctic_hare high_arctic_hare volcano_rabbit arctic_fox blue_arctic_fox arctic_wolf polar_bear
+    plains_bison big_dipper_firefly knapweed_weevil head_clipping_weevil boll_weevil
+  scrub: >-
+    bewicks_wren black_capped_vireo black_throated_sparrow brewers_sparrow bridled_sparrow cactus_wren california_gnatcatcher
+    california_scrub_jay california_towhee canyon_towhee curve_billed_thrasher florida_scrub_jay golden_crowned_sparrow
+    gray_thrasher le_contes_thrasher orange_breasted_bunting phainopepla pyrrhuloxia sage_thrasher sagebrush_sparrow
+    spotted_towhee verdin wrentit sinaloa_wren scotts_oriole rufous_naped_wren boucards_wren
+    coachwhip cape_gopher_snake mexican_west_coast_rattlesnake western_diamondback red_diamond_rattlesnake texas_coral_snake
+    aruba_island_rattlesnake aruba_whiptail desert_horned_lizard eastern_spiny_lizard florida_scrub_lizard tiger_whiptail
+    texas_spotted_whiptail western_mexican_whiptail motagua_whiptail cape_giant_whiptail rose_bellied_lizard
+    guatemalan_beaded_lizard ricords_iguana sagebrush_checkerspot blackburns_blue elf_owl ferruginous_pygmy_owl
+    desert_cottontail brush_rabbit jackrabbit desert_purple_martin inca_dove
+    agave_weevil yucca_weevil southwest_spring_firefly creosote_walkingstick california_mule_deer javelina
+  rock: >-
+    rock_wren rock_rattlesnake twin_spotted_rattlesnake collared_lizard
+    great_basin_collared_lizard crevice_spiny_lizard clarks_spiny_lizard cape_spiny_lizard plateau_lizard cuban_rock_iguana
+    yellow_spotted_spiny_lizard torquate_lizard socorro_lizard jamaican_iguana rhinoceros_iguana
+    white_throated_swift black_swift cliff_swallow cave_swallow white_naped_swift white_collared_swift violet_green_swallow
+    common_raven california_condor talussnail maroon_fronted_parrot
+  marsh: >-
+    bluethroat marsh_wren prothonotary_warbler red_winged_blackbird rusty_blackbird saltmarsh_sparrow seaside_sparrow
+    swamp_sparrow tricolored_blackbird yellow_headed_blackbird lincolns_sparrow mangrove_vireo mangrove_warbler song_sparrow
+    yellow_warbler social_flycatcher great_kiskadee black_catbird vermilion_flycatcher vermilion_flycatcher_grove_finch
+    eastern_yellow_wagtail cottonmouth cantil brown_basilisk common_basilisk green_iguana stream_anole eastern_garter_snake
+    red_sided_garter_snake garter_snake terrestrial_garter_snake viceroy palamedes_swallowtail hessels_hairstreak
+    mangrove_buckeye lorquins_admiral weidemeyers_admiral baltimore_checkerspot great_southern_white
+    bank_swallow mangrove_swallow rough_winged_swallow fish_crow carib_grackle greater_antillean_grackle florida_whitetail
+    florida_applesnail great_pond_snail firefly cottonwood_stag_beetle
+  wood grass: >-
+    audubons_oriole bachmans_sparrow indigo_bunting eastern_towhee timber_rattlesnake
+    florida_pine_snake common_redpoll white_crowned_sparrow bohemian_waxwing eastern_tiger_swallowtail pipevine_swallowtail
+    western_tiger_swallowtail two_tailed_swallowtail clodius_parnassian clodius_parnassian_naturalist great_gray_owl
+    northern_hawk_owl long_eared_owl eastern_cottontail dices_cottontail mountain_cottontail mule_deer blacktail_deer axis_deer
+    red_fox gray_wolf rocky_black_wolf rocky_grey_wolf mexican_wolf feral_hog
+  wood scrub: >-
+    american_tree_sparrow lazuli_bunting texas_whitetail
+    central_american_whitetail green_parakeet red_crowned_parrot orange_fronted_parakeet varied_bunting painted_bunting
+    olive_sparrow ocellated_thrasher socorro_towhee socorro_wren clarion_wren san_lucas_robin brown_vine_snake
+    boa_constrictor white_winged_dove california_mountain_kingsnake sinaloa_crow black_throated_magpie_jay
+  scrub rock: >-
+    mexican_dusky_rattlesnake mexican_black_tailed_rattlesnake great_basin_rattlesnake baja_california_rattlesnake
+    black_iguana_pacific black_spiny_tailed_iguana yucatan_spiny_tailed_iguana guatemalan_spiny_tailed_iguana
+    western_fence_lizard andros_iguana lesser_antillean_iguana rabdotus_snail whitewashed_rabdotus
+  grass scrub: >-
+    western_rattlesnake gopher_snake pacific_gopher_snake chihuahuan_raven yellow_billed_magpie lesser_goldfinch
+    eastern_diamondback northern_wheatear painted_lady sara_orangetip
+  grass rock: >-
+    turkey_vulture black_vulture western_turkey_vulture
+
+  # Fish. Those left out swim everywhere.
+  stream: >-
+    blacknose_dace longnose_dace redbelly_dace southern_redbelly_dace redside_dace rosyside_dace speckled_dace longfin_dace
+    spinedace california_roach duskystripe_shiner tennessee_shiner yellowfin_shiner sailfin_shiner topeka_shiner slimy_sculpin
+    threespine_stickleback ninespine_stickleback mexican_stoneroller brassy_minnow fathead_minnow mosquitofish
+    western_mosquitofish yucatan_gambusia maya_rivulus green_swordtail guppy sirajo_goby eastern_mudminnow olympic_mudminnow
+    banded_killifish mummichog orangethroat_darter green_sunfish orangespotted_sunfish blackbanded_sunfish longear_sunfish
+    northern_hog_sucker creek_chubsucker mountain_sucker santa_ana_sucker creek_chub bluehead_chub hornyhead_chub river_chub
+    rio_grande_chub arroyo_chub slender_madtom brook_trout golden_trout apache_trout greenback_cutthroat mexican_golden_trout
+    brook_lamprey american_brook_lamprey least_brook_lamprey southern_brook_lamprey grass_pickerel redfin_pickerel
+    rock_bass rock_bass_perch guadalupe_bass
+  deep: >-
+    lake_trout lake_whitefish round_whitefish broad_whitefish cisco least_cisco lake_sturgeon white_sturgeon bigmouth_buffalo
+    smallmouth_buffalo usumacinta_buffalo razorback_sucker blue_catfish flathead_catfish_large flathead_catfish_sealife burbot
+    sauger walleye inconnu colorado_pikeminnow striped_bass white_bass goldeye rainbow_smelt sea_lamprey white_perch
+    tropical_gar longnose_gar lake_chub humpback_chub largescale_sucker river_carpsucker
