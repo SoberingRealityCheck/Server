@@ -32,7 +32,8 @@ public enum Vessel implements StringRepresentable {
     boolean takes(ItemStack food) {
         var eaten = food.get(DataComponents.CONSUMABLE);
         if (this == ORNAMENT || eaten == null || food.getItem() instanceof PotItem) return false;
-        return (this == CUP) == (eaten.animation() == ItemUseAnimation.DRINK);
+        var how = eaten.animation();
+        return how == (this == CUP ? ItemUseAnimation.DRINK : ItemUseAnimation.EAT);          // a reed to breathe through is neither
     }
 
     static Vessel of(ItemStack pot) { return pot.getOrDefault(ElysiumPottery.VESSEL, ORNAMENT); }

@@ -28,7 +28,7 @@ if a.shader:
 jars = lambda d: [str(p) for p in sorted(d.rglob("*.jar")) if not re.search("osx|aarch_64|^fabric-loader", p.name)]
 w, h = a.size.split("x"); t = time.time()
 with open(out / "client.log", "w") as f:
-    p = subprocess.Popen(["xvfb-run", "-a", "-n", str(100 + os.getpid() % 800), "-s", f"-screen 0 {w}x{h}x24", jdk / "java", "-Xmx5G" if a.pack else "-Xmx3G", f"-Dbench={','.join(a.scenes)}", f"-Delysium.pottery.firing={a.firing}", "-cp",
+    p = subprocess.Popen(["xvfb-run", "-a", "-n", str(100 + os.getpid() % 800), "-s", f"-screen 0 {w}x{h}x24", jdk / "java", "-Xmx5G" if a.pack else "-Xmx3G", f"-Dbench={','.join(a.scenes)}", f"-Delysium.pottery.firing={a.firing}", f"-Dbench.brief={str(a.shader is not None).lower()}", "-cp",
                           ":".join([a.loader, *jars(mc / "libs"), *jars(mc / "clientlibs"), *jars(mc / "bundle/META-INF/libraries"), str(mc / "minecraft-client.jar")]),
                           "net.fabricmc.loader.impl.launch.knot.KnotClient", "--version", "26.2", "--accessToken", "0", "--userType", "legacy", "--username", "Potter", "--gameDir", str(out),
                           "--assetsDir", str(mc / "assets"), "--assetIndex", "26.2-32", "--width", w, "--height", h], cwd=out, stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, env=env, start_new_session=True)

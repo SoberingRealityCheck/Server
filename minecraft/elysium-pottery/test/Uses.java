@@ -65,6 +65,14 @@ class Uses {
 
             BlockEntity again = BlockEntity.loadStatic(O, l.getBlockState(O), cup.saveWithFullMetadata(l.registryAccess()), l.registryAccess());
             check("saved and loaded the same", again instanceof PotEntity p && ItemStack.matches(p.asItem(), cup.asItem()));
+            BlockPos far = new BlockPos(-548020, 70, 434672); cup.stand(.2f, -.1f, 40);
+            BlockEntity there = BlockEntity.loadStatic(far, l.getBlockState(O), cup.saveWithFullMetadata(l.registryAccess()), l.registryAccess());
+            there = BlockEntity.loadStatic(far, l.getBlockState(O), there.saveWithFullMetadata(l.registryAccess()), l.registryAccess());
+            check("far from the middle of the world it stands where it stood", there instanceof PotEntity p && p.x() == cup.x() && p.z() == cup.z() && p.x() != 0);
+            BlockPos wheel = O.offset(3, 0, 0); l.setBlockAndUpdate(wheel, ElysiumPottery.WHEEL.defaultBlockState()); use(l, wheel, new ItemStack(Items.CLAY_BALL, 1), .9, false);
+            check("the wheel has clay", ((WheelEntity) l.getBlockEntity(wheel)).balls() == 1);
+            ((net.minecraft.world.Clearable) l.getBlockEntity(wheel)).clearContent(); l.removeBlock(wheel, false);
+            check("taken aboard a ship, the wheel leaves no clay behind", l.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new AABB(wheel).inflate(2)).isEmpty());
             int left = in(cup, Items.HONEY_BOTTLE);
             clear(); use(l, O, ItemStack.EMPTY, .2, true);
             check("picked up with its drink", l.getBlockState(O).isAir() && Vessel.in(b.me().getMainHandItem()).getCount() == left);
@@ -321,13 +329,13 @@ class Uses {
             int[][] at = {{-1, 1, 0}, {1, 1, 0}, {-1, 1, -1}, {0, 1, -1}, {1, 1, -1}}; int[] kind = {5, 2, 8, 6, 4};
             for (int i = 0; i < 5; i++) { ItemStack s = pot(kind[i], Vessel.CUP, false); Pot p = s.get(ElysiumPottery.POT); s.set(ElysiumPottery.POT, p.glazed(List.of(new Coat(dev.elysium.pottery.GlazeRecipe.bowl(Glazing.mix(Arrays.stream(g[i]).map(ItemStack::new).toList())).get(ElysiumPottery.GLAZE), .82f, .05f, .2f, 1, true, 1)))); stand(l, O.offset(at[i][0], at[i][1], at[i][2]), s); }
             b.me().setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SPRUCE_LOG, 64)); });
-        look(1.9, 65.5, 4.6, .5, 64.9, .5, 50);
+        look(1.1, 65.1, 4, .5, 64.75, .5, 45);
         b.rest(6);
         for (int i = 0; i < 9; i++) { click(O, .4, 1); b.rest(3); }
         b.server(1, l -> { for (int i = 0; i < 4; i++) use(l, O, new ItemStack(Items.COAL), .4, false); });
         b.server(1, l -> b.me().setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.FLINT_AND_STEEL)));
-        look(1.1, 65, 3.1, .5, 64.45, .5, 45); b.server(1, l -> { use(l, O, new ItemStack(Items.FLINT_AND_STEEL), .4, false); b.me().setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY); }); b.rest(28);
-        look(.9, 65.75, 2.9, .5, 65.5, 1, 32); b.rest(8); click(spy, .5, 1); b.rest(4);
+        look(.75, 64.85, 2.9, .5, 64.45, .5, 40); b.server(1, l -> { use(l, O, new ItemStack(Items.FLINT_AND_STEEL), .4, false); b.me().setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY); }); b.rest(28);
+        look(.9, 65.75, 2.9, .5, 65.5, 1, 32); b.rest(8); b.server(5, l -> use(l, spy, ItemStack.EMPTY, .5, false)); b.rest(4);
         look(.52, 65.62, 2.45, .5, 65.33, .5, 27); b.rest(70);
         look(2.5, 68.9, 4.9, .5, 68.1, .5, 48); b.rest(24);
         for (int i = 0; i < 3; i++) { b.server(0, l -> use(l, damper, ItemStack.EMPTY, .5, false)); b.rest(14); } b.rest(20);

@@ -74,7 +74,7 @@ public final class Strap {
         if (top) bend(0, (topX - x[0]) * soon(dt, 16), (topY - y[0]) * soon(dt, 16));
         if (foot) bend(N - 1, (footX - x[N - 1]) * soon(dt, 16), (footY - y[N - 1]) * soon(dt, 16));
         if (held >= 0 && (top || foot)) ease(dt);
-        clear(pot, turn);
+        clear(pot, turn, dt);
     }
 
     /** A strap as thick as this won't fold: where it is bent sharply, or its clay is pushed together, it rounds out. */
@@ -166,7 +166,7 @@ public final class Strap {
     private static float wall(Form pot, float turn, float y) { return pot.radius(Math.max(0, Math.min(pot.height(), y)), turn); }
 
     /** Out of the wall and off the wheel, without a corner where it was pushed. */
-    private void clear(Form pot, float turn) {
+    private void clear(Form pot, float turn, float dt) {
         float[] out = new float[N];
         for (int i = 0; i < N; i++) {
             y[i] = Math.max(.4f, y[i]);
@@ -176,7 +176,8 @@ public final class Strap {
         }
         float[] push = out.clone();
         for (int i = 1; i < N - 1; i++) push[i] = Math.max(out[i], (out[i - 1] + out[i] + out[i + 1]) / 3);
-        for (int i = 0; i < N; i++) x[i] += push[i];
+        float go = soon(dt, 30);
+        for (int i = 0; i < N; i++) x[i] += push[i] * go;
     }
 
     /** Lets go of an end: it stays on the pot if it is near enough. */

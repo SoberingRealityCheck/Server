@@ -45,16 +45,30 @@ public final class Shape {
         color = new int[size * size]; gloss = new byte[size * size];
         surface = new Surface(pot, density);
         int h = form.height();
-        for (int y = 0; y < h; y++) ring(Part.OUT, y, y + 1, 0);
+        for (int y = 0; y < h; ) { int to = straight(y); ring(Part.OUT, y, to, 0); y = to; }
         if (form.solid()) flat(Part.RIM, h, 0, 99);
         else {
             float floor = Math.min(h - .25f, form.floor() / (float) Form.UNIT), wall = form.thick();
-            for (float y = floor; y < h - .01f; ) { float to = (float) Math.floor(y + 1.15f); to = Math.min(h, to); ring(Part.IN, y, to, wall); y = to; }
+            for (float y = floor; y < h - .01f; ) { float to = Math.min(h, straight((int) Math.floor(y + .15f))); ring(Part.IN, y, to, wall); y = to; }
             flat(Part.RIM, h, 0, wall);
             flat(Part.FLOOR, floor, wall, 99);
         }
         flat(Part.FOOT, 0, 0, 99);
         for (Form.Handle p : form.handles()) handle(p);
+    }
+
+    /** How far up from here the wall goes on so nearly straight that one panel a side will do: a shelf of pots is a lot of panels. */
+    private int straight(int y) {
+        int to = y + 1;
+        while (to < form.height() && to < y + 4) {
+            for (int s = 0; s < SIDES; s++) {
+                float a = form.radius(y, s), b = form.radius(to + 1, s);
+                if (Math.abs(b - a) > .7f) return to;
+                for (int k = y + 1; k <= to; k++) if (Math.abs(a + (b - a) * (k - y) / (to + 1 - y) - form.radius(k, s)) > .13f) return to;
+            }
+            to++;
+        }
+        return to;
     }
 
     /** A corner of the wall, this far in from the outside. */

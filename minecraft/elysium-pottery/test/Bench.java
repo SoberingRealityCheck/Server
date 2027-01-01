@@ -87,7 +87,8 @@ public class Bench implements ClientModInitializer {
         e.applyComponentsFromItemStack(item(p, in));
         e.stand(x, z, turn);
     }
-    static List<Pot> show() { return Sheet.show(2).stream().map(c -> (Pot) c[1]).toList(); }
+    private static List<Pot> shown;
+    static List<Pot> show() { return shown != null ? shown : (shown = Sheet.show(2).stream().map(c -> (Pot) c[1]).toList()); }
 
     void room(ServerLevel l) {
         for (int x = -6; x <= 6; x++) for (int z = -3; z <= 7; z++) for (int y = -1; y <= 5; y++)
@@ -171,9 +172,11 @@ public class Bench implements ClientModInitializer {
     }
 
     void measure(String what) {
-        then(120, () -> { frames0 = frames(); nanos0 = System.nanoTime(); });
-        then(1, () -> say(String.format("%s: %.1f ms a frame", what, (System.nanoTime() - nanos0) / 1e6 / (frames() - frames0))));
+        then(120, () -> { frames0 = frames(); nanos0 = System.nanoTime(); cpu0 = cpu(); });
+        then(1, () -> say(String.format("%s: %.1f ms a frame, %.1f of it work of the game's own thread", what, (System.nanoTime() - nanos0) / 1e6 / (frames() - frames0), (cpu() - cpu0) / 1e6 / (frames() - frames0))));
     }
+    long cpu0;
+    static long cpu() { return java.lang.management.ManagementFactory.getThreadMXBean().getCurrentThreadCpuTime(); }
     long frames() { return Counter.n; }
 
     /** Clicks on the bench beside the wheel, this far from the left end and the top of one of its boards. */
@@ -192,7 +195,7 @@ public class Bench implements ClientModInitializer {
     final class Film implements Runnable { public void run() { Screenshot.grab(Minecraft.getInstance().gameDirectory, String.format("clip-%03d.png", frame++), Minecraft.getInstance().gameRenderer.mainRenderTarget(), 1, q -> {}); pace(); last = Counter.n; } }
     long last;
     void film() { steps.add(new Film()); }
-    void rest(int n) { for (int i = 0; i < n; i++) film(); }
+    void rest(int n) { if (Boolean.getBoolean("bench.brief")) n = Math.max(1, n / 6); for (int i = 0; i < n; i++) film(); }
     void click(int tool) { then(0, () -> { double[] q = wheel().tool(tool); wheel().mouseMoved(q[0], q[1]); }); rest(4); then(0, () -> { double[] q = wheel().tool(tool); var e = new MouseButtonEvent(q[0], q[1], new MouseButtonInfo(0, 0)); var s = wheel(); s.mouseClicked(e, false); if (wheel() != null) s.mouseReleased(e); }); }
     void move(int n, int button, java.util.function.Supplier<double[]> start, Path path) {
         double[][] a = new double[1][];

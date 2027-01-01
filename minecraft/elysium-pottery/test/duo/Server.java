@@ -24,7 +24,7 @@ public class Server implements net.fabricmc.api.ModInitializer {
                 for (int x = -8; x < 9; x++) for (int z = -8; z < 9; z++) for (int y = -60; y < -55; y++) l.setBlockAndUpdate(new BlockPos(x, y, z), Blocks.AIR.defaultBlockState());
                 l.setBlockAndUpdate(wheel, ElysiumPottery.WHEEL.defaultBlockState());
                 l.setBlockAndUpdate(pot, ElysiumPottery.POT_BLOCK.defaultBlockState());
-                var raw = new ItemStack(ElysiumPottery.POT_ITEM); raw.set(ElysiumPottery.POT, new Pot(Forms.JAR.throwOne(0, new Random(4)), Clay.BUFF, 99, new int[0], List.of(), null));
+                var raw = new ItemStack(ElysiumPottery.POT_ITEM); raw.set(ElysiumPottery.POT, new Pot(Forms.JAR.throwOne(new Random(4)), Clay.BUFF, 99, new int[0], List.of(), null));
                 ((PotEntity) l.getBlockEntity(pot)).applyComponentsFromItemStack(raw); ((PotEntity) l.getBlockEntity(pot)).stand(0, 0, 0);
                 for (var p : all) { p.getInventory().clearContent(); p.teleportTo(l, 1.5, -60, 2.3, Set.of(), 180, 30, true);
                     if (p.getGameProfile().name().endsWith("a")) p.getInventory().setItem(0, new ItemStack(Items.CLAY_BALL, 3));
