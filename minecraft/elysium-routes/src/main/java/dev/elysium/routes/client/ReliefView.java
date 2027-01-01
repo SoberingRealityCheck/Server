@@ -270,7 +270,7 @@ final class ReliefView {
         g.pose().pushMatrix();
         g.pose().translate((float) x, (float) y);
         g.pose().scale(0.5f, 0.5f);
-        int tint = color != null ? color & 0xFFFFFF : Tints.of(sign), light = 0xFF000000 | ARGB.srgbLerp(0.35f, tint, 0xFFFFFF), dark = 0xFF000000 | ARGB.srgbLerp(0.2f, tint, 0x000000);
+        int tint = color != null ? Lights.tint(0xFF000000 | color) & 0xFFFFFF : Glow.LIGHT, light = 0xFF000000 | ARGB.srgbLerp(0.35f, tint, 0xFFFFFF), dark = 0xFF000000 | ARGB.srgbLerp(0.2f, tint, 0x000000);
         // The dot lies on the land, full where a stop's ring is hollow. Then the needle, lit on one side and thinner towards the point.
         disc(g, 11, tint, hot ? 0x50 : 0x38);
         disc(g, 7, tint, hot ? 0xA0 : 0x78);

@@ -4,8 +4,10 @@ import folk.sisby.antique_atlas.gui.BookmarkButton;
 import folk.sisby.antique_atlas.gui.TextBookmarkButton;
 import folk.sisby.antique_atlas.util.DrawUtil;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -152,7 +154,7 @@ public final class Frames {
         if (s.sky()) {
             plate(g, COPPER, x0, y0, x1, y1, out ? 0xFFFFFFFF : 0xFFC4CCC8, VERDIGRIS);
             g.fill(x0 + 2, y0 + 2, x1 - 2, y1 - 2, 0xFF0A1012);
-            g.fill(x0 + 3, y0 + 3, x1 - 3, y1 - 3, ruler ? 0xFF7FB8B0 : 0xFF000000 | (out ? 0x1F4A4A : Glow.DARK));
+            g.fill(x0 + 3, y0 + 3, x1 - 3, y1 - 3, 0xFF000000 | (out ? 0x1F4A4A : Glow.DARK));
             if (out) outline(g, x0 + 2, y0 + 2, x1 - 2, y1 - 2, 0xFF000000 | Glow.DIM);
         } else {
             plate(g, IRON, x0, y0, x1, y1, out ? 0xFFB9B2A6 : WORN, 0xFF1D1A18);
@@ -166,8 +168,10 @@ public final class Frames {
         return true;
     }
 
-    /** What is shown on it: behind the sky table's glass everything is a little colder. */
-    public static int icon(int tint) { RouteScreen s = open(); return s != null && s.sky() ? 0xFFBFEDE4 & tint : tint; }
+    /** The scale of the map on its tab. */
+    public static void scale(GuiGraphicsExtractor g, Font font, Component label, int x, int y, int color, boolean shadow) {
+        if (Lights.on()) g.text(font, label.getString(), x, y, 0xFF000000 | Glow.LIGHT, false); else g.text(font, label, x, y, color, shadow);
+    }
 
     public static void texture(GuiGraphicsExtractor g, Identifier texture, int x, int y, int u, int v, int w, int h, int tw, int th, int tint) { if (!button(g, texture, x, y, u, v, w, h, tint)) DrawUtil.texture(g, texture, x, y, u, v, w, h, tw, th, tint); }
 }

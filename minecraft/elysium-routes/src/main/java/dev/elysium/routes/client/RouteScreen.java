@@ -77,6 +77,7 @@ public final class RouteScreen extends AtlasScreen {
     }
 
     static void open(WarTableEntity table) {
+        Lights.forget();
         RouteScreen s = new RouteScreen(table);
         Minecraft mc = Minecraft.getInstance();
         s.init();

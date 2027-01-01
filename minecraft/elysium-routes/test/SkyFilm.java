@@ -157,10 +157,12 @@ public final class SkyFilm implements ClientModInitializer {
             String[] signs = {"point", "diamond", "skull", "tower", "red_x_small", "pickaxe", "bed", "scroll"};
             var colors = net.minecraft.world.item.DyeColor.values();
             var random = new java.util.Random(4);
-            for (int k = 0; k < Integer.getInteger("film.pins", 8); k++) {
-                BlockPos at = new BlockPos(home.getX() + random.nextInt(260) - 130, 0, home.getZ() + random.nextInt(260) - 130);
-                var color = colors[random.nextInt(colors.length)];
-                int n = k;
+            // With film.grid, every sign in several colors, and last without one.
+            boolean grid = Boolean.getBoolean("film.grid");
+            for (int k = 0; k < (grid ? 56 : Integer.getInteger("film.pins", 8)); k++) {
+                BlockPos at = grid ? new BlockPos(home.getX() + (k % 8) * 44 - 154, 0, home.getZ() + k / 8 * 40 - 170) : new BlockPos(home.getX() + random.nextInt(260) - 130, 0, home.getZ() + random.nextInt(260) - 130);
+                var color = grid ? new net.minecraft.world.item.DyeColor[]{net.minecraft.world.item.DyeColor.RED, net.minecraft.world.item.DyeColor.ORANGE, net.minecraft.world.item.DyeColor.LIME, net.minecraft.world.item.DyeColor.LIGHT_BLUE, net.minecraft.world.item.DyeColor.MAGENTA, net.minecraft.world.item.DyeColor.BLACK, net.minecraft.world.item.DyeColor.WHITE}[k / 8] : colors[random.nextInt(colors.length)];
+                int n = grid ? k / 8 == 6 ? 3 : 0 : k;
                 summary.landmarks().put(folk.sisby.surveyor.landmark.Landmark.create(folk.sisby.surveyor.client.SurveyorClient.getClientUuid(), net.minecraft.resources.Identifier.parse("antique_atlas:custom/" + signs[k % signs.length] + "/" + color.getName() + "/" + at.getX() + "/" + at.getZ()),
                     b -> (n % 4 == 3 ? b.add(folk.sisby.surveyor.landmark.component.LandmarkComponentTypes.POS, at) : b.add(folk.sisby.surveyor.landmark.component.LandmarkComponentTypes.POS, at).add(folk.sisby.surveyor.landmark.component.LandmarkComponentTypes.COLOR, color.getTextureDiffuseColor())).add(folk.sisby.surveyor.landmark.component.LandmarkComponentTypes.NAME, net.minecraft.network.chat.Component.literal("Camp " + n))));
             }

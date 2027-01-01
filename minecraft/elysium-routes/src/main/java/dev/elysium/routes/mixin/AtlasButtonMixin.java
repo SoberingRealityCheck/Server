@@ -2,7 +2,6 @@ package dev.elysium.routes.mixin;
 
 import dev.elysium.routes.client.Frames;
 import folk.sisby.antique_atlas.gui.BookmarkButton;
-import folk.sisby.antique_atlas.util.DrawUtil;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
@@ -16,7 +15,4 @@ public abstract class AtlasButtonMixin {
 
     @Redirect(method = "extractRenderState", at = @At(value = "INVOKE", target = TEXTURE))
     private void elysium$tag(GuiGraphicsExtractor g, Identifier texture, int x, int y, int u, int v, int w, int h, int tw, int th, int tint) { Frames.texture(g, texture, x, y, u, v, w, h, tw, th, tint); }
-
-    @Redirect(method = "drawIcon", at = @At(value = "INVOKE", target = TEXTURE))
-    private void elysium$icon(GuiGraphicsExtractor g, Identifier texture, int x, int y, int u, int v, int w, int h, int tw, int th, int tint) { DrawUtil.texture(g, texture, x, y, u, v, w, h, tw, th, Frames.icon(tint)); }
 }

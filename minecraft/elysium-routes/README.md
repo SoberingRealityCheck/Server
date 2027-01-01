@@ -32,6 +32,8 @@ Two players may use one table: a drawing made over a route that another has just
 
 The screens have no writing but the distance still to go, heights and names that players gave. `Signs` holds a small sign for each state. A new state needs one there, and no words.
 
+On the sky table `Lights` turns every icon of the atlas into light as it is first drawn: paper to light, ink to shade, and the accent of a marker in the color its owner gave it. A new icon needs nothing done for it.
+
 Limits: it does not push trees over, so dense forest stops it. It plans on the surface only, so it doesn't use caves, bridges under roofs or tunnels.
 
 `Route.Stop` has a height that mechs ignore.
