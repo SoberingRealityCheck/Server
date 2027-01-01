@@ -2,6 +2,9 @@
 
 The Field Guide: a book (craft: book + feather) that fills in as you play.
 
+- **The spyglass:** one press of the use button raises it and the next lowers it; Options > Controls has "Spyglass: Hold" for the
+  game's own way. The wheel (two fingers on a trackpad) or `=` and `-` zoom between 3x and 20x; the game's own is 10x. The last
+  zoom is kept (`config/elysium_guide.properties`). `client/Scope.java`; all on the player's side.
 - **Ecoregions:** standing in one for 5 seconds opens its chapter.
 - **Titles:** the first time a player ever settles in an ecoregion (or a Nether biome), its name comes up on screen, once.
   The server keeps the list with the player (`elysium_guide:welcomed`). Liminalia draws the title: `client/Titles.java` and
