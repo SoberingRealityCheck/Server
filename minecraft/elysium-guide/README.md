@@ -27,6 +27,8 @@ The Field Guide: a book (craft: book + feather) that fills in as you play.
   whole, if it is too near to fit), a plant framed whole. A new picture replaces the old one, and an animal's page keeps an empty frame until the first. A
   plant is also photographed by itself when first recorded. Pictures are saved on the player's own computer in
   `<game dir>/elysium-guide/`; on another one the records are there but the frames are empty.
+- **Region pictures** are the guide's own, the same for everybody: `assets/elysium_guide/regions/<ecoregion id>.jpg`, taken in the 1:1 world
+  with the whole pack. The viewpoints and how to replace one are in `tools/region_pictures`. A chapter without one has no frame.
 - **An animal's bio** starts with one line and grows as the player keeps watching: where it lives once seen in such a
   place, when it is about once seen at that hour and season. `studies.json` has the conditions and the sentences. Small
   drawings beside the photograph are faint for what is still missing. The last part is watching the
