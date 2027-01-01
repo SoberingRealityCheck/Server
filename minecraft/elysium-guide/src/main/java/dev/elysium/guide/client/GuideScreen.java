@@ -37,7 +37,7 @@ import java.util.stream.Stream;
  */
 final class GuideScreen extends Screen {
     static final int INK = 0xff2e2620, SOFT = 0xff705638, HOVER = 0xff96301c;
-    private static final int FAINT = 0x60705638, NEW = 0xffb03a22, ROW = 15;
+    private static final int FAINT = 0x60705638, AWAY = 0x28705638, NEW = 0xffb03a22, ROW = 15;
     private static final int WORKSHOP = -1, RECORDS = -3;
 
     private static final Identifier COVER_LEFT = map("book_fullscreen"), COVER_MIDDLE = map("middle/book_fullscreen_m"),
@@ -233,10 +233,6 @@ final class GuideScreen extends Screen {
         return (int) c.species().stream().filter(s -> s.animal() == animals && p.species().containsKey(s.id())).count();
     }
 
-    private static int total(Guide.Chapter c, boolean animals) {
-        return (int) c.species().stream().filter(s -> s.animal() == animals).count();
-    }
-
     /** The chapters open to this player, by name. */
     private static List<Guide.Chapter> chapters(Progress p) {
         List<Guide.Chapter> out = new ArrayList<>(Guide.CHAPTERS.values().stream().filter(c -> p.regions().contains(c.eco()))
@@ -369,23 +365,30 @@ final class GuideScreen extends Screen {
         back(g, Component.translatable("elysium_guide.back"), left, mx, my, this::contentsPage);
     }
 
-    /** Where the animals still missing from a chapter live, without saying which they are. */
-    private static List<Component> hints(Progress p, Guide.Chapter c) {
-        List<Component> out = new ArrayList<>();
-        double day = Almanac.day(Minecraft.getInstance().level);
-        List<Guide.Species> missing = c.species().stream().filter(s -> s.animal() && !p.species().containsKey(s.id())).toList();
-        for (String place : Locals.PLACES) {
-            long n = missing.stream().filter(s -> Locals.back(s.id(), day) == 0 && Locals.where(s).equals(place)).count();
-            if (n > 0) out.add(Component.translatable("elysium_guide.left." + place, n));
-        }
-        // Those away for the season, by the month they come back, the next one first.
-        int now = 1 + (int) (Math.max(day, 0) / 30.42);
-        for (int i = 0; i < 12; i++) {
-            int month = (now - 1 + i) % 12 + 1;
-            long n = missing.stream().filter(s -> Locals.back(s.id(), day) == month).count();
-            if (n > 0) out.add(Component.translatable("elysium_guide.left.away", n, Component.translatable("elysium_guide.month." + month)));
-        }
+    /** One line of what a chapter still misses: where to look, then the shapes of up to a line's worth of species found there. */
+    private record Gap(String where, List<Mark> marks) {}
+
+    /** The shape of a species still missing, and whether it is away for the season. */
+    private record Mark(String shape, boolean away) {}
+
+    private List<Gap> gaps(Progress p, Guide.Chapter c) {
+        java.util.Map<String, List<Mark>> by = new java.util.TreeMap<>();
+        int term = Almanac.term(minecraft.level);
+        for (Guide.Species s : c.species())
+            if (s.animal() == animals && !p.species().containsKey(s.id())) by.computeIfAbsent(Locals.where(s), k -> new ArrayList<>()).add(new Mark(Locals.shape(s), Locals.away(s.id(), term)));
+        List<Gap> out = new ArrayList<>();
+        int wide = Math.max(1, (text - 30) / 16);
+        by.forEach((where, marks) -> {
+            marks.sort(Comparator.comparing(Mark::away).thenComparingInt(m -> Study.ICONS.indexOf(m.shape())));
+            for (int i = 0; i < marks.size(); i += wide) out.add(new Gap(i == 0 ? where : "", marks.subList(i, Math.min(marks.size(), i + wide))));
+        });
         return out;
+    }
+
+    /** Drawn without words: working out what a mark stands for is part of the search. */
+    private void gap(GuiGraphicsExtractor g, Gap gap, int x, int y) {
+        if (!gap.where().isEmpty()) hint(g, gap.where(), x - 1, y - 1, 16, SOFT);
+        for (int i = 0; i < gap.marks().size(); i++) hint(g, gap.marks().get(i).shape(), x + 19 + i * 16, y - 1, 16, gap.marks().get(i).away() ? AWAY : FAINT);
     }
 
     /** What has been recorded in a chapter, its plants or its animals, whether or not the region's own list names them. */
@@ -395,19 +398,19 @@ final class GuideScreen extends Screen {
         tab(g, false, all.size() - (int) all.stream().filter(Guide.Species::animal).count(), x, y, half, mx, my);
         tab(g, true, (int) all.stream().filter(Guide.Species::animal).count(), x + text - half, y, half, mx, my);
         y += 17;
-        int missing = total(c, animals) - found(p, c, animals), fit = (bottom() + 2 - y) / ROW, rows = these.size() + (missing > 0 ? 1 : 0);
         if (these.isEmpty()) {
             wrapped(g, Component.translatable(animals ? "elysium_guide.none.animals" : "elysium_guide.none.plants"), x, y + 4, SOFT, 6);
-            return;
+            y += 4 * ROW;
         }
+        List<Gap> gaps = gaps(p, c);
+        int fit = (bottom() + 2 - y) / ROW, rows = these.size() + gaps.size();
         listScroll = Math.max(0, Math.min(listScroll, rows - fit));
         int w = text - (rows > fit ? 7 : 0);
         for (int i = 0; i < fit && i + listScroll < rows; i++) {
             int ly = y + i * ROW;
-            if (i + listScroll == these.size()) {
-                fitted(g, Component.translatable("elysium_guide.left", missing), x + 1, ly + 4, w, SOFT);
-                if (animals && over(x, ly, w, ROW, mx, my)) g.setComponentTooltipForNextFrame(font, hints(p, c), mx, my);
-                break;
+            if (i + listScroll >= these.size()) {
+                gap(g, gaps.get(i + listScroll - these.size()), x, ly);
+                continue;
             }
             Guide.Species s = these.get(i + listScroll);
             entry(g, p, s, x, ly, w, mx, my, () -> open(s));
@@ -468,14 +471,14 @@ final class GuideScreen extends Screen {
         var bio = Component.literal(study.bio(s.text(), p.parts(s.id())));
         if (!study.hint().isEmpty())
             bio.append(Component.literal(" " + study.hint()).withStyle(st -> st.withItalic(true).withColor(SOFT & 0xffffff)));
-        String when = Locals.when(s.id());
-        if (!when.isEmpty()) bio.append(Component.literal(" " + when).withStyle(st -> st.withColor(SOFT & 0xffffff)));
         // The words come first: the photograph takes what they leave, and only where that is too little are they set smaller.
         int from = y + 25, room = bottom() - from - 10, most = Math.min(128, text - 40);
         int size = Math.min(most, room - font.split(bio, text).size() * 9);
         if (size < 64) size = Math.max(40, Math.min(most, room - (int) Math.ceil(font.split(bio, (int) (text / small())).size() * 9 * small())));
         photo(g, s.id(), Photos.get(p.id(), s.id()), x + (text - size) / 2, from, size, size, 192, 192, s.id().hashCode());
         if (s.animal()) hints(g, p, s, x, from - 2, size + 8, mx, my);
+        double[] year = Locals.year(s.id());
+        if (year != null) Wheel.draw(g, year, Almanac.term(minecraft.level), x + 7, from + size - 7, 11);
         wrapped(g, bio, x, from + size + 9, INK, Math.max(1, (bottom() + 2 - from - size - 9) / 9));
     }
 

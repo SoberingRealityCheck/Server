@@ -53,7 +53,8 @@ with real dates by region or by latitude. `build.py` stops if a bird or one of i
   looks. Birds that are named, tamed, led or fed stay, and so do birds under a roof.
 - While species are on the move, flocks of them pass overhead by day, south in autumn and north in spring (`Passage`, one entity
   that every player's game draws the birds of). Seen through a spyglass they count for the Field Guide. `/migration` sends one.
-- The Field Guide has the dates in words (`Locals.when`).
+- The Field Guide draws the dates as a wheel of the year on a bird's page (`Locals.year`, `Wheel`), and a missing bird that is
+  away fainter than the others. It doesn't write them out.
 
 `experiments/playable/run.py` with `-Dearthtest.birds=NAME,x,z` plays a year of it (`BirdTest`).
 

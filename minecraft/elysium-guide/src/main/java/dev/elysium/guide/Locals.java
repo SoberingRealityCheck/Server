@@ -27,9 +27,9 @@ import java.util.Set;
  * general one and a line about the region: its id is elysium_fauna:stray/(namespace)/(path)/(ecoregion).
  */
 public final class Locals {
-    /** One animal of a region. like is the id of the skin it goes with, whose study it shares, or "". when: the time of year it is there, in words, or "".
+    /** One animal of a region. like is the id of the skin it goes with, whose study it shares, or "".
      *  turns: the days of the year on which its numbers change, and how much of it is there from then on; none if it stays. */
-    record Local(Guide.Species page, List<String> entities, String like, int weight, String when, List<double[]> turns) {}
+    record Local(Guide.Species page, List<String> entities, String like, int weight, List<double[]> turns) {}
 
     private record Region(String place, String stray, String drawn, List<Local> animals) {}
 
@@ -43,6 +43,7 @@ public final class Locals {
             "minecraft:skeleton_horse", "minecraft:zombie_horse", "minecraft:sniffer", "friendsandfoes:moobloom", "wilderwild:moobloom", "friendsandfoes:mauler");
 
     static void load() {
+        shapes();
         Path file = FabricLoader.getInstance().getModContainer("elysium_fauna").flatMap(m -> m.findPath("data/elysium_fauna/forms.json")).orElse(null);
         if (file == null) return;
         try (Reader in = Files.newBufferedReader(file)) {
@@ -60,7 +61,7 @@ public final class Locals {
                     if (f.has("turns")) f.getAsJsonArray("turns").forEach(x -> turns.add(new double[]{x.getAsJsonArray().get(0).getAsDouble(), x.getAsJsonArray().get(1).getAsDouble()}));
                     Local l = new Local(new Guide.Species(f.get("id").getAsString(), f.get("name").getAsString(), f.get("latin").getAsString(),
                             f.get("text").getAsString(), entities.getFirst(), Set.of(), Set.of(), Set.of(), 0), List.copyOf(entities),
-                            f.has("like") ? "elysium_fauna:" + f.get("like").getAsString() : "", f.get("weight").getAsInt(), f.has("when") ? f.get("when").getAsString() : "", turns);
+                            f.has("like") ? "elysium_fauna:" + f.get("like").getAsString() : "", f.get("weight").getAsInt(), turns);
                     animals.add(l);
                     BY_ID.put(l.page().id(), l);
                 }
@@ -93,22 +94,29 @@ public final class Locals {
                 entity, Set.of(), Set.of(), Set.of(), 0);
     }
 
-    /** When in the year an animal is in its region, in a sentence or two, or "" for one that stays. */
-    public static String when(String id) {
+    /**
+     * How much of a species is in its region in each solar term, 0 to 1, from the start of spring on (4 February, as {@link Almanac#term}),
+     * or null for an animal that stays the year round.
+     */
+    public static double[] year(String id) {
         Local l = BY_ID.get(id);
-        return l == null ? "" : l.when();
+        if (l == null || l.turns().isEmpty()) return null;
+        double[] year = new double[24];
+        for (int term = 0; term < 24; term++) {
+            // The middle of the term and some days about it, since the change takes about three weeks.
+            for (int off = -10; off <= 10; off += 5) {
+                double day = (35 + (term + 0.5) * 365 / 24 + off + 365) % 365, here = l.turns().getLast()[1];
+                for (double[] t : l.turns()) if (t[0] <= day) here = t[1];
+                year[term] += here / 5;
+            }
+        }
+        return year;
     }
 
-    /** The month, 1 to 12, in which an animal that is away on a day of the year comes back, or 0 if it is there. */
-    public static int back(String id, double day) {
-        Local l = BY_ID.get(id);
-        if (l == null || l.turns().isEmpty() || day < 0) return 0;
-        double[] last = l.turns().getLast(), next = null;
-        for (double[] t : l.turns()) if (t[0] <= day) last = t;
-        for (double[] t : l.turns()) if (t[1] > 0 && (next == null || Math.floorMod((int) (t[0] - day), 365) < Math.floorMod((int) (next[0] - day), 365))) next = t;
-        // The last ones linger for some days, and the first are early.
-        if (last[1] > 0 || next == null || Math.floorMod((int) (day - last[0]), 365) < 8 || Math.floorMod((int) (next[0] - day), 365) < 8) return 0;
-        return java.time.LocalDate.ofYearDay(2001, 1 + (int) next[0] % 365).getMonthValue();
+    /** Whether an animal has left its region for the season. Always false without a calendar (term -1). */
+    public static boolean away(String id, int term) {
+        double[] year = term < 0 ? null : year(id);
+        return year != null && year[term] <= 0;
     }
 
     /** What an id was before it had a region: the skin or creature whose study and habits it shares. */
@@ -123,19 +131,38 @@ public final class Locals {
     private static final Set<String> SHORE = new HashSet<>(), SCENE = new HashSet<>();
     private static final Set<String> DARK = Set.of("naturalist:firefly", "wilderwild:firefly");
 
-    /** The kinds of place to look in, in the order the guide names them. */
-    public static final List<String> PLACES = List.of("land", "shore", "water", "dark", "cave", "scene");
+    /** The drawing of each creature's kind (kinds.json); one not in it gets a paw print. */
+    private static final Map<String, String> SHAPES = new HashMap<>();
 
-    /** Where to look for a chapter's animal: one of {@link #PLACES}. */
+    private static void shapes() {
+        try (var in = new java.io.InputStreamReader(Locals.class.getResourceAsStream("/elysium_guide/kinds.json"), java.nio.charset.StandardCharsets.UTF_8)) {
+            JsonParser.parseReader(in).getAsJsonObject().asMap().forEach((kind, all) -> {
+                if (!Study.ICONS.contains(kind)) throw new IllegalStateException("no drawing of " + kind);
+                all.getAsJsonArray().forEach(e -> SHAPES.put(e.getAsString(), kind));
+            });
+        } catch (Exception e) {
+            throw new IllegalStateException("elysium_guide: cannot read kinds.json", e);
+        }
+    }
+
+    /** What sort of thing a species is, as one of {@link Study#ICONS}. */
+    public static String shape(Guide.Species s) {
+        if (!s.animal()) return s.wood().isEmpty() ? "spring" : "tree";
+        return SHAPES.getOrDefault(s.entity(), "track");
+    }
+
+    /** Where to look for a chapter's species, as one of {@link Study#ICONS}, or "" for anywhere on dry land. */
     public static String where(Guide.Species s) {
+        if (!s.animal()) return "";
         String entity = s.entity();
         List<String> all = BY_ID.containsKey(s.id()) ? BY_ID.get(s.id()).entities() : List.of(entity);
-        if (SCENE.containsAll(all)) return "scene";
+        if (SCENE.containsAll(all)) return "herd";
         if (entity.equals("minecraft:bat")) return "cave";
-        if (DARK.contains(entity)) return "dark";
-        if (SHORE.contains(entity)) return "shore";
+        if (DARK.contains(entity)) return "night";
+        if (SHORE.contains(entity)) return "cattail";
+        if (shape(s).equals("fish")) return "water";
         return BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.parse(entity))
-                .filter(t -> t.getCategory() == MobCategory.WATER_AMBIENT || t.getCategory() == MobCategory.WATER_CREATURE).isPresent() ? "water" : "land";
+                .filter(t -> t.getCategory() == MobCategory.WATER_AMBIENT || t.getCategory() == MobCategory.WATER_CREATURE).isPresent() ? "water" : "";
     }
 
     /** The ecoregion at the end of a region's animal's id, or 0. */
