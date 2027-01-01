@@ -160,7 +160,7 @@ public final class Forms {
         double[] weights = floor(from.stream().mapToDouble(f -> f.weight() * Calendar.here(f, Calendar.now)).toArray(),
                 from.stream().mapToDouble(f -> Calendar.here(f, Calendar.now)).toArray());
         if (java.util.Arrays.stream(weights).sum() <= 0) return from.getFirst();      // none is here now: one that was brought
-        double left = (e.getUUID().getLeastSignificantBits() >>> 12) * 0x1p-52 * java.util.Arrays.stream(weights).sum();
+        double left = (e.getUUID().getLeastSignificantBits() & 0xfffffffffffffL) * 0x1p-52 * java.util.Arrays.stream(weights).sum();
         for (int i = 0; i < weights.length; i++) if ((left -= weights[i]) < 0) return from.get(i);
         return from.getLast();
     }
