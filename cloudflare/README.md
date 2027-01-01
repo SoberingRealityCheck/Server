@@ -45,7 +45,9 @@ uv run game.py            # lists every command
   is saved only on a clean stop, because a copy of it in use may be broken. After a
   crash the server has the copy from the stop before.
 - **Updates.** A deploy does not stop a running server, but it can disconnect
-  players. A new image is used from the next start.
+  players. A new image is used from the next start. `game.py deploy` asks for the new
+  code at once: by default Cloudflare lets a busy object keep its old code for up to
+  5 minutes.
 - **Spending.** It will not wake after `MAX_HOURS_PER_MONTH`
   (`game/wrangler.jsonc`).
 - **Public address.** A Spectrum application on a Pro zone: type Workers, TCP, port
