@@ -23,7 +23,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.HashSet;
 import java.util.function.Supplier;
-import java.util.regex.Pattern;
 
 import net.minecraft.world.item.ItemStack;
 
@@ -52,20 +51,12 @@ public final class Guide {
             });
         }
 
-        /**
-         * How far the player has come with it, to 100. Whatever is small, swims or only passes through is extra: it isn't asked
-         * for, but each one recorded stands in for something that is, so no single plant or animal is ever in the way.
-         */
+        /** How much of the chapter the player has recorded. 100 is every entry. */
         public int percent(Progress p) {
-            long asked = species.stream().filter(s -> !s.animal() || !EXTRA.matcher(s.entity()).matches()).count();
             long found = species.stream().filter(s -> p.species().containsKey(s.id())).count();
-            return asked == 0 ? 0 : (int) Math.min(100, 100 * found / asked);
+            return species.isEmpty() ? 0 : (int) (100 * found / species.size());
         }
     }
-
-    private static final Pattern EXTRA = Pattern.compile("(sealife|elysium_moments):.*|minecraft:salmon|wilderwild:(butterfly|firefly)"
-            + "|naturalist:(bass|catfish|butterfly|firefly|snail|desert_scorpion)"
-            + "|crittersandcompanions:(dragonfly|ladybug|roly_poly|snail|stag_beetle|stick_bug|weevil)");
 
     /** What a chapter gives once it is so far along, and what it looks like in the book. Whoever adds one hands it out. */
     public record Reward(int percent, Supplier<ItemStack> item) {}
