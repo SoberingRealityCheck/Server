@@ -39,7 +39,7 @@ import net.minecraft.world.phys.Vec3;
 public final class TableRenderer implements BlockEntityRenderer<WarTableEntity, TableRenderer.State> {
     public static final class State extends BlockEntityRenderState {
         Identifier map;
-        SkyRenderer.Relief sky;
+        SkyRenderer.Show sky;
         final List<float[]> pieces = new ArrayList<>();
         final ItemStackRenderState piece = new ItemStackRenderState();
     }
@@ -125,10 +125,23 @@ public final class TableRenderer implements BlockEntityRenderer<WarTableEntity, 
 
     // ---- painting
 
+    /** Every sheet with a picture in the graphics card's memory; those nobody has looked at for a while give it back. */
+    private static final List<Sheet> SHOWN = new ArrayList<>();
+    private static void sweep(long now) {
+        SHOWN.removeIf(s -> {
+            if (s.painting || now - s.looked < 30_000) return false;
+            Minecraft.getInstance().getTextureManager().release(s.id);
+            s.shown = false;
+            s.pieces = null;
+            return true;
+        });
+    }
+
     private static void refresh(Sheet sheet, WarTableEntity e) {
         long now = System.currentTimeMillis();
         if (sheet.painting || now - sheet.looked < 500) return;
         sheet.looked = now;
+        sweep(now);
         SurfaceTiling land = WorldAtlasData.getOrCreate(e.getLevel().dimension()).surface();
         boolean moved = frame(sheet, e);
         boolean ground = moved || sheet.sketch == null && land.stamp() != sheet.stamp || land.stamp() != sheet.stamp && now % 8 == 0;
@@ -159,6 +172,7 @@ public final class TableRenderer implements BlockEntityRenderer<WarTableEntity, 
                 for (int i = 0; i < done.length; i++) image.setPixel(i % w, i / w, done[i]);
                 texture.upload();
                 Minecraft.getInstance().getTextureManager().register(sheet.id, texture);
+                if (!sheet.shown) SHOWN.add(sheet);
                 sheet.shown = true;
             });
         });
@@ -199,7 +213,7 @@ public final class TableRenderer implements BlockEntityRenderer<WarTableEntity, 
         for (Piece p : pieces) {
             List<Route.Stop> stops = p.route().stops();
             if (stops.isEmpty()) continue;
-            boolean done = p.doing() == March.State.ARRIVED;
+            boolean done = p.done();
             int next = Math.min(p.next(), stops.size() - 1);
             double x = on(sheet, p.x(), true), y = on(sheet, p.z(), false);
             if (!done) {

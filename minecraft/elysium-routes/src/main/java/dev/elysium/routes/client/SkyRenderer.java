@@ -5,11 +5,11 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.elysium.map.SurfaceTiling;
 import dev.elysium.routes.ElysiumRoutes;
-import dev.elysium.routes.March;
 import dev.elysium.routes.Piece;
 import dev.elysium.routes.Route;
 import dev.elysium.routes.WarTableEntity;
 import folk.sisby.antique_atlas.WorldAtlasData;
+import it.unimi.dsi.fastutil.floats.FloatArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -22,27 +22,29 @@ import net.minecraft.world.phys.Vec3;
 
 /** What stands in the air over a sky table: the land in relief, and the airships' routes above it at their heights, all of it light. */
 final class SkyRenderer {
-    private static final int CELLS = 40, RIBS = 5;
+    private static final int CELLS = 40;
     /** How wide it stands, how high at most, and how far over the table's top. */
     private static final float WIDE = 1.5f, TALL = 0.8f, FLOOR = 14 / 16f + 0.1f;
     private static final Identifier BLANK = ElysiumRoutes.id("light");
     private static RenderType light;
 
-    /** One table's picture of the land, sampled off the game's thread. */
-    static final class Relief {
+    /** What one table shows. */
+    static final class Show {
         boolean sampling;
         long looked, stamp = -1;
         double midX = Double.NaN, midZ, span;
-        /** World heights at the corners of the cells; not a number where nobody has looked. */
-        float[] land;
+        Relief land;
         float low, rise;
+        /** The land ready to be thrown up: x, y, z and brightness of every corner, worked out once and not every frame. */
+        float[] baked;
+        double[] bakedFor;
         List<Piece> pieces = List.of();
     }
 
     private SkyRenderer() { }
 
-    static Relief refresh(WarTableEntity e) {
-        Relief r = e.drawn instanceof Relief was ? was : new Relief();
+    static Show refresh(WarTableEntity e) {
+        Show r = e.drawn instanceof Show was ? was : new Show();
         e.drawn = r;
         r.pieces = e.pieces();
         long now = System.currentTimeMillis();
@@ -55,39 +57,23 @@ final class SkyRenderer {
         long stamp = land.stamp();
         double midX = r.midX, midZ = r.midZ, span = r.span;
         TableRenderer.WORKER.execute(() -> {
-            float[] out = new float[(CELLS + 1) * (CELLS + 1)];
-            try {
-                for (int j = 0; j <= CELLS; j++) for (int i = 0; i <= CELLS; i++) out[j * (CELLS + 1) + i] = land.heightAt((int) Math.floor(midX + (i / (double) CELLS - 0.5) * span), (int) Math.floor(midZ + (j / (double) CELLS - 0.5) * span));
-            } catch (Throwable t) { ElysiumRoutes.LOG.error("Could not sample a table's land", t); java.util.Arrays.fill(out, Float.NaN); }
-            fill(out);
-            Minecraft.getInstance().execute(() -> { r.sampling = false; r.stamp = stamp; fit(r, out); r.land = out; });
+            Relief out = null;
+            try { out = Relief.of(land, midX, midZ, span, CELLS); } catch (Throwable t) { ElysiumRoutes.LOG.error("Could not sample a table's land", t); }
+            Relief found = out;
+            Minecraft.getInstance().execute(() -> {
+                r.sampling = false;
+                r.stamp = stamp;
+                if (found == null) return;
+                r.land = found;
+                r.baked = null;
+                fit(r, found);
+            });
         });
         return r;
     }
 
-    /** Gaps a few cells wide, mostly water nobody has measured, lie as low as what is round them. */
-    private static void fill(float[] land) {
-        int n = CELLS + 1;
-        for (int round = 0; round < 3; round++) {
-            float[] was = land.clone();
-            for (int j = 0; j < n; j++) for (int i = 0; i < n; i++) {
-                if (!Float.isNaN(was[j * n + i])) continue;
-                float low = Float.NaN;
-                int known = 0;
-                for (int dj = -1; dj <= 1; dj++) for (int di = -1; di <= 1; di++) {
-                    if (i + di < 0 || j + dj < 0 || i + di >= n || j + dj >= n) continue;
-                    float h = was[(j + dj) * n + i + di];
-                    if (Float.isNaN(h)) continue;
-                    known++;
-                    if (!(low <= h)) low = h;
-                }
-                if (known > 1) land[j * n + i] = low;
-            }
-        }
-    }
-
     /** Everything that flies and every stop inside the circle. True if it had to move for that. */
-    private static boolean frame(Relief r, WarTableEntity e) {
+    private static boolean frame(Show r, WarTableEntity e) {
         Vec3 here = WarTableEntity.place(e.getLevel(), e.getBlockPos());
         double x0 = here.x, x1 = here.x, z0 = here.z, z1 = here.z;
         for (Piece p : r.pieces) {
@@ -103,9 +89,8 @@ final class SkyRenderer {
         return true;
     }
 
-    private static void fit(Relief r, float[] land) {
-        float lo = Float.MAX_VALUE, hi = -Float.MAX_VALUE;
-        for (float h : land) if (!Float.isNaN(h)) { lo = Math.min(lo, h); hi = Math.max(hi, h); }
+    private static void fit(Show r, Relief land) {
+        float lo = Float.isNaN(land.low) ? Float.MAX_VALUE : land.low, hi = Float.isNaN(land.high) ? -Float.MAX_VALUE : land.high;
         for (Piece p : r.pieces) {
             lo = Math.min(lo, p.y());
             hi = Math.max(hi, p.y());
@@ -118,7 +103,7 @@ final class SkyRenderer {
 
     // ---- drawing
 
-    static void submit(Relief r, PoseStack pose, SubmitNodeCollector out) {
+    static void submit(Show r, PoseStack pose, SubmitNodeCollector out) {
         if (r.land == null) return;
         if (light == null) {
             DynamicTexture blank = new DynamicTexture(BLANK::toString, 1, 1, false);
@@ -130,7 +115,7 @@ final class SkyRenderer {
         }
         long now = System.currentTimeMillis();
         // An old machine: it never holds quite still.
-        float shiver = 0.94f + 0.04f * (float) Math.sin(now / 90.0) + (now / 70 % 37 == 0 ? -0.2f : 0);
+        float shiver = 0.94f + 0.04f * (float) Math.sin(now / 90.0) + (now / 70 % 61 == 0 ? -0.1f : 0);
         out.submitCustomGeometry(pose, light, (at, to) -> {
             Pen pen = new Pen(at, to, shiver);
             land(pen, r);
@@ -164,35 +149,16 @@ final class SkyRenderer {
         }
     }
 
-    private static float x(Relief r, double at) { return 0.5f + (float) ((at + 0.5 - r.midX) / r.span) * WIDE; }
-    private static float z(Relief r, double at) { return 0.5f + (float) ((at + 0.5 - r.midZ) / r.span) * WIDE; }
-    private static float y(Relief r, double at) { return FLOOR + (float) (at - r.low) * r.rise; }
+    private static float x(Show r, double at) { return 0.5f + (float) ((at + 0.5 - r.midX) / r.span) * WIDE; }
+    private static float z(Show r, double at) { return 0.5f + (float) ((at + 0.5 - r.midZ) / r.span) * WIDE; }
+    private static float y(Show r, double at) { return FLOOR + (float) (at - r.low) * r.rise; }
     private static float fade(float x, float z) { return Math.clamp((WIDE / 2 - (float) Math.hypot(x - 0.5f, z - 0.5f)) / (WIDE * 0.09f), 0, 1); }
 
-    private static void land(Pen pen, Relief r) {
-        int n = CELLS + 1;
-        float step = WIDE / CELLS, from = 0.5f - WIDE / 2;
-        for (int j = 0; j < CELLS; j++) for (int i = 0; i < CELLS; i++) {
-            float a = r.land[j * n + i], b = r.land[j * n + i + 1], c = r.land[(j + 1) * n + i], d = r.land[(j + 1) * n + i + 1];
-            if (Float.isNaN(a + b + c + d)) continue;
-            float x0 = from + i * step, z0 = from + j * step, x1 = x0 + step, z1 = z0 + step;
-            float fa = fade(x0, z0), fb = fade(x1, z0), fc = fade(x0, z1), fd = fade(x1, z1);
-            if (fa + fb + fc + fd == 0) continue;
-            float ya = y(r, a), yb = y(r, b), yc = y(r, c), yd = y(r, d);
-            // Lit from the northwest, as maps are.
-            float shade = Math.clamp(0.10f + ((yb + yd - ya - yc) + (yc + yd - ya - yb)) / step * 0.11f, 0.04f, 0.3f);
-            pen.corner(x0, ya, z0, shade * fa);
-            pen.corner(x0, yc, z1, shade * fc);
-            pen.corner(x1, yd, z1, shade * fd);
-            pen.corner(x1, yb, z0, shade * fb);
-            // And from below, or far slopes would be missing.
-            pen.corner(x0, ya, z0, shade * fa);
-            pen.corner(x1, yb, z0, shade * fb);
-            pen.corner(x1, yd, z1, shade * fd);
-            pen.corner(x0, yc, z1, shade * fc);
-            if (j % RIBS == 0) pen.line(x0, ya + 0.002f, z0, x1, yb + 0.002f, z0, 0.005f, 0.5f * fa, 0.5f * fb);
-            if (i % RIBS == 0) pen.line(x0, ya + 0.002f, z0, x0, yc + 0.002f, z1, 0.005f, 0.5f * fa, 0.5f * fc);
-        }
+    private static void land(Pen pen, Show r) {
+        double[] now = {r.low, r.rise, r.midX, r.midZ, r.span};
+        if (r.baked == null || !java.util.Arrays.equals(now, r.bakedFor)) { r.baked = bake(r); r.bakedFor = now; }
+        float[] all = r.baked;
+        for (int k = 0; k < all.length; k += 4) pen.corner(all[k], all[k + 1], all[k + 2], all[k + 3]);
         // The edge of what it throws.
         for (int k = 0; k < 48; k++) {
             double a = Math.PI * k / 24, b = Math.PI * (k + 1) / 24;
@@ -200,17 +166,46 @@ final class SkyRenderer {
         }
     }
 
+    /** The surface, dim, and the contours on it. Both are seen from either side, or far slopes would be missing. */
+    private static float[] bake(Show r) {
+        Relief l = r.land;
+        FloatArrayList out = new FloatArrayList(CELLS * CELLS * 40);
+        float unit = (float) (l.span / CELLS / r.span) * WIDE;
+        for (int j = 0; j < CELLS; j++) for (int i = 0; i < CELLS; i++) {
+            float a = l.at(i, j), b = l.at(i + 1, j), c = l.at(i, j + 1), d = l.at(i + 1, j + 1);
+            if (Float.isNaN(a + b + c + d)) continue;
+            float x0 = x(r, l.x(i) - 0.5), z0 = z(r, l.z(j) - 0.5), x1 = x0 + unit, z1 = z0 + unit;
+            float fa = fade(x0, z0), fb = fade(x1, z0), fc = fade(x0, z1), fd = fade(x1, z1);
+            if (fa + fb + fc + fd == 0) continue;
+            float ya = y(r, a), yb = y(r, b), yc = y(r, c), yd = y(r, d);
+            // Lit from the northwest, as maps are.
+            float shade = Math.clamp(0.09f + ((yb + yd - ya - yc) + (yc + yd - ya - yb)) / unit * 0.10f, 0.035f, 0.26f);
+            sheet(out, x0, ya, z0, shade * fa, x0, yc, z1, shade * fc, x1, yd, z1, shade * fd, x1, yb, z0, shade * fb);
+            for (int k = l.first[j * CELLS + i]; k < l.first[j * CELLS + i + 1]; k += 5) {
+                float ax = x0 + (l.lines[k] - i) * unit, az = z0 + (l.lines[k + 1] - j) * unit, bx = x0 + (l.lines[k + 2] - i) * unit, bz = z0 + (l.lines[k + 3] - j) * unit;
+                float run = (float) Math.hypot(bx - ax, bz - az), y = y(r, l.lines[k + 4]) + 0.003f;
+                if (run < 1e-5f) continue;
+                boolean bold = l.bold(l.lines[k + 4]);
+                float w = (bold ? 0.0055f : 0.0035f) / run, ox = -(bz - az) * w, oz = (bx - ax) * w, power = bold ? 0.95f : 0.55f, p = power * fade(ax, az), q = power * fade(bx, bz);
+                sheet(out, ax - ox, y, az - oz, p, ax + ox, y, az + oz, p, bx + ox, y, bz + oz, q, bx - ox, y, bz - oz, q);
+            }
+        }
+        return out.toFloatArray();
+    }
+    private static void sheet(FloatArrayList out, float... p) {
+        for (float v : p) out.add(v);
+        for (int k = 3; k >= 0; k--) for (int n = 0; n < 4; n++) out.add(p[k * 4 + n]);
+    }
+
     /** The land under a place on the table, in the table's own measure. */
-    private static float under(Relief r, float x, float z) {
-        float u = (x - 0.5f + WIDE / 2) / WIDE * CELLS, v = (z - 0.5f + WIDE / 2) / WIDE * CELLS;
-        int i = Math.clamp(Math.round(u), 0, CELLS), j = Math.clamp(Math.round(v), 0, CELLS);
-        float h = r.land[j * (CELLS + 1) + i];
+    private static float under(Show r, float x, float z) {
+        float h = r.land.height((x - 0.5f) / WIDE * r.span + r.midX, (z - 0.5f) / WIDE * r.span + r.midZ);
         return Float.isNaN(h) ? FLOOR : y(r, h);
     }
 
-    private static float high(Relief r, Route.Stop s) { return s.height() == Route.Stop.GROUND ? under(r, x(r, s.x()), z(r, s.z())) + 24 * r.rise : y(r, s.height()); }
+    private static float high(Show r, Route.Stop s) { return s.height() == Route.Stop.GROUND ? under(r, x(r, s.x()), z(r, s.z())) + 24 * r.rise : y(r, s.height()); }
 
-    private static void ship(Pen pen, Relief r, Piece p, long now) {
+    private static void ship(Pen pen, Show r, Piece p, long now) {
         float sx = x(r, p.x()), sy = y(r, p.y()), sz = z(r, p.z());
         double a = Math.toRadians(p.turned());
         float fx = (float) -Math.sin(a), fz = (float) Math.cos(a), l = 0.045f, w = 0.02f;
@@ -224,7 +219,7 @@ final class SkyRenderer {
         pen.line(sx, sy, sz, sx, under(r, sx, sz), sz, 0.004f, 0.5f, 0.15f);
         List<Route.Stop> stops = p.route().stops();
         if (stops.isEmpty()) return;
-        boolean done = p.doing() == March.State.ARRIVED;
+        boolean done = p.done();
         int next = Math.min(p.next(), stops.size() - 1);
         if (!done) thread(pen, sx, sy, sz, x(r, stops.get(next).x()), high(r, stops.get(next)), z(r, stops.get(next).z()), 1, now);
         for (int n = 0; n < stops.size(); n++) {

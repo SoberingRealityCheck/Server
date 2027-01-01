@@ -20,6 +20,8 @@ final class Ship {
     /** How long it leaves the controls to somebody who touched them, in ticks. */
     private static final int HANDS_OFF = 200;
     private static final int FAR = 40, CELL = 16;
+    /** So long in one place, in ticks, and the table says that it gets nowhere. */
+    private static final int STUCK = 900;
 
     final ServerLevel level;
     final ServerSubLevel body;
@@ -33,6 +35,12 @@ final class Ship {
     private double aheadX, aheadZ, aheadDx, aheadDz;
     private CompletableFuture<double[]> ask;
     private long asked;
+    private boolean waiting;
+    /** Where it was when it last got anywhere, and when. */
+    private double stillX, stillY, stillZ;
+    private long still;
+    private int stands;
+    private long seen;
     private Route.Stop askedFor;
 
     Ship(ServerLevel level, ServerSubLevel body, Helm helm) { this.level = level; this.body = body; this.helm = helm; }
@@ -51,12 +59,22 @@ final class Ship {
         boolean save = now - saved > 200;
         if (save) saved = now;
         // Told to stop, or there: it stays where it is in the air until somebody takes it over.
-        boolean hover = !march.going;
-        if (hover) march.state = march.arrived ? March.State.ARRIVED : March.State.HALTED;
+        boolean hover = !march.going, down = march.arrived && march.route.land();
+        if (hover) march.state = !march.arrived ? March.State.HALTED : down && Double.isNaN(march.high) ? March.State.LANDED : March.State.ARRIVED;
         if (hover && Double.isNaN(march.high)) { drop(nav); return save; }
-        if (!nav.may(at)) { march.state = March.State.WAITING; return save; }
-        if (!ticket) { nav.keep(body, true); ticket = true; }
-        if (now - held > 40) { held = now; nav.hold(BlockPos.containing(at.x, at.y, at.z)); }
+        boolean room = nav.may(at);
+        if (!room) {
+            // Too many out alone: it hangs where it is until somebody comes by, and its land may go.
+            march.state = March.State.WAITING;
+            drop(nav);
+            if (!helm.learned || Double.isNaN(march.high)) return save;
+            if (!waiting) march.high = at.y;
+            hover = true;
+            down = false;
+        }
+        waiting = !room;
+        if (room && !ticket) { nav.keep(body, true); ticket = true; }
+        if (room && now - held > 40) { held = now; nav.hold(BlockPos.containing(at.x, at.y, at.z)); }
 
         if (helm.touched()) { hands = now; helm.settle(); if (hover) { march.high = Double.NaN; drop(nav); return save; } }
         if (now - hands < HANDS_OFF) { march.state = March.State.PILOTED; return save; }
@@ -104,7 +122,22 @@ final class Ship {
             boolean facing = Math.abs(err) < 0.7 || !helm.spins;
             push = speed > pace ? -strong : facing ? strong * march.route.pace() / 5.0 * Math.min(1, 1.5 * (pace - speed)) : 0;
             march.state = pace < 1 || at.y < march.high - 12 && speed < 1 ? March.State.CLIMBING : March.State.WALKING;
-        } else if (Math.abs(speed) > 0.5) push = -Math.signum(speed) * strong * Math.min(1, Math.abs(speed) / 3);
+            if (Math.abs(at.x - stillX) + Math.abs(at.y - stillY) + Math.abs(at.z - stillZ) > 8 || now - seen > 20) { stillX = at.x; stillY = at.y; stillZ = at.z; still = now; }
+            seen = now;
+            if (now - still > STUCK) march.state = March.State.BLOCKED;
+        } else {
+            double[] under = under();
+            if (down) {
+                // Flat and dry, or it stays up there.
+                boolean fit = under != null && under[2] == 0 && under[1] - under[0] <= 3 && at.y > under[1] - 2;
+                march.state = fit ? March.State.LANDING : March.State.NO_GROUND;
+                if (fit) march.high = under[1] - 1;
+            }
+            // Down already, or never gone up: no need to burn on.
+            stands = under != null && at.y - under[1] < 1 && at.y > under[1] - 2 && v.y > -0.15 && v.y < 0.15 && march.high < at.y + 1 ? stands + 1 : 0;
+            if (stands > 8) { stands = 0; helm.off(); march.high = Double.NaN; drop(nav); return true; }
+            if (Math.abs(speed) > 0.5) push = -Math.signum(speed) * strong * Math.min(1, Math.abs(speed) / 3);
+        }
 
         // Screws hang below the balloon and lift the nose. Too much of that and it stands on its tail, where no push takes it anywhere.
         double lean = helm.lean(), soon = lean + (lean - leant) * 4;
@@ -114,7 +147,7 @@ final class Ship {
         double inertia = body.getMassTracker().getInertiaTensor().m11();
         double turn = hover ? -2 * inertia * spin : inertia * (helm.spins ? 1.5 : 0.5) * (Math.clamp(0.5 * err, -0.35, 0.35) - spin);
         boolean burners = now % 20 == 0;
-        double rise = Math.clamp(0.22 * (march.high - at.y), -CLIMB, CLIMB), off = rise - v.y, weight = helm.weight();
+        double rise = Math.clamp(0.22 * (march.high - at.y), down ? -1.2 : -CLIMB, CLIMB), off = rise - v.y, weight = helm.weight();
         double lift = 0;
         if (burners) {
             trim = Math.clamp(trim + 0.02 * off, -0.25, 0.25);
@@ -129,6 +162,22 @@ final class Ship {
 
     /** How far the nose has to turn. */
     private static double err(double dx, double dz, Vector3d f) { return Math.atan2(dx * f.z - dz * f.x, dx * f.x + dz * f.z); }
+
+    /** The lowest and the highest land right below it, and whether any of that is leaves or water. Null where it isn't known. */
+    private double[] under() {
+        var box = body.boundingBox();
+        double lo = Double.MAX_VALUE, hi = -Double.MAX_VALUE, bad = 0;
+        for (int i = 0; i <= 4; i++) for (int j = 0; j <= 4; j++) {
+            int x = (int) Math.floor(box.minX() + (box.maxX() - box.minX()) * i / 4), z = (int) Math.floor(box.minZ() + (box.maxZ() - box.minZ()) * j / 4);
+            double y = land(x, z);
+            if (Double.isNaN(y)) return null;
+            var top = level.getBlockState(new BlockPos(x, (int) y - 1, z));
+            if (top.is(net.minecraft.tags.BlockTags.LEAVES) || !top.getFluidState().isEmpty()) bad = 1;
+            lo = Math.min(lo, y);
+            hi = Math.max(hi, y);
+        }
+        return new double[]{lo, hi, bad};
+    }
 
     private void drop(Navigator nav) { if (ticket) nav.keep(body, false); ticket = false; }
 

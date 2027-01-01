@@ -45,8 +45,12 @@ public final class Navigator {
     /** How many may walk with nobody within sight: each keeps land loaded for itself. */
     private static final int ALONE = Integer.getInteger("elysium.routes.alone", 4);
     private static final double SIGHT = 192;
+    /** How often it looks for one on its way whose land is there and it isn't, every two seconds. */
+    private static final int MISSED = 30;
 
     private static final Map<ServerLevel, Navigator> ALL = new WeakHashMap<>();
+    /** When a world is left, or it would stay in memory for good. */
+    static void forget() { ALL.clear(); }
     public static Navigator of(ServerLevel level) { return ALL.computeIfAbsent(level, Navigator::new); }
 
     /** A mech that is standing in the world now. */
@@ -112,23 +116,37 @@ public final class Navigator {
             Ship ship = ships.get(e.getKey());
             if (ship != null && ship.there()) {
                 if (ship.fly(this, e.getValue(), now)) orders.setDirty();
-                if (e.getValue().route.stops().isEmpty() && !e.getValue().going) { it.remove(); keep(ship.body, false); orders.setDirty(); }
+                e.getValue().missed = 0;
+                e.getValue().lost = false;
                 continue;
             }
             Mech mech = mechs.get(e.getKey());
-            if (mech == null || !mech.there()) { if (e.getValue().going) fetch(e.getValue(), now); continue; }
+            if (mech == null || !mech.there()) {
+                March gone = e.getValue();
+                if (missed(gone, now)) {
+                    orders.setDirty();
+                    // One that was going nowhere has simply been taken apart.
+                    if (!gone.going) { it.remove(); minds.remove(e.getKey()); } else { gone.going = false; gone.lost = true; }
+                }
+                continue;
+            }
+            e.getValue().missed = 0;
+            e.getValue().lost = false;
             Mind mind = minds.computeIfAbsent(e.getKey(), k -> new Mind());
             March march = e.getValue();
             if (lead(mech, march, mind, now)) orders.setDirty();
-            if (march.route.stops().isEmpty()) { it.remove(); minds.remove(e.getKey()); orders.setDirty(); }
         }
     }
 
-    /** One on its way that isn't in the world, as after a restart: has the land where it was last seen loaded, and the mech comes with it. */
-    private void fetch(March march, long now) {
-        march.state = March.State.WAITING;
-        if (now % 40 != 0 || ++alone > ALONE) return;
-        hold(new BlockPos(march.x, march.y, march.z));
+    /** One that isn't in the world. If it is on its way, as after a restart, the land where it was last seen is loaded, and the mech comes with it. True when it has been gone from there for a minute. */
+    private boolean missed(March march, long now) {
+        march.state = march.lost ? March.State.LOST : March.State.WAITING;
+        if (march.lost) return march.route.stops().isEmpty();
+        if (march.going && ++alone > ALONE || now % 40 != 0) return false;
+        BlockPos at = new BlockPos(march.x, march.y, march.z);
+        if (march.going) hold(at);
+        if (!level.isLoaded(at)) { march.missed = 0; return false; }
+        return ++march.missed >= MISSED;
     }
 
     /** Keeps the land right about a block for a few seconds. */
@@ -177,7 +195,12 @@ public final class Navigator {
             return save;
         }
         boolean watched = level.players().stream().anyMatch(p -> p.distanceToSqr(at.x, at.y, at.z) < SIGHT * SIGHT);
-        if (!watched && ++alone > ALONE) { march.state = March.State.WAITING; return save; }
+        if (!watched && ++alone > ALONE) {
+            // It stands until somebody comes by or another has arrived; walking on, it would leave its land behind.
+            if (mind.ticket) { all.removeForceLoadTicket(mech.body, TICKET, Unit.INSTANCE); mind.ticket = false; mech.core.gait().steer(Gait.Drive.STILL); }
+            march.state = March.State.WAITING;
+            return save;
+        }
         if (!mind.ticket) { all.addForceLoadTicket(mech.body, TICKET, Unit.INSTANCE); mind.ticket = true; }
         Gait gait = mech.core.gait();
         if (gait.parked()) { march.state = March.State.PARKED; fresh(mind, at, now); return save; }

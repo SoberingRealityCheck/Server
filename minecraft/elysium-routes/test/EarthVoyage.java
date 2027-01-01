@@ -62,7 +62,7 @@ public final class EarthVoyage extends SurvivalTest implements PreLaunchEntrypoi
                 table.gather(level());
                 log("     " + table.pieces());
                 // The second stop has no height of its own: over the land there.
-                table.order(level(), new OrderPayload(table.getBlockPos(), table.pieces().getFirst().id(), new Route(List.of(new Route.Stop(ground.getX() + 20, ground.getZ() + 150, ground.getY() + 50), new Route.Stop(ground.getX() + 260, ground.getZ() + 220)), false, 5), true));
+                table.order(level(), new OrderPayload(table.getBlockPos(), table.pieces().getFirst().id(), Route.NONE.mark(), new Route(List.of(new Route.Stop(ground.getX() + 20, ground.getZ() + 150, ground.getY() + 50), new Route.Stop(ground.getX() + 260, ground.getZ() + 220)), false, 5), true));
                 return null;
             });
             goTo(ground.offset(0, 200, 2000));

@@ -349,6 +349,17 @@ final class Helm {
 
     // ---- steering
 
+    /** Everything out, for a ship that stands. */
+    void off() {
+        for (Control c : controls) {
+            if (c.wheel) { c.put(0); continue; }
+            double at = 0, least = Double.MAX_VALUE;
+            if (lifts(c)) { for (int s : LEVER) if (c.does(LIFT, s) < least - 1) { least = c.does(LIFT, s); at = s; } } else at = idle(c);
+            c.put(at);
+        }
+        owed = carry = 0;
+    }
+
     /** Ahead, as the world sees it. */
     Vector3d fore() {
         Vector3d f = body.logicalPose().orientation().transform(new Vector3d(foreX, 0, foreZ));

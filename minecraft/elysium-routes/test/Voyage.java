@@ -19,12 +19,14 @@ import net.minecraft.world.level.block.state.properties.*;
 public final class Voyage implements ModInitializer {
     static final int TOP = -60, SAVE = Integer.getInteger("trial.save", 0);
     /** @param stops x, z and height over the ground */
-    record Case(String name, int x, int seconds, int pace, int[][] stops) { }
+    record Case(String name, int x, int seconds, int pace, int[][] stops) { boolean land() { return want() == March.State.LANDED || want() == March.State.NO_GROUND; } March.State want() { return switch (name) { case "lands" -> March.State.LANDED; case "pond" -> March.State.NO_GROUND; case "stuck" -> March.State.BLOCKED; default -> March.State.ARRIVED; }; } }
     static final List<Case> CASES = java.util.stream.Stream.of(
             new Case("heights", 0, Integer.getInteger("trial.seconds", 330), 4, new int[][]{{0, 130, 40}, {80, 170, 90}, {90, 60, 30}}),
             new Case("ridge", 400, 220, 4, new int[][]{{0, 200, 20}}),
             new Case("rudder", 800, Integer.getInteger("trial.seconds", 330), 4, new int[][]{{0, 150, 40}, {90, 190, 60}}),
-            new Case("aboard", 1200, 200, 3, new int[][]{{-60, 100, 30}}))
+            new Case("aboard", 1200, 200, 3, new int[][]{{-60, 100, 30}}),
+            new Case("lands", 1600, 240, 4, new int[][]{{0, 90, 25}}), new Case("pond", 2000, 200, 4, new int[][]{{0, 90, 25}}), // told to come down, the second over water
+            new Case("stuck", 2400, 200, 4, new int[][]{{0, 90, 25}})) // under a roof
             .filter(c -> c.name.matches(System.getProperty("trial.only", ".*"))).toList();
 
     static void say(String s) { System.out.println("[trial] " + s); }
@@ -80,6 +82,8 @@ public final class Voyage implements ModInitializer {
         if (SAVE != 2 && tick == 20) for (Case c : CASES) {
             hulls.put(c, build(w, new BlockPos(c.x, TOP, 0), c.name.equals("rudder"), c.name.equals("aboard")));
             w.setBlock(table(c), ElysiumRoutes.SKY_TABLE.defaultBlockState(), 3);
+            if (c.name.equals("pond")) for (int x = c.x - 30; x <= c.x + 30; x++) for (int z = 55; z < 125; z++) w.setBlock(new BlockPos(x, TOP - 1, z), Blocks.WATER.defaultBlockState(), 2);
+            if (c.name.equals("stuck")) for (int x = c.x - 20; x <= c.x + 20; x++) for (int z = -20; z < 30; z++) w.setBlock(new BlockPos(x, TOP + 14, z), Blocks.STONE.defaultBlockState(), 2);
             if (c.name.equals("ridge")) for (int x = c.x - 40; x <= c.x + 40; x++) for (int z = 110; z < 116; z++) for (int y = 0; y < 55; y++) w.setBlock(new BlockPos(x, TOP + y, z), Blocks.STONE.defaultBlockState(), 2);
         }
         // Shafts take a moment to get going before they are cut loose.
@@ -96,7 +100,7 @@ public final class Voyage implements ModInitializer {
             if (p == null) { say("FAIL " + c.name + ": the table does not see its ship, " + t.pieces()); good = false; ends.put(c, "unseen"); continue; }
             List<Route.Stop> stops = new ArrayList<>();
             for (int[] s : c.stops) stops.add(new Route.Stop(c.x + s[0], s[1], TOP + s[2]));
-            t.order(w, new OrderPayload(at, p.id(), new Route(stops, false, c.pace), true));
+            t.order(w, new OrderPayload(at, p.id(), Route.NONE.mark(), new Route(stops, false, c.pace, c.land()), true));
         }
         if (SAVE != 2 && tick == 80 && !Boolean.getBoolean("trial.held")) for (Case c : CASES) hold(w, c, false);
         if (tick > 85) { long took = System.nanoTime() - busy; most = Math.max(most, took); sum += took; }
@@ -109,6 +113,15 @@ public final class Voyage implements ModInitializer {
             if (Boolean.getBoolean("trial.talk") && tick % 40 == 0) say(String.format("%-7s t=%d %s", c.name, tick / 20, p == null ? "gone" : String.format("%s to %d x=%d z=%d y=%d facing %d", p.doing(), p.next(), p.x() - c.x, p.z(), p.y() - TOP, p.turned())));
             if (Boolean.getBoolean("trial.feel") && tick % 80 == 0) say("    " + Navigator.of(w).report());
             if (p == null) continue;
+            if (c.want() != March.State.ARRIVED) {
+                if (p.doing() != c.want() && tick <= 85 + c.seconds * 20) continue;
+                int high = p.y() - TOP;
+                boolean ok = p.doing() == c.want() && (c.name.equals("lands") ? Math.abs(high) <= 1 && Navigator.of(w).report().contains("aloft") : !c.name.equals("pond") || high > 15);
+                good &= ok;
+                say((ok ? "ok   " : "FAIL ") + c.name + " " + p.doing() + " after " + tick / 20 + " s at " + (p.x() - c.x) + ", " + p.z() + " height " + high);
+                ends.put(c, "there");
+                continue;
+            }
             int was = passed.getOrDefault(c, p.next());
             passed.put(c, p.next());
             if (p.next() > was || p.doing() == March.State.ARRIVED && !low.containsKey(c)) {

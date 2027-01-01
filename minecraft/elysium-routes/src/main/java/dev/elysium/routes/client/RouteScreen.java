@@ -1,6 +1,5 @@
 package dev.elysium.routes.client;
 
-import dev.elysium.map.MapRuler;
 import dev.elysium.routes.March;
 import dev.elysium.routes.OrderPayload;
 import dev.elysium.routes.Piece;
@@ -12,6 +11,8 @@ import folk.sisby.antique_atlas.gui.AtlasRenderer;
 import folk.sisby.antique_atlas.gui.AtlasScreen;
 import folk.sisby.antique_atlas.gui.BookmarkButton;
 import folk.sisby.antique_atlas.WorldAtlasData;
+import folk.sisby.antique_atlas.util.DrawUtil;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -19,13 +20,15 @@ import java.util.function.Consumer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
+import org.lwjgl.glfw.GLFW;
 
 /**
  * The atlas opened on a war table: a click puts a stop on the map, and the chosen mech walks from one to the next. On a sky table it is an airship, the
@@ -36,7 +39,7 @@ public final class RouteScreen extends AtlasScreen {
     private static final int OPENING = 2;
     private static final double NEAR = 6;
 
-    private final WarTableEntity table;
+    private WarTableEntity table;
     private final boolean sky;
     private final double wasX = mapOffsetX, wasZ = mapOffsetY;
     private final int wasPixels = tilePixels, wasChunks = tileChunks;
@@ -45,17 +48,27 @@ public final class RouteScreen extends AtlasScreen {
     /** What was drawn here and the table hasn't said back yet. */
     private Route drawn;
     private long drawnAt;
+    /** The route as it was when a hand was laid on it, and what it was before each change. */
+    private Route under;
+    private final ArrayDeque<Route> past = new ArrayDeque<>();
     private int held = -1;
     private double pressX, pressY;
     private boolean pressed;
+    /** The hologram on the page, on a sky table. */
+    private final ReliefView view;
 
     private RouteScreen(WarTableEntity table) {
         this.table = table;
         sky = table.sky();
+        view = sky ? new ReliefView(WorldAtlasData.getOrCreate(table.getLevel().dimension()).surface()) : null;
         tab("march", sky ? "minecraft:textures/item/wind_charge.png" : "minecraft:textures/item/iron_boots.png", sky ? 0x4E7F7C : 0x8C2F1C, t -> send(route(), !going()));
-        tab("patrol", "minecraft:textures/item/lead.png", 0xB08A4A, t -> send(new Route(route().stops(), !route().patrol(), route().pace()), going()));
-        tab("pace", null, 0x7C8C5A, t -> send(new Route(route().stops(), route().patrol(), route().pace() % 5 + 1), going()));
+        tab("patrol", "minecraft:textures/item/lead.png", 0xB08A4A, t -> send(new Route(route().stops(), !route().patrol(), route().pace(), route().land()), going()));
+        tab("pace", null, 0x7C8C5A, t -> send(new Route(route().stops(), route().patrol(), route().pace() % 5 + 1, route().land()), going()));
         tab("clear", "antique_atlas:textures/gui/eraser.png", 0xB9AE96, t -> send(route().with(List.of()), false));
+        if (sky) {
+            tab("land", "minecraft:textures/item/feather.png", 0x8C9A6A, t -> send(new Route(route().stops(), route().patrol(), route().pace(), !route().land()), going()));
+            tab("view", "minecraft:textures/item/prismarine_crystals.png", 0x4E7F7C, t -> relief(!ReliefView.on));
+        }
         tab("next", "minecraft:textures/item/spyglass.png", 0x5E7C8C, t -> next());
     }
 
@@ -80,10 +93,199 @@ public final class RouteScreen extends AtlasScreen {
     /** The atlas itself stays where its owner left it. */
     @Override public void removed() {
         super.removed();
+        if (sky) ReliefView.save();
         mapOffsetX = wasX;
         mapOffsetY = wasZ;
         tilePixels = wasPixels;
         tileChunks = wasChunks;
+    }
+
+    /** Put away when the table is gone, or its player has left it or been carried off. */
+    @Override public void tick() {
+        super.tick();
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null) return;
+        if (mc.level.getBlockEntity(table.getBlockPos()) instanceof WarTableEntity now && WarTableEntity.place(mc.level, now.getBlockPos()).distanceToSqr(mc.player.position()) < 16 * 16) table = now;
+        else onClose();
+        // Marks of the atlas are made on the flat map.
+        if (relief() && !state.is(NORMAL) && !state.is(HIDING_MARKERS)) relief(false);
+    }
+
+    /** Ctrl+Z takes back the last change. */
+    @Override public boolean keyPressed(KeyEvent event) {
+        if (markerModal.getParent() != null || event.key() != GLFW.GLFW_KEY_Z || !Minecraft.getInstance().hasControlDown()) return super.keyPressed(event);
+        undo();
+        return true;
+    }
+    private void undo() {
+        if (holding() || past.isEmpty() || piece() == null) return;
+        Route was = past.pop();
+        int before = past.size();
+        draw(was);
+        // Taking back is no change to take back.
+        if (past.size() > before) past.pop();
+    }
+    /** For the films, which have no keyboard. */
+    public static void undoes(Object screen) { ((RouteScreen) screen).undo(); }
+
+    // ---- the hologram
+
+    private boolean relief() { return sky && ReliefView.on; }
+    private void relief(boolean on) {
+        ReliefView.on = on;
+        let();
+        ReliefView.save();
+    }
+    /** Whatever is in the hand is let go of, as it was. */
+    private void let() {
+        if (under != null) { under = null; drawn = null; }
+        held = side.held = -1;
+        pressed = false;
+        if (sky) view.grip = ReliefView.Grip.NONE;
+    }
+    private double[] seen(int x, int high, int z) { return relief() ? new double[]{view.x(x + 0.5, z + 0.5), view.y(x + 0.5, high, z + 0.5)} : new double[]{mapX(x), mapY(z)}; }
+    private double[] seen(Route.Stop s) { return seen(s.x(), sky ? high(s) : 0, s.z()); }
+    private double[] foot(Route.Stop s) { return new double[]{view.x(s.x() + 0.5, s.z() + 0.5), view.y(s.x() + 0.5, view.ground(s.x() + 0.5, s.z() + 0.5), s.z() + 0.5)}; }
+    /** For the films: where on the screen a place in the world is, in whichever view is on. */
+    public static double[] seen(Object screen, int x, int high, int z) { return ((RouteScreen) screen).seen(x, high, z); }
+    public static boolean relief(Object screen) { return ((RouteScreen) screen).relief(); }
+
+    private void drawRelief(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+        int x0 = getGuiX() + AtlasRenderer.MAP_BORDER_WIDTH, y0 = getGuiY() + AtlasRenderer.MAP_BORDER_HEIGHT, x1 = x0 + mapWidth, y1 = y0 + mapHeight;
+        Piece mine = piece();
+        Route r = route();
+        view.frame(x0, y0, x1, y1, -mapOffsetX / getPixelsPerBlock(), -mapOffsetY / getPixelsPerBlock(), getPixelsPerBlock(), pieces(), r);
+        g.enableScissor(x0, y0, x1, y1);
+        view.draw(g);
+        for (Piece p : pieces()) if (p != mine) { threads(g, p, p.route(), 0.35f, -1); view.dart(g, p, 0.55f); }
+        if (mine != null) { threads(g, mine, r, 1, holding() ? held : reliefOver(mouseX, mouseY)); view.dart(g, mine, 1); }
+        // The page's worn edge, which the hologram has just covered.
+        if (fullscreen) {
+            int part = bookWidth / 2 - 15;
+            g.blitSprite(RenderPipelines.GUI_TEXTURED, BOOK_FRAME_NARROW_FULLSCREEN, getGuiX(), getGuiY(), part, bookHeight);
+            g.blitSprite(RenderPipelines.GUI_TEXTURED, BOOK_FRAME_NARROW_FULLSCREEN_M, getGuiX() + part, getGuiY(), 29, bookHeight);
+            g.blitSprite(RenderPipelines.GUI_TEXTURED, BOOK_FRAME_NARROW_FULLSCREEN_R, getGuiX() + part + 29, getGuiY(), part + 1, bookHeight);
+        } else DrawUtil.texture(g, BOOK_FRAME_NARROW, getGuiX(), getGuiY(), 0, 0, bookWidth, bookHeight, bookWidth, bookHeight);
+        g.disableScissor();
+    }
+
+    private void threads(GuiGraphicsExtractor g, Piece p, Route r, float strength, int hot) {
+        List<Route.Stop> stops = r.stops();
+        if (stops.isEmpty()) return;
+        int next = Math.min(p.next(), stops.size() - 1);
+        double[] at = seen(p.x(), p.y(), p.z()), to = seen(stops.get(next));
+        if (!p.done()) Glow.dashes(g, at[0], at[1], to[0], to[1], 1.2, Glow.LIGHT, strength);
+        for (int n = 0; n < stops.size(); n++) {
+            Route.Stop s = stops.get(n), from = n > 0 ? stops.get(n - 1) : r.patrol() && stops.size() > 2 ? stops.getLast() : null;
+            double[] here = seen(s), foot = foot(s);
+            if (from != null) { double[] f = seen(from); Glow.dashes(g, f[0], f[1], here[0], here[1], 1.2, Glow.LIGHT, n > next && !p.done() || r.patrol() ? strength : 0.4f * strength); }
+            float now = n >= next && !p.done() || r.patrol() ? strength : 0.4f * strength;
+            Glow.line(g, here[0], here[1], foot[0], foot[1], 0.5, Glow.LIGHT, 0.55f * now);
+            view.ring(g, foot[0], foot[1], n == hot && onFoot ? 5 : 3.5, n == hot && onFoot ? 1 : 0.7f * now);
+            Glow.mark(g, here[0], here[1], n == hot && !onFoot ? 5 : 3.4, n == stops.size() - 1 && !r.patrol(), now);
+        }
+        if (strength < 0.5f) return;
+        // The one in the hand first; then those there is room for.
+        List<double[]> taken = new ArrayList<>();
+        for (int k = -1; k < stops.size(); k++) {
+            int n = k < 0 ? hot : k;
+            if (n < 0 || n >= stops.size() || k == hot && k >= 0) continue;
+            Route.Stop s = stops.get(n);
+            double[] here = seen(s);
+            String say = "Y " + high(s);
+            if (n == hot) { float land = land(s.x(), s.z()); if (!Float.isNaN(land)) say += "  (" + Component.translatable("gui.elysium_routes.sky.over", high(s) - Math.round(land)).getString() + ")"; }
+            double size = n == hot ? 1 : 0.75, x = here[0] + 7, y = here[1] - 3, wide = font.width(say) * size, tall = 9 * size;
+            if (x + wide > getGuiX() + bookWidth - AtlasRenderer.MAP_BORDER_WIDTH) x = here[0] - 7 - wide;
+            boolean free = true;
+            for (double[] t : taken) free &= x > t[0] + t[2] || x + wide < t[0] || y > t[1] + t[3] || y + tall < t[1];
+            if (!free) continue;
+            taken.add(new double[]{x, y, wide, tall});
+            g.pose().pushMatrix();
+            g.pose().translate((float) x, (float) y);
+            g.pose().scale((float) size, (float) size);
+            g.fill(-1, -1, font.width(say) + 1, 9, 0xB0000000 | Glow.DARK);
+            g.text(font, say, 0, 0, 0xFF000000 | Glow.LIGHT, false);
+            g.pose().popMatrix();
+        }
+    }
+
+    /** Whether the last stop found under the mouse was found by its foot on the land, and not by its mark in the air. */
+    private boolean onFoot;
+    private int reliefOver(double mouseX, double mouseY) {
+        int best = -1;
+        double least = NEAR;
+        List<Route.Stop> stops = route().stops();
+        for (int n = 0; n < stops.size(); n++) {
+            double[] a = seen(stops.get(n)), b = foot(stops.get(n));
+            double up = Math.hypot(a[0] - mouseX, a[1] - mouseY), down = Math.hypot(b[0] - mouseX, b[1] - mouseY);
+            if (Math.min(up, down) < least) { least = Math.min(up, down); best = n; onFoot = down < up; }
+        }
+        return best;
+    }
+
+    private boolean pressRelief(MouseButtonEvent event, boolean doubled) {
+        boolean shift = Minecraft.getInstance().hasShiftDown();
+        int on = piece() == null || shift ? -1 : reliefOver(event.x(), event.y());
+        pressX = event.x();
+        pressY = event.y();
+        if (on >= 0 && event.button() == 1) { draw(route().drop(on)); return true; }
+        if (on >= 0 && event.button() == 0) {
+            held = on;
+            under = route();
+            from = high(route().stops().get(on));
+            view.grip = onFoot ? ReliefView.Grip.MOVE : ReliefView.Grip.LIFT;
+            return true;
+        }
+        if (!shift) {
+            // Whatever lies over the page comes first.
+            if (!super.mouseClicked(event, doubled) || !isDragging) return true;
+            isDragging = false;
+        }
+        view.grip = event.button() == 0 && !shift ? ReliefView.Grip.TURN : ReliefView.Grip.SHIFT;
+        pressed = view.grip == ReliefView.Grip.TURN;
+        return true;
+    }
+    private int from;
+
+    private void dragRelief(MouseButtonEvent event, double dx, double dy) {
+        switch (view.grip) {
+            case TURN -> { if (!pressed) view.turn(dx, dy); }
+            case SHIFT -> { double[] by = view.across(dx, dy); mapOffsetX += by[0]; mapOffsetY += by[1]; clearTargetBookmarks(null); }
+            case LIFT -> { if (!pressed && held < route().stops().size()) lift(held, from + (int) Math.round(view.lifted(event.y() - pressY))); }
+            case MOVE -> {
+                double[] to = view.pick(event.x(), event.y());
+                if (to == null || held >= route().stops().size()) return;
+                drawn = route().move(held, new Route.Stop((int) Math.floor(to[0]), (int) Math.floor(to[1]), route().stops().get(held).height()));
+                drawnAt = System.currentTimeMillis();
+            }
+            case NONE -> { }
+        }
+    }
+
+    private void clickRelief(double mouseX, double mouseY) {
+        for (Piece p : pieces()) if (!p.id().equals(chosen)) { double[] at = seen(p.x(), p.y(), p.z()); if (Math.hypot(at[0] - mouseX, at[1] - mouseY) < NEAR) { choose(p); return; } }
+        List<Route.Stop> stops = route().stops();
+        if (piece() == null || stops.size() >= Route.MOST) return;
+        int at = place(mouseX, mouseY);
+        if (at < stops.size()) {
+            // On a line in the air: a stop there, where the line is, and not on the land behind it.
+            Piece p = piece();
+            boolean first = at == 0 || at == Math.min(p.next(), stops.size() - 1) && !between(mouseX, mouseY, at);
+            Route.Stop b = stops.get(at), a = first ? new Route.Stop(p.x(), p.z(), p.y()) : stops.get(at - 1);
+            double[] s = seen(a), e = seen(b);
+            double ex = e[0] - s[0], ey = e[1] - s[1], t = Math.clamp(((mouseX - s[0]) * ex + (mouseY - s[1]) * ey) / Math.max(1, ex * ex + ey * ey), 0, 1);
+            draw(route().add(at, new Route.Stop((int) Math.round(a.x() + (b.x() - a.x()) * t), (int) Math.round(a.z() + (b.z() - a.z()) * t), (int) Math.round(high(a) + (high(b) - high(a)) * t))));
+            return;
+        }
+        double[] to = view.pick(mouseX, mouseY);
+        if (to != null) draw(route().add(at, stop((int) Math.floor(to[0]), (int) Math.floor(to[1]), at)));
+    }
+
+    /** The arrow keys go where they point on the page, however it is turned. */
+    @Override public void navigateMap(int dx, int dy) {
+        if (!relief()) { super.navigateMap(dx, dy); return; }
+        double[] by = view.across(dx, dy);
+        super.navigateMap((int) Math.round(by[0]), (int) Math.round(by[1]));
     }
 
     // ---- what is on the table
@@ -98,19 +300,23 @@ public final class RouteScreen extends AtlasScreen {
     }
     private Route route() {
         Piece p = piece();
-        if (drawn != null && (p == null || p.route().equals(drawn) || System.currentTimeMillis() - drawnAt > 2000)) drawn = null;
+        if (drawn != null && !holding() && (p == null || p.route().equals(drawn) || System.currentTimeMillis() - drawnAt > 2000)) drawn = null;
         return drawn != null ? drawn : p == null ? Route.NONE : p.route();
     }
+    private boolean holding() { return held >= 0 || side.held >= 0; }
     private boolean going() {
         Piece p = piece();
-        return p != null && p.doing() != March.State.HALTED && p.doing() != March.State.ARRIVED;
+        return p != null && p.doing() != March.State.HALTED && !p.done() && p.doing() != March.State.LOST;
     }
     private void send(Route route, boolean go) {
         Piece p = piece();
         if (p == null) return;
+        Route over = under != null ? under : route();
+        under = null;
+        if (!over.equals(route)) past.push(over);
         drawn = route;
         drawnAt = System.currentTimeMillis();
-        ClientPlayNetworking.send(new OrderPayload(table.getBlockPos(), p.id(), route, go && !route.stops().isEmpty()));
+        ClientPlayNetworking.send(new OrderPayload(table.getBlockPos(), p.id(), over.mark(), route, go && !route.stops().isEmpty()));
     }
     private void draw(Route route) {
         Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, 1.3F, 0.35F));
@@ -122,6 +328,7 @@ public final class RouteScreen extends AtlasScreen {
     private void choose(Piece p) {
         chosen = p.id();
         drawn = null;
+        past.clear();
         playerBookmark.setSelected(false);
         setMapPosition(p.x(), p.z());
     }
@@ -132,6 +339,11 @@ public final class RouteScreen extends AtlasScreen {
 
     /** The sky table's own words where it has them. */
     private String word(String key) { return "gui.elysium_routes." + (sky ? "sky." : "") + key; }
+    /** Always in kilometres, a block being a metre, with as many figures as the atlas's ruler gives them. */
+    static Component km(double blocks) {
+        double km = blocks / 1000;
+        return Component.translatable("gui.elysium_map.kilometres", (km < 9.995 ? "%.2f" : km < 99.95 ? "%.1f" : "%,.0f").formatted(km));
+    }
 
     // ---- drawing
 
@@ -139,6 +351,7 @@ public final class RouteScreen extends AtlasScreen {
     private double mapY(double z) { return worldZToScreenY(z + 0.5); }
 
     void draw(AtlasOverlay.RenderContext c) {
+        if (relief()) return;
         GuiGraphicsExtractor g = c.graphics();
         g.pose().pushMatrix();
         g.pose().translate(-getGuiX(), -getGuiY());
@@ -171,7 +384,7 @@ public final class RouteScreen extends AtlasScreen {
     private void route(GuiGraphicsExtractor g, Piece p, Route r, float strength) {
         if (r.stops().isEmpty()) return;
         int next = Math.min(p.next(), r.stops().size() - 1);
-        boolean done = p.doing() == March.State.ARRIVED;
+        boolean done = p.done();
         double x = mapX(p.x()), y = mapY(p.z());
         if (!done) {
             // Its own way first, in pencil, under the line it was told to follow.
@@ -220,7 +433,12 @@ public final class RouteScreen extends AtlasScreen {
     @Override public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partial) {
         Piece p = piece();
         for (Tab t : tabs) t.look();
-        super.extractRenderState(g, mouseX, mouseY, partial);
+        boolean flat = !relief(), over = isMouseOverMap;
+        // The flat map is under it, and nothing on it may answer.
+        if (!flat && over) isMouseOverMap = false;
+        super.extractRenderState(g, flat || !over ? mouseX : -100, flat || !over ? mouseY : -100, partial);
+        isMouseOverMap = over;
+        if (!flat) drawRelief(g, over ? mouseX : -100, over ? mouseY : -100);
         Component say;
         if (p == null) say = Component.translatable(word("nobody"));
         else if (route().stops().isEmpty()) say = Component.translatable(word("draw"), title(p));
@@ -229,8 +447,10 @@ public final class RouteScreen extends AtlasScreen {
             int next = Math.min(p.next(), r.stops().size() - 1);
             double left = Math.hypot(r.stops().get(next).x() - p.x(), r.stops().get(next).z() - p.z());
             for (int n = next + 1; n < r.stops().size(); n++) left += Math.hypot(r.stops().get(n).x() - r.stops().get(n - 1).x(), r.stops().get(n).z() - r.stops().get(n - 1).z());
-            boolean metres = dev.elysium.map.CubicWorld.is(Level.OVERWORLD) && dim() == Level.OVERWORLD;
-            say = Component.translatable("gui.elysium_routes.state." + p.doing().name().toLowerCase(java.util.Locale.ROOT), title(p), next + 1, r.stops().size(), MapRuler.label(left, metres));
+            say = Component.translatable("gui.elysium_routes.state." + (sky && (p.doing() == March.State.ARRIVED || p.doing() == March.State.BLOCKED) ? "sky." : "") + p.doing().name().toLowerCase(java.util.Locale.ROOT), title(p), next + 1, r.stops().size(), km(left));
+        }
+        if (p != null && !holding() && over) {
+            if (flat ? over(mouseX, mouseY) >= 0 : reliefOver(mouseX, mouseY) >= 0) say = Component.translatable(flat ? word("stop") : word(onFoot ? "move" : "lift"));
         }
         int wide = font.width(say), x = getGuiX() + bookWidth / 2 - wide / 2, y = getGuiY() + bookHeight - AtlasRenderer.MAP_BORDER_HEIGHT - 14;
         g.fill(x - 4, y - 3, x + wide + 3, y + 11, 0xFF7A4E26);
@@ -251,19 +471,34 @@ public final class RouteScreen extends AtlasScreen {
         return best;
     }
 
+    private static boolean near(double x, double y, double ax, double ay, double bx, double by) {
+        bx -= ax;
+        by -= ay;
+        double all = bx * bx + by * by, t = all < 1 ? 0 : Math.clamp(((x - ax) * bx + (y - ay) * by) / all, 0, 1);
+        return Math.hypot(ax + t * bx - x, ay + t * by - y) < NEAR * 0.7;
+    }
+
+    private boolean between(double mouseX, double mouseY, int n) {
+        if (n == 0) return false;
+        double[] a = seen(route().stops().get(n - 1)), b = seen(route().stops().get(n));
+        return near(mouseX, mouseY, a[0], a[1], b[0], b[1]);
+    }
+
     /** Where in the route a click belongs: between two stops if it falls on the line between them, and otherwise at the end. */
     private int place(double mouseX, double mouseY) {
         List<Route.Stop> stops = route().stops();
-        for (int n = 1; n < stops.size(); n++) {
-            double ax = mapX(stops.get(n - 1).x()), ay = mapY(stops.get(n - 1).z()), bx = mapX(stops.get(n).x()) - ax, by = mapY(stops.get(n).z()) - ay, all = bx * bx + by * by;
-            double t = all < 1 ? 0 : Math.clamp(((mouseX - ax) * bx + (mouseY - ay) * by) / all, 0, 1);
-            if (Math.hypot(ax + t * bx - mouseX, ay + t * by - mouseY) < NEAR * 0.7) return n;
+        for (int n = 1; n < stops.size(); n++) if (between(mouseX, mouseY, n)) return n;
+        // Or on the way it is walking now: then it comes before the stop it is making for.
+        Piece p = piece();
+        if (p != null && !stops.isEmpty() && !p.done()) {
+            int next = Math.min(p.next(), stops.size() - 1);
+            double[] a = seen(p.x(), p.y(), p.z()), b = seen(stops.get(next));
+            if (near(mouseX, mouseY, a[0], a[1], b[0], b[1])) return next;
         }
         return stops.size();
     }
 
-    private Route.Stop stop(double mouseX, double mouseY, int place) {
-        int x = screenXToWorldX(mouseX), z = screenYToWorldZ(mouseY);
+    private Route.Stop stop(int x, int z, int place) {
         if (!sky) return new Route.Stop(x, z);
         List<Route.Stop> stops = route().stops();
         // As high as the stop before it, and clear of the land.
@@ -273,16 +508,17 @@ public final class RouteScreen extends AtlasScreen {
     }
     private Route.Stop moved(Route.Stop was, double mouseX, double mouseY) { return new Route.Stop(screenXToWorldX(mouseX), screenYToWorldZ(mouseY), was.height()); }
     private float land(int x, int z) { return WorldAtlasData.getOrCreate(table.getLevel().dimension()).surface().heightAt(x, z); }
-    private void lift(int n, int high) { Route.Stop s = route().stops().get(n); drawn = route().move(n, new Route.Stop(s.x(), s.z(), Math.clamp(high, -2000, 9000))); drawnAt = System.currentTimeMillis(); }
+    private void lift(int n, int high) { if (under == null) under = route(); Route.Stop s = route().stops().get(n); drawn = route().move(n, new Route.Stop(s.x(), s.z(), Math.clamp(high, -2000, 9000))); drawnAt = System.currentTimeMillis(); }
     private int high(Route.Stop s) { float land = land(s.x(), s.z()); return s.height() != Route.Stop.GROUND ? s.height() : Float.isNaN(land) ? piece().y() : Math.round(land) + 24; }
 
     @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubled) {
         updateMouse(event.x(), event.y());
+        if (relief() && isMouseOverMap && markerModal.getParent() == null && event.button() <= 2) return pressRelief(event, doubled);
         boolean free = isMouseOverMap && markerModal.getParent() == null && state.is(NORMAL) && piece() != null && !Minecraft.getInstance().hasShiftDown();
         if (sky && free && event.button() == 0 && side.press(event.x(), event.y())) return true;
         int on = free ? over(event.x(), event.y()) : -1;
         if (on >= 0 && event.button() == 1) { draw(route().drop(on)); return true; }
-        if (on >= 0 && event.button() == 0) { held = on; return true; }
+        if (on >= 0 && event.button() == 0) { held = on; under = route(); return true; }
         boolean done = super.mouseClicked(event, doubled);
         pressed = free && event.button() == 0 && isDragging;
         pressX = event.x();
@@ -291,21 +527,28 @@ public final class RouteScreen extends AtlasScreen {
     }
 
     @Override public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
+        if (Math.hypot(event.x() - pressX, event.y() - pressY) > 3) pressed = false;
+        if (sky && view.grip != ReliefView.Grip.NONE) { dragRelief(event, dx, dy); return true; }
         if (side.held >= 0) { side.drag(event.y()); return true; }
         if (held >= 0) {
             updateMouse(event.x(), event.y());
             if (isMouseOverMap && held < route().stops().size()) { drawn = route().move(held, moved(route().stops().get(held), event.x(), event.y())); drawnAt = System.currentTimeMillis(); }
             return true;
         }
-        if (Math.hypot(event.x() - pressX, event.y() - pressY) > 3) pressed = false;
         return super.mouseDragged(event, dx, dy);
     }
 
     @Override public boolean mouseReleased(MouseButtonEvent event) {
-        if (side.held >= 0) { side.held = -1; if (drawn != null) draw(drawn); return true; }
-        if (held >= 0) {
-            held = -1;
-            if (drawn != null) draw(drawn);
+        if (holding()) {
+            held = side.held = -1;
+            if (sky) view.grip = ReliefView.Grip.NONE;
+            if (under != null && drawn != null && !drawn.equals(under)) draw(drawn); else under = null;
+            return true;
+        }
+        if (sky && view.grip != ReliefView.Grip.NONE) {
+            view.grip = ReliefView.Grip.NONE;
+            if (pressed) clickRelief(event.x(), event.y());
+            pressed = false;
             return true;
         }
         boolean add = pressed && event.button() == 0;
@@ -314,13 +557,20 @@ public final class RouteScreen extends AtlasScreen {
         if (!add) return done;
         // Somebody's own mech under the cursor is chosen and not walked over.
         for (Piece p : pieces()) if (!p.id().equals(chosen) && Math.hypot(mapX(p.x()) - event.x(), mapY(p.z()) - event.y()) < NEAR) { choose(p); return true; }
-        if (route().stops().size() < Route.MOST) { int at = place(event.x(), event.y()); draw(route().add(at, stop(event.x(), event.y(), at))); }
+        if (route().stops().size() < Route.MOST) { int at = place(event.x(), event.y()); draw(route().add(at, stop(screenXToWorldX(event.x()), screenYToWorldZ(event.y()), at))); }
         return true;
     }
 
     /** The wheel over a stop lifts and lowers it: five blocks a notch, one with Ctrl held. */
     @Override public boolean mouseScrolled(double mouseX, double mouseY, double dx, double dy) {
-        if (sky && dy != 0 && piece() != null) {
+        if (relief() && dy != 0 && markerModal.getParent() == null && !holding()) {
+            updateMouse(mouseX, mouseY);
+            int on = piece() == null || !isMouseOverMap ? -1 : reliefOver(mouseX, mouseY);
+            if (on >= 0) { lift(on, high(route().stops().get(on)) + (int) Math.signum(dy) * (Minecraft.getInstance().hasControlDown() ? 1 : 5)); send(drawn, going()); return true; }
+            if (isMouseOverMap) return super.mouseScrolled(getGuiX() + bookWidth / 2.0, getGuiY() + bookHeight / 2.0, dx, dy);
+            return super.mouseScrolled(mouseX, mouseY, dx, dy);
+        }
+        if (sky && dy != 0 && piece() != null && !holding()) {
             int on = side.inside(mouseX, mouseY) ? side.over(mouseX) : over(mouseX, mouseY);
             if (on >= 0) { lift(on, high(route().stops().get(on)) + (int) Math.signum(dy) * (Minecraft.getInstance().hasControlDown() ? 1 : 5)); send(drawn, going()); return true; }
             if (side.inside(mouseX, mouseY)) return true;
@@ -458,7 +708,7 @@ public final class RouteScreen extends AtlasScreen {
         }
         void look() {
             Route r = route();
-            boolean on = name.equals("march") && going() || name.equals("patrol") && r.patrol();
+            boolean on = name.equals("march") && going() || name.equals("patrol") && r.patrol() || name.equals("land") && r.land() || name.equals("view") && relief();
             setSelected(on);
             setTitle(name.equals("pace") ? Component.translatable(word("pace"), r.pace()) : Component.translatable(word(name + (on ? ".on" : ""))));
             setClipped(name.equals("next") && pieces().size() < 2);

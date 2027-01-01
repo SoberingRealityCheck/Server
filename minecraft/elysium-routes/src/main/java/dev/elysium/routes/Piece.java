@@ -15,5 +15,7 @@ public record Piece(UUID id, String name, int legs, int x, int y, int z, int tur
 
     public static final int SHIP = -1;
 
+    /** Whether it has come to the end of its route, in the air or on the ground. */
+    public boolean done() { return doing() == March.State.ARRIVED || doing() == March.State.LANDING || doing() == March.State.LANDED || doing() == March.State.NO_GROUND; }
     public March.State doing() { return March.State.values()[Math.floorMod(state, March.State.values().length)]; }
 }

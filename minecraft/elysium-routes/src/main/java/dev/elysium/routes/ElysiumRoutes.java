@@ -2,6 +2,7 @@ package dev.elysium.routes;
 
 import java.util.Set;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -48,6 +49,7 @@ public final class ElysiumRoutes implements ModInitializer {
             if (!player.mayBuild() || !level.isLoaded(o.table()) || WarTableEntity.place(level, o.table()).distanceToSqr(player.position()) > 16 * 16) return;
             if (level.getBlockEntity(o.table()) instanceof WarTableEntity table) table.order(level, o);
         });
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> Navigator.forget());
         ServerTickEvents.END_LEVEL_TICK.register(level -> Navigator.of(level).tick());
     }
 

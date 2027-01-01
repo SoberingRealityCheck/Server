@@ -46,6 +46,8 @@ public final class RouteFilm implements ClientModInitializer {
         MouseButtonEvent e = new MouseButtonEvent(x, y, new MouseButtonInfo(button, 0));
         s.mouseMoved(x, y); s.mouseClicked(e, false); s.mouseReleased(e);
     }
+    /** What Ctrl+Z does. */
+    void back(Minecraft mc) { RouteScreen.undoes(mc.gui.screen()); }
     Piece piece(Minecraft mc) { return mc.level.getBlockEntity(table) instanceof WarTableEntity e && !e.pieces().isEmpty() ? e.pieces().getFirst() : null; }
 
     void tick(Minecraft mc) {
@@ -91,8 +93,10 @@ public final class RouteFilm implements ClientModInitializer {
             if (t == 298) mouse(mc, cx + 190 * px, cy + 90 * px, 0);
             if (t == 306) mouse(mc, cx - 30 * px, cy + 95 * px, 0);
             if (t == 322) { check("four clicks, four stops", piece(mc).route().stops().size() == 4, piece(mc).route()); mouse(mc, cx + 190 * px, cy + 90 * px, 1); }
-            if (t == 336) { check("a right click takes one out", piece(mc).route().stops().size() == 3, piece(mc).route()); from = new Vec3(piece(mc).x(), 0, piece(mc).z()); mouse(mc, s.bookX() + 24 + 9, s.bookY() - 13 + 9, 0); }
-            if (t == 340) s.mouseMoved(0, 0);
+            if (t == 350) { check("a right click takes one out", piece(mc).route().stops().size() == 3, piece(mc).route()); from = new Vec3(piece(mc).x(), 0, piece(mc).z()); mouse(mc, s.bookX() + 24 + 9, s.bookY() - 13 + 9, 0); }
+            if (t == 324) back(mc);
+            if (t == 336) { check("Ctrl+Z brings it back", piece(mc).route().stops().size() == 4, piece(mc).route()); mouse(mc, cx + 190 * px, cy + 90 * px, 1); }
+            if (t == 354) s.mouseMoved(0, 0);
             if (t == 480) { check("it set off", piece(mc).doing() == March.State.WALKING, piece(mc)); shot(mc, "3-route"); s.onClose(); }
         }
         if (t == 481) { mc.player.getAbilities().flying = true; mc.player.onUpdateAbilities(); }
@@ -106,10 +110,13 @@ public final class RouteFilm implements ClientModInitializer {
         if (t == 520) shot(mc, "4-table-marching");
         if (t == 522) { Piece p = piece(mc); cmd(server, String.format("tp @a %d %d %d facing %d %d %d", home.getX() - 12, home.getY() + 16, home.getZ() - 16, p.x(), home.getY(), p.z())); }
         if (t == 540) shot(mc, "5-on-its-way");
-        if (t > 540 && t % 60 == 0) say("t=" + t + " " + piece(mc).doing() + " " + (piece(mc).x() - home.getX()) + ", " + (piece(mc).z() - home.getZ()) + " next " + piece(mc).next());
-        if (t > 540 && piece(mc).doing() == March.State.ARRIVED || t == Integer.getInteger("film.end", 1160)) { Piece p = piece(mc); Route.Stop l = p.route().stops().getLast(); check("it passes its first stop, or arrives", p.next() > 0, p); cmd(server, String.format("tp @a %.1f %.1f %.1f 0 72", home.getX() + 0.5, home.getY() + 1.4, home.getZ() - 6.9)); t = 5000; }
+        if (t > 540 && t < 5000 && t % 60 == 0) say("t=" + t + " " + piece(mc).doing() + " " + (piece(mc).x() - home.getX()) + ", " + (piece(mc).z() - home.getZ()) + " next " + piece(mc).next());
+        if (t > 540 && t < 5000 && piece(mc).doing() == March.State.ARRIVED || t == Integer.getInteger("film.end", 1160)) { Piece p = piece(mc); Route.Stop l = p.route().stops().getLast(); check("it passes its first stop, or arrives", p.next() > 0, p); cmd(server, String.format("tp @a %.1f %.1f %.1f 0 72", home.getX() + 0.5, home.getY() + 1.4, home.getZ() - 6.9)); t = 5000; }
         if (t == 5001) { mc.player.getAbilities().flying = true; mc.player.onUpdateAbilities(); }
         if (t == 5050) shot(mc, "6-table-arrived");
-        if (t == 5055) { say("RESULT " + (good ? "PASS" : "FAIL")); mc.stop(); }
+        if (t == 5052) mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(table), Direction.UP, table, false));
+        if (t == 5060) { check("it opens again", mc.gui.screen() instanceof RouteScreen, mc.gui.screen()); cmd(server, String.format("setblock %d %d %d air", table.getX(), table.getY(), table.getZ())); }
+        if (t == 5075) check("it is put away with its table", mc.gui.screen() == null, mc.gui.screen());
+        if (t == 5080) { say("RESULT " + (good ? "PASS" : "FAIL")); mc.stop(); }
     }
 }
