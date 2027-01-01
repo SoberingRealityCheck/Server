@@ -130,8 +130,11 @@ public final class Kingdom {
             pile.live(x, y, z, standing(k < weights[0] ? "fighter" : k < weights[0] + weights[1] ? "archer" : "captain"));
         }
     }
-    /** Who holds a ruin on its land. Where the kingdom lives on, that is raiders from next door, or nobody's dead: null. */
-    static Kingdom holder(Kingdom whose, Kingdom rival) { return whose == null || !whose.lives ? whose : rival != null && !rival.lives ? rival : null; }
+    /**
+     * Who holds a ruin on its land. Where the kingdom lives on, that is raiders from next door: from whoever else claims the land,
+     * or, where they live on too, from the fallen kingdom its data names.
+     */
+    static Kingdom holder(Kingdom whose, Kingdom rival) { return whose == null || !whose.lives ? whose : rival != null && !rival.lives ? rival : named(whose.data.get("raiders").getAsString()); }
 
     /** Its guards in place of the nameless dead. @param archers whether most of them shoot */
     void guards(Masonry pile, RandomSource r, int x, int y, int z, boolean archers) {

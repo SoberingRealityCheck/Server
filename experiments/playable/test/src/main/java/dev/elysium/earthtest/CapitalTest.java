@@ -163,12 +163,14 @@ public final class CapitalTest extends GearTest {
             section("the water", () -> {
                 // Whatever was going to run has done so after a minute.
                 Set<BlockPos> running = new HashSet<>();
-                int[] still = {0};
+                int[] still = {0}, late = {0};
                 for (int i = -5; i <= 5; i++) for (int k = -5; k <= 5; k++) {
                     if (Math.hypot(i, k) > 6.4) continue;
                     BlockPos at = middle.offset(56 * i, 12, 56 * k);
                     goTo(at);
                     ticks(i % 5 == 0 && k == 0 ? 200 : 40);
+                    // What has not arrived reads as dry.
+                    if (!until(600, () -> { for (int x = -24; x <= 24; x += 16) for (int z = -24; z <= 24; z += 16) for (int y = -40; y < 60; y += 16) if (!cubes().isLoaded(at.offset(x, y - 12, z))) return false; return true; })) late[0]++;
                     on(() -> { for (int x = -28; x < 28; x++) for (int z = -28; z < 28; z++) for (int y = -40; y < 60; y++) {
                         BlockPos q = at.offset(x, y - 12, z);
                         var f = level().getFluidState(q);
@@ -176,6 +178,7 @@ public final class CapitalTest extends GearTest {
                         if (f.isSource()) still[0]++; else running.add(q.immutable());
                     } return null; });
                 }
+                check("all of it arrived", late[0] == 0, late[0]);
                 check("pools and streams are full", still[0] > 500, still[0]);
                 check("and little of it runs", running.size() < 400, running.size() + " " + running.stream().limit(12).map(q -> q.subtract(middle).toShortString()).toList());
             });
