@@ -162,18 +162,21 @@ public final class Navigator {
         if (all == null) return;
         for (ServerSubLevel s : all.getAllSubLevels()) {
             BlockPos core = s.getPlot().getCenterBlock();
-            if (core != null && level.getBlockEntity(core) instanceof ConnectorEntity e && e.walking()) mechs.put(e.name(), new Mech(e, s));
+            if (core != null && level.getBlockEntity(core) instanceof ConnectorEntity e && e.walking()) { mechs.put(e.name(), new Mech(e, s)); gone(s); }
             else if (ElysiumRoutes.AIR) ship(s);
         }
         ships.values().removeIf(s -> !s.there());
     }
+
+    /** It has no controls any more, or has legs now: nothing may hold it in the world in an airship's name. */
+    private void gone(ServerSubLevel s) { Ship was = ships.remove(s.getUniqueId()); if (was != null) was.drop(this); }
 
     private void ship(ServerSubLevel s) {
         Ship was = ships.get(s.getUniqueId());
         // What is built aboard is looked over now and then.
         if (was != null && was.body == s && (level.getGameTime() / LOOK + s.getRuntimeId()) % 10 != 0) return;
         Helm now = Helm.of(level, s);
-        if (now == null) ships.remove(s.getUniqueId());
+        if (now == null) gone(s);
         else if (was == null || was.body != s) ships.put(s.getUniqueId(), new Ship(level, s, now));
         else if (!was.helm.same(now)) { was.helm = now; Lessons.of(level).all.remove(s.getUniqueId()); }
     }
@@ -300,7 +303,7 @@ public final class Navigator {
 
     private void plan(Mind mind, Vector3d at, long now) {
         int pad = Trail.REACH + 12;
-        if (!mind.ground.read(level, (int) at.x - pad, (int) at.z - pad, (int) at.x + pad, (int) at.z + pad, 8)) return;
+        if (!mind.ground.read(level, (int) at.x - pad, (int) at.z - pad, (int) at.x + pad, (int) at.z + pad, (int) at.y, 8)) return;
         mind.ground.trim((int) at.x, (int) at.z, 2 * pad);
         mind.planned = now;
         mind.snags.removeIf(s -> s.until < now);

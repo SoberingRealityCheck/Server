@@ -23,6 +23,7 @@ import java.util.function.Consumer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -134,7 +135,9 @@ public final class RouteScreen extends AtlasScreen {
 
     // ---- the hologram
 
-    private boolean relief() { return sky && ReliefView.on; }
+    /** The page can be turned to another dimension's map. There is no route on that, and none can be drawn. */
+    private boolean here() { return dim() == table.getLevel().dimension(); }
+    private boolean relief() { return sky && ReliefView.on && here(); }
     /** It was Relief before a marker was asked for, and will be again. */
     private boolean back;
     private void relief(boolean on) {
@@ -390,8 +393,12 @@ public final class RouteScreen extends AtlasScreen {
         g.pose().pushMatrix();
         g.pose().translate(-getGuiX(), -getGuiY());
         Piece mine = piece();
-        // Light needs the dark: the paper is dimmed under it.
-        if (sky) g.fill(getGuiX(), getGuiY(), getGuiX() + bookWidth, getGuiY() + bookHeight, 0xB4000000 | Glow.DARK);
+        // Light needs the dark: behind the glass the map is its own negative, pale lines on slate.
+        if (sky) {
+            g.fill(RenderPipelines.GUI_INVERT, getGuiX(), getGuiY(), getGuiX() + bookWidth, getGuiY() + bookHeight, -1);
+            g.fill(getGuiX(), getGuiY(), getGuiX() + bookWidth, getGuiY() + bookHeight, 0x8C14302F);
+        }
+        if (!here()) { g.pose().popMatrix(); return; }
         for (Piece p : pieces()) if (p != mine) route(g, p, p.route(), 0.4f);
         if (mine != null) route(g, mine, route(), 1);
         for (Piece p : pieces()) {
@@ -486,7 +493,8 @@ public final class RouteScreen extends AtlasScreen {
             for (int n = next + 1; n < r.stops().size(); n++) left += Math.hypot(r.stops().get(n).x() - r.stops().get(n - 1).x(), r.stops().get(n).z() - r.stops().get(n - 1).z());
             say = Component.translatable("gui.elysium_routes.state." + (sky && (p.doing() == March.State.ARRIVED || p.doing() == March.State.BLOCKED) ? "sky." : "") + p.doing().name().toLowerCase(java.util.Locale.ROOT), title(p), next + 1, r.stops().size(), km(left));
         }
-        if (p != null && !holding() && over) {
+        if (!here()) say = Component.translatable("gui.elysium_routes.elsewhere");
+        else if (p != null && !holding() && over) {
             if (flat ? over(mouseX, mouseY) >= 0 : reliefOver(mouseX, mouseY) >= 0) say = Component.translatable(flat ? word("stop") : word(onFoot ? "move" : "lift"));
         }
         Frames.say(g, font, sky, say, getGuiX() + bookWidth / 2, getGuiY() + bookHeight - AtlasRenderer.MAP_BORDER_HEIGHT - 14, mapWidth - 16);
@@ -548,7 +556,7 @@ public final class RouteScreen extends AtlasScreen {
     @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubled) {
         updateMouse(event.x(), event.y());
         if (relief() && isMouseOverMap && markerModal.getParent() == null && event.button() <= 2) return pressRelief(event, doubled);
-        boolean free = isMouseOverMap && markerModal.getParent() == null && state.is(NORMAL) && piece() != null && !Minecraft.getInstance().hasShiftDown();
+        boolean free = here() && isMouseOverMap && markerModal.getParent() == null && state.is(NORMAL) && piece() != null && !Minecraft.getInstance().hasShiftDown();
         if (sky && free && event.button() == 0 && side.press(event.x(), event.y())) return true;
         int on = free ? over(event.x(), event.y()) : -1;
         if (on >= 0 && event.button() == 1) { draw(route().drop(on)); return true; }
@@ -604,7 +612,7 @@ public final class RouteScreen extends AtlasScreen {
             if (isMouseOverMap) return super.mouseScrolled(getGuiX() + bookWidth / 2.0, getGuiY() + bookHeight / 2.0, dx, dy);
             return super.mouseScrolled(mouseX, mouseY, dx, dy);
         }
-        if (sky && dy != 0 && piece() != null && !holding()) {
+        if (sky && here() && dy != 0 && piece() != null && !holding()) {
             int on = side.inside(mouseX, mouseY) ? side.over(mouseX) : over(mouseX, mouseY);
             if (on >= 0) { lift(on, high(route().stops().get(on)) + (int) Math.signum(dy) * (Minecraft.getInstance().hasControlDown() ? 1 : 5)); send(drawn, going()); return true; }
             if (side.inside(mouseX, mouseY)) return true;

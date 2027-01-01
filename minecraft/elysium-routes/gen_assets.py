@@ -60,8 +60,10 @@ put(f"assets/{ID}/lang/en_us.json", {
     f"gui.{ID}.state.learning": "%1$s: trying out its levers, to learn what they do", f"gui.{ID}.state.climbing": "%1$s: climbing, then on to stop %2$s of %3$s",
     f"gui.{ID}.sky.land": "At the last stop: hover", f"gui.{ID}.sky.land.on": "At the last stop: land",
     f"gui.{ID}.sky.view": "Relief view", f"gui.{ID}.sky.view.on": "Map view", f"gui.{ID}.sky.lift": "Drag up or down to set its height, right-click to take it out", f"gui.{ID}.sky.move": "Drag to move it, right-click to take it out",
+    f"gui.{ID}.elsewhere": "The map of another dimension: no route can be drawn here",
     f"gui.{ID}.sky.stop": "Drag to move it, turn the wheel to lift it, right-click to take it out",
     f"gui.{ID}.state.sky.blocked": "%1$s: gets no further. No power, too heavy, or caught on something?", f"gui.{ID}.state.sky.arrived": "%1$s: hovering at its last stop",
     f"gui.{ID}.state.landing": "%1$s: coming down at its last stop", f"gui.{ID}.state.landed": "%1$s: landed", f"gui.{ID}.state.no_ground": "%1$s: no flat, dry ground below, so it hovers at its last stop",
+    f"gui.{ID}.state.drifting": "%1$s: can't stop, something aboard keeps pushing it, so it circles",
     f"gui.{ID}.state.no_helm": "%1$s: no lever or wheel aboard both pushes and turns it",
     f"gui.{ID}.state.lost": "%1$s: not where it was last seen. Taken apart? Clear its route to forget it", f"gui.{ID}.stop": "Drag to move it, right-click to take it out"})

@@ -47,6 +47,11 @@ final class Ship {
 
     /** In the middle, and as high as the keel. */
     Vector3d at() { var p = body.logicalPose().position(); return new Vector3d(p.x(), body.boundingBox().minY(), p.z()); }
+    /** Where it was told to stay, and for how long it has been sliding away from there. In steps of five ticks. */
+    private static final int SLIDES = 80;
+    private double spotX, spotZ;
+    private int slides;
+
     Vector3d fore() { return helm.fore(); }
     boolean there() { return !body.isRemoved(); }
 
@@ -73,6 +78,7 @@ final class Ship {
             down = false;
         }
         waiting = !room;
+        if (!hover) { slides = 0; spotX = at.x; spotZ = at.z; }
         if (room && !ticket) { nav.keep(body, true); ticket = true; }
         if (room && now - held > 40) { held = now; nav.hold(BlockPos.containing(at.x, at.y, at.z)); }
 
@@ -129,13 +135,16 @@ final class Ship {
             double[] under = under();
             if (down) {
                 // Flat and dry, or it stays up there.
-                boolean fit = under != null && under[2] == 0 && under[1] - under[0] <= 3 && at.y > under[1] - 2;
+                boolean fit = slides < SLIDES && under != null && under[2] == 0 && under[1] - under[0] <= 3 && at.y > under[1] - 2;
                 march.state = fit ? March.State.LANDING : March.State.NO_GROUND;
                 if (fit) march.high = under[1] - 1;
             }
             // Down already, or never gone up: no need to burn on.
             stands = under != null && at.y - under[1] < 1 && at.y > under[1] - 2 && v.y > -0.15 && v.y < 0.15 && march.high < at.y + 1 ? stands + 1 : 0;
             if (stands > 8) { stands = 0; helm.off(); march.high = Double.NaN; drop(nav); return true; }
+            // A screw that no lever reaches any more never stops. Left alone it would sail on for ever: it circles over the spot instead.
+            slides = Math.clamp(slides + (Math.abs(speed) > 1 ? 1 : -1), 0, 2 * SLIDES);
+            if (slides >= SLIDES) { err = err(spotX - at.x, spotZ - at.z, f); if (room) march.state = March.State.DRIFTING; }
             if (Math.abs(speed) > 0.5) push = -Math.signum(speed) * strong * Math.min(1, Math.abs(speed) / 3);
         }
 
@@ -145,7 +154,7 @@ final class Ship {
         push *= Math.clamp((LEAN - Math.max(Math.abs(lean), Math.abs(soon))) / (LEAN / 2), 0, 1);
         double mass = helm.mass(), spin = body.latestAngularVelocity.y;
         double inertia = body.getMassTracker().getInertiaTensor().m11();
-        double turn = hover ? -2 * inertia * spin : inertia * (helm.spins ? 1.5 : 0.5) * (Math.clamp(0.5 * err, -0.35, 0.35) - spin);
+        double turn = hover && slides < SLIDES ? -2 * inertia * spin : inertia * (helm.spins ? 1.5 : 0.5) * (Math.clamp(0.5 * err, -0.35, 0.35) - spin);
         boolean burners = now % 20 == 0;
         double rise = Math.clamp(0.22 * (march.high - at.y), down ? -1.2 : -CLIMB, CLIMB), off = rise - v.y, weight = helm.weight();
         double lift = 0;
@@ -179,19 +188,34 @@ final class Ship {
         return new double[]{lo, hi, bad};
     }
 
-    private void drop(Navigator nav) { if (ticket) nav.keep(body, false); ticket = false; }
+    void drop(Navigator nav) { if (ticket) nav.keep(body, false); ticket = false; }
 
     // ---- the land below
 
     /** The top of what stands at a place: blocks that are loaded, and otherwise what the 1:1 world knows of its land. */
     private double land(int x, int z) {
         if (level.hasChunk(x >> 4, z >> 4)) {
+            if (level.dimensionType().hasCeiling()) return floor(x, z);
             int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
             BlockPos on = new BlockPos(x, y - 1, z);
             if (level.isLoaded(on) && !level.getBlockState(on).isAir()) return y;
         }
         return Double.NaN;
     }
+
+    /** Under a roof, as in the Nether, the top of everything says nothing: what counts is the ground below the keel, or the top of what stands in the way of it. */
+    private double floor(int x, int z) {
+        int keel = (int) Math.floor(body.boundingBox().minY()), least = level.getMinY(), most = level.getMaxY();
+        BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos(x, Math.clamp(keel, least, most), z);
+        if (!level.isLoaded(at)) return Double.NaN;
+        if (empty(at)) {
+            while (at.getY() > least && empty(at)) at.move(0, -1, 0);
+            return empty(at) ? Double.NaN : at.getY() + 1;
+        }
+        while (at.getY() < most && !empty(at)) at.move(0, 1, 0);
+        return at.getY();
+    }
+    private boolean empty(BlockPos at) { var s = level.getBlockState(at); return !s.blocksMotion() && s.getFluidState().isEmpty(); }
 
     private double top(Vector3d at, double ux, double uz, double d, double half) {
         double top = Double.NaN;

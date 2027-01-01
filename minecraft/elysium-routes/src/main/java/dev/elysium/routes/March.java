@@ -6,7 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 /** A walker's orders and how far it has got with them. Saved, so that it goes on after a restart. */
 public final class March {
     /** What a table says of a walker. */
-    public enum State { HALTED, WALKING, SEARCHING, BLOCKED, ARRIVED, PILOTED, PARKED, WAITING, LOST, LEARNING, CLIMBING, NO_HELM, LANDING, LANDED, NO_GROUND }
+    public enum State { HALTED, WALKING, SEARCHING, BLOCKED, ARRIVED, PILOTED, PARKED, WAITING, LOST, LEARNING, CLIMBING, NO_HELM, LANDING, LANDED, NO_GROUND, DRIFTING }
 
     static final Codec<March> CODEC = RecordCodecBuilder.create(i -> i.group(Route.CODEC.fieldOf("route").forGetter(m -> m.route), Codec.INT.fieldOf("next").forGetter(m -> m.next),
             Codec.BOOL.fieldOf("going").forGetter(m -> m.going), Codec.BOOL.optionalFieldOf("arrived", false).forGetter(m -> m.arrived),

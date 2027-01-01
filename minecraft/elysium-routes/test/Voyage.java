@@ -17,16 +17,18 @@ import net.minecraft.world.level.block.state.properties.*;
 
 /** Airships on routes side by side, each with a height for every stop. Orders go through a sky table. Nobody is near. */
 public final class Voyage implements ModInitializer {
-    static final int TOP = -60, SAVE = Integer.getInteger("trial.save", 0);
+    static final int TOP = Integer.getInteger("trial.top", -60), SAVE = Integer.getInteger("trial.save", 0);
     /** @param stops x, z and height over the ground */
-    record Case(String name, int x, int seconds, int pace, int[][] stops) { boolean land() { return want() == March.State.LANDED || want() == March.State.NO_GROUND; } March.State want() { return switch (name) { case "lands" -> March.State.LANDED; case "pond" -> March.State.NO_GROUND; case "stuck" -> March.State.BLOCKED; default -> March.State.ARRIVED; }; } }
+    record Case(String name, int x, int seconds, int pace, int[][] stops) { boolean land() { return want() == March.State.LANDED || want() == March.State.NO_GROUND; } March.State want() { return switch (name) { case "lands" -> March.State.LANDED; case "pond" -> March.State.NO_GROUND; case "stuck" -> March.State.BLOCKED; case "burnt" -> March.State.BLOCKED; case "hurt" -> March.State.DRIFTING; default -> March.State.ARRIVED; }; } }
     static final List<Case> CASES = java.util.stream.Stream.of(
             new Case("heights", 0, Integer.getInteger("trial.seconds", 330), 4, new int[][]{{0, 130, 40}, {80, 170, 90}, {90, 60, 30}}),
             new Case("ridge", 400, 220, 4, new int[][]{{0, 200, 20}}),
             new Case("rudder", 800, Integer.getInteger("trial.seconds", 330), 4, new int[][]{{0, 150, 40}, {90, 190, 60}}),
             new Case("aboard", 1200, 200, 3, new int[][]{{-60, 100, 30}}),
             new Case("lands", 1600, 240, 4, new int[][]{{0, 90, 25}}), new Case("pond", 2000, 200, 4, new int[][]{{0, 90, 25}}), // told to come down, the second over water
-            new Case("stuck", 2400, 200, 4, new int[][]{{0, 90, 25}})) // under a roof
+            new Case("stuck", 2400, 200, 4, new int[][]{{0, 90, 25}}), // under a roof
+            new Case("hurt", 2800, 330, 4, new int[][]{{0, 160, 40}}), // loses the lever of one of its two screws on the way
+            new Case("burnt", 3200, 200, 4, new int[][]{{0, 160, 40}})) // loses its burner
             .filter(c -> c.name.matches(System.getProperty("trial.only", ".*"))).toList();
 
     static void say(String s) { System.out.println("[trial] " + s); }
@@ -64,12 +66,13 @@ public final class Voyage implements ModInitializer {
     final Map<Case, UUID> ships = new LinkedHashMap<>();
     final Map<Case, String> ends = new LinkedHashMap<>();
     final Map<Case, Integer> passed = new HashMap<>();
+    final Set<Case> harmed = new HashSet<>();
     final Map<Case, double[]> low = new HashMap<>();
-    String seen; int tick; boolean good = true; long busy, most, sum;
+    String seen; int tick; double far; boolean good = true; long busy, most, sum;
 
     @Override public void onInitialize() {
         ServerTickEvents.START_SERVER_TICK.register(s -> busy = System.nanoTime());
-        ServerTickEvents.END_SERVER_TICK.register(s -> { try { run(s.overworld()); } catch (Throwable t) { t.printStackTrace(); say("RESULT FAIL " + t); s.halt(false); } });
+        ServerTickEvents.END_SERVER_TICK.register(s -> { try { run(Boolean.getBoolean("trial.nether") ? s.getLevel(net.minecraft.world.level.Level.NETHER) : s.overworld()); } catch (Throwable t) { t.printStackTrace(); say("RESULT FAIL " + t); s.halt(false); } });
     }
     static BlockPos table(Case c) { return new BlockPos(c.x - 12, TOP, 0); }
     static void hold(ServerLevel w, Case c, boolean on) { for (int cx = (c.x - 32) >> 4; cx <= (c.x + 32) >> 4; cx++) for (int cz = -2; cz <= 2; cz++) w.setChunkForced(cx, cz, on); }
@@ -79,6 +82,8 @@ public final class Voyage implements ModInitializer {
         if (tick == 200) w.getServer().tickRateManager().requestGameToSprint(20000);
         if (SAVE == 2 && tick == 1) for (Case c : CASES) ships.put(c, null);
         if (SAVE != 2 && tick == 1) for (Case c : CASES) hold(w, c, true);
+        // In the Nether: a hall cut out of the rock, with a floor of stone and the roof of the world far above.
+        if (Boolean.getBoolean("trial.nether") && tick == 15) for (Case c : CASES) for (BlockPos p : BlockPos.betweenClosed(c.x - 24, TOP - 1, -30, c.x + 24, TOP + 50, 125)) w.setBlock(p, p.getY() < TOP ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
         if (SAVE != 2 && tick == 20) for (Case c : CASES) {
             hulls.put(c, build(w, new BlockPos(c.x, TOP, 0), c.name.equals("rudder"), c.name.equals("aboard")));
             w.setBlock(table(c), ElysiumRoutes.SKY_TABLE.defaultBlockState(), 3);
@@ -113,10 +118,18 @@ public final class Voyage implements ModInitializer {
             if (Boolean.getBoolean("trial.talk") && tick % 40 == 0) say(String.format("%-7s t=%d %s", c.name, tick / 20, p == null ? "gone" : String.format("%s to %d x=%d z=%d y=%d facing %d", p.doing(), p.next(), p.x() - c.x, p.z(), p.y() - TOP, p.turned())));
             if (Boolean.getBoolean("trial.feel") && tick % 80 == 0) say("    " + Navigator.of(w).report());
             if (p == null) continue;
+            if ((c.name.equals("hurt") || c.name.equals("burnt")) && p.z() > 30 && harmed.add(c)) for (ServerSubLevel s : SubLevelContainer.getContainer(w).getAllSubLevels()) if (s.getUniqueId().equals(ships.get(c))) {
+                String id = c.name.equals("hurt") ? "throttle_lever" : "adjustable_burner";
+                BlockPos at = null;
+                for (var h : s.getPlot().getLoadedChunks()) for (var e : h.getChunk().getBlockEntities().values()) if (BuiltInRegistries.BLOCK.getKey(e.getBlockState().getBlock()).getPath().equals(id) && (at == null || e.getBlockPos().getY() > at.getY())) at = e.getBlockPos();
+                say(c.name + " loses its " + id + " " + w.setBlock(at, Blocks.AIR.defaultBlockState(), 3));
+            }
             if (c.want() != March.State.ARRIVED) {
                 if (p.doing() != c.want() && tick <= 85 + c.seconds * 20) continue;
                 int high = p.y() - TOP;
                 boolean ok = p.doing() == c.want() && (c.name.equals("lands") ? Math.abs(high) <= 1 && Navigator.of(w).report().contains("aloft") : !c.name.equals("pond") || high > 15);
+                // It may not sail off: a minute later it must still be about.
+                if (c.name.equals("hurt") && ok) { if (low.putIfAbsent(c, new double[]{tick}) == null || tick - low.get(c)[0] < 2400) { far = Math.max(far, Math.hypot(p.x() - c.x, p.z() - 160)); continue; } ok = far < 120; say("hurt went " + (int) far + " from its stop"); }
                 good &= ok;
                 say((ok ? "ok   " : "FAIL ") + c.name + " " + p.doing() + " after " + tick / 20 + " s at " + (p.x() - c.x) + ", " + p.z() + " height " + high);
                 ends.put(c, "there");

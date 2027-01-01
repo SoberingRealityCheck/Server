@@ -19,7 +19,7 @@ final class Ground {
     private final Long2ObjectOpenHashMap<Plot> plots = new Long2ObjectOpenHashMap<>();
 
     /** Reads up to {@code most} chunks of a square that are missing or out of date. True once it is whole. */
-    boolean read(ServerLevel level, int x0, int z0, int x1, int z1, int most) {
+    boolean read(ServerLevel level, int x0, int z0, int x1, int z1, int y, int most) {
         long now = level.getGameTime();
         boolean whole = true;
         for (int cx = x0 >> 4; cx <= x1 >> 4; cx++) for (int cz = z0 >> 4; cz <= z1 >> 4; cz++) {
@@ -27,7 +27,7 @@ final class Ground {
             Plot old = plots.get(key);
             if (old != null && now - old.read < STANDS) continue;
             if (most-- <= 0) { whole = false; continue; }
-            plots.put(key, plot(level, cx, cz, now));
+            plots.put(key, plot(level, cx, cz, y, now));
         }
         return whole;
     }
@@ -40,18 +40,28 @@ final class Ground {
     /** A view that no other thread changes. */
     Long2ObjectOpenHashMap<Plot> copy() { return plots.clone(); }
 
-    private static Plot plot(ServerLevel level, int cx, int cz, long now) {
+    /** Under a roof, as in the Nether, the highest block is the roof. The ground is what lies below the walker, or the top of what stands as high as it does. */
+    private static int under(ServerLevel level, BlockPos.MutableBlockPos at, int x, int from, int z) {
+        int least = level.getMinY(), most = level.getMaxY();
+        at.set(x, Math.clamp(from, least, most), z);
+        if (open(level, at)) { while (at.getY() > least && open(level, at)) at.move(0, -1, 0); return at.getY() + 1; }
+        while (at.getY() < most && !open(level, at)) at.move(0, 1, 0);
+        return at.getY();
+    }
+    private static boolean open(ServerLevel level, BlockPos at) { var s = level.getBlockState(at); return !s.blocksMotion() && s.getFluidState().isEmpty(); }
+
+    private static Plot plot(ServerLevel level, int cx, int cz, int from, long now) {
         short[] top = new short[256], canopy = new short[256];
         byte[] water = new byte[256];
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
-        boolean here = level.hasChunk(cx, cz);
+        boolean here = level.hasChunk(cx, cz), roofed = level.dimensionType().hasCeiling();
         for (int i = 0; i < 256; i++) {
             int x = (cx << 4) + (i & 15), z = (cz << 4) + (i >> 4);
             if (!here) { top[i] = canopy[i] = UNKNOWN; continue; }
-            int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            int y = roofed ? under(level, at, x, from, z) : level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
             // Not every cube of a loaded chunk is there in the 1:1 world.
             if (!level.isLoaded(at.set(x, y - 1, z)) || level.getBlockState(at).isAir()) { top[i] = canopy[i] = UNKNOWN; continue; }
-            canopy[i] = (short) level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
+            canopy[i] = (short) (roofed ? y : level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z));
             int deep = 0;
             while (deep < 24) {
                 FluidState wet = level.getFluidState(at.set(x, y - 1 - deep, z));
