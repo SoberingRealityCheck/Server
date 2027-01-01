@@ -218,6 +218,9 @@ public abstract class SurfaceGenerator implements CubeGenerator {
     /** Whether a cube column whose highest ground is {@code maxGround} is mountainous enough for emeralds. */
     protected abstract boolean emeralds(int maxGround);
 
+    /** How much a column with its ground at {@code ground} belongs to the top of a mountain: 0 for plains, valleys and lower slopes, up to 1. */
+    protected double peak(int x, int z, int ground) { return emeralds(ground) ? 1 : 0; }
+
     /** Whether giant sequoia groves may be near a column; their trees stand far taller than any other. */
     protected boolean giants(int x, int z) { return false; }
 

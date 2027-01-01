@@ -1233,6 +1233,42 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
 
     @Override protected int shoreLevel() { return land.sea; }
     @Override protected boolean emeralds(int maxGround) { return maxGround > 2200; }
+
+    /**
+     * Mountains are told by the lowest and highest land within some 3 km, not by height over the sea: one has to rise 150 blocks
+     * to count a little and 400 to count in full, and its top begins a bit over half way up.
+     */
+    private static final int RISE_NODE = 1024, RISE_REACH = 3072, RISE_STEP = 256, RISE_LEVEL = 6;
+    private final java.util.concurrent.ConcurrentHashMap<Long, int[]> rises = new java.util.concurrent.ConcurrentHashMap<>();
+
+    @Override protected double peak(int x, int z, int ground) {
+        int nx = Math.floorDiv(x, RISE_NODE), nz = Math.floorDiv(z, RISE_NODE);
+        double tx = (x - nx * RISE_NODE) / (double) RISE_NODE, tz = (z - nz * RISE_NODE) / (double) RISE_NODE;
+        int[] a = rise(nx, nz), b = rise(nx + 1, nz), c = rise(nx, nz + 1), d = rise(nx + 1, nz + 1);
+        double foot = net.minecraft.util.Mth.lerp2(tx, tz, a[0], b[0], c[0], d[0]), top = net.minecraft.util.Mth.lerp2(tx, tz, a[1], b[1], c[1], d[1]);
+        double up = ground - foot;
+        if (up <= 150) return 0;
+        return step(up, 150, 400) * step(up / Math.max(top - foot, up), 0.55, 0.88);
+    }
+    private static double step(double v, double from, double to) { return net.minecraft.util.Mth.smoothstep(Math.clamp((v - from) / (to - from), 0, 1)); }
+
+    /** The lowest and highest land or sea around a place, from the coarse map alone, so the same whatever players have visited. */
+    private int[] rise(int nx, int nz) {
+        long key = it.unimi.dsi.fastutil.HashCommon.mix(((long) nx << 32) | (nz & 0xFFFFFFFFL));
+        int[] kept = rises.get(key);
+        if (kept != null) return kept;
+        int low = Integer.MAX_VALUE, high = Integer.MIN_VALUE;
+        int[] at = new int[2];
+        for (int dz = -RISE_REACH; dz <= RISE_REACH; dz += RISE_STEP) for (int dx = -RISE_REACH; dx <= RISE_REACH; dx += RISE_STEP) {
+            farGround(RISE_LEVEL, nx * RISE_NODE + dx, nz * RISE_NODE + dz, at);
+            int y = Math.max(at[0], at[1]);
+            low = Math.min(low, y);
+            high = Math.max(high, y);
+        }
+        if (rises.size() > 16384) rises.clear();
+        rises.put(key, kept = new int[]{low, high});
+        return kept;
+    }
     @Override public int seaLevel() { return land.sea; }
     /** Denali is 6,190 m. */
     @Override public int highestGenerated() { return 6400; }
