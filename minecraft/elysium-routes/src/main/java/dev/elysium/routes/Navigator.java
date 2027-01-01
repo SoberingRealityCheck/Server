@@ -65,6 +65,11 @@ public final class Navigator {
             f.y = 0;
             return f.normalize();
         }
+        /** The heading it was told to keep. Its nose may turn aside for a moment to get round something, and steering against that would undo it. */
+        Vector3d heading() {
+            Direction d = core.getBlockState().getValue(ConnectorBlock.FACING);
+            return new Vector3d(d.getStepX(), 0, d.getStepZ()).rotateY(core.gait().yaw());
+        }
         boolean there() { return !core.isRemoved() && !body.isRemoved() && core.walking() && core.gait() != null; }
     }
 
@@ -349,7 +354,7 @@ public final class Navigator {
         // Never onto land that isn't there yet.
         if (!level.isLoaded(BlockPos.containing(way.x()[aim], at.y, way.z()[aim]))) { fresh(mind, at, now); mech.core.gait().steer(Gait.Drive.STILL); return false; }
 
-        Vector3d f = mech.fore();
+        Vector3d f = mech.heading();
         double turn = Math.atan2(dx * f.z - dz * f.x, dx * f.x + dz * f.z);
         mech.core.gait().steer(order(march, Math.abs(turn) > 1 ? 0 : Math.cos(turn), Math.clamp(1.6 * turn, -1, 1)));
 
