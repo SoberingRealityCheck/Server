@@ -16,7 +16,8 @@ The Field Guide: a book (craft: book + feather) that fills in as you play.
   Brackets mark what is being observed. A slip off the target, or lowering the glass for a moment, keeps the progress.
 - **Any creature of any mod** can be recorded, monsters too, and so can any plant block that is no region's species: crops,
   garden flowers, water weeds, corals. They are listed with the other plants or animals of the region they were first observed in, or in the chapter
-  "Elsewhere" for the sea, the End and other places without one. `unseen` in `text/creatures.yaml` names what is passed over.
+  "Everywhere" for monsters and others of no country (`Locals.everywhere`), which no region lists or counts, or "Elsewhere" for the
+  sea, the End and other places without one. `unseen` in `text/creatures.yaml` names what is passed over.
 - **World Alive's flat birds**, butterflies, cicadas, moths and geckos are particles that only the player's own game draws.
   `client/Critters.java` finds the one in the glass and tells the server, which checks that it could be there. World Alive
   has no interface for this, so it is read by name; if that fails, one warning is logged and the birds are passed over.

@@ -106,7 +106,7 @@ final class GuideScreen extends Screen {
         Progress progress = ElysiumGuideClient.progress();
         if (progress == null) return;
         int left = bx + 21, right = bx + bw / 2 + 11, top = by + 16;
-        Guide.Chapter c = chapter == Guide.ELSEWHERE ? elsewhere() : Guide.CHAPTERS.get(chapter);
+        Guide.Chapter c = chapter == Guide.ELSEWHERE || chapter == Guide.EVERYWHERE ? regionless(chapter) : Guide.CHAPTERS.get(chapter);
         if (chapter == WORKSHOP) workshop.draw(g, left, right, top, mx, my);
         else if (chapter == RECORDS) records(g, progress, left, right, top, mx, my);
         else if (c == null) contents(g, progress, left, right, top, mx, my);
@@ -197,18 +197,24 @@ final class GuideScreen extends Screen {
 
     // ---- what is recorded
 
-    /** Not a region: whatever was recorded where no chapter reaches, such as at sea or in another dimension. */
-    private static Guide.Chapter elsewhere() {
-        return new Guide.Chapter(Guide.ELSEWHERE, Component.translatable("elysium_guide.elsewhere").getString(),
-                Component.translatable("elysium_guide.elsewhere.text").getString(), List.of());
+    /** Not a region: the creatures found everywhere, or whatever was recorded where no chapter reaches, such as at sea. */
+    private static Guide.Chapter regionless(int which) {
+        String key = which == Guide.EVERYWHERE ? "elysium_guide.everywhere" : "elysium_guide.elsewhere";
+        return new Guide.Chapter(which, Component.translatable(key).getString(), Component.translatable(key + ".text").getString(), List.of());
     }
 
-    /** Animals and plants recorded in this region that are not on its own list. */
+    /** The chapter that a record stands in. */
+    private static int home(Guide.Species s, int eco) {
+        return Locals.everywhere(s, eco) ? Guide.EVERYWHERE : Guide.CHAPTERS.containsKey(eco) ? eco : Guide.ELSEWHERE;
+    }
+
+    /** What is recorded in this chapter without being on its own list. */
     private static List<Guide.Species> sightings(Progress p, Guide.Chapter c) {
         List<Guide.Species> out = new ArrayList<>();
         p.species().forEach((id, eco) -> {
-            boolean here = c.eco() == Guide.ELSEWHERE ? !Guide.CHAPTERS.containsKey(eco) : eco == c.eco();
-            if (here && c.species().stream().noneMatch(s -> s.id().equals(id))) out.add(species(id, eco));
+            if (c.species().stream().anyMatch(s -> s.id().equals(id))) return;
+            Guide.Species s = species(id, eco);
+            if (home(s, eco) == c.eco()) out.add(s);
         });
         out.sort(Comparator.comparing(Guide.Species::name));
         return out;
@@ -235,7 +241,7 @@ final class GuideScreen extends Screen {
     private static List<Guide.Chapter> chapters(Progress p) {
         List<Guide.Chapter> out = new ArrayList<>(Guide.CHAPTERS.values().stream().filter(c -> p.regions().contains(c.eco()))
                 .sorted(Comparator.comparing(Guide.Chapter::title)).toList());
-        if (!sightings(p, elsewhere()).isEmpty()) out.add(elsewhere());
+        for (int which : new int[]{Guide.EVERYWHERE, Guide.ELSEWHERE}) if (!sightings(p, regionless(which)).isEmpty()) out.add(regionless(which));
         return out;
     }
 
@@ -265,14 +271,17 @@ final class GuideScreen extends Screen {
             thumb(g, Photos.region(c.eco()), right + 1, ly + 2, 34, 17, Photos.REGION_W, Photos.REGION_H);
             if (listed(p, c).stream().anyMatch(s -> Unread.has(s.id()))) Pencil.dot(g, c.eco(), right + 33, ly, NEW);
             int x = right + 41, n = found(p, c, false) + found(p, c, true);
-            boolean there = c.eco() == ElysiumGuideClient.here(), elsewhere = c.eco() == Guide.ELSEWHERE;
+            boolean there = c.eco() == ElysiumGuideClient.here(), region = Guide.CHAPTERS.containsKey(c.eco());
             if (there) g.blit(RenderPipelines.GUI_TEXTURED, PLAYER, end - 9, ly + 2, 0, 0, 7, 8, 7, 8);
             fitted(g, c.title(), x, ly + 2, end - x - (there ? 11 : 0), over(right, ly, end - right, row, mx, my) ? HOVER : INK);
             // The line under the name is pressed as far as the region is known.
             String count = "" + listed(p, c).size();
             int line = end - x - font.width(count) - 5;
             g.text(font, count, end - font.width(count), ly + 11, SOFT, false);
-            if (elsewhere) continue;
+            if (!region) {
+                hint(g, c.eco() == Guide.EVERYWHERE ? "night" : "water", right + 10, ly + 2, 16, SOFT);
+                continue;
+            }
             Pencil.rule(g, c.eco(), x, ly + 13, line, FAINT);
             if (n > 0) Pencil.rule(g, c.eco(), x, ly + 13, Math.max(4, line * n / Math.max(1, c.species().size())), INK);
         }
@@ -321,7 +330,7 @@ final class GuideScreen extends Screen {
             Guide.Species s = all.get(i + from);
             int eco = p.species().get(s.id());
             entry(g, p, s, x, y + i * ROW, text - (all.size() > fit ? 7 : 0), mx, my, () -> {
-                chapter(Guide.CHAPTERS.containsKey(eco) ? eco : Guide.ELSEWHERE);
+                chapter(home(s, eco));
                 open(s);
                 fromRecords = true;
             });
