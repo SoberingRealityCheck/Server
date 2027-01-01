@@ -3,7 +3,8 @@
   "package": "dev.elysium.mounts.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": ["AbstractHorseMixin",
+    "HorseInventoryMenuMixin",
     "SableContextMixin"],
-  "client": ["CameraMixin", "EntityRendererMixin", "HorseRendererMixin", "HudMixin", "JumpableVehicleBarMixin"],
+  "client": ["CameraMixin", "EntityRendererMixin", "HorseInventoryScreenMixin", "HorseRendererMixin", "HudMixin", "JumpableVehicleBarMixin"],
   "injectors": {"defaultRequire": 1}
 }

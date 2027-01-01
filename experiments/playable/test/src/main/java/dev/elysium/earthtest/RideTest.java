@@ -1,5 +1,7 @@
 package dev.elysium.earthtest;
 
+import net.minecraft.core.BlockPos;
+
 /**
  * -Dearthtest.ride=name,x,z,dx,dz;... a player rides over new land at -Dearthtest.speed blocks a second (20) for
  * -Dearthtest.seconds (40), in a straight line along dx,dz. As on a client, it stands still while the land at its feet has not
@@ -126,7 +128,35 @@ public final class RideTest extends SurvivalTest {
             log(at[0] + ": " + state);
         }
         mapSync();
+        if (MOUNT) mount();
         check("still running", true, RIDES);
+    }
+
+    private static final boolean MOUNT = Boolean.getBoolean("earthtest.mount");
+
+    /** A horse whose rider's steps arrive late and together, 15 blocks at once, has to stay where the rider went. */
+    private void mount() {
+        run("gamerule player_movement_check false");
+        double[] moved = on(() -> {
+            BlockPos at = player.blockPosition().above(20);
+            for (int x = -3; x <= 20; x++) for (int z = -3; z <= 3; z++) level().setBlockAndUpdate(at.offset(x, -1, z), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+            player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            var horse = net.minecraft.world.entity.EntityTypes.HORSE.create(level(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+            horse.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
+            horse.setTamed(true);
+            horse.setItemSlot(net.minecraft.world.entity.EquipmentSlot.SADDLE, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SADDLE));
+            level().addFreshEntity(horse);
+            player.teleportTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+            player.startRiding(horse, true, true);
+            return new double[]{horse.getX(), horse.getY(), horse.getZ()};
+        });
+        ticks(20);
+        double went = on(() -> {
+            var horse = player.getRootVehicle();
+            player.connection.handleMoveVehicle(new net.minecraft.network.protocol.game.ServerboundMoveVehiclePacket(new net.minecraft.world.phys.Vec3(moved[0] + 15, horse.getY(), moved[2]), 0, 0, true));
+            return horse.getX() - moved[0];
+        });
+        check("a horse keeps the steps that arrive after a pause", went > 14, went + " blocks");
     }
 
     /** Joins the shared map as a client knowing nothing, then as one holding all of it. */

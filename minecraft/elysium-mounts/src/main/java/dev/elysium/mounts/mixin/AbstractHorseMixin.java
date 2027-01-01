@@ -12,7 +12,6 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.animal.equine.AbstractChestedHorse;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -32,7 +31,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(AbstractHorse.class)
 abstract class AbstractHorseMixin extends Animal {
     @Shadow protected SimpleContainer inventory;
-    @Shadow protected abstract void createInventory();
     @Shadow public abstract boolean isTamed();
 
     private AbstractHorseMixin(EntityType<? extends Animal> type, Level level) { super(type, level); }
@@ -81,18 +79,18 @@ abstract class AbstractHorseMixin extends Animal {
                 ? net.minecraft.world.phys.shapes.Shapes.box(0, 0, 0, 1, 0.875, 1) : super.getLiquidCollisionShape();
     }
 
-    // ---- saddlebags: three columns, where a donkey's chest has five
+    // ---- saddlebags: three columns, where a donkey's chest has five. The room is always there, and the slots for it only with bags on (TackSlots),
+    // so that putting them on or off in the animal's inventory leaves it open.
 
     @Inject(method = "getInventoryColumns", at = @At("HEAD"), cancellable = true)
-    private void elysium$columns(CallbackInfoReturnable<Integer> cir) { if (ElysiumMounts.hasBags(self())) cir.setReturnValue(3); }
+    private void elysium$columns(CallbackInfoReturnable<Integer> cir) { if (ElysiumMounts.takesBags(this)) cir.setReturnValue(3); }
 
     @Inject(method = "mobInteract", at = @At("HEAD"), cancellable = true)
     private void elysium$pack(Player player, InteractionHand hand, CallbackInfoReturnable<InteractionResult> cir) {
         ItemStack stack = player.getItemInHand(hand);
-        if (!stack.is(ElysiumMounts.SADDLEBAGS) || self() instanceof AbstractChestedHorse || !isTamed() || isBaby() || isVehicle() || ElysiumMounts.hasBags(self())) return;
+        if (!stack.is(ElysiumMounts.SADDLEBAGS) || !ElysiumMounts.takesBags(this) || !isTamed() || isBaby() || isVehicle() || ElysiumMounts.hasBags(self())) return;
         if (!level().isClientSide()) {
             ((AttachmentTarget) this).setAttached(ElysiumMounts.BAGS, true);
-            createInventory();
             stack.consume(1, player);
             playSound(SoundEvents.DONKEY_CHEST, 1, 1.1f);
         }
@@ -110,9 +108,8 @@ abstract class AbstractHorseMixin extends Animal {
 
     @Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
     private void elysium$load(ValueInput in, CallbackInfo ci) {
-        if (self() instanceof AbstractChestedHorse || !in.getBooleanOr("ElysiumBags", false)) return;
+        if (!ElysiumMounts.takesBags(this) || !in.getBooleanOr("ElysiumBags", false)) return;
         ((AttachmentTarget) this).setAttached(ElysiumMounts.BAGS, true);
-        createInventory();
         for (ItemStackWithSlot s : in.listOrEmpty("ElysiumBagItems", ItemStackWithSlot.CODEC))
             if (s.isValidInContainer(inventory.getContainerSize())) inventory.setItem(s.slot(), s.stack());
     }

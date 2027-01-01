@@ -171,9 +171,9 @@ def models():
     item("connector_block"); item("leg_joint", "leg_joint_combined"); item("pilot_controls")
 
 
-STEEL_ALLOY, HEPATIZON, COPPER_INGOT = "minecraft:resin_brick", "minecraft:phantom_membrane", "minecraft:copper_ingot"
+STEEL_ALLOY, COPPER_INGOT = "minecraft:resin_brick", "minecraft:copper_ingot"
 RECIPES = {
-    "connector_block": (["SCS", "RHR", "SCS"], {"S": STEEL_ALLOY, "C": COPPER_INGOT, "R": "minecraft:redstone", "H": HEPATIZON}, 1),
+    "connector_block": (["SCS", "RBR", "SCS"], {"S": STEEL_ALLOY, "C": COPPER_INGOT, "R": "minecraft:redstone", "B": "minecraft:copper_block"}, 1),
     "leg_joint": (["SCS", " S ", "SCS"], {"S": STEEL_ALLOY, "C": COPPER_INGOT}, 4),
     "pilot_controls": (["LCL", "WRW", "SSS"], {"L": "minecraft:lever", "C": COPPER_INGOT, "W": "#minecraft:wool", "R": "minecraft:redstone", "S": STEEL_ALLOY}, 1),
     "small_foot": (["C", "S"], {"S": STEEL_ALLOY, "C": COPPER_INGOT}, 2),
@@ -218,10 +218,10 @@ def data():
         m + "unpaired": "Use the remote on a standing walker's Pilot Controls first", m + "not_standing": "Not part of a standing walker", m + "no_limb": "That is not a limb",
         m + "bent": "Bent", m + "bent_out": "This joint bends no further", m + "legs_stand": "Legs are posed at their joints", m + "arm_holds": "This arm holds still", m + "arm_swings": "This arm swings",
         m + "walks_on": "It walks on. Sit down to take over", m + "locked": "Parked: raise the hull to walk", **{k + f"limb_{i}": f"Move Limb {i} (hold)" for i in range(1, 5)}, f"key.category.{ID}.walkers": "Walkers",
-        k + "gear_up": "Next Gear", k + "gear_down": "Previous Gear", k + "crab": "Walk Sideways", k + "raise": "Raise Hull", k + "lower": "Lower Hull", k + "lean": "Lean (hold)"})
+        k + "gear_up": "Next Gear", k + "gear_down": "Previous Gear", k + "crab": "Walk Sideways", k + "raise": "Raise Hull", k + "lower": "Lower Hull", k + "lean": "Lean (hold)"} | told)
     put(ROOT / "fabric.mod.json", {"schemaVersion": 1, "id": ID, "version": "0.1.0", "name": "Elysium Walkers", "description": "Walking machines built from ordinary blocks.",
         "authors": ["Elysium pack"], "license": "MIT", "environment": "*", "entrypoints": {"main": ["dev.elysium.walkers.ElysiumWalkers"], "client": ["dev.elysium.walkers.client.WalkersClient"]},
-        "depends": {"fabricloader": ">=0.20.1", "minecraft": "~26.2", "fabric-api": "*", "sable": ">=2.0.0"}})
+        "mixins": [f"{ID}.mixins.json"], "depends": {"fabricloader": ">=0.20.1", "minecraft": "~26.2", "fabric-api": "*", "sable": ">=2.0.0"}})
 
 
 textures(); models(); data()

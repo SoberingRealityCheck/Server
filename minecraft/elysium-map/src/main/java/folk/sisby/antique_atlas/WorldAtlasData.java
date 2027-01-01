@@ -1,5 +1,7 @@
 package folk.sisby.antique_atlas;
 
+import folk.sisby.surveyor.PlayerSummary;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import com.google.common.collect.Multimap;
 import dev.elysium.map.PlaceNames;
 import dev.elysium.map.SurfaceTiling;
@@ -224,6 +226,16 @@ public class WorldAtlasData {
 		return new Landmark(landmark.owner(), id, copy);
 	}
 
+	/** Whose death a marker tells of, or null. The game's death messages all name the dead first, so older markers and players who are away work too. */
+	private static String whoDied(Landmark landmark, Component message) {
+		if (message != null && message.getContents() instanceof TranslatableContents death && death.getKey().startsWith("death.") && death.getArgs().length > 0) {
+			String name = death.getArgs()[0] instanceof Component dead ? dead.getString() : String.valueOf(death.getArgs()[0]);
+			if (!name.isBlank()) return name;
+		}
+		PlayerSummary owner = SurveyorClient.getFriends().get(landmark.owner());
+		return owner == null ? null : owner.username();
+	}
+
 	public void addLandmark(Landmark landmark) {
 		if (landmark == null) return;
 		if (landmark.id().getPath().startsWith("grave")) {
@@ -232,14 +244,19 @@ public class WorldAtlasData {
 			if (name == null && style == AntiqueAtlasConfig.GraveStyle.CAUSE) style = AntiqueAtlasConfig.GraveStyle.DIED;
 			MutableComponent timeText = Component.literal(String.valueOf(1 + (landmark.getOrDefault(LandmarkComponentTypes.TIME, 0L) / 24000L))).withStyle(ChatFormatting.WHITE);
 			String key = "gui.antique_atlas.marker.death.%s".formatted(style.toString().toLowerCase());
+			String who = style == AntiqueAtlasConfig.GraveStyle.CAUSE ? null : whoDied(landmark, name); // the cause begins with the name already
 			MutableComponent text = switch (style) {
 				case CAUSE -> Component.translatable(key, name.copy().withStyle(ChatFormatting.GRAY).withStyle(ChatFormatting.RED), timeText).withStyle(ChatFormatting.GRAY);
 				case GRAVE, ITEMS, DIED -> Component.translatable(key, Component.translatable("gui.antique_atlas.marker.death.%s.verb".formatted(style.toString().toLowerCase())).withStyle(ChatFormatting.RED), timeText).withStyle(ChatFormatting.GRAY);
 				case EUPHEMISMS -> Component.translatable(key, Component.translatable("gui.antique_atlas.marker.death.%s.verb.%s".formatted(style.toString().toLowerCase(), new Random(landmark.getOrDefault(LandmarkComponentTypes.SEED, 0)).nextInt(11))).withStyle(ChatFormatting.RED), timeText).withStyle(ChatFormatting.GRAY);
 			};
+			MutableComponent title = who == null ? text : Component.translatable(switch (style) {
+				case GRAVE, ITEMS -> "gui.antique_atlas.marker.death.whose";
+				default -> "gui.antique_atlas.marker.death.who";
+			}, Component.literal(who).withStyle(ChatFormatting.WHITE), text).withStyle(ChatFormatting.GRAY);
 			addLandmarkMarker(copyLandmarkWith(landmark, landmark.id(), m -> {
 				m.set(LandmarkComponentTypes.COLOR, DyeColor.GRAY.getTextureDiffuseColor());
-				m.set(LandmarkComponentTypes.NAME, text);
+				m.set(LandmarkComponentTypes.NAME, title);
 			}), MarkerTextures.getInstance().fromLandmark(landmark, style == AntiqueAtlasConfig.GraveStyle.ITEMS ? "items" : null));
 		} else {
 			addLandmarkMarker(landmark, MarkerTextures.getInstance().fromLandmark(landmark));
