@@ -104,12 +104,12 @@ final class Deep {
                 for (int l = 0; l < layers; l++) for (int k = 0; k < 4; k++) c[l][k] = a[l][k] + b[l][k];
                 return c;
             });
-            StringBuilder text = new StringBuilder(p[0] + " ground " + gen.surfaceY(cx << 4, cz << 4));
+            StringBuilder text = new StringBuilder(ore + " " + p[0] + " ground " + gen.surfaceY(cx << 4, cz << 4));
             for (long[] l : sums) text.append(String.format(" | %.2f %d/%d", l[1] * 4096.0 / Math.max(1, l[0]), l[2], l[3]));
             lines.add(text.toString());
             System.out.println("[earth] ore: " + text);
         }
-        Files.write(out, lines);
+        Files.write(out, lines, java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
     }
 
     /** For each layer: blocks of rock, of ore, and of each that touch open space within their cube. */
