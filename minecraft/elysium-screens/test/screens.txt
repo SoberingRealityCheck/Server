@@ -42,6 +42,31 @@ use attribute create:attribute_filter
 use package create:package_filter
 use schedule create:schedule
 block receiver simulated:modulating_linked_receiver
+# what needs a railway, a lift or a storage network to open
+made threshold create:stockpile_switch com.zurrtum.create.client.content.redstone.thresholdSwitch.ThresholdSwitchScreen
+made displaylink create:display_link com.zurrtum.create.client.content.redstone.displayLink.DisplayLinkScreen
+made elevator create:elevator_contact com.zurrtum.create.client.content.contraptions.elevator.ElevatorContactScreen
+made station create:track_station com.zurrtum.create.client.content.trains.station.StationScreen
+menu category create:stock_ticker createCategoryMenu
+menu requester create:redstone_requester createMenu
+sneakuse controller create:linked_controller
+sneakuse wand create:wand_of_symmetry
+sneakuse worldshaper create:handheld_worldshaper
+screen prompt com.zurrtum.create.client.content.schematics.client.SchematicPromptScreen
+block typewriter simulated:linked_typewriter
+screen advancements betteradvancements.common.gui.BetterAdvancementsScreen
+# with the mouse on something
+mouse 76 -98
+entity rolypoly crittersandcompanions:roly_poly{Tame:1b,HasChest:1b} interact
+do execute at @p run fill ~-2 ~-1 ~ ~2 ~-1 ~4 minecraft:iron_block
+block beacon_low minecraft:beacon
+wait 100
+mouse -38 -85
+open beacon_lit
+do execute at @p run fill ~-2 ~-1 ~ ~2 ~-1 ~4 minecraft:grass_block
+mouse 57 -75
+jei jei_hover minecraft:flint_and_steel
+mouse 0 0
 jei jei_furnace minecraft:glass
 jei jei_craft minecraft:piston
 jei jei_loot minecraft:bone
