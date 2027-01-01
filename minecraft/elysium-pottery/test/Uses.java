@@ -184,7 +184,10 @@ class Uses {
     void firing(String name, int open, Item fuel, int n) {
         b.server(10, l -> {
             box(l); clear();
-            for (int i = 0; i < 3; i++) { BlockPos at = O.offset(i - 1, 3, -1); l.setBlockAndUpdate(at, Blocks.SPRUCE_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.OPEN, i < open)); }
+            l.setBlockAndUpdate(O.offset(0, 3, -1), ElysiumPottery.DAMPER.defaultBlockState().setValue(FireboxBlock.FACING, Direction.SOUTH).setValue(DamperBlock.OPEN, open));
+            l.setBlockAndUpdate(O.offset(0, 1, -1), ElysiumPottery.CONES.defaultBlockState().setValue(FireboxBlock.FACING, Direction.SOUTH));
+            l.setBlockAndUpdate(O.offset(1, 1, 1), ElysiumPottery.SPY_HOLE.defaultBlockState().setValue(FireboxBlock.FACING, Direction.SOUTH).setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.OPEN, true));
+            l.setBlockAndUpdate(O.offset(-1, 1, 1), ElysiumPottery.SPY_HOLE.defaultBlockState().setValue(FireboxBlock.FACING, Direction.SOUTH));
             var g = dev.elysium.pottery.GlazeRecipe.bowl(Glazing.mix(List.of(new ItemStack(Items.QUARTZ), new ItemStack(Items.QUARTZ), new ItemStack(Items.RAW_COPPER)))).get(ElysiumPottery.GLAZE);
             for (int i = 0; i < PLACES.length; i++) { ItemStack s = pot(1 + i, Vessel.CUP, false); Pot p = s.get(ElysiumPottery.POT); if (i < 3) s.set(ElysiumPottery.POT, new Pot(p.form(), p.clay(), p.seed(), new int[0], List.of(new Coat(g, .8f, .05f, .2f, 1, true, 1)), null)); stand(l, O.offset(PLACES[i][0], PLACES[i][1], PLACES[i][2]), s); }
             b.command("gamemode survival @a");
@@ -197,7 +200,8 @@ class Uses {
             check("lit", l.getBlockState(O).getValue(FireboxBlock.LIT));
             clear(); b.command("gamemode creative @a");
         });
-        b.then(110, () -> {}); b.shot("kiln-" + name);
+        b.then(20, () -> {}); b.shot("kiln-" + name + "-start"); b.then(75, () -> {}); b.shot("kiln-" + name);
+        b.server(1, l -> check("cones bent " + l.getBlockState(O.offset(0, 1, -1)).getValue(ConeBlock.BENT) + ", seen through the hole " + ((SpyEntity) l.getBlockEntity(O.offset(1, 1, 1))).heat, l.getBlockState(O.offset(0, 1, -1)).getValue(ConeBlock.BENT) > 0 && ((SpyEntity) l.getBlockEntity(O.offset(1, 1, 1))).heat > .4f));
         b.then(150, () -> {});
         b.server(5, l -> {
             StringBuilder s = new StringBuilder();
@@ -300,4 +304,36 @@ class Uses {
     static double[] pal(PaintScreen s, double x, double y) { return new double[]{4 + x, Math.max(2, s.height - 199) + y}; }
     static void drag(PaintScreen s, double[] a, double[] b, int n) { for (int i = 0; i <= n; i++) { var e = new MouseButtonEvent(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n, new MouseButtonInfo(0, 0)); if (i == 0) s.mouseClicked(e, false); else if (i == n) s.mouseReleased(e); else s.mouseDragged(e, 0, 0); } }
     static void click(PaintScreen s, double[] at) { drag(s, at, at, 1); }
+
+    void click(BlockPos at, double y, double z) { b.then(0, () -> { var m = Minecraft.getInstance(); m.gameMode.useItemOn(m.player, InteractionHand.MAIN_HAND, new BlockHitResult(new Vec3(at.getX() + .5, at.getY() + y, at.getZ() + z), Direction.SOUTH, at, false)); }); }
+    void look(double x, double y, double z, double tx, double ty, double tz, int fov) { b.eye(x, y, z, tx, ty, tz); b.then(1, () -> Minecraft.getInstance().options.fov().set(fov)); }
+    /** A firing from stoking to opening, for a clip. */
+    void film() {
+        BlockPos spy = O.offset(0, 1, 1), damper = O.offset(0, 4, 0);
+        b.hud(false);
+        b.server(20, l -> { b.command("time set 14500"); box(l); clear();
+            for (int x = -1; x <= 1; x++) for (int y = 1; y < 3; y++) l.setBlockAndUpdate(O.offset(x, y, 1), Blocks.BRICKS.defaultBlockState());
+            l.setBlockAndUpdate(O.offset(0, 3, 0), Blocks.AIR.defaultBlockState());
+            l.setBlockAndUpdate(damper, ElysiumPottery.DAMPER.defaultBlockState().setValue(FireboxBlock.FACING, Direction.SOUTH).setValue(DamperBlock.OPEN, 3).setValue(DamperBlock.OUT, false));
+            l.setBlockAndUpdate(spy, ElysiumPottery.SPY_HOLE.defaultBlockState().setValue(FireboxBlock.FACING, Direction.SOUTH));
+            l.setBlockAndUpdate(O.offset(0, 1, 0), ElysiumPottery.CONES.defaultBlockState().setValue(FireboxBlock.FACING, Direction.SOUTH));
+            Item[][] g = {{Items.QUARTZ, Items.QUARTZ, Items.RAW_COPPER}, {Items.RAW_IRON, Items.QUARTZ, ElysiumPottery.WOOD_ASH}, {Items.QUARTZ, Items.LAPIS_LAZULI}, {Items.BONE_MEAL, Items.BONE_MEAL, Items.DIORITE}, {ElysiumPottery.WOOD_ASH, ElysiumPottery.WOOD_ASH, Items.QUARTZ}};
+            int[][] at = {{-1, 1, 0}, {1, 1, 0}, {-1, 1, -1}, {0, 1, -1}, {1, 1, -1}}; int[] kind = {5, 2, 8, 6, 4};
+            for (int i = 0; i < 5; i++) { ItemStack s = pot(kind[i], Vessel.CUP, false); Pot p = s.get(ElysiumPottery.POT); s.set(ElysiumPottery.POT, p.glazed(List.of(new Coat(dev.elysium.pottery.GlazeRecipe.bowl(Glazing.mix(Arrays.stream(g[i]).map(ItemStack::new).toList())).get(ElysiumPottery.GLAZE), .82f, .05f, .2f, 1, true, 1)))); stand(l, O.offset(at[i][0], at[i][1], at[i][2]), s); }
+            b.me().setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SPRUCE_LOG, 64)); });
+        look(1.9, 65.5, 4.6, .5, 64.9, .5, 50);
+        b.rest(6);
+        for (int i = 0; i < 9; i++) { click(O, .4, 1); b.rest(3); }
+        b.server(1, l -> { for (int i = 0; i < 4; i++) use(l, O, new ItemStack(Items.COAL), .4, false); });
+        b.server(1, l -> b.me().setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.FLINT_AND_STEEL)));
+        look(1.1, 65, 3.1, .5, 64.45, .5, 45); b.server(1, l -> { use(l, O, new ItemStack(Items.FLINT_AND_STEEL), .4, false); b.me().setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY); }); b.rest(28);
+        look(.9, 65.75, 2.9, .5, 65.5, 1, 32); b.rest(8); click(spy, .5, 1); b.rest(4);
+        look(.52, 65.62, 2.45, .5, 65.33, .5, 27); b.rest(70);
+        look(2.5, 68.9, 4.9, .5, 68.1, .5, 48); b.rest(24);
+        for (int i = 0; i < 3; i++) { b.server(0, l -> use(l, damper, ItemStack.EMPTY, .5, false)); b.rest(14); } b.rest(20);
+        for (int i = 0; i < 30; i++) b.then(20, () -> {});
+        b.server(20, l -> { check("fired, cones " + l.getBlockState(O.offset(0, 1, 0)).getValue(ConeBlock.BENT), !l.getBlockState(O).getValue(FireboxBlock.LIT)); b.command("time set 1000"); for (int x = -1; x <= 1; x++) for (int y = 1; y < 3; y++) l.setBlockAndUpdate(O.offset(x, y, 1), Blocks.AIR.defaultBlockState()); });
+        look(1, 66.5, 3.7, .5, 65.1, 0, 45); b.rest(20);
+        b.server(1, l -> b.command("time set 5000"));
+    }
 }

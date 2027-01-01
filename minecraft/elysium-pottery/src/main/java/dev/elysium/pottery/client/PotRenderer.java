@@ -40,7 +40,7 @@ public final class PotRenderer implements BlockEntityRenderer<PotEntity, PotRend
         if (s.skin == null) return;
         s.x = e.x() / 16; s.z = e.z() / 16; s.turn = e.turn();
         if (CloseUp.open instanceof PaintScreen p && p.on(e)) s.turn += p.spin;
-        e.shown += (e.glow() - e.shown) * .02f;
+        e.shown = FireboxRenderer.ease(e.shown, e.glow(), e.glow() > e.shown ? 15 : 60);
         s.tint = -1;
         if (e.shown > .02f) {
             float g = Math.min(1, e.shown);

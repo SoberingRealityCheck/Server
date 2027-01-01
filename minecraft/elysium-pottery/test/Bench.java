@@ -54,7 +54,9 @@ public class Bench implements ClientModInitializer {
         if (mc.player == null || mc.getSingleplayerServer() == null || wait-- > 0 || Counter.n < until) return;
         if (steps.isEmpty()) { say("DONE"); mc.stop(); asked = true; wait = 1000; return; }
         wait = 0;
-        steps.poll().run();
+        if (even <= 0) { steps.poll().run(); return; }
+        if (steps.peek() instanceof Film && Counter.n == last) return;              // not drawn yet
+        do steps.poll().run(); while (wait == 0 && !steps.isEmpty() && !(steps.peek() instanceof Film));
     }
 
     void then(int after, Runnable r) { steps.add(() -> { r.run(); wait = after; }); }
@@ -147,6 +149,7 @@ public class Bench implements ClientModInitializer {
             case "fill" -> new Uses(this).fill();
             case "menu" -> new Uses(this).menu();
             case "glaze" -> new Uses(this).glaze();
+            case "firing" -> new Uses(this).film();
             case "kiln" -> new Uses(this).kiln();
             case "canyon" -> new Uses(this).canyon();
             case "mix" -> new Uses(this).mix();
@@ -183,13 +186,18 @@ public class Bench implements ClientModInitializer {
     static Strap strap() { return wheel().strap(); }
     static double[] to(double[] a, double x, double y, double f) { double e = Math.min(1, f * 1.25); e = e * e * (3 - 2 * e); return new double[]{a[0] + (x - a[0]) * e, a[1] + (y - a[1]) * e}; }
     int frame;
-    void film() { then(0, () -> Screenshot.grab(Minecraft.getInstance().gameDirectory, String.format("clip-%03d.png", frame++), Minecraft.getInstance().gameRenderer.mainRenderTarget(), 1, q -> {})); }
+    double even;
+    /** When it is filmed slower than it is played, each picture is still the same time after the last. */
+    void pace() { if (even > 0 && wheel() != null) try { var f = ThrowScreen.class.getDeclaredField("drawn"); f.setAccessible(true); f.setLong(wheel(), net.minecraft.util.Util.getNanos() - (long) (even * 1e9)); } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); } }
+    final class Film implements Runnable { public void run() { Screenshot.grab(Minecraft.getInstance().gameDirectory, String.format("clip-%03d.png", frame++), Minecraft.getInstance().gameRenderer.mainRenderTarget(), 1, q -> {}); pace(); last = Counter.n; } }
+    long last;
+    void film() { steps.add(new Film()); }
     void rest(int n) { for (int i = 0; i < n; i++) film(); }
     void click(int tool) { then(0, () -> { double[] q = wheel().tool(tool); wheel().mouseMoved(q[0], q[1]); }); rest(4); then(0, () -> { double[] q = wheel().tool(tool); var e = new MouseButtonEvent(q[0], q[1], new MouseButtonInfo(0, 0)); var s = wheel(); s.mouseClicked(e, false); if (wheel() != null) s.mouseReleased(e); }); }
     void move(int n, int button, java.util.function.Supplier<double[]> start, Path path) {
         double[][] a = new double[1][];
         for (int i = 0; i <= n; i++) { int at = i;
-            then(0, () -> { var s = wheel(); if (s == null) return; if (at == 0) a[0] = start.get(); double[] p = path.at(at / (double) n, a[0].clone()); double t = frame * .37; p[0] += .22 * Math.sin(t) + .16 * Math.sin(t * 2.3 + 1); p[1] += .18 * Math.sin(t * 1.4 + 2); double[] q = s.onScreen((float) p[0], (float) p[1]);
+            then(0, () -> { var s = wheel(); if (s == null) return; if (at == 0) a[0] = start.get(); double[] p = path.at(at / (double) n, a[0].clone()); double t = frame * (even > 0 ? .2 : .37); p[0] += .22 * Math.sin(t) + .16 * Math.sin(t * 2.3 + 1); p[1] += .18 * Math.sin(t * 1.4 + 2); double[] q = s.onScreen((float) p[0], (float) p[1]);
                 var e = new MouseButtonEvent(q[0], q[1], new MouseButtonInfo(button, 0));
                 if (at == 0) { s.mouseMoved(q[0], q[1]); s.mouseClicked(e, false); } else s.mouseDragged(e, 0, 0);
                 if (at == n) s.mouseReleased(e); });
@@ -208,20 +216,24 @@ public class Bench implements ClientModInitializer {
         shot("centered");
         double[] h0 = {0};
         move(30, 0, () -> { h0[0] = clay().height(); return new double[]{0, h0[0] - .2}; }, (f, a) -> new double[]{Math.max(0, f - .55) * 3.4, a[1] - (h0[0] - 1) * Math.min(1, f * 1.6) / 1.15});      // opens
-        for (int p = 0; p < 2; p++) { double in = p == 1 ? .96 : 1; move(24, 0, () -> new double[]{clay().radius(.06f), .6}, (f, a) -> new double[]{a[0] * (1 - (1 - in) * f), .6 + f * (clay().height() - .5)}); }   // pulls
+        for (int p = 0; p < 5; p++) { double in = p == 4 ? .96 : 1; move(24, 0, () -> new double[]{clay().radius(.06f), .6}, (f, a) -> new double[]{a[0] * (1 - (1 - in) * f), .6 + f * (clay().height() - .5)}); }   // pulls
         shot("pulled");
         move(26, 0, () -> new double[]{clay().radius(.42f), clay().height() * .42}, (f, a) -> new double[]{a[0] + 1.15 * Math.min(1, f * 1.5), a[1]});     // belly
         move(20, 0, () -> new double[]{clay().radius(.86f), clay().height() * .84}, (f, a) -> new double[]{a[0] - .75 * Math.min(1, f * 1.5), a[1]});      // neck
         move(16, 0, () -> new double[]{clay().radius(1), clay().height() - .3}, (f, a) -> new double[]{a[0] + .55 * Math.min(1, f * 1.5), a[1]});          // lip
         click(7); rest(16);
+        then(0, () -> even = 1 / 30.);
         click(4); rest(4);
-        for (int k = 0; k < 7; k++) move(11, 0, () -> new double[]{strap().x[0], strap().y[0] - .8}, (f, a) -> new double[]{a[0], a[1] - f * (strap().length() + .6)});
-        rest(4); shot("strap");
-        move(20, 0, () -> new double[]{strap().x[0], strap().y[0]}, (f, a) -> to(a, clay().radius(.84f), clay().height() * .84, f));
-        rest(4);
-        move(20, 0, () -> new double[]{strap().x[Strap.N - 1], strap().y[Strap.N - 1]}, (f, a) -> to(a, clay().radius(.24f), clay().height() * .24, f));
-        rest(3);
-        move(26, 0, () -> new double[]{strap().x[3], strap().y[3]}, (f, a) -> to(a, clay().radius(.5f) + 3.6, clay().height() * .62, f));
+        for (int k = 0; k < 6; k++) { move(24, 0, () -> new double[]{strap().x[0], strap().y[0] - 1.1}, (f, a) -> new double[]{a[0], a[1] - f * (strap().length() + .6)}); rest(3); }
+        rest(8); shot("strap");
+        move(40, 0, () -> new double[]{strap().x[0], strap().y[0] + .2}, (f, a) -> to(a, clay().radius(.84f), clay().height() * .84, f));
+        rest(22);
+        move(44, 0, () -> new double[]{strap().x[Strap.N - 1], strap().y[Strap.N - 1]}, (f, a) -> to(a, clay().radius(.24f), clay().height() * .24, f));
+        rest(8);
+        move(36, 0, () -> new double[]{strap().x[5], strap().y[5]}, (f, a) -> to(a, clay().radius(.5f) + 3.9, clay().height() * .66, f));
+        rest(5);
+        move(30, 0, () -> new double[]{strap().x[9], strap().y[9]}, (f, a) -> to(a, a[0] - .6, a[1] - .9, f));
+        rest(5);
         rest(6); click(0); rest(12);
         shot("thrown");
         then(4, () -> { var c = clay(); say(String.format(Locale.ROOT, "high %.1f wall %.2f uneven %.2f", c.height(), c.wall(), c.uneven())); });

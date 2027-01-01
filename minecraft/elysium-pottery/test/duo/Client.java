@@ -23,9 +23,11 @@ public class Client implements net.fabricmc.api.ClientModInitializer {
             if (a && (t == 20 || t == 26 || t == 32)) { m.player.getInventory().setSelectedSlot(0); use(wheel); }
             if (a && t == 40) m.player.getInventory().setSelectedSlot(4);
             if (a && t == 46) { use(wheel); say("screen " + m.gui.screen()); }
-            if (a && t >= 55 && t <= 85 && m.gui.screen() instanceof ThrowScreen s && w.hands != null) { double h = w.hands.height(); double[] q = s.onScreen((float) (w.hands.radius((int) h) + (t - 55) * .02), (float) (h - .4 + (t - 55) * .05)); if (t == 55) s.mouseClicked(at(q[0], q[1]), false); else if (t == 85) s.mouseReleased(at(q[0], q[1])); else s.mouseDragged(at(q[0], q[1]), 0, 0); }
-            if (!a && t == 95) say("sees the clay as " + (w.pot() == null ? "none" : Arrays.toString(w.pot().radii())) + " turning " + w.turning());
-            if (a && t == 110) { var s = m.gui.screen(); s.mouseClicked(at(Math.max(s.width - 174, s.width / 2 + 40) + 112, s.height - 31), false); }
+            if (a && t >= 55 && t <= 105 && m.gui.screen() instanceof ThrowScreen s) {                 // centers, opens, then pulls once
+                var c = s.clay(); int k = (t - 55) % 17; double f = k / 16.; double[] q = t < 72 ? s.onScreen(c.radius(.5f), c.height() / 2) : t < 89 ? s.onScreen((float) Math.max(0, f - .5) * 4, c.height() - .2f - (float) f * 3) : s.onScreen(c.radius(.1f), (float) (.6 + f * (c.height() - .5)));
+                if (k == 0) { s.mouseMoved(q[0], q[1]); s.mouseClicked(at(q[0], q[1]), false); } else if (k == 16) s.mouseReleased(at(q[0], q[1])); else s.mouseDragged(at(q[0], q[1]), 0, 0); }
+            if (!a && t == 108) say("sees the clay as " + (w.pot() == null ? "none" : w.pot().height() + " high " + w.pot().form().widest() + " wide, hollow " + w.pot().form().hollow()) + " turning " + w.foot);
+            if (a && t == 115 && m.gui.screen() instanceof ThrowScreen s) { double[] q = s.tool(6); s.mouseClicked(at(q[0], q[1]), false); }
             if (t == 150) m.player.getInventory().setSelectedSlot(1);
             if (t == 156) { use(pot); say("screen " + m.gui.screen()); }
             if (t == 175 && m.gui.screen() instanceof PaintScreen s) {

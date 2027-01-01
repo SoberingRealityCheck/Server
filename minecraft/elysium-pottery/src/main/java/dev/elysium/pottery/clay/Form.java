@@ -57,14 +57,14 @@ public record Form(byte[] grid, byte[] lift, byte[] marks, int wall, int floor, 
 
     /**
      * A strap of clay on the wall. Each point has four bytes: out from the middle of the pot and up from its foot, then half its
-     * width and half its thickness.
+     * width and half its thickness, all in sixteenths of a pixel.
      *
      * @param turn where around the pot, 0 to 255
      */
     public record Handle(int turn, byte[] points) {
-        public static final int POINTS = 9;
-        public float out(int i) { return points[i * 4] / (float) UNIT; }
-        public float up(int i) { return points[i * 4 + 1] / (float) UNIT; }
+        public static final int POINTS = 13;
+        public float out(int i) { return (points[i * 4] & 255) / 16f; }
+        public float up(int i) { return (points[i * 4 + 1] & 255) / 16f; }
         public float wide(int i) { return points[i * 4 + 2] / 16f; }
         public float deep(int i) { return points[i * 4 + 3] / 16f; }
         @Override public boolean equals(Object o) { return o instanceof Handle h && h.turn == turn && Arrays.equals(h.points, points); }

@@ -12,7 +12,7 @@ import java.util.Random;
  */
 public final class Throwing {
     private static final int K = 24, N = Form.SIDES;
-    public static final float THIN = .8f;
+    public static final float THIN = 1;
     private static final float LOW = (Form.NARROWEST + 1f) / Form.UNIT, WIDE = (Form.WIDEST - 1f) / Form.UNIT;
 
     /** Radius in pixels at even steps from foot to rim, and how far each side is from it. */
@@ -125,7 +125,7 @@ public final class Throwing {
             }
         }
         if (solid) for (int k = 0; k <= K; k++) for (int s = 0; s < N; s++) dev[k][s] += (.5f * grain[k][s] - dev[k][s]) * Math.min(1, dt * round * 1.9f * calm);     // centering: still hands, and the whole lump comes true
-        if (!solid && up > 0 && round > .3f) wall = Math.max(THIN, wall * (1 - up * dt / height * .5f / (1 + up * up / 900)));
+        if (!solid && up > 0 && round > .3f) wall = Math.max(THIN, wall * (1 - up * dt / height * .36f / (1 + up * up / 900)));
         if (share > .8f && round > .3f) for (int s = 0; s < N; s++) lift[s] += (.9f * grain[K][(s + 4) % N] - lift[s]) * Math.min(1, dt * 1.6f * calm);
         if (round > .3f && up > 3 && !solid) for (int s = 0; s < N; s++) lift[s] += up * dt * .28f * (feel[s] - .2f);
         if (round < .3f && share > .75f) for (int s = 0; s < N; s++) lift[s] += out * dt * .12f * feel[s];

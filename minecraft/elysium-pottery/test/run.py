@@ -7,7 +7,7 @@ here = pathlib.Path(__file__).resolve().parent; mod = here.parent; mc = pathlib.
 ap = argparse.ArgumentParser(); ap.add_argument("out", type=pathlib.Path); ap.add_argument("scenes", nargs="*", default=["look"])
 ap.add_argument("--shader", type=pathlib.Path); ap.add_argument("--extra", type=pathlib.Path, action="append", default=[], help="more mod jars, such as Sodium and Iris")
 ap.add_argument("--pack", type=pathlib.Path, help="a folder with mods/ and packs/, to try the whole pack's server mods and data and resource packs")
-ap.add_argument("--gui", default="2", help="GUI scale")
+ap.add_argument("--firing", default="200", help="ticks a firing takes"); ap.add_argument("--gui", default="2", help="GUI scale")
 ap.add_argument("--size", default="1280x720"); ap.add_argument("--limit", type=int, default=300); ap.add_argument("--loader", default="/mnt/project-files/season-pictures/fabric-loader-0.20.1.jar")
 a = ap.parse_args(); out = a.out.resolve(); shutil.rmtree(out, ignore_errors=True); (out / "mods").mkdir(parents=True)
 env = dict(os.environ, JAVA_TOOL_OPTIONS="", _JAVA_OPTIONS="", LIBGL_ALWAYS_SOFTWARE="1", GALLIUM_DRIVER="llvmpipe")
@@ -28,7 +28,7 @@ if a.shader:
 jars = lambda d: [str(p) for p in sorted(d.rglob("*.jar")) if not re.search("osx|aarch_64|^fabric-loader", p.name)]
 w, h = a.size.split("x"); t = time.time()
 with open(out / "client.log", "w") as f:
-    p = subprocess.Popen(["xvfb-run", "-a", "-n", str(100 + os.getpid() % 800), "-s", f"-screen 0 {w}x{h}x24", jdk / "java", "-Xmx5G" if a.pack else "-Xmx3G", f"-Dbench={','.join(a.scenes)}", "-Delysium.pottery.firing=200", "-cp",
+    p = subprocess.Popen(["xvfb-run", "-a", "-n", str(100 + os.getpid() % 800), "-s", f"-screen 0 {w}x{h}x24", jdk / "java", "-Xmx5G" if a.pack else "-Xmx3G", f"-Dbench={','.join(a.scenes)}", f"-Delysium.pottery.firing={a.firing}", "-cp",
                           ":".join([a.loader, *jars(mc / "libs"), *jars(mc / "clientlibs"), *jars(mc / "bundle/META-INF/libraries"), str(mc / "minecraft-client.jar")]),
                           "net.fabricmc.loader.impl.launch.knot.KnotClient", "--version", "26.2", "--accessToken", "0", "--userType", "legacy", "--username", "Potter", "--gameDir", str(out),
                           "--assetsDir", str(mc / "assets"), "--assetIndex", "26.2-32", "--width", w, "--height", h], cwd=out, stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, env=env, start_new_session=True)

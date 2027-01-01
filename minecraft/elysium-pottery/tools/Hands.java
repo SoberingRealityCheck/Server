@@ -34,13 +34,15 @@ public class Hands {
         Form f = t.form(List.of()); Strap s = new Strap(12, 15);
         for (int k = 0; k < strokes; k++) { double y = 15, v = 16 * h.pace * (.8 + .4 * random.nextDouble()); while (y > 15 - s.length() - 1) { s.stroke((float) y, (float) (y - v * DT), (float) (tremble() * 2), DT); y -= v * DT; } }
         float tx = f.radius((float) (high * f.height()), (float) turn), ty = (float) (high * f.height());
-        for (int i = 0; i < 40; i++) s.settle(0, tx, ty, f, (float) turn);
+        for (int i = 0; i < 80; i++) s.settle(0, tx, ty, f, (float) turn, DT);
         s.join(false, f, (float) turn);
         float bx = f.radius((float) (low * f.height()), (float) turn), by = (float) (low * f.height());
-        for (int i = 0; i < 60; i++) s.settle(Strap.N - 1, bx + 3 * Math.max(0, 1 - i / 30f), by, f, (float) turn);
+        for (int i = 0; i < 100; i++) s.settle(Strap.N - 1, bx + 3 * Math.max(0, 1 - i / 60f), by, f, (float) turn, DT);
         s.join(true, f, (float) turn);
-        for (int i = 0; i < 30; i++) s.settle(3, (float) (tx + belly), (float) (ty * .75 + by * .25 + tremble()), f, (float) turn);
-        for (int i = 0; i < 10; i++) s.settle(-1, 0, 0, f, (float) turn);
+        int mid = s.near(99, (float) (ty * .75 + by * .25), 999);
+        for (int i = 1; i < Strap.N - 1; i++) if (Math.abs(s.y[i] - ty * .7 - by * .3) < Math.abs(s.y[mid] - ty * .7 - by * .3)) mid = i;
+        for (int i = 0; i < 60; i++) s.settle(mid, (float) (tx + belly), (float) (ty * .75 + by * .25 + tremble()), f, (float) turn, DT);
+        for (int i = 0; i < 30; i++) s.settle(-1, 0, 0, f, (float) turn, DT);
         handles.add(s.handle((float) turn));
     }
 
@@ -49,9 +51,9 @@ public class Hands {
         Strap s = new Strap(12, 15); int n = 4 + random.nextInt(3);
         for (int k = 0; k < n; k++) for (float y = 15; y > 15 - s.length() - 1; y -= .3f) s.stroke(y, y - .3f, 0, DT);
         float high = (.8f + .12f * random.nextFloat()) * f.height(), low = (.2f + .2f * random.nextFloat()) * f.height(), a = f.radius(high, turn), b = f.radius(low, turn);
-        for (int i = 0; i < 40; i++) s.settle(0, a, high, f, turn); s.join(false, f, turn);
-        for (int i = 0; i < 60; i++) s.settle(Strap.N - 1, b + 3 * Math.max(0, 1 - i / 30f), low, f, turn); s.join(true, f, turn);
-        for (int i = 0; i < 25; i++) s.settle(3, a + 2.4f + 1.4f * random.nextFloat() * .5f, high * .75f + low * .25f, f, turn);
+        for (int i = 0; i < 80; i++) s.settle(0, a, high, f, turn, DT); s.join(false, f, turn);
+        for (int i = 0; i < 100; i++) s.settle(Strap.N - 1, b + 3 * Math.max(0, 1 - i / 60f), low, f, turn, DT); s.join(true, f, turn);
+        for (int i = 0; i < 60; i++) s.settle(5, a + 2.4f + 1.4f * random.nextFloat() * .5f, high * .75f + low * .25f, f, turn, DT);
         List<Form.Handle> all = new ArrayList<>(f.handles()); all.add(s.handle(turn)); return f.with(all);
     }
 

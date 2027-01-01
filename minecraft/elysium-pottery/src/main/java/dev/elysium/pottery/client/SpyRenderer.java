@@ -28,7 +28,7 @@ public final class SpyRenderer implements BlockEntityRenderer<SpyEntity, SpyRend
     @Override public State createRenderState() { return new State(); }
     @Override public void extractRenderState(SpyEntity e, State s, float partial, Vec3 camera, ModelFeatureRenderer.CrumblingOverlay cracks) {
         BlockEntityRenderer.super.extractRenderState(e, s, partial, camera, cracks);
-        e.shown += (e.heat - e.shown) * (e.heat > e.shown ? .03f : .008f);
+        e.shown = FireboxRenderer.ease(e.shown, e.heat, e.heat > e.shown ? 15 : 60);
         s.heat = e.shown;
         s.open = e.getBlockState().getValue(BlockStateProperties.OPEN);
         s.turn = -e.getBlockState().getValue(FireboxBlock.FACING).toYRot() + 180;

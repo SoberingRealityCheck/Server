@@ -158,8 +158,11 @@ public final class ThrowScreen extends CloseUp {
         if (strap != null) {
             grabbed = strap.near(x, y, 1.9f);
             boolean hanging = !strap.top && !strap.foot;
+            if (hanging && grabbed >= 0) { if (y > strap.y[0] - .7f) grabbed = 0; else if (grabbed == 0) grabbed = 1; }
+            else if (grabbed >= 0) for (int i = 0; i < Strap.N; i += Strap.N - 1) if (Math.hypot(strap.x[i] - x, strap.y[i] - y) < .9) grabbed = i;          // an end is what one means near an end
             if (grabbed < 0 && !hanging) { keep(); doing = Doing.NOTHING; return true; }
-            doing = grabbed < 0 ? Doing.NOTHING : hanging && (grabbed > 0 || y < strap.y[0] - .5f) && !both ? Doing.STROKE : Doing.BEND;
+            if (grabbed >= 0) { gapOut = strap.x[grabbed] - x; gapUp = strap.y[grabbed] - y; }
+            doing = grabbed < 0 ? Doing.NOTHING : hanging && grabbed > 0 && !both ? Doing.STROKE : Doing.BEND;
             return true;
         }
         float h = clay.height(), share = Math.clamp(y / h, 0, 1), wall = clay.radius(share, side(x));
@@ -198,12 +201,12 @@ public final class ThrowScreen extends CloseUp {
                 case TRIM -> clay.trim(share, Math.min(clay.radius(share), out), turn, spin, dt);
                 case TURN -> wheel.angle += sx * 6;
                 case STROKE -> strap.stroke(py, y, x - strap.x[0], dt);
-                case BEND -> strap.settle(grabbed, x, y, now, side(1));
-                default -> { }
+                case BEND -> strap.settle(grabbed, x + gapOut, y + gapUp, now, side(1), dt);
+                default -> { if (strap != null) strap.settle(-1, 0, 0, now, side(1), dt); }
             }
         }
         if (doing != Doing.NOTHING) dirty = true;
-        else if (strap != null && (strap.top || strap.foot)) { strap.settle(-1, 0, 0, now, side(1)); dirty = true; }
+        else if (strap != null) dirty = true;
     }
 
     private void show(boolean at_once) {
@@ -242,6 +245,7 @@ public final class ThrowScreen extends CloseUp {
         boolean down = doing == Doing.OPEN || doing == Doing.NOTHING && strap == null && over < 0 && wheel.speed > 60 && Math.abs(at[0]) < .55f * clay.radius(1) && at[1] > clay.height() - 1.6f && at[1] < clay.height() + 5;
         if (down) art(g, mx - 9, my - 14, 0, 88, 20, 18, raw);
         else art(g, mx - 7, my - 6, doing != Doing.NOTHING ? 24 : 0, 64, 20, 20, raw);
+        if (strap != null && !strap.top && !strap.foot && grabbed != 0) { double[] up = onScreen(strap.x[0], strap.y[0] + .3f); art(g, (int) up[0] - 10, (int) up[1] - 10, 24, 64, 20, 20, raw); }      // the other hand holds the lump
         if (both && (doing == Doing.WALL || doing == Doing.RIM)) { double[] other = onScreen(-at[0], at[1]); art(g, (int) other[0] - 11, (int) other[1] - 6, 24, 64, 20, 20, raw); }
     }
 

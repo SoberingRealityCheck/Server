@@ -71,7 +71,7 @@ public final class PotCodec {
             int turn = in.get() & 255;
             byte[] p = new byte[4 * Form.Handle.POINTS];
             in.get(p);
-            for (int k = 0; k < p.length; k++) if (k % 4 > 1 ? p[k] < 2 || p[k] > 32 : p[k] < (k % 4 == 1 ? -128 : 0)) return null;
+            for (int k = 0; k < p.length; k++) if (k % 4 > 1 && (p[k] < 2 || p[k] > 32)) return null;
             on.add(new Form.Handle(turn, p));
         }
         return new Form(grid, lift, marks, wall, floor, List.copyOf(on));
