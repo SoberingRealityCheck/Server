@@ -51,6 +51,10 @@ the live save, once with the live build and once with the new one (`--before`). 
 would come out differently inside visited land (which stays as saved) and up to 192 blocks beside it. "Not kept as noted" must be 0,
 "tops not in the save" near 0. In a cloud thread, `cloudflare/earth/nearby.py` stands in for the tile service.
 
+The audit looks only at saved cubes. The rock further down is made again at each visit, so a change to ores, caves or rock also needs
+`experiments/earth/tools/deep.py`: `run` with the live build's `chunks3.jar` (`--engine`) and with the new one, then `compare`. Under
+visited land no block may differ.
+
 When trees change their wood, those cut by the edge of visited land would come out in two woods. `retree.py` in the same folder
 gives the trees of visited land the new wood too, block for block, on a stopped world's files: run `audit.py --changes` on one copy of
 the save with the live build and with the new one, `sites.py` if a list of builds is needed, `retree.py plan`, then `retree.py apply` on the newest save. What players placed, cut or
