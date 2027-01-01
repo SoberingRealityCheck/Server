@@ -1,0 +1,32 @@
+place: Sonoran Desert
+cast: {dust: "#a8784e", strength: 0.30, dark: 0.0, saturation: 0.96}   # tan granite soil and desert varnish
+stray: It has wandered in among the saguaros, and warm tan dust has worked into its coat.
+drawn: Here it lives in the saguaros and palo verdes, and along the washes where ironwood gives shade.
+animals:
+  burro: {weight: 1, dusty: 1.2, text: "It strips bark and pods from palo verde in the washes and rolls in bare hollows it has worn itself."}
+  javelina: {weight: 1, text: "A herd beds down together under ironwoods by day and chews open barrel cactus fruit in the cool hours."}
+  jackrabbit: {weight: 6, text: "It eats cactus for water when the desert is driest and shelters under a palo verde at noon."}
+  desert_cottontail: {weight: 4, text: "It raises young in a fur lined hollow beneath brittlebush and feeds at first light after rain."}
+  turkey_vulture: {weight: 10, text: "Small groups spread their wings to the sunrise from the arms of saguaros before setting off over the flats."}
+  black_vulture: {weight: 1, text: "Short tailed, with pale wingtips, it flaps hard between glides and crowds around any large carcass."}
+  western_diamondback: {weight: 6, text: "It waits under a fallen saguaro, where wood rats run, and rattles long before anything steps too close."}
+  gopher_snake: {weight: 4, latin: "Pituophis catenifer affinis", text: "It climbs saguaro ribs and palo verde limbs after eggs and moves by night once summer arrives."}
+  great_basin_collared_lizard: {weight: 2, text: "It keeps to the bare western ranges, posted on a black boulder with its big head raised."}
+  desert_horned_lizard: {weight: 4, text: "When summer rains bring winged ants out in the sandy washes, this flat spiny lizard gorges on them."}
+  tiger_whiptail: {weight: 6, text: "Flicking leaves aside with its snout, it patrols beneath the brittlebush for grubs and termites."}
+  raccoon: {weight: 1, text: "Only where water lasts, along a few rivers and old canals, does it find enough to stay."}
+  desert_purple_martin: {weight: 1, text: "Old woodpecker holes high in the saguaros hold the nests, and the young are raised when summer rains bring insects."}
+  white_winged_dove: {weight: 1, text: "Spring brings it north as the saguaros bloom, to drink their nectar and later to eat the red fruit."}
+  ferruginous_pygmy_owl: {weight: 1, text: "A tiny rusty owl that hunts by day in ironwood washes and repeats one hollow note."}
+  cactus_wren: {weight: 2, text: "It stuffs a bulky domed nest into a cholla and gives a harsh chugging call from the spines."}
+  phainopepla: {weight: 1, text: "Glossy black with a crest and red eyes, it lives on mistletoe berries in the mesquite."}
+  verdin: {weight: 2, text: "A grey mite with a yellow head that weaves a round thorny nest in the tip of a palo verde."}
+  common_raven: {weight: 1, text: "It nests on saguaros and cliff ledges and soars over the flats in the rising afternoon heat."}
+  cinnamon_teal: {weight: 1, text: "It stops on the Gila and Colorado river backwaters, a bright spot among the dull winter reeds."}
+  roseate_skimmer: {weight: 1, text: "Pink males chase one another over canal seeps and tanks filled by the late summer storms."}
+  lesser_long_nosed_bat: {weight: 1, text: "It comes north in spring to lap nectar from saguaro flowers at night and dusts its face with pollen."}
+  desert_pupfish: {weight: 1, text: "It survives in springs and shallow backwaters hot and salty enough to kill most other fish."}
+  longfin_dace: {weight: 1, text: "When a desert stream shrinks, it can wait in wet mats of algae until water returns."}
+  sonora_sucker: {weight: 1, text: "It works the gravel of the Gila's tributaries, feeding with a wide mouth turned downward."}
+  roundtail_chub: {weight: 1, text: "It holds in the deeper pools of streams that come down from the mountains into the desert."}
+  talussnail: {weight: 1, text: "Each rocky desert range has its own kinds, which stay sealed deep in the talus until rain."}

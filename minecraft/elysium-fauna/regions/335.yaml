@@ -1,0 +1,55 @@
+place: St Lawrence Lowland          # red soil, spruce, bog and cold gulf
+cast: {dust: "#8c5449", strength: 0.30, dark: 0.08, saturation: 0.86}   # red sandstone soil
+stray: It has reached the cold gulf shore from away, and the red soil has stained its coat.
+drawn: Here it keeps to the spruce and fir, and works the edges of the bogs, barrens and red shores.
+animals:
+  red_fox: {weight: 1, text: "It patrols the foot of the red cliffs for whatever the gulf throws up, and sleeps in dune grass."}
+  eastern_cottontail: {weight: 1, text: "A newcomer from warmer country, it stays by the sunny old fields and brushy banks where snow lies thinnest."}
+  snowshoe_hare: {weight: 1, text: "Turns white as the fir woods fill with snow, and makes packed runways that it follows night after night."}
+  northern_whitetail: {weight: 1, text: "It slips out of the spruce to graze old farm clover and struggles where drifts are deep."}
+  eastern_moose: {weight: 1, text: "It strides over the wet bogs on long legs and comes to the salt pools for minerals."}
+  river_otter: {weight: 1, text: "It fishes the estuaries under the ice and crosses the red flats from one creek to the next."}
+  raccoon: {weight: 1, text: "It digs for clams on the tidal bars and raids the gull colonies when water is low."}
+  american_black_duck: {weight: 5, text: "Flocks winter wherever the tide keeps red mud bare, and nest far back in the spruce bogs."}
+  mallard_duck: {weight: 5, text: "It has spread to the farm ponds and river mouths, where it often breeds with black ducks."}
+  common_raven: {weight: 1, text: "It picks over the wrack line and nests on ledges of the eroding sandstone capes."}
+  american_crow: {weight: 1, text: "Crows drop mussels onto the hard red shore until the shells split. Then they squabble over whatever lies inside."}
+  barred_owl: {weight: 1, text: "It sits close to a spruce trunk by day and hunts red-backed voles at the bog edge."}
+  short_eared_owl: {weight: 1, text: "It sails over coastal marshes and heath in broad daylight, hunting meadow voles. Nesting birds clap their wings under the body in display."}
+  rock_pigeon: {weight: 1, text: "It nests in the caves of the sea cliffs and the lofts of collapsing barns."}
+  mourning_dove: {weight: 1, text: "It feeds on weed seed in abandoned potato fields and shelters in the windbreak spruces."}
+  tree_swallow: {weight: 1, text: "It arrives to a raw spring and hunts midges over the barachois ponds. Nest holes in dead spruce are soon claimed and fought over."}
+  bank_swallow: {weight: 1, text: "Colonies riddle the soft red banks with burrows, and move when winter storms tear the face away."}
+  great_blue_heron: {weight: 1, text: "It stands in the eelgrass shallows at low tide, grey against red water. It waits for the returning tide to bring small fish past its feet."}
+  green_winged_teal: {weight: 1, text: "It dabbles along muddy creek edges in salt marsh and nests in sedge beside bog pools."}
+  common_goldeneye: {weight: 1, text: "It dives among drifting ice in the river mouths where the current keeps water open."}
+  common_eider: {weight: 1, text: "Hens nest in the grass of small islands and gather their young into one crowded raft."}
+  herring_gull: {weight: 1, text: "It squabbles over fish scraps and drops crabs on the shingle to break them. Brown young birds trail the adults and beg all autumn."}
+  great_black_backed_gull: {weight: 1, text: "The biggest gull of the gulf, strong enough to snatch ducklings from an eider raft."}
+  common_tern: {weight: 1, text: "Colonies scream over the sandbars and dive at any fox that comes near. Late in summer the young still beg along the shingle."}
+  black_capped_chickadee: {weight: 1, text: "It forages in small bands through the firs and hammers seeds open on a branch."}
+  white_throated_sparrow: {weight: 1, text: "Its whistle carries from the edge of every heath barren on long June evenings. A white patch shows under its chin."}
+  dark_eyed_junco: {weight: 1, text: "Slate backed, it nests in the lee of upturned roots in wind-thrown spruce. White outer tail feathers flash as it flits ahead along the path."}
+  yellow_warbler: {weight: 1, text: "It sings from the alder thickets that ring the ponds and dunes. Cowbird eggs are sometimes buried under a new nest floor."}
+  bobolink: {weight: 1, text: "It nests in the old hayfields behind the shore and moves off before the autumn gales."}
+  canadian_tiger_swallowtail: {weight: 1, text: "On calm June days it crowds the purple flowers of the wild iris and lilac at old homesteads."}
+  white_admiral: {weight: 1, text: "It lands on the red paths to drink and basks with wings held flat between the showers."}
+  white_faced_meadowhawk: {weight: 1, text: "It hunts along the bog rim on warm afternoons and hides low when fog rolls in."}
+  white_pine_weevil: {weight: 1, text: "Where a pine grows among the spruce, its grubs often bend the top into a fork."}
+  grove_snail: {weight: 1, text: "Banded shells cluster around the rubble of old gardens and churchyards near the shore. Salt spray drives them under boards and stones."}
+  smooth_green_snake: {weight: 1, text: "It lies warming on the red banks and hunts insects in the meadow grass. Several may share one winter burrow above the frost."}
+  little_brown_bat: {weight: 1, text: "It raises its young in empty farmhouses and feeds over brooks through the short summer."}
+  northern_long_eared_bat: {weight: 1, text: "It picks moths from fir boughs and winters in the few damp hollows underground. White fungus disease has made it very scarce."}
+  big_dipper_firefly: {weight: 1, text: "A few flashes rise over sheltered damp meadows on the warmest July nights. Cool fog from the gulf keeps them hidden in the stems."}
+  atlantic_salmon: {weight: 1, text: "It waits off the river mouths for a rise of water, then runs up to gravel in the autumn."}
+  brook_trout: {weight: 1, text: "Many drop down to the salt estuaries to fatten and return up the red-banked brooks."}
+  striped_bass: {weight: 1, text: "Schools prowl the warm shallow bays in summer and crowd one great river to spawn."}
+  white_perch: {weight: 1, text: "It swarms in the brackish ponds behind the dunes. Ospreys and terns pick off the ones that swim high."}
+  chain_pickerel: {weight: 1, text: "It lurks in the weedy stillwaters and seizes anything it can fit in its jaws."}
+  brown_bullhead: {weight: 1, text: "It lies up in the soft bottom of warm coves and guards its eggs there."}
+  white_sucker: {weight: 1, text: "Dark backs fill the small streams in May when the water warms. Eagles and otters gather to take them from the shallows."}
+  fallfish: {weight: 1, text: "It flashes silver in the clear river runs, rising for caddisflies. Larger ones build heaps of pebbles for their eggs."}
+  lake_chub: {weight: 1, text: "It shoals in cool lakes and pools, seldom noticed except at spring spawning. Then the males gather over stones in the inlet brooks."}
+  banded_killifish: {weight: 1, text: "Thin dark bars mark it as it noses through the shallows of coastal ponds. Terns plunge on the schools from above."}
+  mummichog: {weight: 1, text: "It stays in salt marsh pools that freeze at the top and bake in August."}
+  sea_lamprey: {weight: 1, text: "It moves upriver at night in late spring and rolls stones into a nest. The larvae drift down to silt and live there for years."}

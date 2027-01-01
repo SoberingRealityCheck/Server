@@ -1,0 +1,34 @@
+place: Providencia Isles
+cast: {dust: "#78908c", strength: 0.28, dark: -0.1, saturation: 0.92}
+stray: It has been carried over the sea, and salt and coral sand have paled its coat.
+drawn: Here it keeps to the dry woods on the hills, the mangroves in the coves and the coconut groves by the shore.
+animals:
+  san_andres_anole: {weight: 4, text: "A greenish anole found on San Andres and nowhere else. It waits on fences and trunks in the coconut groves."}
+  crab_cay_anole: {weight: 3, text: "It belongs to Providencia alone, and hunts ants low on shrubs in the island's dry woods."}
+  green_iguana: {weight: 2, text: "Island iguanas are often very dark, and they bask on limbs above the coves. Flowers and leaves are their whole diet."}
+  st_george_gecko: {weight: 2, text: "It hides under palm bark and fallen boards, and comes out at night with a chirp."}
+  green_sea_turtle: {weight: 3, text: "It grazes the sea grass beds inside the long reef and surfaces to breathe with a puff."}
+  hawksbill_turtle: {weight: 1, text: "Its hooked beak pries sponges out of the coral heads along the barrier reef. The amber and brown plates of its shell overlap."}
+  brown_throated_parakeet_parrot: {weight: 1, text: "People brought it to San Andres, where flocks now screech through the palms and fruit trees."}
+  white_crowned_pigeon: {weight: 2, text: "It nests in the mangroves of the cays and crosses open water to feed on wild fruit."}
+  common_ground_dove: {weight: 1, text: "It creeps among fallen palm fronds on the sandy paths near the beach. Its call is a soft rising coo."}
+  san_andres_vireo: {weight: 2, text: "This small vireo lives only on San Andres and repeats its short song from the dense scrub."}
+  san_andres_mockingbird: {weight: 2, text: "It flicks its long tail and defends its hedge against all comers with harsh scolds."}
+  jamaican_oriole: {weight: 1, text: "Olive yellow with a black bib and white wing patch, it probes seed pods and flowers on the slopes."}
+  bananaquit_grove_finch: {weight: 3, text: "It steals nectar from hibiscus gone wild around the broken wooden houses. The yellow breast and white eyebrow are easy to spot."}
+  yellow_warbler: {weight: 2, text: "It forages among the mangrove leaves and comes down to pick flies from the wrack."}
+  barn_swallow: {weight: 1, text: "Migrants rest on the islands and sweep insects from the lee of the hills. They move on when the winds turn favorable."}
+  great_egret: {weight: 1, text: "It wades the quiet sheltered coves, spearing small fish among the sea grass. Visitors from the mainland swell their numbers in winter."}
+  snowy_egret: {weight: 1, text: "It dances in the tide pools, shaking one yellow foot to startle prey. It returns to the same mangrove clump to roost."}
+  little_blue_heron: {weight: 1, text: "It stalks fiddler crabs slowly along the mangrove mud of the leeward side. Slate blue adults are hard to see in shadow."}
+  green_heron: {weight: 1, text: "It waits motionless on a low root over a brackish pond. Its chestnut neck stretches out when it strikes."}
+  jamaican_fruit_bat: {weight: 2, text: "It carries wild figs and almonds to a palm roost and litters the ground with pits."}
+  greater_fishing_bat: {weight: 1, text: "It rakes the calm water of the coves at dusk for tiny fish. Its wings span nearly as wide as a forearm and hand together."}
+  pallas_long_tongued_bat: {weight: 1, text: "It laps nectar from night flowers in the overgrown island gardens. Its hovering is brief and nearly silent."}
+  fat_snook: {weight: 1, text: "It cruises the channels between mangrove roots and hunts at the turn of the tide."}
+  mountain_mullet_salmon: {weight: 1, text: "Young ones wriggle in from the sea to climb the short, steep island creeks. Their life begins out in salt water."}
+  bigmouth_sleeper: {weight: 1, text: "It lurks in the island's few brooks and brackish pools, mottled like the bottom. Anything small enough to swallow is taken."}
+  seaside_dragonlet: {weight: 2, text: "It lays its eggs in the salty pools behind the mangrove fringe. Females wear amber stripes along the body."}
+  wandering_glider: {weight: 1, text: "It can arrive over the sea on the trade winds and breed in a rain barrel."}
+  band_winged_dragonlet: {weight: 1, text: "It hunts from twig tips over the pasture ponds after the autumn rains. It tilts its wings forward to shade itself."}
+  great_southern_white: {weight: 1, text: "It drifts along the beaches and sips from sea lavender and other shore flowers. Some females are smoky grey."}

@@ -1,0 +1,38 @@
+place: Coast Rainforest
+cast: {dust: "#4f6450", strength: 0.32, dark: 0.16, saturation: 0.90}   # wet cedar and sword fern shade
+stray: It has wandered down among the dripping cedars, and moss shade has darkened its coat.
+drawn: Here it keeps to the salal and salmonberry thickets along the creeks and the shores of the inlets.
+animals:
+  blacktail_deer: {weight: 9, text: "Swimming across an inlet to a fresh island is nothing to this deer. In deep snow it moves under the old trees, whose limbs hold much of it off the ground."}
+  northern_whitetail: {weight: 1, text: "Rare in the steep fjord country, it follows the big river valleys in from the drier side of the mountains and stays near brushy clearings."}
+  roosevelt_elk: {weight: 1, text: "A big dark elk of the wet valley floors. It browses salmonberry and sedge beside the rivers, and small herds slip into the hemlocks when disturbed."}
+  black_bear: {weight: 9, text: "In autumn it wades the spawning creeks and carries salmon back among the trees. The leavings feed the moss and the roots of the spruce."}
+  spirit_bear: {weight: 1, text: "Cream white, yet born of the black bear kind. It fishes the creeks of a few islands and inlets, where salmon seem to notice a pale bear less in daylight."}
+  gray_wolf: {weight: 1, text: "Coastal packs hunt the tide line as well as the forest. They take salmon in autumn and will swim between islands to reach deer."}
+  river_otter: {weight: 1, text: "Both salt coves and fresh creeks suit it here. It rolls in the moss above the beach to clean the sea salt out of its fur."}
+  raccoon: {weight: 1, text: "At low tide it turns over beach stones for small crabs, and climbs back into a hollow cedar before the water returns."}
+  common_raven: {weight: 1, text: "Its deep knock carries through the fog. It follows wolves and bears along the salmon creeks and takes what they leave on the gravel."}
+  stellers_jay: {weight: 1, text: "Dark blue with a black crest, it can copy a hawk's scream. It buries seeds and forgets some, among the roots of hemlock and fir."}
+  western_screech_owl: {weight: 1, text: "Its hoots speed up like a ball bouncing to rest. It sits close against an alder trunk beside the creek, where its bark pattern hides it."}
+  band_tailed_pigeon: {weight: 1, text: "Flocks clamber through cascara and elder to strip the berries, and fly to mineral springs and salt water to drink."}
+  great_blue_heron: {weight: 1, text: "This coastal kind stays all winter. It stands in the eelgrass on night tides and stalks small fish."}
+  harlequin_duck: {weight: 1, text: "It raises young on rushing mountain streams, diving where the current would sweep other ducks away, then winters in the surf among the rocks."}
+  pacific_wren: {weight: 1, text: "A tiny brown bird of fallen logs and upturned roots. Its song tumbles on far longer than seems possible for something so small."}
+  chestnut_backed_chickadee: {weight: 1, text: "It hangs upside down from the tips of hemlock boughs after insects, and lines its nest hole with deer hair and moss."}
+  varied_thrush: {weight: 1, text: "One long buzzing note, a pause, then another at a different pitch. The sound drifts through the fog from somewhere high in the spruce."}
+  vauxs_swift: {weight: 1, text: "It nests inside hollow old cedars, gluing twigs to the inner wall with spit, and feeds on the wing above the river."}
+  paddle_tailed_darner: {weight: 1, text: "It hawks back and forth along the sheltered side of beaver ponds, out late into the cool September evenings."}
+  transverse_lady_beetle: {weight: 1, text: "A black band joins its wing covers behind the head. It searches the alder leaves for aphids along the river bars."}
+  woodlouse: {weight: 1, text: "Common under drift logs and loose bark near the beach, where sea fog keeps everything damp enough for it."}
+  rugose_stag_beetle: {weight: 1, text: "The male carries a short curved horn on his head. Grubs and adults live inside soft, rotting alder and maple logs."}
+  conifer_seedling_weevil: {weight: 1, text: "Flightless and dull black, it walks from old stumps to nibble the bark of young conifers near the ground."}
+  pacific_sideband: {weight: 1, text: "A large brown snail with a dark stripe around its shell. It climbs mossy bigleaf maples in wet weather."}
+  northwest_hesperian: {weight: 1, text: "Its shell has a pale rolled lip. It creeps among skunk cabbage and nettles on the muddy creek flats."}
+  northwestern_garter_snake: {weight: 1, text: "It suns on logs in small clearings and hunts slugs, of which this forest has no shortage."}
+  pale_swallowtail: {weight: 1, text: "Cream and black, it glides along creek edges in early summer. Its caterpillars feed on cascara and red alder."}
+  pink_salmon: {weight: 3, text: "It crowds the short coastal creeks in late summer. Spawning males grow a high hump, and afterward the banks are strewn with their bodies."}
+  coho_salmon: {weight: 1, text: "The young spend a year or more hiding among sunken roots in side channels before they go to sea."}
+  coastal_cutthroat: {weight: 1, text: "A red slash marks the throat. It haunts tidal creeks and estuaries, moving in and out of salt water."}
+  dolly_varden: {weight: 1, text: "Pale pink spots dot its sides. It trails spawning salmon upstream to eat the eggs that drift loose."}
+  threespine_stickleback: {weight: 1, text: "In spring the male turns red below and builds a tunnel nest of plant scraps in a still pool, then guards the eggs."}
+  pacific_lamprey: {weight: 1, text: "Jawless, with a round sucking mouth. Returning from the sea, it clings to rocks to rest and inches up falls."}

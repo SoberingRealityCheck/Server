@@ -1,0 +1,20 @@
+place: Hispaniola Thornwoods
+cast: {dust: "#9c8660", strength: 0.31, dark: -0.07, saturation: 0.82}
+stray: "It has dropped into the hot dry valley and is already looking for any patch of shade."
+drawn: "Here it lives in the cactus and thorn of the valleys that the mountains keep dry."
+animals:
+  rhinoceros_iguana: {weight: 1, text: "Stout and dusky with small horns on the snout. It digs long burrows in the marl and feeds on cactus pads and fallen fruit."}
+  hispaniolan_curlytail: {weight: 2, text: "It runs across the gravel with its tail curled up over its back and stops to stare from the top of a stone."}
+  large_headed_anole: {weight: 2, text: "In the thorn it turns sandy brown and hunts from the base of a bayahonda trunk."}
+  hispaniolan_boa: {weight: 1, text: "It rests in rotted cactus stumps and marl holes, out of reach of the midday sun."}
+  turkey_vulture: {weight: 1, text: "It circles over the dry riverbeds and spreads its wings to the morning sun before setting off."}
+  palmchat: {weight: 1, text: "Where a lone palm stands in a wet draw, its stick tenement sags with noisy tenants."}
+  hispaniolan_woodpecker: {weight: 1, text: "It drills nest holes in the great candelabra cactus where no large tree is able to grow."}
+  white_necked_crow: {weight: 1, text: "It comes down to the thorn flats to eat ripe cactus fruit and leaves red stains on the rocks."}
+  zenaida_dove: {weight: 1, text: "A soft four-note coo from the shade of an acacia is often the only sound at noon."}
+  white_winged_dove: {weight: 2, text: "Big flocks nest together in the thorn and fly out to feed on the seeds of the cactus."}
+  common_ground_dove: {weight: 1, text: "Pairs shuffle through the pale dust along old goat paths and scarcely bother to fly."}
+  burrowing_owl: {weight: 1, text: "It stands on long legs at the mouth of a burrow in an eroded bank and bobs when approached."}
+  antillean_palm_swift: {weight: 1, text: "Twittering parties race low over the valley and vanish into the dead skirts of the palms."}
+  big_brown_bat: {weight: 1, text: "Cracks in the limestone gullies shelter it until dusk, when it takes beetles over the scrub."}
+  wandering_glider: {weight: 1, text: "It drifts in swarms ahead of the rare storms and lays in puddles that may last only weeks."}

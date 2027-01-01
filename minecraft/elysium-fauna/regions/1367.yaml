@@ -1,0 +1,36 @@
+place: Black Hills
+cast: {dust: "#3e4a3e", strength: 0.32, dark: 0.16, saturation: 0.90}   # black pine shade on grey granite
+stray: It has climbed out of the plains into the dark hills and taken on the shade of the pines.
+drawn: Here it lives among the ponderosa pines and in the birch and spruce of the shaded canyons.
+animals:
+  mule_deer: {weight: 1, text: "It browses the burned slopes where young shrubs have come up among the black pine trunks."}
+  elk: {weight: 1, text: "Bulls bugle from the grassy openings between the pines in autumn, and the granite throws the sound back."}
+  western_moose: {weight: 1, text: "A rare wanderer in these hills, it stands in a beaver bog and then is not seen again for a season."}
+  plains_bison: {weight: 1, text: "Herds once kept in these hills now roam loose, grazing the open parks and rolling in dust among the pines."}
+  rocky_mountain_bighorn: {weight: 1, text: "It grazes the steep rocky canyon sides and retreats onto ledges when a lion is about."}
+  mountain_goat: {weight: 1, text: "Its forebears were brought here by people. Shaggy and white, it lies on the granite spires in the summer wind."}
+  merriams_turkey: {weight: 1, text: "It roosts high in a ponderosa pine and eats the seeds that fall from the cones in a good year."}
+  white_winged_junco: {weight: 3, text: "A large grey junco with two white wing bars that nests almost nowhere but these hills."}
+  violet_green_swallow: {weight: 2, text: "It nests in crevices of the limestone canyons and flashes green above the clear creeks."}
+  white_throated_swift: {weight: 1, text: "It screams past the tall canyon walls in small parties and never seems to perch."}
+  mourning_dove: {weight: 1, text: "It nests in the lower pines at the edge of the hills and feeds down on the prairie."}
+  saw_whet_owl: {weight: 1, text: "A tiny owl of the dense spruce, tooting the same note over and over through a March night."}
+  great_horned_owl: {weight: 1, text: "It hunts the meadow edges after dark and nests on a broken ledge or in a pine."}
+  american_crow: {weight: 1, text: "It calls from the tops of dead beetle killed pines and watches the meadows below."}
+  mallard: {weight: 1, text: "It rests on the small lakes among the granite and dabbles in the slow bends of meadow creeks."}
+  raccoon: {weight: 1, text: "It works the rocky creek beds at dusk and dens in cavities among the boulders."}
+  fringed_myotis: {weight: 1, text: "A fringe of stiff hairs edges its tail membrane. It roosts in the long caves and rock cracks of these hills."}
+  paddle_tailed_darner: {weight: 1, text: "It flies late into the season over beaver ponds, turning sharply at the ends of its beat."}
+  weidemeyers_admiral: {weight: 1, text: "It patrols the birch and willow along a canyon stream and comes back to the same sunny leaf."}
+  mourning_cloak_wilderwild: {weight: 1, text: "Dark wings with a cream border open on a sunlit log while snow still lies in the shade."}
+  two_spotted_lady_beetle: {weight: 1, text: "It hunts aphids on the bur oaks and birches and creeps under pine bark to wait out winter."}
+  woodlouse: {weight: 1, text: "It lives under fallen pine logs near the old mining towns, grazing on the rotting wood."}
+  black_hills_mountainsnail: {weight: 1, text: "A banded land snail of limestone canyons, sheltering in aspen litter and coming out in damp weather."}
+  forest_disc: {weight: 1, text: "It hides in the splits of a wet birch log and creeps out to feed when fog lies in the canyon."}
+  mountain_pine_beetle: {weight: 1, text: "It is no bigger than a grain of rice, yet in outbreak years it turns whole slopes of pine red."}
+  smooth_green_snake: {weight: 1, text: "It warms itself in grassy glades between the pines, hard to see until it slides away."}
+  brook_trout: {weight: 2, text: "Stocked long ago from the East, it fills the cold spring creeks with red spotted sides and white edged fins."}
+  brown_trout: {weight: 1, text: "It lies under cut banks in the meadow streams and comes out to feed at dusk."}
+  mountain_sucker: {weight: 1, text: "It scrapes algae from the granite stones in swift water, holding on with its thick lips."}
+  longnose_dace: {weight: 1, text: "It darts between the cobbles of riffles that stay open all winter just below the springs."}
+  lake_chub: {weight: 1, text: "A fish of the far north that has hung on in a few cold creeks here since the ice age."}

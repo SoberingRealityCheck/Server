@@ -1,0 +1,35 @@
+place: Central Mexican Matorral
+cast: {dust: "#a48762", strength: 0.33, dark: -0.04, saturation: 0.86}   # tan volcanic tuff and maguey-field soil
+stray: "It has strayed among the candelabra cacti, and tan tuff dust has settled thick on its coat."
+drawn: "Here it keeps to the candelabra cactus and mesquite on the hills and the old maguey hedges below."
+animals:
+  jackrabbit: {weight: 3, text: "It feeds at the edges of abandoned maguey rows and sprints along the furrows when startled."}
+  eastern_cottontail: {weight: 2, text: "It hides in the tangled hedges of nopal that once divided the fields on the terraced hills."}
+  desert_cottontail: {weight: 2, text: "Out on the stony tuff slopes it sits tight under a mesquite until almost stepped on."}
+  turkey_vulture: {weight: 3, text: "It rocks slowly over the dry valleys and spreads its wings to the morning sun on a candelabra cactus."}
+  black_vulture: {weight: 2, text: "Gatherings of them squat on ruined church towers and wait for the air to warm."}
+  western_diamondback: {weight: 1, text: "It lies along pack rat heaps under the prickly pear and holds its ground with its body raised."}
+  mexican_pine_snake: {weight: 1, text: "It moves through the old stone walls after rats and climbs into mesquite for nestlings."}
+  collared_lizard: {weight: 2, text: "It leaps from block to block on the fallen walls, hind legs pumping, and gapes at rivals."}
+  mexican_plateau_horned_lizard: {weight: 2, text: "Its short horns and blotched back vanish against the tuff gravel. It snaps up ants one at a time."}
+  texas_spotted_whiptail: {weight: 2, text: "Pale stripes and spots run down its back as it forages busily under the thorn bushes."}
+  torquate_lizard: {weight: 2, text: "A black collar edged in white marks it. It basks high on cactus trunks and adobe ruins."}
+  inca_dove: {weight: 1, text: "Scaled grey and small, pairs walk the bare ground and show chestnut wings when they flush."}
+  barn_owl: {weight: 1, text: "It screeches from the empty hacienda roofs and quarters the fallow fields for mice between the cactus hills."}
+  canyon_towhee: {weight: 1, text: "A plain brown bird with a rusty cap that scratches under nopales and chips at intruders."}
+  curve_billed_thrasher: {weight: 1, text: "It digs with its bent bill among fallen cactus fruit and comes up with a purple face."}
+  vermilion_flycatcher: {weight: 1, text: "The scarlet male flutters up from a mesquite, singing, and drops back with a fly."}
+  blue_mockingbird: {weight: 1, text: "Slate blue with a black mask, it skulks in the brushy gullies and sings loud varied phrases."}
+  bewicks_wren: {weight: 1, text: "It cocks its long tail and threads through dry maguey stalks looking for spiders under the rotting leaves."}
+  cinnamon_teal: {weight: 1, text: "The rust red drake paddles the shallow irrigation ponds left from the old farms below the cactus slopes."}
+  mexican_duck: {weight: 1, text: "It rests on muddy reservoirs among the hills and grazes their green rims at dusk."}
+  raccoon: {weight: 1, text: "It raids ripe tunas by night and washes down to the valley streams before dawn."}
+  mexican_long_tongued_bat: {weight: 2, text: "It visits the tall flower stalks of maguey, its long tongue reaching deep into each yellow cup."}
+  free_tailed_bat: {weight: 1, text: "Colonies pack the cracks of old aqueduct arches and leave in a rush at nightfall."}
+  flame_skimmer: {weight: 1, text: "It patrols the warm stock ponds and settles on a dead maguey spike with its orange wings held forward."}
+  rabdotus_snail: {weight: 1, text: "It estivates on mesquite bark, glued fast, until the afternoon storms return to soak the dry hills."}
+  mexican_tetra: {weight: 1, text: "Shoals flash in the streams of the Pánuco headwaters and nip at fallen mesquite pods."}
+  roundnose_minnow_panuco: {weight: 1, text: "It browses algae in the clear spring-fed creeks that cut down through the dry hills."}
+  jeweled_splitfin: {weight: 1, text: "Glittering specks line the male's sides in the muddy pools, and the females bear live young."}
+  mexican_amberwing: {weight: 1, text: "Hardly longer than a thumbnail, it flicks its golden wings like a wasp above the pond."}
+  chihuahuan_raven: {weight: 1, text: "Loose flocks drift over the maguey hills and stuff their bills with fallen tunas in late summer."}

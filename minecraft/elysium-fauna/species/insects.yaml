@@ -1,0 +1,40 @@
+flame_skimmer: {entity: crittersandcompanions:dragonfly, name: flame skimmer, latin: Libellula saturata, ramp: ["#4a1c10", "#a63f1c", "#c9632a", "#e3a35c"]}
+apache_spiketail: {entity: crittersandcompanions:dragonfly, name: Apache spiketail, latin: Cordulegaster diadema, ramp: ["#191713", "#2f2a1f", "#c6a83c", "#e4e0d2"]}
+paddle_tailed_darner: {entity: crittersandcompanions:dragonfly, name: paddle-tailed darner, latin: Aeshna palmata, ramp: ["#2a2019", "#4c3a2c", "#4d86a8", "#d7e0de"]}
+variegated_meadowhawk: {entity: crittersandcompanions:dragonfly, name: variegated meadowhawk, latin: Sympetrum corruptum, ramp: ["#3b2a24", "#8a5148", "#b58a7b", "#e5d9cd"]}
+roseate_skimmer: {entity: crittersandcompanions:dragonfly, name: roseate skimmer, latin: Orthemis ferruginea, ramp: ["#3d1c2c", "#8d3f62", "#bb6f8f", "#e8dadf"]}
+widow_skimmer: {entity: crittersandcompanions:dragonfly, name: widow skimmer, latin: Libellula luctuosa, ramp: ["#1c1917", "#3a332e", "#8fa0b0", "#eceff0"]}
+two_tailed_swallowtail: {entity: naturalist:butterfly, name: two-tailed swallowtail, latin: Papilio multicaudata, texture: naturalist:textures/entity/butterfly/green_swallowtail.png, ramp: ["#1f1a12", "#a58a22", "#dcbc3a", "#eed974"]}
+arizona_sister: {entity: naturalist:butterfly, name: Arizona sister, latin: Adelpha eulalia, texture: naturalist:textures/entity/butterfly/red_admiral.png, ramp: ["#231a17", "#4a382f", "#d0752e", "#f0ece0"]}
+colorado_hairstreak: {entity: naturalist:butterfly, name: Colorado hairstreak, latin: Hypaurotis crysalus, texture: naturalist:textures/entity/butterfly/purple_emperor.png, ramp: ["#231d2b", "#4b3a78", "#6d559f", "#d98a45"]}
+beckers_white: {entity: naturalist:butterfly, name: Becker's white, latin: Pontia beckerii, texture: naturalist:textures/entity/butterfly/clouded_yellow.png, ramp: ["#4b5640", "#a9b08f", "#dedfcf", "#f2f2ea"]}
+queen: {entity: naturalist:butterfly, name: queen butterfly, latin: Danaus gilippus, texture: naturalist:textures/entity/butterfly/monarch.png, ramp: ["#1f1512", "#6b3018", "#94481f", "#e8ddcb"]}
+monarch: {entity: naturalist:butterfly, name: monarch, latin: Danaus plexippus, texture: naturalist:textures/entity/butterfly/monarch.png}
+pine_white: {entity: wilderwild:butterfly, name: pine white, latin: Neophasia menapia, texture: wilderwild:textures/entity/butterfly/butterfly_marbled.png, ramp: ["#25231f", "#bdbab0", "#e3e1d8", "#f4f3ed"]}
+painted_lady: {entity: wilderwild:butterfly, name: painted lady, latin: Vanessa cardui, texture: wilderwild:textures/entity/butterfly/butterfly_monarch.png, ramp: ["#2a211c", "#9c5a34", "#cb8350", "#efdcc4"]}
+southern_dogface: {entity: wilderwild:butterfly, name: southern dogface, latin: Zerene cesonia, texture: wilderwild:textures/entity/butterfly/butterfly_clouded_yellow.png, ramp: ["#221f16", "#a89327", "#d9c443", "#ece08a"]}
+firefly: {entity: naturalist:firefly, name: firefly, latin: Lampyridae, ramp: ["#1b1512", "#3a2e26", "#6e5238", "#d8c65a"]}
+southwest_spring_firefly: {entity: naturalist:firefly, name: southwest spring firefly, latin: Bicellonycha wickershamorum, ramp: ["#211812", "#5c4530", "#b0834a", "#ead36a"]}
+nine_spotted_lady_beetle: {entity: crittersandcompanions:ladybug, name: nine-spotted lady beetle, latin: Coccinella novemnotata, swaps: [["#b81c1c", "#b5502a", 90]]}
+convergent_lady_beetle: {entity: crittersandcompanions:ladybug, name: convergent lady beetle, latin: Hippodamia convergens, swaps: [["#b81c1c", "#b0391f", 90]]}
+two_spotted_lady_beetle: {entity: crittersandcompanions:ladybug, name: two-spotted lady beetle, latin: Adalia bipunctata, swaps: [["#b81c1c", "#8f2420", 90]]}
+ashy_gray_lady_beetle: {entity: crittersandcompanions:ladybug, name: ashy gray lady beetle, latin: Olla v-nigrum, swaps: [["#b81c1c", "#a9a08f", 90]]}
+pillbug: {entity: crittersandcompanions:roly_poly, name: pillbug, latin: Armadillidium vulgare, texture: 'crittersandcompanions:textures/entity/roly_poly_1.png'}
+woodlouse: {entity: crittersandcompanions:roly_poly, name: rough woodlouse, latin: Porcellio scaber, ramp: ["#26282b", "#484b50", "#6d7075", "#95989b"], texture: 'crittersandcompanions:textures/entity/roly_poly_1.png'}
+yavapai_mountainsnail: {entity: crittersandcompanions:snail, name: Yavapai mountainsnail, latin: Oreohelix yavapai, ramp: ["#4d3b30", "#8a705b", "#b9a287", "#ddcdb4"]}
+subalpine_mountainsnail: {entity: crittersandcompanions:snail, name: subalpine mountainsnail, latin: Oreohelix subrudis, ramp: ["#3f2f25", "#76583f", "#a5835c", "#cdb58d"]}
+rocky_mountainsnail: {entity: crittersandcompanions:snail, name: Rocky mountainsnail, latin: Oreohelix strigosa, ramp: ["#3c3431", "#6f5f56", "#a2938a", "#d9d2c8"]}
+organ_mountain_woodlandsnail: {entity: crittersandcompanions:snail, name: Organ Mountain woodlandsnail, latin: Ashmunella organensis, ramp: ["#54402c", "#927249", "#bd9c69", "#e2cb9c"]}
+quick_gloss: {entity: naturalist:snail, name: quick gloss snail, latin: Zonitoides arboreus, ramp: ["#4a3320", "#876239", "#b08a55", "#d8bf90"]}
+forest_disc: {entity: naturalist:snail, name: forest disc snail, latin: Discus whitneyi, ramp: ["#33231a", "#654530", "#8d6748", "#bd9c78"]}
+ambersnail: {entity: naturalist:snail, name: ambersnail, latin: Succineidae, ramp: ["#4c3a22", "#97743a", "#c29c55", "#e5cd92"]}
+whitewashed_rabdotus: {entity: naturalist:snail, name: whitewashed rabdotus, latin: Rabdotus dealbatus, ramp: ["#6b5d4e", "#a89a86", "#d3c9b7", "#f0ebdf"]}
+cottonwood_stag_beetle: {entity: crittersandcompanions:stag_beetle, name: cottonwood stag beetle, latin: Lucanus mazama, ramp: ["#1d120d", "#3c2117", "#633523", "#96603f"]}
+gray_walkingstick: {entity: crittersandcompanions:stick_bug, name: gray walkingstick, latin: Pseudosermyle straminea, ramp: ["#5f564a", "#8f8371", "#b5a892", "#d0c5b0"]}
+arizona_walkingstick: {entity: crittersandcompanions:stick_bug, name: Arizona walkingstick, latin: Diapheromera arizonensis, ramp: ["#4a3a28", "#7b6243", "#a0845c", "#c0a67d"]}
+colorado_walkingstick: {entity: crittersandcompanions:stick_bug, name: Colorado short-horned walkingstick, short: short-horned walkingstick, latin: Parabacillus coloradus, ramp: ["#5a5a33", "#8d8a50", "#b1aa70", "#d0c997"]}
+creosote_walkingstick: {entity: crittersandcompanions:stick_bug, name: creosote bush walkingstick, latin: Diapheromera covilleae, ramp: ["#3f4226", "#6a6b3c", "#8a7b4c", "#aea279"]}
+yucca_weevil: {entity: crittersandcompanions:weevil, name: yucca weevil, latin: Scyphophorus yuccae, ramp: ["#141211", "#282422", "#413a36", "#675d56"]}
+agave_weevil: {entity: crittersandcompanions:weevil, name: agave snout weevil, latin: Scyphophorus acupunctatus, ramp: ["#100f10", "#201f20", "#373436", "#575355"]}
+acorn_weevil: {entity: crittersandcompanions:weevil, name: acorn weevil, latin: Curculio, ramp: ["#35241a", "#6d4c31", "#94704a", "#c6a67a"]}
+white_pine_weevil: {entity: crittersandcompanions:weevil, name: white pine weevil, latin: Pissodes strobi, ramp: ["#2a1a13", "#5b3623", "#8b5a3b", "#dccbb0"]}

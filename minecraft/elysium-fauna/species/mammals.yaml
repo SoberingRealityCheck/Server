@@ -1,0 +1,25 @@
+canyon_bat: {entity: minecraft:bat, name: canyon bat, latin: Parastrellus hesperus, ramp: ["#211b18", "#7e6a50", "#c6b189"]}
+allens_bat: {entity: minecraft:bat, name: Allen's big-eared bat, latin: Idionycteris phyllotis, ramp: ["#211813", "#5e442f", "#a98759"]}
+little_brown_bat: {entity: minecraft:bat, name: little brown bat, latin: Myotis lucifugus, ramp: ["#1d1410", "#4a2f1f", "#7d573a"]}
+pallid_bat: {entity: minecraft:bat, name: pallid bat, latin: Antrozous pallidus, ramp: ["#4a3a2f", "#a58a6b", "#e0cda9"]}
+free_tailed_bat: {entity: minecraft:bat, name: Mexican free-tailed bat, short: free-tailed bat, latin: Tadarida brasiliensis, ramp: ["#1f1b1a", "#4f4540", "#7f736a"]}
+hoary_bat: {entity: minecraft:bat, name: hoary bat, latin: Lasiurus cinereus, ramp: ["#2b2320", "#75655a", "#d3cabd"]}
+desert_bighorn: {entity: minecraft:goat, name: desert bighorn sheep, short: bighorn, latin: Ovis canadensis nelsoni, ramp: ["#33291f", "#75604b", "#8f7a61", "#ac9b82"]}
+mountain_goat: {entity: minecraft:goat, name: mountain goat, latin: Oreamnos americanus, ramp: ["#232020", "#a39b8c", "#dbd5c7", "#eeeae0"]}
+mustang: {entity: minecraft:horse, name: mustang, latin: Equus caballus}
+burro: {entity: minecraft:donkey, name: wild burro, short: burro, latin: Equus asinus}
+elk: {entity: [elysium_mounts:elk, elysium_moments:elk], name: elk, latin: Cervus canadensis, old: deer/elk}
+moose: {entity: elysium_north:moose, name: Shiras moose, latin: Alces alces shirasi}
+mule_deer: {entity: naturalist:deer, name: mule deer, latin: Odocoileus hemionus, skin: deer/mule}
+coues_deer: {entity: naturalist:deer, name: Coues deer, latin: Odocoileus virginianus couesi, skin: deer/coues}
+northern_whitetail: {entity: naturalist:deer, name: white-tailed deer, latin: Odocoileus virginianus, skin: deer/whitetail_northern}
+black_bear: {entity: naturalist:black_bear, name: black bear, latin: Ursus americanus, skin: black_bear/black}
+cinnamon_bear: {entity: naturalist:black_bear, name: cinnamon black bear, short: cinnamon bear, latin: Ursus americanus cinnamomum, skin: black_bear/cinnamon}
+javelina: {entity: naturalist:boar, name: javelina, latin: Pecari tajacu, skin: boar/javelina}
+river_otter: {entity: crittersandcompanions:otter, name: North American river otter, short: river otter, latin: Lontra canadensis, ramp: ["#241812", "#4b3323", "#6b4c35", "#b79a78"]}
+raccoon: {entity: ambient_creatures:raccoon, name: raccoon, latin: Procyon lotor}
+jackrabbit: {entity: minecraft:rabbit, name: black-tailed jackrabbit, short: jackrabbit, latin: Lepus californicus, old: rabbit/jackrabbit, texture: elysium_fauna:textures/entity/skins/rabbit_jack.png}
+desert_cottontail: {entity: minecraft:rabbit, name: desert cottontail, latin: Sylvilagus audubonii, old: rabbit/desert_cottontail, texture: elysium_fauna:textures/entity/skins/rabbit_desert.png}
+mountain_cottontail: {entity: minecraft:rabbit, name: mountain cottontail, latin: Sylvilagus nuttallii, old: rabbit/cottontail, texture: elysium_fauna:textures/entity/skins/rabbit_cottontail.png}
+snowshoe_hare: {entity: minecraft:rabbit, name: snowshoe hare, latin: Lepus americanus, old: rabbit/snowshoe, texture: elysium_fauna:textures/entity/skins/rabbit_snowshoe.png, winter: elysium_fauna:textures/entity/skins/rabbit_snowshoe_winter.png}
+pronghorn: {entity: elysium_moments:pronghorn, name: pronghorn, latin: Antilocapra americana}

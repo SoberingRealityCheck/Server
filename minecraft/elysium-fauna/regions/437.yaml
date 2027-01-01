@@ -1,0 +1,32 @@
+place: Brush Country
+cast: {dust: "#99907a", strength: 0.30, dark: -0.02, saturation: 0.86}   # white caliche dust and grey thorn
+stray: It has pushed into the thorn from somewhere else and come out powdered with caliche.
+drawn: Here it stays low in the thorn thickets and comes out to the tanks and resacas when the heat breaks.
+animals:
+  javelina: {weight: 1, text: "A small herd beds under a thick mesquite and snaps its tusks together when anything pushes into the brush."}
+  rio_grande_turkey: {weight: 1, text: "It strides the sandy openings between thickets, and gobblers call before daylight from the crowns of live oaks."}
+  western_diamondback: {weight: 10, text: "It waits at the foot of a prickly pear where woodrats run, and rattles loudly from deep cover."}
+  bullsnake: {weight: 5, text: "It noses into rat nests of piled sticks and cactus joints, then pumps air into a long hiss."}
+  texas_coral_snake: {weight: 1, text: "Red, yellow and black rings circle it. Shy and deadly, it hunts other snakes under leaf litter."}
+  olive_sparrow: {weight: 1, text: "It scratches unseen in the leaves under the brush and gives a dry chip that speeds into a rattle."}
+  cave_swallow: {weight: 1, text: "It builds open mud cups under old highway culverts and hawks insects over the openings."}
+  white_winged_dove: {weight: 5, text: "In late summer they pour in to eat the seeds of sunflowers and the fruit of pricklypear."}
+  white_tipped_dove: {weight: 1, text: "It walks in the deep shade of ebony thickets and makes a low sound like blowing across a bottle."}
+  inca_dove: {weight: 1, text: "Tiny and scaled, it huddles in tight rows on a branch near old houses on cold mornings."}
+  ferruginous_pygmy_owl: {weight: 1, text: "A small reddish owl that hunts by day in live oak mottes, with two false eyes on the back of its head."}
+  great_horned_owl: {weight: 1, text: "It roosts in the dense crown of an ebony and takes cottontails along the brush edge."}
+  chihuahuan_raven: {weight: 1, text: "It piles a nest of twigs and old wire in a yucca and gathers in black flocks after breeding."}
+  green_parakeet: {weight: 1, text: "Screeching flocks race over the brush to strip ebony pods and roost together near ruined towns."}
+  whistling_duck: {weight: 1, text: "It whistles in flight at dusk, perches on snags and nests in hollow mesquite near water."}
+  raccoon: {weight: 1, text: "It eats mesquite beans and persimmon fruit, and crowds to the last water in a dry tank."}
+  free_tailed_bat: {weight: 3, text: "It hunts high over the thickets all night and roosts by the thousand under abandoned bridges."}
+  southern_yellow_bat: {weight: 1, text: "It hangs hidden by day among the dead fronds that skirt old palm trees near vanished homesteads."}
+  roseate_skimmer: {weight: 1, text: "The male, dusty pink all over, returns again and again to a stem over a muddy tank."}
+  whitewashed_rabdotus: {weight: 1, text: "Pale shells cluster like fruit on the stems of blackbrush through the long dry spells."}
+  american_alligator: {weight: 1, text: "It digs into the bank of a resaca and floats with only eyes and snout above the duckweed."}
+  blue_catfish: {weight: 1, text: "It moves up the lower river in cool weather and feeds on anything the current carries down."}
+  largemouth_bass: {weight: 1, text: "It haunts the flooded brush around old tanks and strikes upward at frogs and dragonflies."}
+  rio_grande_cichlid: {weight: 1, text: "A fish speckled with blue pearls that guards its eggs on a stone and chases much larger fish away."}
+  spotted_gar: {weight: 1, text: "Dark spots cover its long snout and fins as it lies like a stick in a weedy resaca."}
+  smallmouth_buffalo: {weight: 1, text: "It grazes the muddy floor of the river pools, its humped back sometimes breaking the surface."}
+  mexican_tetra: {weight: 1, text: "Silver with yellow and red on the fins, it swarms at spring runs and snaps up anything that falls in."}

@@ -1,0 +1,17 @@
+place: Cinder Highlands
+cast: {dust: "#5a4844", strength: 0.35, dark: 0.04, saturation: 0.78}
+stray: "High and cold is not what it is used to, and it stands hunched against the wind."
+drawn: "Here it lives on black and rust-red cinder above the clouds, among low shrubs that grip cracks in the lava."
+animals:
+  nene: {weight: 3, text: "Pairs walk the cinder plucking ohelo berries and nest in a clump of shrubs on an old flow."}
+  feral_goat: {weight: 2, text: "It takes the young silversword and any seedling it can reach among the cinder cones."}
+  hawaii_amakihi: {weight: 2, text: "It flits through the pukiawe and mamane and shelters in them when fog rolls up."}
+  apapane: {weight: 1, text: "Flocks cross the bare flows high overhead, bound for bloom on a distant patch of forest."}
+  omao: {weight: 1, text: "In the alpine scrub it nests in holes in the lava and hops about far from any tree."}
+  palila: {weight: 1, text: "Only the dry mamane forest high on the slopes of Mauna Kea still holds this bird."}
+  short_eared_owl: {weight: 1, text: "It hangs in the updraft over a crater rim and watches the rubble for mice.", name: "Cinder Highlands pueo", latin: "Asio flammeus sandwichensis"}
+  hoary_bat: {weight: 1, text: "Even this high it hunts on calm evenings and sometimes shelters in a lava tube.", latin: "Lasiurus semotus", name: "Cinder Highlands bat"}
+  blackburns_blue: {weight: 1, text: "A small butterfly, blue above and green beneath, that lays its eggs on koa and aalii."}
+  kamehameha_butterfly: {weight: 1, text: "Orange and black wings rise where stream gulches shelter the native nettles its caterpillars fold into tents."}
+  giant_hawaiian_darner: {weight: 1, text: "It ranges up from the wet side and quarters the sunny slopes for moths and flies."}
+  wandering_glider: {weight: 1, text: "Updrafts carry it to the summits, where it is sometimes found far above any water."}

@@ -1,0 +1,34 @@
+place: Jalisco Dry Forest
+cast: {dust: "#a08a6a", strength: 0.3, dark: -0.04, saturation: 0.94}   # sun-baked tan foothill soil
+stray: "It has come down toward the Pacific foothills, and tan trail dust has dulled its coat."
+drawn: "Here it keeps to the bare and blooming trees of the foothills and the palm and fig groves along the coast rivers."
+animals:
+  nine_banded_armadillo: {weight: 1, text: "An armoured digger that noses through leaf litter and soil for insects, and grunts as it works along the foothill gullies."}
+  lilac_crowned_parrot: {weight: 1, text: "Flocks with lilac napes cross the foothills at first light, each pair flying close together."}
+  central_american_whitetail: {weight: 1, text: "It eats the fallen yellow and pink blossoms under trees that flower while still leafless."}
+  javelina: {weight: 1, text: "A band beds down in a thicket of thorn palms and leaves a strong musk behind."}
+  mexican_west_coast_rattlesnake: {weight: 1, text: "A large rattlesnake with diamond saddles that hunts rodents in the brush near the coast. Its venom is dangerous."}
+  boa_constrictor: {weight: 1, text: "It waits coiled by the roots of a strangler fig for birds and iguanas to come within reach."}
+  black_iguana_pacific: {weight: 3, text: "A large lizard that basks on rocks and trees; its tail is ringed with rough, spiny scales."}
+  orange_fronted_parakeet: {weight: 1, text: "They perch in tight green bunches on flowering branches and chew the buds of the bare trees before moving on."}
+  orange_breasted_bunting: {weight: 1, text: "It picks insects in the low scrub and sings softly after the first rain of the year has greened the foothills."}
+  red_breasted_chat: {weight: 1, text: "The slate blue male shows a red breast and white brow as he flicks his fanned tail through the undergrowth."}
+  rufous_backed_robin: {weight: 1, text: "It tosses leaves in the damp ravines and gives a mellow song from hiding among the fig roots."}
+  sinaloa_wren: {weight: 1, text: "Its long woven nest hangs like a sock from a thorny branch over a dry stream."}
+  common_ground_dove: {weight: 1, text: "Tiny brown doves flush from the coastal tracks and show rufous wings before dropping again."}
+  colima_pygmy_owl: {weight: 1, text: "A run of short toots at dusk gives away this very small owl of western Mexico."}
+  white_naped_swift: {weight: 1, text: "A very large swift with a white collar patch that cuts across the barrancas at great speed."}
+  mangrove_swallow: {weight: 1, text: "White rumped and greenish, it skims the river mouths and perches on drowned snags where the Pacific tide comes in."}
+  mexican_duck: {weight: 1, text: "It stays on the coastal ponds and marshy river bends where the water lasts through the dry season."}
+  whistling_duck: {weight: 1, text: "Pink billed ducks whistle overhead at night and stand on bare branches above the coast lagoons."}
+  white_nosed_coati: {weight: 1, text: "A lone old male roots through the litter, snorting, apart from the noisy bands of females along the ridge."}
+  raccoon: {weight: 1, text: "It digs for turtle eggs and crabs where the dry woods meet the beach below the last hills."}
+  neotropical_otter: {weight: 1, text: "It dives in the deep pools of rivers that run from the western volcanoes to the sea."}
+  jamaican_fruit_bat: {weight: 2, text: "It eats wild figs by night and roosts in caves and under palm leaves in the coast groves."}
+  common_vampire_bat: {weight: 1, text: "It roosts in a crack among coastal rocks and laps blood from a small bite."}
+  great_pondhawk: {weight: 1, text: "A green and black hunter that takes other dragonflies as large as itself over the lowland marshes."}
+  princely_tree_snail: {weight: 1, text: "Brown flame marks run down its shell, which rests on a trunk until the rains loosen it."}
+  goldbreast_splitfin: {weight: 2, text: "It browses in the clear foothill rivers of the west, the male tinged gold on the breast."}
+  sinaloan_cichlid: {weight: 1, text: "Pairs fan their eggs on a flat rock and drive off everything that noses near."}
+  mountain_mullet: {weight: 1, text: "It leaps small falls in the coastal rivers on its way upstream after the summer rains."}
+  american_crocodile: {weight: 1, text: "It basks at the mouths of the rivers with its jaws open in the midday heat."}

@@ -1,0 +1,28 @@
+humpback_chub: {entity: sealife:chub, name: humpback chub, latin: Gila cypha, ramp: ["#4c5148", "#8b8d7c", "#b9b6a2", "#e2dccb"]}
+roundtail_chub: {entity: sealife:chub, name: roundtail chub, latin: Gila robusta, ramp: ["#46503f", "#7f8768", "#b39a78", "#ddd2b8"]}
+rio_grande_chub: {entity: sealife:chub, name: Rio Grande chub, latin: Gila pandora, ramp: ["#3e4a3c", "#767f5e", "#b0775a", "#dccfb2"]}
+tui_chub: {entity: sealife:chub, name: tui chub, latin: Siphateles bicolor, ramp: ["#4d4b2b", "#8f8445", "#b8a25a", "#ddd0a2"]}
+flathead_chub: {entity: sealife:chub, name: flathead chub, latin: Platygobio gracilis, ramp: ["#7b6f55", "#b3a98f", "#cfcabb", "#ebe7dc"]}
+speckled_dace: {entity: sealife:minnow, name: speckled dace, latin: Rhinichthys osculus, ramp: ["#4e4330", "#8f7c55", "#b9a478", "#ddcdA8"]}
+spinedace: {entity: sealife:minnow, name: Little Colorado spinedace, latin: Lepidomeda vittata, ramp: ["#4a5350", "#8b9795", "#bcc6c4", "#e4e6e0"]}
+longnose_dace: {entity: sealife:minnow, name: longnose dace, latin: Rhinichthys cataractae, ramp: ["#37301f", "#665838", "#9a7d52", "#d2bd94"]}
+silvery_minnow: {entity: sealife:minnow, name: Rio Grande silvery minnow, latin: Hybognathus amarus, ramp: ["#6b6c55", "#b0b3a4", "#d0d3cb", "#eceee8"]}
+lahontan_redside: {entity: sealife:minnow, name: Lahontan redside, latin: Richardsonius egregius, ramp: ["#43432f", "#8d7b4a", "#b2493a", "#dccdae"]}
+arkansas_shiner: {entity: sealife:minnow, name: Arkansas River shiner, latin: Notropis girardi, ramp: ["#8a7a57", "#bfae86", "#d6ccb2", "#eee9db"]}
+razorback_sucker: {entity: sealife:carp, name: razorback sucker, latin: Xyrauchen texanus, ramp: ["#33301f", "#5a5236", "#8f7440", "#d0b273"]}
+sonora_sucker: {entity: sealife:carp, name: Sonora sucker, latin: Catostomus insignis, ramp: ["#33301f", "#5d5533", "#857b4c", "#d5c178"]}
+rio_grande_sucker: {entity: sealife:carp, name: Rio Grande sucker, latin: Pantosteus plebeius, ramp: ["#2b2a22", "#544c38", "#8d5340", "#cdbd9c"]}
+tahoe_sucker: {entity: sealife:carp, name: Tahoe sucker, latin: Catostomus tahoensis, ramp: ["#25281f", "#474a35", "#8b4a34", "#d9cda6"]}
+smallmouth_buffalo: {entity: sealife:carp, name: smallmouth buffalo, latin: Ictiobus bubalus, ramp: ["#33342d", "#5d5e50", "#8a8871", "#c0b99c"]}
+river_carpsucker: {entity: sealife:carp, name: river carpsucker, latin: Carpiodes carpio, ramp: ["#5b543c", "#948a68", "#bdb393", "#e0d9c3"]}
+colorado_pikeminnow: {entity: sealife:northern_pike, name: Colorado pikeminnow, short: pikeminnow, latin: Ptychocheilus lucius, ramp: ["#4a5136", "#868a62", "#b9b78f", "#e6e1c9"]}
+colorado_cutthroat: {entity: sealife:trout, name: Colorado River cutthroat trout, short: cutthroat trout, latin: Oncorhynchus virginalis pleuriticus, ramp: ["#4c4526", "#8a7433", "#b2602f", "#d98a4a"]}
+apache_trout: {entity: sealife:trout, name: Apache trout, latin: Oncorhynchus apache, ramp: ["#4f4718", "#927c26", "#bb9c35", "#dcc566"]}
+greenback_cutthroat: {entity: sealife:trout, name: greenback cutthroat trout, latin: Oncorhynchus virginalis stomias, ramp: ["#3a4220", "#6d6c31", "#9c5a33", "#cf8f58"]}
+lahontan_cutthroat: {entity: sealife:trout, name: Lahontan cutthroat trout, latin: Oncorhynchus henshawi, ramp: ["#4b4a2e", "#8a7c4b", "#b1705a", "#d9b894"]}
+kokanee: {entity: minecraft:salmon, name: kokanee salmon, short: kokanee, latin: Oncorhynchus nerka}
+channel_catfish: {entity: sealife:catfish, name: channel catfish, latin: Ictalurus punctatus, ramp: ["#3f4646", "#6d7674", "#a5a99f", "#dcdbcf"]}
+blue_catfish: {entity: sealife:catfish, name: blue catfish, latin: Ictalurus furcatus, ramp: ["#39434f", "#63717f", "#98a3aa", "#dfe2e0"]}
+largemouth_bass: {entity: naturalist:bass, name: largemouth bass, latin: Micropterus nigricans}
+pecos_pupfish: {entity: sealife:pupfish, name: Pecos pupfish, latin: Cyprinodon pecosensis, ramp: ["#3f4654", "#6d7b8c", "#9aa39f", "#cfc9b0"]}
+red_river_pupfish: {entity: sealife:pupfish, name: Red River pupfish, latin: Cyprinodon rubrofluviatilis, ramp: ["#35485f", "#5b7c9c", "#a89c80", "#d9cfb2"]}

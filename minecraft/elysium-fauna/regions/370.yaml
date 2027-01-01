@@ -1,0 +1,35 @@
+place: Abitibi Forest
+cast: {dust: "#85806e", strength: 0.30, dark: 0.10, saturation: 0.86}   # grey lake clay under black spruce
+stray: It has strayed into the clay country north of the divide, and grey silt has dried in its coat.
+drawn: Here it keeps to the black spruce swamps and the alder edges along brown rivers.
+animals:
+  rocky_grey_wolf: {weight: 1, name: "Abitibi Forest wolf", latin: "Canis lupus", text: "A pack travels the eskers, the long sand ridges that give dry footing across the swamps, and hunts moose and beaver from them."}
+  black_bear: {weight: 1, text: "It climbs down into old burns in late summer, where blueberries cover the ground between the black stumps."}
+  eastern_moose: {weight: 1, text: "On hot days it stands to its belly in a clay lake, pulling up water lilies and keeping the flies off its legs."}
+  woodland_caribou: {weight: 1, text: "Small scattered herds stay far back in old spruce and open muskeg, where tree lichen is thick and wolves seldom hunt."}
+  northern_whitetail: {weight: 1, text: "It is near the northern edge of its range here and gathers under thick cedar and spruce, where the snow lies shallower."}
+  snowshoe_hare: {weight: 1, text: "It packs narrow runways through the alders and uses them all winter. When hares are many, lynx in these woods raise more kittens."}
+  red_fox: {weight: 1, text: "It hunts voles in the grown-over farm clearings of the clay flats, springing high and coming down nose first."}
+  wood_frog: {weight: 1, text: "It freezes nearly solid under the leaves all winter and thaws to call from snowmelt pools, clucking like a distant flock of ducks."}
+  river_otter: {weight: 1, text: "It works the silty Abitibi backwaters by feel, and travels overland between beaver ponds by running and sliding on the snow."}
+  raccoon: {weight: 1, text: "Only the southern clay flats have it. It dens in hollow poplars and does not go far into the spruce."}
+  canada_jay: {weight: 1, text: "It glides down silently to the ashes of any old fire, and glues stored scraps under spruce bark with its sticky spit for winter."}
+  boreal_chickadee: {weight: 1, text: "A brown-capped bird that stays inside the dense spruce and gives a wheezy, lazy version of the chickadee call."}
+  white_throated_sparrow: {weight: 1, text: "Its thin whistled song comes from brushy burns and clearings on June mornings, and often in the middle of the night."}
+  great_gray_owl: {weight: 1, text: "It perches low at the edge of a tamarack bog, listening, then plunges through the snow to take a vole it never saw."}
+  tree_swallow: {weight: 1, text: "It nests in woodpecker holes in drowned trees on beaver floods and skims midges off the brown water."}
+  american_bittern: {weight: 1, text: "In the sedges of the clay lakes it stands with its bill straight up, and its pumping call sounds like a post being driven."}
+  mallard: {weight: 1, text: "It dabbles in the shallow weedy bays of the clay lakes and leaves before they freeze."}
+  american_black_duck_river_mallard: {weight: 1, text: "Dark and wary, it nests beside spruce-ringed ponds and springs straight off the water at the first sound."}
+  hudsonian_whiteface: {weight: 1, text: "A small black and red dragonfly with a white face that hunts over sphagnum bogs in early summer."}
+  canadian_tiger_swallowtail: {weight: 1, text: "Yellow and black males gather by dozens on wet clay and sandbars to drink salts."}
+  firefly: {weight: 1, text: "For a few weeks of short nights it blinks low over the wet meadows beside clearings."}
+  ambersnail: {weight: 1, text: "A thin amber shell on sedge and cattail stems at the water's edge, where frogs and ducks pick it off."}
+  eastern_garter_snake: {weight: 1, text: "It suns on warm rock and old culverts, and spends the long winter in a crack below the frost."}
+  walleye: {weight: 1, text: "Its eyes shine in the turbid clay rivers, where dim light suits it and it can feed most of the day."}
+  northern_pike: {weight: 1, text: "It lies still among pondweed in a slow river bend and takes ducklings as readily as perch."}
+  yellow_perch: {weight: 1, text: "Schools of barred yellow fish move along weed beds and lay their eggs in long ribbons draped over sunken branches."}
+  lake_sturgeon: {weight: 1, text: "It noses along the soft bottom of rivers running to James Bay, feeling for mayfly larvae with four whiskers."}
+  white_sucker: {weight: 1, text: "In spring it crowds up gravelly creeks in such numbers that bears and ospreys come to meet it."}
+  brown_bullhead_whiskered: {weight: 1, text: "It grubs in the mud of warm shallow bays at night and guards its cloud of black young."}
+  trout_perch: {weight: 1, text: "A pale spotted little fish that hides in deep water by day and comes onto sandy shallows after dark."}

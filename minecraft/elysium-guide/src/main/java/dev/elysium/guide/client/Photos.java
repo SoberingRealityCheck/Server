@@ -2,6 +2,7 @@ package dev.elysium.guide.client;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import dev.elysium.guide.ElysiumGuide;
+import dev.elysium.guide.Progress;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.renderer.texture.DynamicTexture;
@@ -52,13 +53,22 @@ final class Photos {
         if (old != null) Minecraft.getInstance().getTextureManager().release(old);
     }
 
+    /** A picture taken before the animal was told apart by region has its old id. */
+    private static Path before(String book, String key, Path path) {
+        Progress p = ElysiumGuideClient.progress();
+        if (p != null) for (var e : p.carried().entrySet())
+            if (e.getValue().equals(key) && Files.exists(file(book, e.getKey()))) return file(book, e.getKey());
+        return path;
+    }
+
     /** The texture of a photograph, or null if there is none on this computer. */
     static Identifier get(String book, String key) {
         Path path = file(book, key);
         if (LOADED.containsKey(path)) return LOADED.get(path);
         Identifier id = null;
-        if (Files.exists(path)) {
-            try (InputStream in = Files.newInputStream(path)) {
+        Path from = Files.exists(path) ? path : before(book, key, path);
+        if (Files.exists(from)) {
+            try (InputStream in = Files.newInputStream(from)) {
                 NativeImage image = NativeImage.read(in);
                 id = ElysiumGuide.id("photo/" + Integer.toHexString(path.hashCode()));
                 Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(path::toString, image));

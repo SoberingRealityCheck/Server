@@ -1,0 +1,19 @@
+place: Divi-divi Coast
+cast: {dust: "#b98a5e", strength: 0.3, dark: -0.09, saturation: 0.86}
+stray: "It has come ashore on the windy coral terraces and leans into the trade wind with everything else."
+drawn: "Here it lives among giant tree cactus and wind-bent divi-divi on dry islands of coral and diabase."
+animals:
+  feral_goat: {weight: 3, text: "Herds left from old ranches strip the scrub to the height of their heads and stand on the coral ledges to reach more."}
+  red_footed_tortoise: {weight: 1, text: "Red scales dot its legs and face. It shelters under thorn through the long dry months and gorges on fallen cactus fruit."}
+  striped_anole: {weight: 2, text: "A pale stripe runs down each flank. It displays an orange and blue throat fan from garden walls fallen to rubble on Curacao and Aruba."}
+  aruba_whiptail: {weight: 2, text: "Males shine blue and green on Aruba and poke their snouts into every scrap for food."}
+  green_iguana: {weight: 1, text: "It climbs into the divi-divi to sunbathe and drops heavily to the ground when disturbed."}
+  aruba_island_rattlesnake: {weight: 1, text: "Pale, faintly patterned and quiet, with a small rattle. It lives only on the stony hills of Aruba."}
+  trupial: {weight: 1, text: "Orange and black with blue skin round the eye, it whistles loud and clear from the top of a candle cactus."}
+  bananaquit: {weight: 2, text: "It raids the red fruit and flowers of the tree cactus and chirps without pause."}
+  brown_throated_parakeet: {weight: 2, text: "Orange cheeked flocks screech between the cactus stands and dig their nests into termite mounds."}
+  caribbean_flamingo: {weight: 1, text: "The old salt pans draw them to feed on brine shrimp, heads upside down in the water."}
+  common_ground_dove: {weight: 1, text: "It pecks about the bare coral pavement between clumps of gray croton and hardly looks up."}
+  greater_fishing_bat: {weight: 1, text: "It fishes the sheltered inlets on the calm leeward side of the island after sunset."}
+  cerion_uva: {weight: 1, text: "Ribbed white shells like tiny beehives hang in clusters on shrubs and rock through the dry season."}
+  wandering_glider: {weight: 1, text: "Blown in on the trades, it breeds in the reservoirs left behind small earth dams."}

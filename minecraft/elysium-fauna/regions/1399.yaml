@@ -1,0 +1,40 @@
+place: Florida Flatwoods
+cast: {dust: "#bdb6a2", strength: 0.30, dark: -0.08, saturation: 0.86}   # white sand over limestone
+stray: Something has brought it down to the flatwoods, where the white sand has paled its coat.
+drawn: Here it lives among the saw palmetto and slash pine, and in the cypress domes where the ground dips.
+animals:
+  florida_whitetail: {weight: 1, text: "Smaller than its northern kin, it browses the flatwoods and steps into the cypress domes to escape the heat."}
+  osceola_turkey: {weight: 1, text: "Darker than other wild turkeys, it roosts in cypress over standing water and walks out to the palmetto prairies at daylight."}
+  black_bear: {weight: 1, text: "It tears the hearts out of cabbage palms and eats saw palmetto berries until its muzzle is stained."}
+  feral_hog: {weight: 1, text: "It wallows in the shallow marshes through the hot months and leaves the sand churned like a plowed field."}
+  eastern_coral_snake: {weight: 1, text: "It threads through the dry litter under the palmettos. Red touching yellow all along the body marks it out."}
+  eastern_diamondback: {weight: 1, text: "It coils among the saw palmetto roots, hard to see until it rattles. It swims well and crosses flooded flats."}
+  florida_pine_snake: {weight: 1, text: "On the sandy rises it noses into pocket gopher mounds, and hisses very loudly when it is cornered."}
+  yellow_rat_snake: {weight: 1, text: "Yellow with four dark stripes, it climbs cabbage palms to reach tree frogs and birds' eggs among the old frond bases."}
+  florida_scrub_lizard: {weight: 1, text: "It keeps to patches of bare white sand among scrub oaks and darts between clumps, seldom climbing high."}
+  green_anole: {weight: 1, text: "It basks on palmetto fans, and the male's pink throat shows from far off against the green."}
+  raccoon: {weight: 1, text: "In the dry months it crowds with herons around shrinking ponds and snatches the trapped fish."}
+  purple_martin: {weight: 1, text: "It returns very early in the year and wheels over the lakes, catching dragonflies on the wing."}
+  common_ground_dove: {weight: 1, text: "No bigger than a sparrow, it shuffles over the open sand and flashes chestnut wings when it flies."}
+  burrowing_owl: {weight: 1, text: "It digs its own burrow in the soft sand of dry prairies and stands beside the entrance on long legs in full daylight."}
+  barred_owl: {weight: 1, text: "Its hooting rolls out of the cypress domes, sometimes at noon. It wades for crayfish in the shallows."}
+  florida_scrub_jay: {weight: 1, text: "It lives only in Florida's low oak scrub. Family members take turns watching for hawks and help raise one another's young."}
+  eastern_towhee: {weight: 1, text: "It kicks through the dead palmetto leaves with both feet. The ones here have pale straw-colored eyes."}
+  hooded_merganser: {weight: 1, text: "Winter brings it to the flooded cypress, where it dives for crayfish and raises a white crest."}
+  four_spotted_pennant: {weight: 1, text: "It sits on a bare twig above a limestone pond and turns its wings into the breeze."}
+  river_otter: {weight: 1, text: "It moves overland between the sinkhole ponds, leaving a trail through the wet sand between the palmettos."}
+  florida_bonneted_bat: {weight: 1, text: "One of the largest bats in the East, with ears that hang over its face. It needs old pine cavities and open sky to hunt."}
+  seminole_bat: {weight: 1, text: "It sleeps by day curled in a hanging clump of Spanish moss, its mahogany fur looking like a dead leaf."}
+  american_alligator: {weight: 1, text: "It basks on the banks of flatwoods ponds and walks across the sand to new water when one dries up."}
+  largemouth_bass: {weight: 1, text: "The Florida form grows very heavy in the warm spring-fed lakes, where it ambushes fish among the eelgrass."}
+  bowfin: {weight: 1, text: "Its long back fin ripples as it creeps backward or forward through the dark water of the swamps."}
+  lake_chubsucker: {weight: 1, text: "It lives in the clear marshy lakes that sit in hollows of the limestone, feeding among the roots."}
+  brown_bullhead: {weight: 1, text: "In summer it endures warm, airless ponds, and both parents fan the eggs in a scooped nest."}
+  mosquitofish: {weight: 1, text: "Crowds of them hang at the surface of ditches, eating mosquito larvae. The females bear live young."}
+  spotted_sunfish: {weight: 1, text: "Rows of black dots cover its sides. It picks insects off the sunken logs of slow tannin-stained streams."}
+  chain_pickerel: {weight: 1, text: "A chain pattern of dark links marks its flanks as it waits in the weeds to strike."}
+  florida_flagfish: {weight: 1, text: "The male looks like a little striped flag and guards the eggs among the water plants of the marsh."}
+  gulf_fritillary: {weight: 1, text: "It hunts for passion vines to lay on, flashing silver spots on the underside of its wings."}
+  little_yellow: {weight: 1, text: "A small sulphur that flutters just above the ground and visits the flowers of the damp prairies."}
+  winter_firefly: {weight: 1, text: "It does not flash at all. The dark adults crawl on pine trunks in the sun on mild days."}
+  rosy_wolfsnail: {weight: 1, text: "A pink, narrow snail that hunts other snails, following their slime trails through the leaf litter."}

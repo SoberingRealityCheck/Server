@@ -1,0 +1,45 @@
+place: Appalachian Cove Forest
+cast: {dust: "#425c48", strength: 0.33, dark: 0.16, saturation: 0.95}   # deep wet cove shade
+stray: It does not belong in these hollows, and the dim green light under the buckeyes has darkened its coat.
+drawn: Here it lives down in the coves and along the sandstone rims, moving up and down the slopes with the season.
+animals:
+  virginia_whitetail: {weight: 1, text: "It beds on the benches between cliff and creek and comes down at dusk to browse nettles and hydrangea in the moist coves."}
+  eastern_turkey: {weight: 1, text: "Gobblers call from the ridge spurs in April. By autumn the flocks are raking for acorns and wild grapes on the lower slopes."}
+  black_bear: {weight: 1, text: "Shy and a good climber. In autumn it eats acorns and hickory nuts for most of the day, and may den high in a hollow tulip tree."}
+  river_otter: {weight: 1, text: "Fishes the cold pools under the sandstone ledges and slides down the clay banks, whistling to the others in its family."}
+  raccoon: {weight: 1, text: "Muddy handprints mark the creek bars in every hollow. It raids persimmon and pawpaw and sleeps in rock crevices below the rims."}
+  barred_owl: {weight: 1, text: "Pairs answer each other across the cove with a rolling hoot that ends in a drawl, and hunt salamanders along the branch."}
+  eastern_screech_owl: {weight: 1, text: "It gives a falling whinny from a tree hole in the hollow. Grey and red birds hatch from the same clutch."}
+  american_crow: {weight: 1, text: "Crows travel the narrow river bottoms in small family bands and post a lookout in a sycamore while the others feed."}
+  mourning_dove: {weight: 1, text: "It needs open ground to feed, so it keeps to the old bottom fields and gravel bars where the hollows widen."}
+  chimney_swift: {weight: 1, text: "Swifts sweep the valley between the cliffs all evening and pour down into hollow sycamores to roost."}
+  green_heron: {weight: 1, text: "It crouches on a root over a quiet pool, and may drop a twig or an insect on the water to draw a fish."}
+  wood_duck: {weight: 1, text: "Hens lead ducklings down the forks from nest holes that may sit high above the ground in an old beech."}
+  cerulean_warbler: {weight: 1, text: "A sky-blue warbler that lives in the crowns of the tallest cove oaks, more often heard buzzing than seen."}
+  wood_thrush: {weight: 1, text: "Its flute song, with two notes at once, fills the hollow at evening. The nest is a mud cup in a sapling."}
+  ovenbird: {weight: 1, text: "It walks the leaf litter on the slopes, shouting teacher teacher, and builds a domed nest on the ground."}
+  carolina_wren: {weight: 1, text: "A loud rusty bird that pokes into cracks in the cliffs and rockhouses and sings in every month."}
+  diana_fritillary: {weight: 1, text: "The male is black and orange, the female black and blue. Both drink from milkweed in openings, and the young eat violets."}
+  eastern_tiger_swallowtail: {weight: 2, text: "Yellow with black stripes, it floats high in the tulip trees where its caterpillars feed, and drops to puddle on wet sand."}
+  dragonhunter: {weight: 1, text: "A very large clubtail that sits on streamside rocks and catches other dragonflies, even big ones."}
+  ebony_jewelwing: {weight: 1, text: "Males flare black wings at each other over the sandy runs, then drift back to the same overhanging leaf."}
+  spotted_pink_lady_beetle: {weight: 1, text: "It eats aphids and also pollen, and crowds by hundreds at the foot of a sunny trunk to pass the winter."}
+  pillbug: {weight: 1, text: "It curls tight under flat sandstone slabs at the foot of the cliffs and eats the damp leaf mold there."}
+  toothed_globe: {weight: 1, text: "A round brown shell with a small white tooth in the mouth, common in the deep leaf bed under basswoods."}
+  broad_banded_forestsnail: {weight: 1, text: "A single dark band circles its shell. It feeds on wet nights among the wood nettles of the cove floor."}
+  reddish_brown_stag_beetle: {weight: 1, text: "Males wrestle with curved jaws on rotting oak stumps, and the grubs feed inside the wood for a year or more."}
+  giant_walkingstick: {weight: 1, text: "A very long twig of an insect that sways on grapevines and brambles at the edges of the cliff-top openings."}
+  yellow_poplar_weevil: {weight: 1, text: "A tiny black weevil that chews rice-shaped holes in tulip tree leaves, and in some years browns whole hillsides."}
+  eastern_red_bat: {weight: 1, text: "It hangs by one foot among the leaves by day, looking like a dead one, and hunts moths along the creek at night."}
+  northern_long_eared_bat: {weight: 1, text: "It slips through thick branches to pick insects off leaves and spends the winter deep in sandstone and mine cracks."}
+  big_dipper_firefly: {weight: 1, text: "Yellow J-shaped flashes rise from the bottomland weeds as the hollow goes dark below a still bright sky."}
+  brook_trout: {weight: 1, text: "Only the highest, coldest branches under rhododendron still hold it, small and bright, over sandstone gravel."}
+  smallmouth_bass: {weight: 1, text: "Bronze with dark bars, it rules the clear rocky forks and waits below riffles for hellgrammites washed down."}
+  longear_sunfish: {weight: 1, text: "A small sunfish with blue lines on an orange face and a long black ear flap, tending its nest in gravel shallows."}
+  river_chub: {weight: 1, text: "The male carries stones in his mouth to build a mound in the current, where shiners come to spawn with him."}
+  southern_redbelly_dace: {weight: 1, text: "In spring the males turn scarlet below and yellow on the fins, schooling in little spring branches."}
+  northern_hog_sucker: {weight: 1, text: "It roots under stones in swift water, and other fish follow to snap up what it stirs loose."}
+  flathead_catfish_sealife: {weight: 1, text: "A wide-headed catfish that hides in drift piles by day and hunts live fish in the big river bends."}
+  channel_cat: {weight: 1, text: "It feeds along the bottom of the forks after rain, when muddy water carries food down from the hollows."}
+  least_brook_lamprey: {weight: 1, text: "A finger-long lamprey that spends years as a blind larva in sandy creek beds and never preys on fish."}
+  sauger: {weight: 1, text: "Saddle blotches mark its sides. It lies deep in the turbid lower rivers and runs upstream to spawn in late winter."}

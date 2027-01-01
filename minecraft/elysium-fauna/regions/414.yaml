@@ -1,0 +1,20 @@
+place: Victoria Island
+cast: {dust: "#968667", strength: 0.33, dark: -0.08, saturation: 0.80}   # buff limestone till
+stray: "It has crossed onto the middle Arctic islands, and buff limestone till has tinted its coat."
+drawn: "Here they nest on the flats between long gravel ridges left by the ice, close to ponds and wet sedge."
+animals:
+  barren_ground_caribou: {weight: 1, latin: Rangifer tarandus groenlandicus, text: "A pale island form walks the sea ice between these shores and the mainland every autumn and spring."}
+  muskox: {weight: 1, text: "This is rich country for them, with herds scattered over the damp sedge lowlands and shedding fine underwool on the willows."}
+  arctic_fox: {weight: 1, text: "Brown backed in summer, it works the edges of goose colonies and buries what it cannot eat."}
+  polar_bear: {weight: 1, text: "It travels the frozen straits between the islands, following long cracks in the ice where seals come up."}
+  arctic_hare: {weight: 1, text: "On the limestone ridges it sits with feet tucked under, shrunk to a white ball against the wind."}
+  arctic_wolf: {weight: 1, text: "It trails the caribou onto the strait ice and hunts muskox calves on the lowlands."}
+  grizzly_bear: {weight: 1, text: "A few have wandered over the ice from the mainland, farther north than bears of their kind usually go."}
+  woolly_mammoth: {weight: 1, text: "It stands on a raised beach ridge far from the present sea, swaying its trunk through thin dry grass."}
+  horned_lark: {weight: 1, text: "It runs over the barest gravel, black mask and tiny feather horns showing when it stops."}
+  lapland_longspur: {weight: 1, text: "In August the young flock up across the wet flats before leaving for the prairies."}
+  common_raven: {weight: 1, text: "Pairs hold on through the dark near old hamlets, tearing at whatever the snow gives up."}
+  king_eider: {weight: 1, text: "Huge spring flocks pass along open leads, and hens settle by small ponds across the island."}
+  arctic_char: {weight: 2, text: "Large red bellied fish run the island rivers, once trapped in stone weirs that still stand in the shallows."}
+  lake_trout: {weight: 1, text: "It keeps to the deepest lakes, taking char fry and sticklebacks along the drop offs."}
+  ninespine_stickleback: {weight: 1, text: "Shallow ponds between the ridges warm quickly in July, and it breeds in them in a hurry."}

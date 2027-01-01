@@ -1,0 +1,23 @@
+place: Ogilvie Mountains
+cast: {dust: "#7a594a", strength: 0.34, dark: 0.06, saturation: 0.90}   # red brown shale and iron springs
+stray: "It has found its way into the shale mountains, and red brown grit has stained its coat."
+drawn: "Here they stay in the spruce and willow of the deep valleys, and go up to the shrub slopes when the snow leaves."
+animals:
+  woodland_caribou: {weight: 1, text: "The mountain herds climb to high plateaus in summer and stand on lingering snow patches through the heat of the day."}
+  alaska_moose: {weight: 1, text: "Bulls carry their broad antlers into the high willow valleys for the autumn rut and grunt to one another across them."}
+  dall_sheep: {weight: 1, text: "It picks along knife edged shale ridges and comes down to lick salty seeps in the valley walls."}
+  snowshoe_hare: {weight: 3, text: "Dense willow by the creeks shelters it, and lynx tracks often run close to its own."}
+  arctic_hare: {weight: 1, text: "A pale hare far larger than the usual kind is a rare find on the bleakest northern ridges."}
+  rocky_grey_wolf: {weight: 2, text: "It uses the frozen creek beds as winter roads between one mountain basin and another."}
+  rocky_black_wolf: {weight: 1, text: "Black pups are common in some of these dens, and many turn silver with age."}
+  grizzly_bear: {weight: 1, text: "It digs the roots of bear root from gravel flats in spring, before any berry is ripe."}
+  fox_sparrow: {weight: 1, text: "Rich slurred whistles come from the thickets, where it kicks back leaf litter with both feet at once."}
+  american_tree_sparrow: {weight: 1, text: "Small parties move through the shrub birch near the summits in early autumn, calling softly to one another."}
+  common_raven: {weight: 1, text: "Pairs stay together for life and perform rolls along the shale escarpments in late winter."}
+  harlequin_duck: {weight: 1, text: "The drake leaves the mountain creeks early in summer, while the hen stays with her brood in the fast water."}
+  zigzag_darner: {weight: 1, text: "It rests on pale tree trunks and bare mud around bog pools in the valley bottoms."}
+  forest_disc: {weight: 1, text: "This small flat snail shelters under fallen spruce bark and wet leaves by the warmer springs."}
+  old_world_swallowtail: {weight: 1, text: "It floats up the warm slopes of wild wormwood, where its caterpillars feed on the grey leaves."}
+  arctic_grayling: {weight: 1, text: "Clear mountain streams running to the Mackenzie and to the Yukon both hold it, finning behind stones below the riffles."}
+  dolly_varden: {weight: 1, text: "Some groups live all year above waterfalls in these mountains, small, brightly spotted and cut off from the sea."}
+  bull_trout: {weight: 1, text: "In the eastern rivers of these mountains, this long headed char hunts smaller fish in icy water."}

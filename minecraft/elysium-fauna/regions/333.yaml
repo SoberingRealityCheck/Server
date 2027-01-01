@@ -1,0 +1,48 @@
+place: Boreal Transition
+cast: {dust: "#6a7076", strength: 0.34, dark: 0.10, saturation: 0.80}   # grey Shield granite
+stray: It has strayed onto the Canadian Shield, where the grey of the granite has crept into its coat.
+drawn: Here it lives where maple and yellow birch meet spruce and pine, along rocky shores and beaver meadows.
+animals:
+  eastern_moose: {weight: 1, text: "It licks at the salty mud of old roadsides and browses balsam fir through the winter."}
+  red_fox: {weight: 1, text: "It hunts the edges of blueberry barrens and curls on the open snow with its brush over its nose."}
+  eastern_wolf: {weight: 1, text: "Smaller and tawnier than northern wolves, it hunts deer and beaver and answers a howl across the dark lakes."}
+  black_bear: {weight: 1, text: "It gorges on beechnuts and blueberries and dens in a brush pile before the snow."}
+  northern_whitetail: {weight: 1, text: "Deer gather in hemlock stands in deep winter and wear trails through the drifts to reach their food."}
+  snowshoe_hare: {weight: 8, text: "It nips off twigs above the snow and keeps to its own packed runways under the spruces."}
+  eastern_cottontail: {weight: 2, text: "It is found in the southern river valleys, around the brush of overgrown farm fields."}
+  green_frog: {weight: 2, text: "It sits at the water's edge of beaver ponds and yelps as it jumps in."}
+  wood_frog: {weight: 3, text: "Its quacking chorus rises from meltwater pools while ice still lies in the woods around them."}
+  american_black_duck: {weight: 5, text: "It flushes straight up from a rocky creek, showing white underwings against its sooty body."}
+  mallard_duck: {weight: 5, text: "It has spread into the marshes beside the black ducks and sometimes pairs with them."}
+  river_otter: {weight: 1, text: "It keeps a hole open through the winter ice below a beaver dam and fishes under it."}
+  raccoon: {weight: 1, text: "It raids the turtle nests dug in sandy banks between the granite outcrops in June."}
+  chimney_swift: {weight: 1, text: "It still roosts in the chimneys of empty stone buildings, and some nest in hollow trees."}
+  rock_pigeon: {weight: 1, text: "It nests on the girders of a rusting rail bridge over the river gorge and wheels out over the water."}
+  barred_owl: {weight: 1, text: "It calls from old maples on winter nights and listens for mice under the crust."}
+  saw_whet_owl: {weight: 1, text: "By day it sits small and still in a dense cedar, even when approached closely."}
+  white_throated_sparrow: {weight: 3, text: "It sings from the low brush of the granite clearings all through the month of June."}
+  american_goldfinch: {weight: 2, text: "Swinging flocks of them pick the seeds from birch and alder catkins in winter above the snow."}
+  blue_jay: {weight: 2, text: "It buries beechnuts in autumn and screams a warning when a hawk passes over the maples."}
+  dark_eyed_junco: {weight: 1, text: "Flocks gather on the bare rocky openings in autumn, just ahead of the first snow."}
+  american_bittern: {weight: 1, text: "It stalks the sedge meadows that spring up where old beaver ponds have drained along the Shield creeks."}
+  great_blue_heron: {weight: 1, text: "It stands in the shallows below the rapids and spears frogs and small fish among the granite boulders."}
+  common_merganser: {weight: 1, text: "Long trains of chicks follow the hen along rocky lake shores, and some ride on her back."}
+  common_goldeneye: {weight: 1, text: "It winters on the open water below rapids and nests in hollow trees above the shore."}
+  common_raven: {weight: 1, text: "It soars over the granite ridges and tumbles in the updrafts in late winter courtship."}
+  ring_billed_gull: {weight: 2, text: "It crowds onto the river islets and snatches mayflies as they rise from the water."}
+  common_tern: {weight: 1, text: "It screams at anything that nears its nest on a bare rock shoal out in the lake."}
+  dot_tailed_whiteface: {weight: 1, text: "It rests flat on floating lily pads in the acid ponds of the sphagnum bogs."}
+  little_brown_bat: {weight: 2, text: "It roosts behind loose bark and flies out over the rivers to feed at nightfall."}
+  silver_haired_bat: {weight: 1, text: "It flies slowly along the forest edge and frosted hair tips catch the last light."}
+  canadian_tiger_swallowtail: {weight: 1, text: "Groups of them sip at wet sand by the rivers in early summer below the rocks."}
+  mourning_cloak: {weight: 1, text: "It sleeps out winter under bark and flies on warm days with snow still on the ground."}
+  treetop_firefly: {weight: 1, text: "Its greenish flashes come from the wet alder swales at the edge of the woods."}
+  eastern_garter_snake: {weight: 1, text: "It hunts toads in the meadows and dens deep in cracks of the granite for the winter."}
+  redbellied_snake: {weight: 1, text: "A small brown snake with a red underside that hides under flat stones and eats slugs."}
+  smallmouth_bass: {weight: 1, text: "It leaps clear of the water off the granite points when something seizes it in the clear water."}
+  white_sucker: {weight: 1, text: "It grazes the bottom of the rivers and feeds otters through the spring run after the ice goes out."}
+  brown_bullhead: {weight: 1, text: "It herds its black fry in a tight ball through the warm weedy shallows while the young are small."}
+  yellow_perch: {weight: 1, text: "It lays its eggs in long lacy ribbons draped over sunken brush in spring near the shore."}
+  walleye: {weight: 1, text: "It crowds onto the gravel below the rapids to spawn just after the ice leaves."}
+  brook_trout: {weight: 1, text: "It finds cold seeps in the lake bed to last out the warm weeks of late summer."}
+  rock_bass: {weight: 1, text: "A red-eyed, mottled fish that lurks in the crevices between boulders near shore of the rocky lakes."}

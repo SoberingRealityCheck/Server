@@ -1,0 +1,42 @@
+place: Osa Rainforest
+cast: {dust: "#6a5232", strength: 0.31, dark: 0.11, saturation: 1.0}
+stray: It has found its way to the Pacific forests, and the red brown clay of the gullies clings to it.
+drawn: Here it lives in the towering forest above the Golfo Dulce and down the steep creeks to the beaches.
+animals:
+  javelina: {weight: 3, text: "Herds come down to the black sand at low tide and root above the wrack line under the sea almonds."}
+  white_lipped_peccary: {weight: 1, text: "Herds still roam the Osa hills, grunting and clattering so loudly that they are heard across a valley."}
+  boa_constrictor: {weight: 3, text: "It drapes along a limb over the creek mouth and takes herons and young coatis that pass below."}
+  black_headed_bushmaster: {weight: 1, text: "A very large viper with a black crown, found only in this corner of the isthmus. It lays eggs in burrows."}
+  terciopelo: {weight: 2, text: "Young ones wave a pale tail tip in the leaf litter to draw frogs within striking distance."}
+  golfo_dulce_anole: {weight: 4, text: "A slim brown anole of the shaded understory. The male unfolds an orange dewlap from a sapling stem."}
+  stream_anole: {weight: 2, text: "It lives on boulders in the forest creeks and dives under, breathing from a bubble held on its snout."}
+  common_basilisk: {weight: 2, text: "Crested males watch from riverside logs, then run upright across the water on fringed toes."}
+  central_american_ameiva: {weight: 2, text: "It flicks through sunlit leaves on the trails, tongue out, showing a blue green tail."}
+  green_iguana: {weight: 1, text: "Orange breeding males sit out on high branches over the tidal rivers. The females eat young leaves lower down."}
+  green_and_black_poison_frog: {weight: 1, text: "It searches the damp litter for mites and ants, its bright skin warning off anything that looks."}
+  masked_treefrog: {weight: 2, text: "A dark mask and a pale lip stripe mark the males that cluck from shallow forest pools."}
+  smoky_jungle_frog: {weight: 1, text: "It screams when seized, and the skin slime makes a captor sneeze and burn. At night it sits in the open on creek banks."}
+  emerald_glass_frog: {weight: 1, text: "Green above and glassy below, it squeaks from leaves where spray from the creek keeps everything wet."}
+  scarlet_macaw: {weight: 3, text: "Long tailed pairs fly over the Osa canopy all day and screech as they tear into beach almonds."}
+  mealy_parrot: {weight: 1, text: "Heavy and green with a pale eye ring, it feeds quietly in the crown and then bursts out shouting."}
+  brown_hooded_parrot: {weight: 1, text: "Small flocks whistle past over the ridge forest, too fast for the red wing patches to show for long."}
+  orange_chinned_parakeet: {weight: 1, text: "It nibbles balsa flowers for nectar along the regrown edges of old clearings. Yellow pollen dusts its face afterwards."}
+  cherries_tanager: {weight: 2, text: "Black with a glowing red rump, the male flits low through the tangles behind the beach."}
+  red_capped_manakin: {weight: 1, text: "Several males gather in one patch of understory, each buzzing and sliding on his own perch."}
+  red_legged_honeycreeper: {weight: 1, text: "The blue male with red legs probes the flowers and split fruit high in the sunlit crowns."}
+  short_billed_pigeon: {weight: 1, text: "A plain dark pigeon that plucks small berries from the canopy and seldom comes to the ground."}
+  spectacled_owl: {weight: 1, text: "The fluffy white young with dark face masks cling near the nest long after leaving it."}
+  black_and_white_owl_dusk_owl: {weight: 1, text: "Finely barred below with a bright orange bill, it snatches large beetles and bats at night."}
+  white_collared_swift: {weight: 1, text: "Screaming bands sweep low across the ridges when rain clouds press down. Their rushing wings can be heard from the ground."}
+  great_egret: {weight: 1, text: "It fishes the shallow edges of the gulf as the tide slides back. Yellow bill and black legs show clearly against the dark forest."}
+  muscovy_duck: {weight: 1, text: "It nests in hollow trunks near the lagoon behind the beach. The ducklings drop to the ground soon after hatching."}
+  american_crocodile: {weight: 2, text: "It crosses river mouths where bull sharks also feed, and warms itself on the sand bars."}
+  neotropical_otter: {weight: 1, text: "It follows the clear creeks far up into the forest after shrimp. A fallen log serves as its dining table."}
+  crab_eating_raccoon: {weight: 1, text: "At night it combs the tide line for crabs and turtle eggs. Forest creeks running onto the beach are its usual paths."}
+  greater_sac_winged_bat: {weight: 1, text: "Two wavy white lines run down its back as it roosts in plain sight between buttress roots."}
+  jamaican_fruit_bat: {weight: 1, text: "White face stripes show as it circles a fruiting fig and carries fruit away in its mouth."}
+  gills_molly: {weight: 3, text: "Crowds of them graze algae in sunny shallows, and an orange fin marks many males."}
+  sabalo_pipon: {weight: 2, text: "It waits in deep pools under the monkeys for fruit they drop. Its red edged tail flashes when it turns."}
+  mountain_mullet_salmon: {weight: 1, text: "It noses into the current of rocky rapids and scrapes food from the stones. Heavy rain in the hills starts it moving."}
+  fat_snook: {weight: 1, text: "It pushes in on the tide to snap small fish among the sunken roots. The creek mouths fill with them at night."}
+  giant_damselfly: {weight: 1, text: "It plants its eggs in rain water held in hollow stumps and buttress pockets. The larvae hunt tadpoles in those tiny pools."}

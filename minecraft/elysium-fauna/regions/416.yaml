@@ -1,0 +1,24 @@
+place: Yukon Uplands
+cast: {dust: "#856a4a", strength: 0.29, dark: 0.02, saturation: 0.96}   # rusty frost broken bedrock
+stray: "It has come up onto the dry interior summits, and rusty rock dust has warmed the color of its coat."
+drawn: "Here they live along the line where spruce gives out, and on the open rounded summits above it."
+animals:
+  barren_ground_caribou: {weight: 1, text: "The herd of these uplands spends summer on the rounded domes, shifting from summit to summit to escape warble flies."}
+  alaska_moose: {weight: 1, text: "In early winter it climbs to the willow basins at the heads of creeks, above the cold that pools in the valleys."}
+  dall_sheep: {weight: 1, text: "Scattered bands keep to isolated rocky bluffs, cut off from other sheep by miles of forest."}
+  red_fox: {weight: 1, text: "Many here are cross foxes, with a dark stripe over the shoulders. They mouse the alpine meadows."}
+  snowshoe_hare: {weight: 3, text: "It stays in the shrub and stunted spruce at the treeline, thumping its feet when alarmed."}
+  arctic_hare: {weight: 1, text: "Only a straggler on these summits, larger than the forest hare and content to sit out in the open."}
+  rocky_grey_wolf: {weight: 2, text: "It crosses the domes on ridge lines the wind has packed hard, where running is easy."}
+  rocky_black_wolf: {weight: 1, text: "A dark wolf shows up a long way off on the snowy summits, travelling with grizzled packmates."}
+  grizzly_bear: {weight: 1, text: "Blueberry slopes just above the trees draw it in late summer, and it grazes them with its whole mouth."}
+  woolly_mammoth: {weight: 1, text: "It browses where the last spruce thin into grass, on dry south slopes that the ancient herds would have known."}
+  american_pipit: {weight: 1, text: "It walks the summit tundra wagging its tail, then rises and parachutes down calling its own name."}
+  golden_crowned_sparrow: {weight: 1, text: "It skulks in the shrub birch by the treeline, showing a gold stripe between two black ones."}
+  common_raven: {weight: 1, text: "It soars on the warm air rising from the domes and caches scraps under the lichen."}
+  green_winged_teal: {weight: 1, text: "Boggy pools in the saddles between summits hold a pair, well hidden among the tall sedge."}
+  variable_darner: {weight: 1, text: "Warm afternoons bring it up from the valley ponds to hunt along the sheltered edge of the spruce."}
+  old_world_swallowtail: {weight: 1, text: "Males circle the bare summits in the warm hours and chase one another off the highest rock."}
+  ambersnail: {weight: 1, text: "It lives where a seep keeps the moss wet, drawing into its shell during the long dry spells."}
+  arctic_grayling: {weight: 1, text: "Small headwater creeks draining the uplands hold it all summer, and it drops to the big rivers before freeze up."}
+  chinook_salmon: {weight: 1, text: "After an immense journey up the Yukon system, a few dark and battered fish spawn in these upland rivers."}

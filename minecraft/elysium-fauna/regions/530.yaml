@@ -1,0 +1,20 @@
+place: Royal Palm Plains
+cast: {dust: "#8a4f38", strength: 0.32, dark: 0.0, saturation: 0.94}
+stray: "It has wandered a long way over the red flats, and the clay has dyed it to the knees."
+drawn: "Here it lives in the crowns of royal palms and in the thorny fences left between old cane fields."
+animals:
+  cuban_trogon: {weight: 1, text: "Blue crowned, red bellied, with a tail that looks trimmed by shears. It waits motionless in the gallery trees along the limestone streams, then hovers to pluck a berry."}
+  brown_anole: {weight: 3, text: "Males flick an orange throat fan from the stumps and fallen walls of the old tobacco barns, and do push-ups at any rival on the next post."}
+  cuban_boa: {weight: 1, text: "The biggest snake of Cuba. By day it lies in limestone holes under the red clay, and it grows fat on the rats of the overgrown cane."}
+  turkey_vulture: {weight: 1, text: "It tips and rocks over the flat fields, smelling for carrion, and roosts at dusk in the dry fronds of dead palms."}
+  cuban_crow: {weight: 1, text: "A noisy black flock that gabbles and burbles in the palms, cracking open royal palm fruit and quarreling over the best perch."}
+  cuban_pygmy_owl: {weight: 1, text: "A tiny owl that calls in broad daylight. False eyes on the back of its head watch whoever stands behind it."}
+  barn_owl: {weight: 1, text: "It hunts rats over the abandoned cane and sleeps in the broken chimneys of sugar mills."}
+  zenaida_dove: {weight: 2, text: "Its mournful cooing carries across the fallow furrows. It feeds on the ground on weed seeds where the plow once ran."}
+  white_winged_dove: {weight: 1, text: "Flocks cross the red fields morning and evening, flashing the white bar on each wing on the way to water."}
+  cave_swallow: {weight: 1, text: "Mud nests crowd the roofs of limestone sinkholes, and the birds stream out to hunt low over the savanna grass."}
+  antillean_palm_swift: {weight: 1, text: "It glues a feather nest inside the hanging dead fronds of a palm and hardly ever rests anywhere else."}
+  greater_fishing_bat: {weight: 1, text: "At dusk it drags long clawed feet through the still reaches of the rivers and comes up with small fish."}
+  jamaican_fruit_bat: {weight: 1, text: "It carries figs away from the tree to eat under a palm frond, leaving a litter of chewed pellets below."}
+  cuban_treefrog: {weight: 1, text: "On wet nights it grunts from old cisterns and water troughs. It will eat any smaller frog it can fit in its mouth."}
+  roseate_skimmer: {weight: 1, text: "A pink dragonfly that holds a sunny twig over the ditches and cattle ponds left behind on the clay."}

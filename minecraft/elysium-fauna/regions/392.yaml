@@ -1,0 +1,48 @@
+place: Flint Hills
+cast: {dust: "#a89f82", strength: 0.28, dark: -0.05, saturation: 0.86}   # pale limestone and cured bluestem
+stray: It has wandered up into the Flint Hills, and pale limestone dust has dulled its coat.
+drawn: Here it keeps to the tallgrass swells, and to the cottonwoods and bur oaks in the creek bottoms.
+animals:
+  jackrabbit: {weight: 4, text: "It stays on the short grass of the ridgetops, where it can see far and run."}
+  eastern_cottontail: {weight: 6, text: "It hides in the plum thickets of the draws and nibbles at the edges of the tall grass."}
+  eastern_whitetail: {weight: 1, text: "It lies up in the wooded creek bottoms and climbs onto the burned slopes to graze new bluestem."}
+  eastern_turkey: {weight: 4, text: "Dark rusty tail tips mark the turkeys from the eastern woods, which follow the timbered creeks into the hills."}
+  rio_grande_turkey: {weight: 7, text: "Flocks roost in creek cottonwoods and stalk grasshoppers far up the grassy slopes above them."}
+  turkey_vulture: {weight: 1, text: "It tilts over the bare ridges, where nothing hides a carcass for long on these open hills."}
+  woodland_copperhead: {weight: 1, text: "It shelters along the wooded limestone ledges of the creek valleys, matching the dead oak leaves."}
+  massasauga: {weight: 1, text: "A small rattlesnake of damp tallgrass that spends the winter in crayfish burrows and feeds on voles."}
+  bullsnake: {weight: 1, text: "It pushes into pocket gopher tunnels and hisses like a kettle when met in the grass."}
+  timber_rattlesnake: {weight: 1, text: "It dens in the rocky wooded bluffs and returns to the same crevices each autumn."}
+  black_rat_snake: {weight: 1, text: "It climbs the rough bark of bur oaks in the creek bottoms to rob bird nests."}
+  garter_snake: {weight: 1, text: "It slips through the wet grass below limestone seeps after frogs and worms along the draws."}
+  prairie_lizard: {weight: 1, text: "It darts along the pale ledges and hides in the cracks between the slabs when a shadow passes."}
+  collared_lizard: {weight: 1, text: "It sits on the highest flint rock of the ledge, green and gold with a double black collar."}
+  raccoon: {weight: 1, text: "It walks the stony creek beds at night, turning over flat slabs in search of crawfish."}
+  cliff_swallow: {weight: 1, text: "It snatches insects stirred up over the grass and nests under broken creek bridges across the draws."}
+  mourning_dove: {weight: 1, text: "It perches on the limestone fence posts left standing by old farms and flies down to water."}
+  short_eared_owl: {weight: 1, text: "It flops low over the tallgrass in the late afternoon like a huge moth hunting voles."}
+  grasshopper_sparrow: {weight: 2, text: "Its thin buzzing song comes from the grass and is easy to mistake for an insect."}
+  dickcissel: {weight: 3, text: "It nests among ironweed and tall prairie flowers and sings from their tops all summer."}
+  eastern_meadowlark: {weight: 2, text: "A slurred whistle rises from the swells. It hides its domed nest under a tussock."}
+  american_bittern: {weight: 1, text: "It stands bill up among the cordgrass of the wet bottoms and booms like a pump."}
+  blue_winged_teal: {weight: 1, text: "It nests in the thick grass beside small ponds in the valleys between the hills."}
+  american_crow: {weight: 1, text: "It follows the edge of grass fires to pick off insects fleeing the smoke on the slopes."}
+  widow_skimmer: {weight: 1, text: "Broad dark patches cross the base of its wings as it hunts over stock ponds."}
+  seven_spotted_lady_beetle: {weight: 1, text: "It came over from Europe and now hunts aphids among the flowers of the prairie."}
+  river_otter: {weight: 1, text: "It travels the clear creeks between limestone banks and dens among the roots of cottonwoods."}
+  pillbug: {weight: 1, text: "It shelters under flat slabs of flint and limestone and comes out on damp nights."}
+  striped_whitelip: {weight: 1, text: "It lives on the wooded limestone bluffs, feeding on decaying leaves after rain in spring."}
+  antelope_beetle: {weight: 1, text: "It is found where old logs soften in the shade of the creek timber below the prairie slopes."}
+  northern_walkingstick: {weight: 1, text: "It clings to the dogwood brush along the draws, where its thin body passes for a stem."}
+  eastern_red_bat: {weight: 1, text: "It hangs by one foot in a cottonwood, looking like a withered leaf until dusk."}
+  largemouth_bass: {weight: 1, text: "It grows fat in the old ponds that farmers dammed across the prairie hollows among the swells."}
+  regal_fritillary: {weight: 1, text: "A big orange butterfly of unplowed prairie, whose caterpillars eat nothing but violet leaves when they are young."}
+  variegated_fritillary: {weight: 1, text: "It skims low over grazed patches and fresh burns where wildflowers come up early on the slopes."}
+  big_dipper_firefly: {weight: 1, text: "On early summer nights great numbers of them flash just above the bluestem all down the valleys."}
+  flamed_tigersnail: {weight: 1, text: "It feeds under the leaf litter of bur oak groves in wet weather among the hills."}
+  channel_catfish: {weight: 1, text: "It hides beneath the rock ledges in the deeper creek pools and feeds after dark."}
+  topeka_shiner: {weight: 1, text: "A small shiner of clear prairie creeks that has vanished from most of its range and still lives in these hills."}
+  southern_redbelly_dace: {weight: 1, text: "It gathers to spawn in spring-fed headwaters, where the males flush red and yellow over gravel."}
+  creek_chub: {weight: 1, text: "It builds a pit and ridge of gravel in the stony riffles in spring to hold its eggs."}
+  orangethroat_darter: {weight: 1, text: "The male shows an orange throat and blue bars as it wedges among the flint gravel."}
+  orangespotted_sunfish: {weight: 1, text: "It nests in the shallows of muddy backwaters along the creeks that drain the hills."}

@@ -1,0 +1,47 @@
+place: Chiapas Highlands
+cast: {dust: "#8a5c46", strength: 0.28, dark: 0.04, saturation: 0.88}
+stray: "It has climbed up among the oaks and pines and picked up a film of red clay."
+drawn: "Here it moves between the pine and oak ridges, the cold sinkhole meadows and the mossy cloud forest on the wet slopes."
+animals:
+  central_american_whitetail: {weight: 1, text: "It grazes the grassy hollows between pine ridges and stands in the morning fog with its breath showing."}
+  javelina: {weight: 1, text: "It roots for acorns and tubers in oak woods on the lower flanks of the plateau."}
+  morelets_leaf_frog: {weight: 2, text: "It creeps on long toes over leaves above shaded ponds on the wet side of the mountains."}
+  guatemalan_spikethumb_frog: {weight: 1, text: "A highland frog of cold rushing streams, where the males grip with a spine on each thumb."}
+  mexican_treefrog: {weight: 2, text: "It breeds in the shallow ponds that fill the limestone hollows in summer. Its nasal calls echo between the pines."}
+  white_fronted_parrot: {weight: 2, text: "Flocks come up from the warm valleys to feed and drop back before the cold night."}
+  white_crowned_parrot: {weight: 1, text: "It flies over the cloud forest slopes with quick deep wingbeats and settles in tall oaks."}
+  common_raven: {weight: 1, text: "It soars along the limestone scarps and gives its deep croak over the silent pine woods."}
+  brown_jay: {weight: 2, text: "A big sooty jay that arrives in a loud gang and hiccups as it calls."}
+  unicolored_jay_grove_finch: {weight: 1, text: "Deep blue from head to tail, it forages in troops through the damp oak forest."}
+  pink_headed_warbler: {weight: 2, text: "A wine red bird with a frosted pink head, found only in the highlands of Chiapas and Guatemala."}
+  common_chlorospingus: {weight: 4, text: "Restless little flocks with a white spot behind the eye pick at mossy twigs. The flock chips softly as it moves."}
+  slate_colored_solitaire: {weight: 2, text: "Its strange, broken flute song rings from deep in the foggy ravines. The singer itself is rarely seen."}
+  azure_hooded_jay: {weight: 1, text: "A pale blue hood shows in the gloom as it hops through tangles of bamboo."}
+  fulvous_owl: {weight: 2, text: "Its gruff barking hoots come from the humid oak forest on cold nights. Other pairs answer across the ravines."}
+  vermiculated_screech_owl: {weight: 1, text: "A small owl that purrs a long even trill from thickets below the pines. The trill stops as suddenly as it starts."}
+  band_tailed_pigeon: {weight: 3, text: "Flocks clatter into the oaks when the acorns ripen and move on when they are gone."}
+  black_capped_swallow: {weight: 3, text: "It hawks insects low over highland ponds and nests in burrows in clay banks. Mist hardly keeps it from feeding."}
+  white_collared_swift: {weight: 1, text: "It tears past the cliff edges in the cloud and is gone. Storms send it ranging far from its roost."}
+  white_nosed_coati: {weight: 2, text: "It rakes the pine needles aside for grubs while the young wrestle behind. Small holes mark where they passed."}
+  mexican_cacomistle: {weight: 1, text: "It spends the night in the crowns of moss-laden trees and rarely comes down. Its ringed tail balances it on thin limbs."}
+  pallas_long_tongued_bat: {weight: 2, text: "It climbs the slopes to feed at flowering trees when the valleys are bare. Pollen dusts its nose by morning."}
+  common_vampire_bat: {weight: 1, text: "It shelters in the dry galleries of the plateau's limestone caves. After dark it hunts sleeping deer and peccaries."}
+  neotropical_otter: {weight: 1, text: "It works the turquoise streams that fall over limestone steps toward the lowlands. Fish bones lie on the white ledges."}
+  banded_tetra: {weight: 2, text: "A few schools live in the warmer rivers where they leave the plateau. Cold water higher up keeps them out."}
+  two_spot_livebearer: {weight: 2, text: "It slips among the plants of highland springs and gives birth to live young. A dark spot marks the tail."}
+  central_american_rattlesnake: {weight: 2, text: "It suns on rocks in open pine woods and retreats into limestone cracks before the afternoon rain."}
+  jumping_pitviper: {weight: 1, text: "A short thick viper of the cloud forest floor that strikes so hard it may leave the ground."}
+  dyson_operculate_snail: {weight: 1, text: "It shuts a little lid over its shell when the leaf mold dries. It opens again when the rains return."}
+  spotless_lady_beetle: {weight: 2, text: "Plain red wing covers without a dot crawl over weeds in fallow maize plots. Aphids are what they hunt."}
+  venezillo_pillbug: {weight: 1, text: "It rolls into a ball under rotting pine bark. Rotting wood is its main food."}
+  maya_hercules_beetle: {weight: 1, text: "Horned males grapple on oozing trunks during the rainy months. The winner keeps the flowing sap."}
+  bess_beetle: {weight: 3, text: "Shiny black families chew through rotten logs and squeak to one another. The wood slowly turns to crumbs."}
+  mexican_walkingstick: {weight: 1, text: "It sways like a dead twig in the oak scrub. At night it walks out to chew leaves."}
+  palm_weevil: {weight: 1, text: "A large black weevil that bores its young into the soft hearts of palms in the warm ravines."}
+  cocuyo_click_beetle: {weight: 1, text: "Its green lights glide among the pines on the lower slopes after rain. The lamps sit just behind its head."}
+  glasswing_butterfly: {weight: 2, text: "Clear panes in its wings make it almost vanish in the shade of the cloud forest."}
+  malachite_butterfly: {weight: 1, text: "Green windows in dark wings flit through sunny clearings at the forest edge. It drinks from fallen fruit."}
+  band_winged_dragonlet: {weight: 1, text: "It perches on sedges around the flooded sinkholes. Midges over the meadow are its food."}
+  lowland_paca: {weight: 1, text: "It keeps to the warmer stream gullies below the plateau and feeds on fallen avocados and acorns by night."}
+  blue_winged_teal: {weight: 1, text: "A winter visitor from the north that rests on the highland sinkhole ponds and grassy flooded meadows."}
+  princely_tree_snail: {weight: 1, text: "It climbs the oak trunks during the rains and seals its striped shell to the bark when they end."}

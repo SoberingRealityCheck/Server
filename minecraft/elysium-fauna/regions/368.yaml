@@ -1,0 +1,39 @@
+place: Wasatch and Uinta        # Utah's mountain wall and the Uintas
+cast: {dust: "#8d7078", strength: 0.28, dark: 0.02, saturation: 0.93}   # purple-grey quartzite
+stray: It has climbed up from the desert side, and the crags have lent its coat a greyer cast.
+drawn: Here it moves between the scrub oak of the foothills, the maple canyons and the aspen above.
+animals:
+  common_raven: {weight: 1, text: "Pairs tumble together in the wind that pours out of the canyon mouths, and nest on ledges of the grey cliffs."}
+  black_billed_magpie: {weight: 1, text: "Its long green-black tail streams behind it over the foothill oak. It scolds a fox until the whole slope knows where the fox is."}
+  flammulated_owl: {weight: 1, text: "A soft single hoot comes from aspen and fir on June nights. The owl eats moths and crickets and leaves before the cold."}
+  mountain_chickadee: {weight: 1, text: "A white stripe over the eye sets it apart. It tucks seeds into bark and lichen and digs them out through the canyon winter."}
+  lazuli_bunting: {weight: 1, text: "A turquoise male sings from the top of a serviceberry in the canyon brush while his brown mate builds low down."}
+  violet_green_swallow: {weight: 1, text: "It circles the quartzite cliffs on long narrow wings and nests in crevices there."}
+  band_tailed_pigeon: {weight: 1, text: "In years when the Gambel oaks bear well, a few flocks come north to feed on the acorns."}
+  mallard: {weight: 1, text: "It paddles the glacial lakes under the high peaks and drops to the valley wetlands when they freeze."}
+  mule_deer: {weight: 1, text: "It fawns in the aspen and winters on the sagebrush foothills, among the streets and gardens people left."}
+  elk: {weight: 1, text: "Summer finds it in the flowered basins of the Uintas. Aspen trunks are scarred black where it has gnawed them."}
+  black_bear: {weight: 4, text: "It gorges on chokecherries and acorns in the side canyons before denning under a deadfall."}
+  cinnamon_bear: {weight: 6, text: "Brown outnumbers black among the bears here. This one noses through fallen maple leaves for seeds and grubs."}
+  mountain_goat: {weight: 1, text: "Goats released here by people have spread along the highest crags, shedding their winter wool in tatters on the rocks."}
+  mountain_cottontail: {weight: 1, text: "It shelters under sagebrush and talus in the foothills and comes out to nibble grass in the shade of evening."}
+  river_otter: {weight: 1, text: "It travels the cold rivers that drain the Uintas, leaving piles of fish scales on favorite rocks."}
+  raccoon: {weight: 1, text: "Most live low in the canyon mouths, among old orchards and creek willows."}
+  long_eared_myotis: {weight: 1, text: "It picks beetles and moths straight off the leaves, listening with ears that reach past its nose."}
+  terrestrial_garter_snake: {weight: 1, text: "A dull striped snake that takes slugs, mice and fish alike, found from canyon floor to high lake."}
+  great_basin_rattlesnake: {weight: 1, text: "Pale with brown blotches, it keeps to the sunny foothill rocks and sagebrush below the forest."}
+  paddle_tailed_darner: {weight: 1, text: "On cool mornings it hangs in the sedges of mountain ponds until the sun has warmed its wings."}
+  colorado_hairstreak: {weight: 1, text: "It basks on Gambel oak leaves in the southern canyons and drinks sap and rainwater more than it visits flowers."}
+  milberts_tortoiseshell: {weight: 1, text: "An orange and yellow band lines its dark wings. The caterpillars feed together in webs on stream nettles."}
+  two_spotted_lady_beetle: {weight: 1, text: "Red with one black dot on each side, it searches the curled aspen leaves where aphids hide."}
+  woodlouse: {weight: 1, text: "Rough grey plates cover it. It clusters under rotting maple limbs where the ground stays damp."}
+  wasatch_mountainsnail: {weight: 1, text: "Banded shells dot the limestone slopes under mountain mahogany and maple. It is active after rain and snowmelt."}
+  quick_gloss: {weight: 1, text: "A glassy brown snail that slips under the bark of fallen fir, smaller than a lentil."}
+  cottonwood_stag_beetle: {weight: 1, text: "On summer evenings it blunders about the creek cottonwoods where the canyons meet the valley."}
+  acorn_weevil: {weight: 1, text: "Females bore into the young acorns of scrub oak to lay, and many drop before they ripen."}
+  firefly: {weight: 1, text: "Marshy fields below the mountain front still flash on June nights, though many people here never knew it."}
+  bonneville_cutthroat: {weight: 1, text: "Its ancestors swam a great ice age lake that once filled the valleys. Now it holds on in the mountain creeks that fed it."}
+  mountain_sucker: {weight: 1, text: "It clings to stones in swift canyon water and scrapes the slippery growth from them."}
+  utah_sucker: {weight: 1, text: "Large and slow, it feeds along the bottom of reservoirs and runs up the inflowing rivers in spring."}
+  mountain_whitefish: {weight: 1, text: "It gathers in the deeper bends of the Weber and Provo to root for caddis larvae."}
+  kokanee: {weight: 1, text: "Planted in the big reservoirs, it turns crimson in September and crowds up the tributaries to spawn."}

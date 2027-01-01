@@ -1,0 +1,42 @@
+place: Yucatan Rainforest
+cast: {dust: "#7d8062", strength: 0.30, dark: 0.05, saturation: 0.90}
+stray: "It has come far over the flat limestone, and pale rock dust clings to its damp coat."
+drawn: "Here it gathers around the round sinkhole ponds and rain hollows, since no rivers run over this ground."
+animals:
+  central_american_whitetail: {weight: 5, text: "On the thin soil it feeds on fallen fruit and young shoots, and walks long trails to the few water holes in spring."}
+  central_american_red_brocket: {weight: 2, text: "It browses alone among the sapodilla trunks, red against pale rock, and melts into the saplings."}
+  ocellated_turkey: {weight: 1, text: "Coppery wings and blue eye spots flash as it picks seeds along the old raised stone roads."}
+  javelina: {weight: 3, text: "It noses among the limestone blocks for roots and uses shallow caves to sit out the midday heat."}
+  white_lipped_peccary: {weight: 1, text: "A large herd can strip a fruiting grove in a morning and then vanish south into the deep forest."}
+  boa_constrictor: {weight: 4, text: "It takes up in the mouths of caves and catches bats and birds that come and go."}
+  central_american_rattlesnake: {weight: 1, text: "Two dark stripes run down its neck. It keeps to drier openings among the rocks and buzzes when pressed."}
+  central_american_indigo_snake: {weight: 2, text: "A glossy hunter that moves in daylight and eats other snakes, even venomous ones. Dry leaves rustle as it searches the rocks."}
+  northern_mealy_parrot: {weight: 2, text: "It keeps to the tallest growth that is left, giving deep rolling calls that carry over the flat forest."}
+  yellow_lored_parrot: {weight: 3, text: "Yellow between eye and bill and a black ear patch mark this small parrot, found only around the peninsula."}
+  olive_throated_parakeet: {weight: 3, text: "Flocks skim just over the canopy toward fruiting trees, brown-throated and shrill. Their noise reaches the ground long before they do."}
+  white_nosed_coati: {weight: 3, text: "The band climbs into the ramon trees with claws scraping and rains half eaten fruit below."}
+  kinkajou: {weight: 1, text: "At night it hangs by its tail to lick nectar from balsa flowers, squeaking to its neighbors."}
+  lowland_paca: {weight: 1, text: "It hides by day in a burrow among limestone rubble and always keeps a back door open."}
+  central_american_agouti: {weight: 2, text: "Orange-brown and long-legged, it darts across gaps between rock and thicket with its rump hairs raised."}
+  turquoise_browed_motmot: {weight: 3, text: "It swings its racket-tipped tail like a pendulum from a perch inside a sinkhole, where it also nests."}
+  black_catbird: {weight: 2, text: "A glossy black bird with red eyes that sings harsh and sweet notes from dense scrub near water."}
+  yucatan_jay: {weight: 2, text: "Blue and black parties move noisily through the trees. Young ones show bright yellow bills."}
+  cave_swallow: {weight: 3, text: "It plasters mud nests under the overhanging lips of the cenotes and streams out at first light."}
+  vauxs_swift: {weight: 1, text: "It drops into the shafts of natural wells to roost, clinging to the damp walls."}
+  short_billed_pigeon: {weight: 2, text: "Hidden high in the leaves, it repeats a soft four-note coo all morning. The sound carries over the low canopy."}
+  mottled_owl: {weight: 3, text: "Pairs duet in the dark near the ponds, and their frog-like grunts are easy to mistake."}
+  ferruginous_pygmy_owl: {weight: 2, text: "Two false eyes on the back of its head seem to watch the small birds that mob it."}
+  great_kiskadee: {weight: 2, text: "It sallies after wasps over the still green water of the rain hollows. Afterward it beats the catch on a branch."}
+  bare_throated_tiger_heron: {weight: 1, text: "It waits on a ledge above a sinkhole pool for fish and turtles to rise."}
+  muscovy_duck: {weight: 1, text: "A few pairs haunt the larger forest ponds and perch on dead limbs to sleep."}
+  common_vampire_bat: {weight: 1, text: "Colonies share the back of a damp cave, and a fed bat will pass blood to a hungry roostmate."}
+  jamaican_fruit_bat: {weight: 4, text: "Hundreds pour out of the caves at dusk to look for ripe sapodillas. Their wings hiss past the broken stones."}
+  ghost_faced_bat: {weight: 1, text: "Folds of skin give its face a strange look. It flies fast from hot humid caves to catch moths."}
+  banded_tetra: {weight: 3, text: "Trapped in sinkholes long ago, it nibbles at anything that drops from the rim. Few other fish reach such closed water."}
+  mayan_cichlid: {weight: 3, text: "Barred fish with a ringed tail spot guard their young in the clear water of the cenotes."}
+  yucatan_gambusia: {weight: 2, text: "Tiny fish crowd the sunlit shallows of the rock pools and eat mosquito larvae. The females bear live young."}
+  maya_apple_snail: {weight: 1, text: "It grazes the submerged roots that hang into the water from the sinkhole walls. Empty shells collect on the ledges below."}
+  princely_tree_snail: {weight: 1, text: "Sealed to a trunk by dried slime, it waits out the dry weeks and moves again with the rain."}
+  morelets_crocodile: {weight: 1, text: "A small one can live for years in a single deep sinkhole or rain pond, basking on the fallen blocks."}
+  chulin_catfish: {weight: 1, text: "It feels its way through the dim water of the cenotes with long whiskers, even far back under the rock."}
+  great_pondhawk: {weight: 1, text: "A large green hunter that waits on twigs around the rain hollows and darts out at passing insects."}

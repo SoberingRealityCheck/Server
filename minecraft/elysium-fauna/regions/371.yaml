@@ -1,0 +1,34 @@
+place: Cook Inlet
+cast: {dust: "#78868a", strength: 0.30, dark: 0.08, saturation: 0.86}   # grey glacial silt and sea fog
+stray: It has come a long way to the inlet, and the damp silt has greyed its coat.
+drawn: Here it lives in the birch and white spruce above the mud flats and moves to the alder thickets along the creeks.
+animals:
+  rocky_grey_wolf: {weight: 1, text: "It trots the tide flats at low water and follows salmon creeks inland, catching spawners in the riffles."}
+  rocky_black_wolf: {weight: 1, text: "A dark wolf moving along the edge of the birches shows sharply against snow off the inlet."}
+  black_bear: {weight: 1, text: "It keeps to steep forest and berry slopes and climbs a spruce when a brown bear comes down to the creek."}
+  coastal_brown_bear: {weight: 1, text: "It grazes the salt sedge flats in early summer and digs clams from the mud before the salmon arrive."}
+  alaska_moose: {weight: 1, text: "Deep snow drives it down from the hills into the birch lowlands, where it strips willows and walks old roadbeds."}
+  snowshoe_hare: {weight: 1, text: "It browses birch twigs in the overgrown burns of the Kenai side, and turns white before the first snow settles."}
+  red_fox: {weight: 1, text: "It patrols the drift line on the beaches for dead fish and hunts voles in the tall bluejoint grass."}
+  river_otter: {weight: 1, text: "It moves between salt water and fresh, and rolls on grassy points to dry its fur after fishing the inlet."}
+  black_billed_magpie: {weight: 1, text: "It builds a domed stick nest in the alders and picks at whatever the bears leave on the creek bank."}
+  stellers_jay: {weight: 1, text: "Dark blue with a black crest, it scolds from the spruce on the wetter southern shores."}
+  black_capped_chickadee: {weight: 1, text: "It lets its body cool on long winter nights in a birch cavity and spends the few bright hours feeding."}
+  varied_thrush: {weight: 1, text: "Its song is one long buzzing note, then another at a new pitch, from high in the spruce on misty mornings."}
+  pine_grosbeak: {weight: 1, text: "Rosy males eat spruce buds and wild crabapples through winter and seem in no hurry to fly off."}
+  great_horned_owl: {weight: 1, text: "Pale and large, it hoots over the frozen muskeg in late winter and takes hares from the forest edge."}
+  violet_green_swallow: {weight: 1, text: "It nests in cracks of the inlet bluffs and in ruined houses, flashing a white rump as it turns."}
+  barrows_goldeneye: {weight: 1, text: "It winters on the open salt water and moves up to forest lakes to nest in tree holes."}
+  trumpeter_swan: {weight: 1, text: "A pair builds a heap of sedge in a quiet lowland lake and drives other swans from it all summer."}
+  arctic_tern: {weight: 1, text: "It hovers over lake shallows and river mouths, and screams at anything that walks near its gravel nest."}
+  short_billed_gull: {weight: 1, text: "It nests on lake islets and sometimes on spruce tops, and swarms the creeks when salmon eggs drift loose."}
+  zigzag_darner: {weight: 1, text: "It hunts over mossy bog pools and settles on pale tree trunks, or on clothing, to warm itself."}
+  winter_firefly_firefly: {weight: 1, text: "A black beetle without a lantern, found on birch bark where it sips sap in spring."}
+  ambersnail: {weight: 1, text: "It creeps on the wet leaves of skunk cabbage and sedge at seeps, and seals itself in before the freeze."}
+  sockeye_salmon: {weight: 4, text: "Red bodied and green headed, it pushes up the Kenai and Susitna waters to lakes where it was born."}
+  coho_salmon: {weight: 2, text: "It enters the inlet streams late, in autumn rains, and leaps small falls that block other fish."}
+  chinook_salmon: {weight: 1, text: "The heaviest of the salmon here, it noses up the silty main channels in early summer before the rest."}
+  dolly_varden: {weight: 1, text: "It trails the spawning salmon in clear creeks, eating loose eggs, and shows pink spots on its sides."}
+  rainbow_trout: {weight: 1, text: "It holds behind sunken logs in the clear lake outlets and grows fat in egg season."}
+  threespine_stickleback: {weight: 1, text: "Lake margins teem with it. The male turns red below and builds a nest of plant bits glued together."}
+  arctic_lamprey: {weight: 1, text: "It swims up from the sea into silty rivers, clinging to stones with its round mouth to rest."}

@@ -1,0 +1,34 @@
+place: Cassiar
+cast: {dust: "#63707c", strength: 0.32, dark: 0.10, saturation: 0.86}   # blue grey slate scree and spruce
+stray: It has climbed into the northern mountains, and slate dust has turned its coat dim.
+drawn: Here it lives in the spruce valleys and the willow basins below the bare ridges.
+animals:
+  rocky_grey_wolf: {weight: 1, text: "It hunts the broad high valleys, where sheep caught away from steep ground have little chance."}
+  rocky_black_wolf: {weight: 1, text: "Dark against the snowfields, it crosses the high passes between the Stikine and the Liard watersheds."}
+  black_bear: {weight: 1, text: "It grazes the green avalanche tracks in spring and stays near timber it can climb."}
+  grizzly_bear: {weight: 1, text: "It turns over whole slopes of turf above treeline to dig out marmots and ground squirrels."}
+  elk: {weight: 1, text: "It keeps to the sunny burned hillsides of the big river valleys where the wind bares the grass."}
+  western_moose: {weight: 1, text: "Summer takes it high into subalpine willow basins, and deep snow sends it down to the river bars."}
+  woodland_caribou: {weight: 1, text: "Mountain bands spend winter on windswept ridges, scraping for lichen, and summer on old snow patches away from flies."}
+  mountain_goat: {weight: 1, text: "It holds to the sheer cliffs on the wetter western side and comes down only to lick salty mud."}
+  stone_sheep: {weight: 2, text: "A dark sheep with a pale rump and thin curling horns that grazes the dry alpine slopes of these ranges."}
+  dall_sheep: {weight: 1, text: "White sheep show on the northwestern crags like late snow, never far from rock to bolt up."}
+  river_otter: {weight: 1, text: "It fishes at mountain lake outlets all winter, where the moving current holds the ice back."}
+  canada_jay: {weight: 1, text: "It rides out the mountain winter in the subalpine fir, living on its sticky stores."}
+  clarks_nutcracker: {weight: 1, text: "It hammers cones of whitebark pine in the southern heights and buries the seeds for later."}
+  white_crowned_sparrow: {weight: 1, text: "Its buzzy song comes from the knee high birch and willow scrub just above the last spruce."}
+  gray_crowned_rosy_finch: {weight: 1, text: "It hops across summer snowfields picking up chilled insects and nests in crevices of the highest cliffs."}
+  boreal_owl: {weight: 1, text: "It hunts red backed voles in the old valley spruce and roosts pressed against a trunk."}
+  violet_green_swallow: {weight: 1, text: "It nests in rock cracks of river canyons and feeds over the water on green wings."}
+  harlequin_duck: {weight: 1, text: "It bobs through cold mountain torrents and hides its nest on the bank under overhanging willows."}
+  barrows_goldeneye: {weight: 1, text: "Small alpine lakes with no fish suit it, since the insects are left for its ducklings."}
+  paddle_tailed_darner: {weight: 1, text: "It hunts back and forth over sheltered valley ponds, still flying when the mountain evening turns cool."}
+  forest_disc: {weight: 1, text: "It hides under fallen spruce and stones in the valley woods and wakes after rain."}
+  sockeye_salmon: {weight: 2, text: "It climbs the canyons of the Stikine from the sea to spawn in the gravel of cold side waters."}
+  chinook_salmon: {weight: 1, text: "Large and dark, it rests in deep canyon pools before pushing on into the mountains."}
+  arctic_grayling: {weight: 1, text: "The streams that drain east to the Liard hold it in the pools below nearly every riffle."}
+  dolly_varden: {weight: 1, text: "It lives in small steep creeks above waterfalls, where it is often the only fish there is."}
+  lake_trout: {weight: 1, text: "It cruises the long deep lakes that fill the troughs left behind by the old glaciers."}
+  mountain_whitefish: {weight: 1, text: "It noses among the cobbles of clear rivers in loose schools, picking off the insect larvae there."}
+  burbot: {weight: 1, text: "It hides in the silt of the cold lake bottoms and comes shallow only at night or under ice."}
+  longnose_sucker: {weight: 1, text: "With thick fleshy lips it grazes the slime from stones in the cold mountain rivers."}

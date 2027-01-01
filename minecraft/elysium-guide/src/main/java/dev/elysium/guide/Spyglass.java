@@ -31,6 +31,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 
 /**
  * Works out which species a player is looking at through a spyglass. Aiming is forgiving: an animal counts if it is
@@ -120,6 +121,11 @@ public final class Spyglass {
                 !l.isLoaded(pos) || l.getBlockState(pos).isSolidRender() ? Boolean.FALSE : null, l -> Boolean.TRUE);
     }
 
+    private static Function<Entity, String> forms = e -> null;
+
+    /** For elysium_fauna: names the regional animal an entity is, by the id of its page, or null. */
+    public static void forms(Function<Entity, String> form) { forms = form; }
+
     private static Sighting animal(ServerPlayer player, Entity e) {
         Level level = player.level();
         AABB box = e.getBoundingBox();
@@ -131,7 +137,9 @@ public final class Spyglass {
         Study.Alias alias = Study.alias(e.getType());
         String type = alias == null ? type(e) : alias.entity(), skin = skin(e);
 
-        Guide.Species s = skin == null ? null : Guide.find(Guide.CHAPTERS.get(eco), skin, null);
+        String form = forms.apply(e);
+        Guide.Species s = form == null ? null : Locals.page(form);                  // the animal of the region it was born in
+        if (s == null && skin != null) s = Guide.find(Guide.CHAPTERS.get(eco), skin, null);
         if (s == null && skin != null)                                              // a stray from another region is still itself
             for (Guide.Chapter c : Guide.CHAPTERS.values()) if ((s = Guide.find(c, skin, null)) != null) break;
         if (s == null) s = Guide.find(Guide.CHAPTERS.get(eco), null, type);         // the region's own page for the type first
@@ -146,6 +154,8 @@ public final class Spyglass {
     /** A creature another mod only draws on the player's own screen, where that player's game says it is. */
     private static Sighting drawn(ServerPlayer player, Net.Glimpse glimpse) {
         Guide.Species s = Guide.general(glimpse.species());
+        String local = s == null ? null : Locals.stray(glimpse.species(), Regions.at(player.level(), glimpse.point().x, glimpse.point().z));
+        if (local != null) s = Locals.page(local);
         Vec3 from = player.getEyePosition();
         double d = from.distanceTo(glimpse.point());
         if (s == null || !(d > 0.5 && d < RANGE) || !(glimpse.size() > 0 && glimpse.size() < 3) || !clear(player.level(), from, glimpse.point())) return null;

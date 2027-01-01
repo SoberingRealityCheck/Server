@@ -1,0 +1,34 @@
+place: Meseta Central
+cast: {dust: "#b39a7e", strength: 0.34, dark: -0.08, saturation: 0.82}   # pink-grey plateau soil and caliche
+stray: "It has come up onto the high plateau, and the pale dust of the nopal flats has faded its coat."
+drawn: "Here it keeps among the tall branching yuccas and the big nopales, which hold nearly all the shade there is."
+animals:
+  jackrabbit: {weight: 1, text: "It crosses the creosote flats in long bounds and stops in the striped shade of a yucca, ears turned to catch the wind."}
+  desert_cottontail: {weight: 1, text: "It lives under the spreading nopales, where the spines keep coyotes out, and nibbles the pads in the driest months."}
+  turkey_vulture: {weight: 3, text: "It tilts low over the plateau on raised wings and roosts at night on the arms of the giant yuccas."}
+  black_vulture: {weight: 1, text: "It waits in groups on broken adobe walls and hisses over whatever dies along the old roads."}
+  western_diamondback: {weight: 1, text: "It rests coiled under a clump of nopal and rattles loudly when a hoof or boot comes near."}
+  bullsnake: {weight: 1, text: "It follows pocket gophers into their tunnels under the old bean fields and comes out dusted with pale soil."}
+  texas_horned_lizard: {weight: 3, text: "It sits by the harvester ant trails on bare caliche, flat and still enough to pass for a stone."}
+  little_striped_whiptail: {weight: 3, text: "It darts between grama tussocks, turning over crumbs of soil for termites once the morning has warmed."}
+  crevice_spiny_lizard: {weight: 2, text: "A black collar crosses its neck. It watches from limestone outcrops and wedges itself into a crack when a shadow passes."}
+  chihuahuan_raven: {weight: 1, text: "It builds in the crown of a yucca, high above the creosote, and gathers in loose flocks where prickly pear fruit ripens."}
+  burrowing_owl: {weight: 1, text: "It stands at the mouth of a borrowed hole on the open flats and bobs up and down at anything that walks past."}
+  mourning_dove: {weight: 1, text: "It feeds on seeds blown into the old furrows and flies to the few stone tanks that still hold rain."}
+  white_throated_swift: {weight: 1, text: "Small parties race along the plateau's canyon walls and vanish into cracks at dusk over the plateau."}
+  curve_billed_thrasher: {weight: 1, text: "It whistles two sharp notes from the top of a nopal and builds its nest deep among the spines."}
+  cactus_wren: {weight: 1, text: "Its bulky grass nest with a side door sits in the spiny head of a yucca or cholla."}
+  worthens_sparrow: {weight: 1, text: "A plain sparrow with a pink bill and white eye ring, now found on only a few patches of this plateau grassland."}
+  scotts_oriole: {weight: 1, text: "The black and yellow male sings at first light from a flowering yucca and weaves its nest from the leaf fibers."}
+  mexican_duck: {weight: 1, text: "It dabbles in spring runs and reed-choked tanks, the scarcest places on the plateau in this dry country."}
+  raccoon: {weight: 1, text: "It walks the dry washes by night and climbs down into old wells after frogs and fallen fruit."}
+  lesser_long_nosed_bat: {weight: 2, text: "It arrives when the cacti and agaves bloom and comes out of the caves dusted yellow with their pollen."}
+  free_tailed_bat: {weight: 1, text: "A dark stream of them pours from a limestone cave at sunset and spreads over the old fields after moths."}
+  flame_skimmer: {weight: 1, text: "An orange male guards one stone trough and chases every other dragonfly off its water."}
+  whitewashed_rabdotus: {weight: 1, text: "White shells cling to mesquite twigs through the long dry season, each sealed until the summer rain."}
+  nazas_chub: {weight: 2, text: "It lives in the Nazas, a river of this plateau that ends in desert basins and never reaches the sea."}
+  nazas_shiner: {weight: 1, text: "Small schools hold over the gravel in the shallow reaches of the Nazas and scatter under the cottonwood shade."}
+  nazas_sucker: {weight: 1, text: "It grazes the slime off river stones in the upper Nazas, mouth down against the current."}
+  mexican_stoneroller: {weight: 1, text: "It scrapes algae from cobbles with the hard edge of its lower jaw in creeks running off the western hills."}
+  checkered_pupfish: {weight: 1, text: "A blotched little fish of warm limestone springs in the south of San Luis Potosí, feeding among the weeds."}
+  media_luna_cichlid: {weight: 1, text: "Breeding pairs turn black and white and defend a pit in the clear spring water of the Media Luna."}

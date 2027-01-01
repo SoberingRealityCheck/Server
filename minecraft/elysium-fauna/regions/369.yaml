@@ -1,0 +1,32 @@
+place: Aleutian Range
+cast: {dust: "#74757e", strength: 0.34, dark: 0.04, saturation: 0.76}   # volcanic ash and wet slate
+stray: It has come far out along the peninsula, and volcanic ash has greyed its coat.
+drawn: Here it lives in low willow, alder and scattered spruce under the smoking volcanoes, where the wind seldom drops.
+animals:
+  coastal_brown_bear: {weight: 1, text: "Among the largest bears anywhere. It stands at the lip of a waterfall and catches leaping sockeye in its jaws."}
+  alaska_moose: {weight: 1, text: "The giant of its kind. It shelters in willow and alder bottoms, which the wind passes over."}
+  barren_ground_caribou: {weight: 1, text: "Bands drift across the ashy flats and wet tundra, never feeding long in one place, and calve on open ground."}
+  gray_wolf: {weight: 1, text: "It trails the caribou along the base of the mountains and fishes the salmon streams in summer."}
+  red_fox: {weight: 1, text: "It hunts voles in the tussocks and patrols beaches for dead fish and seabirds, thick brush flying behind."}
+  snowshoe_hare: {weight: 1, text: "Only where willow and spruce grow tall enough to hide it does it live, near the base of the peninsula."}
+  alaska_hare: {weight: 1, text: "A large hare of the open windy slopes, white in winter, that crouches in the lee of a rock rather than digging in."}
+  river_otter: {weight: 1, text: "It fishes lake outlets that stay open in winter and crosses low divides on its belly over crusted snow."}
+  little_brown_bat: {weight: 1, text: "Out here, near the edge of where any bat lives, it waits for the brief darkness of late summer to hunt."}
+  common_raven: {weight: 1, text: "It stays through every gale, probing kill sites and beaches when the other birds have gone south."}
+  short_eared_owl: {weight: 1, text: "It flops like a large moth low over the grass meadows, hunting voles in broad daylight."}
+  great_horned_owl: {weight: 1, text: "In the spruce at the head of the peninsula it nests early, sitting on eggs while snow falls on its back."}
+  snow_bunting: {weight: 1, text: "White wing patches flash as flocks lift from the scree. It nests in crevices among lava boulders."}
+  savannah_sparrow: {weight: 1, text: "Its thin buzzy song comes from hummocks all across the wet ground in early summer."}
+  hermit_thrush: {weight: 1, text: "A brown shape in the alder scrub, flicking its wings and feeding on crowberries before it leaves."}
+  bank_swallow: {weight: 1, text: "It tunnels into cut banks of soft volcanic ash along the rivers and nests in colonies."}
+  greater_scaup: {weight: 1, text: "It nests beside tundra ponds and later rafts up on the bays, diving for clams."}
+  harlequin_duck: {weight: 1, text: "Along the rocky Pacific shore it rides heavy surf and prises small shellfish from the ledges."}
+  zigzag_darner: {weight: 1, text: "On a calm warm afternoon it works the peat pools, then clings to a sedge when cloud returns."}
+  ambersnail: {weight: 1, text: "A thin amber shell on the wet sedges at pond edges, sealed shut in the mud through winter."}
+  arctic_fritillary: {weight: 1, text: "It flies in weak sunshine just above the crowberry mats and drops flat the moment the sun is hidden."}
+  sockeye_salmon: {weight: 5, text: "Summer runs turn whole rivers red below the lakes where the young will grow for a year or more."}
+  chum_salmon: {weight: 1, text: "It spawns in spring fed side channels that stay ice free, its jaws hooked and toothy."}
+  dolly_varden: {weight: 1, text: "It waits behind digging salmon for loose eggs and fattens before the water begins to freeze."}
+  arctic_lamprey: {weight: 1, text: "Eel shaped and jawless, it comes up from the sea and hides in stony river beds until spawning."}
+  alaska_blackfish: {weight: 1, text: "A dark little fish of boggy pools that can gulp air when ice and peat rob the water of it."}
+  ninespine_stickleback: {weight: 1, text: "Terns and trout feed on it heavily. The male, nearly black in spring, builds a nest among weeds."}

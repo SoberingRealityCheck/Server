@@ -1,0 +1,44 @@
+place: Chiapas Cloud Forest
+cast: {dust: "#64767a", strength: 0.34, dark: 0.12, saturation: 0.84}
+stray: "It has wandered up into the clouds, and the damp has dimmed its coat to grey."
+drawn: "Here it lives among trunks furred with moss, tree ferns and bromeliads on ridges that are wrapped in mist most days."
+animals:
+  central_american_whitetail: {weight: 2, text: "It stays to the landslips and small clearings where grass can grow under the clouded sky."}
+  central_american_red_brocket: {weight: 2, text: "A short-legged dark red shape that ducks through dripping bamboo without a sound. Its single spikes slip easily through the canes."}
+  javelina: {weight: 3, text: "It trots along ridge trails and crunches wild avocados fallen from the canopy. The band stays close together in the fog."}
+  white_lipped_peccary: {weight: 1, text: "Rarely a herd climbs from the lowland forest, and the smell lingers in the mist after it goes."}
+  morelets_leaf_frog: {weight: 3, text: "Green above and orange below, it lays clutches on leaves that hang over forest pools."}
+  guatemalan_spikethumb_frog: {weight: 2, text: "Its tadpoles cling to stones in the cold torrents with sucking mouths. Adults hide under the wet rocks by day."}
+  white_crowned_parrot: {weight: 3, text: "The white cap catches what light there is as it feeds on oak acorns and laurel fruit."}
+  northern_mealy_parrot: {weight: 1, text: "It works up from below when the canopy fruit is ripe and leaves before the evening chill."}
+  barred_parakeet: {weight: 2, text: "Finely barred and short-tailed, it creeps through bamboo like a leaf and calls unseen from the clouds."}
+  blue_crowned_chlorophonia: {weight: 2, text: "A plump emerald bird with a blue cap that gives soft whistles among the mistletoe."}
+  common_chlorospingus: {weight: 4, text: "It leads the mixed flocks that travel the mossy branches together. A white spot shows behind each eye."}
+  azure_hooded_jay: {weight: 2, text: "Dark blue with a pale crown, it follows other birds and snaps up what they disturb."}
+  slate_colored_solitaire: {weight: 3, text: "Each bird answers the next with squeaky fluting all along the fogbound ridges. The singers stay hidden in the fog."}
+  fulvous_owl: {weight: 2, text: "It barks from trunks thick with orchids and takes mice from the forest floor. Its tawny breast is barred with brown."}
+  crested_owl: {weight: 1, text: "A deep frog-like growl in the night gives away this tufted hunter. Long pale tufts stand above its eyes."}
+  band_tailed_pigeon: {weight: 2, text: "It swallows small fruits whole high in the crowns and flies far between ridges. Its deep coo is almost owl-like."}
+  ruddy_quail_dove: {weight: 2, text: "A pale stripe crosses the face of this reddish walker of the leaf litter. It nods its head with every step."}
+  white_collared_swift: {weight: 2, text: "It plunges into the gorges where clouds spill over and climbs out again. Wet rock behind cascades holds its nest."}
+  kinkajou: {weight: 2, text: "It wraps its tail around a limb and reaches deep into flowers with a very long tongue."}
+  white_nosed_coati: {weight: 3, text: "It searches the clumps of bromeliads for frogs and drinks the water held there. Muddy claw marks climb the trunks."}
+  mexican_cacomistle: {weight: 1, text: "It whistles and yaps from the high branches after midnight. Its big eyes shine from the moss."}
+  jamaican_fruit_bat: {weight: 3, text: "It clusters under palm fronds through the cool day. At dusk it drops to the lower slopes for figs."}
+  pallas_long_tongued_bat: {weight: 1, text: "Pollen from epiphyte blooms coats its head after a night's feeding. It hovers a moment at each flower."}
+  neotropical_otter: {weight: 1, text: "It hunts crabs in the boulder streams of the lower ravines. It shakes the spray from its coat on mossy boulders."}
+  banded_tetra: {weight: 1, text: "It gets no higher than the first big waterfall on these streams. Above the falls the brooks are left to others."}
+  two_spot_livebearer: {weight: 1, text: "It holds in the still edges of clear brooks, out of the current. Its young are born already swimming."}
+  jumping_pitviper: {weight: 2, text: "Dark saddles and a stout body make it look like a clod among wet leaves."}
+  central_american_indigo_snake: {weight: 1, text: "It warms itself in sun breaks along stream banks before hunting frogs. Cold cloudy days keep it hidden."}
+  dyson_operculate_snail: {weight: 2, text: "It grazes the film on wet limestone blocks on the forest floor. A small lid closes the shell behind it."}
+  spotless_lady_beetle: {weight: 1, text: "It hunts aphids on young shoots in the few open slides. Its red back stands out against wet leaves."}
+  venezillo_pillbug: {weight: 2, text: "Pale feet crawl under a bark flap on a fallen tree fern. The soft decaying wood is its food."}
+  maya_hercules_beetle: {weight: 1, text: "Its olive wing covers darken when soaked and lighten as they dry. Males fight with their long horns."}
+  bess_beetle: {weight: 3, text: "Adults chew wood to pulp and feed it to their grubs inside soggy logs. A squeak answers when the wood is broken."}
+  green_walkingstick: {weight: 1, text: "Green and knobbed like a mossy twig, it sways on a fern frond. Only after dark does it feed."}
+  glasswing_butterfly: {weight: 3, text: "Through its clear wings the veins of the leaf behind still show. It feeds at small flowers under the tree ferns."}
+  common_blue_morpho: {weight: 1, text: "It drifts up from warmer valleys on the rare bright morning. When the mist returns, it folds its wings and vanishes."}
+  giant_damselfly: {weight: 1, text: "It hovers with slow pale flashes of the wings in gaps left by fallen trees."}
+  lowland_paca: {weight: 1, text: "It follows worn trails along the ravine streams at night, picking up wild fruit under the dripping trees."}
+  cocuyo_click_beetle: {weight: 1, text: "Its two glowing spots drift between the tree ferns on warm wet nights, lower on the slopes than the cold crests."}

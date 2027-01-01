@@ -1,0 +1,39 @@
+place: Caribbean Mangroves
+cast: {dust: "#6e5038", strength: 0.28, dark: 0.02, saturation: 0.92}
+stray: "It has waded in among the prop roots and been stained the brown of tannin water."
+drawn: "Here it lives in the tangle of red mangrove roots, on black mangrove mud and on the low shell keys between lagoon and sea."
+animals:
+  morelets_crocodile: {weight: 2, text: "It keeps to the fresher inner lagoons and creeks, sliding under the roots when disturbed."}
+  american_crocodile: {weight: 3, text: "Slender-snouted and at home in salt water, it basks on mud banks facing the sea."}
+  black_bellied_whistling_duck: {weight: 1, text: "It perches on mangrove limbs and flies out in whistling strings to feed on the flooded flats."}
+  boa_constrictor: {weight: 2, text: "Boas of the small keys tend to be little ones. They wait among branches for migrating birds."}
+  tropical_rat_snake: {weight: 1, text: "It climbs through the canopy of the swamp to raid heron colonies. Angry birds dive at it without much effect."}
+  brown_anole: {weight: 6, text: "It displays on the arching roots just above the splash of the tide. A pale line often runs down the female's back."}
+  green_iguana: {weight: 2, text: "It eats mangrove leaves high above the channel and belly-flops into the water to escape."}
+  black_spiny_tailed_iguana: {weight: 1, text: "It basks on driftwood along the beach ridge behind the swamp. Holes in old trunks serve as its refuge."}
+  olive_throated_parakeet: {weight: 1, text: "Flocks fly out from the mainland to pick at fruit on the sandy keys. They head back before dark."}
+  yucatan_pupfish: {weight: 3, text: "It darts through pools so salty that few other fish can follow. Males turn brighter when courting."}
+  mayan_cichlid: {weight: 3, text: "Young ones shelter between the roots, which larger fish cannot enter. Both parents fan the eggs."}
+  yucatan_molly: {weight: 3, text: "It grazes the slime off fallen leaves in the warm shallows. Males court with a raised back fin."}
+  common_snook: {weight: 2, text: "It lurks in the shadow of the roots and gulps the small fish that swim past."}
+  maya_sea_catfish: {weight: 1, text: "The male carries the large eggs in his mouth until they hatch. He eats little while carrying them."}
+  maya_rivulus: {weight: 1, text: "A finger-long fish that can leave the water and wait out dry spells inside rotten logs."}
+  black_belt_cichlid: {weight: 1, text: "A dark band crosses its middle as it browses the lagoon edges. Algae and fallen leaves are its food."}
+  mangrove_warbler: {weight: 3, text: "The male wears a chestnut hood and sings from the outer red mangroves. It gleans insects from the glossy leaves."}
+  mangrove_vireo: {weight: 2, text: "A plain bird with pale spectacles that repeats one rough note from the thickest growth."}
+  mangrove_swallow: {weight: 3, text: "It sits on a bare root over the channel between short flights. A white rump flashes as it leaves."}
+  black_catbird: {weight: 1, text: "It skulks in the scrub on the drier side of the keys. Its red eye shows between the leaves."}
+  great_kiskadee: {weight: 1, text: "It watches the creek from a snag and takes small fish from the surface. Its loud call rings across the water."}
+  white_winged_dove: {weight: 1, text: "Large numbers nest in the mangrove tops where raccoons seldom reach. The flocks fly inland daily to feed."}
+  ferruginous_pygmy_owl: {weight: 1, text: "It hunts anoles among the buttonwoods by day. Small birds scold it almost without pause."}
+  raccoon: {weight: 2, text: "It washes nothing, just gropes for fiddler crabs in the mud at low tide. Broken shells litter the roots afterward."}
+  neotropical_otter: {weight: 1, text: "It travels between river and lagoon and leaves crab shells on flat roots. Its prints cross the mud between the roots."}
+  fish_eating_bat: {weight: 3, text: "It skims the calm channels at night and listens for ripples made by fish. Long claws snatch them from just below."}
+  jamaican_fruit_bat: {weight: 1, text: "It crosses from the mainland forest to feed on ripe buttonwood and fig. Chewed fruit litters the shell ridges."}
+  mangrove_periwinkle: {weight: 2, text: "Rows of them climb the trunks ahead of the rising tide. They creep back down as the water falls."}
+  maya_apple_snail: {weight: 1, text: "It lives only at the freshwater head of the lagoons. Salt water keeps it out of the lower channels."}
+  seaside_dragonlet: {weight: 2, text: "A small black dragonfly whose young can grow in salty pools. It rests on glasswort stems."}
+  mangrove_buckeye: {weight: 2, text: "Dark wings with eyespots settle on black mangrove, where its caterpillars feed. It flies low over the bare mud."}
+  white_peacock_butterfly: {weight: 1, text: "It flutters low over the salt meadows behind the swamp. Each male chases others from his patch."}
+  cocuyo_click_beetle: {weight: 1, text: "A pair of greenish lights moves through the buttonwood at the landward edge. It clicks loudly if turned on its back."}
+  blue_winged_teal: {weight: 1, text: "Winter flocks from the north crowd the shallow lagoon flats and tip up to feed among the drowned roots."}

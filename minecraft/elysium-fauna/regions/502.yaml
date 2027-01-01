@@ -1,0 +1,40 @@
+place: Soconusco Slopes
+cast: {dust: "#4a4535", strength: 0.36, dark: 0.14, saturation: 0.95}
+stray: "It has come onto the steep Pacific face of the sierra, dark with volcanic mud."
+drawn: "Here it keeps to the deep ravines and the shade trees of coffee groves gone wild, where cloud off the ocean keeps everything dripping."
+animals:
+  central_american_whitetail: {weight: 3, text: "It follows the ravines up from the coast and browses the sprouting coffee bushes that no one picks."}
+  central_american_red_brocket: {weight: 2, text: "On the steep wet slopes it moves along narrow ledges and beds down beneath tree ferns."}
+  javelina: {weight: 3, text: "A group grunts through the overgrown groves, turning the black soil after fallen fruit. Their musk lingers in the wet air."}
+  boa_constrictor: {weight: 3, text: "It drapes over a low branch beside a torrent and watches for agoutis coming to drink."}
+  terciopelo: {weight: 2, text: "It lies among the dead leaves of the ravines, where heavy rain hides the sound of anything near."}
+  eyelash_viper: {weight: 1, text: "Raised scales stand like lashes over its eyes. It grips a mossy stem and waits for birds."}
+  red_eyed_treefrog: {weight: 2, text: "It breeds in warm pools at the foot of the slopes and shows blue flanks as it climbs."}
+  guatemalan_spikethumb_frog: {weight: 1, text: "It clings to boulders in the spray of fast streams higher on the volcano. Rough pads keep it from washing away."}
+  mexican_treefrog: {weight: 2, text: "It honks from the old coffee drying basins when they fill with rain. Moss now lines the cracked walls."}
+  white_crowned_parrot: {weight: 2, text: "Small groups feed in the shade trees, showing red under the tail. Clouds often swallow them in flight."}
+  northern_mealy_parrot: {weight: 2, text: "It descends the slopes in the morning and returns to ridge forest to sleep. Its deep calls carry through the fog."}
+  pacific_parakeet: {weight: 3, text: "Long-tailed green flocks of this coast stream down the valleys to fruiting trees. They screech the whole way."}
+  white_nosed_coati: {weight: 3, text: "It climbs after avocados and sends half of them bouncing down the hillside. The others squabble below over the windfalls."}
+  kinkajou: {weight: 1, text: "Two eyes shine from a fig crown at night, and a soft bark follows. It climbs with a gripping tail."}
+  central_american_agouti: {weight: 2, text: "It runs its own worn paths across the slope and drums its feet when startled."}
+  lowland_paca: {weight: 1, text: "It leaves the stream bank on dark nights and avoids bright moonlight. Its grunts come from the burrow when cornered."}
+  long_tailed_manakin: {weight: 3, text: "Paired males call toledo in exact unison to draw a female down to their perch."}
+  red_legged_honeycreeper: {weight: 2, text: "The violet blue male sips at flowering trees and flashes yellow under the wings. Its red legs grip the thinnest twigs."}
+  yellow_winged_tanager: {weight: 3, text: "A yellow wing patch blinks as it hops among fruit in the abandoned plantings. It snaps up berries one at a time."}
+  slate_colored_solitaire: {weight: 2, text: "Its metallic song spills from the mist in the upper gorges. Few ever catch sight of the grey singer."}
+  crested_owl: {weight: 1, text: "Long white tufts sweep back from its face. It roosts low in dense ravine growth."}
+  mottled_owl: {weight: 2, text: "It hunts moths and frogs from the shade trees at dusk. Streaked and brown, it sits motionless by day."}
+  short_billed_pigeon: {weight: 2, text: "Its call drifts down from the canopy long after the rain has started. The bird stays hidden in the leaves."}
+  white_tipped_dove: {weight: 2, text: "It flushes from the old paths and shows pale tail corners. Soon it is walking again farther along."}
+  white_collared_swift: {weight: 2, text: "Flocks nest on wet rock behind the waterfalls of the sierra. Each evening they dive through the falling water."}
+  muscovy_duck: {weight: 1, text: "It rests on the quieter pools where the streams reach the foot of the range."}
+  bare_throated_tiger_heron: {weight: 1, text: "It picks crabs from the stones of the lower torrents. Its yellow throat shows when it calls."}
+  neotropical_otter: {weight: 1, text: "It climbs the rivers that drop to the Pacific and dens between boulders. Crab claws litter the flat rocks."}
+  american_crocodile: {weight: 1, text: "It comes up the lower rivers from the coast and lies on gravel bars. Flood season can carry it far from the sea."}
+  jamaican_fruit_bat: {weight: 4, text: "It bites a leaf along the midrib so that it folds into a tent, and sleeps under it."}
+  spectral_bat: {weight: 1, text: "It glides on broad wings through the dim forest and drops on a roosting bird."}
+  chiapas_cichlid: {weight: 1, text: "It browses the pebbles of warm slow reaches near the foothills. Floods push it into the side pools."}
+  banded_tetra: {weight: 3, text: "Quick silver fish hang in the eddies below each cascade. They snap at insects washed off the ferns."}
+  giant_damselfly: {weight: 1, text: "With wings banded blue and white, it picks spiders from their webs in sunny treefalls."}
+  princely_tree_snail: {weight: 1, text: "Its long banded shell clings to the shade trees, and it comes out to graze bark when the clouds settle."}

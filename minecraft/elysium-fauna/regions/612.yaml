@@ -1,0 +1,22 @@
+place: Mangrove Keys
+cast: {dust: "#5f6650", strength: 0.33, dark: 0.03, saturation: 0.88}
+stray: "It has swum or drifted to the keys and now picks its way over the arching roots."
+drawn: "Here it lives in the red and black mangroves, over mud that the tide covers twice a day."
+animals:
+  american_crocodile: {weight: 1, text: "It lies in the brackish creeks with only eyes and nostrils above water and slides under without a ripple."}
+  black_bellied_whistling_duck: {weight: 1, text: "It perches upright on dead mangrove limbs, an unusual thing for a duck, and whistles as it takes off."}
+  west_indian_whistling_duck: {weight: 2, text: "Shy and brown with a spotted flank, it hides among the prop roots until the sun is down."}
+  white_cheeked_pintail: {weight: 2, text: "Pairs dabble in the shallow salt creeks on the ebb and walk the fresh mud behind the tide."}
+  brown_anole: {weight: 2, text: "It rides driftwood from key to key and hunts flies along the line of rotting wrack."}
+  northern_curly_tailed_lizard: {weight: 1, text: "On the shell ridges behind the mangroves it basks with its tail wound tight and chases small crabs."}
+  bahamian_boa: {weight: 1, text: "It climbs into the black mangroves after roosting birds and swims the narrow channels between keys."}
+  white_crowned_pigeon: {weight: 2, text: "Slate dark with a white cap, it nests in crowds on offshore mangrove islets and flies to the mainland woods for fruit."}
+  bananaquit: {weight: 1, text: "A curved bill probes the small flowers of the buttonwood hedge, and the yellow breast flickers among the leaves."}
+  tricolored_heron: {weight: 1, text: "It wades belly deep in the creek mouths and dashes after silversides with wings half open."}
+  little_blue_heron: {weight: 1, text: "Slate blue adults and white young stalk the same tidal pools among the arching red roots."}
+  royal_tern: {weight: 1, text: "It folds its wings and plunges headfirst into the channel, then flies off with a fish held crosswise."}
+  laughing_gull: {weight: 1, text: "Black hooded in the warm months, it laughs from the posts of the rotted landing docks."}
+  greater_fishing_bat: {weight: 1, text: "Long echoing sweeps over the lagoon pick up the ripple of a fish just under the surface."}
+  bahamian_mosquitofish: {weight: 1, text: "It swarms in the warm shallows between the roots and snaps wrigglers off the surface."}
+  seaside_dragonlet: {weight: 2, text: "A small black dragonfly that breeds in salt water, which few others can, and lines the glasswort stems."}
+  little_yellow: {weight: 1, text: "Flitting low over the saltwort flat behind the mangroves, it stops at every tiny bloom."}

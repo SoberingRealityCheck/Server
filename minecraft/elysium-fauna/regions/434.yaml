@@ -1,0 +1,42 @@
+place: Snake River Steppe       # Columbia and Snake plains, lava and rimrock
+cast: {dust: "#6a625c", strength: 0.32, dark: 0.04, saturation: 0.80}   # black basalt and grey sage
+stray: It has strayed out onto the lava plain, and dark rock dust has dimmed its coat.
+drawn: Here it nests in the rimrock and junipers and comes down to the river to drink.
+animals:
+  common_raven: {weight: 1, text: "Flocks of young birds roost along the canyon rim and play at dropping and catching sticks."}
+  black_billed_magpie: {weight: 1, text: "It caches scraps under pebbles beside the river and chatters harshly from the willows."}
+  burrowing_owl: {weight: 1, text: "Badger holes in the soft soil between lava flows are its home. It flies low and hunts beetles at dusk."}
+  sagebrush_sparrow: {weight: 1, text: "A dark spot marks its pale breast. It sings a few tinkling notes from silver sage in early spring."}
+  western_meadowlark: {weight: 1, text: "Its song breaks out over the open steppe while frost is still on the ground."}
+  cliff_swallow: {weight: 1, text: "Thousands plaster nests under the basalt overhangs and hawk midges rising off the Snake."}
+  rock_pigeon: {weight: 1, text: "Feral flocks have taken to the canyon ledges as if they were the old grain silos and bridges."}
+  mallard: {weight: 1, text: "Springs gushing from the canyon wall keep the water open, and it winters there in crowds."}
+  great_blue_heron: {weight: 1, text: "It spears fish and voles along the river bars, hunched motionless below the rimrock."}
+  turkey_vulture: {weight: 1, text: "Rising air off the black rock lifts it early. Summer roosts fill the ledges of the deepest canyons."}
+  mule_deer: {weight: 1, text: "It shelters in the draws under the rim and browses bitterbrush, trotting off with a stiff bouncing gait."}
+  mustang: {weight: 1, dusty: 1.2, text: "Herds pick their way over broken lava on hard hooves to reach the grass in the low pockets."}
+  jackrabbit: {weight: 7, text: "By day it crouches in a scrape beneath a sagebrush. Golden eagles of the canyon rim depend on it."}
+  mountain_cottontail: {weight: 3, text: "Jumbled basalt at the base of the cliffs gives it a hundred places to vanish."}
+  canyon_bat: {weight: 1, text: "A tiny pale bat with a black mask that flutters weakly along the river cliffs before dark."}
+  yuma_myotis: {weight: 1, text: "It skims so low over the slow river that it nearly touches, snapping up midges."}
+  river_otter: {weight: 1, text: "It hunts suckers and crayfish below the falls and dens among boulders on the bank."}
+  raccoon: {weight: 1, text: "Russian olive thickets along the ditches give it fruit and cover far out on the plain."}
+  bullsnake: {weight: 6, name: "Snake River Steppe gopher snake", latin: "Pituophis catenifer deserticola", text: "It climbs the rimrock after swallow eggs and stretches out on warm stones in the morning."}
+  garter_snake: {weight: 1, text: "It stays close to springs and river marshes, swimming with its head held up."}
+  western_fence_lizard: {weight: 6, text: "Males bob on the lava blocks to show blue belly patches, and dive into a crack at a footstep."}
+  great_basin_collared_lizard: {weight: 2, text: "It sprints from boulder to boulder on the talus with its long tail lifted, chasing crickets."}
+  desert_horned_lizard: {weight: 5, text: "Pale dun with short horns, it shuffles its sides into the sand until only the head shows."}
+  tiger_whiptail: {weight: 3, text: "Fine dark bars cross its back. It pokes through sagebrush litter on hot mornings, never pausing long."}
+  blue_eyed_darner: {weight: 1, text: "It quarters over spring pools in the canyon floor and eats on the wing."}
+  painted_lady: {weight: 1, text: "In some springs waves of them stream north across the plain, stopping to lay on thistles."}
+  western_white: {weight: 1, text: "White wings with charcoal checks bob over the mustards that took the burned ground."}
+  convergent_lady_beetle: {weight: 1, text: "Two short white dashes on the black behind its head mark it out on the rabbitbrush."}
+  ambersnail: {weight: 1, text: "Dripping walls where the aquifer breaks out of the basalt are its refuge."}
+  western_walkingstick: {weight: 1, text: "Brown and thin as a dead twig, it clings to shrubs on the dry slopes and feeds after dark."}
+  knapweed_weevil: {weight: 1, text: "A small dark weevil on the purple weed heads of the burns, where its grubs eat the seeds."}
+  bridgelip_sucker: {weight: 1, text: "It scrapes the basalt cobbles of the Snake and its side streams with a straight-edged lower lip."}
+  northern_pikeminnow: {weight: 1, text: "Big ones hang below rapids and dam spillways waiting for stunned young salmon."}
+  chiselmouth: {weight: 1, text: "Its lower jaw has a hard flat plate that shaves algae off rocks in warm quick water."}
+  redband_trout: {weight: 1, text: "This rainbow trout of the high desert puts up with creek water warm enough to trouble other trout."}
+  smallmouth_bass: {weight: 1, text: "Introduced by people, it guards gravel nests along the rocky shores of the reservoirs."}
+  channel_catfish: {weight: 1, text: "It rests in the deep holes of the warmer lower river and roams the bars after sunset with whiskers trailing."}

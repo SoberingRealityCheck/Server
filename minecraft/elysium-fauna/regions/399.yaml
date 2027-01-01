@@ -1,0 +1,42 @@
+place: Longleaf Savanna
+cast: {dust: "#a8946a", strength: 0.30, dark: -0.02, saturation: 0.90}   # coastal plain sand and wiregrass straw
+stray: It has strayed out among the longleaf pines, and wears a film of pale sand and char.
+drawn: Here it lives in the open longleaf woods and in the thick growth along the creeks that fire passes by.
+animals:
+  eastern_whitetail: {weight: 1, text: "It follows last season's burns, where new shoots come up soft among the blackened longleaf trunks."}
+  eastern_turkey: {weight: 1, text: "Flocks walk the open ground under the pines. Hens lead their poults through fresh burns, picking grasshoppers from the short new grass."}
+  black_bear: {weight: 1, text: "It keeps to the dense shrub bogs and creek swamps, and comes out to strip gallberry and blueberry in late summer."}
+  feral_hog: {weight: 1, text: "It roots up the wiregrass in long ragged patches, and digs out young longleaf seedlings to chew their starchy roots."}
+  eastern_coral_snake: {weight: 1, text: "Red, yellow and black rings go all the way round it. It hides under pine litter and fallen bark and mostly hunts other snakes."}
+  timber_rattlesnake: {weight: 1, text: "Lowland ones have a rusty stripe down the back. It waits coiled beside a fallen log in the creek bottoms for a rat to run along it."}
+  eastern_diamondback: {weight: 2, text: "It shares the burrows of gopher tortoises, sliding down them when fire crosses the sandhills."}
+  florida_pine_snake: {weight: 1, text: "Seldom seen above ground, it pushes through loose sand after pocket gophers and follows them down their own tunnels."}
+  gray_rat_snake: {weight: 1, text: "Rough-barked trunks are no trouble to it. It climbs old pines looking for birds and squirrels in the cavities."}
+  eastern_fence_lizard: {weight: 1, text: "It runs to the nearest pine and climbs the far side of the trunk, where the scorched bark hides it well."}
+  green_anole: {weight: 1, text: "It hunts in the palmettos and turns from green to brown when cool. Males bob and spread a pink throat fan."}
+  raccoon: {weight: 1, text: "It works the edges of the cypress ponds at night, feeling under the water for crayfish and frogs."}
+  chimney_swift: {weight: 1, text: "It nests inside hollow trees and brick chimneys left standing over burned houses, and hawks insects above the pine tops all day."}
+  mourning_dove: {weight: 1, text: "It walks the bare sand after a fire, picking up seed that the grass had hidden."}
+  great_horned_owl: {weight: 1, text: "It takes over an old hawk nest high in a flat-topped pine and hunts rabbits across the open ground below."}
+  brown_headed_nuthatch: {weight: 1, text: "Small parties creep over the pine bark squeaking like a bath toy. One may use a flake of bark to pry up other flakes."}
+  bachmans_sparrow: {weight: 1, text: "It stays in the wiregrass under the longleaf and sings one clear whistle from a low branch, mostly in the years just after a burn."}
+  pine_warbler: {weight: 1, text: "Its level trill comes from the crowns even in winter, when it searches the long needle clusters for insects."}
+  eastern_bluebird: {weight: 1, text: "Dead pines broken off by storms give it holes to nest in. From a stub it drops onto crickets in the burned grass."}
+  wood_duck: {weight: 1, text: "It nests in hollow trees above the cypress ponds, and the ducklings jump to the ground the day after hatching."}
+  halloween_pennant: {weight: 1, text: "It perches on the tip of a grass stem beside a pitcher plant bog and swings like a little orange flag."}
+  river_otter: {weight: 1, text: "It travels from one cypress pond to the next across the pinelands, and leaves fish scales on the logs where it eats."}
+  southeastern_myotis: {weight: 1, text: "By day it crowds into hollow gum trees in the swamps, and at dusk it skims low over black water."}
+  american_alligator: {weight: 1, text: "In the savanna ponds and river swamps it lies along a muddy bank. The mother guards her mound of rotting plants until the young call."}
+  largemouth_bass: {weight: 1, text: "It holds under the lily pads of the blackwater creeks and rushes at frogs from below."}
+  bowfin: {weight: 1, text: "It gulps air at the surface of warm, stagnant backwaters where other large fish would smother."}
+  southern_brook_lamprey: {weight: 1, text: "The young live for years buried in creek sand, straining food from the water. Adults never feed and die after spawning."}
+  lake_chubsucker: {weight: 1, text: "A short, thick sucker of weedy ponds that noses through the bottom ooze under the cypress."}
+  yellow_bullhead: {weight: 1, text: "It feels its way over the soft bottom with pale whiskers, and the male guards the young in a tight swarm."}
+  bluehead_chub: {weight: 1, text: "Each spring the male carries pebbles in its mouth and heaps them into a mound where several kinds of fish spawn."}
+  sailfin_shiner: {weight: 1, text: "In the tea-colored creeks the breeding males spread tall fins edged in color and display over the sand."}
+  warmouth: {weight: 1, text: "A stout sunfish with dark streaks behind the eye, lying in wait among cypress knees."}
+  redfin_pickerel: {weight: 1, text: "A small slender hunter that hangs motionless in the weeds of roadside ditches and creek pools."}
+  palamedes_swallowtail: {weight: 1, text: "It floats along the swamp edges and lays its eggs on redbay leaves beside the black creeks."}
+  sleepy_orange: {weight: 1, text: "Bright orange above, it skips low over the burns and feeds at the meadow beauties in wet hollows."}
+  big_dipper_firefly: {weight: 1, text: "At dusk the male dips and rises as he flashes, drawing a yellow hook in the air under the pines."}
+  white_lip_snail: {weight: 1, text: "It stays in the hardwood hollows where fire rarely reaches, and comes out on the leaf litter after rain."}

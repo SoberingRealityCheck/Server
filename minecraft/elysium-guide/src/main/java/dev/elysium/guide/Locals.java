@@ -1,0 +1,162 @@
+package dev.elysium.guide;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
+
+import java.io.Reader;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Each region's own animals, from elysium_fauna's forms.json: every one has a page of its own in every region it lives in.
+ * An animal no region's writer listed, such as a chicken or a bird only drawn on the player's screen, gets a page made of its
+ * general one and a line about the region: its id is elysium_fauna:stray/(namespace)/(path)/(ecoregion).
+ */
+public final class Locals {
+    /** One animal of a region. like is the id of the skin it goes with, whose study it shares, or "". */
+    record Local(Guide.Species page, List<String> entities, String like, int weight) {}
+
+    private record Region(String place, String stray, String drawn, List<Local> animals) {}
+
+    private static final Map<Integer, Region> REGIONS = new HashMap<>();
+    private static final Map<String, Local> BY_ID = new HashMap<>();
+    private static final String STRAY = "elysium_fauna:stray/";
+    private static final Set<String> KINDS = Set.of("creature", "ambient", "water_ambient", "water_creature", "axolotls",
+            "wilderwild:butterfly", "wilderwild:firefly", "wilderwild:crab");
+    /** Creatures of no country: spirits, people and the dead. */
+    private static final Set<String> NOBODYS = Set.of("minecraft:allay", "minecraft:happy_ghast", "minecraft:strider", "minecraft:wandering_trader",
+            "minecraft:skeleton_horse", "minecraft:zombie_horse", "minecraft:sniffer", "friendsandfoes:moobloom", "wilderwild:moobloom", "friendsandfoes:mauler");
+
+    static void load() {
+        Path file = FabricLoader.getInstance().getModContainer("elysium_fauna").flatMap(m -> m.findPath("data/elysium_fauna/forms.json")).orElse(null);
+        if (file == null) return;
+        try (Reader in = Files.newBufferedReader(file)) {
+            for (Map.Entry<String, JsonElement> e : JsonParser.parseReader(in).getAsJsonObject().getAsJsonObject("regions").entrySet()) {
+                JsonObject r = e.getValue().getAsJsonObject();
+                List<Local> animals = new ArrayList<>();
+                for (JsonElement el : r.getAsJsonArray("forms")) {
+                    JsonObject f = el.getAsJsonObject();
+                    List<String> entities = new ArrayList<>();
+                    f.getAsJsonArray("entities").forEach(x -> entities.add(x.getAsString()));
+                    Local l = new Local(new Guide.Species(f.get("id").getAsString(), f.get("name").getAsString(), f.get("latin").getAsString(),
+                            f.get("text").getAsString(), entities.getFirst(), Set.of(), Set.of(), Set.of(), 0), List.copyOf(entities),
+                            f.has("like") ? "elysium_fauna:" + f.get("like").getAsString() : "", f.get("weight").getAsInt());
+                    animals.add(l);
+                    BY_ID.put(l.page().id(), l);
+                }
+                REGIONS.put(Integer.parseInt(e.getKey()), new Region(r.get("place").getAsString(), r.get("stray").getAsString(), r.get("drawn").getAsString(), animals));
+            }
+        } catch (Exception e) {
+            throw new IllegalStateException("elysium_guide: cannot read elysium_fauna's forms.json", e);
+        }
+    }
+
+    /** Puts a region's own animals in the place of its chapter's plain ones and skins. */
+    static void overlay(int eco, List<Guide.Species> list) {
+        Region r = REGIONS.get(eco);
+        if (r == null) return;
+        list.removeIf(s -> s.animal() && (s.id().startsWith("elysium_fauna:") || r.animals.stream().anyMatch(l -> l.entities().contains(s.entity()))));
+        for (Local l : r.animals) list.add(l.page());
+    }
+
+    /** The page of a region's animal, or null if the id is not one. */
+    static Guide.Species page(String id) {
+        Local l = BY_ID.get(id);
+        if (l != null) return l.page();
+        String entity = strayed(id);
+        if (entity == null) return null;
+        Region r = REGIONS.get(region(id));
+        Guide.Species plain = Guide.general(entity);
+        if (r == null || plain == null) return null;
+        String name = plain.name().substring(0, 1).toLowerCase(java.util.Locale.ROOT) + plain.name().substring(1);
+        return new Guide.Species(id, r.place + " " + name, plain.latin(), (plain.text() + " " + (drawn(entity) ? r.drawn : r.stray)).strip(),
+                entity, Set.of(), Set.of(), Set.of(), 0);
+    }
+
+    /** What an id was before it had a region: the skin or creature whose study and habits it shares. */
+    public static String plain(String id) {
+        Local l = BY_ID.get(id);
+        if (l != null) return l.like().isEmpty() ? l.page().entity() : l.like();
+        String entity = strayed(id);
+        return entity == null ? id : entity;
+    }
+
+    /** The ecoregion at the end of a region's animal's id, or 0. */
+    public static int region(String id) {
+        String end = id.substring(id.lastIndexOf('/') + 1);
+        return end.matches("\\d{1,6}") ? Integer.parseInt(end) : 0;
+    }
+
+    private static String strayed(String id) {
+        if (!id.startsWith(STRAY)) return null;
+        String[] part = id.substring(STRAY.length()).split("/");
+        return part.length == 3 ? part[0] + ":" + part[1] : null;
+    }
+
+    private static boolean drawn(String entity) { return entity.startsWith("worldalive:"); }
+
+    /** The id under which an animal no writer listed is recorded in a region, or null if the region isn't written yet or it is no animal. */
+    public static String stray(String entity, int eco) {
+        if (!REGIONS.containsKey(eco) || NOBODYS.contains(entity) || Guide.general(entity) == null) return null;
+        if (!drawn(entity)) {
+            var type = BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.parse(entity));
+            if (type.isEmpty() || !KINDS.contains(type.get().getCategory().getName())) return null;
+        }
+        return STRAY + entity.replace(':', '/') + "/" + eco;
+    }
+
+    /** What something recorded before regions had their own animals is called now, or null if it stays as it is. */
+    private static String now(String id, int eco) {
+        Region r = REGIONS.get(eco);
+        if (r == null || BY_ID.containsKey(id) || id.startsWith(STRAY)) return null;
+        for (Local l : r.animals) if (l.like().equals(id)) return l.page().id();
+        Guide.Species old = Guide.skin(id);
+        String entity = old == null ? id : old.entity();
+        Local best = null;
+        for (Local l : r.animals) if (l.entities().contains(entity) && (best == null || l.weight() > best.weight())) best = l;
+        if (best != null) return best.page().id();
+        return stray(entity, eco);
+    }
+
+    /**
+     * Moves a player's records from plain animals to the ones of the region they were recorded in, with what was learned of them.
+     * The old id is kept beside the new one, for the photographs on the player's computer.
+     */
+    static void carry(ServerPlayer player) {
+        AttachmentTarget keeper = (AttachmentTarget) player;
+        Progress p = keeper.getAttached(ElysiumGuide.PROGRESS);
+        if (p == null) return;
+        Map<String, Integer> species = new LinkedHashMap<>(), parts = new LinkedHashMap<>(p.parts());
+        Map<String, String> carried = new LinkedHashMap<>(p.carried());
+        boolean changed = false;
+        for (Map.Entry<String, Integer> e : p.species().entrySet()) {
+            String now = now(e.getKey(), e.getValue());
+            if (now == null) {
+                species.putIfAbsent(e.getKey(), e.getValue());
+                continue;
+            }
+            changed = true;
+            species.putIfAbsent(now, e.getValue());
+            carried.put(e.getKey(), now);
+            Integer learned = parts.remove(e.getKey());
+            if (learned != null) parts.merge(now, learned, (a, b) -> a | b);
+        }
+        if (!changed) return;
+        keeper.setAttached(ElysiumGuide.PROGRESS, new Progress(p.id(), species, p.regions(), parts, carried));
+        ElysiumGuide.LOG.info("{}: {} recorded animals now belong to their regions", player.getScoreboardName(), carried.size() - p.carried().size());
+    }
+
+    private Locals() {}
+}

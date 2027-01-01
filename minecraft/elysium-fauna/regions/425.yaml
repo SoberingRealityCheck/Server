@@ -1,0 +1,36 @@
+place: Santa Lucia Coast
+cast: {dust: "#536468", strength: 0.32, dark: 0.14, saturation: 0.90}   # sea fog on dark rock
+stray: It has come down to this steep coast, and the salt fog has darkened and matted its coat.
+drawn: Here it lives in the fog between the redwood gorges and the scrub that hangs over the surf.
+animals:
+  jackrabbit: {weight: 3, text: "It is found on the few open grassy ridges, ears showing above the dry oats, high over the breaking surf."}
+  desert_cottontail: {weight: 7, text: "It feeds along the edges of coastal scrub in the morning fog and bolts back under the sagebrush."}
+  feral_hog: {weight: 1, text: "It roots up bulbs on the ridge meadows and wallows in the springs at the head of the redwood gorges."}
+  mule_deer: {weight: 1, text: "It picks its way down slopes that drop straight to the sea and beds under tanoaks out of the wind."}
+  turkey_vulture: {weight: 10, text: "Wind striking the sea cliffs holds it up for hours while it searches the beaches below for stranded carcasses."}
+  california_condor: {weight: 1, text: "Its wings span wider than a person is tall. It soars this coast and has fed on dead whales and sea lions washed ashore."}
+  black_swift: {weight: 1, text: "A few pairs nest on wet ledges of the sea cliffs, just above the reach of the spray."}
+  band_tailed_pigeon: {weight: 1, text: "It feeds on madrone berries in the canyons and gives a deep owlish coo from the redwood tops."}
+  california_spotted_owl: {weight: 1, text: "Under redwoods where the light stays dim all day it sits close to the trunk, and calls in four barking notes."}
+  chestnut_backed_chickadee: {weight: 2, text: "A chestnut back and dark cap. Small bands work through the redwood foliage and line their nests with animal hair."}
+  wrentit: {weight: 2, text: "More often heard than seen, its song speeds up like a bouncing ball from deep in the coastal scrub."}
+  common_raven: {weight: 1, text: "Pairs play in the updraft off the headlands and walk the tide line for crabs and anything dead."}
+  great_blue_heron: {weight: 1, text: "It stands on floating kelp beds just offshore and in the creek mouths, waiting for small fish."}
+  mallard: {weight: 1, text: "It rests in the small lagoons where Santa Lucia creeks back up behind sandbars in late summer."}
+  raccoon: {weight: 1, text: "At low tide it climbs down to turn over stones in the rock pools, then washes back up into the canyon."}
+  california_darner: {weight: 1, text: "Blue spotted and restless, it patrols the quiet pools of the gorge creeks when the fog lifts."}
+  convergent_lady_beetle: {weight: 1, text: "Orange clusters pass the cool months on fence posts and shrubs on the sunny ridges above the fog."}
+  southern_sea_otter: {weight: 1, text: "It floats on its back in the kelp below the cliffs and cracks shellfish on a stone held on its chest."}
+  pillbug: {weight: 1, text: "Redwood litter stays damp from fog drip even in summer, and it grazes there on rotting needles."}
+  shoulderband_snail: {weight: 1, text: "It crawls on foggy nights over coastal scrub and hides by day among ferns and rock."}
+  rugose_stag_beetle: {weight: 1, text: "It chews in the soft wet wood of fallen tanoak and bay logs in the canyon bottoms."}
+  california_timema: {weight: 1, text: "Green and wingless, it clings to mountain lilac on the slopes, often a pair with the small male riding the female."}
+  acorn_weevil: {weight: 1, text: "Tanoak and live oak acorns hold its grubs, which chew out a neat round hole and drop into the soil."}
+  townsends_bat: {weight: 1, text: "Huge ears fold back like horns while it rests in sea caves and old buildings along the coast."}
+  steelhead: {weight: 1, text: "It grows large in the ocean and fights back up the boulder creeks after winter storms open the sandbars."}
+  pacific_lamprey: {weight: 1, text: "Jawless and eel shaped, it uses its sucking mouth to climb wet rocks on its way up the coastal creeks."}
+  monarch: {weight: 1, text: "Many gather in sheltered groves along this coast for the winter and hang in brown clusters until the sun warms them."}
+  pink_glowworm: {weight: 1, text: "Small pink females glow in the grass of warm inland slopes on summer nights, out of reach of the fog."}
+  california_mountain_kingsnake: {weight: 1, text: "Banded red, black and white, it hides under fallen bark in the damp canyons and eats lizards."}
+  sacramento_sucker: {weight: 1, text: "It noses over the stones of the larger inland creeks behind the coast ridge, scraping off algae."}
+  rainbow_trout: {weight: 1, text: "Above the waterfalls, where no fish from the sea can climb, small ones live out their lives in the shaded pools."}

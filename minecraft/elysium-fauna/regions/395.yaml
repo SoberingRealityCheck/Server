@@ -1,0 +1,41 @@
+place: Sand Hills
+cast: {dust: "#c4ae80", strength: 0.36, dark: -0.08, saturation: 0.84}   # pale dune sand
+stray: It has wandered into the dunes and is dusted all over with pale sand.
+drawn: Here it keeps to the marsh reeds in the valleys between dunes, or makes its home in the grass and yucca on top.
+animals:
+  plains_leopard_frog: {weight: 2, text: "It hunts through wet hay meadows between the dunes and can dig itself into damp sand in dry weeks."}
+  northern_leopard_frog: {weight: 2, text: "Round dark spots ring its back. It snores softly from the shallow edge of a dune lake in spring."}
+  boreal_chorus_frog: {weight: 1, text: "A small striped frog that sings from flooded grass in the valleys while nights are still freezing."}
+  northern_whitetail: {weight: 7, text: "It follows the willow thickets along the marshes and the few rivers that drain the dunes."}
+  mule_deer: {weight: 4, text: "It beds on a high dune among soapweed and watches the valley below through the heat."}
+  jackrabbit: {weight: 4, text: "It lopes up a dune face, leaving tracks that the evening wind has filled again by dawn."}
+  eastern_cottontail: {weight: 6, text: "It lives under sand cherry and wild plum, nibbling bark and stems when the grass is buried."}
+  prairie_rattlesnake: {weight: 5, text: "It rests in pocket gopher holes in the sand and comes out to hunt on warm evenings."}
+  bullsnake: {weight: 7, text: "It tunnels after pocket gophers, shoving sand aside with its head, and is the commonest large snake of the dunes."}
+  garter_snake: {weight: 2, text: "It swims along the margins of the dune lakes after frogs and young tiger salamanders, then basks in the sedges."}
+  mallard_duck: {weight: 1, text: "It raises ducklings in the bulrushes of the dune lakes, where water seeps up through the sand."}
+  pronghorn: {weight: 1, text: "It crosses the dunes by the valley floors and stops on a crest to look, white rump bright."}
+  sandhill_crane: {weight: 1, text: "In spring it passes in long calling lines and stalks the wet meadows south of the dunes, probing for snails."}
+  western_meadowlark: {weight: 1, text: "It weaves a roofed nest of grass at the foot of a bunch of bluestem and sings from a yucca."}
+  bank_swallow: {weight: 1, text: "It bores nesting holes in cut banks of firm sand along the streams and skims the lakes."}
+  mourning_dove: {weight: 1, text: "It nests right on the sand under a tuft of grass and drinks at windmill tanks gone green."}
+  burrowing_owl: {weight: 2, text: "It lines the mouth of a sandy burrow with dry dung to draw beetles, which it then eats."}
+  long_eared_owl: {weight: 1, text: "Several may roost together in a cedar grove by an abandoned ranch house, hunting mice over the dunes at night."}
+  american_crow: {weight: 1, text: "It walks the lake shores hunting eggs and roosts in the scattered cottonwoods around old homesteads."}
+  blue_winged_teal: {weight: 2, text: "It crowds the shallow alkaline lakes in late summer, feeding on seeds and midge larvae."}
+  northern_shoveler: {weight: 1, text: "Drakes with green heads and chestnut flanks swim low, bills resting on the water of a dune lake."}
+  river_otter: {weight: 1, text: "It has returned to the spring fed rivers at the edge of the dunes and dens in undercut sandy banks."}
+  raccoon: {weight: 1, text: "It patrols the marsh edges between the dunes at night for turtle eggs and young birds."}
+  big_brown_bat: {weight: 1, text: "It leaves the few cottonwood groves at nightfall and hunts beetles over the wet meadows."}
+  widow_skimmer: {weight: 1, text: "Broad dark bands reach out from the bases of its wings as it hovers over the reeds."}
+  regal_fritillary_butterfly: {weight: 1, text: "It flies low over the moist valleys, where violets grow in the sod that was never turned."}
+  viceroy: {weight: 1, text: "It glides on flat wings among the sandbar willows around the lakes, where it laid its eggs."}
+  firefly: {weight: 1, text: "On June evenings they blink above the sedge meadows while the dry dunes beside them stay dark."}
+  ambersnail: {weight: 1, text: "It clings under leaves of arrowhead at the water margin, sealed tight on windy days."}
+  yellow_perch: {weight: 1, text: "It lives in the few dune lakes deep and sweet enough for fish, schooling near the reeds."}
+  brassy_minnow: {weight: 1, text: "It feeds in the weedy creek heads where groundwater comes up clear through the sand."}
+  fathead_minnow: {weight: 1, text: "It endures warm, salty shallows in the closed valleys that would kill most other kinds of fish."}
+  grass_pickerel: {weight: 1, text: "It waits along the vegetation of slow meadow ditches, cool and steady from groundwater all year."}
+  black_bullhead_catfish: {weight: 1, text: "It is at home over the muddy bottoms of shallow lakes that the prairie wind keeps stirred."}
+  largemouth_bass: {weight: 1, text: "People stocked it in some of the lakes, and it stays along the edge of the bulrushes."}
+  common_carp: {weight: 1, text: "Where it has got into a lake it uproots the pondweed and clouds the clear water."}

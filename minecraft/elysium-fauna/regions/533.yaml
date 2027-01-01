@@ -1,0 +1,17 @@
+place: Revillagigedo
+cast: {dust: "#7a4e42", strength: 0.35, dark: 0.0, saturation: 0.9}   # reddish black island lava
+stray: "It has reached these far ocean islands, and the dust of red and black lava has colored its coat."
+drawn: "Here it keeps to the low wind-bent scrub on the lava and the few small woods high on Socorro."
+animals:
+  socorro_mockingbird: {weight: 1, name: "Socorro mockingbird", text: "It hops up boldly on Socorro to look at anything new and sings a long jumbled song from the shrubs."}
+  socorro_lizard: {weight: 3, name: "Socorro Island lizard", text: "The only lizard of Socorro, it scurries over bare lava and snaps up flies around dead crabs and bird roosts."}
+  socorro_parakeet: {weight: 1, name: "Socorro parakeet", text: "Green flocks fly between the fig and zapotillo woods of Socorro, the one island where they live."}
+  socorro_wren: {weight: 1, name: "Socorro wren", text: "A small brown wren that picks insects from the tangled croton thickets and scolds without fear."}
+  socorro_towhee: {weight: 1, text: "It scratches in the litter under wild fig trees, black headed with rusty flanks on Socorro."}
+  socorro_parula: {weight: 1, name: "Socorro parula", text: "The little blue and yellow warbler trills from the island's remaining trees on the island of Socorro."}
+  socorro_ground_dove: {weight: 1, name: "Socorro ground dove", text: "It walks the open cinder patches, picking up fallen seeds between tufts of grass on Socorro."}
+  clarion_wren: {weight: 1, name: "Clarion wren", text: "It sings from the prickly pear and morning glory mats of Clarión, a flat island far to the west."}
+  clarion_mourning_dove: {weight: 1, name: "Clarion dove", text: "Doves of Clarión nest low in the dense shrubs, as there are hardly any trees."}
+  clarion_burrowing_owl: {weight: 1, name: "Clarion burrowing owl", text: "By day it stands beside a burrow on Clarión, and at night it catches lizards and large insects."}
+  clarion_racer: {weight: 1, name: "Clarion racer", text: "A slim snake of Clarión that hunts lizards by day and takes young sea turtles crossing the sand."}
+  wandering_glider: {weight: 1, text: "It crosses open ocean on the wind and breeds in whatever rain pools the lava holds."}

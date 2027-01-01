@@ -1,0 +1,48 @@
+place: Alberta Foothills        # the foothills east of the Canadian Rockies
+cast: {dust: "#6f7866", strength: 0.28, dark: 0.08, saturation: 0.86}   # spruce and aspen shade
+stray: It has come a long way north into the foothills, and grey-green shade has crept into its coat.
+drawn: Here it lives in the aspen and spruce and in the willow flats along the cold rivers.
+animals:
+  common_raven: {weight: 1, text: "Through the long winter it trails wolf packs over the frozen muskeg and feeds after them."}
+  canada_jay: {weight: 1, text: "It lays its eggs while snow still lies deep, living on food stored the autumn before."}
+  black_capped_chickadee: {weight: 1, text: "On the coldest nights it lets its body cool and shelters in a hole in a rotten aspen."}
+  red_crossbill: {weight: 1, text: "Its crossed bill pries open lodgepole cones. Flocks wander wherever the crop is heavy."}
+  pine_grosbeak: {weight: 1, text: "A plump rosy finch that sits quietly in winter, mashing buds and berries."}
+  boreal_owl: {weight: 1, text: "Deep spruce hides it by day. It nests in holes that flickers and woodpeckers carved."}
+  barred_owl: {weight: 1, text: "Its eight hoots ring through the tall poplars by the river, sometimes answered by a mate."}
+  tree_swallow: {weight: 1, text: "It arrives over the beaver ponds while ice still rims them and hunts midges."}
+  common_goldeneye: {weight: 1, text: "Its wings whistle in flight. Ducklings leap from a tree hole to the water a day after hatching."}
+  mallard: {weight: 1, text: "Flooded willow sloughs hold its nests, and it leaves only when every pool is sealed."}
+  northern_whitetail: {weight: 4, text: "It browses the shrubby edges of old cut blocks and wades snow less well than moose."}
+  mule_deer: {weight: 6, text: "Open south-facing slopes above the rivers, blown free of snow by chinook winds, carry it through winter."}
+  elk: {weight: 1, text: "It strips aspen bark and grazes the grassy river benches in bands led by old cows."}
+  western_moose: {weight: 1, text: "It stands knee deep in the sedge fens, and in winter snaps off willow and birch twigs."}
+  black_bear: {weight: 7, text: "In spring it climbs aspens to eat the new catkins and leaves, claws scarring the white bark."}
+  cinnamon_bear: {weight: 3, text: "A brown one can be told from a grizzly by its tall ears. It raids buffaloberry thickets."}
+  grizzly_bear: {weight: 1, text: "It digs up sweetvetch roots on gravel river flats, turning over slabs of earth with long claws."}
+  rocky_grey_wolf: {weight: 1, text: "Packs follow frozen creeks and old seismic cut lines to move quickly after elk and moose."}
+  rocky_black_wolf: {weight: 1, text: "A dark wolf stands out sharply on river ice. The pack's howling carries down the valley on still nights."}
+  red_fox: {weight: 1, text: "It curls up in the snow with its brush over its nose and hunts voles beneath the crust."}
+  snowshoe_hare: {weight: 1, text: "Its numbers boom and collapse about every ten years, and the lynx of these woods rise and fall with them."}
+  little_brown_bat: {weight: 1, text: "It hunts the river through the short summer night and sleeps through most of the year in caves farther into the mountains."}
+  long_eared_myotis: {weight: 1, text: "One roosts alone in a crack of a stump and slips out late to pluck moths from spruce boughs."}
+  river_otter: {weight: 1, text: "Holes in beaver dams let it pass under the ice from pond to pond."}
+  hudsonian_whiteface: {weight: 1, text: "Small and dark with a white face, it crowds the boggy ponds in early summer."}
+  variable_darner: {weight: 1, text: "It hawks over peaty lakes on warm August afternoons with rustling wings."}
+  mourning_cloak: {weight: 1, text: "On the first mild day it drinks sap oozing from wounded birches."}
+  milberts_tortoiseshell: {weight: 1, text: "Fireweed and asters in the old burns draw it late in the season."}
+  transverse_lady_beetle: {weight: 1, text: "It tucks itself into moss and leaf litter before freeze-up and waits under the snow."}
+  forest_disc: {weight: 1, text: "Under fallen poplar logs it survives winters far below freezing."}
+  quick_gloss: {weight: 1, text: "Slick and amber, it scrapes fungus from the inside of loosened aspen bark."}
+  warrens_root_collar_weevil: {weight: 1, text: "It cannot fly, so it walks from pine to pine and lays beside the base of each."}
+  poplar_willow_weevil: {weight: 1, text: "Mottled like a bird dropping, it bores into riverbank willow stems."}
+  arctic_grayling: {weight: 1, text: "In the northern rivers of the foothills it leaps for insects, its high fin spread."}
+  bull_trout: {weight: 1, text: "It travels far up the Athabasca branches to spawn where groundwater keeps the gravel from freezing."}
+  rainbow_trout: {weight: 1, text: "A native strain lives in the cold headwaters of the Athabasca, small and brightly marked."}
+  mountain_whitefish: {weight: 1, text: "Autumn brings dense shoals into the gravel shallows to spawn as the water nears freezing."}
+  northern_pike: {weight: 1, text: "It hangs among weeds in slow backwaters and takes fish, frogs and ducklings."}
+  walleye: {weight: 1, text: "Glassy eyes let it feed at twilight in the big murky rivers downstream."}
+  yellow_perch: {weight: 1, text: "Barred schools nose through pondweed in the lower lakes, watched by pike."}
+  burbot: {weight: 1, text: "Mottled and eel-like at the tail, it hunts the river bottom hardest in the dark of winter."}
+  longnose_sucker: {weight: 1, text: "Spawning males wear a rosy stripe as they crowd up the creeks after the thaw."}
+  lake_chub: {weight: 1, text: "A hardy silver minnow of cold pools, with a tiny barbel at the corner of its mouth."}

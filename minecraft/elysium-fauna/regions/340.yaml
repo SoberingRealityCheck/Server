@@ -1,0 +1,51 @@
+place: Ozark Highlands
+cast: {dust: "#9a948a", strength: 0.30, dark: 0.04, saturation: 0.88}   # grey dolomite and chert
+stray: It has climbed into the Ozark hills, and the grey rock dust has settled on it.
+drawn: Here it lives in the oak and hickory woods, at the edges of the cedar glades and along the spring-fed rivers.
+animals:
+  mustang: {weight: 1, text: "Small bands run loose in the hollows of the Current River country and drink at the cold springs."}
+  black_bear: {weight: 1, text: "It climbs white oaks to break off acorn branches and dens in hollows under the bluffs."}
+  feral_hog: {weight: 1, text: "It tears up the thin soil of the glades for roots and bulbs and fouls the spring seeps."}
+  eastern_whitetail: {weight: 1, text: "It feeds on acorns on the ridges and beds on the south slopes under the cedars."}
+  eastern_turkey: {weight: 1, text: "Flocks walk the ridge tops scratching aside oak leaves, and sail down across the hollows when flushed."}
+  prairie_lizard: {weight: 1, text: "Banded grey like the lichen, it hugs the cedar trunks and dolomite slabs and does push-ups to show its blue sides."}
+  collared_lizard: {weight: 1, text: "It lives on the open glades, leaping from rock to rock and chasing down smaller lizards."}
+  raccoon: {weight: 1, text: "It hunts crawfish under the flat stones of the gravel bars along the clear rivers."}
+  cliff_swallow: {weight: 1, text: "Its mud jugs cluster under the overhanging river bluffs, and the birds swarm low over the water."}
+  mourning_dove: {weight: 1, text: "It nests in red cedars at the glade edges and feeds on weed seed in old fields."}
+  eastern_screech_owl: {weight: 1, text: "A soft trill comes from the hickories along the creek. The bird itself sits flat against the bark."}
+  indigo_bunting: {weight: 3, text: "It sings in paired phrases through the heat of the day from the woodland edge."}
+  american_goldfinch: {weight: 2, text: "It bounces over the old fields calling in flight, and nests late when the thistles seed."}
+  summer_tanager: {weight: 1, text: "The male keeps to the oak canopy above the glades, giving a clipped rattling call."}
+  green_heron: {weight: 1, text: "It crouches on a root over a clear pool and sometimes drops a feather as bait for minnows."}
+  great_blue_heron: {weight: 1, text: "It stands in the riffles of the float streams and flaps off with a croak."}
+  hooded_merganser: {weight: 1, text: "It nests in hollow sycamores along the rivers and dives in the deep pools under the bluffs."}
+  american_crow: {weight: 1, text: "Crows gather noisily to mob any owl they find asleep in the red cedars on winter mornings."}
+  ozark_emerald: {weight: 1, text: "A slender dragonfly with bright green eyes that flies over small rocky streams of these hills."}
+  twice_stabbed_lady_beetle: {weight: 1, text: "It hunts scale insects on the bark of the hickories and winters in the leaf litter."}
+  river_otter: {weight: 1, text: "It was brought back to these rivers and now leaves crawfish shells on the gravel bars."}
+  pillbug: {weight: 1, text: "It gathers under the flat rocks of the glades, where a little moisture lingers through the dry months."}
+  threeridge_snail: {weight: 1, text: "It lives in the leaf litter below limestone ledges, where there is lime for its shell."}
+  giant_stag_beetle: {weight: 1, text: "The male's long jaws curve like antlers. It comes out of rotting oak logs in early summer."}
+  northern_walkingstick: {weight: 1, text: "Green or brown, it sways like a twig on the leaves of black cherry and oak."}
+  acorn_weevil: {weight: 1, text: "Its grubs hollow out the fallen acorns of the chinkapin oaks on the rocky slopes."}
+  gray_bat: {weight: 2, text: "Colonies live in the river caves all year and skim the water for mayflies at dusk."}
+  tricolored_bat: {weight: 1, text: "It hibernates deep in a cave, beaded with droplets until it seems frosted all over."}
+  smallmouth_bass: {weight: 1, text: "Bronze with dark bars, it holds behind boulders in the clear current and leaps when caught."}
+  largemouth_bass: {weight: 1, text: "It takes the slack, weedy pools where the river slows below the bluffs to lie in wait."}
+  zebra_swallowtail: {weight: 1, text: "Long-tailed and striped black and white, it follows the pawpaw thickets in the river bottoms."}
+  big_dipper_firefly: {weight: 1, text: "It flashes yellow over the old pastures in the hollows on still summer evenings above the broom sedge."}
+  white_lip_snail: {weight: 1, text: "A thickened white rim edges the mouth of its shell. It climbs nettles after rain."}
+  speckled_kingsnake: {weight: 1, text: "It hunts under the flat glade rocks for lizard eggs and for other snakes tucked beneath the stones."}
+  woodland_copperhead: {weight: 1, text: "Hourglass bands hide it on the leaf litter of rocky south slopes, where many winter together in the ledges."}
+  american_brook_lamprey: {weight: 1, text: "It lives in cold spring branches, the young buried in clean sand for years before they surface as adults."}
+  northern_hog_sucker: {weight: 1, text: "It braces its saddled body in the riffles and rolls over stones for insects while minnows follow to catch the leftovers."}
+  slender_madtom: {weight: 1, text: "A finger-length catfish that hides under rocks in gravel creeks and carries a sting in its fin spines."}
+  hornyhead_chub: {weight: 1, text: "In spring the male grows bumps on its head and hauls pebbles into a nest mound."}
+  duskystripe_shiner: {weight: 2, text: "Found only in the White River hills and nearby, it turns red below the dark stripe each spring."}
+  southern_redbelly_dace: {weight: 1, text: "It flashes scarlet and yellow in the small headwater pools that cold springs keep full."}
+  longear_sunfish: {weight: 1, text: "The brightest fish of the gravel pools, it guards a saucer nest swept clean of silt."}
+  orangethroat_darter: {weight: 1, text: "It sits on the bottom of shallow riffles, propped on its fins, and moves in short hops."}
+  grass_pickerel: {weight: 1, text: "It hides in the watercress and pondweed of the spring runs, waiting for minnows to drift past."}
+  rainbow_trout: {weight: 1, text: "Brought from the West, it lives on in the spring branches where the water stays cold all summer."}
+  walleye: {weight: 1, text: "It feeds over gravel at night, its glassy eyes catching what light there is below the bluffs."}

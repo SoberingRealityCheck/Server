@@ -1,0 +1,16 @@
+place: Baffin Fiords
+cast: {dust: "#5b626e", strength: 0.36, dark: 0.07, saturation: 0.80}   # dark gneiss and cold fiord shadow
+stray: "It has come into the fiord country, and dark rock grit has greyed its coat."
+drawn: "Here they nest on ledges and boulder slopes between the sea fiords and the ice caps."
+animals:
+  barren_ground_caribou: {weight: 1, latin: Rangifer tarandus groenlandicus, text: "It climbs from the fiord heads to high stony plateaus. Numbers on this island rise and fall hugely over a lifetime."}
+  arctic_fox: {weight: 1, text: "It nests its young in rock slides below seabird cliffs, where eggs and chicks tumble down all summer."}
+  polar_bear: {weight: 1, text: "When the fiord ice breaks up, it swims between icebergs and rests on rocky headlands beneath the cliffs."}
+  arctic_hare: {weight: 1, text: "High on steep slopes above the fiords, it finds willow mats where wind has stripped the snow."}
+  arctic_wolf: {weight: 1, text: "Rarely seen among these mountains, a lone white wolf crosses a glacier tongue between one valley and the next."}
+  woolly_mammoth: {weight: 1, text: "It picks its way along a valley floor between black walls, too large to climb and seeking the sedge at the fiord head."}
+  snow_bunting: {weight: 1, text: "Its bright song echoes off the cliffs, and it hides its nest far back under fallen blocks."}
+  northern_wheatear: {weight: 1, text: "These small birds cross the ocean from Africa to breed on the stony sides of the fiord valleys."}
+  common_raven: {weight: 1, text: "It nests high on the fiord walls, adding sticks and caribou hair to the same heap each year."}
+  common_eider: {weight: 1, text: "Crowds nest on skerries off the fiord mouths, where no fox can walk once the ice has gone."}
+  arctic_char: {weight: 3, text: "It leaves the fiords in late summer to climb short steep rivers and winter in lakes behind the moraines."}

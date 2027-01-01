@@ -1,0 +1,24 @@
+place: Alaska Range
+cast: {dust: "#6a707e", strength: 0.34, dark: 0.08, saturation: 0.84}   # blue grey schist and glacier silt
+stray: "It has strayed up among the big peaks, and grey glacier silt has worked into its coat."
+drawn: "Here they live in the willows and stunted spruce at the foot of the glaciers, and climb to the tundra benches in summer."
+animals:
+  barren_ground_caribou: {weight: 1, text: "Herds graze the broad passes below the ice, crossing braided rivers that run grey and shift their channels overnight."}
+  alaska_moose: {weight: 1, text: "In autumn the bulls gather cows on the willow flats under the great peaks and clash antlers wider than a person is tall."}
+  dall_sheep: {weight: 3, text: "White ewes and lambs stay on steep green ledges above the glaciers, where a wolf has little chance of following."}
+  mountain_goat: {weight: 1, text: "It holds the wetter, snowier southern face of these mountains, browsing on cliffs that drop toward the coast."}
+  snowshoe_hare: {weight: 1, text: "Where spruce gives way to shrub, it waits out the day under a low bough. Its numbers climb and crash with the years."}
+  rocky_grey_wolf: {weight: 1, text: "It dens in dry gravel banks above the river bars and travels far after sheep lambs, moose calves and caribou."}
+  grizzly_bear: {weight: 1, text: "Pale blond on the back with dark legs, it strips soapberry bushes along the gravel bars in late summer."}
+  gray_crowned_rosy_finch: {weight: 1, text: "Flocks pick over the edges of melting snowfields high on the range and nest in cracks of the black cliffs."}
+  white_crowned_sparrow: {weight: 1, text: "The striped head pops up on a willow tip beside old gravel roads, singing through the light summer night."}
+  common_raven: {weight: 1, text: "It rides the wind off the glaciers and follows wolf packs over the passes for what they leave."}
+  green_winged_teal: {weight: 1, text: "Pairs drop into the small kettle ponds left behind by the ice and dabble along the muddy edge."}
+  barrows_goldeneye: {weight: 1, text: "Mountain lakes among the spruce hold it in summer, where the hen looks for an old tree hole near the water."}
+  hudsonian_whiteface: {weight: 1, text: "A small dark dragonfly with a white face, it basks on bare stones around the moraine ponds."}
+  river_otter: {weight: 1, text: "It travels the clear side streams that join the silty rivers, since it can see its fish there."}
+  little_brown_bat: {weight: 1, text: "Old cabins at the foot of the range shelter small nurseries, and the bats hunt the spruce ponds at dusk."}
+  sockeye_salmon: {weight: 1, text: "A few runs fight up the silty rivers to clear spring pools close under the mountains."}
+  lake_trout: {weight: 1, text: "It lives deep in the long cold lakes gouged out by glaciers and grows very slowly there."}
+  arctic_grayling: {weight: 1, text: "Every clear creek coming off the tundra benches has some, small and quick, rushing at anything that drifts by."}
+  burbot: {weight: 1, text: "This freshwater cod with a single chin whisker hunts the lake beds at night and spawns under the winter ice."}

@@ -1,0 +1,51 @@
+place: Chimalapas Forest
+cast: {dust: "#5c5232", strength: 0.35, dark: 0.15, saturation: 0.98}
+stray: "It has wandered into the broken mountains of the Isthmus and is smeared with rust-brown soil."
+drawn: "Here it keeps to the sharp limestone ridges, unlogged gorges and headwater streams where few people ever walked."
+animals:
+  central_american_whitetail: {weight: 2, text: "It feeds along gravel bars where the headwaters of the Coatzacoalcos cut through the trees."}
+  central_american_red_brocket: {weight: 3, text: "It threads the karst between pitted rocks, placing each hoof with care. The single spikes are barely seen."}
+  javelina: {weight: 3, text: "It beds in overhangs at the base of the ridges and feeds on roots at first light."}
+  white_lipped_peccary: {weight: 2, text: "Large herds still roam these unbroken mountains, and their clacking carries up the gorges. A white patch marks each jaw."}
+  boa_constrictor: {weight: 3, text: "It stretches along a branch over a river and drops its head toward passing bats."}
+  terciopelo: {weight: 2, text: "It waits by stream crossings for frogs and mice. It seldom moves far from the water."}
+  variable_coral_snake: {weight: 1, text: "It noses under rotten logs for slender snakes and should not be handled. Its bite is very dangerous."}
+  tropical_rat_snake: {weight: 2, text: "Yellow and black, it crosses from tree to tree high above the gorge floor. Birds raise an alarm all along its path."}
+  northern_mealy_parrot: {weight: 3, text: "Flocks roar down the valleys at dawn and spread out to feed in the canopy."}
+  white_crowned_parrot: {weight: 2, text: "It nests in woodpecker holes in dead trees on the ridges. Red shows under the tail in flight."}
+  scarlet_macaw: {weight: 1, text: "A rare pair crosses the remotest valleys, red and unmistakable over the green. Their harsh calls arrive well ahead of them."}
+  navas_wren: {weight: 2, text: "A brown wren with a white throat that sings among jumbled limestone blocks and hardly anywhere else."}
+  red_capped_manakin: {weight: 3, text: "Several males display within earshot of each other in the shaded understory. Snaps and buzzes fill the shade."}
+  montezuma_oropendola: {weight: 1, text: "A liquid bubbling call announces it before the chestnut body and yellow tail appear. Colonies hang their long nests from lone trees."}
+  rose_bellied_bunting: {weight: 1, text: "A turquoise and rose bird of the dry canyons on the southern side, found only around the Isthmus."}
+  blue_crowned_chlorophonia: {weight: 1, text: "On the misty crests it swallows sticky berries and wipes the seeds onto branches. Mistletoe sprouts where they have fed."}
+  lessons_motmot: {weight: 2, text: "Its double hoot comes from the gorges before sunrise. A blue cap shows in the first light."}
+  spectacled_owl: {weight: 2, text: "It hunts sleeping birds and opossums along the river forest. The young are white with a dark mask."}
+  crested_owl: {weight: 1, text: "By day it sits upright with ear tufts raised in a tangle of vines. A low growl is its call."}
+  short_billed_pigeon: {weight: 2, text: "Dark and heavy, it keeps to the canopy over the ridges. Small fruit is swallowed whole."}
+  white_collared_swift: {weight: 2, text: "It screams through the limestone clefts in flocks of hundreds. At dusk they pour into wet caves."}
+  muscovy_duck: {weight: 1, text: "It flies up the quiet rivers at dusk with a heavy rush of wings. It roosts on limbs over the current."}
+  white_nosed_coati: {weight: 3, text: "Bands ford the streams in single file with tails up. The young ones chirp as they follow."}
+  kinkajou: {weight: 1, text: "It squeals from the canopy over the camps nobody uses now. Flowers and figs draw it out after dark."}
+  lowland_paca: {weight: 2, text: "It digs a den into the river bank above flood height. Fallen fruit brings it out at night."}
+  spectral_bat: {weight: 1, text: "Family groups share a hollow trunk and sleep wrapped together. They leave after full dark to hunt."}
+  pallas_long_tongued_bat: {weight: 2, text: "It visits hanging flowers along the forest streams. Its tongue reaches deep into each one."}
+  neotropical_otter: {weight: 2, text: "Tracks and spraints on the sandbars show where it hunted the clear pools. It rests under the roots of the bank."}
+  machaca: {weight: 1, text: "It leaps for insects and falling fruit in the deep river pools. Its strong teeth crush hard seeds."}
+  tailbar_cichlid: {weight: 1, text: "A cichlid that noses along the rocky bottom of upland rivers. A dark bar crosses the base of its tail."}
+  banded_tetra: {weight: 3, text: "It crowds the shallows where the water runs over pale limestone. Flood water carries them from pool to pool."}
+  dyson_operculate_snail: {weight: 1, text: "It seals itself inside its shell on a sun-baked ridge. The next rain wakes it."}
+  striped_tree_snail: {weight: 1, text: "It feeds on the growth on bromeliad leaves at night. By day it clings under a leaf."}
+  maya_hercules_beetle: {weight: 1, text: "It drones heavily between the crowns on humid evenings. The male's horns clack against bark."}
+  elephant_beetle: {weight: 1, text: "A huge furry gold beetle whose grubs take years inside great fallen trunks. The male carries a long forked horn."}
+  bess_beetle: {weight: 2, text: "Its squeaks can be heard from inside a crumbling log. The whole family tends the young."}
+  common_blue_morpho: {weight: 2, text: "It follows the river corridors in loops of bright blue. Its brown underside hides it at rest."}
+  glasswing_butterfly: {weight: 1, text: "It feeds low in the dark ravines where little else flies. Bare patches in its wings let the dark through."}
+  cocuyo_click_beetle: {weight: 1, text: "Green lamps wink on the walls of the sinkholes. After rain there may be dozens."}
+  olive_throated_parakeet: {weight: 1, text: "Shrill little flocks work along the river forest below the ridges, stripping figs and then moving on together."}
+  giant_damselfly: {weight: 1, text: "Its young grow in water held in tree holes, and the adults drift through sunlit gaps over the limestone."}
+  maya_apple_snail: {weight: 1, text: "It crawls over the stones of slow side pools and lays a clump of eggs on the rock above."}
+  venezillo_pillbug: {weight: 1, text: "It tucks into the pockets of soil held in eroded stone and rolls up tight when the rock is lifted away."}
+  spotless_lady_beetle: {weight: 1, text: "It patrols the young shrubs on new rockfalls, a plain red dome hunting aphids and other soft insects."}
+  mexican_walkingstick: {weight: 1, text: "Brown and spindly, it freezes on a dry vine until dark and then creeps off to chew the leaves."}
+  palm_weevil: {weight: 1, text: "Its fat grubs tunnel in fallen palm trunks along the gorges, where coatis tear the wood open to find them."}

@@ -1,0 +1,28 @@
+place: Thornforest
+cast: {dust: "#887c6a", strength: 0.30, dark: 0.04, saturation: 0.90}   # bare grey stems and brown earth
+stray: It has pushed into the thorns, and the grey brown dust of the dry months clings to its coat.
+drawn: Here it lives in the crowded thorn trees and organ pipe cactus, and along the rivers from the sierra.
+animals:
+  lilac_crowned_parrot: {weight: 1, text: "Loud pairs cross the thornforest at dawn to feed on seeds and fruit, then return to big trees in the canyons."}
+  orange_fronted_parakeet: {weight: 1, text: "Screeching green flocks settle in fig trees and vanish among the leaves. It digs nests into termite mounds."}
+  javelina: {weight: 1, text: "Bands push through thickets by trails of their own and feed on cactus fruit and fallen mesquite pods."}
+  coues_deer: {weight: 1, text: "A small grey deer that stands motionless among bare stems in spring, nearly impossible to pick out."}
+  tiger_whiptail: {weight: 5, text: "It scratches through drifts of dry leaves on the forest floor long before the rains green the trees."}
+  clarks_spiny_lizard: {weight: 5, text: "Blue grey with banded forelegs, it scrambles round to the far side of a trunk when watched."}
+  western_diamondback: {weight: 5, text: "It coils at the foot of a thorn tree beside a rodent run and is hard to see in the litter."}
+  gopher_snake: {weight: 3, latin: "Pituophis catenifer affinis", text: "Toward the drier northern edge it hunts the old fields and fence rows for cotton rats."}
+  boa_constrictor: {weight: 3, text: "It lies in low branches or a burrow for days and seizes birds and rodents that pass within reach."}
+  raccoon: {weight: 1, text: "Along the rivers that come out of the sierra it feels under stones for crayfish and prawns."}
+  rough_winged_swallow: {weight: 1, text: "It digs or borrows holes in river cutbanks and flies low beats over the sandy channels."}
+  white_winged_dove: {weight: 1, text: "Nesting colonies fill the mesquite woods in early summer, and their hooting goes on all day."}
+  ferruginous_pygmy_owl: {weight: 1, text: "Small birds mob it in the thorn trees, drawn to its steady whistled note in the middle of the day."}
+  varied_bunting: {weight: 1, text: "The male looks black until sunlight shows plum, blue and red. It nests in the thickets after the rains."}
+  northern_cardinal: {weight: 2, text: "A red male with a tall crest whistles from the leafless brush as spring heat builds."}
+  sinaloa_crow: {weight: 1, text: "A small glossy crow with a nasal call, found only along this side of western Mexico."}
+  muscovy_duck: {weight: 1, text: "The wild bird is dark and wary, with white wing patches, and roosts in trees over lowland rivers."}
+  roseate_skimmer: {weight: 1, text: "Rain pools that appear in summer bring the pink males out over every muddy hollow."}
+  neotropical_otter: {weight: 1, text: "It lives alone along the larger rivers here and marks prominent rocks with its droppings."}
+  common_vampire_bat: {weight: 1, text: "It leaves hollow trees on the darkest hours and hops on the ground toward sleeping animals."}
+  yaqui_catfish: {weight: 1, text: "The native catfish of the Yaqui and its neighbors, lurking under cut banks in muddy floods."}
+  yaqui_sucker: {weight: 1, text: "It grazes the stony beds of rivers that shrink to chains of pools before the summer rains."}
+  longfin_dace: {weight: 1, text: "Schools fill the shallow sandy reaches of the rivers and spawn in little saucer shaped pits on the bottom."}

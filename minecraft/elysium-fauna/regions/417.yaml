@@ -1,0 +1,20 @@
+place: Greenland Steppe
+cast: {dust: "#9a855f", strength: 0.31, dark: -0.05, saturation: 0.90}   # wind blown glacial silt
+stray: "It has wandered onto the dry inland slopes near the great ice, and yellow silt has covered its coat."
+drawn: "Here they sing from the dwarf willows and the boulders between the ice sheet and the long fiords."
+animals:
+  barren_ground_caribou: {weight: 1, latin: Rangifer tarandus groenlandicus, text: "It grazes dry grass steppe right up to the edge of the ice sheet and drifts toward the coast for winter."}
+  muskox: {weight: 1, text: "People moved a few from the northeast to these western hills, where they multiplied among the willow scrub."}
+  arctic_fox: {weight: 1, text: "Both white and blue coated ones hunt here, searching the fiord shores and old farm ruins for anything edible."}
+  polar_bear: {weight: 1, text: "A hungry one sometimes arrives on drifting pack ice and walks inland past places that have not seen a bear in years."}
+  high_arctic_hare: {weight: 1, latin: Lepus arcticus groenlandicus, text: "White even in July, it shows clearly on the brown slopes and seems not to care."}
+  woolly_mammoth: {weight: 1, text: "Against the white wall of the ice sheet it stands out dark, tearing steppe grass from the dusty ground."}
+  lapland_longspur: {weight: 1, text: "Along the meltwater marshes the males hang singing over the cottongrass, then drop to hidden nests in the moss."}
+  northern_wheatear: {weight: 1, text: "It bows and flicks its tail on glacier dropped boulders, then leaves for Africa before the first hard frost."}
+  snow_bunting: {weight: 1, text: "Stone walls of long abandoned settlements along the fiords give it deep, dry holes to nest in."}
+  common_raven: {weight: 1, text: "It is here in every month, tumbling over the fiord cliffs and inspecting muskox carcasses."}
+  mallard: {weight: 1, text: "The mallards of this coast are big and stay through winter, living along the salt shore where the sea stays open."}
+  arctic_char: {weight: 3, text: "It crowds the fiord river mouths in summer and climbs to spawn in clear lakes behind the hills."}
+  threespine_stickleback: {weight: 1, text: "Lakes that were under the sea after the ice age still hold it, long cut off from salt water."}
+  arctic_fritillary: {weight: 1, text: "It skims the crowberry on calm days and basks with wings spread on warm stones."}
+  hecla_sulphur: {weight: 1, text: "A deep orange butterfly of far northern slopes, it flies low and fast among the mountain avens."}

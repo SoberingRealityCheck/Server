@@ -1,0 +1,48 @@
+place: Canyon Country          # Colorado Plateau
+cast: {dust: "#a86a4a", strength: 0.30, dark: 0.0, saturation: 0.95}   # red sandstone dust
+stray: It has wandered into red rock country, and the dust has got into its coat.
+drawn: Here it keeps to the cottonwoods by the rivers and the juniper woods on the rims.
+animals:
+  common_raven: {weight: 1, text: "It rides the updraft along the canyon rim and talks to itself in clicks and knocks. Pairs nest on sandstone ledges and come back to the same one."}
+  mexican_spotted_owl: {weight: 1, text: "It spends the hot day deep in a narrow canyon, where the walls keep the air cool. Its four-note call carries a long way between them."}
+  mourning_dove: {weight: 1, text: "It nests in junipers on the benches and flies to water at dawn and dusk. A line of doves going one way is a good sign of a spring."}
+  house_finch: {weight: 1, text: "The male's red comes from what he eats, so he is brightest after a good year for berries. They sing from the rim junipers from late winter."}
+  white_throated_swift: {weight: 1, text: "It nests in cracks high in the sandstone and passes the cliff faces with a loud rush of wings. It can sleep through a cold spell in the same crack."}
+  common_merganser: {weight: 1, text: "It fishes the clear stretches of the canyon rivers, and mothers take long trains of chicks down through the riffles."}
+  mallard: {weight: 1, text: "It keeps to the slack water behind sandbars and beaver dams, the only soft places on rivers walled with rock."}
+  mule_deer: {weight: 10, text: "It climbs to the high mesas in summer and comes down to the pinyon and juniper for winter. In the heat it stays in the shade of side canyons."}
+  elk: {weight: 1, text: "It comes down off the high plateaus when the snow is deep, and grazes the sagebrush parks between the pinyons."}
+  desert_bighorn: {weight: 1, text: "It crosses bare slickrock that nothing else its size will try. People pecked its curled horns into these walls many centuries ago."}
+  mustang: {weight: 1, dusty: 1.35, text: "It lives in small bands on the sage flats and knows every seep for miles. Red dust hides what color it was born."}
+  burro: {weight: 1, dusty: 1.4, text: "Miners let its ancestors go when the claims failed. It digs in dry washes until water rises in the hole, and other animals come to drink there."}
+  turkey_vulture: {weight: 10, text: "It sleeps on cliff ledges and waits for the sun to warm the rock before it takes off. After that it may not beat its wings for an hour."}
+  jackrabbit: {weight: 5, text: "It rests in the shade of a saltbush through the day. The blood in its tall thin ears carries heat away."}
+  desert_cottontail: {weight: 5, text: "It feeds at the foot of the cliffs, never far from a crack to run to. It gets most of its water from plants."}
+  prairie_rattlesnake: {weight: 7, text: "The ones on this plateau are often pinkish or tan, close to the color of the ground. It spends the winter deep in cracks in the rock, with many others."}
+  bullsnake: {weight: 7, text: "When cornered it flattens its head, hisses and shakes its tail in dry leaves. It has no rattle and no venom."}
+  garter_snake: {weight: 1, text: "It is found only beside water here, hunting frogs along the cottonwood creeks."}
+  collared_lizard: {weight: 4, text: "It stands high on a boulder to look over its ground, and can run on its hind legs. It eats other lizards."}
+  little_striped_whiptail: {weight: 4, text: "It never seems to stop, poking its nose under every bush on the sandy flats. Its tail is blue, and comes off if something grabs it."}
+  tiger_whiptail: {weight: 2, text: "It moves in jerks across the hottest sand and digs for termites and scorpions. It is out when other lizards have gone to shade."}
+  plateau_lizard: {weight: 6, text: "It does push-ups on the sandstone to show the blue on its belly and throat. It is the lizard most often seen on the walls of ruins."}
+  canyon_bat: {weight: 1, name: "Canyon bat", text: "It is the smallest bat on the continent and the first out, often before sunset. It spends the day in a crack in the cliff no wider than a thumb."}
+  river_otter: {weight: 1, text: "It was trapped out of these rivers and later brought back. It dens in the banks under tamarisk and leaves slides in the wet sand."}
+  raccoon: {weight: 1, dusty: 1.3, text: "It stays close to the rivers and leaves tracks like small hands in the mud of the side canyons. It feels for crayfish without looking."}
+  flame_skimmer: {weight: 1, text: "The male is orange all over, even the veins of his wings. He guards one stretch of a spring or pothole and returns to the same perch."}
+  two_tailed_swallowtail: {weight: 1, text: "It sails along the canyon bottoms with two tails on each hind wing. Its caterpillars feed on the ash trees there."}
+  firefly: {weight: 1, text: "It lives only where a seep or marsh keeps the ground wet, so each small population is cut off by miles of dry rock."}
+  nine_spotted_lady_beetle: {weight: 1, text: "Once one of the commonest beetles on the continent, it has vanished from most of it. The dry West is among its last places."}
+  pillbug: {weight: 1, text: "It breathes with gills, so in this dry country it lives under the damp leaf litter of cottonwoods and nowhere else."}
+  yavapai_mountainsnail: {weight: 1, text: "It lives on cool north-facing slopes of moss and boulders, left behind on scattered mountains and canyons as the land dried."}
+  quick_gloss: {weight: 1, text: "A tiny shining snail of rotten cottonwood logs. Dry years only send it deeper into the wood."}
+  cottonwood_stag_beetle: {weight: 1, text: "Its grubs spend years eating the buried wood of dead cottonwoods. The adults come out on warm nights after the summer rains begin."}
+  gray_walkingstick: {weight: 1, text: "It looks like a dry grass stem, pale as the sandy flats it lives on. By day it does not move at all."}
+  yucca_weevil: {weight: 1, text: "A dull black weevil that lives on the yuccas of the sandy benches. Its young grow inside the flower stalk."}
+  humpback_chub: {weight: 1, text: "It lives in the canyon rapids of the Colorado and its branches, and nowhere else in the world. The hump may help hold it down in fast water."}
+  speckled_dace: {weight: 1, text: "It survives in creeks that flash with flood one day and shrink to pools the next, and has young again as soon as the water settles."}
+  razorback_sucker: {weight: 1, text: "A sharp keel behind its head steadies it in floods. It can live more than forty years, and few young ones now reach that age in the wild."}
+  colorado_pikeminnow: {weight: 1, text: "The largest minnow in North America, once as long as a person. It swims hundreds of miles to spawn in the same canyon."}
+  channel_catfish: {weight: 1, text: "People brought it to these rivers in the 1890s. It finds food in the red silt by taste, with its whiskers and its skin."}
+  colorado_cutthroat: {weight: 1, text: "It keeps to the cold headwater creeks above the canyons. The red slash under its jaw gives it its name."}
+  pronghorn: {weight: 1, text: "It keeps to the open flats between the mesas, where nothing can come near unseen."}
+  sandhill_crane: {weight: 1, text: "Tall and grey with a bare red crown. It comes down from the north to winter along the Rio Grande, and feeds in the open fields by day."}

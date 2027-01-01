@@ -1,0 +1,36 @@
+place: Pacific Coast Forest
+cast: {dust: "#626f3c", strength: 0.34, dark: 0.14, saturation: 0.95}   # club moss on bigleaf maple
+stray: It has strayed into the dripping woods by the ocean, and wears a green shade on its coat.
+drawn: Here it forages in the vine maples and huckleberries that grow up around fallen giants.
+animals:
+  roosevelt_elk: {weight: 1, text: "Its browsing keeps the river terraces open and park-like under the spruce. In September the bulls' whistles ring through the moss-hung maples."}
+  blacktail_deer: {weight: 1, text: "It nips salal and hanging lichen blown down by winter storms, and steps over logs without a sound on the wet ground."}
+  black_bear: {weight: 1, text: "It dens in the hollow base of a huge old redcedar, and in spring peels young firs to lick the sweet inner bark."}
+  river_otter: {weight: 1, text: "Families troll the lower rivers for sculpins and lamprey, and haul out on log jams to eat, crunching loudly."}
+  raccoon: {weight: 1, text: "It feels along the river shallows for crayfish and naps by day in the crook of a mossy maple."}
+  silver_haired_bat: {weight: 1, text: "Black fur frosted with white at the tips. It roosts under slabs of loose bark on old snags and flies slowly over streams."}
+  pacific_tree_frog: {weight: 1, text: "Small enough to sit on a thumb, with a dark mask through the eye. Its loud two-part call fills the rain pools in early spring."}
+  northern_spotted_owl: {weight: 1, text: "It needs the oldest stands, with broken tops to nest in. At dusk it drops silently on flying squirrels."}
+  stellers_jay: {weight: 1, text: "Harsh calls announce anything that moves under the firs. It hops up a trunk from limb to limb as if climbing a spiral stair."}
+  band_tailed_pigeon: {weight: 1, text: "Red huckleberries and cascara fruit draw flocks in late summer. They clap their wings loudly as they burst from a fir."}
+  great_blue_heron: {weight: 1, text: "It stands still on a gravel bar in the rain, neck folded, waiting for young salmon to drift within reach."}
+  common_merganser: {weight: 1, text: "Broods of ducklings shoot the riffles behind their mother, and the smallest sometimes ride on her back."}
+  varied_thrush: {weight: 1, text: "Orange bars on dark wings flash as it tosses maple leaves aside. It comes down from the high slopes when snow falls."}
+  pacific_wren: {weight: 1, text: "It creeps mouse-like through the root tangles of wind-thrown spruce, bobbing and scolding with a hard double note."}
+  golden_crowned_kinglet: {weight: 1, text: "Hardly heavier than a leaf, with a gold stripe on the crown. Thin high notes give it away far up in the hemlocks."}
+  vauxs_swift: {weight: 1, text: "On autumn evenings flocks circle and pour down into a single broken snag to spend the night on their way south."}
+  blue_eyed_darner: {weight: 1, text: "Both eyes are a startling sky blue. It patrols quiet backwaters along the lower river on sunny afternoons."}
+  western_polished_lady_beetle: {weight: 1, text: "Plain glossy orange with no spots at all. It hunts aphids on the willows of the river bars."}
+  pillbug: {weight: 1, text: "Introduced long ago, it still clusters around old foundations and rotting fence posts where homesteads once stood."}
+  oregon_stag_beetle: {weight: 1, text: "A small flattened beetle with a blue sheen that chews into the buds and rotting wood of broadleaf trees."}
+  black_vine_weevil: {weight: 1, text: "Only females exist. They notch the edges of huckleberry and salal leaves at night, while the grubs feed on roots."}
+  pacific_sideband: {weight: 1, text: "It glides over sword ferns after rain and seals itself beneath a fallen log when late summer dries the forest floor."}
+  robust_lancetooth: {weight: 1, text: "This olive snail is a hunter. It follows slime trails through the duff and eats other snails."}
+  northwestern_garter_snake: {weight: 1, text: "Some wear an orange stripe, some are nearly black. It stays in meadow edges and rarely takes to water."}
+  lorquins_admiral: {weight: 1, text: "Orange tips its black and white wings. It perches on a willow and dashes out at anything that passes, even birds."}
+  coho_salmon: {weight: 2, text: "Autumn freshets bring it into the smallest side creeks, red-sided and hook-jawed, thrashing through water barely deep enough to cover its back."}
+  chum_salmon: {weight: 1, text: "Purple and green bars streak its flanks at spawning time. It stays in the lower reaches near the tide."}
+  steelhead: {weight: 1, text: "A rainbow trout that went to sea. It runs the rivers in winter and may survive to return another year."}
+  redside_shiner: {weight: 1, text: "Schools hang in slow pools below cut banks. Breeding males flush crimson along the side."}
+  largescale_sucker: {weight: 1, text: "It vacuums the river cobbles with thick fleshy lips, often holding in the current beside spawning salmon."}
+  brook_lamprey: {weight: 1, text: "This one never goes to sea. The blind young live buried in silt for years, and the adults spawn once without feeding."}

@@ -1,0 +1,37 @@
+place: Basin Ranges             # forested ranges standing out of the Great Basin
+cast: {dust: "#b4b0a2", strength: 0.30, dark: -0.06, saturation: 0.80}   # white limestone ridges
+stray: It has crossed the dry valleys to this island of trees, chalky with limestone dust.
+drawn: Here it lives in the pinyon and juniper, the aspen groves and the few creeks of each range.
+animals:
+  common_raven: {weight: 1, text: "It soars from one range to the next over valleys with no shade, and watches the ridges for anything that has died."}
+  pinyon_jay: {weight: 1, text: "Noisy blue flocks strip the pinyons in a good cone year and plant thousands of nuts for later."}
+  clarks_nutcracker: {weight: 1, text: "It hammers cones of limber and bristlecone pine on the high ridges, where the oldest trees stand twisted and bare."}
+  juniper_titmouse: {weight: 1, text: "A plain grey bird with a crest that scolds from inside the junipers and nests in their hollow limbs."}
+  western_screech_owl: {weight: 1, text: "Its hoots quicken like a dropped ball bouncing, heard from the aspens along the canyon creek."}
+  white_throated_swift: {weight: 1, text: "Screaming parties shoot past the limestone headwalls, feeding on insects carried up from the hot valleys."}
+  mourning_dove: {weight: 1, text: "At sundown it comes whistling in to the one spring in the canyon to drink."}
+  mallard: {weight: 1, text: "A few pairs make do with the small snowmelt lakes and beaver ponds high under the peaks."}
+  turkey_vulture: {weight: 1, text: "It tilts up the canyons on the morning's rising air and spends the summer over these ranges before heading south."}
+  mule_deer: {weight: 1, text: "It browses bitterbrush and mountain mahogany, and moves up or down the same range with the snow."}
+  elk: {weight: 1, text: "Small herds stay on the forested crests, where the aspen groves give calves cover in June."}
+  desert_bighorn: {weight: 3, text: "It picks along pale cliffs and talus, getting moisture from grass and the few seeps. Rams crash heads in late autumn."}
+  mountain_goat: {weight: 1, text: "White goats released by people hold the snowy crags of the Ruby Mountains, well above the last whitebark pines."}
+  mustang: {weight: 1, dusty: 1.1, text: "In summer the bands climb into the pinyon country for grass and come down to the springs by night."}
+  jackrabbit: {weight: 1, text: "It haunts the sage flats where the forest gives out, and zigzags away with black tail showing."}
+  mountain_cottontail: {weight: 1, text: "Rock piles under the mahogany hide its young. It sometimes scrambles up into a juniper to feed."}
+  townsends_bat: {weight: 1, text: "It rolls its long ears back like ram horns to sleep, hanging in the open in caves and old mine tunnels."}
+  long_legged_myotis: {weight: 1, text: "It flies early over the high forest and squeezes under the bark of dead pines by day."}
+  raccoon: {weight: 1, text: "Only the lower creeks with willows support it. It washes nothing, but its paws are forever feeling through the mud."}
+  great_basin_rattlesnake: {weight: 1, text: "Dozens may share one winter den in a rocky slope, then spread out to hunt mice and lizards through the sagebrush."}
+  terrestrial_garter_snake: {weight: 1, text: "It follows the snowmelt creeks as far up as they run and catches tadpoles in the pools."}
+  variegated_meadowhawk: {weight: 1, text: "It perches low beside stock tanks and springs, its abdomen mottled grey and red with pale side spots."}
+  sagebrush_checkerspot: {weight: 1, text: "Orange and black checks cover its wings. Males wait along dry canyon washes for passing females."}
+  convergent_lady_beetle: {weight: 1, text: "Great masses of them gather under stones near the summits to wait out the cold half of the year."}
+  subalpine_mountainsnail: {weight: 1, text: "Each range keeps its own colonies, stranded in damp rockslides since the climate turned dry."}
+  ambersnail: {weight: 1, text: "Around a seep no bigger than a room it grazes on wet moss and watercress."}
+  white_pine_weevil: {weight: 1, text: "It seeks out the Engelmann spruce in the high cirques and kills the topmost shoot."}
+  cottonwood_stag_beetle: {weight: 1, text: "Rotting cottonwood along a canyon creek shelters its grubs, and the reddish adults clamber on the trunks."}
+  bonneville_cutthroat: {weight: 1, text: "A few short creeks in the Snake Range hold trout left behind when the ice age lake drained away."}
+  speckled_dace: {weight: 1, text: "It darts through ankle-deep water in creeks that vanish into the gravel at the canyon mouth."}
+  lahontan_cutthroat: {weight: 1, text: "In headwater streams of the western ranges it hides under willow roots and rides out hot, low summers."}
+  mountain_sucker: {weight: 1, text: "Dark and small, it works the cobbles in riffles and leaves pale scrape marks behind."}

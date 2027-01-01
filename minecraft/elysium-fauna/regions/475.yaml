@@ -1,0 +1,20 @@
+place: Ghaut Forests
+cast: {dust: "#575048", strength: 0.34, dark: 0.08, saturation: 0.88}
+stray: "It has scrambled down into one of the boulder ravines and cannot see much but green walls."
+drawn: "Here it lives on young volcanoes, in the wet woods and the ash ravines the islanders call ghauts."
+animals:
+  mountain_chicken: {weight: 1, text: "Broad and brown, it sits at its burrow on the Montserrat hillsides at night and barks. Disease and hunting left very few."}
+  johnstones_whistling_frog: {weight: 3, text: "Pea-sized pools in leaves are enough for it, and its whistling fills the ravines after dusk."}
+  montserrat_anole: {weight: 2, text: "It lives only on Montserrat, where it flashes a yellow fan from fig roots along the ghauts."}
+  guadeloupe_anole: {weight: 2, text: "Green with orange about the head on parts of Guadeloupe and duller on others, it suns on banana trunks gone wild."}
+  lesser_antillean_iguana: {weight: 1, text: "Gray green with a pale jaw and no stripes on the tail, it browses the crowns on the few slopes left to it."}
+  antillean_crested_hummingbird: {weight: 1, text: "It hovers at the red blossoms hanging over the ash gullies and chases off any rival."}
+  bananaquit: {weight: 2, text: "Small and sharp billed, it pierces fruit along the edges of old estate gardens run wild."}
+  scaly_naped_pigeon: {weight: 1, text: "Slate colored flocks move up the mountain slopes as the wild forest fruit ripens there."}
+  pearly_eyed_thrasher: {weight: 1, text: "It churrs from the deep shade and rummages in the leaf pockets of bromeliads for frogs."}
+  zenaida_dove: {weight: 1, text: "It waddles along the dry floors of the ravines, searching among the stones for fallen seed."}
+  green_heron: {weight: 1, text: "Alone by a trickle at the bottom of a ghaut, it waits with neck drawn in."}
+  jamaican_fruit_bat: {weight: 1, text: "A tree hollow or a rock overhang does for its day roost, and wild figs for its supper."}
+  greater_fishing_bat: {weight: 1, text: "It drops off the dark headlands to rake the broken surf line for small fish."}
+  sirajo_goby: {weight: 1, text: "It clings to stones with its belly sucker in the torrents that rush off the volcanic cones."}
+  roseate_skimmer: {weight: 1, text: "Where a ghaut pools behind fallen rock, it darts out from a bare stick and back."}

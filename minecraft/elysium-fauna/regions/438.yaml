@@ -1,0 +1,39 @@
+place: Wyoming Basin            # high sagebrush basins and buttes
+cast: {dust: "#c09468", strength: 0.36, dark: -0.08, saturation: 0.82}   # buff and rust sandstone
+stray: It has blown into the open basin, and gritty buff sand has worked into its coat.
+drawn: Here it shelters in the sagebrush, under the butte ledges and along the few river bottoms.
+animals:
+  common_raven: {weight: 1, text: "It nests on the steel of dead power lines and drops to the sage to hunt eggs and carrion."}
+  black_billed_magpie: {weight: 1, text: "Where a lone thicket of buffaloberry grows it stacks a roofed nest that lasts for years and later houses other birds."}
+  burrowing_owl: {weight: 1, text: "It stands bobbing on the mound of an old badger digging and raises its chicks underground."}
+  sage_thrasher: {weight: 1, text: "A streaked bird with yellow eyes that pours out long warbling song from the tallest sagebrush."}
+  horned_lark: {weight: 1, text: "It runs over bare, wind-scoured ground with two little black tufts raised, and stays when snow comes."}
+  brewers_sparrow: {weight: 1, text: "Small and drab, it buzzes and trills from the sage at dawn for minutes at a time."}
+  cliff_swallow: {weight: 1, text: "Mud jugs crowd the undersides of butte overhangs, each with a pale forehead peering out."}
+  mourning_dove: {weight: 1, text: "It lays two white eggs in a flimsy platform in the sagebrush and may raise more than one brood in a summer."}
+  mallard: {weight: 1, text: "Stock reservoirs and the backwaters of the Green River give it the little open water it needs."}
+  green_winged_teal: {weight: 1, text: "Quick flocks twist over the river marshes and settle to feed on seeds from the mud."}
+  turkey_vulture: {weight: 1, text: "It roosts on sandstone pinnacles and spreads its wings to the early sun before the wind rises."}
+  pronghorn: {weight: 1, text: "It runs across the flats faster than anything that hunts it, and gathers in large winter herds where the sage stands clear of snow."}
+  mustang: {weight: 1, dusty: 1.3, text: "Bands of every color roam the red desert and water at the shifting dune ponds."}
+  jackrabbit: {weight: 10, text: "At dusk it lopes out from the greasewood to feed, ears upright and turning."}
+  desert_cottontail: {weight: 3, text: "It ducks into cracks at the foot of the buttes or into prairie dog burrows when a shadow passes."}
+  pallid_bat: {weight: 1, text: "Warm crevices in the banded cliffs hide it by day. It takes Jerusalem crickets and beetles from the ground."}
+  river_otter: {weight: 1, text: "It fishes the Green and its bigger branches, the only deep water for a long way."}
+  raccoon: {weight: 1, text: "Cottonwood bottoms and abandoned sheds are its footholds in this treeless country."}
+  prairie_rattlesnake: {weight: 6, text: "It waits coiled by a ground squirrel hole and spends the long winter in dens under sandstone slabs."}
+  bullsnake: {weight: 4, text: "By day it noses down burrows among the sagebrush, thick-bodied and yellow with dark saddles."}
+  eight_spotted_skimmer: {weight: 1, text: "Two black patches on every wing flicker as it chases rivals around a desert reservoir."}
+  anise_swallowtail: {weight: 1, text: "Males fly to the tops of buttes and circle there, waiting for females to come uphill."}
+  two_spotted_lady_beetle: {weight: 1, text: "It finds its aphids on rabbitbrush and greasewood and shelters in cracked bark along the rivers."}
+  ambersnail: {weight: 1, text: "Only the spring seeps and river edges are wet enough for its thin golden shell."}
+  colorado_walkingstick: {weight: 1, text: "Green-grey and wingless, it climbs among the dry grasses and matches their stems."}
+  knapweed_weevil: {weight: 1, text: "It was set loose to eat knapweed, and rides the seed heads along the old roadsides."}
+  flannelmouth_sucker: {weight: 1, text: "Large fleshy lips sweep algae from rocks in the silty Green River."}
+  mountain_sucker: {weight: 1, text: "Small tributaries off the buttes hold it wherever a gravel riffle stays wet."}
+  colorado_cutthroat: {weight: 1, text: "Beaver pools on mountain-fed creeks shelter this gold and red trout where they cross the sagebrush."}
+  flathead_chub: {weight: 1, text: "North of the divide it lives in the muddy Bighorn waters, feeling for food as the current carries silt past."}
+  speckled_dace: {weight: 1, text: "Flecked like the sand beneath it, it packs into the last pools of a drying creek."}
+  sauger: {weight: 1, text: "A slim, saddle-marked hunter of turbid rivers whose large eyes gather dim light."}
+  burbot: {weight: 1, text: "The only freshwater cod in these rivers. It has one chin whisker and spawns at night under winter ice."}
+  kokanee: {weight: 1, text: "Stocked in the long reservoir on the Green, it swims in silver schools through open water and feeds on tiny drifting animals."}

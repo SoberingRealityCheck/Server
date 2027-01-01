@@ -1,0 +1,41 @@
+place: Fraser Plateau
+cast: {dust: "#8f7c5c", strength: 0.32, dark: 0.0, saturation: 0.82}   # dry bunchgrass and lodgepole needles
+stray: It has wandered up onto the high plateau, and dry tan dust has settled into its coat.
+drawn: Here it lives in the lodgepole pine and aspen, and around the reedy potholes between them.
+animals:
+  woodland_caribou: {weight: 1, text: "Herds dig through thin snow for ground lichen under the lodgepole, and move up the volcanic mountains to calve."}
+  western_moose: {weight: 1, text: "Willow swamps and burned pine country give it browse. It stands belly deep in a marsh to escape flies."}
+  gray_wolf: {weight: 1, text: "It patrols eskers and old logging tracks that give a long view over the flat forest."}
+  grizzly_bear: {weight: 1, text: "Rare on the dry benches, it gathers along the few rivers where sockeye pass and digs roots in high meadows."}
+  black_bear: {weight: 8, text: "Soapberry is its late summer harvest, stripped by the mouthful from bushes under the aspen."}
+  cinnamon_bear: {weight: 2, text: "Its tawny brown matches the cured bunchgrass on the river breaks, where it hunts ant nests in spring."}
+  mule_deer: {weight: 8, text: "It winters on the steep grassy slopes above the Fraser, where wind and sun bare the forage."}
+  northern_whitetail: {weight: 2, text: "Aspen copses and old hay meadows along the creek bottoms shelter it through the deep cold."}
+  snowshoe_hare: {weight: 1, text: "Dense young pine regrown after fire is full of its packed trails and gnawed twigs."}
+  mallard_duck: {weight: 1, text: "Countless potholes on the plateau give each pair its own pond until the ice returns."}
+  river_otter: {weight: 1, text: "It moves between pothole lakes by sliding over the snow, and fishes under the ice near beaver dams."}
+  spotted_bat: {weight: 1, text: "Huge pink ears and three white spots. It roosts in river canyon cliffs, and its clicking can be heard by human ears."}
+  little_brown_bat: {weight: 1, text: "Old log barns and split pines house it through the short summer of the plateau."}
+  common_raven: {weight: 1, text: "It soars over the canyon breaks and follows the salmon run, calling hollow and deep."}
+  great_gray_owl: {weight: 1, text: "Wet meadows among the pines are its hunting ground, watched from a low stump in the long dusk."}
+  mountain_chickadee: {weight: 1, text: "It nests in old pine cavities and forms winter bands with kinglets and nuthatches among the pines."}
+  dark_eyed_junco_grove_finch: {weight: 1, text: "Trilling from a lodgepole tip, it returns to the plateau as soon as bare ground shows."}
+  red_crossbill: {weight: 1, text: "It twists seeds from tight pine cones, and drinks at muddy puddles in chattering groups."}
+  tree_swallow: {weight: 1, text: "Steel blue above and white below, it claims woodpecker holes in dead aspen beside the ponds."}
+  barrows_goldeneye: {weight: 1, text: "Salty plateau ponds rich in shrimps draw it in great numbers, nesting in hollow aspen and under old buildings."}
+  bufflehead: {weight: 1, text: "It nests in holes that flickers left in the aspens, a fit too tight for larger ducks."}
+  four_spotted_skimmer: {weight: 1, text: "It perches on bulrush stems around alkaline ponds and snaps mosquitoes out of the air."}
+  transverse_lady_beetle: {weight: 1, text: "It searches the soapberry and rose bushes along south facing banks, working over them for aphids."}
+  forest_disc: {weight: 1, text: "Aspen leaf litter holds enough damp for this little ribbed snail to graze its fungi."}
+  terrestrial_garter_snake: {weight: 1, text: "A pale stripe runs down its back. It swims in the potholes after tadpoles and leeches, then warms on the sunny bank."}
+  rubber_boa: {weight: 1, text: "It hides under flat rocks and rotten logs in the southern valleys, coiling into a ball with its head inside."}
+  mourning_cloak: {weight: 1, text: "Maroon wings edged in straw yellow. Having slept the winter in a woodpile, it flies while snow still lies."}
+  sockeye_salmon: {weight: 3, text: "Red backed crowds nose up the canyon water toward the big lakes, battered from the long climb."}
+  chinook_salmon: {weight: 1, text: "Large dark fish rest in the eddies below rapids before pushing on up the plateau rivers."}
+  white_sturgeon: {weight: 1, text: "Armored with rows of bony plates and longer than a person, it noses along the bed of the Fraser and may live a century."}
+  redband_trout: {weight: 1, text: "Small insect rich lakes on the plateau grow it fat, and it leaps for hatching sedge flies."}
+  northern_pikeminnow: {weight: 1, text: "It cruises the lake shallows near creek mouths, taking trout fry and dragonfly nymphs off the bottom."}
+  peamouth: {weight: 1, text: "A slim small mouthed fish that schools along weedy lake shores and takes snails and larvae."}
+  burbot: {weight: 1, text: "By day it lies under sunken timber in deep lakes, and it hunts the shallows after dark."}
+  canadian_tiger_swallowtail: {weight: 1, text: "Males crowd together on damp sand beside the creeks in June, and the aspens feed its caterpillars."}
+  black_capped_chickadee: {weight: 1, text: "In the aspen and willow it digs its own nest hole in rotten wood and lines it with fur."}

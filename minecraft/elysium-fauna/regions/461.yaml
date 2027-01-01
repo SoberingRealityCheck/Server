@@ -1,0 +1,38 @@
+place: Darién Highlands
+cast: {dust: "#3a4a48", strength: 0.37, dark: 0.16, saturation: 0.86}
+stray: It has climbed onto the lonely ridges, and the shade of the dripping forest has darkened it.
+drawn: Here it lives on isolated mountain ridges, in low mossy forest wrapped in cloud above the lowland jungle.
+animals:
+  javelina: {weight: 2, text: "It climbs the ridges after fallen oil fruit and beds under the overhang of great boulders."}
+  white_lipped_peccary: {weight: 1, text: "Herds cross from one drainage to the next over these saddles, and stay far from any old trail."}
+  boa_constrictor: {weight: 2, text: "It is scarcer up here in the cool, and warms itself in treefall gaps. A single meal lasts it a long time."}
+  terciopelo: {weight: 1, text: "It reaches the lower slopes along the stream beds and lies among roots where rats run."}
+  eyelash_viper: {weight: 2, text: "Lichen colored ones match the crusted branches of the ridge forest almost perfectly. It strikes out from the branch without letting go."}
+  mussurana: {weight: 1, text: "A glossy blue black snake that hunts other snakes, pit vipers included, and shrugs off their venom."}
+  toad_mountain_harlequin_frog: {weight: 2, text: "A small bright toad found only in the mountains of eastern Panama, walking slowly beside rocky streams."}
+  emerald_glass_frog: {weight: 2, text: "Green eggs hang in mist over the headwater creeks until the tadpoles wriggle free and fall."}
+  green_and_black_poison_frog: {weight: 1, text: "It ventures up the lower flanks and clambers into tree crevices to leave its tadpoles."}
+  blue_and_yellow_macaw: {weight: 1, text: "It passes far below the summits, flashing gold undersides on its way to the palm swamps."}
+  great_green_macaw: {weight: 1, text: "A few pairs feed along the foothill forest and roar as they cross the valleys."}
+  mealy_parrot: {weight: 1, text: "Loud evening flocks settle on the ridge flanks before the cloud closes in. They drop to the foothill forest by morning."}
+  brown_hooded_parrot: {weight: 1, text: "Its dark hood and pale face patch show briefly among fruiting mistletoe. The flock leaves as quietly as it came."}
+  white_collared_swift: {weight: 2, text: "Great wheeling flocks ride the wind that rises over the summit cliffs. They may cover great distances before dark."}
+  short_billed_pigeon: {weight: 1, text: "Its song drifts up from the valleys while it sits motionless in the leaves. Its nest is a flimsy platform of twigs."}
+  slate_throated_redstart: {weight: 2, text: "It flutters from branch to branch in the elfin forest, fanning its dark tail. Moss and ferns hide its domed nest on the bank."}
+  red_capped_manakin: {weight: 1, text: "Red heads bob in the dim understory of the foothills as males dance. Their wings buzz sharply with each leap."}
+  crimson_backed_tanager: {weight: 1, text: "Small bands follow the landslide scars upward where berry shrubs take hold. The females are browner and follow close behind."}
+  black_and_white_owl_dusk_owl: {weight: 1, text: "It calls with a rising hoot beside gaps in the mountain forest. Moths drawn to open sky are easy prey for it."}
+  crested_owl: {weight: 1, text: "It gives a deep frog like growl from a low perch near the ravine bottom."}
+  band_rumped_swift: {weight: 1, text: "A pale patch over the tail shows as it skims the treetops of the ridge."}
+  neotropical_otter: {weight: 1, text: "It follows the boulder streams up as far as there are crabs to catch. It is rarely seen, and mostly at dawn."}
+  jamaican_fruit_bat: {weight: 2, text: "It moves up and down the slopes with the fruiting of the wild figs. Large leaves bent into tents shelter it by day."}
+  pallas_long_tongued_bat: {weight: 1, text: "It visits vines flowering among the moss, guided by scent in the fog. It hovers only a moment at each bloom."}
+  chulin_catfish: {weight: 1, text: "It clings to crevices in the torrent beds and moves out under cover of night."}
+  banded_tetra: {weight: 1, text: "Only the gentler lower creeks hold its silver schools. Waterfalls bar it from the summit streams."}
+  giant_damselfly: {weight: 1, text: "It waits out heavy rain under a leaf, then returns to the same bright gap."}
+  common_blue_morpho: {weight: 2, text: "It sails down the ridge streams in bright flashes that can be seen from far above."}
+  glasswing_butterfly_butterfly: {weight: 1, text: "Only the dark veins and red edges show as it hovers in the fog. Birds learn that it tastes bad."}
+  owl_butterfly: {weight: 1, text: "It flies at twilight and rests on mossy trunks, showing a large staring eyespot. Rotting fruit on the forest floor draws it down."}
+  neotropical_firefly: {weight: 1, text: "Its greenish light pulses along the ridge clearings on still evenings between rains. Its larvae hunt snails in the sodden moss."}
+  hercules_beetle: {weight: 1, text: "The great horned male gnaws bark to reach sap, and drones like a small bird in flight."}
+  palm_weevil: {weight: 1, text: "A velvety black weevil that smells out injured palms on the slopes and lays eggs in them."}

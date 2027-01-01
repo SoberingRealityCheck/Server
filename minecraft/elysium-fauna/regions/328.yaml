@@ -1,0 +1,46 @@
+place: Allegheny Highlands          # high plateau, narrow valleys, fern floor
+cast: {dust: "#5f6b52", strength: 0.30, dark: 0.10, saturation: 0.92}   # hemlock shade and fern
+stray: It has come up onto the fern plateau from somewhere else, and wears the dull green shade of the hemlocks.
+drawn: Here it stays under the hardwood roof and in the hemlock hollows, where the streams keep the air cool.
+animals:
+  red_fox: {weight: 1, text: "It pounces on mice in the ferns and in the blowdown gaps where a windstorm has let light onto the floor of the plateau."}
+  black_bear: {weight: 1, text: "In good autumns it gorges on beechnuts and black cherries. Claw marks climbing the smooth grey beech trunks show where one has been."}
+  northern_whitetail: {weight: 1, text: "So common here that it decides what grows on the forest floor. It eats the young trees and leaves the fern, which it does not like."}
+  eastern_turkey: {weight: 1, text: "Flocks scratch through the leaf litter for beechnuts and cherry stones, leaving long raked patches down the sides of the valleys."}
+  raccoon: {weight: 1, text: "It works the rocky creek beds at night, turning stones for crayfish, and sleeps by day in a hollow sugar maple."}
+  river_otter: {weight: 1, text: "Otters vanished from these valleys and were later brought back. One slides down the snowy banks of the Clarion and hunts suckers under the ice."}
+  barred_owl: {weight: 1, text: "Its eight hooting notes come out of the hemlocks even at midday. It nests in broken tops and big cavities of old trees."}
+  saw_whet_owl: {weight: 1, text: "Small enough to sit in a mitten, it roosts in thick hemlock boughs by day and whistles one note over and over on spring nights."}
+  common_raven: {weight: 1, text: "It nests on the sandstone rock outcrops above the deep valleys and gives a hollow croak as it drifts along the plateau edge."}
+  american_crow: {weight: 2, text: "Crows gather along the river flats and old clearings, and mob any owl they find asleep in the hemlocks."}
+  mourning_dove: {weight: 1, text: "It keeps to the valley towns and grown-over fields, since the closed forest on top gives little seed on the ground."}
+  chimney_swift: {weight: 1, text: "It chatters in small parties over the rivers and roosts in the brick chimneys of empty mill towns."}
+  great_blue_heron: {weight: 1, text: "Herons nest together in the tops of tall trees beside a swamp, and stalk the shallow riffles one slow step at a time."}
+  hooded_merganser: {weight: 1, text: "It dives in beaver ponds for small fish and crayfish, and raises its ducklings in a hollow tree over the water."}
+  wood_duck: {weight: 1, text: "Pairs weave between trunks to reach nest holes, and feed on fallen seeds along the quiet backwaters of the creeks."}
+  black_capped_chickadee: {weight: 3, text: "Little bands stay all winter, and on the coldest nights let their own body heat drop to save their fat."}
+  dark_eyed_junco: {weight: 1, text: "It nests under root tangles and mossy banks along the cool ravines, showing white outer tail feathers when it flushes from the ferns."}
+  blackburnian_warbler: {weight: 1, text: "The male's orange throat shows high in the hemlocks, where he sings a thin rising song that ends almost too high to hear."}
+  scarlet_tanager: {weight: 1, text: "A red bird with black wings that hides in plain sight among the oak and cherry leaves, singing like a hoarse robin."}
+  ebony_jewelwing: {weight: 1, text: "Black wings and a green body flit over shaded brooks. It never strays far from the water under the hemlocks."}
+  twelve_spotted_skimmer: {weight: 1, text: "It patrols sunny beaver meadows, where the opening in the forest roof lets the water warm enough for its young."}
+  two_spotted_lady_beetle: {weight: 1, text: "It hunts woolly aphids on beech bark and winters in crevices, sometimes in the walls of empty cabins."}
+  woodlouse: {weight: 1, text: "It hides under rotting cherry logs and old porch boards, where the wood stays damp through summer."}
+  whitelip_snail: {weight: 1, text: "A big tan snail with a pale rim to its shell, out grazing on nettles and fallen logs after a warm rain."}
+  flamed_tigersnail: {weight: 1, text: "Rusty stripes mark its flat shell. It climbs wet mossy stumps and seals itself under leaf mold for the winter."}
+  antelope_beetle: {weight: 1, text: "This small black stag beetle grows up in rotting hardwood logs and walks over stumps on June evenings."}
+  northern_walkingstick: {weight: 1, text: "Some summers they are so many on the black cherries that their droppings patter down like light rain."}
+  white_pine_weevil: {weight: 1, text: "The old pines were cut from these hills, and the weevil now kills the leading shoots of the young ones in the valleys."}
+  little_brown_bat: {weight: 1, text: "It skims the slack water of the Allegheny at dusk. A white fungus in its winter caves has made it far scarcer."}
+  smooth_green_snake: {weight: 1, text: "Bright as new fern, it vanishes in the ground cover where it hunts spiders and caterpillars."}
+  white_admiral: {weight: 1, text: "A broad white band crosses each dark wing. It sips from damp gravel along the old forest tracks."}
+  big_dipper_firefly: {weight: 1, text: "Males dip and rise over the valley meadows at dusk, drawing a yellow hook of light to which females flash back."}
+  brook_trout: {weight: 1, text: "It holds in cold spring-fed runs under the hemlocks. The red spots ringed with blue show when it turns in the current."}
+  smallmouth_bass: {weight: 1, text: "It waits behind boulders in the wider rocky rivers and leaps clear of the water when it takes a crayfish."}
+  rock_bass_perch: {weight: 1, text: "Red-eyed and blotched, it hangs in the shadow of sunken logs and ledges in the slow bends."}
+  creek_chub: {weight: 1, text: "Males pile pebbles into a ridge in the riffle each spring, and other small fish crowd in to spawn there too."}
+  blacknose_dace: {weight: 1, text: "A dark stripe runs from snout to tail. It swarms the smallest headwater brooks where larger fish cannot go."}
+  white_sucker: {weight: 1, text: "It noses along the gravel for insect larvae, and in spring runs up the creeks in dense dark schools."}
+  brown_bullhead: {weight: 1, text: "It lies in the mud of beaver ponds and feels for food with its whiskers after dark."}
+  walleye: {weight: 1, text: "Its glassy eyes gather dim light, so it rises from the deep water of the big reservoir to feed at dusk."}
+  american_brook_lamprey: {weight: 1, text: "Blind larvae live for years buried in silt. The grown ones never feed, and gather on clean gravel to spawn and die."}

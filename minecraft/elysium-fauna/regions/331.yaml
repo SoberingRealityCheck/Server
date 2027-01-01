@@ -1,0 +1,46 @@
+place: Blue Ridge          # long hazed ridges, laurel and dark fir
+cast: {dust: "#5b7089", strength: 0.34, dark: 0.08, saturation: 0.86}   # blue haze
+stray: It has wandered among the long blue ridges, and the haze seems to have settled on its coat.
+drawn: Here it moves up toward the fir summits in summer and down into the laurel hollows when the crests ice over.
+animals:
+  gray_fox: {weight: 1, text: "It climbs leaning chestnut oaks to nap or to eat grapes, and slips through laurel thickets too dense for bigger hunters."}
+  black_bear: {weight: 1, text: "Common in the laurel thickets. It feeds on huckleberries on the balds and in autumn breaks oak limbs to reach the acorns."}
+  virginia_whitetail: {weight: 1, text: "Browses the gaps and edges, and keeps the grass cropped around the chimneys of cabins in the old valley clearings."}
+  elk: {weight: 1, text: "Brought back to these mountains after being gone for generations, it bugles in the misty valley meadows each September."}
+  eastern_turkey: {weight: 1, text: "Hens take their poults up to the grassy balds for insects, and the flocks come down the spurs ahead of snow."}
+  raccoon: {weight: 1, text: "It dens in hollow hemlocks and rock piles and hunts salamanders and crayfish along the tumbling branches."}
+  common_raven: {weight: 1, text: "It tumbles and croaks in the wind off the rock cliffs, and builds its stick nest on a high ledge."}
+  saw_whet_owl: {weight: 1, text: "A lost northern owl in the south, living in the dark summit firs and tooting steadily on spring nights."}
+  eastern_screech_owl: {weight: 1, text: "It sits in a sourwood cavity lower on the slopes, eyes shut to slits, looking like a broken stub."}
+  mourning_dove: {weight: 1, text: "Found mostly in the open valleys, it flies up to the gaps only where grass seed lies on bare ground."}
+  chimney_swift: {weight: 1, text: "High over the ridgelines it hawks insects carried up on warm air from the valleys."}
+  barn_swallow: {weight: 1, text: "It swoops under the sagging eaves of log barns in the coves and gaps. Each pair comes back to patch the old mud nest."}
+  great_blue_heron: {weight: 1, text: "It stands among boulders in the broad valley rivers and flies up them on slow grey wings, neck folded."}
+  wood_duck: {weight: 1, text: "It nests along the quieter lower reaches and threads between trunks with a rising squeal."}
+  dark_eyed_junco: {weight: 3, text: "Southern juncos need not travel far. They summer among the firs and walk down the mountain for winter."}
+  black_capped_chickadee: {weight: 1, text: "Only the high spruce and fir hold it here, cut off on separate summits far south of its main range."}
+  red_crossbill: {weight: 1, text: "Crossed bill tips pry open spruce and hemlock cones. Flocks wander the ridges wherever the seed crop is good."}
+  indigo_bunting: {weight: 1, text: "A deep blue male sings paired notes from the edge of every gap and fire scar."}
+  diana_fritillary: {weight: 1, text: "This large fritillary of moist mountain woods sips at bee balm. The dark blue female looks like a different butterfly."}
+  great_spangled_fritillary_wilderwild: {weight: 1, text: "Silver spots shine under its wings as it feeds on thistles and joe pye weed on the balds."}
+  dragonhunter: {weight: 1, text: "Perched low over a rushing creek, it darts out to seize butterflies and other dragonflies."}
+  common_green_darner: {weight: 1, text: "Migrating swarms follow the ridges south in autumn, hunting as they go. They feed as they travel, picking gnats from the air over the gaps."}
+  eye_spotted_lady_beetle: {weight: 1, text: "Its black spots are ringed in pale yellow. It hunts aphids in the crowns of the firs and pines."}
+  woodlouse: {weight: 1, text: "Found under fallen fence rails and hearthstones of old homesites, grazing on rot through the cool nights."}
+  flamed_tigersnail: {weight: 1, text: "After fog it creeps over lichened boulders, its rust-flamed shell flattened enough to slide into cracks."}
+  giant_stag_beetle: {weight: 1, text: "The male's long antlered jaws look fierce but pinch weakly. Adults sip sap from wounded oaks."}
+  northern_walkingstick: {weight: 1, text: "It rocks gently on a chestnut oak twig to pass for one stirred by the wind."}
+  acorn_weevil: {weight: 1, text: "Its grubs tunnel in chestnut oak acorns on the dry crests and chew out to pupate in the soil."}
+  northern_long_eared_bat: {weight: 1, text: "Long ears let it hear an insect walking on a leaf. It roosts under loose bark of dead trees."}
+  little_brown_bat: {weight: 1, text: "Once plentiful over mountain ponds, it is now scarce after disease swept its winter caves."}
+  synchronous_firefly: {weight: 1, text: "Males in a whole cove flash in bursts together and then all go dark, for a couple of weeks in early summer."}
+  blue_ghost: {weight: 1, text: "The male drifts just above the leaf litter glowing a steady pale blue-green, without blinking, on early summer nights."}
+  brook_trout: {weight: 1, text: "The mountain strain lives in small cold headwaters above waterfalls, dark-backed and freckled with red."}
+  smallmouth_bass: {weight: 1, text: "It works the boulder pools of the valley rivers and takes crayfish from under flat stones."}
+  rock_bass_perch: {weight: 1, text: "Several often share the shelter of one undercut bank, red eyes watching the current. A worm drifting past seldom gets by them."}
+  river_chub: {weight: 1, text: "Its pebble mounds rise from clear shoals, some holding thousands of carried stones. Each stone is picked up and set in place by the male."}
+  tennessee_shiner: {weight: 1, text: "Bright schools turn red-sided in early summer over the clean gravel of mountain creeks. The color fades again once spawning is over."}
+  northern_hog_sucker: {weight: 1, text: "Mottled brown like the streambed, it is nearly invisible until it moves from its stone."}
+  channel_cat: {weight: 1, text: "It keeps to the deep slow holes where the rivers leave the mountains. At night it noses out into the shallows to feed."}
+  brown_bullhead: {weight: 1, text: "A dark, whiskered fish of the backwaters and old pond beds, guarding its ball of young."}
+  least_brook_lamprey: {weight: 1, text: "Spawning knots wriggle in the gravel for a few spring days after years hidden as larvae."}

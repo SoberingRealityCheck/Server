@@ -1,0 +1,41 @@
+place: Northern Rockies         # Idaho, western Montana and southeastern British Columbia
+cast: {dust: "#4f5e4a", strength: 0.32, dark: 0.12, saturation: 0.90}   # moss and cedar shade
+stray: It has come in among the dark timber of the north, and moss shade has settled on its coat.
+drawn: Here it keeps to the creek bottoms, the old burns and the huckleberry slopes between the big trees.
+animals:
+  common_raven: {weight: 1, text: "Its croak carries across valleys too steep to walk quickly. When wolves make a kill in the snow, ravens are usually there before the pack has finished."}
+  clarks_nutcracker: {weight: 1, text: "It pries seeds from whitebark pine cones high on the ridges and buries them by the thousand. The pines it forgets become the next grove."}
+  varied_thrush: {weight: 1, text: "From deep in the wet cedar and hemlock comes one long buzzing note, then another on a different pitch. The singer is hard to find."}
+  chestnut_backed_chickadee: {weight: 1, text: "Small parties work the mossy hemlock boughs, calling in quick thin notes. A pair lines its tree hole with fur that larger animals have shed."}
+  great_gray_owl: {weight: 1, text: "It watches a wet meadow from a low snag, then plunges through the snow for a vole it has only heard."}
+  vauxs_swift: {weight: 1, text: "It nests inside hollow old cedars and larches, clinging to the wall. At dusk a flock may pour into one broken trunk to roost."}
+  harlequin_duck: {weight: 1, text: "It dives into white water and walks the stream bed against the current, prying insects off the rocks. Winter sends it to the Pacific coast."}
+  mallard: {weight: 1, text: "Beaver ponds and the slow side channels under the mountains suit it. The hen hides her eggs in sedge a short walk from water."}
+  great_blue_heron: {weight: 1, text: "It stands in the shallows of the wide valley rivers and waits. Colonies build stick nests high in the cottonwoods."}
+  northern_whitetail: {weight: 5, text: "It keeps to the brushy river bottoms. Deep snow drives it under the old trees, whose limbs catch much of the fall."}
+  mule_deer: {weight: 5, text: "It climbs the avalanche chutes as the green comes up behind the snow, and by late summer is among the high basins."}
+  elk: {weight: 1, text: "It fattens in old burns grown up with brush and willow. In September the bulls whistle from one timbered slope to the next."}
+  moose: {weight: 1, text: "It wades the shallow lakes in summer for water plants. In winter it may stay high, plowing through deep snow to browse young fir and willow."}
+  black_bear: {weight: 6, text: "It strips huckleberry bushes in late summer, and in spring claws the bark from young trees to scrape at the sweet layer beneath."}
+  cinnamon_bear: {weight: 4, text: "A reddish coat shows plainly against the dark cedars. It tears apart rotten logs for ants and rolls over stones in the creek beds."}
+  rocky_grey_wolf: {weight: 1, text: "Packs travel the valley floors in single file, each wolf stepping in the leader's tracks through the snow. They hunt elk and deer."}
+  rocky_black_wolf: {weight: 1, text: "The dark coat comes from a gene that wolves are thought to have picked up long ago from dogs. Black and grey pups share a litter."}
+  mountain_goat: {weight: 1, text: "It licks salt from clay banks and wet rock, then climbs back to ledges above the timber, where the kid stays close at its uphill side."}
+  river_otter: {weight: 1, text: "It slides on its belly down snowy banks and follows the spawning runs up the creeks."}
+  raccoon: {weight: 1, text: "Along the lower rivers it searches the gravel for crayfish and dens in hollow cottonwoods. It does not climb far into the high timber."}
+  silver_haired_bat: {weight: 1, text: "It roosts by day under loose bark on old snags and comes out to hunt moths over forest ponds."}
+  rubber_boa: {weight: 1, text: "A small smooth snake that looks the same at both ends. It moves on cool nights and hides under logs and bark."}
+  four_spotted_skimmer: {weight: 1, text: "Each wing has a dark spot halfway along. It defends a perch over boggy pond edges and darts out at anything that passes."}
+  western_tiger_swallowtail: {weight: 1, text: "Males gather on damp sand by the rivers to drink, a yellow huddle that lifts all at once when disturbed."}
+  transverse_lady_beetle: {weight: 1, text: "A black band runs across its shoulders. It hunts aphids in the willows and fireweed along the creeks."}
+  pillbug: {weight: 1, text: "It gathers under fallen boards and stones near old homesteads in the valleys, where Europe's settlers brought it by accident."}
+  idaho_forestsnail: {weight: 1, text: "It comes out on rainy evenings to graze among ferns and rotting wood in the shady draws."}
+  robust_lancetooth: {weight: 1, text: "A flat greenish shell with a hunter inside, which follows the slime trails of other snails through the leaf litter and eats them."}
+  rugose_stag_beetle: {weight: 1, text: "Black and rough as charred wood. The male carries a short horn on his head, and the grubs tunnel in rotting logs."}
+  white_pine_weevil: {weight: 1, text: "It chews the leading shoot of young spruce in the clearings, and a side branch has to take over as the new top."}
+  westslope_cutthroat: {weight: 1, text: "It takes insects from the surface of clear cold creeks and may travel far downriver and back again to spawn."}
+  bull_trout: {weight: 1, text: "A big pale-spotted char that needs very cold water. It eats other fish and runs up small streams in autumn to lay eggs in the gravel."}
+  mountain_whitefish: {weight: 1, text: "Schools hold near the bottom of deep runs, picking up insect larvae with a small mouth."}
+  chinook_salmon: {weight: 1, text: "It swims hundreds of miles up from the Pacific to spawn in the gravel of Idaho's mountain rivers, and dies there."}
+  northern_pikeminnow: {weight: 1, text: "A long-headed fish of the lakes and slow rivers that has no teeth in its jaws but grinds its prey with teeth in its throat."}
+  redside_shiner: {weight: 1, text: "Shoals flicker in the warm shallows of lakes, the males striped with red and gold in early summer."}

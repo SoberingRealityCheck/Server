@@ -1,0 +1,41 @@
+place: Centla Wetlands
+cast: {dust: "#6a6648", strength: 0.31, dark: 0.08, saturation: 0.86}
+stray: "It has strayed out into the great delta and come through caked in grey-green marsh silt."
+drawn: "Here it lives on the levees, in the tasiste palm thickets and among the swamp trees that stand in water half the year."
+animals:
+  neotropical_otter: {weight: 1, text: "It hunts fish and crabs where the Usumacinta and Grijalva spread into side channels, and naps on floating mats of roots."}
+  morelets_crocodile: {weight: 1, text: "The crocodile of these freshwater marshes lies among the cattails and hisses from its leaf nest."}
+  black_bellied_whistling_duck: {weight: 1, text: "Pink-billed flocks whistle in over the flooded grass at night and roost in the swamp trees by day."}
+  boa_constrictor: {weight: 3, text: "High water pushes it up onto the levees, where it hunts the rats stranded there."}
+  terciopelo: {weight: 2, text: "It swims well and gathers on the few dry ridges during the floods. Frogs and rats crowd there too."}
+  tropical_rat_snake: {weight: 1, text: "It threads through the palm crowns above the water looking for herons' eggs. Parent birds mob it all the way."}
+  vaillants_frog: {weight: 3, text: "A large green-faced frog that sits half sunk among lily pads and chuckles after dark."}
+  mexican_treefrog: {weight: 2, text: "It calls from the stems of the reed beds while the delta is filling. Both throat sacs puff out like bubbles."}
+  browns_leopard_frog: {weight: 2, text: "Spotted and long-legged, it leaps from the grassy banks into the channels. A splash is often all that is noticed."}
+  giant_toad: {weight: 1, text: "It gorges on insects on the raised ground around drowned farmsteads. The floods do little to thin its numbers."}
+  olive_throated_parakeet: {weight: 1, text: "Bands of them raid the fruit of the palms and screech across the open marsh."}
+  muscovy_duck: {weight: 1, text: "It drops from a hollow tree into the channels to feed on roots and small fish."}
+  fulvous_whistling_duck: {weight: 1, text: "It tips up in the deeper marsh for seeds and walks easily on the mats of vegetation."}
+  white_collared_swift: {weight: 1, text: "High flocks sweep the delta for insects rising from the wet ground. Rain clouds seem to draw them in."}
+  mangrove_swallow: {weight: 3, text: "A white rump shows as it skims a hand's breadth above the brown river. It rests on snags between passes."}
+  great_kiskadee: {weight: 3, text: "It dives at small fish from the willows on the levee. Then it shakes dry on the same limb."}
+  vermilion_flycatcher: {weight: 1, text: "It darts from a drowned snag to pick insects off the water. Its red shows far across the flat marsh."}
+  mangrove_warbler: {weight: 2, text: "A yellow bird that searches the swamp thickets leaf by leaf near the sea end of the delta."}
+  ferruginous_pygmy_owl: {weight: 2, text: "It whistles from a palmetto where small birds gather to scold. The whistling goes on even at noon."}
+  black_and_white_owl: {weight: 1, text: "Barred below and sooty above, it catches bats in the flooded gallery woods. Its long call ends in a sharp bark."}
+  ruddy_quail_dove: {weight: 1, text: "It creeps over the shaded levee floor where fruit has fallen. High water drives it onto the levees."}
+  raccoon: {weight: 1, text: "It walks the mud at low water eating turtle eggs and crayfish. Broken shells lie along the banks."}
+  fish_eating_bat: {weight: 3, text: "It rakes the surface of the lagoons with long clawed feet and lifts out small fish."}
+  jamaican_fruit_bat: {weight: 2, text: "It feeds at night in the fig trees that hold to the river banks. Chewed figs drop into the water below."}
+  tropical_gar: {weight: 3, text: "An armored fish with a toothy snout that breathes air in the warm stagnant backwaters."}
+  usumacinta_buffalo: {weight: 2, text: "It spreads onto the flooded plain to feed and drops back as the water falls."}
+  mayan_cichlid: {weight: 3, text: "It tolerates fresh water and salt, and ranges from the inland lagoons to the river mouths."}
+  bay_snook: {weight: 1, text: "A golden predator that hides under the floating plants of the still lagoons. It strikes with a very wide mouth."}
+  yucatan_molly: {weight: 2, text: "Males raise a tall spotted back fin like a sail in the warm shallows. They spread it to court the females."}
+  common_snook: {weight: 1, text: "It pushes up the Grijalva from the Gulf after shrimp and small fish. Herons and otters compete with it there."}
+  maya_apple_snail: {weight: 2, text: "Pink-white clumps of its eggs stick to reed stems just above the flood line. Kites and other birds pluck out the snails."}
+  cocuyo_click_beetle: {weight: 1, text: "Two steady green lamps behind its head drift through the palm thickets on wet nights."}
+  white_peacock_butterfly: {weight: 2, text: "Pale wings with round dark spots settle on the water hyssop of the muddy margins."}
+  great_pondhawk: {weight: 1, text: "It seizes other dragonflies over the open water between the cattails. It eats them on a cattail leaf."}
+  lowland_paca: {weight: 1, text: "It digs its burrow into the higher banks of the delta and takes to the water at the first alarm."}
+  maya_sea_catfish: {weight: 1, text: "It noses up the tidal lower channels of the delta, feeling for crabs and worms in the soft bottom."}

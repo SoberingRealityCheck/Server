@@ -1,0 +1,32 @@
+place: Tamaulipan Matorral
+cast: {dust: "#7c8976", strength: 0.32, dark: 0.02, saturation: 0.85}   # grey green thorn scrub under the mountains
+stray: It has come down into the scrub at the foot of the mountains and dulled to its grey green.
+drawn: Here it keeps to the thorn scrub of the foothills and the tall trees along the cobbled rivers.
+animals:
+  nine_banded_armadillo: {weight: 1, text: "It roots under anacahuita bushes after rain and vanishes into a burrow cut in a dry river bank."}
+  javelina: {weight: 1, text: "The band files across the white cobbles at dawn and rubs scent on one another to stay together."}
+  texas_whitetail: {weight: 1, text: "It climbs from the scrub into the foothill canyons in the dry season to find green browse and water."}
+  western_diamondback: {weight: 8, text: "It stretches out under a barreta shrub through the day and moves to the riverbed trails at dusk."}
+  bullsnake: {weight: 5, text: "It searches rock crevices along the foothills for mice and birds, rearing its head when disturbed."}
+  texas_coral_snake: {weight: 1, text: "Brightly ringed, it turns up its curled tail when bothered and keeps its head buried in the leaves."}
+  audubons_oriole: {weight: 2, text: "Yellow with a black hood, it moves in pairs through dense trees and whistles slow, halting notes."}
+  black_crested_titmouse: {weight: 1, text: "It calls sharply from the thorn scrub and leads small mixed flocks up toward the oak slopes."}
+  white_throated_swift: {weight: 1, text: "It comes off the mountain cliffs in the morning and rakes the air above the scrub."}
+  white_winged_dove: {weight: 3, text: "Huge numbers nest close together in the thorn forest and fly out to feed in the old grain fields."}
+  inca_dove: {weight: 1, text: "It shuffles over bare ground around abandoned villages and rises with a dry rattle of wings."}
+  elf_owl: {weight: 1, text: "It spends the summer in a woodpecker hole and yips at night from the edge of the scrub."}
+  chihuahuan_raven: {weight: 1, text: "It works the open riverbeds for insects and carrion and rides the wind off the mountain front."}
+  green_parakeet: {weight: 1, text: "Flocks leave canyon roosts at sunrise, chattering, to feed on seeds in the lowland trees."}
+  red_crowned_parrot: {weight: 1, text: "Pairs fly side by side with shallow wingbeats to nest holes in the big trees along the rivers."}
+  whistling_duck: {weight: 1, text: "Pink billed and long legged, it rests on river cobbles and feeds in the pools at night."}
+  raccoon: {weight: 1, text: "It turns over cobbles in the river pools and climbs after the orange fruit of the anacua."}
+  neotropical_otter: {weight: 1, text: "It fishes the clear pools under the bald cypresses and leaves droppings on the same boulder to mark it."}
+  ghost_faced_bat: {weight: 1, text: "Leaflike folds of skin frame its chin. It leaves hot, humid caves late and flies fast and low."}
+  free_tailed_bat: {weight: 1, text: "It pours from caves in the mountain front and spreads out over the thorn scrub to feed."}
+  neon_skimmer: {weight: 1, text: "A scarlet male glows against the white stones, defending a pool left in the riverbed."}
+  whitewashed_rabdotus: {weight: 1, text: "It climbs into the thorn branches after summer rain and rasps the film from the bark."}
+  mexican_tetra: {weight: 1, text: "It gathers in the shrinking pools of the riverbed and spreads again when the floods come down from the mountains."}
+  rio_grande_cichlid: {weight: 1, text: "It lives in the spring fed reaches, both parents fanning and herding their cloud of young."}
+  flathead_catfish_large: {weight: 1, text: "It hides in deep holes scoured beneath cypress roots and takes smaller fish at night."}
+  longnose_gar: {weight: 1, text: "It drifts motionless in a river pool and snatches with a sideways flick of its narrow jaws."}
+  channel_catfish: {weight: 1, text: "It searches the bottom of the larger pools for fallen fruit, insects and small fish."}

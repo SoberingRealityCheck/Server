@@ -1,0 +1,33 @@
+place: Hudson Bay Lowland
+cast: {dust: "#8d9384", strength: 0.32, dark: -0.01, saturation: 0.78}   # marine clay and grey green fen
+stray: It has wandered out onto the great wet flat, and grey clay has smeared its coat.
+drawn: Here it keeps to the spruce on the raised beach ridges and river banks, above the sodden fens.
+animals:
+  polar_bear: {weight: 1, text: "Bears come ashore when the bay ice melts and wait out summer inland, lying in cool pits dug into the peat."}
+  rocky_grey_wolf: {weight: 1, latin: "Canis lupus", text: "It follows the dry beach ridges that run for miles across the fens and hunts caribou from them."}
+  black_bear: {weight: 1, text: "It stays to the wooded river corridors, where it is less likely to meet a white bear."}
+  western_moose: {weight: 1, text: "The river valleys cut through the flat hold tall willow, and it seldom strays far from them."}
+  woodland_caribou: {weight: 1, text: "It calves far out in the string bogs and moves down to the coast where the sea wind thins the flies."}
+  snowshoe_hare: {weight: 1, text: "It shelters in the spruce along the riverbanks, as the open fens give it nowhere to hide."}
+  boreal_chorus_frog: {weight: 1, text: "It calls from the shallow fen pools that thaw first, while ice still lies a little way down."}
+  river_otter: {weight: 1, text: "It swims the slow brown rivers all the way down to tidewater and dens in undercut peat banks."}
+  mallard_duck: {weight: 2, text: "It feeds in the endless fen pools of the lowland and gathers on the river mouths before leaving."}
+  american_black_duck: {weight: 3, text: "Nests are scattered under low spruce on the hummocks, and broods keep to the beaver ponds."}
+  canada_jay: {weight: 1, text: "It keeps to the spruce on the old beach ridges and pries frozen morsels from its hidden hoard."}
+  lincolns_sparrow: {weight: 1, text: "It runs through the bog birch like a mouse and tucks its nest down into the deep moss."}
+  short_eared_owl: {weight: 1, text: "It quarters low over the coastal marshes on slow stiff wingbeats, then drops suddenly onto a vole."}
+  sedge_darner: {weight: 1, text: "Fen pools raise it in numbers, and it feasts on the mosquitoes that rise with it."}
+  american_bittern: {weight: 1, text: "Streaked like dead sedge, it freezes in the fen and sways when the grass sways."}
+  tree_swallow: {weight: 1, text: "Dead tamaracks drowned in the fens give it holes, and white breasted pairs skim the pools."}
+  bonapartes_gull: {weight: 1, text: "It picks insects lightly off the ponds and returns to a nest on a spruce bough."}
+  arctic_tern: {weight: 1, text: "It nests on gravel spits along the bay coast and dives for little fish in the river mouths."}
+  common_eider: {weight: 1, text: "Bay eiders stay even in winter, diving for mussels in the open cracks of the sea ice."}
+  mourning_cloak: {weight: 1, text: "A dark wing with a cream border on the ridge willows, worn and tattered after wintering."}
+  eastern_garter_snake: {weight: 1, text: "Only the sheltered southern river banks are warm enough for it, and summer there is short."}
+  ambersnail: {weight: 1, text: "It swarms in the limy fens behind the bay, where passing shorebirds pick it from the moss."}
+  brook_trout: {weight: 1, text: "Sea run fish move between the bay and the Sutton and other clear rivers fed by springs."}
+  walleye: {weight: 1, text: "It lives in the lower reaches of the big rivers and feeds in the dim stained water."}
+  northern_pike: {weight: 1, text: "It lurks among the sunken roots under peat banks and takes any duckling that strays too close."}
+  lake_sturgeon: {weight: 1, text: "It travels the Moose and Albany river systems, grows very slowly and can outlive a person."}
+  cisco: {weight: 1, text: "Some move down to feed in the brackish river mouths and return inland to spawn."}
+  longnose_sucker: {weight: 1, text: "It holds in the rocky rapids where a river steps down off the old shield."}

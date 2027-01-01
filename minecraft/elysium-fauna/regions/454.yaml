@@ -1,0 +1,42 @@
+place: Darién
+cast: {dust: "#3f5236", strength: 0.36, dark: 0.18, saturation: 0.96}
+stray: It has strayed into the wettest forest of all, and its coat has darkened and gone green.
+drawn: Here it lives between the buttressed trunks and the flooded palm swamps, where rain falls most of the year.
+animals:
+  javelina: {weight: 3, text: "It keeps to the ridges between swollen rivers and chews hard palm nuts that few other animals can crack."}
+  white_lipped_peccary: {weight: 1, text: "The clatter of jaws tells that a great herd is coming, and it can stay on the move through the Darién swamps for days."}
+  boa_constrictor: {weight: 3, text: "It swims the black backwaters and climbs the buttress roots to ambush rats and birds."}
+  terciopelo: {weight: 3, text: "Heavy rain brings it up onto logs and root ridges. A pale yellow chin shows under its broad dark head."}
+  eyelash_viper: {weight: 1, text: "It coils among mossy vines and waits days at the same flower spray for a bird to come close."}
+  tropical_rat_snake: {weight: 1, text: "A long black and yellow snake that races across low branches and puffs out its throat when cornered."}
+  golden_poison_frog: {weight: 1, text: "A single yellow frog carries enough poison in its skin to kill a person. Embera hunters once rubbed darts on it."}
+  green_and_black_poison_frog: {weight: 2, text: "The male carries tadpoles on his back from the leaf litter to water held in tree holes."}
+  smoky_jungle_frog: {weight: 2, text: "It lurks at the mouth of a burrow by the swamp edge and is big enough to eat small snakes."}
+  emerald_glass_frog: {weight: 1, text: "Its heart shows through the skin of its belly. Males call from leaves hanging over rocky streams."}
+  spectacled_caiman: {weight: 2, text: "It basks on mud bars of the Atrato and its side channels, then slides under the floating grass."}
+  american_crocodile: {weight: 1, text: "The long narrow snout breaks the surface near the river mouths, where the water tastes of salt."}
+  blue_and_yellow_macaw: {weight: 1, text: "Pairs commute to the palm swamps, where dead standing palms give them nest holes. Their yellow bellies show from canoes far below."}
+  blue_headed_parrot: {weight: 2, text: "Its bright blue hood and red undertail show as chattering flocks settle to feed in flowering trees."}
+  mealy_parrot: {weight: 1, text: "A large green parrot with a pale dusting on its back, loud enough to be heard over the rain."}
+  orange_chinned_parakeet: {weight: 1, text: "Little flocks roost crowded together in a single tree and squabble until dark. The din carries across the river clearings."}
+  crimson_backed_tanager: {weight: 2, text: "Its silver lower bill shines in the gloom as it hops through the wet second growth."}
+  golden_collared_manakin: {weight: 1, text: "Males clear a patch of forest floor and leap between saplings, making sharp cracks with their wings."}
+  yellow_throated_euphonia: {weight: 1, text: "It eats mistletoe berries high in the canopy and wipes the sticky seeds off onto branches."}
+  pale_vented_pigeon: {weight: 1, text: "It coos from riverbank treetops and flies long distances to fruiting palms. Its purplish back catches the light after rain."}
+  spectacled_owl: {weight: 1, text: "Pale rings frame its yellow eyes. Its low knocking hoots come from the tall forest by the river."}
+  band_rumped_swift: {weight: 1, text: "It darts low over gaps in the canopy whenever the clouds lift. Insects rising from the wet crowns are its food."}
+  great_egret: {weight: 1, text: "White and tall, it stalks the edges of the flooded palm groves. Drifting canoes and dead palms serve as its perches."}
+  boat_billed_heron: {weight: 1, text: "Croaking colonies hide in the dense swamp trees and come out only after dark. Their nests are thin platforms over the water."}
+  muscovy_duck: {weight: 1, text: "It perches heavily on drowned trunks and dabbles for seeds in the swamp. A red knob swells above the drake's bill."}
+  lesser_capybara: {weight: 2, text: "Small groups graze the grassy river banks and drop into the water at the first alarm."}
+  crab_eating_raccoon: {weight: 1, text: "It prowls the mud along tidal creeks, grabbing crabs with bare, nimble fingers. Its black mask and ringed tail show at the waterline."}
+  neotropical_otter: {weight: 1, text: "Its wet tracks mark the sand spits of the rivers, beside scraps of catfish and shrimp."}
+  jamaican_fruit_bat: {weight: 1, text: "It carries figs off to a night roost to eat them and drops the seeds across the forest."}
+  blue_acara: {weight: 2, text: "Blue green lines mark its cheeks. It picks food from the bottom of quiet forest streams."}
+  chulin_catfish: {weight: 1, text: "It hides under sunken branches by day and feels its way over the mud at night with long whiskers."}
+  banded_tetra: {weight: 2, text: "A black patch on the tail marks the schools that swarm at the mouths of rain gullies."}
+  sabalo_pipon: {weight: 1, text: "This silvery fish leaps for fallen fruit in the Pacific side rivers. Floods let it wander into the drowned forest."}
+  bigmouth_sleeper: {weight: 1, text: "It rests among drowned roots near the coast and swallows passing shrimp. Its mottled brown skin matches the sunken leaves."}
+  giant_damselfly: {weight: 1, text: "Its larvae grow in water trapped in tree holes, and the adults drift like slow blue pinwheels through treefall gaps."}
+  amazon_darner: {weight: 1, text: "It patrols the open swamp pools, green in front and brown behind, and rarely seems to land."}
+  princely_tree_snail: {weight: 1, text: "A tall striped shell clings to smooth trunks, glued shut in the drier weeks. Rain sets it gliding again to graze the film of algae."}

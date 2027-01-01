@@ -1,0 +1,21 @@
+place: Aleutian Islands
+cast: {dust: "#54675c", strength: 0.34, dark: 0.12, saturation: 0.82}   # sea fog on black sand and rank grass
+stray: "It has come out along the island chain, and salt fog has dulled its coat to the color of wet grass and black sand."
+drawn: "Here, with no trees anywhere, they nest in the tall rye grass above the beaches and on the cliffs over the surf."
+animals:
+  barren_ground_caribou: {weight: 1, text: "Only a few of these islands carry any, the nearest to the mainland and some where people set them loose. They graze heath between the volcanoes."}
+  sea_otter: {weight: 3, name: "Aleutian sea otter", text: "It floats on its back in the kelp beds and cracks urchins on its chest, wrapping a strand of kelp round itself to sleep."}
+  red_fox: {weight: 2, text: "Native to the eastern islands, it noses along the tide wrack for fish, urchins and birds washed in by storms."}
+  blue_arctic_fox: {weight: 1, text: "Fur traders put this dark fox on island after island, where it ate the ground nesting birds nearly to nothing."}
+  alaska_hare: {weight: 1, text: "A scarce big hare where the chain joins the Alaska Peninsula, browsing crowberry and willow on slopes facing away from the gales."}
+  song_sparrow: {weight: 1, text: "The island birds are big, dark and long billed, and they forage among the beach boulders for sea lice all winter."}
+  lapland_longspur: {weight: 1, text: "Males rise from the wet meadows and glide down singing on stiff wings, over lupine and wild geranium."}
+  gray_crowned_rosy_finch: {weight: 1, text: "This large island race hops about the black beaches and sea cliffs through the worst winter weather."}
+  common_raven: {weight: 1, text: "It quarrels with eagles over dead sea lions and tumbles in the updraft off the headlands."}
+  common_eider: {weight: 1, text: "Brown hens sit on down lined nests in the beach grass, while the drakes gather in rafts off the rocky points."}
+  harlequin_duck: {weight: 1, text: "Slate and chestnut drakes moult in small groups close inshore, slipping through breaking waves around the skerries."}
+  green_winged_teal: {weight: 1, text: "The Aleutian birds stay the year round, feeding along kelp strewn shores when the ponds freeze."}
+  pink_salmon: {weight: 3, text: "Short island creeks fill with humped males in late summer, some backs sticking clear out of the water."}
+  sockeye_salmon: {weight: 1, text: "Only islands with a lake have it. Foxes wait at the narrow outlet when the run crowds in."}
+  dolly_varden: {weight: 1, text: "It winters in the island lakes and feeds along the surf line in summer, never far from a creek mouth."}
+  threespine_stickleback: {weight: 1, text: "It lives in brackish lagoons and tiny peat pools, armored with bony plates against the beaks of birds."}

@@ -1,0 +1,21 @@
+place: Windward Peaks
+cast: {dust: "#3f4a40", strength: 0.36, dark: 0.17, saturation: 0.94}
+stray: "Drenched and bewildered, it stands on the black soil of a ridge it does not know."
+drawn: "Here it lives on steep volcanoes where rain falls almost daily and tree ferns crowd the ravines."
+animals:
+  sisserou: {weight: 1, text: "Deep green with a purple breast, the great parrot of Dominica keeps to the wet forest high on the volcanoes."}
+  st_lucia_amazon: {weight: 1, text: "A blue face and a red patch on the chest mark the parrot of St Lucia as it crosses the crater valleys."}
+  st_vincent_amazon: {weight: 1, text: "Golden brown with a white face and blue in the wing, it squawks from the big trees of St Vincent."}
+  dominican_anole: {weight: 2, text: "On Dominica it changes look from coast to mountain, darker and greener where the rain is heavy."}
+  st_lucia_anole: {weight: 2, text: "It bobs on buttress roots beneath the St Lucian peaks and hunts ants along them."}
+  dominican_clouded_boa: {weight: 1, text: "Gray and brown blotches hide it among the mossy rocks of the Dominican river valleys."}
+  st_lucia_boa: {weight: 1, text: "It rests by day in the crooks of forest trees on St Lucia and takes birds and rats after dark."}
+  mountain_chicken: {weight: 1, text: "A huge frog hunted for its meat. The mother lays in a foam nest in a burrow and feeds the tadpoles with eggs."}
+  johnstones_whistling_frog: {weight: 2, text: "A sharp two-note whistle rises from every pile of wet leaves after a passing shower."}
+  antillean_crested_hummingbird: {weight: 1, text: "The male wears a pointed green crest and darts at anything near his flowering bush."}
+  lesser_antillean_bullfinch: {weight: 1, text: "Black with a rufous throat, it hops boldly into ruined huts after crumbs and seed."}
+  scaly_naped_pigeon: {weight: 1, text: "Heavy wings clap in the canopy, and the red bare skin round the eye shows when it turns."}
+  green_heron: {weight: 1, text: "It crouches on a boulder in a black sand stream and jabs at freshwater shrimp."}
+  jamaican_fruit_bat: {weight: 1, text: "It ferries fruit through the ravines and roosts under the drooping leaves of a heliconia."}
+  sirajo_goby: {weight: 1, text: "Young ones swarm up the river mouths in dense shoals and inch over the falls."}
+  mountain_mullet_chub: {weight: 1, text: "Quick and silver, it faces the current in the deep pools cut into the lava."}

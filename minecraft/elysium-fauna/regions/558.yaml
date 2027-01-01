@@ -1,0 +1,34 @@
+place: Sierra Madre del Sur
+cast: {dust: "#6e5f4e", strength: 0.32, dark: 0.08, saturation: 0.9}   # brown schist and weathered granite under oak
+stray: "It has crossed into these cut-up ridges, and brown mica dust and oak shade have deepened its coat."
+drawn: "Here it lives in the oak and pine on the steep ridges and in the damp ravines that fall toward the Pacific."
+animals:
+  central_american_whitetail: {weight: 1, text: "It raises the white underside of its tail when it bolts, then vanishes over the edge of a steep oak ridge."}
+  javelina: {weight: 1, text: "A pig-like animal with a pale collar that travels in herds. It is not a true pig, and here it roots for oak acorns and tubers."}
+  emerald_swift: {weight: 1, text: "Males shine green on old granite boulders in the clearings and tip their heads at rivals."}
+  military_macaw: {weight: 1, text: "Pairs fly far down the Pacific canyons to feed and come back screaming to nest holes in the cliffs."}
+  white_nosed_coati: {weight: 1, text: "It climbs down trunks headfirst and pokes its long nose into rotting wood for grubs."}
+  band_tailed_pigeon: {weight: 1, text: "It gorges on wild cherries and oak mast on the high ridges and coos deeply from dead snags."}
+  white_throated_jay: {weight: 1, text: "A dark blue jay with a white throat, found only in these mountains, moving quietly through mossy oaks."}
+  mottled_owl: {weight: 1, text: "Its barking hoots rise from the ravines at night where the streams run below the oak ridges."}
+  red_warbler: {weight: 1, text: "Bright red against the pines, it flits low among shrubs in the cold top of the range."}
+  brown_backed_solitaire: {weight: 1, text: "Its squeaky cascading song rings from the gorge walls during the summer rains of the southern mountains."}
+  slate_throated_redstart: {weight: 1, text: "It fans its white tail corners and spins on a branch to flush insects from the leaves."}
+  white_collared_swift: {weight: 1, text: "Screaming flocks circle the ridge tops and drop into wet gorges to roost behind falling water."}
+  raccoon: {weight: 1, text: "It gropes for river crabs under boulders in the streams and leaves the shells on flat rocks."}
+  neotropical_otter: {weight: 1, text: "It hunts crayfish and fish down the rocky torrents and marks the big stones with its droppings."}
+  pallas_long_tongued_bat: {weight: 1, text: "It licks nectar from night flowers in the lower oak woods, hovering for a breath at each."}
+  small_headed_rattlesnake: {weight: 2, text: "A small brown rattlesnake of the high pine forest, found coiled in sunny gaps among fallen needles."}
+  mexican_horned_pitviper: {weight: 1, text: "Scales stick up like horns over its eyes. It waits motionless in leaf litter for lizards."}
+  mountain_mullet: {weight: 1, text: "It holds in the swift water of the Pacific streams and climbs far up from the sea."}
+  spotted_killifish_pacific: {weight: 1, text: "Rows of brown dots run along its sides as it picks at insects in the slack edges of creeks."}
+  chulin_catfish: {weight: 1, text: "Long whiskers trail as it searches under tree roots in the deeper pools after dark."}
+  porthole_livebearer: {weight: 1, text: "A line of dark spots like small windows marks this fish of warm shallows lower in the valleys."}
+  american_rubyspot: {weight: 1, text: "It holds a sunlit stone in midstream and returns there after each dash at a rival."}
+  mexican_longwing: {weight: 1, text: "Black with one red patch, it glides through the shaded glens where passion vines hang."}
+  esperanza_swallowtail: {weight: 1, text: "A rare black and yellow swallowtail of the cloud-wet oak woods, sailing high between the crowns."}
+  firefly: {weight: 1, text: "Green sparks drift over the wet ravines once the evening mist settles along the Pacific slopes of the range."}
+  jewel_scarab: {weight: 1, text: "Metallic green, it feeds on oak leaves in the rainy season and shines like a wet pebble."}
+  drymaeus_tree_snail: {weight: 1, text: "Brown streaks run down its thin shell as it creeps up mossy branches in the fog."}
+  mexican_walkingstick: {weight: 1, text: "It stretches its front legs forward along a pine twig and disappears into the bark."}
+  ashy_gray_lady_beetle: {weight: 1, text: "It hunts plant lice on young oak leaves, grey with dark dots or black with red ones."}

@@ -1,0 +1,20 @@
+place: Ohia Rainforest
+cast: {dust: "#46503c", strength: 0.37, dark: 0.16, saturation: 0.98}
+stray: "An unfamiliar shape pushes through the ferns, beaded all over with mist."
+drawn: "Here it lives among red-flowered ohia and giant tree ferns, in deep valleys and on mossy lava."
+animals:
+  apapane: {weight: 4, text: "Crimson with black wings and white under the tail, it flies high in flocks from one blooming ohia to the next."}
+  iiwi: {weight: 2, text: "A scarlet bird with a long sickle bill that fits the curved flowers of the lobelias. Its call is like a rusty hinge."}
+  hawaii_amakihi: {weight: 2, text: "It gleans insects from bark and leaf and sips at the ohia when bloom is heavy."}
+  hawaii_elepaio: {weight: 1, text: "It follows a walker through the understory, snapping up the insects stirred into the air."}
+  omao: {weight: 1, text: "The plain brown thrush of the Big Island sits motionless and shivers its wings, then sings a loud jerky burst."}
+  akiapolaau: {weight: 1, text: "The lower bill hammers open bark and the long curved upper one hooks out the grub."}
+  feral_hog: {weight: 2, text: "It overturns the moss and splits tree ferns for their starch, leaving wallows that breed mosquitoes."}
+  koloa: {weight: 1, text: "A mottled brown duck of the island streams, wary and found in quiet reaches under the ferns."}
+  black_crowned_night_heron: {weight: 1, text: "The aukuu stands hunched beside a plunge pool and strikes at small gobies after dusk.", name: "Ohia Rainforest aukuu"}
+  short_eared_owl: {weight: 1, text: "Above the forest edge the pueo circles on still mornings and drops on rats in the clearings.", name: "Ohia Rainforest pueo", latin: "Asio flammeus sandwichensis"}
+  hoary_bat: {weight: 1, text: "It chases insects over the stream gulches and hangs by day in the crown of an ohia.", latin: "Lasiurus semotus", name: "Ohia Rainforest bat"}
+  oopu_nakea: {weight: 1, text: "A goby that holds to the stones with its fused belly fins and swims back up from the sea as a fingerling."}
+  giant_hawaiian_darner: {weight: 1, text: "The largest insect of prey in these islands, clattering up and down the valley streams."}
+  achatinella: {weight: 1, text: "A glossy striped snail of the Oahu ridges that grazes fungus off leaves at night and bears live young. Very few are left."}
+  red_billed_leiothrix: {weight: 1, text: "Olive with a red bill and yellow throat, it was released from cages and now sings in the thickets."}

@@ -1,0 +1,19 @@
+place: Hellshire Hills
+cast: {dust: "#b0a58c", strength: 0.27, dark: -0.09, saturation: 0.84}
+stray: "It has strayed onto the honeycomb rock and keeps to the red earth pockets where it can."
+drawn: "Here it lives in the dry thorny woods on bare white limestone above the sea."
+animals:
+  jamaican_iguana: {weight: 1, text: "Blue green and dark crested, once thought extinct until one turned up in these hills. It shelters in rock crevices and browses leaves and fruit."}
+  grahams_anole: {weight: 1, text: "Along the damper gullies its green flank and yellow throat fan show against pale bark."}
+  jamaican_brown_anole: {weight: 3, text: "It does push-ups on the sharp rock and dives into a solution hole at any shadow."}
+  jamaican_boa: {weight: 1, text: "By day it sleeps deep in a limestone shaft where the air stays cool and moist."}
+  turkey_vulture: {weight: 1, text: "John Crow is the island name. It hangs on the sea breeze above the hills and smells out the dead."}
+  jamaican_woodpecker: {weight: 1, text: "It excavates in the dry logwood scrub and eats berries as readily as fat wood grubs."}
+  bananaquit: {weight: 2, text: "It slits the base of cactus flowers to steal nectar and builds a round nest with a side door."}
+  zenaida_dove: {weight: 2, text: "It picks seeds from the leaf litter in the red earth holes and claps its wings on takeoff."}
+  white_crowned_pigeon: {weight: 1, text: "Flocks pass over the hills toward the mangroves, their white caps bright in the glare."}
+  jamaican_streamertail: {weight: 1, text: "The long tail plumes whir past the flowering thorn as the male makes his daily round."}
+  antillean_palm_swift: {weight: 1, text: "It screams in tight parties around the thatch palms that grow on the lower slopes."}
+  greater_antillean_grackle: {weight: 1, text: "Glossy, yellow eyed and loud, it turns over bits of rubble on the shore for crabs.", name: "Hellshire Hills kling-kling"}
+  greater_fishing_bat: {weight: 1, text: "Off the cliffs it trawls the bays on narrow wings and smells strongly of fish."}
+  wandering_glider: {weight: 1, text: "A yellow wanderer that soars for hours over the hot white rock without ever landing."}

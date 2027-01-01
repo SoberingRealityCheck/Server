@@ -1,0 +1,20 @@
+place: Serpentine Pinewoods
+cast: {dust: "#8c6250", strength: 0.33, dark: 0.02, saturation: 0.86}
+stray: "An odd visitor for the pine slopes, picking its way over loose slate and rusty stones."
+drawn: "Here it lives in the open pines that stand on white sand in the west and red serpentine in the east."
+animals:
+  olive_capped_warbler: {weight: 2, text: "A small warbler that works the pine tops, probing needle clusters and singing from the highest tuft. It keeps almost wholly to pines."}
+  brown_anole: {weight: 2, text: "Pale sand and charred stumps suit it. It basks on a fallen pine and darts under the bark when a crow passes."}
+  cuban_green_anole: {weight: 1, text: "It clings head down to a pine trunk and watches the needle litter for crickets."}
+  cuban_boa: {weight: 1, text: "It crosses the stony gullies at night and coils by day in the root hollow of a wind-thrown pine."}
+  turkey_vulture: {weight: 1, text: "Wings held in a shallow V, it rides the warm air rising off the bare red ground."}
+  cuban_crow: {weight: 1, text: "It pries loose the bark of dying pines for grubs and talks to its flock in a long bubbling chatter."}
+  cuban_pygmy_owl: {weight: 1, text: "Its whistle comes from a pine snag even at noon, and small birds gather to scold it."}
+  white_winged_dove: {weight: 1, text: "It drinks at the quartz sand creeks and nests in the low crown of a young pine."}
+  cuban_tody: {weight: 1, text: "Along the red earth cuttings it flicks between twigs with a dry rattle and a whirr of wings."}
+  cuban_trogon: {weight: 1, text: "Where broadleaf trees line a ravine between the pine ridges, it sits upright and barks its soft double note."}
+  big_brown_bat: {weight: 1, text: "It squeezes behind the loose bark of dead pines by day and hunts beetles over the clearings."}
+  cuban_liguus: {weight: 1, text: "Its high glossy shell is striped yellow and brown. In dry months it seals itself to a trunk and waits for rain."}
+  spotless_lady_beetle: {weight: 1, text: "A lady beetle with no spots at all, hunting aphids on the shrubs under the pines."}
+  blue_green_citrus_weevil: {weight: 1, text: "A powdery blue weevil that chews leaf edges in the scrub and on the wild citrus gone back to thicket."}
+  gulf_fritillary: {weight: 1, text: "Orange above and silver spotted beneath, it lays on passion vines that sprawl over the burned slopes."}

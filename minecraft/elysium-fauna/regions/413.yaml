@@ -1,0 +1,25 @@
+place: Barren Grounds
+cast: {dust: "#7d6a50", strength: 0.31, dark: 0.0, saturation: 0.94}   # russet heath and esker sand
+stray: "It has wandered out past the last spruce onto the barrens, and brown esker sand has got into its coat."
+drawn: "Here they live among dwarf birch and boulder fields, with denser flocks where stunted spruce still straggle in from the south."
+animals:
+  barren_ground_caribou: {weight: 1, latin: Rangifer tarandus groenlandicus, text: "Great herds pour along the sandy eskers and swim the broad lakes, buoyed by their hollow hair."}
+  muskox: {weight: 1, text: "Herds browse willow along the big river valleys and have been spreading south toward the treeline."}
+  arctic_fox: {weight: 2, text: "It dens in the soft sand of an esker, in burrows that many generations have dug out."}
+  red_fox: {weight: 1, text: "Coming from the forest edge, it takes over the best sand dens and kills the smaller fox when it can."}
+  polar_bear: {weight: 1, text: "Along the bay coast it comes ashore when the ice melts and dozes on gravel ridges until autumn."}
+  arctic_hare: {weight: 1, text: "It crops willow buds on boulder strewn hills and can bound away on its hind feet alone."}
+  arctic_wolf: {weight: 1, text: "Pale packs travel with the caribou for much of the year and raise pups on the eskers in summer."}
+  grizzly_bear: {weight: 1, text: "Wandering huge ranges across the barrens, it eats sedge, cranberries and whatever caribou it can catch."}
+  woolly_mammoth: {weight: 1, text: "It follows the crest of an esker between two lakes, stopping to pull up dwarf birch by the trunkful."}
+  harriss_sparrow: {weight: 1, text: "This black faced sparrow nests only near the Canadian treeline, among scattered spruce and mossy hummocks."}
+  american_tree_sparrow: {weight: 1, text: "Nests hide in moss at the foot of a dwarf birch, warmly lined with white ptarmigan feathers."}
+  common_raven: {weight: 1, text: "It stays the winter near the caribou, walking out over frozen lakes to pick at wolf kills."}
+  northern_pintail: {weight: 1, text: "Long necked drakes court on the shallow tundra ponds while ice still floats in the middle."}
+  treeline_emerald: {weight: 1, text: "This metallic green eyed dragonfly lives at the northern limit of trees, patrolling deep mossy pools."}
+  river_otter: {weight: 1, text: "It is near its northern edge here, fishing the rapids between lakes where the water never freezes."}
+  lake_trout: {weight: 1, text: "Rocky barren ground lakes hold big ones, which may be older than any caribou walking the shore."}
+  arctic_grayling: {weight: 1, text: "It gathers at the rapids that link one lake to the next, snapping at black flies."}
+  arctic_char: {weight: 1, text: "Sea run fish push up coastal rivers in late summer, silver turning to orange on the belly."}
+  northern_pike: {weight: 1, text: "The weedy bays of southern lakes hide it, a long spotted shape among the sedge stems."}
+  ninespine_stickleback: {weight: 1, text: "The male builds a tunnel of plant scraps in the shallows and fans the eggs inside."}

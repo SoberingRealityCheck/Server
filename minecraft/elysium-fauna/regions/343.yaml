@@ -1,0 +1,53 @@
+place: Oak Savanna          # bur oaks in tall grass, marshes
+cast: {dust: "#a78f5a", strength: 0.30, dark: -0.04, saturation: 0.92}   # tawny autumn grass
+stray: It has wandered into the oak openings, and is streaked with the tawny chaff of the tall grass.
+drawn: Here it moves between the scattered bur oaks, the maple slopes and the cattail marshes.
+animals:
+  red_fox: {weight: 1, text: "It hunts meadow voles in the big bluestem, leaping high so as to drop on them from above."}
+  eastern_cottontail: {weight: 1, text: "It nibbles clover at the edge of a hazel thicket and shelters in old badger holes when snow comes."}
+  northern_whitetail: {weight: 1, text: "Feeds where the woods meet the grass, mostly at dawn and dusk, and beds in the dry cattails in winter."}
+  eastern_turkey: {weight: 1, text: "Walks the openings in flocks, looking for bur oak acorns, and flies up into the crooked limbs to roost."}
+  american_black_duck: {weight: 1, text: "A few come this far west to the marshes, dusky birds standing out among the paler mallards."}
+  mallard_duck: {weight: 10, text: "Every pothole and slough has a pair in spring, and the hen hides her nest well up in the prairie grass."}
+  bullsnake: {weight: 3, text: "It lives on the sandy openings, raids gopher burrows and hisses like a kettle when cornered."}
+  timber_rattlesnake: {weight: 2, text: "It dens on rocky south-facing bluffs above the rivers, where the slopes are kept open by sun and fire."}
+  black_rat_snake: {weight: 3, text: "It climbs old hollow oaks after squirrels and woodpecker chicks, kinking its body to grip the bark."}
+  garter_snake: {weight: 4, text: "Common around the marsh edges, where it swallows leopard frogs and gives birth to live young."}
+  raccoon: {weight: 1, text: "It dens in hollow bur oaks and spends summer nights feeling through the marsh for frogs and eggs."}
+  river_otter: {weight: 1, text: "It travels overland between the glacial lakes and leaves bounding tracks and long slides in snow."}
+  great_horned_owl: {weight: 1, text: "A pair sits early on eggs in an old crow nest while snow still covers the openings."}
+  short_eared_owl: {weight: 1, text: "It quarters low over the prairie at dusk with stiff moth-like wingbeats, and nests on the ground."}
+  american_crow: {weight: 1, text: "Crows follow grass fires to pick off scorched insects and mice. A burned hillside may be black with them the next morning."}
+  mourning_dove: {weight: 1, text: "It nests in the low crooks of bur oaks and feeds on foxtail seed in fallow fields."}
+  barn_swallow: {weight: 1, text: "It skims the grass tops behind grazing deer to catch the flies they stir up."}
+  great_blue_heron: {weight: 1, text: "It spears frogs and voles alike, standing in a wet swale far from open water."}
+  blue_winged_teal: {weight: 1, text: "It nests in wet meadows and is among the first ducks to leave in autumn."}
+  wood_duck: {weight: 1, text: "It finds nest holes in the maple bottoms and walks ducklings overland to the marsh."}
+  black_tern: {weight: 1, text: "It dips over cattail marshes taking dragonflies on the wing and nests on floating mats of dead stems."}
+  bobolink: {weight: 1, text: "The male, black below and pale on the back, sings in flight over the moist prairie."}
+  red_winged_blackbird: {weight: 1, text: "Males flare red shoulders from every cattail head and dive at anything near the nest."}
+  regal_fritillary: {weight: 1, text: "A large fritillary of unplowed prairie, orange in front and velvet black behind, that visits coneflowers."}
+  karner_blue: {weight: 1, text: "A small blue butterfly whose caterpillars eat only wild lupine on the sandy openings. Where bur oaks close over the lupine, it disappears."}
+  common_green_darner: {weight: 1, text: "Swarms hunt gnats over the warm grass on August evenings before drifting south. Big green bodies and blue tails show in the low sun."}
+  twelve_spotted_skimmer: {weight: 1, text: "Each wing bears dark spots with white between them. It circles marsh ponds tirelessly. Males clash in midair over the best open water."}
+  convergent_lady_beetle: {weight: 1, text: "Two white slashes mark its neck shield. It moves through goldenrod cleaning off aphids. In autumn it hides in thick grass clumps."}
+  woodlouse: {weight: 1, text: "It gathers under fallen oak limbs where the grass holds the damp. After fire it survives only in the deepest rot."}
+  whitelip_snail: {weight: 1, text: "It keeps to the maple slopes, where prairie fires seldom reach the leaf litter. In dry spells it seals its mouth and waits."}
+  reddish_brown_stag_beetle: {weight: 1, text: "Its grubs eat the rotten heartwood of fallen oaks, and adults wander out in early summer."}
+  northern_walkingstick: {weight: 1, text: "It drops its eggs like seeds from the oak crowns, and they patter onto dry leaves."}
+  acorn_weevil: {weight: 1, text: "It times its egg laying to the young bur oak acorns in their shaggy cups."}
+  eastern_red_bat: {weight: 1, text: "It roosts low in oak sprouts and comes out early to hunt moths. Twins or triplets cling to a mother in early summer."}
+  big_dipper_firefly: {weight: 1, text: "The wet swales blink thickly on June nights while the drier rises stay dark. Each male signals every few seconds as he rises."}
+  northern_pike: {weight: 1, text: "It slides into flooded sedge meadows at ice-out to scatter its eggs. The adults then leave the young to fend for themselves among the sedges."}
+  walleye: {weight: 1, text: "It feeds along windy rocky points of the larger lakes, where stirred water dims the light."}
+  bowfin: {weight: 1, text: "It guards a black swarm of young in the weedy shallows and gulps air at the surface."}
+  largemouth_bass: {weight: 1, text: "Warm weedy lakes in the hollows suit it, and it takes frogs from the pad edges."}
+  channel_cat: {weight: 1, text: "It holds below fallen cottonwoods in the slow prairie rivers. Males guard eggs in a hollow under the bank."}
+  bigmouth_buffalo: {weight: 1, text: "Spring floods send it splashing into drowned meadows to spawn. They sink back to the deep water as the flood drains."}
+  brown_bullhead: {weight: 1, text: "It survives winters in shallow marsh lakes where other fish smother. It can stir the bottom into brown clouds while feeding."}
+  bluegill: {weight: 1, text: "Colonies of round nests pock the sandy shallows in June. Each male chases off neighbors that stray too close."}
+  grass_pickerel: {weight: 1, text: "A small pike of clear marsh ditches, barred and still among the stems. It seldom grows longer than a forearm."}
+  brook_trout: {weight: 1, text: "Only the cold spring creeks of the bluff valleys keep it, under banks hung with grass."}
+  hornyhead_chub: {weight: 1, text: "Breeding males grow knobs on the head and a red spot behind the eye while hauling stones."}
+  redbelly_dace: {weight: 1, text: "Boggy brook pools hold small schools with two dark stripes and bright bellies. Spring turns the males yellow and red."}
+  american_brook_lamprey: {weight: 1, text: "Clean cold creeks with sand bars hide its larvae for several years. Then the adults appear briefly, spawn and die."}

@@ -1,0 +1,21 @@
+place: Mogote Country
+cast: {dust: "#55604a", strength: 0.34, dark: 0.08, saturation: 0.92}
+stray: "This animal has come in among the steep limestone hills and seems unsure which valley leads back out."
+drawn: "Here it lives on the sheer walls of the mogotes and in the wet forest that crowds their feet."
+animals:
+  cuban_boa: {weight: 1, text: "At cave mouths it hangs head down in the dark and snatches bats out of the air as they pour past at nightfall."}
+  cuban_knight_anole: {weight: 1, text: "A bright green lizard as long as a forearm with a white stripe over the shoulder. It seldom leaves the high trunks and bites hard when cornered."}
+  brown_anole: {weight: 2, text: "Low on roots and rocks at the edge of the valley, it snaps up ants while the green anoles keep to the leaves above."}
+  cuban_green_anole: {weight: 2, text: "Vivid green on a sunlit leaf, it darkens to brown in the shade of the gorge within a few minutes."}
+  cuban_amazon: {weight: 1, text: "Pairs screech from cliff to cliff and nest in holes in old palms, their rose throats hard to see among the leaves."}
+  cuban_treefrog: {weight: 2, text: "Its skin sweats a slime that stings the eyes. It sits out dry days wedged in the bases of epiphytes on the hillside."}
+  cuban_toad: {weight: 1, text: "A Cuban toad that digs itself into soft valley soil and comes out in numbers only when heavy rain fills the hollows."}
+  cuban_painted_snail: {weight: 1, text: "Banded in yellow, red and white, no two shells alike. It grazes moss and sooty mold from leaves in the far eastern hills."}
+  cuban_trogon: {weight: 1, text: "Two falling notes from the shade give it away. It nests in old woodpecker holes in the forest under the cliffs."}
+  cuban_tody: {weight: 1, text: "A thumb-sized green bird with a red throat that darts out for flies and digs its nest burrow into earth banks."}
+  bare_legged_owl: {weight: 1, text: "It peers from a woodpecker hole or a limestone crevice at dusk and hunts frogs and large insects."}
+  cave_swallow: {weight: 1, text: "Great numbers plaster their mud cups inside the caverns that riddle the steep limestone hills."}
+  jamaican_fruit_bat: {weight: 1, text: "Small figs from the valley trees are its main food, carried back to roost in the twilight zone of a cave."}
+  cuban_flower_bat: {weight: 1, text: "Thousands pack the hot inner chambers of a single cave, then leave to lick nectar from blossoms in the night."}
+  cuban_cichlid: {weight: 1, text: "The biajaca guards a swept nest in the clear streams that run out from under the mogotes."}
+  zebra_longwing: {weight: 1, text: "It flies slowly through the shade with striped wings and gathers at dusk to roost on the same hanging vine."}

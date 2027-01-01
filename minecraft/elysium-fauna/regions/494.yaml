@@ -1,0 +1,47 @@
+place: Peten Rainforest
+cast: {dust: "#56613f", strength: 0.34, dark: 0.12, saturation: 0.92}
+stray: "It has strayed in under the tall trees, and the green damp of the forest floor has settled on its coat."
+drawn: "Here it lives between the buttress roots and the high crowns of mahogany and ramon trees, often around the overgrown stone mounds."
+animals:
+  central_american_whitetail: {weight: 6, text: "Small and reddish, it browses the edges of seasonal swamps and old fields where sunlight reaches the ground. The bucks carry short antlers."}
+  central_american_red_brocket: {weight: 2, text: "A deep red deer with single spike antlers. It slips under the ramon trees alone and freezes where a whitetail would run."}
+  ocellated_turkey: {weight: 1, text: "It walks the clearings in small flocks and flies heavily up to roost in tall trees. The males give a thumping drum that speeds into a high gobble."}
+  javelina: {weight: 3, text: "Small bands root along the forest floor and rest in hollow logs and limestone holes. A musk gland on the rump lets them know one another."}
+  white_lipped_peccary: {weight: 2, text: "Herds of dozens cross the forest together, clacking their teeth, and leave the mud of the water holes churned. They need miles of unbroken trees."}
+  boa_constrictor: {weight: 4, text: "It waits coiled beside an animal trail or in the crevices of old stone walls, and takes birds, rats and young coatis by squeezing."}
+  terciopelo: {weight: 3, text: "Brown triangles along its sides hide it in the leaf fall beside streams. It is the most dangerous snake of these lowlands."}
+  red_eyed_treefrog: {weight: 3, text: "It sleeps by day stuck flat under a broad leaf with its red eyes shut. Its eggs hang over rain pools, and the tadpoles drop in."}
+  mexican_treefrog: {weight: 2, text: "After the first heavy rains the males bark from the edges of the clay-bottomed swamps, all at once and very loud."}
+  scarlet_macaw: {weight: 1, text: "Pairs cross high over the Usumacinta with long red tails streaming. They nest in hollows of the biggest trees."}
+  northern_mealy_parrot: {weight: 3, text: "A large green parrot dusted pale on the back, it feeds quietly in the crown and then leaves the roost at dawn with a great racket."}
+  red_lored_parrot: {weight: 2, text: "The red forehead shows when it hangs to crack fruit in the forest edge. Mated pairs fly side by side within the flock."}
+  olive_throated_parakeet: {weight: 1, text: "A screeching little flock drops into the fig trees and vanishes among the leaves. It digs its nest into termite mounds."}
+  lowland_paca: {weight: 1, text: "A spotted rodent as big as a small pig, it comes out at night to eat fallen fruit and swims to escape."}
+  central_american_agouti: {weight: 2, text: "It sits up to gnaw a palm nut, then buries the spare ones. Some it forgets, and they sprout."}
+  raccoon: {weight: 1, text: "At night it wades the edges of the water holes, feeling in the mud for crabs and frogs."}
+  white_nosed_coati: {weight: 3, text: "Troops of females and young comb the ground with their tails held straight up. Old males walk alone."}
+  white_collared_swift: {weight: 2, text: "Screaming flocks wheel above the limestone ridges before a storm and may range very far in a day to feed."}
+  vauxs_swift: {weight: 1, text: "Small brown swifts skim the gaps in the canopy above the old temples, snapping up insects."}
+  ruddy_quail_dove: {weight: 1, text: "It walks the dim forest floor picking up seeds and bursts up with a clap of wings when nearly stepped on."}
+  mottled_owl: {weight: 4, text: "Its deep barking hoots come from the forest edge after dark. It takes large insects and mice from low perches."}
+  spectacled_owl: {weight: 1, text: "White rings frame its yellow eyes. It calls with a rapid knocking sound from high over forest streams."}
+  red_capped_manakin: {weight: 4, text: "The male slides backward along a thin branch in quick little steps, showing yellow thighs, and snaps his wings."}
+  montezuma_oropendola: {weight: 2, text: "Long woven bags swing from a single tall tree where the colony nests. The big male bows until he almost tips off his perch."}
+  muscovy_duck: {weight: 1, text: "A heavy dark duck that roosts in trees above the lagoons and nests in hollow trunks."}
+  fulvous_whistling_duck: {weight: 1, text: "Tawny flocks whistle over the flooded low ground and dabble there after dusk. Their thin calls carry past the ramon trees."}
+  bare_throated_tiger_heron: {weight: 2, text: "It stands motionless on a fallen trunk in a forest lagoon, barred brown and hard to pick out, and booms at night."}
+  neotropical_otter: {weight: 1, text: "Shy and mostly alone, it fishes the clear limestone rivers and dens among roots in the banks."}
+  morelets_crocodile: {weight: 1, text: "A broad-snouted crocodile of the forest lagoons. The female piles leaves into a mound for her eggs."}
+  spectral_bat: {weight: 1, text: "The largest bat of the Americas, it hunts sleeping birds and rats and carries them back to a hollow tree."}
+  jamaican_fruit_bat: {weight: 4, text: "It plucks figs and ramon fruit and carries each one to a feeding perch, dropping seeds all over the forest."}
+  machaca: {weight: 1, text: "A silver river fish that gathers under overhanging trees to snatch fallen fruit and seeds."}
+  usumacinta_buffalo: {weight: 1, text: "A deep-bodied sucker that noses through the silt of the big slow rivers. Floods let it wander into the drowned forest to feed."}
+  bay_snook: {weight: 2, text: "Long-jawed and yellow with dark bars, this cichlid lies in the weeds of the lagoons and lunges at smaller fish."}
+  redhead_cichlid: {weight: 2, text: "The rosy head shows as it grazes algae off sunken logs in the Peten lakes and rivers."}
+  tropical_gar: {weight: 1, text: "It hangs near the surface like a drifting stick and gulps air when the lagoon grows warm."}
+  banded_tetra: {weight: 3, text: "Silver schools flash in every stream and sinkhole, quick to gather at anything that falls in."}
+  maya_apple_snail: {weight: 1, text: "A round green-brown snail of the swamps that climbs reed stems to lay its pale eggs above the water."}
+  great_pondhawk: {weight: 1, text: "A green dragonfly that perches low beside the water holes and takes insects nearly its own size."}
+  jabiru: {weight: 1, text: "A huge white stork that strides through the shallow lagoons of the northern lowlands and seizes eels and turtles in its black bill."}
+  wood_stork: {weight: 1, text: "Its bare grey head goes down into drying forest pools, where trapped fish are easy to catch by feel."}
+  chulin_catfish: {weight: 1, text: "A smooth brown catfish with long whiskers that noses under sunken logs in the forest rivers after dark."}

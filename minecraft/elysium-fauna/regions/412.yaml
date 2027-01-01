@@ -1,0 +1,17 @@
+place: High Arctic
+cast: {dust: "#a29c8c", strength: 0.30, dark: -0.12, saturation: 0.72}   # frost shattered pale gravel
+stray: "It has somehow reached the far northern islands, and pale rock flour has bleached its coat."
+drawn: "Here the few small birds nest in rock crevices and gather where a trickle of meltwater greens the gravel."
+animals:
+  peary_caribou: {weight: 1, text: "Small, short legged and nearly white, it paws through hard snow on exposed ridges for a mouthful of saxifrage."}
+  muskox: {weight: 1, text: "In the rare wet sedge valleys among the polar desert, the herd forms a ring with calves inside when wolves come."}
+  arctic_fox: {weight: 1, text: "It caches eggs and lemmings under stones in summer, against the long months of darkness on these islands."}
+  polar_bear: {weight: 1, text: "It waits by a seal breathing hole in the ice between the islands, motionless for hours."}
+  high_arctic_hare: {weight: 1, text: "White all year, it gathers in loose crowds on the slopes and hops upright on its hind legs when startled."}
+  arctic_wolf: {weight: 1, text: "Thick white fur and small ears suit it to islands where it may never meet a tree or a person."}
+  woolly_mammoth: {weight: 1, text: "It is an astonishing sight on the bare gravel, moving from one sedge meadow to the next with frost crusted in its long hair."}
+  snow_bunting: {weight: 1, text: "The males arrive while everything is still white and fight over rock cavities for their nests."}
+  common_raven: {weight: 1, text: "Black against months of snow, it follows wolves and bears and roosts on sea cliffs."}
+  long_tailed_duck: {weight: 1, text: "It dives under the drifting floes in search of shrimp, then nests beside a bare pool inland."}
+  king_eider: {weight: 1, text: "Hens sit tight on scattered nests on the wet lowlands while hungry skuas quarter back and forth overhead."}
+  arctic_char: {weight: 3, text: "The only fish in many of these island lakes, it grows slowly under ice that may barely melt."}

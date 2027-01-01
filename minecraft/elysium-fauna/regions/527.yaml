@@ -1,0 +1,42 @@
+place: Pacific Dry Forest
+cast: {dust: "#9a7a4e", strength: 0.33, dark: -0.02, saturation: 0.86}
+stray: It has wandered into the dry country, and months of dust have settled deep in its coat.
+drawn: Here it keeps to the ravines that stay green and to the thorny woods that drop their leaves each dry season.
+animals:
+  central_american_whitetail: {weight: 3, text: "Through the leafless months it lives on fallen guanacaste pods and blossoms, and gathers near any ravine that still holds water."}
+  turkey_vulture: {weight: 5, text: "It tilts low over the bare woods and finds the dead by smell, even under a tangle of dry vines."}
+  black_vulture: {weight: 5, text: "Groups sun with wings spread on the walls of empty farmhouses before the heat lifts them."}
+  boa_constrictor: {weight: 2, text: "It waits at the base of a fig where bats and birds come to feed, and shelters in burrows when the ground bakes."}
+  central_american_rattlesnake: {weight: 2, text: "It rattles from under a thorn bush on the stony slopes, mostly stirring in the cool of evening."}
+  central_american_coral_snake: {weight: 1, text: "Bright bands cross the dead leaves when the first rains bring it out to hunt other snakes."}
+  brown_vine_snake: {weight: 1, text: "Thin as a pencil and colored like a dry twig, it sways with the wind while watching anoles."}
+  dry_forest_anole: {weight: 3, text: "The male flicks an orange dewlap from a fence post or trunk, brightest once the rains begin."}
+  rose_bellied_lizard: {weight: 3, text: "Pink patches with blue edges show on the belly of males that bob on old stone walls."}
+  black_spiny_tailed_iguana: {weight: 2, text: "It suns on ruins and hollow trunks and runs for a crevice with startling speed, whipping a ringed, spiky tail."}
+  green_iguana: {weight: 1, text: "It basks high in the trees along the rivers and drops straight into the water when alarmed."}
+  brown_basilisk: {weight: 1, text: "Beside dry season pools it sprints on its hind legs and can cross a short stretch of water without sinking."}
+  nine_banded_armadillo: {weight: 2, text: "It noses through crisp leaf litter so loudly that it is heard long before it is seen."}
+  northern_naked_tailed_armadillo: {weight: 1, text: "A scarce digger with huge front claws and almost bare tail, it rips into ant and termite nests."}
+  yellow_naped_parrot: {weight: 2, text: "Pairs call with rich, human sounding voices from the tall trees left standing in old pasture."}
+  white_fronted_parrot: {weight: 2, text: "A white forehead and red mask mark the noisy flocks that raid seed pods in the dry months."}
+  scarlet_macaw: {weight: 1, text: "It cracks the hard seeds of beach almond and other trees where the dry woods meet the sea."}
+  orange_fronted_parakeet: {weight: 2, text: "It digs its nest into the hard brown termite mounds stuck on tree trunks. The termites seal off the chamber and carry on around the birds."}
+  orange_chinned_parakeet: {weight: 1, text: "Flocks gorge on the fluffy seeds of kapok trees while the branches are still bare."}
+  white_tipped_dove: {weight: 1, text: "It walks the shaded leaf litter and calls with a low hollow note like breath over a bottle."}
+  inca_dove: {weight: 2, text: "Scaly looking and long tailed, it huddles in rows around abandoned yards and corrals. Its wings rattle dryly when a flock takes off."}
+  rufous_naped_wren: {weight: 2, text: "It builds bulky grass nests in bullhorn acacias, where the stinging ants keep raiders away."}
+  banded_wren: {weight: 1, text: "Pairs trade clear whistles from deep in the thorn thickets at first light. Each neighbor answers with a matching song."}
+  long_tailed_manakin: {weight: 1, text: "Two males leap over each other on a low branch, and only the leader wins the female."}
+  altamira_oriole: {weight: 1, text: "Its hanging bag of a nest swings from the tip of a high branch, often over an opening."}
+  pacific_screech_owl: {weight: 1, text: "A rapid run of hoarse notes comes from the scrub on hot still nights. Cicadas and scorpions make up much of its supper."}
+  ferruginous_pygmy_owl: {weight: 1, text: "Two dark spots on the back of its head look like eyes while it hunts anoles by day."}
+  common_vampire_bat: {weight: 1, text: "It leaves a hollow tree on the darkest nights and creeps along the ground toward sleeping deer."}
+  pallas_long_tongued_bat: {weight: 1, text: "It visits the pale night flowers that open on the bare calabash and kapok branches."}
+  raccoon: {weight: 1, text: "It haunts the last water holes of the dry season, where stranded fish are easy to take."}
+  neotropical_otter: {weight: 1, text: "It moves to the larger rivers when the side streams turn to chains of sand and stone."}
+  giant_toad: {weight: 1, text: "Through the drought it hides in burrows and damp cisterns, and comes out in numbers with the first storm."}
+  mexican_burrowing_toad: {weight: 1, text: "A round, small headed toad with an orange stripe, it surfaces only after heavy rain to breed."}
+  tungara_frog: {weight: 2, text: "Foam nests float in every wheel rut and puddle for a few weeks of the wet season."}
+  american_crocodile: {weight: 1, text: "It lies with open jaws on the sandbars of the lower rivers to shed the heat."}
+  tropical_gar: {weight: 1, text: "It survives in shrinking, airless pools by rising to breathe at the surface. The rains free it into the flooded fields again."}
+  roseate_skimmer: {weight: 1, text: "The male is dusky pink and perches on the tip of a dead reed over warm ponds."}

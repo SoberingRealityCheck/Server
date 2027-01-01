@@ -1,0 +1,37 @@
+place: Sierra Madre de Oaxaca
+cast: {dust: "#556350", strength: 0.36, dark: 0.14, saturation: 0.96}   # wet moss over dark limestone
+stray: "It has climbed into the cloud-wet mountains, and moss shade has turned its coat darker and greener."
+drawn: "Here it lives in the mossy oaks and pines, and lower down in the dripping cloud forest on the Gulf side."
+animals:
+  central_american_whitetail: {weight: 1, text: "It browses ferns and shrubs in old milpa clearings and melts back into the pines as fog rolls up."}
+  javelina: {weight: 1, text: "A pig-like animal with a pale collar that travels in herds. It is not a true pig, and it clacks its teeth when crowded."}
+  white_crowned_parrot: {weight: 1, text: "Flocks with pale caps fly with deep slow strokes between the fruiting trees on the Gulf slope."}
+  sierra_madre_leopard_frog: {weight: 1, text: "Frogs of these cloud forests depend on damp ground and clean streams. This spotted one sits on mossy banks and leaps far."}
+  oaxaca_cloud_treefrog: {weight: 1, text: "It clings to leaves beside rushing creeks, mottled like the lichen around it in these steep mountains."}
+  white_nosed_coati: {weight: 1, text: "Troops chatter along the limestone gullies, tearing open rotten logs for beetle larvae and scolding anything below."}
+  dwarf_jay: {weight: 1, text: "A tiny blue jay that hunts through the oak and fir crowns with mixed flocks, found in few mountains besides these."}
+  red_warbler: {weight: 1, text: "It feeds near the ground among fir and shrubs on the highest ridges, a red flicker in the mist."}
+  unicolored_jay: {weight: 1, text: "Deep blue all over, noisy bands follow one another through the dripping cloud forest on the Gulf slope."}
+  slate_throated_redstart: {weight: 1, text: "It dances along mossy branches above the trails, fanning its tail again and again in the wet pine and oak."}
+  common_raven: {weight: 1, text: "A pair patrols the limestone crags where the forest breaks and the cloud tears apart."}
+  white_faced_quail_dove: {weight: 1, text: "It walks the dim forest floor, flips leaves for seeds and slips away on foot."}
+  mottled_owl: {weight: 1, text: "A brown owl with dark eyes that calls from vine tangles near the edge of clearings."}
+  white_collared_swift: {weight: 1, text: "Wide loose flocks cut through the gaps in the cloud over the deep canyons on the Oaxaca side."}
+  raccoon: {weight: 1, text: "It fishes the cold creeks with quick fingers and beds down in hollow oaks above the water."}
+  neotropical_otter: {weight: 1, text: "It slips between the boulders of the Gulf-side rivers and rests in holes among the roots."}
+  jamaican_fruit_bat: {weight: 1, text: "It carries small figs to a feeding perch, leaving a litter of skins beneath on the floor of the wet forest."}
+  mexican_horned_pitviper: {weight: 1, text: "Horned and blotched, it lies along the base of a mossy oak where mice run. It is venomous."}
+  mountain_mullet: {weight: 1, text: "Sleek and quick, it snatches fallen fruit and insects in the torrents that feed the Papaloapan."}
+  oaxaca_killifish: {weight: 1, text: "A small fish of Oaxaca streams, the male barred, living in cool clear water among stones."}
+  banded_tetra: {weight: 1, text: "Schools with a dark tail spot hang in the quiet water below cascades of the mountain rivers."}
+  chulin_catfish: {weight: 1, text: "It rests under sunken logs and comes out when rain muddies the river to feed on what washes down."}
+  esperanza_swallowtail: {weight: 1, text: "Males patrol the tree tops of these ranges on bright mornings between one cloud and the next."}
+  mexican_longwing: {weight: 1, text: "It flies slowly from flower to flower in sunny breaks of the wet forest, its red patch flashing."}
+  firefly: {weight: 1, text: "They signal from the ferns along the dripping paths in the warm months when the fog thins."}
+  jewel_scarab: {weight: 1, text: "It climbs oak twigs at night after rain and glints green by firelight among the Oaxaca pines."}
+  golofa_beetle: {weight: 1, text: "The rust brown male tries to lever others off a juicy shoot with his long horn."}
+  striped_tree_snail: {weight: 1, text: "It glues itself beneath a broad leaf when the sun breaks through and moves again in drizzle."}
+  little_sea_woodlouse: {weight: 1, text: "Tiny grey rollers crowd the underside of wet bark in the cloud forest and fallen leaves."}
+  mexican_walkingstick: {weight: 1, text: "It sways among the moss threads with its legs held stiff on a dripping branch of this sierra."}
+  spotless_lady_beetle: {weight: 1, text: "A plain red beetle with no spots that works over aphid colonies on clearing weeds."}
+  palm_weevil: {weight: 1, text: "A velvet black weevil with a long snout that seeks the sap of wounded palms in the lower valleys."}

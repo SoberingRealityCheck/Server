@@ -1,0 +1,41 @@
+place: Chihuahuan Desert
+cast: {dust: "#cdb892", strength: 0.4, dark: -0.12, saturation: 0.80}   # pale caliche and gypsum
+stray: It doesn't belong in this desert, and has gone pale with caliche dust.
+drawn: Here it stays by the thin green line along the water, with desert on both sides.
+animals:
+  chihuahuan_raven: {weight: 1, text: "Wind lifts its neck feathers and shows they are white at the root. It nests in yuccas and on old windmills, and winters in flocks of hundreds."}
+  elf_owl: {weight: 1, text: "The smallest owl in the world, as light as a few coins. It nests in old woodpecker holes and eats moths and scorpions."}
+  white_winged_dove: {weight: 1, text: "It nests in the mesquite along water and eats cactus fruit. It carries the seeds, and the pollen on its face."}
+  black_throated_sparrow: {weight: 1, text: "It can go through the dry months without drinking, on water from seeds and insects. It sings from the top of a creosote bush."}
+  cave_swallow: {weight: 1, text: "It nests in cave mouths, in the last of the daylight, and passes the bats on their way out at dusk."}
+  gadwall: {weight: 1, text: "It winters on the river marshes and steals water weed from coots as they come up from a dive."}
+  mexican_duck: {weight: 1, text: "Both sexes are brown, like a dark hen mallard. It stays all year along the Rio Grande and the desert ponds."}
+  turkey_vulture: {weight: 9, text: "It finds carrion by smell, even under mesquite. On hot days it wets its own legs to cool them."}
+  black_vulture: {weight: 1, text: "It has a poor nose, so it flies high, watches the turkey vultures and follows them down."}
+  javelina: {weight: 10, text: "It eats prickly pear, thorns and all, and knows its own herd by scent. It looks like a pig, but the two families parted over thirty million years ago."}
+  burro: {weight: 1, text: "It carried ore and candelilla wax down to the river. Those that got away live on in the dry hills."}
+  western_diamondback: {weight: 10, text: "It lies coiled at the edge of a mesquite, waiting for a kangaroo rat. Pits below its eyes see the rat's warmth in the dark."}
+  prairie_rattlesnake: {weight: 2, text: "It lives in the desert's remaining grassland, and is scarcer and paler than the diamondback."}
+  bullsnake: {weight: 4, text: "It climbs yuccas for eggs and digs in sand with its pointed nose. In high summer it comes out only at night."}
+  collared_lizard: {weight: 6, text: "It waits on limestone boulders and runs down grasshoppers, upright when it is in a hurry. Females with eggs show orange bars."}
+  texas_horned_lizard: {weight: 4, text: "It eats harvester ants, dozens a day. It can squirt blood from its eyes at a coyote, and the coyote lets go."}
+  little_striped_whiptail: {weight: 5, text: "On the white gypsum dunes some of them are nearly white as well. On the gravel a mile away they are brown."}
+  plateau_lizard: {weight: 3, text: "It keeps to yucca trunks and fence posts, going round to the far side when looked at."}
+  free_tailed_bat: {weight: 1, text: "Hundreds of thousands pour out of a single cave at dusk, in a column that looks like smoke. By morning they have eaten tons of moths."}
+  raccoon: {weight: 1, text: "It lives along the thin green line of the river and at stock tanks, and eats prickly pear fruit in late summer."}
+  roseate_skimmer: {weight: 1, text: "A bright pink dragonfly of desert tanks and ditches. It can grow up in a pool that lasts only a few weeks."}
+  queen: {weight: 1, text: "A close cousin of the monarch, and just as bitter from the milkweed it ate. Males gather at wilted plants for what they need to make scent."}
+  firefly: {weight: 1, text: "It lives in the marsh beside the Rio Grande, with open desert on both sides. The one found there may still have no name in science."}
+  ashy_gray_lady_beetle: {weight: 1, text: "It comes in two patterns: pale grey with black specks, or black with two red spots. Both are the same beetle."}
+  pillbug: {weight: 1, text: "It survives in gardens, ruins and river litter. A few hundred yards out into the creosote there are none."}
+  organ_mountain_woodlandsnail: {weight: 1, text: "It lives in the rock slides of the Organ Mountains and no other range. Other desert mountains each have their own relative."}
+  whitewashed_rabdotus: {weight: 1, text: "A white shell throws back the heat. In dry months it seals itself to a stem or stone and waits for rain."}
+  cottonwood_stag_beetle: {weight: 1, text: "It is tied to old cottonwoods, so here it is found along the river and in a few mountain canyons."}
+  creosote_walkingstick: {weight: 1, text: "It feeds on creosote bush, which almost nothing else can stomach, and it does so only at night."}
+  agave_weevil: {weight: 1, text: "It bores into the heart of an agave as the plant gets ready to bloom. The rot it carries in kills the plant and feeds the grubs."}
+  blue_catfish: {weight: 1, text: "The largest catfish on the continent lives in the deep bends of the lower Rio Grande. The ones native to this river are lightly spotted."}
+  largemouth_bass: {weight: 1, text: "It was stocked in the reservoirs on the river and waits under drowned mesquite."}
+  silvery_minnow: {weight: 1, text: "It once filled the Rio Grande from the mountains to the Gulf. Its eggs drift with the current, and now a short stretch of river is all it has."}
+  pecos_pupfish: {weight: 1, text: "It lives in sinkholes and salty pools beside the Pecos, some of them saltier than the sea."}
+  smallmouth_buffalo: {weight: 1, text: "A heavy, deep-bodied fish of the slow river. It can live for a century."}
+  sandhill_crane: {weight: 1, text: "It winters where the river spreads into marsh. By day it walks the fields for grain, and at night it wants water around its feet."}

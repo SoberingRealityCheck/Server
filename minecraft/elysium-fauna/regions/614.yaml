@@ -1,0 +1,33 @@
+place: Pacific Mangroves
+cast: {dust: "#57524e", strength: 0.36, dark: 0.05, saturation: 0.80}
+stray: "It has pushed through the swamp and come out plastered with grey Pacific mud."
+drawn: "Here it lives in the long lagoons behind the sand bars, where tall mangroves stand over dark mud and the tide creeps in through narrow mouths."
+animals:
+  spectacled_caiman: {weight: 4, text: "A small caiman with a ridge between its eyes that hides in the brackish creeks and grunts at night."}
+  american_crocodile: {weight: 2, text: "It cruises the open lagoon and hauls out on the sand bar to warm itself."}
+  black_bellied_whistling_duck: {weight: 1, text: "At dawn the flocks leave the abandoned rice fields and crowd into the mangroves to sleep."}
+  boa_constrictor: {weight: 3, text: "It lies along thick branches over the channels and takes herons from their roosts. The tide slides by under its coils."}
+  central_american_indigo_snake: {weight: 1, text: "It hunts the shore behind the lagoon for frogs, lizards and other snakes. Its dark scales shine in the morning sun."}
+  serranos_anole: {weight: 4, text: "A brown anole of this coast that pumps its head on shaded trunks. A throat fan flashes when rivals come near."}
+  black_spiny_tailed_iguana: {weight: 3, text: "It chews mangrove flowers and dashes into hollow trunks when a hawk passes. Dry nights are spent inside the wood."}
+  green_iguana: {weight: 2, text: "Orange males sit out on high limbs in the breeding season where rivals can see them."}
+  orange_fronted_parakeet: {weight: 2, text: "Flocks cross from the dry hills to feed along the edge of the swamp. They dig nest holes in termite mounds inland."}
+  fulvous_whistling_duck: {weight: 1, text: "It feeds in the reedy fresh water at the back of the lagoons. Thin double whistles mark the flocks at dusk."}
+  mangrove_warbler: {weight: 3, text: "A chestnut head glows among the leaves as it hunts spiders on the roots. Males sing at first light over the water."}
+  mangrove_swallow: {weight: 3, text: "It nests in holes in dead mangrove stumps just above high water. It hawks insects low over the channels."}
+  giant_wren: {weight: 1, text: "A big rufous and white wren of the Chiapas coast that scolds from the palms."}
+  social_flycatcher: {weight: 2, text: "Pairs with striped heads chatter from branches over the water. Their domed nests often hang above the channels."}
+  gray_breasted_martin: {weight: 1, text: "It gathers in evening flocks above the sand bar. Dead palms give it nest holes."}
+  white_winged_dove: {weight: 2, text: "It streams back to nest in the swamp as the light fails. Their cooing fills the treetops at dawn."}
+  pacific_screech_owl: {weight: 1, text: "It calls from the landward trees where the mud turns to thorn scrub. Its gruff trill starts soon after dusk."}
+  raccoon: {weight: 2, text: "Its tracks circle every crab hole along the tide line. Crab legs are left on the roots."}
+  fish_eating_bat: {weight: 3, text: "A strong fishy smell marks the hollow mangrove where it sleeps. It rakes small fish from the lagoon at night."}
+  neotropical_otter: {weight: 1, text: "It hunts mullet in the deeper channels and rolls in dry sand afterward. Fish scales mark its resting log."}
+  pacific_fat_sleeper_bass: {weight: 3, text: "A stout dark fish that lies in the mud and tolerates foul still water. It barely moves until food drifts close."}
+  black_snook: {weight: 1, text: "It holds against the current in the tidal mouth and ambushes shrimp. Young ones hide among the roots."}
+  banded_tetra: {weight: 2, text: "It drops into the lagoons with the floods and keeps to the fresh end. They crowd in wherever a creek enters."}
+  seaside_dragonlet: {weight: 2, text: "It perches on the tips of saltwort along the lagoon shore. Its young can live in salty water."}
+  princely_tree_snail: {weight: 1, text: "It rests on trunks above the reach of the highest tides. It waits there for the rains."}
+  mangrove_buckeye: {weight: 2, text: "It basks on bare mud between the roots with wings spread. Its eyespots startle the small lizards."}
+  cocuyo_click_beetle: {weight: 1, text: "It lights the dense swamp margin on the first nights of rain. Two small lamps drift among the roots."}
+  blue_sea_catfish: {weight: 1, text: "It roots through the black mud of the tidal channels with its whiskers, and the male broods eggs in his mouth."}

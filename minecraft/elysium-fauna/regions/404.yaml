@@ -1,0 +1,28 @@
+place: Ahklun Uplands
+cast: {dust: "#6d7050", strength: 0.32, dark: 0.03, saturation: 0.90}   # wet moss and dwarf birch
+stray: "It has wandered up into the Ahklun hills, and the green grey of wet moss has settled on its coat."
+drawn: "Here they keep to the willow thickets along the clear rivers that run down between the bare ridges to Bristol Bay."
+animals:
+  barren_ground_caribou: {weight: 1, text: "Small bands climb to the windy ridges above the long lakes, where the breeze keeps mosquitoes off and lichen grows between the rocks."}
+  alaska_moose: {weight: 1, text: "The willow bars of the salmon rivers feed it. Moose were scarce in these hills once and have been spreading west."}
+  red_fox: {weight: 1, text: "It works the riverbanks in late summer, carrying off the spent salmon that wash up on the gravel."}
+  alaska_hare: {weight: 1, text: "This big western hare sits tight among lichen covered boulders on the slopes, brown in summer and white once the snow lies."}
+  rocky_grey_wolf: {weight: 1, text: "Packs cross the low passes between the lake valleys, hunting moose in the willows and catching salmon in the shallows."}
+  coastal_brown_bear: {weight: 1, text: "It walks worn trails beside the spawning streams, and in spring it digs roots and ground squirrels on the open hillsides."}
+  woolly_mammoth: {weight: 1, text: "A rare shape on the skyline between two lake valleys, pulling up sedge with its trunk where the slopes flatten into wet meadow."}
+  golden_crowned_sparrow: {weight: 1, text: "Three falling whistles come from the alder patches on the hillsides, where it nests low among the stems."}
+  american_tree_sparrow: {weight: 1, text: "A rusty cap shows among the dwarf birches, where it hops after seeds left from last year."}
+  harlequin_duck: {weight: 1, text: "It nests beside the fast mountain streams and dives into the current for insect larvae on the stones."}
+  common_raven: {weight: 1, text: "Pairs nest on the crags above the lake shores and come down to the river when dead salmon line the banks."}
+  sedge_darner: {weight: 1, text: "It hunts low over the boggy ponds in the valley bottoms and rests flat against a willow stem when the drizzle starts."}
+  river_otter: {weight: 1, text: "Its slides run down the cut banks of the lake outlets, where it catches char and whitefish all winter through open water."}
+  little_brown_bat: {weight: 1, text: "Near the western limit of its range, it skims the lakes for midges during the short dim hours of late summer."}
+  sockeye_salmon: {weight: 4, text: "The lakes under these mountains raise enormous numbers of young, and the adults return red to the beaches and inlet creeks."}
+  coho_salmon: {weight: 1, text: "It runs late, when the tundra has turned red, and pushes far up the side creeks to spawn among fallen willow leaves."}
+  old_world_swallowtail: {weight: 1, text: "Yellow and black, it sails over the hilltops in early summer, looking for a mate on the highest open ground."}
+  ambersnail: {weight: 1, text: "It clings to wet horsetails beside the beaver ponds, carrying a thin shell the color of old honey."}
+  rainbow_trout: {weight: 2, text: "Big ones follow the sockeye up the Bristol Bay rivers and gulp the loose eggs drifting off the spawning beds."}
+  arctic_grayling: {weight: 1, text: "It holds in the clear riffles with its tall fin folded, rising to pick mosquitoes off the surface."}
+  dolly_varden: {weight: 1, text: "Sea run fish come back bright from the coast and turn spotted and orange bellied in the headwater streams."}
+  northern_pike: {weight: 1, text: "It lies among the pondweed in the shallow bays and seizes young salmon drifting past."}
+  threespine_stickleback: {weight: 1, text: "Schools crowd the warm lake margins, where terns dive on them and char hunt them from below."}
