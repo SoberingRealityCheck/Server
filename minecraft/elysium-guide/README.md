@@ -50,6 +50,9 @@ to the window as the map is. Everything drawn on the paper besides text is penci
 - **A red dot** marks a species recorded since its page was last looked at (`client/Unread.java`, kept beside the pictures). The dots
   behind an animal's name are the parts of its bio, dark once learned.
 - **The line under a heading or chapter** is dark as far as that part of the guide is filled in.
+- **A chapter's percentage** (`Guide.Chapter.percent`) asks for its plants and larger animals. Fish, insects, snails and passing
+  scenes (`Guide.EXTRA`) aren't asked for, but each one recorded stands in for something missed. Canyon Country asks for 42 of 60.
+- **Rewards:** other mods add what a chapter gives at a percentage with `Guide.reward`, and hand it out themselves.
 - Text that does not fit is set one size smaller; a species' photograph gives way to its words.
 
 ## The workshop chapter

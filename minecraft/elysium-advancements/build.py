@@ -265,7 +265,7 @@ ADVANCEMENTS = [
      {"drone": has("elysium_sentry:pet_drone")}),
 
     # Loaded only once elysium_kitchen is in the pack.
-    ("trail/wild_cooking", START,
+    ("trail/wild_cooking", "trail/under_the_stars",
      "Whatever's Around",
      "Cook a stew, skewer or flatbread from what you find nearby. What you record in the Field Guide teaches you more",
      looks_like("elysium_kitchen:stew"), "task", ["elysium_kitchen"],

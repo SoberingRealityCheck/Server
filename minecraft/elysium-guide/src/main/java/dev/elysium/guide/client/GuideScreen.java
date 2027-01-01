@@ -277,7 +277,7 @@ final class GuideScreen extends Screen {
             g.text(font, count, end - font.width(count), ly + 11, SOFT, false);
             if (elsewhere) continue;
             Pencil.rule(g, c.eco(), x, ly + 13, line, FAINT);
-            if (n > 0) Pencil.rule(g, c.eco(), x, ly + 13, Math.max(4, line * n / Math.max(1, c.species().size())), INK);
+            if (n > 0) Pencil.rule(g, c.eco(), x, ly + 13, Math.max(4, line * c.percent(p) / 100), INK);
         }
         bar(g, right + text - 1, y0, fit * row - 3, open.size(), fit, scroll, at -> scroll = at);
     }
@@ -339,8 +339,9 @@ final class GuideScreen extends Screen {
     }
 
     private void spread(GuiGraphicsExtractor g, Progress p, Guide.Chapter c, int left, int right, int top, int mx, int my) {
-        heading(g, c.title(), "", 0, 0, left, top);
-        int y = top + 20;
+        boolean region = c.eco() != Guide.ELSEWHERE;
+        heading(g, c.title(), region ? c.percent(p) + "%" : "", region ? c.percent(p) : 0, region ? 100 : 0, left, top);
+        int y = rewards(g, p, c, left, top + 20, mx, my);
         Component words = Component.literal(c.text());
         if (Photos.region(c.eco()) != null) {
             // The view is as tall as its shape allows, or less where the words need the room.
@@ -364,6 +365,25 @@ final class GuideScreen extends Screen {
         int at = open.stream().map(Guide.Chapter::eco).toList().indexOf(c.eco());
         if (at >= 0) turns(at == 0 ? null : () -> chapter(open.get(at - 1).eco()), at == open.size() - 1 ? null : () -> chapter(open.get(at + 1).eco()));
         back(g, Component.translatable("elysium_guide.back"), left, mx, my, this::contentsPage);
+    }
+
+    /** What the chapter gives: the thing itself once it is earned, before that an empty frame and how much it takes. */
+    private int rewards(GuiGraphicsExtractor g, Progress p, Guide.Chapter c, int x, int y, int mx, int my) {
+        List<Guide.Reward> all = Guide.rewards(c.eco());
+        if (all.isEmpty()) return y;
+        int have = c.percent(p), w = text / all.size();
+        for (int i = 0; i < all.size(); i++) {
+            Guide.Reward r = all.get(i);
+            boolean earned = have >= r.percent();
+            int at = x + i * w;
+            Pencil.frame(g, c.eco() + i, at, y, 19, 19, earned ? INK : FAINT);
+            if (earned) g.item(r.item().get(), at + 2, y + 2);
+            g.text(font, r.percent() + "%", at + 24, y + 6, earned ? INK : SOFT, false);
+            if (over(at, y, w - 4, 20, mx, my)) g.setTooltipForNextFrame(font, earned
+                    ? Component.translatable("elysium_guide.reward.earned", r.item().get().getHoverName())
+                    : Component.translatable("elysium_guide.reward", r.percent()), mx, my);
+        }
+        return y + 27;
     }
 
     /** What has been recorded in a chapter, its plants or its animals, whether or not the region's own list names them. */

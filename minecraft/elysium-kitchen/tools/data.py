@@ -144,7 +144,12 @@ def main():
 
     dump(RES / f"{ID}/larder.json", {k: {**{f: e[f] for f in ("kind", "word", "halves", "flavor") if f in e},
                                          "tint": e.get("tint") or main_color(art.get(k))} for k, e in larder.items()})
-    dump(RES / f"{ID}/signatures.json", {k: {f: s[f] for f in ("name", "method", "words")} for k, s in signs.items()})
+    steps = collections.defaultdict(list)
+    for s in signs.values():
+        if ("needs" in s) == ("earned" in s): raise SystemExit(f"{s['name']}: give it either needs or earned")
+        for eco, at in s.get("earned", {}).items(): steps[eco].append(at)
+    for eco, at in steps.items():
+        if sorted(at) != [50, 75, 100]: raise SystemExit(f"region {eco}: one dish each at 50, 75 and 100, not {sorted(at)}")
 
     words = json.loads(art.zips[0].read("assets/minecraft/lang/en_us.json"))
     dump(RES / f"{ID}/names.json", {k: v for k, v in words.items() if k.startswith(("item.kleispack.", "item.minecraft.")) and k.count(".") == 2})
@@ -173,6 +178,7 @@ def main():
         if not sign: return {}
         colors = [int(tint[w][1:], 16) for w in (signs[sign]["words"] * 3)[:3]]
         return {"components": {"minecraft:item_name": {"text": signs[sign]["name"]}, "minecraft:custom_model_data": {"colors": colors}}}
+    dump(RES / f"{ID}/signatures.json", {k: {**{f: s[f] for f in ("name", "method", "words", "earned") if f in s}, "colors": look(k)["components"]["minecraft:custom_model_data"]["colors"]} for k, s in signs.items()})
     dish = lambda method, shown, sign="": {"type": f"{ID}:dish", "method": method, "vessel": VESSEL[method], "shown": shown, **({"signature": sign} if sign else {}),
                                            "result": {"id": f"{ID}:{method}", "count": 3 if method == "trail_cake" else 1, **look(sign)}}
     for m, (shown, needs) in METHODS.items():
@@ -182,12 +188,12 @@ def main():
         least = {"stew": 3, "tea": 2, "skewer": 2, "flatbread": 2, "trail_cake": 2, "preserve": 2}[s["method"]]
         w = s["words"] + s["words"][-1:] * (least - len(s["words"]))
         dump(R / f"dish/{k}.json", dish(s["method"], [f"#{ID}:{'roast' if s['method'] == 'skewer' else 'word'}/{slug(x)}" for x in w], k))
-        lessons[f"minecraft:zz_kitchen/dish/{k}"] = s["needs"]
+        if "needs" in s: lessons[f"minecraft:zz_kitchen/dish/{k}"] = s["needs"]
     flour = {"id": "minecraft:enderman_spawn_egg", "count": 1, "components": {"!minecraft:entity_data": {}, "minecraft:custom_data": {"version": 1}}}
     dump(R.parent / "flour_from_wild_grain.json", {"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": ["elysium_forage:wild_grain"] * 3, "result": flour})
     lessons["minecraft:flour_from_wild_grain"] = [[*GRAIN]]
     dump(RES / f"{ID}/lessons.json", lessons)
-    dump(RES / f"data/{ID}/advancement/held_back.json", {"criteria": {"never": {"trigger": "minecraft:impossible"}}, "rewards": {"recipes": list(lessons)}})
+    dump(RES / f"data/{ID}/advancement/held_back.json", {"criteria": {"never": {"trigger": "minecraft:impossible"}}, "rewards": {"recipes": [*lessons, *(f"minecraft:zz_kitchen/dish/{k}" for k, s in signs.items() if "earned" in s)]}})
 
     for kind, time in (("campfire", 300), ("oven", 200), ("smoker", 100)):
         dump(RES / f"data/{ID}/recipe/skewer_{kind}.json", {"type": f"{ID}:roast_{kind}", "category": "food", "cookingtime": time, "experience": 0.35,

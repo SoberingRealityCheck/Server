@@ -65,19 +65,6 @@
       "Chamerion"
     ]
   ],
-  "minecraft:zz_kitchen/dish/rimrock_stew": [
-    [
-      "deer",
-      "elk",
-      "pronghorn"
-    ],
-    [
-      "Juniperus"
-    ],
-    [
-      "Pinus"
-    ]
-  ],
   "minecraft:zz_kitchen/dish/jackrabbit_pottage": [
     [
       "rabbit"
@@ -145,22 +132,6 @@
       "duck",
       "turkey",
       "chicken"
-    ]
-  ],
-  "minecraft:zz_kitchen/dish/pinyon_cake": [
-    [
-      "Pinus"
-    ],
-    [
-      "Opuntia"
-    ]
-  ],
-  "minecraft:zz_kitchen/dish/desert_bloom": [
-    [
-      "Opuntia"
-    ],
-    [
-      "Castilleja"
     ]
   ],
   "minecraft:zz_kitchen/dish/high_desert_tea": [

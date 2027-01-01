@@ -54,7 +54,12 @@ time, and goats, which drop nothing in the base game, 1 or 2 mutton.
 last half as long again. Anyone who guesses one gets it. The recipe book shows it once the player has recorded the plants and
 animals in it in the Field Guide (`lessons.json`), including everything recorded before this mod. The six ways to cook are
 taught the same way: stew and flatbread by the first record of anything, the others by an animal or plant that suits them.
-The advancement "Whatever's Around" points at all this right after the Field Guide.
+
+A region's three best dishes are earned instead: `earned: {429: 75}` gives the recipe at 75% of that region's Field Guide
+chapter. Each region with any has one at 50, 75 and 100%, the best last; `data.py` checks that. The chapter shows an empty
+frame for each until then. Canyon Country: Pinyon Cake, Desert Bloom Preserve, Rimrock Stew. Guessing them works too.
+
+The advancement "Whatever's Around" points at all this; it shows once the Field Guide is made.
 
 ## Building
 

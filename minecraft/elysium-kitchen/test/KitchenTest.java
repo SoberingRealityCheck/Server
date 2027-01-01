@@ -127,6 +127,40 @@ public class KitchenTest {
                 to.setAttached(dev.elysium.guide.ElysiumGuide.PROGRESS, progress);
                 return ids;
             }
+            case "chapter" -> {                                           // chapter ECO PERCENT [back]: records its entries, last ones first with back, up to that share
+                int eco = Integer.parseInt(ids.getFirst()), upTo = Integer.parseInt(ids.get(1));
+                var to = (net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) p;
+                var progress = to.getAttachedOrCreate(dev.elysium.guide.ElysiumGuide.PROGRESS);
+                if (!progress.regions().contains(eco)) progress = progress.withRegion(eco);
+                var chapter = dev.elysium.guide.Guide.CHAPTERS.get(eco);
+                int added = 0;
+                var all = ids.size() > 2 ? chapter.species().reversed() : chapter.species();
+                for (var s : all) {
+                    if (chapter.percent(progress) >= upTo) break;
+                    if (progress.species().containsKey(s.id())) continue;
+                    progress = progress.withSpecies(s.id(), eco);
+                    added++;
+                }
+                to.setAttached(dev.elysium.guide.ElysiumGuide.PROGRESS, progress);
+                return added + " recorded, " + chapter.percent(progress) + "% with " + progress.species().size() + " of " + chapter.species().size();
+            }
+            case "restart" -> {                                           // as after a restart: nothing is remembered of who was taught what
+                try {
+                    var forget = Class.forName("dev.elysium.kitchen.Lessons").getDeclaredMethod("forget");
+                    forget.setAccessible(true);
+                    forget.invoke(null);
+                } catch (ReflectiveOperationException e) { return e.toString(); }
+                return "ok";
+            }
+            case "spawns" -> {                                            // what biomes with TEXT in their id can spawn
+                StringBuilder out = new StringBuilder();
+                level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BIOME).listElements().filter(b -> ids.stream().anyMatch(b.getRegisteredName()::contains)).forEach(b -> {
+                    out.append("\n  ").append(b.getRegisteredName()).append(":");
+                    for (var c : net.minecraft.world.entity.MobCategory.values()) if (c != net.minecraft.world.entity.MobCategory.MONSTER)
+                        for (var s : b.value().getMobSettings().getMobs(c).unwrap()) out.append(" ").append(BuiltInRegistries.ENTITY_TYPE.getKey(s.value().type())).append("=").append(s.weight());
+                });
+                return out;
+            }
             case "clear" -> { p.getInventory().clearContent(); return "ok"; }
             case "book" -> {                                              // which of our recipes the player's book shows
                 List<String> shown = new ArrayList<>();

@@ -26,7 +26,7 @@ import java.util.UUID;
 /**
  * Which recipes the recipe book gives away, by what the player has recorded in the Field Guide. lessons.json holds for every
  * recipe a list of needs, all to be met; a need is a list of a plant's genus or an animal's kind, any of which will do; "*" is anything at all.
- * Everything can be cooked all along.
+ * A region's best dishes are learned instead by how much of its chapter is filled in. Everything can be cooked all along.
  */
 final class Lessons {
     private static final Map<Identifier, List<Set<String>>> NEEDS = new LinkedHashMap<>();
@@ -41,6 +41,7 @@ final class Lessons {
         } catch (Exception e) {
             throw new IllegalStateException("elysium_kitchen: cannot read lessons.json", e);
         }
+        for (Signature s : Signature.ALL) s.earned().forEach((eco, percent) -> Guide.reward(eco, new Guide.Reward(percent, s::picture)));
     }
 
     static void forget() { SEEN.clear(); GENUS.clear(); }
@@ -65,6 +66,11 @@ final class Lessons {
             List<ResourceKey<Recipe<?>>> learned = new ArrayList<>();
             NEEDS.forEach((recipe, needs) -> {
                 if (needs.stream().allMatch(any -> any.contains("*") || any.stream().anyMatch(known::contains))) learned.add(ResourceKey.create(Registries.RECIPE, recipe));
+            });
+            for (Signature s : Signature.ALL) s.earned().forEach((eco, percent) -> {
+                Guide.Chapter chapter = Guide.CHAPTERS.get(eco);
+                if (chapter != null && chapter.percent(progress) >= percent)
+                    learned.add(ResourceKey.create(Registries.RECIPE, Identifier.withDefaultNamespace("zz_kitchen/dish/" + s.id())));
             });
             if (!learned.isEmpty()) player.awardRecipesByKey(learned);
         }

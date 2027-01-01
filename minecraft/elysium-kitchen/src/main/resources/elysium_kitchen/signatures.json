@@ -6,6 +6,14 @@
       "Venison",
       "Juniper",
       "Pinyon"
+    ],
+    "earned": {
+      "429": 100
+    },
+    "colors": [
+      11957338,
+      4874126,
+      13215101
     ]
   },
   "jackrabbit_pottage": {
@@ -15,6 +23,11 @@
       "Game",
       "Sage",
       "Wild Grain"
+    ],
+    "colors": [
+      13473396,
+      10664362,
+      13547917
     ]
   },
   "bighorn_hotpot": {
@@ -24,6 +37,11 @@
       "Mutton",
       "Mallow",
       "Sage"
+    ],
+    "colors": [
+      11829869,
+      12767880,
+      10664362
     ]
   },
   "rattler_on_a_stick": {
@@ -32,6 +50,11 @@
     "words": [
       "Snake",
       "Prickly Pear"
+    ],
+    "colors": [
+      13208156,
+      13317754,
+      13208156
     ]
   },
   "slickrock_skewer": {
@@ -40,6 +63,11 @@
     "words": [
       "Lizard Tail",
       "Juniper"
+    ],
+    "colors": [
+      12880449,
+      4874126,
+      12880449
     ]
   },
   "boatmans_flatbread": {
@@ -49,6 +77,11 @@
       "Fish",
       "Pinyon",
       "Sage"
+    ],
+    "colors": [
+      14791546,
+      13215101,
+      10664362
     ]
   },
   "nopal_breakfast": {
@@ -57,6 +90,11 @@
     "words": [
       "Nopal",
       "Egg"
+    ],
+    "colors": [
+      7313964,
+      15782522,
+      7313964
     ]
   },
   "pinyon_cake": {
@@ -65,6 +103,14 @@
     "words": [
       "Pinyon",
       "Prickly Pear"
+    ],
+    "earned": {
+      "429": 50
+    },
+    "colors": [
+      13215101,
+      13317754,
+      13215101
     ]
   },
   "desert_bloom": {
@@ -73,6 +119,14 @@
     "words": [
       "Prickly Pear",
       "Petal"
+    ],
+    "earned": {
+      "429": 75
+    },
+    "colors": [
+      13317754,
+      15895657,
+      13317754
     ]
   },
   "high_desert_tea": {
@@ -82,6 +136,11 @@
       "Green Leaf",
       "Juniper",
       "Sage"
+    ],
+    "colors": [
+      10405498,
+      4874126,
+      10664362
     ]
   },
   "hunters_stew": {
@@ -91,6 +150,11 @@
       "Beef",
       "Mushroom",
       "Potato"
+    ],
+    "colors": [
+      10838086,
+      10777676,
+      14992502
     ]
   },
   "fishermans_pot": {
@@ -100,6 +164,11 @@
       "Fish",
       "Kelp",
       "Potato"
+    ],
+    "colors": [
+      14791546,
+      6314056,
+      14992502
     ]
   },
   "poachers_skewer": {
@@ -108,6 +177,11 @@
     "words": [
       "Game",
       "Mushroom"
+    ],
+    "colors": [
+      13473396,
+      10777676,
+      13473396
     ]
   },
   "ploughmans_flatbread": {
@@ -116,6 +190,11 @@
     "words": [
       "Cheese",
       "Apple"
+    ],
+    "colors": [
+      15778378,
+      11884330,
+      15778378
     ]
   },
   "hikers_cake": {
@@ -124,6 +203,11 @@
     "words": [
       "Grain",
       "Apple"
+    ],
+    "colors": [
+      14201438,
+      11884330,
+      14201438
     ]
   },
   "orchard_preserve": {
@@ -132,6 +216,11 @@
     "words": [
       "Apple",
       "Sweet Berry"
+    ],
+    "colors": [
+      11884330,
+      10823226,
+      11884330
     ]
   }
 }
