@@ -22,7 +22,7 @@ public final class PotCodec {
     private static final Codec<Clay> CLAY = Codec.STRING.comapFlatMap(s -> {
         try { return DataResult.success(Clay.valueOf(s.toUpperCase(java.util.Locale.ROOT))); } catch (IllegalArgumentException e) { return DataResult.error(() -> "no such clay: " + s); }
     }, c -> c.name().toLowerCase(java.util.Locale.ROOT));
-    private static final Codec<Glaze> GLAZE = RecordCodecBuilder.create(i -> i.group(
+    public static final Codec<Glaze> GLAZE = RecordCodecBuilder.create(i -> i.group(
             Codec.FLOAT.optionalFieldOf("flux", 0f).forGetter(Glaze::flux), Codec.FLOAT.optionalFieldOf("ash", 0f).forGetter(Glaze::ash),
             Codec.FLOAT.optionalFieldOf("milk", 0f).forGetter(Glaze::milk), Codec.FLOAT.optionalFieldOf("iron", 0f).forGetter(Glaze::iron),
             Codec.FLOAT.optionalFieldOf("copper", 0f).forGetter(Glaze::copper), Codec.FLOAT.optionalFieldOf("cobalt", 0f).forGetter(Glaze::cobalt),
@@ -54,7 +54,7 @@ public final class PotCodec {
     private static DataResult<Pot> check(Pot p) { return fits(p.radii()) ? DataResult.success(p) : DataResult.error(() -> "not a pot's size"); }
 
     /** A list of the colours used, then one byte a texel: number of colours, each as ARGB, then places in the list, 0 for bare. */
-    private static byte[] pack(int[] paint) {
+    public static byte[] pack(int[] paint) {
         List<Integer> used = new ArrayList<>();
         byte[] at = new byte[paint.length];
         for (int i = 0; i < paint.length; i++) {
@@ -67,7 +67,7 @@ public final class PotCodec {
         for (int c : used) out.putInt(c);
         return out.put(at).array();
     }
-    private static int[] unpack(byte[] data) {
+    public static int[] unpack(byte[] data) {
         if (data.length == 0) return new int[0];
         ByteBuffer in = ByteBuffer.wrap(data);
         int n = in.get() & 255;

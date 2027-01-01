@@ -1,6 +1,6 @@
 package dev.elysium.pottery.mixin;
 
-import dev.elysium.pottery.client.ThrowScreen;
+import dev.elysium.pottery.client.CloseUp;
 import net.minecraft.client.Camera;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
@@ -18,8 +18,8 @@ abstract class CameraMixin {
 
     @Inject(method = "alignWithEntity", at = @At("TAIL"))
     private void elysium$lean(float partial, CallbackInfo ci) {
-        if (ThrowScreen.open != null) { setRotation(ThrowScreen.open.yaw(), ThrowScreen.open.pitch()); setPosition(ThrowScreen.open.eye()); }
+        if (CloseUp.open != null) { setRotation(CloseUp.open.yaw(), CloseUp.open.pitch()); setPosition(CloseUp.open.eye()); }
     }
     @Inject(method = "calculateFov", at = @At("HEAD"), cancellable = true)
-    private void elysium$close(float partial, CallbackInfoReturnable<Float> ci) { if (ThrowScreen.open != null) ci.setReturnValue(ThrowScreen.FOV); }
+    private void elysium$close(float partial, CallbackInfoReturnable<Float> ci) { if (CloseUp.open != null) ci.setReturnValue(CloseUp.FOV); }
 }

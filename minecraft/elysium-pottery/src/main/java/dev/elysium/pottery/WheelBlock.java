@@ -35,6 +35,11 @@ public final class WheelBlock extends BaseEntityBlock {
     @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new WheelEntity(pos, state); }
 
     @Override protected InteractionResult useItemOn(ItemStack held, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (level.getBlockEntity(pos) instanceof WheelEntity w && w.wedge(held, level.isClientSide())) {
+            if (!level.isClientSide()) held.consume(1, player);
+            level.playSound(player, pos, SoundEvents.MUD_PLACE, SoundSource.BLOCKS, 1, 1);
+            return InteractionResult.SUCCESS;
+        }
         if (!held.is(Items.CLAY_BALL) || !(level.getBlockEntity(pos) instanceof WheelEntity wheel) || wheel.balls() >= WheelEntity.MOST) return InteractionResult.TRY_WITH_EMPTY_HAND;
         if (!level.isClientSide()) { wheel.add(); held.consume(1, player); }
         level.playSound(player, pos, SoundEvents.MUD_PLACE, SoundSource.BLOCKS, 1, .8f + .1f * level.getRandom().nextFloat());

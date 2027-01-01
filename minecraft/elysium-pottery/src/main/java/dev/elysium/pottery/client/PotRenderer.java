@@ -3,6 +3,8 @@ package dev.elysium.pottery.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.elysium.pottery.PotEntity;
+import dev.elysium.pottery.clay.Pot;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -23,6 +25,7 @@ public final class PotRenderer implements BlockEntityRenderer<PotEntity, PotRend
         RenderType filling;
         float x, z, turn, share;
         boolean near, inside;
+        int tint;
         final Vector3f eye = new Vector3f(), light = new Vector3f();
     }
 
@@ -32,9 +35,18 @@ public final class PotRenderer implements BlockEntityRenderer<PotEntity, PotRend
 
     @Override public void extractRenderState(PotEntity e, State s, float partial, Vec3 camera, ModelFeatureRenderer.CrumblingOverlay cracks) {
         BlockEntityRenderer.super.extractRenderState(e, s, partial, camera, cracks);
-        s.skin = e.pot() == null ? null : PotSkin.of(e.pot());
+        Pot pot = e.hands != null ? e.hands : e.pot();
+        s.skin = pot == null ? null : PotSkin.of(pot);
         if (s.skin == null) return;
         s.x = e.x() / 16; s.z = e.z() / 16; s.turn = e.turn();
+        if (CloseUp.open instanceof PaintScreen p && p.on(e)) s.turn += p.spin;
+        e.shown += (e.glow() - e.shown) * .02f;
+        s.tint = -1;
+        if (e.shown > .02f) {
+            float g = Math.min(1, e.shown);
+            s.tint = 0xFF000000 | 255 << 16 | (int) (255 - 125 * g) << 8 | (int) (255 - 215 * g);
+            s.lightCoords = LightCoordsUtil.pack(Math.max(LightCoordsUtil.block(s.lightCoords), (int) (15 * g)), LightCoordsUtil.sky(s.lightCoords));
+        }
         var at = e.getBlockPos();
         s.eye.set((float) (camera.x - at.getX() - .5 - s.x), (float) (camera.y - at.getY()), (float) (camera.z - at.getZ() - .5 - s.z));
         float far = s.eye.length();
@@ -52,7 +64,7 @@ public final class PotRenderer implements BlockEntityRenderer<PotEntity, PotRend
         pose.pushPose();
         pose.translate(.5f + s.x, 0, .5f + s.z);
         pose.mulPose(Axis.YP.rotationDegrees(s.turn));
-        s.skin.submit(pose, to, s.lightCoords, OverlayTexture.NO_OVERLAY, s.eye, false, s.near ? s.light : null, s.inside);
+        s.skin.submit(pose, to, s.lightCoords, OverlayTexture.NO_OVERLAY, s.tint, s.eye, false, s.near ? s.light : null, s.inside);
         Filling.submit(s.skin.pot, s.filling, s.share, pose, to, s.lightCoords);
         pose.popPose();
     }

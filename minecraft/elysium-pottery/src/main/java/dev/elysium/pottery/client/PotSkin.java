@@ -66,6 +66,9 @@ public final class PotSkin {
         return s;
     }
 
+    /** This look won't be wanted again: a pot being worked has a new one many times a second. */
+    static void done(Pot pot) { PotSkin s = BY_LOOK.get(pot); if (s != null) s.seen = 0; }
+
     private static PotSkin bake(Pot pot) {
         long now = Util.getMillis();
         for (Sheet s : SHEETS) for (int i = 0; i < s.in.length; i++) {
@@ -107,14 +110,15 @@ public final class PotSkin {
 
     /**
      * @param eye where the looker is, from the foot of the pot, in the pot's own turn; or null
+     * @param tint  the colour it is seen in: -1 as it is, otherwise red hot
      * @param still  the eye is only good for the shine, as in a hand or a slot, and every side is drawn
      * @param toLight the same for the light, which only says which way; null for no shine
      */
-    public void submit(PoseStack pose, SubmitNodeCollector to, int light, int overlay, Vector3f eye, boolean still, Vector3f toLight, boolean inside) {
+    public void submit(PoseStack pose, SubmitNodeCollector to, int light, int overlay, int tint, Vector3f eye, boolean still, Vector3f toLight, boolean inside) {
         to.submitCustomGeometry(pose, sheet.plain, (at, v) -> {
             Vector3f from = still || Shadows.drawing() ? null : eye;                 // a shadow needs the sides nobody sees
-            for (float[] p : walls) if (faces(p, from)) quad(at, v, p, -1, light, overlay);
-            if (inside) for (float[] p : hollow) if (faces(p, from)) quad(at, v, p, -1, light, overlay);
+            for (float[] p : walls) if (faces(p, from)) quad(at, v, p, tint, light, overlay);
+            if (inside) for (float[] p : hollow) if (faces(p, from)) quad(at, v, p, tint, light, overlay);
         });
         if (toLight == null || eye == null || pot.firing() == null || pot.coats().isEmpty()) return;
         Vector3f half = new Vector3f(eye).normalize().add(toLight).normalize();

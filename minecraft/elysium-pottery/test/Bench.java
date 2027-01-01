@@ -142,6 +142,10 @@ public class Bench implements ClientModInitializer {
                 server(1, l -> me().getInventory().clearContent());
             }
             case "throw" -> throwing();
+            case "fill" -> new Uses(this).fill();
+            case "glaze" -> new Uses(this).glaze();
+            case "kiln" -> new Uses(this).kiln();
+            case "paint" -> new Uses(this).paint();
             case "shelf" -> {
                 eye(.5, 66.5, 5.5, .5, 66, -2);
                 measure("empty");

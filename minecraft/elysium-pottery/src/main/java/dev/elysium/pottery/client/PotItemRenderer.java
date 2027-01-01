@@ -43,7 +43,7 @@ public record PotItemRenderer(boolean fit) implements SpecialModelRenderer<PotIt
             pose.translate(0, .5f - held.pot.height() * f / 32, 0);
             pose.scale(f, f, f);
         }
-        skin.submit(pose, to, light, overlay, PotRenderer.LIGHT, true, PotRenderer.LIGHT, true);
+        skin.submit(pose, to, light, overlay, -1, PotRenderer.LIGHT, true, PotRenderer.LIGHT, true);
         if (!held.in.isEmpty()) Filling.submit(held.pot, Filling.look(held.in), held.in.getCount() / (float) held.in.getMaxStackSize(), pose, to, light);
         pose.popPose();
     }

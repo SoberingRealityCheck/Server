@@ -1,7 +1,7 @@
 package dev.elysium.pottery.clay;
 
 /** Seeded noise. Everything random about a pot comes from here and the pot's own seed, so it looks the same on every machine. */
-final class Noise {
+public final class Noise {
     private Noise() {}
 
     static int hash(long seed, int x, int y, int z) {
@@ -12,7 +12,7 @@ final class Noise {
     }
 
     /** 0 to 1 */
-    static float unit(long seed, int x, int y, int z) { return (hash(seed, x, y, z) >>> 8) / 16777216f; }
+    public static float unit(long seed, int x, int y, int z) { return (hash(seed, x, y, z) >>> 8) / 16777216f; }
 
     /** Smooth, 0 to 1, mostly near the middle. */
     static float smooth(long seed, float x, float y, float z) {

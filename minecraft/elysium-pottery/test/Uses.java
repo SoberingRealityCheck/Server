@@ -1,0 +1,221 @@
+import dev.elysium.pottery.*;
+import dev.elysium.pottery.clay.*;
+import dev.elysium.pottery.client.PaintScreen;
+import java.util.*;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.input.*;
+import net.minecraft.core.*;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.*;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.item.*;
+import net.minecraft.world.item.crafting.*;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.phys.*;
+
+/** What a player does with pots, and whether the counts still add up afterwards. */
+class Uses {
+    static final BlockPos O = Bench.O;
+    final Bench b;
+    Uses(Bench b) { this.b = b; }
+
+    static void check(String what, boolean ok) { Bench.say((ok ? "ok    " : "WRONG ") + what); }
+    static ItemStack pot(int form, Vessel v, boolean fired) {
+        Pot p = Bench.show().get(form);
+        ItemStack s = Bench.item(fired ? p : new Pot(p.radii(), p.handle(), p.clay(), p.seed(), new int[0], List.of(), null), ItemStack.EMPTY);
+        s.set(ElysiumPottery.VESSEL, v);
+        return s;
+    }
+    PotEntity stand(ServerLevel l, BlockPos at, ItemStack pot) {
+        l.setBlockAndUpdate(at, ElysiumPottery.POT_BLOCK.defaultBlockState());
+        PotEntity e = (PotEntity) l.getBlockEntity(at); e.applyComponentsFromItemStack(pot); e.stand(0, 0, 20); return e;
+    }
+    /** Right click on the server, at this height on the block's near side. */
+    void use(ServerLevel l, BlockPos at, ItemStack held, double up, boolean crouch) {
+        var p = b.me();
+        p.setItemInHand(InteractionHand.MAIN_HAND, held); p.setShiftKeyDown(crouch);
+        p.gameMode.useItemOn(p, l, p.getMainHandItem(), InteractionHand.MAIN_HAND, new BlockHitResult(new Vec3(at.getX() + .5, at.getY() + up, at.getZ() + .8), Direction.SOUTH, at, false));
+        p.setShiftKeyDown(false);
+    }
+    int have(Item i) { return b.me().getInventory().countItem(i); }
+    static int in(PotEntity e, Item i) { ItemStack s = e.contents(); return s.is(i) ? s.getCount() : 0; }
+    void clear() { b.me().getInventory().clearContent(); }
+
+    void fill() {
+        b.then(5, () -> b.command("gamemode survival @a"));
+        b.then(5, () -> b.command("attribute @p minecraft:gravity base set 0"));
+        b.server(5, l -> {
+            var inv = b.me().getInventory();
+            clear(); PotEntity raw = stand(l, O, pot(4, Vessel.CUP, false));
+            use(l, O, new ItemStack(Items.HONEY_BOTTLE, 16), .2, false);
+            check("a raw cup takes nothing", raw.contents().isEmpty() && have(Items.HONEY_BOTTLE) == 16);
+
+            clear(); PotEntity cup = stand(l, O, pot(4, Vessel.CUP, true));
+            use(l, O, new ItemStack(Items.MUSHROOM_STEW), .2, false);
+            check("a cup refuses stew", cup.contents().isEmpty() && have(Items.MUSHROOM_STEW) == 1);
+            clear(); use(l, O, new ItemStack(Items.HONEY_BOTTLE, 10), .2, false); use(l, O, new ItemStack(Items.HONEY_BOTTLE, 10), .2, false);
+            check("a cup takes 16 of 20, the rest stays", in(cup, Items.HONEY_BOTTLE) == 16 && have(Items.HONEY_BOTTLE) == 4);
+            clear(); for (int i = 0; i < 3; i++) use(l, O, ItemStack.EMPTY, .2, false);
+            check("three sips: " + in(cup, Items.HONEY_BOTTLE) + " left, " + have(Items.GLASS_BOTTLE) + " bottles back", in(cup, Items.HONEY_BOTTLE) + have(Items.GLASS_BOTTLE) == 16 && have(Items.GLASS_BOTTLE) >= 1);
+
+            BlockEntity again = BlockEntity.loadStatic(O, l.getBlockState(O), cup.saveWithFullMetadata(l.registryAccess()), l.registryAccess());
+            check("saved and loaded the same", again instanceof PotEntity p && ItemStack.matches(p.asItem(), cup.asItem()));
+            int left = in(cup, Items.HONEY_BOTTLE);
+            clear(); use(l, O, ItemStack.EMPTY, .2, true);
+            check("picked up with its drink", l.getBlockState(O).isAir() && Vessel.in(b.me().getMainHandItem()).getCount() == left);
+            ItemStack held = b.me().getMainHandItem(); held.finishUsingItem(l, b.me());
+            check("drunk from the hand", Vessel.in(held).getCount() == left - 1 && have(Items.GLASS_BOTTLE) == 1);
+
+            clear(); PotEntity bowl = stand(l, O, pot(1, Vessel.BOWL, true));
+            for (int i = 0; i < 3; i++) use(l, O, new ItemStack(Items.MUSHROOM_STEW), .2, false);
+            use(l, O, new ItemStack(Items.RABBIT_STEW), .2, false);
+            BlockEntity stew = BlockEntity.loadStatic(O, l.getBlockState(O), bowl.saveWithFullMetadata(l.registryAccess()), l.registryAccess());
+            check("3 stews saved and loaded", stew instanceof PotEntity p && in(p, Items.MUSHROOM_STEW) == 3);
+            check("a bowl holds 3 stews and no second kind", in(bowl, Items.MUSHROOM_STEW) == 3 && have(Items.RABBIT_STEW) == 1);
+            clear(); b.me().getFoodData().setFoodLevel(6); use(l, O, ItemStack.EMPTY, .2, false);
+            check("a bite gives the bowl back: " + bowl.contents() + ", " + have(Items.BOWL), in(bowl, Items.MUSHROOM_STEW) == 2 && have(Items.BOWL) == 1);
+
+            // in the inventory: slot 9 holds the cup, and the cursor does the rest
+            clear(); inv.setItem(9, pot(4, Vessel.CUP, true)); var menu = b.me().inventoryMenu;
+            menu.setCarried(new ItemStack(Items.HONEY_BOTTLE, 12)); menu.clicked(9, 1, ContainerInput.PICKUP, b.me());
+            check("filled in its slot", menu.getCarried().isEmpty() && Vessel.in(inv.getItem(9)).getCount() == 12);
+            menu.clicked(9, 1, ContainerInput.PICKUP, b.me());
+            check("emptied in its slot", menu.getCarried().getCount() == 12 && Vessel.in(inv.getItem(9)).isEmpty());
+            menu.setCarried(inv.getItem(9).copy()); inv.setItem(9, ItemStack.EMPTY); inv.setItem(10, new ItemStack(Items.HONEY_BOTTLE, 7));
+            menu.clicked(10, 1, ContainerInput.PICKUP, b.me());
+            check("filled from the cursor", inv.getItem(10).isEmpty() && Vessel.in(menu.getCarried()).getCount() == 7);
+            menu.clicked(11, 1, ContainerInput.PICKUP, b.me());
+            check("poured into an empty slot", inv.getItem(11).getCount() == 7 && Vessel.in(menu.getCarried()).isEmpty());
+            menu.setCarried(ItemStack.EMPTY);
+            clear(); ItemStack stews = pot(1, Vessel.BOWL, true); inv.setItem(9, stews);
+            for (int i = 0; i < 18; i++) { menu.setCarried(new ItemStack(Items.MUSHROOM_STEW)); menu.clicked(9, 1, ContainerInput.PICKUP, b.me()); if (!menu.getCarried().isEmpty()) inv.add(menu.getCarried()); }
+            int inside = Vessel.in(inv.getItem(9)).getCount(); menu.setCarried(ItemStack.EMPTY);
+            check("18 stews: " + inside + " in the bowl, " + have(Items.MUSHROOM_STEW) + " beside it", inside == 16 && have(Items.MUSHROOM_STEW) == 2);
+            menu.clicked(9, 1, ContainerInput.PICKUP, b.me());
+            check("one comes out at a time", menu.getCarried().getCount() == 1 && Vessel.in(inv.getItem(9)).getCount() == 15); menu.setCarried(ItemStack.EMPTY);
+
+            clear(); use(l, O, new ItemStack(Items.STICK), .2, false); l.destroyBlock(O, true, b.me());
+            int dropped = l.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new AABB(O).inflate(3)).stream().filter(i -> i.getItem().is(ElysiumPottery.POT_ITEM)).mapToInt(i -> Vessel.in(i.getItem()).getCount()).sum();
+            check("broken, it drops once with its 2 stews", dropped == 2);
+            l.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new AABB(O).inflate(6)).forEach(net.minecraft.world.entity.Entity::discard);
+            clear();
+        });
+        b.then(5, () -> b.command("gamemode creative @a"));
+    }
+
+    void glaze() {
+        b.server(5, l -> {
+            var rm = l.getServer().getRecipeManager();
+            java.util.function.Function<List<ItemStack>, ItemStack> craft = in -> { var g = new ArrayList<>(in); while (g.size() < 9) g.add(ItemStack.EMPTY); var c = CraftingInput.of(3, 3, g); return rm.getRecipeFor(RecipeType.CRAFTING, c, l).map(r -> r.value().assemble(c)).orElse(ItemStack.EMPTY); };
+            ItemStack b1 = new ItemStack(Items.BOWL), S = new ItemStack(Items.SPRUCE_SLAB), T = new ItemStack(Items.STICK), A = new ItemStack(Items.SMOOTH_STONE_SLAB), B = new ItemStack(Items.BRICK), E = ItemStack.EMPTY;
+            check("wheel recipe", craft.apply(List.of(S, S, S, T, A, T, T, A, T)).is(ElysiumPottery.WHEEL.asItem()));
+            check("firebox recipe", craft.apply(List.of(B, B, B, B, new ItemStack(Items.CHARCOAL), B, B, B, B)).is(ElysiumPottery.FIREBOX.asItem()));
+            Item[][] mixes = {{ElysiumPottery.WOOD_ASH, ElysiumPottery.WOOD_ASH, Items.QUARTZ}, {Items.RAW_IRON, Items.QUARTZ, ElysiumPottery.WOOD_ASH}, {Items.QUARTZ, Items.QUARTZ, Items.RAW_COPPER}, {Items.QUARTZ, Items.LAPIS_LAZULI, Items.LAPIS_LAZULI}, {Items.BONE_MEAL, Items.BONE_MEAL, Items.DIORITE}, {Items.QUARTZ, Items.AMETHYST_SHARD}};
+            for (int i = 0; i < mixes.length; i++) {
+                var in = new ArrayList<>(List.of(b1)); for (Item m : mixes[i]) in.add(new ItemStack(m));
+                ItemStack out = craft.apply(in);
+                check("glaze of " + Arrays.toString(mixes[i]) + String.format(" #%06x", out.has(DataComponents.DYED_COLOR) ? out.get(DataComponents.DYED_COLOR).rgb() : 0), out.is(ElysiumPottery.GLAZE_ITEM));
+                b.me().getInventory().setItem(i, out);
+                ItemStack dip = out.copy(), other = i % 2 == 0 ? ItemStack.EMPTY : b.me().getInventory().getItem(i - 1).copy();
+                PotEntity e = stand(l, O.offset(i - 3, 0, 0), pot(new int[]{1, 4, 6, 8, 2, 5}[i], Vessel.CUP, false));
+                use(l, O.offset(i - 3, 0, 0), dip, .12, false);
+                if (!other.isEmpty()) use(l, O.offset(i - 3, 0, 0), other, e.pot().height() / 32., true);
+                check("coats " + e.pot().coats().size(), e.pot().coats().size() == (other.isEmpty() ? 1 : 2));
+                b.me().getInventory().setItem(i, out);
+            }
+            use(l, O, new ItemStack(Items.WATER_BUCKET), .2, false);
+            check("water washes one coat off", ((PotEntity) l.getBlockEntity(O)).pot().coats().size() == 1);
+            for (int i = 0; i < mixes.length; i++) b.me().getInventory().setItem(i, craft.apply(java.util.stream.Stream.concat(java.util.stream.Stream.of(b1), Arrays.stream(mixes[i]).map(ItemStack::new)).toList()));
+            b.me().getInventory().setItem(6, new ItemStack(ElysiumPottery.WOOD_ASH)); b.me().getInventory().setItem(7, new ItemStack(ElysiumPottery.FIREBOX));
+        });
+        b.hud(true); b.eye(0, 66.6, 4.4, 0, 64.3, .3); b.shot("raw-glaze"); b.hud(false);
+        b.server(20, l -> { for (int i = 0; i < 6; i++) { PotEntity e = (PotEntity) l.getBlockEntity(O.offset(i - 3, 0, 0)); Pot p = e.pot(); ItemStack s = e.asItem(); s.set(ElysiumPottery.POT, new Pot(p.radii(), p.handle(), p.clay(), p.seed(), p.paint(), p.coats(), new Firing(.8f, .1f, .15f, .2f))); stand(l, O.offset(i - 3, 0, 0), s); } clear(); });
+        b.eye(0, 66.6, 4.4, 0, 64.3, .3); b.shot("fired-glaze");
+    }
+
+    void box(ServerLevel l) {
+        for (int x = -2; x <= 2; x++) for (int z = -3; z <= 1; z++) for (int y = 0; y <= 3; y++) {
+            boolean in = Math.abs(x) < 2 && z > -2 && z < 1 && y > 0 && y < 3;
+            l.setBlockAndUpdate(O.offset(x, y, z), (in ? Blocks.AIR : z == 1 && y > 0 && y < 3 && Math.abs(x) < 2 ? Blocks.GLASS : z == -3 ? Blocks.PACKED_MUD : Blocks.BRICKS).defaultBlockState());
+        }
+        l.setBlockAndUpdate(O, ElysiumPottery.FIREBOX.defaultBlockState().setValue(FireboxBlock.FACING, Direction.SOUTH));
+        l.setBlockAndUpdate(O.south(), Blocks.AIR.defaultBlockState());
+    }
+    static final int[][] PLACES = {{-1, 1, 0}, {0, 1, 0}, {1, 1, 0}, {-1, 1, -1}, {1, 1, -1}};
+
+    /** One firing: how many trapdoors stand open, what burns. */
+    void firing(String name, int open, Item fuel, int n) {
+        b.server(10, l -> {
+            box(l); clear();
+            for (int i = 0; i < 3; i++) { BlockPos at = O.offset(i - 1, 3, -1); l.setBlockAndUpdate(at, Blocks.SPRUCE_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.OPEN, i < open)); }
+            var g = dev.elysium.pottery.GlazeRecipe.bowl(Glazing.mix(List.of(new ItemStack(Items.QUARTZ), new ItemStack(Items.QUARTZ), new ItemStack(Items.RAW_COPPER)))).get(ElysiumPottery.GLAZE);
+            for (int i = 0; i < PLACES.length; i++) { ItemStack s = pot(1 + i, Vessel.CUP, false); Pot p = s.get(ElysiumPottery.POT); if (i < 3) s.set(ElysiumPottery.POT, new Pot(p.radii(), p.handle(), p.clay(), p.seed(), new int[0], List.of(new Coat(g, .8f, .05f, .2f, 1, true, 1)), null)); stand(l, O.offset(PLACES[i][0], PLACES[i][1], PLACES[i][2]), s); }
+            b.command("gamemode survival @a");
+            use(l, O, new ItemStack(Items.FLINT_AND_STEEL), .3, false);
+            check("no fuel, no fire", !l.getBlockState(O).getValue(FireboxBlock.LIT));
+            b.me().setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(fuel, n + 4));
+            for (int i = 0; i < n + 4; i++) use(l, O, b.me().getMainHandItem(), .3, false);
+            check(name + " fuel used: " + (n + 4 - have(fuel)), n + 4 - have(fuel) == 16);
+            clear(); use(l, O, new ItemStack(Items.FLINT_AND_STEEL), .3, false);
+            check("lit", l.getBlockState(O).getValue(FireboxBlock.LIT));
+            clear(); b.command("gamemode creative @a");
+        });
+        b.then(110, () -> {}); b.shot("kiln-" + name);
+        b.then(150, () -> {});
+        b.server(5, l -> {
+            StringBuilder s = new StringBuilder();
+            boolean all = true;
+            for (int[] p : PLACES) { Firing f = ((PotEntity) l.getBlockEntity(O.offset(p[0], p[1], p[2]))).pot().firing(); all &= f != null; if (f != null) s.append(String.format(" [heat %.2f smoke %.2f ash %.2f]", f.heat(), f.smoke(), f.ash())); }
+            check(name + " all fired" + s, all && !l.getBlockState(O).getValue(FireboxBlock.LIT));
+            clear(); use(l, O, ItemStack.EMPTY, .3, false);
+            check("wood ash raked out: " + have(ElysiumPottery.WOOD_ASH), (have(ElysiumPottery.WOOD_ASH) > 0) == (fuel != Items.COAL)); clear();
+            Map<Integer, Pot> before = new HashMap<>(); for (int i = 0; i < 5; i++) before.put(i, ((PotEntity) l.getBlockEntity(O.offset(PLACES[i][0], PLACES[i][1], PLACES[i][2]))).pot());
+            was = before;
+        });
+        b.then(30, () -> {}); b.shot("kiln-" + name + "-done");
+    }
+    Map<Integer, Pot> was;
+
+    void kiln() {
+        b.hud(true); b.eye(.5, 66.1, 4.6, .5, 65.3, 0);
+        firing("airy", 3, Items.COAL, 14);
+        b.server(5, l -> { use(l, O, new ItemStack(Items.SPRUCE_LOG, 4), .3, false); use(l, O, new ItemStack(Items.FLINT_AND_STEEL), .3, false); });
+        b.then(260, () -> {});
+        b.server(5, l -> { boolean same = true; for (int i = 0; i < 5; i++) same &= was.get(i).equals(((PotEntity) l.getBlockEntity(O.offset(PLACES[i][0], PLACES[i][1], PLACES[i][2]))).pot()); check("finished pots left in the kiln stay as they were", same && !l.getBlockState(O).getValue(FireboxBlock.LIT)); });
+        firing("sealed", 0, Items.SPRUCE_LOG, 14);
+        b.hud(false);
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"}) void paint() {
+        b.server(20, l -> {
+            stand(l, O, pot(6, Vessel.ORNAMENT, false));
+            ItemStack pal = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse("xercapaint:item_palette")));
+            byte[] all = new byte[16]; Arrays.fill(all, (byte) 1);
+            pal.set((DataComponentType) BuiltInRegistries.DATA_COMPONENT_TYPE.getValue(Identifier.parse("xercapaint:palette_basic_colors")), all);
+            b.me().setItemInHand(InteractionHand.MAIN_HAND, pal);
+        });
+        b.eye(.5, 65.8, 2.6, .5, 64.4, .5);
+        b.then(10, () -> { var m = Minecraft.getInstance(); m.gameMode.useItemOn(m.player, InteractionHand.MAIN_HAND, new BlockHitResult(new Vec3(.5, 64.3, .8), Direction.SOUTH, O, false)); check("painting opens: " + m.gui.screen(), m.gui.screen() instanceof PaintScreen); });
+        int[] picks = {0, 4, 11, 14};
+        for (int k = 0; k < 4; k++) { int c = k; b.then(2, () -> {
+            var s = (PaintScreen) Minecraft.getInstance().gui.screen(); int n = 17, rows = 9, top = s.height / 2 - rows * 8;
+            click(s, 12 + picks[c] % 2 * 16 + 8, top + picks[c] / 2 * 16 + 8);
+            double x0 = s.width / 2. - 60, y = s.height / 2. - 30 + c * 22;
+            s.mouseScrolled(0, 0, 0, c == 1 ? 1 : 0);
+            double[] f = {-1, 0};
+            for (int i = 0; i <= 40; i++) { double x = x0 + i * 3, yy = y + 6 * Math.sin(i * .5); var e = new MouseButtonEvent(x, yy, new MouseButtonInfo(0, 0)); if (i == 8) s.mouseClicked(e, false); if (i > 8 && i < 33) s.mouseDragged(e, 0, 0); if (i == 33) s.mouseReleased(e); }
+        }); }
+        b.shot("paint");
+        b.then(6, () -> { var s = (PaintScreen) Minecraft.getInstance().gui.screen(); var e = new MouseButtonEvent(s.width - 20, 40, new MouseButtonInfo(0, 0)); s.mouseClicked(e, false); var f = new MouseButtonEvent(s.width - 90, 40, new MouseButtonInfo(0, 0)); s.mouseDragged(f, 0, 0); s.mouseReleased(f); });
+        b.shot("paint-turned");
+        b.then(15, () -> Minecraft.getInstance().gui.screen().onClose());
+        b.server(5, l -> { Pot p = ((PotEntity) l.getBlockEntity(O)).pot(); check("painted texels kept: " + Arrays.stream(p.paint()).filter(i -> i != 0).count(), Arrays.stream(p.paint()).anyMatch(i -> i != 0)); });
+        b.eye(.5, 65.4, 2.2, .5, 64.4, .5); b.shot("painted");
+    }
+    static void click(PaintScreen s, double x, double y) { var e = new MouseButtonEvent(x, y, new MouseButtonInfo(0, 0)); s.mouseClicked(e, false); s.mouseReleased(e); }
+}

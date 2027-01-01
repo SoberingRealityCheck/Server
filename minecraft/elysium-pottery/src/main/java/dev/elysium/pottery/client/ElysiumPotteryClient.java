@@ -1,6 +1,7 @@
 package dev.elysium.pottery.client;
 
 import dev.elysium.pottery.ElysiumPottery;
+import dev.elysium.pottery.PotBlock;
 import dev.elysium.pottery.WheelBlock;
 import dev.elysium.pottery.WheelEntity;
 import dev.elysium.pottery.mixin.SpecialModels;
@@ -13,6 +14,7 @@ public final class ElysiumPotteryClient implements ClientModInitializer {
         BlockEntityRendererRegistry.register(ElysiumPottery.POT_ENTITY, PotRenderer::new);
         BlockEntityRendererRegistry.register(ElysiumPottery.WHEEL_ENTITY, WheelRenderer::new);
         SpecialModels.elysium$types().put(ElysiumPottery.id("pot"), PotItemRenderer.Unbaked.CODEC);
+        PotBlock.paint = (palette, e) -> { Minecraft mc = Minecraft.getInstance(); if (mc.player != null) mc.gui.setScreen(new PaintScreen(e, Palette.colors(palette), mc.player.position())); };
         WheelBlock.sit = (level, pos) -> {
             Minecraft mc = Minecraft.getInstance();
             if (level.getBlockEntity(pos) instanceof WheelEntity w && w.pot() != null && mc.player != null) mc.gui.setScreen(new ThrowScreen(w, mc.player.position()));

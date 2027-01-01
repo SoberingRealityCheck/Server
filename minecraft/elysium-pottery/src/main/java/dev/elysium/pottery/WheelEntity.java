@@ -4,6 +4,7 @@ import dev.elysium.pottery.clay.Clay;
 import dev.elysium.pottery.clay.Pot;
 import dev.elysium.pottery.clay.Throwing;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -13,6 +14,7 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -26,6 +28,7 @@ public final class WheelEntity extends BlockEntity {
     static final int MOST = 5;
     private int balls;
     private Pot pot;
+    private Vessel vessel = Vessel.CUP;
     /** When it was last worked: it goes on turning for a while. */
     private long worked = -1000;
     /** On the client, what the player's own hands are doing, ahead of the server. */
@@ -38,21 +41,33 @@ public final class WheelEntity extends BlockEntity {
 
     public int balls() { return balls; }
     public Pot pot() { return pot; }
+    public Vessel vessel() { return vessel; }
     public boolean turning() { return level != null && level.getGameTime() - worked < 25; }
+
+    /** What can be kneaded into plain clay, and the clay it makes. */
+    private static final Map<Item, Clay> BODIES = Map.of(Items.RED_SAND, Clay.RED, Items.MUD, Clay.DARK, Items.BONE_MEAL, Clay.WHITE, Items.GRAVEL, Clay.SPECKLED);
+    boolean wedge(ItemStack s, boolean look) {
+        Clay c = BODIES.get(s.getItem());
+        if (c == null || pot == null || pot.clay() == c) return false;
+        if (!look) { pot = new Pot(pot.radii(), pot.handle(), c, pot.seed(), pot.paint(), pot.coats(), null); changed(); }
+        return true;
+    }
 
     void add() {
         balls++;
-        pot = new Pot(new Throwing(balls).radii(), 0, Clay.BUFF, pot == null ? level.getRandom().nextLong() : pot.seed(), new int[0], List.of(), null);
+        pot = new Pot(new Throwing(balls).radii(), 0, pot == null ? Clay.BUFF : pot.clay(), pot == null ? level.getRandom().nextLong() : pot.seed(), new int[0], List.of(), null);
         changed();
     }
 
     void shape(ServerPlayer player, ThrowPayload p) {
         if (pot == null || !PotCodec.fits(p.radii()) || p.handle() < 0 || p.handle() > 2) return;
         pot = new Pot(p.radii(), p.handle(), pot.clay(), pot.seed(), pot.paint(), pot.coats(), null);
+        vessel = p.vessel();
         worked = level.getGameTime();
         if (p.lift()) {
             ItemStack made = new ItemStack(ElysiumPottery.POT_ITEM);
             made.set(ElysiumPottery.POT, pot);
+            made.set(ElysiumPottery.VESSEL, vessel);
             pot = null;
             balls = 0;
             level.playSound(null, worldPosition, SoundEvents.MUD_BREAK, SoundSource.BLOCKS, .8f, 1.2f);
@@ -74,6 +89,7 @@ public final class WheelEntity extends BlockEntity {
         super.saveAdditional(out);
         out.putInt("balls", balls);
         out.putLong("worked", worked);
+        out.store("vessel", Vessel.CODEC, vessel);
         out.storeNullable("pot", PotCodec.CODEC, pot);
     }
     @Override protected void loadAdditional(ValueInput in) {
@@ -81,6 +97,7 @@ public final class WheelEntity extends BlockEntity {
         balls = in.getIntOr("balls", 0);
         worked = in.getLongOr("worked", -1000);
         pot = in.read("pot", PotCodec.CODEC).orElse(null);
+        vessel = in.read("vessel", Vessel.CODEC).orElse(Vessel.CUP);
     }
     @Override public CompoundTag getUpdateTag(HolderLookup.Provider r) { return saveCustomOnly(r); }
     @Override public Packet<ClientGamePacketListener> getUpdatePacket() { return ClientboundBlockEntityDataPacket.create(this); }

@@ -1,6 +1,8 @@
 package dev.elysium.pottery;
 
+import dev.elysium.pottery.clay.Firing;
 import dev.elysium.pottery.clay.Pot;
+import dev.elysium.pottery.clay.Shape;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentGetter;
@@ -20,14 +22,33 @@ import net.minecraft.world.level.storage.ValueOutput;
 /** A pot standing somewhere: what it is, what is in it, and just where and how it was set down. */
 public final class PotEntity extends BlockEntity {
     private Pot pot;
+    private Vessel vessel = Vessel.ORNAMENT;
     private ItemContainerContents contents = ItemContainerContents.EMPTY;
     /** Off the middle of the block, in pixels, and turned this many degrees. */
     private float x, z, turn;
 
+    /** How red hot it is, 0 to 1, while a kiln burns. Not kept. */
+    private float glow;
+    /** On the client: what the player's own brush has done, ahead of the server; and the glow as last drawn. */
+    public Pot hands;
+    public float shown;
+
     public PotEntity(BlockPos pos, BlockState state) { super(ElysiumPottery.POT_ENTITY, pos, state); }
 
     public Pot pot() { return pot; }
-    public ItemStack contents() { return contents.copyOne(); }
+    public float glow() { return glow; }
+    void glow(float g) { if (Math.abs(g - glow) > .04f || g == 0 && glow != 0) { glow = g; changed(); } }
+    void change(Pot p) { pot = p; changed(); }
+    void fired(Firing f) { glow = 0; change(new Pot(pot.radii(), pot.handle(), pot.clay(), pot.seed(), pot.paint(), pot.coats(), f)); }
+    /** Paint goes on before the glaze is fired over it. */
+    public boolean paintable() { return pot != null && (pot.firing() == null || pot.coats().isEmpty()); }
+    /** On the client: what the server is about to say, so that the old look doesn't flash by. */
+    public void expect(Pot p) { pot = p; }
+    void paint(int[] paint) {
+        if (!paintable() || paint.length != 0 && paint.length != new Shape(pot, 2).painted) return;
+        change(new Pot(pot.radii(), pot.handle(), pot.clay(), pot.seed(), paint, pot.coats(), pot.firing()));
+    }
+    public ItemStack contents() { return Vessel.in(contents); }
     public float x() { return x; }
     public float z() { return z; }
     public float turn() { return turn; }
@@ -39,6 +60,14 @@ public final class PotEntity extends BlockEntity {
         if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
     }
 
+    /** Does something to it as if it were in the hand, and keeps what came of it. */
+    void with(java.util.function.Consumer<ItemStack> change) {
+        ItemStack s = asItem();
+        change.accept(s);
+        contents = s.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
+        changed();
+    }
+
     public ItemStack asItem() {
         ItemStack out = new ItemStack(ElysiumPottery.POT_ITEM);
         out.applyComponents(collectComponents());
@@ -48,17 +77,20 @@ public final class PotEntity extends BlockEntity {
     @Override protected void applyImplicitComponents(DataComponentGetter in) {
         super.applyImplicitComponents(in);
         pot = in.get(ElysiumPottery.POT);
+        vessel = in.getOrDefault(ElysiumPottery.VESSEL, Vessel.ORNAMENT);
         contents = in.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
     }
     @Override protected void collectImplicitComponents(DataComponentMap.Builder out) {
         super.collectImplicitComponents(out);
         if (pot != null) out.set(ElysiumPottery.POT, pot);
+        out.set(ElysiumPottery.VESSEL, vessel);
         out.set(DataComponents.CONTAINER, contents);
     }
     @Override protected void saveAdditional(ValueOutput out) {
         super.saveAdditional(out);
         out.storeNullable("pot", PotCodec.CODEC, pot);
         out.store("contents", ItemContainerContents.CODEC, contents);
+        out.store("vessel", Vessel.CODEC, vessel);
         out.putFloat("x", x);
         out.putFloat("z", z);
         out.putFloat("turn", turn);
@@ -67,10 +99,12 @@ public final class PotEntity extends BlockEntity {
         super.loadAdditional(in);
         pot = in.read("pot", PotCodec.CODEC).orElse(null);
         contents = in.read("contents", ItemContainerContents.CODEC).orElse(ItemContainerContents.EMPTY);
+        vessel = in.read("vessel", Vessel.CODEC).orElse(Vessel.ORNAMENT);
         x = in.getFloatOr("x", 0);
         z = in.getFloatOr("z", 0);
         turn = in.getFloatOr("turn", 0);
+        glow = in.getFloatOr("glow", 0);
     }
-    @Override public CompoundTag getUpdateTag(HolderLookup.Provider r) { return saveCustomOnly(r); }
+    @Override public CompoundTag getUpdateTag(HolderLookup.Provider r) { CompoundTag t = saveCustomOnly(r); t.putFloat("glow", glow); return t; }
     @Override public Packet<ClientGamePacketListener> getUpdatePacket() { return ClientboundBlockEntityDataPacket.create(this); }
 }

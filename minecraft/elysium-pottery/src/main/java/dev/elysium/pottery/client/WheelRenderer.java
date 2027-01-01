@@ -54,7 +54,7 @@ public final class WheelRenderer implements BlockEntityRenderer<WheelEntity, Whe
         to.submitCustomGeometry(pose, TOP, (at, v) -> Turned.disc(at, v, 5.5f, HEAD - 1, HEAD, -1, light));
         if (s.skin != null) {
             pose.translate(0, HEAD / 16, 0);
-            s.skin.submit(pose, to, light, OverlayTexture.NO_OVERLAY, null, true, null, true);
+            s.skin.submit(pose, to, light, OverlayTexture.NO_OVERLAY, -1, null, true, null, true);
         }
         pose.popPose();
     }

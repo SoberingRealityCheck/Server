@@ -83,6 +83,22 @@ public final class Shape {
         }
     }
 
+    /** The middle of each texel that can be painted: x, y, z, one after another, in the order of {@link Pot#paint}. */
+    public float[] places() {
+        float[] out = new float[painted * 3];
+        int k = 0;
+        for (int y = 0; y < pot.height(); y++) {
+            float r0 = pot.radius(y), r1 = pot.radius(y + 1);
+            int w = Math.max(1, Math.round(2 * half(Math.max(r0, r1)) * density)), h = Math.max(1, Math.round((float) Math.hypot(1, r1 - r0) * density));
+            for (int j = 0; j < h; j++) for (int i = 0; i < w * SIDES; i++) {
+                float f = (j + .5f) / h, r = r1 + (r0 - r1) * f, off = (i % w + .5f - w / 2f) / density;
+                double a = 2 * Math.PI * (i / w + .5) / SIDES;
+                out[k++] = (float) (Math.cos(a) * r - Math.sin(a) * off); out[k++] = y + 1 - f; out[k++] = (float) (Math.sin(a) * r + Math.cos(a) * off);
+            }
+        }
+        return out;
+    }
+
     /** A level ring or disc, its texels all lying the same way. */
     private void flat(Part part, float y, float r, float hole) {
         int n = Math.max(1, (int) Math.ceil(2 * r * density)) + 2;
