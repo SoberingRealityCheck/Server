@@ -131,6 +131,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     private final EarthPower power;
     private final EarthDams dams;
     private final EarthCrossings crossings;
+    private final EarthDishes dishes;
     private final Haunts haunts;
     private final DeepCities deepCities;
     private final Towns towns;
@@ -188,6 +189,8 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         add(dams);
         crossings = new EarthCrossings(new PowerLand("crossings"), noise, this::knownBeforeDigs, seed);
         add(crossings);
+        dishes = new EarthDishes(new PowerLand("dishes"), noise);
+        add(dishes);
         haunts = new Haunts(new HauntLand(), masts, crossings, noise, arrival());
     }
 
@@ -237,6 +240,8 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     public EarthDams dams() { return dams; }
     /** Where old highways went over each other, and who held the bridges. */
     public EarthCrossings crossings() { return crossings; }
+    /** The old world's great radio dishes. */
+    public EarthDishes dishes() { return dishes; }
 
     /** Whether no town, highway, gate or site has a claim on the ground within so many blocks: what a sunken court asks. */
     private boolean free(int x, int z, int reach) {
@@ -760,6 +765,10 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         if (mastsShow(voxel)) {
             trees *= masts.trees(x, z);
             if (yard == null) yard = masts.ground(x, z);
+        }
+        if (voxel <= 8) {
+            trees *= dishes.trees(x, z);
+            if (yard == null && town == null && road == null) yard = dishes.cover(x, z);
         }
         if (yard != null) top = yard;
         BlockState keep = EarthCastles.shows(scale(voxel)) ? castles.ground(EarthCastles.close(scale(voxel)), x, z) : null;
