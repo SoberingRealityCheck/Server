@@ -17,12 +17,29 @@ The rider asks for a pace and a direction; the animal carries them out in its ow
 | Sprint key | one pace faster: walk, trot, canter, gallop. With forward held, straight to a gallop: 55% faster, never above about 20 blocks a second, the speed the land is made at |
 | Back | tapped, one pace slower; held, stop, then step back |
 | Left, right | nudge the heading |
-| Wind | shown on the jump bar. 26 to 42 seconds of gallop for a horse, 38 to 54 for an elk, set per animal; comes back at any slower pace; on a road it drains at 0.3 of the rate |
+| Wind | the line under the crosshair. 26 to 42 seconds of gallop for a horse, 38 to 54 for an elk, set per animal; comes back at any slower pace; on a road it drains at 0.3 of the rate |
 | Whistle (Z) | on foot: the last mount ridden comes from up to 128 blocks away. It does not teleport. Riding: a pat, which calms it |
+
+It holds its speed on a slope: the game drops a mount off every step down and halves its speed in the air, which made a gallop on hilly
+land no faster than a canter (`Rider.descend`).
+
+## Seeing and hearing it
+
+All of it goes by the speed the animal really has (`Gait`), and the beats fall as the drawn legs do.
+
+- **Under the crosshair** (`Gauge`): four horseshoes, lit up to the pace it takes, the fourth in gold. One that pulses was asked for and is
+  held back by the ground or the animal. The line below is its wind. Out of wind, the fourth shoe and the line are red, with a gold mark where it can gallop
+  again. They go away a moment after nothing changes. They are not on the jump bar because AutoHUD hides that unless the jump key is down.
+- **Sound**: four beats to a walk's stride, two to a trot's, three to a canter's, four quick ones and a rest to a gallop's, by what the ground is made of. Breath gets louder
+  and quicker as the wind runs out. Air rushes by at a gallop. Others hear the game's own steps. Presence Footsteps is hushed for the mount being ridden.
+- **View**: wider by up to 20% at a gallop, under the game's "FOV Effects" setting; up and down with the stride, under "View Bobbing".
+- **Dust** in the colour of dry ground, and bits of what it runs over, for other riders' mounts too.
+- **A pat** always gets a hand, a sound and a nod, and shows trust as five hearts. One that adds to trust also gets the animal's voice and hearts in the air;
+  one too soon after gets a breath and pale hearts. The same hearts are in the animal's inventory.
 
 ## A mind of its own
 
-It goes round trees and walls, follows a road if it is on one, slows on rough or narrow ground, takes a fence in its stride from a canter
+It goes round trees and walls, follows a road if it is on one, slows on very rough or narrow ground, takes a fence in its stride from a canter
 up, and grazes when left standing. It snorts when it notices a monster or a hunter within 16 blocks, and edges away from it if the rider
 is not holding forward. It will not go over a drop of more than five blocks.
 
@@ -30,8 +47,8 @@ is not holding forward. It will not go over a drop of more than five blocks.
 held; let go and press again, and after a moment it goes. The first time, a line on the screen says so.
 
 Each animal differs, from its id: how bold, how eager to answer, how steady on a line. **Trust** (saved with the animal) makes up for a
-timid one: it answers sooner, shies less and wanders less. It is full after about 6 km of riding; a pat adds a little, twice a minute at
-most.
+timid one: it answers sooner, shies less and wanders less. It is about 63% after 6 km of riding, 86% after 12 and 95% after 18; a pat adds a
+fiftieth of what is missing, twice a minute at most.
 
 Whistle is in Key Binds under Riding, and the hint on mounting names whatever the keys are set to. A mount left alone
 stays within seven blocks of where its rider got off. Steps up are drawn smoothly, for the animal and for the view.
@@ -96,4 +113,4 @@ there were none in the wild.
 
 `test/*.txt` are directions for `../elysium-moments/test/run.py`, two to four minutes each: `ride`, `edge` (never leaves a
 platform), `elk` (taming, steps, a fence), `trample`, `keep` (bags, shoes, trust, whistle), `mind` (paces, a fence, a monster, a drop) and `prayers`
-(with the ostler and a strider), `ostler` (old prices put right; these five need `--with test/Check.java`), `slots` (the animal's inventory; `--with test/Slots.java`), and `pictures` and `pictures2` (with `--shader`). On a slow computer the client ticks slower than the server; `mount` counts client ticks.
+(with the ostler and a strider), `ostler` (old prices put right), `gait` (marks, pats, wind run out), `land` (a gallop over the real hills), `timid` (a fence), `clip` (pictures and a log of sounds for a clip; also needs `Slots.java`; these nine need `--with test/Check.java`), `slots` (the animal's inventory; `--with test/Slots.java`), and `pictures` and `pictures2` (with `--shader`). On a slow computer the client ticks slower than the server; `mount` counts client ticks.

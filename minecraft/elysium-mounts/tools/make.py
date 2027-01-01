@@ -169,6 +169,8 @@ LANG = {
     f"key.{ID}.whistle": "Whistle for your mount, or pat it",
     f"{ID}.keys": "%s: faster    %s: slower, hold to stop    %s: pat",
     f"{ID}.bags_full": "Empty them to take them off",
+    f"{ID}.trust": "Trust: it answers sooner and frightens less. Ride it, and pat it now and then.",
+    f"{ID}.balk": "It will not go over. Let go and press %s again to insist",
     f"{ID}.no_answer": "Nothing answers",
     f"{ID}.cannot_come": "It cannot find a way to you",
     f"death.attack.{ID}.trample": "%1$s was trampled by %2$s",
@@ -317,6 +319,27 @@ def shaped(name, pattern, key):
     put(DATA / ID / f"recipe/{name}.json", {"type": "minecraft:crafting_shaped", "category": "equipment", "key": key, "pattern": pattern, "result": {"id": f"{ID}:{name}"}})
 
 
+def pace_mark():
+    """A horseshoe seven wide, pale so that the game can tint it, with its own dark edge."""
+    rows = ["eWeeeWe", "WWe.eWW", "WWe.eWW", "WWe.eWW", "WWWeWWW", "eWWWWWe", ".eeeee."]
+    img = Image.new("RGBA", (7, 7))
+    for y, row in enumerate(rows):
+        for x, c in enumerate(row):
+            if c != ".": img.putpixel((x, y), (255, 255, 255, 255) if c == "W" else (40, 34, 30, 200))
+    to = ART / "textures/gui/sprites/hud/pace.png"
+    to.parent.mkdir(parents=True, exist_ok=True)
+    img.save(to)
+    # Trust: hearts with a pale edge, so that they show on a dark horse as well as on a light menu.
+    rows = [".ee...ee.", "eppeeeppe", "epwpppppe", "epppppppe", ".epppppe.", "..epppe..", "...epe...", "....e...."]
+    for name, fill in (("trust", {"e": (92, 24, 30, 255), "p": (226, 66, 74, 255), "w": (255, 190, 186, 255)}),
+                       ("trust_empty", {"e": (196, 176, 160, 230), "p": (48, 34, 34, 190), "w": (48, 34, 34, 190)})):
+        img = Image.new("RGBA", (9, 8))
+        for y, row in enumerate(rows):
+            for x, c in enumerate(row):
+                if c != ".": img.putpixel((x, y), fill[c])
+        img.save(to.with_name(name + ".png"))
+
+
 def tag(path, values, optional=()):
     put(DATA / path, {"values": list(values) + [{"id": o, "required": False} for o in optional]})
 
@@ -353,6 +376,7 @@ if __name__ == "__main__":
     outline("horseshoes", SHOE_SLOT); outline("saddlebags", BAG_SLOT)
     icons = [item("saddlebags", POUCHES, LEATHER, "Saddlebags"), item("iron_horseshoes", SHOE, IRON, "Iron Horseshoes"),
              item("adamant_horseshoes", SHOE, adamant(), "Adamant Horseshoes")]
+    pace_mark()
     data()
     icons += prayers()
     ostler()

@@ -90,9 +90,17 @@ public final class Company {
             case ElysiumMounts.Act.SNORT -> m.playSound(m instanceof Elk ? SoundEvents.HORSE_BREATHE : SoundEvents.HORSE_ANGRY, 0.7f, 0.9f + m.getRandom().nextFloat() * 0.2f);
             case ElysiumMounts.Act.REAR -> m.makeMad();
             case ElysiumMounts.Act.PAT -> {
-                m.playSound(SoundEvents.HORSE_BREATHE, 0.7f, 0.85f + m.getRandom().nextFloat() * 0.15f);
-                p.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
-                if (p.tickCount - ride.patted > 600) { learn(m, 0.02); ride.patted = p.tickCount; }
+                // Every pat is answered. One that adds to its trust gets its voice and hearts, one for each fifth of trust it has.
+                boolean counts = p.tickCount - ride.patted > 600;
+                m.level().playSound(null, m, SoundEvents.ARMOR_EQUIP_LEATHER.value(), m.getSoundSource(), 0.5f, 1.3f + m.getRandom().nextFloat() * 0.2f);
+                if (counts) {
+                    learn(m, 0.02);
+                    ride.patted = p.tickCount;
+                    m.playAmbientSound();
+                    Vec3 neck = m.position().add(Vec3.directionFromRotation(0, m.getYRot()).scale(2.2)).add(0, m.getBbHeight() + 0.7, 0);
+                    ((ServerLevel) m.level()).sendParticles(net.minecraft.core.particles.ParticleTypes.HEART, neck.x, neck.y, neck.z, Math.max(1, (int) Math.ceil(ElysiumMounts.trust(m) * 5)), 0.35, 0.2, 0.35, 0.02);
+                } else m.playSound(SoundEvents.HORSE_BREATHE, 1, 0.85f + m.getRandom().nextFloat() * 0.15f);
+                net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(p, new ElysiumMounts.Patted(counts));
             }
             case ElysiumMounts.Act.GRAZE -> { if (m.level().getBlockState(m.blockPosition().below()).is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK)) m.setEating(true); }
             case ElysiumMounts.Act.LOOK_UP -> m.setEating(false);

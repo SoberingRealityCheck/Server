@@ -1,0 +1,79 @@
+# How each pace shows: the marks under the crosshair, the view, wind run out, and a pat that counts and one too soon. --with Check.java
+hud on
+go -548023 434667 1 0 10
+do time set 24000
+do weather clear
+do gamerule spawn_mobs false
+do kill @e[type=!player]
+do execute at @p run fill ~-15 ~30 ~-4 ~15 ~30 ~110 minecraft:grass_block
+do execute at @p run fill ~-15 ~30 ~111 ~15 ~30 ~330 minecraft:grass_block
+do execute as @a at @s run tp @s ~ ~31 ~ 0 10
+wait 10
+do execute at @p run summon minecraft:horse ~ ~ ~1 {NoAI:1b,Rotation:[0f,0f],Tame:1b,Variant:3,equipment:{saddle:{id:"minecraft:saddle"}},attributes:[{id:"minecraft:movement_speed",base:0.225},{id:"minecraft:jump_strength",base:0.7}]}
+wait 20
+do data merge entity @e[type=minecraft:horse,limit=1,sort=nearest] {NoAI:0b}
+do ride @p mount @e[type=minecraft:horse,limit=1,sort=nearest]
+wait 30
+turn 0 12
+mode survival
+call Check trust
+wait 5
+key key.elysium_mounts.whistle tap
+wait 14
+shot pat-good
+wait 30
+key key.elysium_mounts.whistle tap
+wait 14
+shot pat-soon
+wait 60
+key key.forward on
+wait 3
+key key.forward off
+wait 24
+mount
+wait 20
+mount walk
+call Check state
+shot pace-1
+key key.sprint on
+wait 3
+key key.sprint off
+wait 30
+mount
+wait 20
+mount trot
+call Check state
+shot pace-2
+key key.sprint on
+wait 3
+key key.sprint off
+wait 30
+mount
+wait 20
+mount canter
+call Check state
+shot pace-3
+key key.sprint on
+wait 3
+key key.sprint off
+wait 30
+mount
+wait 20
+mount gallop
+call Check state
+shot pace-4
+call Check tire
+wait 110
+call Check state
+shot spent
+key key.sprint on
+wait 3
+key key.sprint off
+wait 6
+shot refused
+wait 60
+call Check state
+key key.back on
+wait 14
+key key.back off
+wait 20

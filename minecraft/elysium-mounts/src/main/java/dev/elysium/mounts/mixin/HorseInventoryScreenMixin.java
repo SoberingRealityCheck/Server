@@ -2,6 +2,7 @@ package dev.elysium.mounts.mixin;
 
 import dev.elysium.mounts.ElysiumMounts;
 import dev.elysium.mounts.TackSlots;
+import dev.elysium.mounts.client.Gauge;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractMountInventoryScreen;
@@ -9,6 +10,7 @@ import net.minecraft.client.gui.screens.inventory.HorseInventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.HorseInventoryMenu;
 import net.minecraft.world.inventory.Slot;
@@ -36,6 +38,10 @@ abstract class HorseInventoryScreenMixin extends AbstractMountInventoryScreen<Ho
         for (Slot slot : menu.slots)
             if ((slot instanceof TackSlots.Shoes || slot instanceof TackSlots.Bags || slot instanceof TackSlots.Held) && slot.isActive())
                 extractSlot(graphics, leftPos + slot.x - 1, topPos + slot.y - 1);
+        if (!(mount instanceof AbstractHorse m) || m instanceof net.minecraft.world.entity.animal.camel.Camel || !m.isTamed()) return;
+        int x = leftPos + imageWidth - 8 - 45, y = topPos + 5;
+        Gauge.trust(graphics, x, y, ElysiumMounts.trust(m), 1);
+        if (mouseX >= x && mouseX < x + 45 && mouseY >= y && mouseY < y + 9) graphics.setTooltipForNextFrame(font, Component.translatable("elysium_mounts.trust"), mouseX, mouseY);
     }
 
     @Override

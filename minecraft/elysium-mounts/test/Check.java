@@ -33,6 +33,8 @@ public final class Check {
             case "state": return dev.elysium.mounts.client.Rider.state() + String.format(" | at %.1f %.1f %.1f", p.getX(), p.getY(), p.getZ());
             case "strider": return p.level().getEntitiesOfClass(net.minecraft.world.entity.monster.Strider.class, p.getBoundingBox().inflate(40)).stream().map(e -> String.format("strider y %.3f on lava %b", e.getY(), e.onGround())).toList().toString();
             case "prayers": return prayers(p);
+            case "tire": return dev.elysium.mounts.client.Rider.tire();
+            case "trust": ((net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) h).setAttached(dev.elysium.mounts.ElysiumMounts.TRUST, 0.55f); return "trust 0.55";
             case "ostler": return ostler(p);
             case "offers": return offers(p);
             case "hurt": { float was = h.getHealth(); h.invulnerableTime = 0; h.hurtServer(level, level.damageSources().generic(), 10); return "10 harm took " + (was - h.getHealth()); }

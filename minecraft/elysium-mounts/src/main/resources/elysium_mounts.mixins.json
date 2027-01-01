@@ -6,6 +6,6 @@
     "HorseInventoryMenuMixin",
     "SableContextMixin",
     "VillagerOffersAccessor"],
-  "client": ["CameraMixin", "EntityRendererMixin", "HorseInventoryScreenMixin", "HorseRendererMixin", "HudMixin", "JumpableVehicleBarMixin"],
+  "client": ["CameraMixin", "EntityRendererMixin", "EquineRendererMixin", "FootstepsMixin", "HorseInventoryScreenMixin", "HorseRendererMixin", "ViewMixin"],
   "injectors": {"defaultRequire": 1}
 }

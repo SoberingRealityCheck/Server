@@ -60,6 +60,7 @@ public class Stage implements ClientModInitializer {
         if (mc.level == null || mc.player == null || server == null) return;
         if (watched != null && watched.isAlive()) aim(mc);
         mc.options.keyUse.setDown(use);
+        if (film != null) Screenshot.grab(mc.gameDirectory, String.format("%s-%04d.png", film, ++frames), mc.gameRenderer.mainRenderTarget(), 1, m -> {});
         long now = server.overworld().getGameTime();
         if (now < until) return;
         while (at < lines.size()) {
@@ -74,6 +75,10 @@ public class Stage implements ClientModInitializer {
         at = 0;
         lines = List.of("wait 100000");
     }
+
+    private String film;
+    private int frames;
+    private net.minecraft.client.sounds.SoundEventListener ear;
 
     /** What a raven is up to with its Obols. */
     private static String flying(Entity e) {
@@ -115,6 +120,13 @@ public class Stage implements ClientModInitializer {
                 year.setSolarTermsDay(Integer.parseInt(rest) * year.getSolarTermLastingDays() + 3);
                 year.sendAndUpdate(server.overworld());
             });
+            case "film" -> {                                           // film NAME|off: a picture each tick, and in the log each sound with the picture it goes with (slow the game with `do tick rate 5`)
+                film = rest.equals("off") ? null : rest;
+                frames = 0;
+                if (ear == null) mc.getSoundManager().addListener(ear = (sound, set, range) -> {
+                    if (film != null) log(String.format("SOUND %d %s %.3f %.3f", frames, sound.getSound().getPath(), sound.getVolume(), sound.getPitch()));
+                });
+            }
             case "shot" -> Screenshot.grab(mc.gameDirectory, rest + ".png", mc.gameRenderer.mainRenderTarget(), 1, m -> {});
             case "watch" -> {                                          // watch TYPE|none: keep the crosshair on the nearest
                 watched = null;

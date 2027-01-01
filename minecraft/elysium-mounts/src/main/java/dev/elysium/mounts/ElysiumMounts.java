@@ -75,6 +75,13 @@ public final class ElysiumMounts implements ModInitializer {
         @Override public Type<Act> type() { return TYPE; }
     }
 
+    /** To the rider: the pat was felt, and whether it added to trust or came too soon after the last that did. */
+    public record Patted(boolean counted) implements CustomPacketPayload {
+        public static final Type<Patted> TYPE = new Type<>(id("patted"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Patted> CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, Patted::counted, Patted::new);
+        @Override public Type<Patted> type() { return TYPE; }
+    }
+
     public static float trust(AbstractHorse mount) { Float t = ((AttachmentTarget) mount).getAttached(TRUST); return t == null ? 0 : t; }
 
     public static Identifier id(String path) { return Identifier.fromNamespaceAndPath(ID, path); }
@@ -123,6 +130,7 @@ public final class ElysiumMounts implements ModInitializer {
         ServerPlayNetworking.registerGlobalReceiver(Whistle.TYPE, (w, ctx) -> Company.whistle(ctx.player()));
         PayloadTypeRegistry.serverboundPlay().register(Act.TYPE, Act.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(Act.TYPE, (a, ctx) -> Company.act(ctx.player(), a.what()));
+        PayloadTypeRegistry.clientboundPlay().register(Patted.TYPE, Patted.CODEC);
         ServerTickEvents.END_SERVER_TICK.register(Company::tick);
         ServerLifecycleEvents.SERVER_STOPPED.register(s -> Company.clear());
         // Elk that were made before this mod, or by another one, are Naturalist's deer painted as elk.
