@@ -85,11 +85,21 @@ public final class Navigator {
     private final ServerLevel level;
     private final Map<UUID, Mech> mechs = new HashMap<>();
     private final Map<UUID, Mind> minds = new HashMap<>();
+    private final Map<UUID, Ship> ships = new HashMap<>();
     private int alone;
 
     private Navigator(ServerLevel level) { this.level = level; }
 
     public Map<UUID, Mech> mechs() { return mechs; }
+
+    Map<UUID, Ship> ships() { return ships; }
+
+    /** Whether one more may be kept going with nobody near. */
+    boolean may(Vector3d at) { return level.players().stream().anyMatch(p -> p.distanceToSqr(at.x, at.y, at.z) < SIGHT * SIGHT) || ++alone <= ALONE; }
+    void keep(ServerSubLevel body, boolean on) {
+        ServerSubLevelContainer all = SubLevelContainer.getContainer(level);
+        if (on) all.addForceLoadTicket(body, TICKET, Unit.INSTANCE); else all.removeForceLoadTicket(body, TICKET, Unit.INSTANCE);
+    }
 
     void tick() {
         long now = level.getGameTime();
@@ -99,6 +109,12 @@ public final class Navigator {
         alone = 0;
         for (Iterator<Map.Entry<UUID, March>> it = orders.all.entrySet().iterator(); it.hasNext(); ) {
             var e = it.next();
+            Ship ship = ships.get(e.getKey());
+            if (ship != null && ship.there()) {
+                if (ship.fly(this, e.getValue(), now)) orders.setDirty();
+                if (e.getValue().route.stops().isEmpty() && !e.getValue().going) { it.remove(); keep(ship.body, false); orders.setDirty(); }
+                continue;
+            }
             Mech mech = mechs.get(e.getKey());
             if (mech == null || !mech.there()) { if (e.getValue().going) fetch(e.getValue(), now); continue; }
             Mind mind = minds.computeIfAbsent(e.getKey(), k -> new Mind());
@@ -116,7 +132,7 @@ public final class Navigator {
     }
 
     /** Keeps the land right about a block for a few seconds. */
-    private void hold(BlockPos at) {
+    void hold(BlockPos at) {
         if (!ElysiumRoutes.CUBES || FarLand.ready(level, at) == null) level.getChunkSource().addTicketWithRadius(ElysiumRoutes.LAND, ChunkPos.containing(at), 5);
     }
 
@@ -127,7 +143,19 @@ public final class Navigator {
         for (ServerSubLevel s : all.getAllSubLevels()) {
             BlockPos core = s.getPlot().getCenterBlock();
             if (core != null && level.getBlockEntity(core) instanceof ConnectorEntity e && e.walking()) mechs.put(e.name(), new Mech(e, s));
+            else if (ElysiumRoutes.AIR) ship(s);
         }
+        ships.values().removeIf(s -> !s.there());
+    }
+
+    private void ship(ServerSubLevel s) {
+        Ship was = ships.get(s.getUniqueId());
+        // What is built aboard is looked over now and then.
+        if (was != null && was.body == s && (level.getGameTime() / LOOK + s.getRuntimeId()) % 10 != 0) return;
+        Helm now = Helm.of(level, s);
+        if (now == null) ships.remove(s.getUniqueId());
+        else if (was == null || was.body != s) ships.put(s.getUniqueId(), new Ship(level, s, now));
+        else if (!was.helm.same(now)) { was.helm = now; Lessons.of(level).all.remove(s.getUniqueId()); }
     }
 
     /** One mech, one tick. True if its orders changed in a way worth saving. */
@@ -318,6 +346,7 @@ public final class Navigator {
         StringBuilder all = new StringBuilder();
         Orders.of(level).all.forEach((id, m) -> {
             Mind mind = minds.get(id);
+            if (ships.get(id) != null) all.append(ships.get(id)).append(' ');
             all.append(m.state).append(" to ").append(m.next).append(mind == null ? "" : String.format(" legs %.1f half %.1f tries %d snags %d far %d way %s", mind.size, mind.wide, mind.tries, mind.snags.size(), mind.far == null ? -1 : mind.far.size(), mind.way == null ? "none" : mind.way.length() + (mind.way.whole() ? "" : " short")));
         });
         return all.toString();

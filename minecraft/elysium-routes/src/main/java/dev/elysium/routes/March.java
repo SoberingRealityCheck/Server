@@ -6,11 +6,12 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 /** A walker's orders and how far it has got with them. Saved, so that it goes on after a restart. */
 public final class March {
     /** What a table says of a walker. */
-    public enum State { HALTED, WALKING, SEARCHING, BLOCKED, ARRIVED, PILOTED, PARKED, WAITING }
+    public enum State { HALTED, WALKING, SEARCHING, BLOCKED, ARRIVED, PILOTED, PARKED, WAITING, LEARNING, CLIMBING, NO_HELM }
 
     static final Codec<March> CODEC = RecordCodecBuilder.create(i -> i.group(Route.CODEC.fieldOf("route").forGetter(m -> m.route), Codec.INT.fieldOf("next").forGetter(m -> m.next),
             Codec.BOOL.fieldOf("going").forGetter(m -> m.going), Codec.BOOL.optionalFieldOf("arrived", false).forGetter(m -> m.arrived),
-            Codec.INT.fieldOf("x").forGetter(m -> m.x), Codec.INT.optionalFieldOf("y", 64).forGetter(m -> m.y), Codec.INT.fieldOf("z").forGetter(m -> m.z)).apply(i, March::new));
+            Codec.INT.fieldOf("x").forGetter(m -> m.x), Codec.INT.optionalFieldOf("y", 64).forGetter(m -> m.y), Codec.INT.fieldOf("z").forGetter(m -> m.z),
+            Codec.DOUBLE.optionalFieldOf("high", Double.NaN).forGetter(m -> m.high)).apply(i, March::new));
 
     Route route;
     /** The stop it is making for. */
@@ -18,10 +19,12 @@ public final class March {
     boolean going, arrived;
     /** Where it was last seen, for tables while it is out of sight. */
     int x, y, z;
+    /** Airships: the height it is kept at. Not a number while nobody has sent it anywhere, or after somebody took it over. */
+    double high = Double.NaN;
     /** Not saved. */
     State state = State.HALTED;
 
-    March(Route route, int next, boolean going, boolean arrived, int x, int y, int z) {
+    March(Route route, int next, boolean going, boolean arrived, int x, int y, int z, double high) {
         this.route = route;
         this.next = Math.clamp(next, 0, Math.max(0, route.stops().size() - 1));
         this.going = going;
@@ -29,6 +32,7 @@ public final class March {
         this.x = x;
         this.y = y;
         this.z = z;
+        this.high = high;
     }
 
     /** New lines on the map. A walker under way keeps making for the stop it had, if that is still there. */
