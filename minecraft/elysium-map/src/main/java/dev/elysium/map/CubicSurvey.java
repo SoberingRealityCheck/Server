@@ -222,7 +222,9 @@ public final class CubicSurvey {
 			floors[i] = floor == null ? known : floor;
 		}
 		if (seen >= ENOUGH) {
-			if (!markBuildings(pos, floors, biomes)) {
+			// What stands here may still have to be worked out, as in land from before a restart.
+			boolean placed = old != null && !guess || !(cubes instanceof ServerCubeWorld server) || server.generator().structuresKnown(pos.x(), pos.z());
+			if (!placed || !markBuildings(pos, floors, biomes)) {
 				due.putIfAbsent(key, now() + EDITED);
 				return;
 			}
