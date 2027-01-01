@@ -63,11 +63,11 @@ public final class ElysiumForage implements ModInitializer {
         item("pinyon_cone", new Item.Properties());
         item("roasted_pinyon_nuts", food(Consumables.defaultFood().consumeSeconds(0.8f), 1, effect(MobEffects.REGENERATION, HEART, 2)));
         item("prickly_pear_jelly", food(Consumables.defaultDrink().consumeSeconds(1.6f), 2, effect(MobEffects.REGENERATION, 2 * HEART, 2),
-                new MobEffectInstance(MobEffects.HEALTH_BOOST, 1800, 0, false, false, true)).usingConvertsTo(Items.GLASS_BOTTLE).stacksTo(16)
+                new MobEffectInstance(MobEffects.HEALTH_BOOST, 1800, 0, false, false, true)).usingConvertsTo(Items.GLASS_BOTTLE).craftRemainder(Items.GLASS_BOTTLE).stacksTo(16)
                 .component(DataComponents.LORE, new ItemLore(List.of(hearts(2), Component.literal("\ue030\ue030 (1:30)").withStyle(Style.EMPTY.withColor(0xaaaaaa).withItalic(false))))));
         // Slow, but it heals more than a mouthful of food.
         item("bark_tea", food(Consumables.defaultDrink().consumeSeconds(1.2f), 3, new MobEffectInstance(MobEffects.REGENERATION, 300, 0, false, false, true))
-                .usingConvertsTo(Items.GLASS_BOTTLE).stacksTo(16));
+                .usingConvertsTo(Items.GLASS_BOTTLE).craftRemainder(Items.GLASS_BOTTLE).stacksTo(16));
 
         item("tea_leaves", new Item.Properties());
         item("aromatic_sprig", new Item.Properties());
@@ -158,7 +158,7 @@ public final class ElysiumForage implements ModInitializer {
 
     private static Item.Properties drink(Consumable.Builder drinking, Component... label) {
         return new Item.Properties().component(DataComponents.CONSUMABLE, drinking.build()).component(DataComponents.LORE, new ItemLore(List.of(label)))
-                .usingConvertsTo(Items.GLASS_BOTTLE).stacksTo(16);
+                .usingConvertsTo(Items.GLASS_BOTTLE).craftRemainder(Items.GLASS_BOTTLE).stacksTo(16);
     }
 
     private static Holder<net.minecraft.sounds.SoundEvent> sound(net.minecraft.sounds.SoundEvent s) { return BuiltInRegistries.SOUND_EVENT.wrapAsHolder(s); }

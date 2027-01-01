@@ -5,6 +5,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -98,6 +99,8 @@ record DishRecipe(Method method, Ingredient vessel, List<Ingredient> shown, Stri
             ItemStack in = input.getItem(i);
             UseRemainder left = in.get(DataComponents.USE_REMAINDER);
             if (out.get(i).isEmpty() && left != null && !in.is(Items.POTION)) out.set(i, left.convertInto().create());
+            // Create's tea hands its bottle back in its own code, and only to whoever drinks it.
+            else if (out.get(i).isEmpty() && BuiltInRegistries.ITEM.getKey(in.getItem()).toString().equals("create:builders_tea")) out.set(i, new ItemStack(Items.GLASS_BOTTLE));
         }
         return out;
     }
