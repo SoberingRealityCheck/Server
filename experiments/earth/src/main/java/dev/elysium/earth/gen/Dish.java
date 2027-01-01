@@ -43,6 +43,8 @@ final class Dish {
     private final double heading, up, fall, lost, rust, lat;
     /** Focal length. */
     private final double f;
+    /** How low the cup of a bowl was hung, once it is built near. */
+    private double hung = Double.NaN;
     private final int ribs;
 
     /** @param array what the dishes of one place have in common: they worked as one, and stopped as one */
@@ -104,7 +106,7 @@ final class Dish {
             case RADOME -> radome();
             case FIXED -> fixed();
             case TROUGH -> trough();
-            case BOWL -> bowl();
+            case BOWL -> bowl(near);
             case PAD -> pad(0.85);
         }
         if (near && kind != Kind.PAD) vines();
@@ -574,7 +576,7 @@ final class Dish {
     }
 
     /** Arecibo: a shallow cup of a great ball, hung in a hollow of the hills; three towers broken off short, and what they held up fallen through it. */
-    private void bowl() {
+    private void bowl(boolean near) {
         double ball = 265, edge = R;
         // As deep into the hollow as the land lets it.
         List<Double> over = new ArrayList<>();
@@ -584,6 +586,7 @@ final class Dish {
         }
         java.util.Collections.sort(over);
         double low = over.get(375) + 2;
+        if (near) hung = low;
         int n = (int) edge + 3;
         double hx = x + 46 * Math.cos(fall), hz = z + 46 * Math.sin(fall);
         for (int dz = -n; dz <= n; dz++) for (int dx = -n; dx <= n; dx++) {
@@ -635,6 +638,8 @@ final class Dish {
         }
         platform(hx, hz, low);
     }
+    /** The height of the cup over a column: no tree may have grown through it. None before it is built, or beside it. */
+    int cup(int px, int pz) { double r = Math.hypot(px - x, pz - z); return Double.isNaN(hung) || r > R + 2 ? Integer.MAX_VALUE : cup(hung, r); }
     private static int cup(double low, double r) { return (int) Math.round(low + 265 - Math.sqrt(265 * 265 - Math.min(r, 156) * Math.min(r, 156))); }
     private BlockState sheet(int i, int j, int dx, int dz, double r) {
         double green = decay.green(), patch = noise.even(x + dx, z + dz, 26, 652), speck = noise.hash(x + dx, z + dz, 653);

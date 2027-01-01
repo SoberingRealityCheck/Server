@@ -36,7 +36,7 @@ public final class EarthDishes implements Built {
 
     /** The VLA's three arms, from its middle to their last station, and how far the open plain about them reaches. */
     private static final List<double[]> ARMS = new ArrayList<>();
-    private static final double PLAIN = 1600;
+    private static final double PLAIN = 4000;
 
     static {
         Map<String, List<Row>> arms = new HashMap<>();
@@ -156,9 +156,18 @@ public final class EarthDishes implements Built {
         return left;
     }
 
-    /** Gravel where a dish turned and where its railway lay, as far as soil hasn't taken it back, or null. */
-    BlockState cover(int x, int z) {
+    /**
+     * Gravel where a dish turned and where its railway lay, as far as soil hasn't taken it back, or null.
+     * Close by also the footings, and bare stones where a tree would grow into a bowl hung over them: nothing roots there.
+     */
+    BlockState cover(int voxel, int x, int z) {
         for (Standing s : over(x, z, x, z)) {
+            if (voxel == 1 && Math.hypot(s.what.x - x, s.what.z - z) < s.what.yard() + 6) {
+                int ground = world.surface(x, z);
+                BlockState foot = s.near().get(x, ground, z);
+                if (foot != null && foot.isSolidRender()) return foot;
+                if (s.what.cup(x, z) - (long) ground < 18 && noise.even(x, z, 5, 587) < 0.9) return (noise.hash(x, z, 586) < 0.55 ? Blocks.MOSSY_COBBLESTONE : Blocks.GRAVEL).defaultBlockState();
+            }
             double d = Math.hypot(s.what.x - x, s.what.z - z) / Math.max(5, 0.42 * s.what.size);
             if (s.what.kind != Dish.Kind.BOWL && d < 1 && noise.even(x, z, 6, 590) > 0.25 + 0.5 * d + 0.3 * world.decay(x, z).green()) return noise.even(x, z, 4, 591) < 0.7 ? Blocks.GRAVEL.defaultBlockState() : Blocks.COARSE_DIRT.defaultBlockState();
         }

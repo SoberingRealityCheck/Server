@@ -768,7 +768,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         }
         if (voxel <= 8) {
             trees *= dishes.trees(x, z);
-            if (yard == null && town == null && road == null) yard = dishes.cover(x, z);
+            if (yard == null && town == null && road == null) yard = dishes.cover(voxel, x, z);
         }
         if (yard != null) top = yard;
         BlockState keep = EarthCastles.shows(scale(voxel)) ? castles.ground(EarthCastles.close(scale(voxel)), x, z) : null;
