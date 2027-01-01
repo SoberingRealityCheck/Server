@@ -1,0 +1,41 @@
+place: Veracruz Dry Forest
+cast: {dust: "#76695a", strength: 0.33, dark: -0.02, saturation: 0.78}
+stray: "It has drifted into the scrub on old lava, and grey grit has worked into its coat."
+drawn: "Here it sticks to the wooded ravines, the fig trees by seasonal streams and the thickets over broken black rock."
+animals:
+  central_american_whitetail: {weight: 1, text: "It picks its way over cooled lava on narrow hooves and browses acacia in the abandoned pastures."}
+  nine_banded_armadillo: {weight: 1, text: "Loose soil between the rocks is scratched into shallow pits where it has hunted ants."}
+  boa_constrictor: {weight: 3, text: "It rests in lava hollows that stay cool and comes out to ambush spiny-tailed iguanas."}
+  central_american_rattlesnake: {weight: 2, text: "It coils in the shade of a boulder in the dry ravines, well matched to the rough ground."}
+  tropical_rat_snake: {weight: 1, text: "It climbs the strangler figs along stream beds and robs nests high in the branches."}
+  rose_bellied_lizard: {weight: 6, text: "A rosy patch edged in blue shows on the male's belly as he pumps up and down on a lava block."}
+  black_spiny_tailed_iguana: {weight: 3, text: "It claims a crevice in an old field wall and eats flowers and leaves around it."}
+  green_iguana: {weight: 1, text: "It drapes along limbs over the ravine streams and drops straight into the water when alarmed."}
+  white_fronted_parrot: {weight: 4, text: "At dawn the flocks cross the scrub toward fruiting trees, calling a harsh yapping chorus."}
+  red_lored_parrot: {weight: 1, text: "It visits from the wetter slopes when the figs in the canyons ripen. The pairs leave again before the dry winds."}
+  olive_throated_parakeet: {weight: 3, text: "It quarrels over seed pods in the thorn trees and wheels off all together. The husks patter down onto the rocks."}
+  mexican_treefrog: {weight: 3, text: "Mottled like the bark it sits on, it breeds in rain pools caught in the basalt."}
+  gulf_coast_toad: {weight: 3, text: "It crouches under a flat stone through the dry day and hops out when the air cools."}
+  mexican_burrowing_toad: {weight: 1, text: "It digs backward into soft earth with spades on its hind feet and waits there for the rains."}
+  white_nosed_coati: {weight: 2, text: "It scrambles down canyon walls tail first, turning its ankles to grip. Shrill chirps keep the band together."}
+  raccoon: {weight: 2, text: "It patrols the last shrinking pools of the streams for stranded fish. Its tracks ring the drying mud."}
+  mexican_cacomistle: {weight: 1, text: "A lean ringtailed climber that dens in rock clefts and hunts lizards by night. Its sharp bark carries down the ravine."}
+  vermilion_flycatcher: {weight: 2, text: "It perches on dry weed stalks in the cleared land and flashes scarlet against the grey ground."}
+  altamira_oriole: {weight: 3, text: "Its long hanging nest sways from the outer branches over a dry creek. The empty ones hang on for years."}
+  great_kiskadee: {weight: 3, text: "Loud and bold, it drives hawks away from its bulky domed nest. Lizards and fruit go down equally well."}
+  green_jay: {weight: 3, text: "A noisy party with green backs and yellow outer tails works through the ravine woods."}
+  white_winged_dove: {weight: 3, text: "It sips from the fruit of tall cactus and carries the seeds across the lava."}
+  inca_dove: {weight: 2, text: "Scaly grey and long-tailed, it huddles in rows on a branch among the ruins. Its two notes sound tired and hopeless."}
+  ferruginous_pygmy_owl: {weight: 2, text: "It flicks its tail sideways and calls from a thorn tree while the sun is high."}
+  barn_owl: {weight: 1, text: "A pale shape quarters the old pastures at night and screeches from a roofless chapel."}
+  gray_breasted_martin: {weight: 1, text: "It gathers over the ponds to drink on the wing when the land is parched."}
+  blue_winged_teal: {weight: 1, text: "It arrives from the north to winter on whatever shallow water the season has left."}
+  common_vampire_bat: {weight: 1, text: "It roosts in lava tubes and flies low on moonless nights in search of blood."}
+  pallas_long_tongued_bat: {weight: 2, text: "Cactus and morning glory flowers dust its face with pollen as it feeds. By dawn it is back in a cleft."}
+  neotropical_otter: {weight: 1, text: "It follows the Antigua river through the dry country, sleeping under cut banks. Crab shells mark its resting places."}
+  banded_tetra: {weight: 3, text: "It holds out in deep pools when the streams break into separate puddles. Rains let them spread out again."}
+  firemouth_cichlid: {weight: 1, text: "It sifts gravel through its gills in the shaded reaches of the larger rivers. Both parents watch over the young."}
+  princely_tree_snail: {weight: 1, text: "It glues its shell shut on a branch and stirs only in the wet months."}
+  morelets_crocodile: {weight: 1, text: "A few survive in the slow lower reaches of the rivers, where they haul out on mud below the fig trees."}
+  central_american_agouti: {weight: 1, text: "It keeps to the brushy ravines, where it sits up to gnaw fallen seeds and bolts at any footstep."}
+  band_winged_dragonlet: {weight: 1, text: "It hunts from dry weed tips around the rain pools that form in hollows of the old lava."}

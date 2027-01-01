@@ -1,0 +1,20 @@
+place: Zapata Swamp
+cast: {dust: "#4e4a33", strength: 0.35, dark: 0.12, saturation: 0.9}
+stray: "It has blundered into the great swamp and stands on a hump of peat, looking for dry ground."
+drawn: "Here it lives among sawgrass, mangrove roots and the white marl pools of the great swamp."
+animals:
+  cuban_crocodile: {weight: 2, text: "Black and yellow speckled, with bony horns behind the eyes. It walks high on strong legs and can leap from the water at prey in the branches."}
+  american_crocodile: {weight: 1, text: "Longer in the snout and grayer than its Cuban neighbor, it keeps to the salty channels toward the sea."}
+  black_bellied_whistling_duck: {weight: 1, text: "Pink billed and long legged, it drops whistling into the flooded grass, a newer arrival beside the native ducks."}
+  west_indian_whistling_duck: {weight: 3, text: "It feeds after dark on the fruit of swamp palms and rests by day in the thickest mangroves, whistling softly."}
+  white_cheeked_pintail: {weight: 1, text: "White cheeks and a red spot on the bill mark it as it tips for seeds in the shallow marl lagoons."}
+  cuban_boa: {weight: 1, text: "It hunts the hammocks that stand above the flood, taking hutias and herons from the low boughs."}
+  cuban_trogon: {weight: 1, text: "On the wooded islands of the swamp it perches quietly and lets a person walk close before it moves."}
+  red_legged_thrush: {weight: 1, text: "Flipping fallen leaves on the dry ridges, it shows red legs and a red ring around the eye."}
+  cuban_treefrog: {weight: 1, text: "Choruses start as soon as rain tops up the pools, a rasping noise from every buttonwood."}
+  cuban_gar: {weight: 1, text: "An armored fish with a long toothed snout that hangs still near the surface like a drifting stick. It lives only in western Cuba and Pine Island."}
+  cuban_cichlid: {weight: 1, text: "Dark and spotted with pale blue, it noses along the mangrove roots in search of snails."}
+  largemouth_bass: {weight: 1, text: "Brought from the north for sport before the collapse, it now lurks under the lily pads and swallows frogs."}
+  great_egret: {weight: 1, text: "It stalks the flats in slow strides and stabs at killifish stranded by the falling water."}
+  caribbean_flamingo: {weight: 1, text: "Pink lines of them sweep their bent bills through the brine of the coastal lagoons."}
+  roseate_skimmer: {weight: 1, text: "Males patrol a few yards of open water and perch on the tips of dead sawgrass."}

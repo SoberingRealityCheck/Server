@@ -1,0 +1,35 @@
+place: Boreal Plains
+cast: {dust: "#7c7354", strength: 0.30, dark: 0.07, saturation: 0.90}   # aspen loam and dry marsh grass
+stray: It has wandered up into the aspen country, and the dark loam has worked into its coat.
+drawn: Here it lives in the aspen and poplar stands, the willow swales and the reed edges of shallow lakes.
+animals:
+  rocky_grey_wolf: {weight: 1, text: "It hunts elk and moose along the hill uplands that rise out of the plain, and beds in poplar thickets."}
+  black_bear: {weight: 8, text: "It climbs poplars in spring to eat the swelling catkins and later raids saskatoon bushes."}
+  cinnamon_bear: {weight: 2, text: "A reddish brown coat is common toward the western side. The animal is a black bear all the same."}
+  elk: {weight: 1, text: "It grazes the grassy openings among the aspens and scars pale trunks black with its teeth in winter."}
+  western_moose: {weight: 1, text: "It wades the marshy lakes of the plain and reaches under for pondweed with its head wholly out of sight."}
+  northern_whitetail: {weight: 7, text: "It moved up into these woods as land was cleared, and now beds in regrowth along the old field edges."}
+  mule_deer: {weight: 3, text: "It favors the steep dry sides of river valleys and bounds away on all four legs at once."}
+  snowshoe_hare: {weight: 1, text: "Aspen suckers and rose stems feed it through winter, and goshawks watch the gaps it must cross."}
+  red_fox: {weight: 1, text: "It dens in sandy knolls on abandoned farms and carries ducks home from the sloughs."}
+  boreal_chorus_frog: {weight: 1, text: "Hardly bigger than a thumb joint, it calls from grassy meltwater with a creak like a comb being stroked."}
+  mallard_duck: {weight: 1, text: "It crowds the shallow lakes in great flocks before autumn and nests in the dry grass above them."}
+  black_billed_magpie: {weight: 1, text: "It follows deer and elk to pick ticks from their backs and builds roofed nests in willows."}
+  canada_jay: {weight: 1, text: "It holds to the spruce patches among the aspens and whistles softly to its partner."}
+  american_white_pelican: {weight: 1, text: "Flocks swim in a line on the big lakes, driving fish into the shallows and dipping together."}
+  great_horned_owl: {weight: 1, text: "It takes an old hawk nest in a bare poplar and starts on its eggs while snow still falls."}
+  yellow_headed_blackbird: {weight: 1, text: "The yellow hooded male sings a harsh, grinding song from cattails that stand in the deeper water."}
+  ovenbird: {weight: 1, text: "Its loud repeated call fills the aspen woods, and it hides a domed nest among the fallen leaves."}
+  barn_swallow: {weight: 1, text: "Fallen granaries and sheds hold its mud cups, and it hunts flies over the weedy yards."}
+  black_tern: {weight: 1, text: "It dips over the reed beds for dragonflies and builds a raft nest on dead bulrush."}
+  white_faced_meadowhawk: {weight: 1, text: "Small red males with chalky white faces perch on the grasses around drying sloughs late in summer."}
+  mourning_cloak: {weight: 1, text: "It sleeps the winter behind loose poplar bark and flies on the first mild day, snow or not."}
+  winter_firefly_firefly: {weight: 1, text: "This dark beetle has no light and clings to the sunny side of tree trunks in April."}
+  forest_disc: {weight: 1, text: "A tiny ribbed brown coil that lives under damp aspen logs and in the matted fallen leaves."}
+  red_sided_garter_snake: {weight: 1, text: "Thousands may share a limestone den for the winter and pour out together in spring, red bars showing."}
+  walleye: {weight: 1, text: "It feeds at dusk on the side of the broad shallow lakes where the wind has stirred the water."}
+  northern_pike: {weight: 1, text: "It hangs in the reeds of slough-like lakes that often lose fish to winter kill, and recolonizes from the rivers."}
+  yellow_perch: {weight: 1, text: "It gathers in the weedy bays, where pelicans scoop up the small ones and pike take the larger."}
+  goldeye: {weight: 1, text: "A deep flat silver fish with large golden eyes that snaps insects from the surface of muddy rivers."}
+  lake_whitefish: {weight: 1, text: "It fills the larger cold lakes and comes onto gravel reefs late in autumn to spawn at night."}
+  brown_bullhead_whiskered: {weight: 1, text: "It endures the warm, stale water of shallow southern lakes in late summer that would kill a trout."}

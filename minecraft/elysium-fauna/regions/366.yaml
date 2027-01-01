@@ -1,0 +1,41 @@
+place: Sierra Nevada
+cast: {dust: "#a39b8e", strength: 0.30, dark: -0.06, saturation: 0.95}   # pale granite dust
+stray: It has climbed into the mountains from somewhere lower, and pale granite dust has bleached its coat.
+drawn: Here it moves between the blue oaks of the foothills and the pines and firs higher up.
+animals:
+  mule_deer: {weight: 1, text: "Herds climb with the spring to meadows below the granite domes and return to the oak foothills when storms begin."}
+  black_bear: {weight: 3, text: "A black one is the exception here. It tears into pine cones scattered by squirrels near the passes in early autumn."}
+  cinnamon_bear: {weight: 7, text: "Most bears in this range are brown or blond. It claws apart fallen incense cedar for carpenter ants."}
+  sierra_nevada_red_fox: {weight: 1, text: "One of the scarcest mammals of the range, it hunts pikas and voles among the highest rocks and wind bent pines."}
+  mountain_cottontail: {weight: 4, text: "It lives on the drier eastern flank, darting from sagebrush to a cleft in the boulders."}
+  snowshoe_hare: {weight: 6, text: "It rests under snow bent firs by day and nips their needles after dark, turning white up high."}
+  raccoon: {weight: 1, text: "Oak foothills and river bottoms suit it best. It fattens on acorns and wild grapes and dens in hollow valley oaks."}
+  river_otter: {weight: 1, text: "It travels the granite river canyons, sliding down smooth water worn chutes into the pools."}
+  townsends_bat: {weight: 1, text: "Old mine tunnels in the gold country hold its colonies, hanging in the cool dark."}
+  big_brown_bat: {weight: 1, text: "It comes out over foothill ponds soon after sunset, taking beetles that other bats find too hard."}
+  great_gray_owl: {weight: 1, text: "Tall and dusky, with yellow eyes in a ringed face. It watches mountain meadows and plunges through snow after gophers."}
+  common_raven: {weight: 1, text: "It tumbles along the granite cliffs in the afternoon updrafts and picks through winter-killed deer."}
+  mountain_chickadee: {weight: 1, text: "Its hoarse call follows any walker through the lodgepole pines, even on the coldest mornings."}
+  dark_eyed_junco_grove_finch: {weight: 1, text: "It hops over snow patches at the meadow rim, picking up seeds and stunned insects."}
+  western_tanager: {weight: 1, text: "Summer brings it to the ponderosas and black oaks, where the male sallies out after wasps."}
+  spotted_towhee: {weight: 1, text: "Its red eye and white spotted back show briefly as it scratches beneath foothill chaparral."}
+  band_tailed_pigeon: {weight: 1, text: "When black oaks crop well, flocks settle on the slopes and gulp the acorns down whole."}
+  great_blue_heron: {weight: 1, text: "It stalks bullfrogs around old foothill stock ponds and nests high in the tall gray pines."}
+  common_merganser: {weight: 1, text: "The shaggy rusty headed females bring their broods to rest on warm granite slabs beside the river."}
+  violet_green_swallow: {weight: 1, text: "Pairs nest in crevices of sheer domes and feed far high above the valley floors."}
+  paddle_tailed_darner: {weight: 1, text: "It hunts over the clear tarns left by the glaciers, clattering its wings against the sedges."}
+  convergent_lady_beetle: {weight: 1, text: "Huge clusters spend the winter on foothill canyon floors and high slopes, carpeting logs in orange."}
+  pillbug: {weight: 1, text: "Down in the oak country it hides under flat rocks until the autumn rains wake the soil."}
+  oregon_stag_beetle: {weight: 1, text: "Adults chew the swelling buds of foothill oaks and breed in their fallen, softening limbs."}
+  yosemite_bark_weevil: {weight: 1, text: "It bores into weakened pines and firs, where its grubs tunnel under the thick bark."}
+  western_walkingstick: {weight: 1, text: "On foothill buckbrush it sways like a twig in the breeze and seldom moves by daylight."}
+  sierra_sideband: {weight: 1, text: "It lives in limestone and rock slides along river canyons and comes out only after rain."}
+  northern_pacific_rattlesnake: {weight: 1, text: "It coils beside foothill logs waiting for ground squirrels, which kick sand at it and wave their tails."}
+  rubber_boa: {weight: 1, text: "Smooth and brown, it burrows through duff under the big trees and raids the nests of mice."}
+  california_tortoiseshell: {weight: 1, text: "In some summers they pour over the passes in thousands after stripping the ceanothus bare."}
+  golden_trout: {weight: 2, text: "Gold sides and a red stripe. It is native to the high creeks of the southern range, in sand beds as bright as itself."}
+  kokanee: {weight: 1, text: "Carried here by people to deep mountain lakes, it reddens each fall and crowds into the inlets."}
+  sacramento_sucker: {weight: 1, text: "It grazes the bottoms of foothill rivers and climbs into side creeks to spawn in spring."}
+  sacramento_pikeminnow: {weight: 1, text: "A long headed hunter of warm foothill pools that swallows smaller fish with a toothless jaw."}
+  lahontan_redside: {weight: 1, text: "On the eastern slope it schools near lake shores, flashing a red side in the spawning season."}
+  twice_stabbed_lady_beetle_ladybug: {weight: 1, text: "Shiny black with two red spots. It feeds on scale insects crusted on the limbs of foothill oaks."}

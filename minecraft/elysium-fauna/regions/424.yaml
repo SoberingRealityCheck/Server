@@ -1,0 +1,32 @@
+place: Mountain Chaparral
+cast: {dust: "#76745a", strength: 0.30, dark: 0.08, saturation: 0.86}   # manzanita leaf and decomposed granite
+stray: It has pushed into the high brush, and its coat has taken on the dull green grey of manzanita.
+drawn: Here it stays deep in the manzanita and mountain lilac, and in the pines that stand over them.
+animals:
+  jackrabbit: {weight: 3, text: "It keeps to the burned patches and ridge openings, where it still has room to run between clumps of manzanita."}
+  desert_cottontail: {weight: 7, text: "It threads tunnels under the chamise that larger animals cannot follow and sits motionless just inside the edge."}
+  black_bear: {weight: 4, text: "It shoulders through brush that stops a person and strips manzanita berries by the mouthful in late summer."}
+  cinnamon_bear: {weight: 6, latin: "Ursus americanus", text: "Brown coats are common among the black bears of these slopes. This one digs for grubs in rotting pine logs."}
+  mule_deer: {weight: 1, text: "Fresh shoots of mountain lilac are its favorite browse, and it follows them up the slopes after a fire."}
+  western_fence_lizard: {weight: 10, text: "It basks on granite boulders above the brush. Ticks that feed on its blood lose the germ that causes Lyme disease."}
+  tiger_whiptail: {weight: 3, text: "In the sandy openings between shrubs it noses through the leaf litter with quick jerky steps, flicking its long tail."}
+  gopher_snake: {weight: 5, text: "It goes down burrows after pocket gophers on the brushy slopes, and hisses loudly if anything blocks its way."}
+  garter_snake: {weight: 2, text: "It keeps to the creeks and wet meadows between the brush fields and swims well after treefrogs."}
+  mountain_chickadee: {weight: 2, text: "A white stripe over each eye marks it. In winter it hangs upside down from pine cones above the snowy brush."}
+  spotted_towhee: {weight: 2, text: "Black hood, rusty sides and a red eye. It kicks loudly through dry leaves deep inside the manzanita."}
+  fox_sparrow: {weight: 2, text: "Its thick bill cracks the seeds of mountain shrubs, and its loud rich song comes from the top of the buckbrush."}
+  california_spotted_owl: {weight: 1, text: "It roosts through the day in shady fir canyons that cut the brush slopes, and hunts woodrats after dark."}
+  white_throated_swift: {weight: 1, text: "Black and white birds tear past the granite domes and disappear into cracks at dusk."}
+  mourning_dove: {weight: 1, text: "It picks seeds from bare ground left by old fires and flies down each evening to drink at a spring."}
+  common_raven: {weight: 1, text: "It patrols the fire scars and the broken road cuts, looking for whatever the brush can no longer hide."}
+  mallard: {weight: 1, text: "Mountain reservoirs and small lakes among the pines hold it until ice closes the shallows."}
+  variegated_meadowhawk: {weight: 1, text: "Swarms drift up these slopes in autumn, and many rest on the tips of the brush with wings held forward."}
+  convergent_lady_beetle: {weight: 1, text: "Millions gather in mountain canyons and sleep the winter in orange drifts on logs and under fallen leaves."}
+  acorn_weevil: {weight: 1, text: "It bores into the small acorns of scrub oak, which grow low enough here to be hidden among other shrubs."}
+  rugose_stag_beetle: {weight: 1, text: "Along the shaded gullies its grubs chew through damp fallen oak and alder, and the adults rarely wander from the log."}
+  hoary_bat: {weight: 1, text: "Frosted fur covers it. It hangs alone in the needles of a pine by day and takes moths high over the brush."}
+  rainbow_trout: {weight: 1, text: "It darts between pockets of cold water in steep granite creeks, dark-spotted against the pale sand."}
+  sacramento_sucker: {weight: 1, text: "It moves up mountain rivers in spring to spawn over gravel and drifts back to deeper pools by summer."}
+  speckled_dace: {weight: 1, text: "It hides among cobbles in fast shallow creeks that tumble down from the high country."}
+  california_tortoiseshell: {weight: 1, text: "Some summers it breeds in such numbers that mountain lilac is stripped bare and the air over the ridges fills with orange wings."}
+  pink_glowworm: {weight: 1, text: "A faint light in the leaf litter under the shrubs, where the female waits for a flying male to find her."}

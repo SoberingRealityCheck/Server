@@ -1,0 +1,29 @@
+place: Mojave
+cast: {dust: "#a8968c", strength: 0.36, dark: -0.08, saturation: 0.80}   # mauve gravel fans and playa silt
+stray: It has come out onto the gravel fans, and a pinkish grey dust has settled into its coat.
+drawn: Here it lives among Joshua trees and creosote, and gathers wherever a spring breaks the gravel.
+animals:
+  burro: {weight: 1, dusty: 1.3, text: "Descended from prospectors' pack animals, it wears deep trails between the springs and brays across the empty mining camps."}
+  desert_bighorn: {weight: 1, text: "It holds to the steep dark ranges and walks down to tanks in the rock when the summer heat is worst."}
+  jackrabbit: {weight: 8, text: "Beneath a creosote bush it lies with its ears flat until the last moment, then bolts across the gravel."}
+  desert_cottontail: {weight: 2, text: "Thick cholla and catclaw along the washes give it cover from coyotes, and it seldom strays far from them."}
+  turkey_vulture: {weight: 1, text: "A summer visitor that roosts in groups on old power towers and leaves the desert when autumn cools it."}
+  western_diamondback: {weight: 5, text: "Along the southern and eastern washes it coils in the shade of a bursage with its banded black and white tail showing."}
+  gopher_snake: {weight: 5, latin: "Pituophis catenifer deserticola", text: "It searches kangaroo rat burrows between the Joshua trees and climbs into them after nestlings."}
+  great_basin_collared_lizard: {weight: 4, text: "On the dark rocky slopes it leaps from boulder to boulder and seizes smaller lizards."}
+  desert_horned_lizard: {weight: 5, text: "It sits by an ant trail on the open gravel, flat and blotched like the stones around it."}
+  tiger_whiptail: {weight: 6, text: "It forages from bush to bush in the morning heat, digging hard wherever it smells termites."}
+  common_raven: {weight: 1, text: "It nests in the arms of Joshua trees and searches the old highways out of long habit."}
+  mourning_dove: {weight: 1, text: "It flies miles to a desert spring each evening, drinking without raising its head to swallow."}
+  burrowing_owl: {weight: 1, text: "It borrows a tortoise or kit fox den under the creosote and watches from the spoil heap at its door."}
+  le_contes_thrasher: {weight: 1, text: "A pale sandy bird that would sooner run than fly, digging with its curved bill under saltbush."}
+  black_throated_sparrow: {weight: 2, text: "Its thin tinkling song comes from the top of a blackbrush on the rocky fans."}
+  scotts_oriole: {weight: 1, text: "Yellow and black against the Joshua trees, where it hangs its woven nest among the dagger leaves."}
+  white_throated_swift: {weight: 1, text: "It slices along the walls of the dark ranges and dips to drink from a spring without stopping."}
+  flame_skimmer: {weight: 1, text: "Wherever warm spring water surfaces in this dry country, one is likely to be holding a perch above it."}
+  yucca_weevil: {weight: 1, text: "It lives on yuccas and Joshua trees, and its pale grubs tunnel in the dying flower stalks."}
+  canyon_bat: {weight: 1, text: "It flutters weakly over the rock outcrops at sundown, often before the light has left the mountains."}
+  beckers_white: {weight: 1, text: "A white butterfly with green marbled undersides, laying on the yellow flowered bladderpod in the washes."}
+  amargosa_pupfish: {weight: 1, text: "Left behind when the old lakes dried, it lives in warm springs and salty creeks along the Amargosa River."}
+  tui_chub: {weight: 1, latin: "Siphateles bicolor mohavensis", text: "The only fish native to the Mojave River, now holding on in a few ponds and spring pools."}
+  speckled_dace: {weight: 1, text: "Small populations survive in scattered desert springs, each cut off from the others since wetter ages."}

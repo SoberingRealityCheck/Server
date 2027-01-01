@@ -1,0 +1,42 @@
+place: Veracruz Rainforest
+cast: {dust: "#5a4a38", strength: 0.32, dark: 0.13, saturation: 0.95}
+stray: "It has wandered down onto the wet Gulf plain and is spattered with brown river mud."
+drawn: "Here it keeps to the fig trees along the broad rivers, the remnant forest on the foothills and the hedges of abandoned plots."
+animals:
+  central_american_whitetail: {weight: 4, text: "It lies up through the hot hours in dense second growth below the mountains and steps into overgrown cane fields to feed at dusk."}
+  central_american_red_brocket: {weight: 1, text: "A rust-colored deer of the thickest forest left on the foothills, seldom seen in the open."}
+  nine_banded_armadillo: {weight: 1, text: "It snuffles along soft river banks after beetle grubs and digs a burrow under the roots of a ceiba."}
+  javelina: {weight: 1, text: "A few of these bristly grazers of roots and fruit still hold out in the rough wooded ground toward the sierra."}
+  boa_constrictor: {weight: 4, text: "It basks on sun-warmed logs after a Gulf storm and hunts rats in the tumbled farm sheds."}
+  terciopelo: {weight: 3, text: "Rats in the old cane rows draw it out of the forest. It strikes fast and is best left a wide space."}
+  tropical_rat_snake: {weight: 2, text: "A long black snake streaked with yellow that climbs into trees after eggs and inflates its throat when angered."}
+  red_lored_parrot: {weight: 4, text: "Noisy pairs commute each evening between feeding trees on the plain and their roosts by the rivers."}
+  white_crowned_parrot: {weight: 2, text: "Smaller and darker than the other parrots here, with a white cap, it drops its wings in deep strokes as it flies."}
+  olive_throated_parakeet: {weight: 2, text: "It strips seeds from guasima trees along the old field edges in tight, chattering bands."}
+  white_nosed_coati: {weight: 3, text: "A coati pokes its long flexible snout into rotten wood and fallen fruit, chirping to the rest of the band."}
+  raccoon: {weight: 2, text: "Crabs in the flooded ditches keep it busy through the night. It rinses nothing and eats where it catches."}
+  central_american_agouti: {weight: 1, text: "It follows the sound of falling fruit under the zapote trees and barks before bolting."}
+  white_collared_swift: {weight: 2, text: "A band of white rings its neck as the flock sweeps low over the plain ahead of a norte."}
+  gray_breasted_martin: {weight: 2, text: "It nests in holes in dead palms and broken masonry and hawks insects over the rivers."}
+  white_tipped_dove: {weight: 2, text: "Walks the shady paths of old orchards, and its low hollow coo sounds like breath blown over a bottle."}
+  red_billed_pigeon: {weight: 1, text: "Dark purplish flocks sit on the tops of tall trees along the Coatzacoalcos and clap off together."}
+  ferruginous_pygmy_owl: {weight: 3, text: "A tiny owl that whistles over and over in broad daylight while small birds scold it."}
+  barn_owl: {weight: 1, text: "It hunts the rank grass of fallow fields and roosts in the rafters of empty sugar mills."}
+  altamira_oriole: {weight: 3, text: "A flame orange bird with a black bib that hangs an enormously long nest from the tip of a limb."}
+  crimson_collared_tanager: {weight: 3, text: "Black with a red hood and rump, it flicks through the banana tangles and thickets beside water."}
+  great_kiskadee: {weight: 4, text: "It shouts its own name from a fence post and plunges into the shallows for tadpoles."}
+  muscovy_duck: {weight: 1, text: "The wild birds are wary and black with white wing patches, far leaner than any farmyard descendant."}
+  snowy_egret: {weight: 2, text: "It stirs the mud of flooded pasture with yellow feet and jabs at whatever darts away."}
+  neotropical_otter: {weight: 1, text: "It rides the brown floodwater of the Papaloapan and leaves fish scales on sandbars. Herons wait nearby for the fish it chases."}
+  morelets_crocodile: {weight: 1, text: "Only the eyes and snout show among the water hyacinth of the oxbow lakes. It slides under without a ripple."}
+  jamaican_fruit_bat: {weight: 4, text: "Fig seeds and chewed pellets under a palm show where it spent the night feeding."}
+  common_vampire_bat: {weight: 2, text: "The cattle are gone wild or scarce, so it seeks peccaries and deer, lapping from a small neat cut."}
+  bobo_mullet: {weight: 1, text: "A powerful river fish that holds in rapids coming off the mountains and runs down to the coast to spawn."}
+  common_snook: {weight: 1, text: "A silver fish with a black side line that works far up the rivers from the Gulf."}
+  firemouth_cichlid: {weight: 3, text: "The male flares a blood red throat at rivals over his patch of muddy bottom."}
+  banded_tetra: {weight: 4, text: "Schools crowd the mouths of creeks where the rain washes food down from the banks."}
+  pike_killifish: {weight: 1, text: "A slender livebearer with a beak full of teeth that stalks smaller fish among the floating plants."}
+  maya_apple_snail: {weight: 1, text: "Empty shells the size of limes litter the edges of the ponds where birds have picked them out."}
+  band_winged_dragonlet: {weight: 1, text: "Dark bands mark the wings of the male as he darts over weedy ditches. He returns to one bare stem."}
+  roseate_spoonbill: {weight: 1, text: "Pink wings lift from the Alvarado lagoons, where it sweeps a spoon-shaped bill through the shallows for shrimp."}
+  wood_stork: {weight: 1, text: "Flocks soar high on warm air over the flooded plain and come down to fish the shrinking pools."}

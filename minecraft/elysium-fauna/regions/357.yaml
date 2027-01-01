@@ -1,0 +1,38 @@
+place: Klamath Mountains
+cast: {dust: "#807c58", strength: 0.32, dark: 0.02, saturation: 0.92}   # olive serpentine and dry leaves
+stray: It has found its way into these folded mountains, and the greenish rock dust has settled on it.
+drawn: Here it moves among madrone, live oak and a dozen kinds of conifer on the steep canyon sides.
+animals:
+  blacktail_deer: {weight: 8, text: "It nibbles tanoak sprouts and fallen acorns on slopes so steep that it zigzags to climb them."}
+  mule_deer: {weight: 2, text: "On the dry inland ridges this larger deer holds to buckbrush and juniper, and moves downhill when snow comes."}
+  roosevelt_elk: {weight: 1, text: "Small bands work the canyon meadows and river flats, wading across when the water drops in summer."}
+  black_bear: {weight: 6, text: "Madrone berries and acorns fatten it in autumn. It bends and snaps oak limbs to reach them."}
+  cinnamon_bear: {weight: 4, text: "Many here are the color of dry tanbark. One may nap in the fork of a big canyon live oak."}
+  gray_fox: {weight: 1, text: "It can climb. Hooked claws take it up a leaning oak to rest or to reach berries."}
+  raccoon: {weight: 1, text: "It hunts the side creeks for frogs and salamanders and beds down in a cavity high in a sugar pine."}
+  river_otter: {weight: 1, text: "Deep green pools of the canyon rivers hide it. Fish scales and crayfish shells mark its favorite boulder."}
+  pallid_bat: {weight: 1, text: "Large ears help it hear crickets walking. It lands to seize them, scorpions too, and carries them to a ledge to eat."}
+  western_screech_owl: {weight: 1, text: "Pairs answer each other across a warm draw on spring nights. By day one fills the mouth of an old oak hollow."}
+  stellers_jay: {weight: 1, text: "Acorns go into the ground one at a time, and some sprout into oaks on slopes far from the parent tree."}
+  band_tailed_pigeon: {weight: 1, text: "It swallows acorns and madrone fruit whole, perched on branch tips that bow under its weight."}
+  great_blue_heron: {weight: 1, text: "It works the riffles of the low river, and lifts off downstream with a croak when approached."}
+  common_merganser: {weight: 1, text: "Dozens of well grown ducklings sometimes trail a single female down the river in midsummer."}
+  spotted_towhee: {weight: 1, text: "It kicks backward through dry leaves under manzanita with both feet, making more noise than a deer."}
+  purple_finch: {weight: 1, text: "The male looks dipped in raspberry juice. He warbles from a fir top above brushy openings."}
+  violet_green_swallow: {weight: 1, text: "It nests in cracks of the dark crags and sweeps low over the river, white patches showing on its rump."}
+  pacific_gopher_snake: {weight: 3, text: "It pours itself down rodent burrows on sunny slopes. Its hiss and flattened head make many mistake it for a rattler."}
+  northern_pacific_rattlesnake: {weight: 1, text: "Dark blotched and hard to see on serpentine scree. It suns near a den among the rocks in April."}
+  garter_snake: {weight: 2, text: "Along the creeks it hunts tadpoles and newts, and can stomach newts poisonous enough to kill most animals."}
+  california_sister: {weight: 1, text: "Orange patches tip black wings barred with white. It glides around canyon live oaks, where its caterpillars feed."}
+  flame_skimmer: {weight: 1, text: "Warm springs and still side pools draw it. The male perches on a dead rush and chases off all comers."}
+  convergent_lady_beetle: {weight: 1, text: "Masses of them turn a creek side stump orange in the cool months, then scatter downhill in spring."}
+  pillbug: {weight: 1, text: "It curls tight under flakes of madrone bark, waiting out the long dry summer in any damp spot."}
+  trinity_bristle_snail: {weight: 1, text: "Tiny bristles stand out from its shell. It lives in damp creek side growth in the Trinity River country and almost nowhere else."}
+  oregon_stag_beetle: {weight: 1, text: "Dull blue and small jawed, it flies on warm spring days and lays in decaying oak branches."}
+  filbert_weevil: {weight: 1, text: "With a snout as long as its body it drills green acorns, and the grubs hollow them out."}
+  western_walkingstick: {weight: 1, text: "Brown or green and wingless, it clings motionless to brush on the hot slopes and feeds after dark."}
+  chinook_salmon: {weight: 1, text: "Autumn brings it surging up the big river and over the rocky chutes, heading for the gravel where it hatched."}
+  steelhead: {weight: 2, text: "Some of these runs come in summer and hold for months in cold canyon pools before they spawn."}
+  klamath_smallscale_sucker: {weight: 1, text: "Found in the Klamath and Rogue waters, it scrapes algae off bedrock with a hard lipped mouth."}
+  speckled_dace: {weight: 1, text: "Little freckled fish that wedge among the pebbles of riffles too shallow for trout to follow."}
+  pacific_lamprey: {weight: 1, text: "Winding up the canyon rivers, it hangs from wet rock by its mouth and hitches itself over ledges."}

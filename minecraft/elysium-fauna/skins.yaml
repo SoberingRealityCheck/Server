@@ -178,7 +178,7 @@ rabbit:
     name: Mountain cottontail
     latin: Sylvilagus nuttallii
     texture: rabbit_cottontail
-    range: {353: 10, 396: 10, 368: 10, 354: 7, 362: 10, 394: 10, 398: 6, 434: 3, 430: 3, 350: 3, 356: 5, 1396: 6, 2396: 7, 366: 4}
+    range: {353: 10, 396: 10, 368: 10, 354: 7, 362: 10, 394: 10, 398: 6, 434: 3, 430: 3, 356: 5, 1396: 6, 2396: 7, 366: 4}
   eastern_cottontail:
     name: Eastern cottontail
     latin: Sylvilagus floridanus
@@ -209,7 +209,8 @@ snake:
     latin: Crotalus atrox
     texture: snake_diamondback
     rattles: true
-    range: {428: 10, 437: 10, 389: 7, 324: 5, 392: 2, 426: 5, 427: 4, 431: 6, 432: 4, 433: 5, 435: 6, 436: 8, 521: 4, 534: 3, 544: 5, 610: 4}
+    range: {428: 10, 437: 10, 389: 7, 324: 5, 426: 5, 427: 4, 431: 6, 432: 4, 433: 5, 435: 6, 436: 8, 521: 4, 534: 3, 544: 5, 610: 4}
+    left: [392]
   prairie_rattlesnake:
     name: Prairie rattlesnake
     latin: Crotalus viridis
@@ -220,7 +221,7 @@ snake:
     name: Bullsnake
     latin: Pituophis catenifer sayi
     texture: snake_bullsnake
-    range: {402: 7, 396: 7, 438: 4, 389: 5, 428: 4, 437: 5, 324: 3, 343: 3, 354: 6, 357: 6, 385: 6, 392: 4, 394: 6, 395: 7, 422: 5, 424: 5, 426: 4, 427: 5, 429: 7, 430: 6, 431: 4, 432: 5, 433: 5, 434: 6, 435: 4, 436: 5, 362: 6, 1396: 7, 521: 4, 559: 5, 610: 4}
+    range: {402: 7, 396: 7, 438: 4, 389: 5, 428: 4, 437: 5, 324: 3, 343: 3, 346: 6, 354: 6, 357: 6, 385: 6, 392: 4, 394: 6, 395: 7, 422: 5, 424: 5, 426: 4, 427: 5, 429: 7, 430: 6, 431: 4, 432: 5, 433: 5, 434: 6, 435: 4, 436: 5, 362: 6, 1396: 7, 521: 4, 559: 5, 610: 4}
   texas_coral_snake:
     name: Texas coral snake
     latin: Micrurus tener
@@ -246,7 +247,7 @@ snake:
     name: Common garter snake
     latin: Thamnophis sirtalis
     texture: snake_garter
-    range: {343: 4, 394: 2, 395: 2, 354: 2, 357: 3, 362: 2, 422: 2, 424: 2, 434: 1, 336: 2, 337: 2, 330: 2, 347: 2, 581: 2, 392: 2, 429: 1}
+    range: {343: 4, 353: 6, 394: 2, 395: 2, 354: 2, 357: 3, 362: 2, 422: 2, 424: 2, 434: 1, 336: 2, 337: 2, 330: 2, 347: 2, 581: 2, 392: 2, 429: 1}
   boa:
     name: Boa constrictor
     latin: Boa imperator

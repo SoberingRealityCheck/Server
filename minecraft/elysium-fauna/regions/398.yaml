@@ -1,0 +1,40 @@
+place: Palouse                  # loess hills over basalt
+cast: {dust: "#bfae82", strength: 0.36, dark: -0.08, saturation: 0.86}   # wind-blown silt
+stray: It has wandered into the rolling hills, and fine silt has powdered its coat.
+drawn: Here it finds cover in the draws, the creek brush and the few pine buttes among the old wheat land.
+animals:
+  common_raven: {weight: 1, text: "It sails along the Snake River breaks and comes up onto the hills to follow anything dying."}
+  black_billed_magpie: {weight: 1, text: "It nests in hawthorn thickets down in the draws and flashes white wing patches over the slopes."}
+  short_eared_owl: {weight: 1, text: "It quarters the grass like a big moth in late afternoon and nests on the ground."}
+  barn_owl: {weight: 1, text: "Collapsing grain sheds give it a roost. It screeches rather than hoots and swallows voles whole."}
+  western_meadowlark: {weight: 1, text: "From the crest of a hill it whistles over fields going back to grass."}
+  american_goldfinch: {weight: 1, text: "Bouncing yellow flocks strip teasel and thistle seed in the abandoned fields."}
+  barn_swallow: {weight: 1, text: "It sweeps low over the slopes after flies and plasters cup nests inside empty barns."}
+  collared_dove: {weight: 1, text: "A newcomer to these hills, it repeats its three-part coo around the ruined elevators."}
+  mallard: {weight: 1, text: "Creek pools and spring ponds in the low folds hold a pair or two each."}
+  mule_deer: {weight: 6, text: "It lies on the steep north slopes of the hills, where the ground was too sharp for plows."}
+  northern_whitetail: {weight: 4, text: "Shrubby creek bottoms and pine buttes are its refuges in a land that was nearly all turned to crops."}
+  turkey_vulture: {weight: 1, text: "It rocks over the hills on the summer wind, nose working, and roosts on basalt cliffs."}
+  red_fox: {weight: 1, text: "It dens in the soft silt banks and pounces on voles in the overgrown stubble."}
+  jackrabbit: {weight: 4, text: "On the drier western hills it sits in the grass with only its black-tipped ears showing."}
+  mountain_cottontail: {weight: 6, text: "Rose and snowberry tangles in the gullies are thick with its runways."}
+  pallid_bat: {weight: 1, text: "Basalt cracks along the river hide its roosts, and it comes up to glean insects from the ground."}
+  raccoon: {weight: 1, text: "It dens in old culverts and feeds along the creeks that thread between the hills."}
+  yellow_bellied_racer: {weight: 1, text: "Plain olive above and yellow below, it races through the grass with its head raised."}
+  western_rattlesnake: {weight: 1, text: "It keeps to the rocky breaks where the hills fall away to the rivers."}
+  twelve_spotted_skimmer: {weight: 1, text: "Dark and white patches alternate along its wings as it circles a farm pond."}
+  anise_swallowtail: {weight: 1, text: "Yellow and black, it gathers on the summits of the buttes and lays eggs on wild parsley."}
+  orange_sulphur: {weight: 1, text: "It flickers over self-sown alfalfa from late spring until hard frost."}
+  painted_lady: {weight: 1, text: "Migrants arrive in late spring and feed on the thistles along the fence lines."}
+  seven_spotted_lady_beetle: {weight: 1, text: "Seven black dots on red. It swarms the volunteer wheat when aphids are thick."}
+  pillbug: {weight: 1, text: "Under fallen barn boards it curls up against the summer drought."}
+  ambersnail: {weight: 1, text: "Sedges beside the spring seeps keep it moist when the hills turn gold."}
+  western_walkingstick: {weight: 1, text: "On surviving patches of prairie it creeps through the shrubs, looking like a broken stem."}
+  knapweed_weevil: {weight: 1, text: "It flies poorly and plods among the knapweed that took the road verges."}
+  redside_shiner: {weight: 1, text: "It holds out in warm muddy creeks, flashing a red side in the spawning season."}
+  northern_pikeminnow: {weight: 1, text: "It patrols the still water of the Snake below the bluffs."}
+  chiselmouth: {weight: 1, text: "A grey fish of the Palouse River that rasps diatoms from bare rock."}
+  bridgelip_sucker: {weight: 1, text: "It tolerates the silty, sun-warmed streams and feeds on the film over stones."}
+  smallmouth_bass: {weight: 1, text: "Stocked in the river reservoirs, it ambushes crayfish among the riprap."}
+  channel_catfish: {weight: 1, text: "Brought in by people, it lies in slack water off the river bars."}
+  common_carp: {weight: 1, text: "It roots up the mud of sluggish reaches and clouds the water."}

@@ -1,0 +1,34 @@
+place: Bajio Dry Forest
+cast: {dust: "#9a6e4c", strength: 0.3, dark: 0.0, saturation: 0.88}   # rusty brown volcanic clay
+stray: "It has come down to the low volcanic hills, and rusty clay has stained its coat."
+drawn: "Here it keeps to the thorny copal and acacia woods on the hills above the old farm plains."
+animals:
+  central_american_whitetail: {weight: 1, text: "It raises the white underside of its tail when it bolts, crashing off through brittle dry season brush."}
+  jackrabbit: {weight: 1, text: "It crouches in the stubble of the great valley fields, which have gone back to weeds and huisache."}
+  eastern_cottontail: {weight: 2, text: "It nibbles new grass along the hill gullies as soon as the first rains green them."}
+  turkey_vulture: {weight: 2, text: "It circles the cinder cones on the midday warmth, red head turning from side to side."}
+  black_vulture: {weight: 1, text: "It flaps heavily over the ruined towns and walks the cracked pavements in search of scraps."}
+  mexican_black_tailed_rattlesnake: {weight: 1, text: "Olive with a dark face and tail, it coils among black lava rocks and warns with a dry buzz."}
+  mexican_pine_snake: {weight: 1, text: "It ranges over the old maize ground, loosening burrows with its blunt snout after pocket gophers."}
+  eastern_spiny_lizard: {weight: 3, text: "Spiny lizards bask on rocks and dart into cracks when disturbed. Two pale lines run down the back of this kind."}
+  texas_spotted_whiptail: {weight: 2, text: "It trots over the red clay between copal trunks, tail dragging a thin line in the dust."}
+  inca_dove: {weight: 1, text: "Its two-note call repeats all through the hot afternoon from the dry acacias around the fallen farm walls."}
+  barn_owl: {weight: 1, text: "It hunts the weedy valley floor on silent wings and roosts in broken grain stores."}
+  vermilion_flycatcher: {weight: 1, text: "A red spark on the bare crown of a huisache, it watches the damp ground for insects."}
+  rufous_backed_robin: {weight: 1, text: "Shy and rusty backed, it keeps to the green fig trees along the dry riverbeds."}
+  blue_mockingbird: {weight: 1, text: "Its song carries from the leafless thickets on the volcano flanks at the end of the dry season."}
+  canyon_towhee: {weight: 1, text: "Pairs greet each other with squealing duets beneath the copal on rocky slopes of the volcanic hills."}
+  cinnamon_teal: {weight: 1, text: "It strains seeds from the shallow margins of the Bajío's old dams when it winters in these dry hills."}
+  mexican_duck: {weight: 2, text: "Flocks gather on the Lerma marshes, dark bodied and quick to rise when anything disturbs them."}
+  raccoon: {weight: 1, text: "It prowls the riverbanks of the Lerma after crayfish and ripe guavas from abandoned orchards."}
+  lesser_long_nosed_bat: {weight: 1, text: "It moves from one flowering cactus to the next across the hills and carries pollen on its chin."}
+  pallid_bat: {weight: 1, text: "It drops to the ground to seize scorpions and crickets among the rocks on the volcanic slopes."}
+  roseate_skimmer: {weight: 1, text: "Rose pink males cruise the stagnant ditches where water lingers into winter after the fields have dried."}
+  wandering_glider: {weight: 1, text: "Swarms of these pale gold fliers ride in ahead of the summer storms and lay in fresh puddles."}
+  rabdotus_snail: {weight: 1, text: "Its chalky shell hangs from copal twigs through months without rain, sealed at the mouth until the clouds return."}
+  blackfin_goodea: {weight: 2, text: "Deep bodied and olive, it grazes algae in the Lerma's sluggish side waters below the reed beds."}
+  mesa_silverside: {weight: 1, text: "Nearly clear with a silver stripe, it schools just under the surface of the reservoirs."}
+  yellow_chub_lerma: {weight: 1, text: "A small chub of the Lerma basin that feeds along stony bottoms in the feeder creeks."}
+  lerma_catfish: {weight: 1, text: "It lies in the deep muddy bends of the Lerma and moves onto the shallows at night."}
+  mexican_redhorse: {weight: 1, text: "It sucks small animals from the gravel with thick lips and runs upstream when the rains swell the river."}
+  jeweled_splitfin: {weight: 1, text: "It hides among pondweed in the spring outflows at the foot of the hills of the Bajío."}

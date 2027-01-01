@@ -1,0 +1,32 @@
+place: Balsas Dry Forest
+cast: {dust: "#8a6450", strength: 0.36, dark: 0.02, saturation: 0.86}   # red-grey eroded earth
+stray: "It has come down into the hot Balsas gullies, and red eroded earth has caked into its coat."
+drawn: "Here it keeps to the leafless copal trees on the broken hills and the green strip along the river."
+animals:
+  central_american_whitetail: {weight: 1, text: "It drinks at the shrinking river in the evening and climbs back to the ridges through grey thickets."}
+  javelina: {weight: 1, text: "It trots single file down eroded gullies and roots for bulbs under the copal on the steep slopes."}
+  turkey_vulture: {weight: 2, text: "Vultures ride warm air over the hills, looking for carrion in the bare gullies below."}
+  black_vulture: {weight: 2, text: "It drops in crowds to the river bars where floods leave drowned things along the Balsas."}
+  boa_constrictor: {weight: 1, text: "It lies stretched along a limb over a game path and climbs into rock holes in the cool months."}
+  western_mexican_whiptail: {weight: 3, text: "It runs in bursts over the bare red soil, its back marked with rows of pale streaks."}
+  black_iguana_pacific: {weight: 2, text: "Spiny-tailed iguanas bask on rocks and hide in crevices and hollow trees, out of reach of hawks."}
+  gadows_spiny_lizard: {weight: 2, text: "A slender grey lizard of the big boulders in this basin, bobbing from one flat face to another."}
+  black_chested_sparrow: {weight: 1, text: "A black band crosses its white underside as it hops beneath the thorn shrubs of the Balsas hills."}
+  orange_breasted_bunting: {weight: 1, text: "The male is turquoise and yellow, startling in the grey woods, and feeds quietly on seeds."}
+  banded_wren: {weight: 1, text: "It pours out whistles and trills from vine tangles in the gully bottoms when the first rains come."}
+  inca_dove: {weight: 1, text: "It huddles in little rows on a bare branch and walks the dusty paths for seed."}
+  balsas_screech_owl: {weight: 1, name: "Balsas screech owl", text: "A bouncing series of hoots rises from the mesquite along the river after dark in this basin."}
+  orange_fronted_parakeet: {weight: 1, text: "Green flocks shriek up the valley at dawn to raid seed pods on the slopes."}
+  mexican_duck: {weight: 1, text: "It rests on the river bars and reservoir coves where anything green grows along the dry basin floor."}
+  raccoon: {weight: 1, text: "It searches under stones for crabs where side streams meet the Balsas at night in the heat."}
+  common_vampire_bat: {weight: 1, text: "It sleeps by day in damp caves in the gullies and hunts on the darkest nights."}
+  pallas_long_tongued_bat: {weight: 1, text: "It visits the flowers of leafless trees and snaps up small insects on the way."}
+  mexican_amberwing: {weight: 1, text: "Amber males hold tiny territories above sprigs of weed in side channels of the Balsas."}
+  princely_tree_snail: {weight: 1, text: "It hangs dormant from copal bark, a brown banded spiral, through the months without leaves."}
+  balsas_shiner: {weight: 1, text: "Small silver schools ride the current over sandbars in the upper tributaries of the Balsas."}
+  balsas_catfish: {weight: 1, text: "Found in this river basin, it probes the brown water by night for insects and snails."}
+  istlan_cichlid: {weight: 2, text: "It guards a cloud of young over gravel in the clearer side streams of the Balsas."}
+  balsas_splitfin: {weight: 1, text: "Females give birth to large young in the quiet margins among the weeds of the Balsas streams."}
+  american_crocodile: {weight: 1, text: "It hauls out on mud banks of the lower Balsas and slides in at the first footfall."}
+  banded_tetra: {weight: 1, text: "It gathers below riffles and takes flying ants that fall on the water from the overhanging trees."}
+  eastern_cottontail: {weight: 1, text: "It keeps to the brush along the river and the edges of old fields, freezing when the jays raise an alarm."}

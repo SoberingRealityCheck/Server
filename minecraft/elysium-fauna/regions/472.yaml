@@ -1,0 +1,20 @@
+place: Cockpit Country
+cast: {dust: "#6e4a34", strength: 0.33, dark: 0.11, saturation: 0.94}
+stray: "Something has wandered into the maze of round hollows and may be a while finding its way out."
+drawn: "Here it lives in the wet forest that covers the limestone cones and the red earth hollows between them."
+animals:
+  yellow_billed_amazon: {weight: 2, text: "A pale bill and white forehead mark it. Pairs fly side by side over the cockpits, bugling to each other."}
+  black_billed_amazon: {weight: 1, text: "Dark billed and smaller than its yellow-billed cousin, it keeps to the deepest wet forest on the limestone."}
+  grahams_anole: {weight: 3, text: "Turquoise and green on a mossy trunk, it displays a yellow throat fan with an orange heart."}
+  jamaican_brown_anole: {weight: 2, text: "It perches head down near the ground and leaps after beetles in the red soil."}
+  jamaican_boa: {weight: 1, text: "The yellow snake of Jamaica shades to black at the tail. It waits at cave entrances for bats and climbs vines after birds."}
+  jamaican_laughing_frog: {weight: 1, text: "Warty and spotted, it calls from water held in the leaves of wild pines high on the cliffs."}
+  jamaican_snoring_frog: {weight: 1, text: "A long grating snore rises from hollow trees, where its tadpoles grow in trapped rainwater."}
+  jamaican_streamertail: {weight: 2, text: "The male trails two tail ribbons longer than his body that hum as he flies between blossoms."}
+  jamaican_tody: {weight: 1, text: "Bright green with a ruby throat, it nods on a twig in the gully shade and snaps up gnats."}
+  jamaican_woodpecker: {weight: 1, text: "Its barred back climbs the trumpet trees, and a red nape flashes as it hammers."}
+  jamaican_crow: {weight: 1, text: "Jabbering calls that sound almost like talk drift out of the remote hollows at morning."}
+  jamaican_owl: {weight: 1, text: "A small tawny owl with dark eyes and ear tufts that sits in a thick tangle until dusk."}
+  jamaican_fruit_bat: {weight: 1, text: "It roosts in limestone caves and drops the stones of forest fruit far from the parent tree."}
+  long_tongued_bat: {weight: 1, text: "A short leaf on the nose and a brush-tipped tongue serve it at the night flowers of the hollows."}
+  roseate_skimmer: {weight: 1, text: "The few pools that stay on this porous rock are busy with its rose colored males."}

@@ -1,0 +1,40 @@
+place: Gulf Coast Prairie
+cast: {dust: "#8f9260", strength: 0.28, dark: -0.04, saturation: 0.94}   # salt grass and marsh haze
+stray: It has drifted onto the coastal prairie, and the damp grass haze has tinged its coat.
+drawn: Here it keeps to the mossy live oak clumps and to the pond edges out in the tall grass.
+animals:
+  american_alligator: {weight: 1, text: "It floats in the prairie ponds among the duckweed and takes coots and turtles that stray too near."}
+  eastern_whitetail: {weight: 1, text: "It beds in the tall bluestem and cordgrass, with only its ears showing above the seed heads."}
+  mottled_duck: {weight: 1, text: "This brown duck never leaves the coast. Pairs nest in clumps of cordgrass beside the shallow ponds."}
+  black_bellied_whistling_duck: {weight: 1, text: "Loose flocks whistle over the marsh and settle in the live oaks, where some nest in hollows."}
+  mallard_duck: {weight: 1, text: "Winter visitors from the north, they crowd onto the flooded flats among the resident ducks."}
+  raccoon: {weight: 1, text: "It prowls the pond rims for crawfish and digs up turtle eggs from the higher ground."}
+  cliff_swallow: {weight: 1, text: "It gathers mud at the pond edges and builds jug-shaped nests under fallen overpasses along the bayous."}
+  white_winged_dove: {weight: 1, text: "Its hooting call comes from the moss-hung oaks, and white bars flash when it flies."}
+  barn_owl: {weight: 1, text: "It nests in ruined barns and hunts rice rats over the wet grass in the dark."}
+  dickcissel: {weight: 2, text: "It sings its own name from a stalk all through the hot months on the open prairie."}
+  eastern_meadowlark: {weight: 2, text: "A black V on a yellow breast. It walks between the grass tussocks probing for grubs."}
+  red_winged_blackbird: {weight: 3, text: "Great flocks pour into the marsh reeds at evening with a roar of wings above the ponds."}
+  scissor_tailed_flycatcher: {weight: 1, text: "It sallies from a huisache with its long tail opening and closing as it twists after insects."}
+  tricolored_heron: {weight: 1, text: "It dashes about in the prairie shallows with wings half open, herding minnows against the pond bank."}
+  snowy_egret: {weight: 1, text: "It shuffles its yellow feet through the mud of the marsh ponds to stir up shrimp."}
+  blue_winged_teal: {weight: 1, text: "Small flocks skim the ponds early in autumn, showing powder blue wing patches as they bank over the grass."}
+  laughing_gull: {weight: 3, text: "Black headed in summer, it follows the flooded fields inland and laughs as it squabbles."}
+  royal_tern: {weight: 1, text: "It flies up the bayous with its orange bill pointed down and plunges for fish."}
+  black_saddlebags: {weight: 1, text: "Dark patches at the base of its hind wings show as it glides for hours over the open grass."}
+  river_otter: {weight: 1, text: "It moves through the marsh channels and hunts crabs and fish where fresh water meets salt."}
+  free_tailed_bat: {weight: 1, text: "Streams of them leave old bridges at dusk and climb high to feed on moths."}
+  largemouth_bass: {weight: 1, text: "It lurks at the edge of the reeds in the fresher ponds and strikes at frogs."}
+  queen: {weight: 1, text: "A dark orange cousin of the monarch that sips at marsh milkweeds on the prairie."}
+  flathead_catfish_large: {weight: 1, text: "A broad-headed giant of the muddy rivers that cross the prairie to the Gulf down to the Gulf."}
+  big_dipper_firefly: {weight: 1, text: "It flashes over the damp swales in early summer, beneath the edges of the oak clumps."}
+  gray_ramshorn_snail: {weight: 1, text: "Its coiled shell clings to pond weeds, and it comes to the surface for air."}
+  cottonmouth: {weight: 1, text: "It swims the prairie ponds with its head held up and hunts frogs and fish along the banks."}
+  speckled_kingsnake: {weight: 1, text: "Black with a yellow speck on every scale. It eats other snakes, cottonmouths among them."}
+  bowfin: {weight: 1, text: "It lives in the weedy sloughs and can gulp air when summer heat turns the water foul."}
+  smallmouth_buffalo: {weight: 1, text: "A humpbacked fish of the sluggish rivers that roots through soft mud for small animals."}
+  channel_catfish: {weight: 1, text: "It nests under cut banks in the coastal rivers, and the male fans the yellow mass of eggs."}
+  western_mosquitofish: {weight: 1, text: "It crowds the shallowest puddles of the marsh and picks wriggling larvae from the surface."}
+  bluegill: {weight: 1, text: "It hangs in small schools in the shade of water lilies on the quieter prairie ponds."}
+  grass_pickerel: {weight: 1, text: "A little pike that ambushes minnows among the submerged grass of flooded swales on the prairie."}
+  sheepshead_minnow: {weight: 1, text: "In the brackish ponds the breeding male turns blue on the nape and defends a patch of mud."}

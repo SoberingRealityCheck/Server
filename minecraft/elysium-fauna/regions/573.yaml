@@ -1,0 +1,38 @@
+place: Miskito Pine Savanna
+cast: {dust: "#a07448", strength: 0.3, dark: -0.04, saturation: 0.9}
+stray: It has wandered out onto the open savanna, and the red gravel has stained it.
+drawn: Here it keeps to the scattered pines, the palmetto clumps and the gallery woods along the creeks.
+animals:
+  central_american_whitetail: {weight: 3, text: "After fire it comes out to the new green grass under the pines, and it beds down in the palmetto through the heat."}
+  spectacled_caiman: {weight: 2, text: "It moves between the savanna ponds in the rains and digs into the mud of the last pools when they shrink."}
+  black_bellied_whistling_duck: {weight: 3, text: "Noisy flocks with pink bills drop into the flooded grass at dusk. They whistle even in flight on the darkest nights."}
+  giant_toad: {weight: 2, text: "It crouches under fallen pine bark by day and hops out onto the wet gravel when the beetles begin to fly."}
+  vaillants_frog: {weight: 2, text: "A large green and brown frog that sits at the edge of creek pools and leaps in with a loud splash."}
+  tungara_frog: {weight: 2, text: "Males whine and chuck from rain puddles, floating beside nests of white foam where the eggs are kept moist."}
+  scarlet_macaw: {weight: 1, text: "It crosses the open savanna high up, red against the pines, and nests in hollows in old broken trunks."}
+  yellow_naped_parrot: {weight: 1, text: "Pairs perch in the pine tops at evening, with a patch of gold on the back of each neck."}
+  olive_throated_parakeet: {weight: 2, text: "Small flocks visit the savanna shrubs when their berries ripen, then hurry back to the creek woods."}
+  graces_warbler: {weight: 2, text: "It creeps among the long needles at the tips of pine branches and sings a quick, rising trill."}
+  hepatic_tanager: {weight: 1, text: "The brick red male sits in the crown of a savanna pine and picks caterpillars from the needle clusters."}
+  eastern_bluebird: {weight: 1, text: "It watches from a low pine stub and drops to the burned ground after crickets."}
+  red_crossbill: {weight: 1, text: "Its crossed bill pries seeds from the cones of Caribbean pine, and flocks move on when one stand runs out."}
+  vermilion_flycatcher_grove_finch: {weight: 1, text: "A flame red male sallies from a bare twig above the flooded grass and returns to the same spot."}
+  fork_tailed_flycatcher: {weight: 1, text: "Tail streamers longer than its body open and close as it twists after insects over the grassland."}
+  common_ground_dove: {weight: 2, text: "It walks the bare sandy patches picking up grass seed and flies only a few paces when disturbed."}
+  ferruginous_pygmy_owl: {weight: 1, text: "It hoots the same note over and over from a pine in broad daylight, while small birds scold around it."}
+  vauxs_swift: {weight: 1, text: "Little cigar shaped swifts feed over the smoke of savanna fires, where insects are driven upward."}
+  gray_breasted_martin: {weight: 1, text: "It lines up on dead pine snags near the lagoons between flights after dragonflies. Its pale grey throat shows from below."}
+  muscovy_duck: {weight: 1, text: "The drake hisses instead of quacking. It keeps to the wooded creeks that wind through the savanna."}
+  neotropical_otter: {weight: 1, text: "It travels the dark gallery creeks, catching shrimp and fish among the roots. Sandy bends hold its droppings, full of shell."}
+  raccoon: {weight: 1, text: "It walks the creek banks at night, turning over pine litter and mud for snails and crayfish."}
+  pallas_long_tongued_bat: {weight: 1, text: "It hovers at night-opening flowers in the creek woods and laps nectar with a tongue tipped with bristles."}
+  central_american_rattlesnake: {weight: 2, text: "It favors the dry open ground between the pines, where two dark stripes run down its neck."}
+  central_american_coral_snake: {weight: 1, text: "Red, black and yellow rings show as it pushes through the needle litter after small snakes and lizards."}
+  mayan_cichlid: {weight: 1, text: "A dark spot ringed with blue marks its tail. It bears the salt where creeks meet the coastal lagoons."}
+  jaguar_guapote: {weight: 1, text: "Spotted and large mouthed, it hunts smaller fish in the warm, weedy savanna lagoons. Both parents guard a cloud of fry."}
+  gills_molly: {weight: 3, text: "Tiny fish crowd the ankle deep runs, grazing green film from the gravel. The females give birth to live young."}
+  banded_tetra: {weight: 2, text: "When the savanna floods it spreads across the drowned grass, and falls back to the creeks as the water drops."}
+  bigmouth_sleeper: {weight: 1, text: "It lies motionless on the creek bed, looking like a sunken stick until a smaller fish comes near."}
+  great_pondhawk: {weight: 1, text: "A large green dragonfly that sits on bare ground beside the ponds and seizes other dragonflies."}
+  band_winged_dragonlet: {weight: 2, text: "Dark bands cross its wings as it perches on grass stems around every rain pool."}
+  maya_apple_snail: {weight: 1, text: "It seals its shell with a lid and waits buried through the dry months until the savanna floods again."}

@@ -1,0 +1,34 @@
+place: Hill Country
+cast: {dust: "#b3ad95", strength: 0.30, dark: -0.04, saturation: 0.90}   # white limestone and grey juniper
+stray: It has found its way up onto the plateau and picked up the chalky pallor of its ledges.
+drawn: Here it lives in the juniper brakes and live oak mottes and flies down to the clear creeks to drink.
+animals:
+  nine_banded_armadillo: {weight: 1, text: "It digs between limestone slabs for grubs and gives birth to four identical young in a burrow."}
+  texas_whitetail: {weight: 1, text: "Small bodied and numerous, it browses live oak sprouts and picks its way down the stone ledges to water."}
+  rio_grande_turkey: {weight: 1, text: "It roosts in bald cypress above a clear creek and walks up into the oaks to feed on acorns."}
+  golden_cheeked_warbler: {weight: 1, text: "It nests only in these juniper and oak woods, binding strips of old cedar bark with spider silk."}
+  black_capped_vireo: {weight: 1, text: "It sings a hurried, harsh song from low shin oak, where leaves reach all the way to the ground."}
+  black_crested_titmouse: {weight: 3, text: "A grey bird with a tall black crest that scolds from the live oaks and hangs upside down to search leaves."}
+  purple_martin: {weight: 1, text: "It sweeps over the river pools to drink on the wing and gathers in loud roosts by late summer."}
+  cave_swallow: {weight: 1, text: "It nests in the twilight of limestone sinkholes and caves, rising out of them in the morning."}
+  mourning_dove: {weight: 1, text: "It gathers at gravel bars along the creeks in the evening and rests on bare juniper snags."}
+  white_winged_dove: {weight: 1, text: "It gives a hoarse, drawn out cooing from the big pecans along the rivers, mostly through summer mornings."}
+  eastern_screech_owl: {weight: 1, text: "It gives a long even trill on warm nights from a hollow live oak limb beside the creek."}
+  common_raven: {weight: 1, text: "Larger than any crow, it nests on the ledges of river bluffs and croaks deeply over the canyons."}
+  wood_duck: {weight: 1, text: "It slips between cypress knees in green water and nests in hollows of the old trunks."}
+  raccoon: {weight: 1, text: "It walks the limestone creek beds after crayfish and climbs to raid the pecans in autumn."}
+  free_tailed_bat: {weight: 5, text: "Millions of mothers raise their pups in caves of this plateau and boil out at dusk to hunt moths."}
+  tricolored_bat: {weight: 1, text: "Very small and pale, it flies a weaving path over the creek and roosts in clumps of ball moss."}
+  comanche_skimmer: {weight: 1, text: "A powder blue dragonfly with a white face, holding to seeps and spring runs that never dry."}
+  neon_skimmer: {weight: 1, text: "The male is blazing red from head to tail and watches a rocky pool from one stem."}
+  pipevine_swallowtail: {weight: 1, text: "Black with a blue sheen on the hind wings, it lays on the low pipevines among the rocks."}
+  monarch: {weight: 1, text: "In spring it crosses the hills going north and lays eggs on antelope horns milkweed."}
+  firefly: {weight: 1, text: "Along shaded creeks under cypress they flash in late spring, doubled in the still pools."}
+  whitewashed_rabdotus: {weight: 1, text: "Its chalky shell matches the limestone, and many empty ones litter the slopes after a drought."}
+  rough_green_snake: {weight: 1, text: "It hides in plain view among the shrubs that overhang the creeks, feeding on caterpillars and crickets."}
+  guadalupe_bass: {weight: 1, text: "A bass found wild only in Texas, it holds in fast water below limestone riffles among the cypress roots."}
+  largemouth_bass: {weight: 1, text: "It keeps to the deep, slow reaches above old low dams, among the water lilies."}
+  channel_catfish: {weight: 1, text: "It rests in solution holes under the limestone shelves and feeds after dark along the gravel."}
+  gray_redhorse: {weight: 1, text: "A sucker with reddish fins that works over clean gravel in the clear rivers of this plateau."}
+  texas_shiner: {weight: 1, text: "Schools hang like slivers of silver in spring water so clear that their shadows show on the bottom."}
+  orangethroat_darter: {weight: 1, text: "It perches on its fins on the pale gravel of a riffle and darts from stone to stone."}

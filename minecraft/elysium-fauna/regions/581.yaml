@@ -1,0 +1,37 @@
+place: Everglades
+cast: {dust: "#7d7a45", strength: 0.30, dark: 0.02, saturation: 0.95}   # sawgrass and periphyton
+stray: It has wandered out into the river of grass, and the marsh has stained it olive.
+drawn: Here it lives on the tree islands, the only high ground in miles of sawgrass and salt water.
+animals:
+  american_alligator: {weight: 1, text: "It clears mud and weeds from a hole that keeps water through the dry season, and fish, turtles and wading birds gather at it."}
+  florida_whitetail: {weight: 1, text: "It wades belly deep through the sawgrass and beds on the tree islands when the summer water rises."}
+  eastern_coral_snake: {weight: 1, text: "It stays on the dry hammocks under fallen leaves, and shows itself mostly after heavy rain has flooded its cover."}
+  yellow_rat_snake: {weight: 1, text: "In these marshes many are orange rather than yellow. It climbs into the willow heads after nestling birds."}
+  garter_snake: {weight: 1, text: "It hunts frogs along the edges of the tree islands and swims easily across the sloughs."}
+  mottled_duck: {weight: 1, text: "It stays all year, pairing early and dabbling in the shallow ponds among the sawgrass."}
+  black_bellied_whistling_duck: {weight: 1, text: "It whistles as it flies in at dusk and perches on dead branches over the water with its long pink legs."}
+  mallard_duck: {weight: 1, text: "A few live here among the mottled ducks, and the two kinds sometimes pair in the quiet sloughs."}
+  raccoon: {weight: 1, text: "It raids alligator nests on the levees and hammocks while the mother is away from her nest."}
+  tree_swallow: {weight: 1, text: "In winter enormous flocks gather over the marsh and pour down into the reeds to roost."}
+  collared_dove: {weight: 1, text: "It came across from the Caribbean side and now coos from the ruined towns on the edge of the marsh."}
+  barn_owl: {weight: 1, text: "It quarters low over the sawgrass at night, listening for rice rats in the dark."}
+  seaside_sparrow: {weight: 1, text: "It lives only in the marl prairies at this southern tip of land, nesting low in the grass above the summer flood."}
+  red_winged_blackbird: {weight: 1, text: "Males cling to sawgrass blades and spread their red shoulders. They mob any crow that comes near the nests."}
+  blue_winged_teal: {weight: 1, text: "Flocks come down from the north in early autumn and skim in to feed on the flooded flats."}
+  eastern_pondhawk: {weight: 1, text: "It snaps up other dragonflies nearly its own size and eats them on a lily pad."}
+  river_otter: {weight: 1, text: "It fishes the alligator holes with care and keeps to the side away from their owner."}
+  seminole_bat: {weight: 1, text: "It hangs among the moss in the bay heads and comes out on warm winter evenings."}
+  largemouth_bass: {weight: 1, text: "As the marsh drains it falls back into the deeper sloughs, packed close with smaller fish."}
+  bowfin: {weight: 1, text: "A mouthful of air at the surface lets it last out the hot, stale water late in the dry season."}
+  lake_chubsucker: {weight: 1, text: "It browses the spongy algae mats that float in the open sloughs between the grass."}
+  yellow_bullhead: {weight: 1, text: "It noses through the soft marl at night, tasting for snails and shrimp with its whiskers."}
+  mosquitofish: {weight: 1, text: "It is quick to fill newly flooded prairie, and herons stab at the crowds left when the water falls."}
+  bluegill: {weight: 1, text: "Males fan round nests in a colony on the bottom of the sloughs, each guarding its own hollow."}
+  redear_sunfish: {weight: 1, text: "It cracks small marsh snails with the grinding teeth deep in its throat and spits out the shell."}
+  redfin_pickerel: {weight: 1, text: "It lurks under the floating bladderwort of the sloughs and darts at passing minnows in the clear marsh water."}
+  sheepshead_minnow: {weight: 1, text: "Salt or fresh makes little difference to it, so it follows the tide far in where the sea has taken the marsh."}
+  florida_flagfish: {weight: 1, text: "It grazes algae in the shallow prairies, and the red blotches on the male brighten when he holds a nest."}
+  zebra_longwing: {weight: 1, text: "It drifts slowly through the hardwood hammocks and gathers in the evening to roost in clusters on the same twigs."}
+  big_dipper_firefly: {weight: 1, text: "A few flash along the edges of the hammocks on humid evenings, over ground that stays above the water."}
+  florida_tree_snail: {weight: 1, text: "It lives on smooth-barked trees in the hammocks, and each island can have its own color of banded shell."}
+  florida_applesnail: {weight: 1, text: "It lays clusters of pale eggs on sawgrass stems above the water. The limpkin and the snail kite depend on it for food."}

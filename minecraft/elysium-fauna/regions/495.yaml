@@ -1,0 +1,20 @@
+place: Luquillo Forest
+cast: {dust: "#47583f", strength: 0.25, dark: 0.15, saturation: 0.96}
+stray: "Dripping wet and out of place, it huddles under the fronds of a sierra palm."
+drawn: "Here it lives in the rainforest on round granite boulders and steep wet clay."
+animals:
+  common_coqui: {weight: 4, text: "The male sings its own name all night from a leaf. Eggs hatch straight into tiny frogs, with no tadpole stage."}
+  puerto_rican_amazon: {weight: 1, text: "Green with a red bar above the bill and blue in the wing. It was brought to the edge of disappearing and clings to these mountains."}
+  crested_anole: {weight: 3, text: "Olive brown with a ridge along the tail, it bobs from trunks and boulders in the broken light."}
+  emerald_anole: {weight: 2, text: "A glossy green lizard with yellow eye rings that stays in the shaded middle of the forest."}
+  puerto_rican_boa: {weight: 1, text: "It coils on vines at cave mouths and plucks bats from the air at dusk."}
+  puerto_rican_tody: {weight: 1, text: "Green as a new leaf, it whirrs from a perch in the creek bank and gives a flat beeping call."}
+  puerto_rican_woodpecker: {weight: 1, text: "Black backed and red throated, it searches the palms and drills its nest high in a dead one."}
+  pearly_eyed_thrasher: {weight: 1, text: "Pale eyed and bold, it pushes into any cavity and will take the nest of a parrot."}
+  scaly_naped_pigeon: {weight: 1, text: "Deep booming coos come from the canopy, where it gulps the fruit of the sierra palm."}
+  puerto_rican_owl: {weight: 1, text: "A brown little owl with bare legs that croaks and gurgles from the forest after dark."}
+  puerto_rican_bullfinch: {weight: 1, text: "Black with a rusty throat and crown, it cracks small fruits low in the damp understory."}
+  jamaican_fruit_bat: {weight: 1, text: "Palm and guarumo fruit fill its nights, and it sleeps in caves among the boulders."}
+  sirajo_goby: {weight: 1, text: "A small fish with a sucker on its belly that climbs waterfalls to get home from the sea."}
+  mountain_mullet_chub: {weight: 1, text: "It lies in the clear pools below the granite drops and rises to fallen fruit."}
+  caracolus_snail: {weight: 1, text: "A broad brown disc with a pale rim on the lip, creeping up wet trunks after rain."}

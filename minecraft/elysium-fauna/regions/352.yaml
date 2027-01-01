@@ -1,0 +1,39 @@
+place: Cascade Forest
+cast: {dust: "#7d736a", strength: 0.30, dark: 0.07, saturation: 0.88}   # old ash and broken lava
+stray: It has come up onto the volcanic slopes, and fine grey ash clings in its coat.
+drawn: Here it lives in the fir and hemlock and moves up to the beargrass meadows when the snow goes.
+animals:
+  blacktail_deer: {weight: 6, text: "It follows the melting snow upslope through the summer, grazing new growth among the lava flows, and drops back before winter."}
+  mule_deer: {weight: 4, text: "Along the dry eastern side, where pine takes over from fir, it feeds on bitterbrush with its big ears swiveling."}
+  roosevelt_elk: {weight: 1, text: "Herds bed on benches above the western valleys and come out at dusk into old burns thick with fireweed."}
+  black_bear: {weight: 8, text: "Huckleberry fields on the old burns keep it busy in late summer, its muzzle stained purple."}
+  cinnamon_bear: {weight: 2, text: "Reddish brown against the grey pumice, it flips slabs of bark for ants on the sunny east slopes."}
+  cascade_red_fox: {weight: 1, text: "A shy fox of the high meadows that may be grey, black or red. In winter furred paws carry it over deep snow after voles."}
+  snowshoe_hare: {weight: 1, text: "Winter turns most of them white up high, while those low on the western side may stay brown all year."}
+  river_otter: {weight: 1, text: "It fishes the deep blue lakes left among the lava and crosses from one drainage to the next over snow."}
+  raccoon: {weight: 1, text: "Mostly a valley animal, it follows the creeks up and leaves its prints in wet volcanic sand."}
+  big_brown_bat: {weight: 1, text: "Crevices in lava cliffs and hollow pines shelter it. It chatters softly and crunches beetles in flight."}
+  northern_pygmy_owl: {weight: 1, text: "Hardly bigger than a pine cone, it hunts by day. Two dark spots on the back of its head look like staring eyes."}
+  barred_owl: {weight: 1, text: "It came west across the continent and now calls from these firs, pushing the spotted owls from their old roosts."}
+  stellers_jay: {weight: 1, text: "It waits near any resting animal for scraps, then glides off on rounded wings between the trunks."}
+  dark_eyed_junco_grove_finch: {weight: 1, text: "Black hooded, with white outer tail feathers that flick as it flies up from the trail. It nests on the ground under beargrass."}
+  western_tanager: {weight: 1, text: "A flash of yellow and red high in a Douglas fir. Its song sounds like a robin with a sore throat."}
+  hermit_thrush: {weight: 1, text: "Fluting phrases float from the subalpine firs at twilight. It cocks its rusty tail slowly when it lands."}
+  band_tailed_pigeon: {weight: 1, text: "Big grey flocks move up the slopes as the elderberries ripen, and gather at soda springs."}
+  great_blue_heron: {weight: 1, text: "Shallow lake margins below the peaks suit it in summer. It spears frogs and swallows them head first."}
+  barrows_goldeneye: {weight: 1, text: "On high clear lakes the male shows a white crescent before a golden eye. The female leads her brood from a tree hole to the water."}
+  vauxs_swift: {weight: 1, text: "It flickers over the treetops snatching insects carried up from the valleys on warm air."}
+  cardinal_meadowhawk: {weight: 1, text: "Entirely red, right down to the face. It suns on floating sticks in small ponds and darts out after gnats."}
+  convergent_lady_beetle: {weight: 1, text: "Swarms fly up to the ridges in late summer and crowd together under stones and logs for the winter."}
+  woodlouse: {weight: 1, text: "Under the bark of fallen hemlock it grazes fungus, and gives the shrews a steady meal."}
+  rugose_stag_beetle: {weight: 1, text: "Its grubs tunnel through wet logs in the deep shade, leaving coarse brown crumbs packed behind them."}
+  conifer_seedling_weevil: {weight: 1, text: "Young firs pushing up through the ash lose rings of bark to it, just above the soil."}
+  robust_lancetooth: {weight: 1, text: "A flattened shell with a wide hollow underneath. It slips between rotten slabs after smaller snails."}
+  northwestern_garter_snake: {weight: 1, text: "A small headed, gentle snake that warms itself on lava blocks at the meadow edge."}
+  rubber_boa: {weight: 1, text: "Thick, plain and slow, with a tail as blunt as its head. It tolerates cool nights that would stop other snakes."}
+  clodius_parnassian: {weight: 1, text: "Nearly clear white wings with red spots. It drifts over moist meadows where bleeding heart grows for its caterpillars."}
+  chinook_salmon: {weight: 1, text: "Spring fish come up in the snowmelt and wait all summer in deep cold pools before spawning."}
+  redband_trout: {weight: 2, text: "A rainbow with a brick red band, living in spring fed creeks that well up clear from beneath old lava."}
+  bull_trout: {weight: 1, text: "Only the coldest springs hold it now. It is a big headed hunter that takes other fish whole."}
+  mountain_whitefish: {weight: 1, text: "It gathers in the tail of deep pools and spawns late in autumn, when ice is forming at the edges."}
+  echo_azure: {weight: 1, text: "A tiny pale blue butterfly that flutters along forest edges in the first warmth, visiting flowering ceanothus."}

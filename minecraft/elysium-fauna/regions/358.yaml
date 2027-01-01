@@ -1,0 +1,45 @@
+place: North Cascades           # the granite crest from Washington into British Columbia
+cast: {dust: "#687484", strength: 0.34, dark: 0.16, saturation: 0.84}   # wet granite and cloud
+stray: It has come up under the granite peaks, and the damp has darkened and greyed its coat.
+drawn: Here it lives in the dripping valley forest and climbs to the larches when the snow allows.
+animals:
+  common_raven: {weight: 1, text: "Its deep call bounces between rock walls. It soars over the glaciers looking for anything the snow gives up."}
+  clarks_nutcracker: {weight: 1, text: "Grey body and black wings flash among the subalpine larches as it hauls whitebark seeds across whole valleys."}
+  gray_crowned_rosy_finch: {weight: 1, text: "It walks on snowfields below the summits, picking up insects numbed by the cold."}
+  varied_thrush: {weight: 1, text: "An orange eyebrow and black chest band show in the gloom as it tosses leaves for beetles."}
+  red_breasted_nuthatch: {weight: 1, text: "It smears sticky pitch around its nest hole and dives straight through the opening."}
+  saw_whet_owl: {weight: 1, text: "A small round-headed owl that toots on and on from the valley conifers in late winter."}
+  barred_owl: {weight: 1, text: "It spread here from the east and now holds the wet old forest, where it calls even at noon."}
+  black_swift: {weight: 1, text: "It circles high above the valleys in cloudy weather and raises a single chick on a spray-soaked ledge."}
+  band_tailed_pigeon: {weight: 1, text: "It visits mineral springs to drink and feeds on red elderberries along the avalanche tracks."}
+  harlequin_duck: {weight: 1, text: "The slate and chestnut drake perches on midstream boulders in torrents of glacier water."}
+  mallard: {weight: 1, text: "It finds quiet water in the river oxbows of the lower valleys, among skunk cabbage."}
+  great_blue_heron: {weight: 1, text: "It hunches in the drizzle on Skagit gravel bars, waiting for small fish."}
+  mule_deer: {weight: 2, text: "On the drier eastern slopes it summers beside the larches and drops to the sage valleys for winter."}
+  blacktail_deer: {weight: 8, text: "It browses salal and huckleberry in the rainy western valleys and melts into the ferns."}
+  elk: {weight: 1, text: "A few herds use the broad river bottoms, cropping grass where old clearings are growing over."}
+  black_bear: {weight: 9, text: "It grazes the wet avalanche chutes in spring and fishes the creeks when salmon crowd them."}
+  cinnamon_bear: {weight: 1, text: "Rare here, a brown bear of this kind shows brightly among the blueberry bushes turning red."}
+  rocky_grey_wolf: {weight: 1, text: "Wolves have filtered back over the passes from British Columbia and hunt deer in the eastern drainages."}
+  red_fox: {weight: 1, text: "The native mountain fox, thick-furred and often dark, hunts pikas and voles up in the high basins."}
+  townsends_bat: {weight: 1, text: "Old mine shafts and rock caves keep it cool. It hunts moths along the forest edge after full dark."}
+  silver_haired_bat: {weight: 1, text: "It tucks into the deep furrows of Douglas fir bark and emerges over the mountain lakes."}
+  river_otter: {weight: 1, text: "It follows salmon up the Skagit and crosses low passes overland between lakes."}
+  raccoon: {weight: 1, text: "Mild western valleys suit it. It picks through salmon carcasses left on the bars."}
+  rubber_boa: {weight: 1, text: "It basks under flat granite slabs and gives birth to pink young at summer's end."}
+  terrestrial_garter_snake: {weight: 1, text: "Along lake shores it swims after salamander larvae and Cascades frogs."}
+  mountain_emerald: {weight: 1, text: "It patrols the little heather-ringed tarns left by the ice, glinting green when the sun comes out."}
+  western_tiger_swallowtail: {weight: 1, text: "It soars over streamside alders and drinks from tiger lilies."}
+  rocky_mountain_parnassian: {weight: 1, text: "White wings with red spots skim the rocky meadows, where its caterpillars eat stonecrop."}
+  eye_spotted_lady_beetle_ladybug: {weight: 1, text: "It overwinters in the litter under firs and climbs for aphids as the buds open."}
+  pacific_sideband_snail: {weight: 1, text: "A large chestnut shell with a pale band, gliding over mossy maple trunks in the rain."}
+  robust_lancetooth: {weight: 1, text: "Its wide open coil passes through wet sword fern litter in search of other snails."}
+  oregon_stag_beetle: {weight: 1, text: "A small bluish beetle that chews into swelling buds and breeds in rotten hardwood."}
+  rugose_stag_beetle: {weight: 1, text: "Sawdust at the side of a fallen hemlock betrays it. Adults and grubs live together inside."}
+  white_pine_weevil: {weight: 1, text: "It picks out Sitka spruce leaders in the sunny gaps and bends young trees out of shape."}
+  coho_salmon: {weight: 1, text: "It noses up small side channels in late autumn rains to spawn among tree roots."}
+  sockeye_salmon: {weight: 1, text: "A run climbs to the Baker River lakes and turns bright red with a green head."}
+  bull_trout: {weight: 1, text: "It shadows spawning salmon in the upper Skagit and gulps loose eggs."}
+  rainbow_trout: {weight: 1, text: "It holds in the clear plunge pools, dark-backed and quick to vanish under a ledge."}
+  mountain_whitefish: {weight: 1, text: "Glacial milk in the water hardly bothers it as it feeds along the bottom."}
+  brook_lamprey: {weight: 1, text: "Pairs move pebbles with their sucker mouths to make a nest in shallow creeks."}

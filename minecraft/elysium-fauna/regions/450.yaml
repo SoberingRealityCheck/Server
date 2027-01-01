@@ -1,0 +1,42 @@
+place: Mosquito Coast
+cast: {dust: "#55603a", strength: 0.25, dark: 0.14, saturation: 0.94}
+stray: It has come a long way into the wet lowlands, and green mould has begun on its coat.
+drawn: Here it lives in the tall rainforest and along the slow brown rivers that run to the Caribbean.
+animals:
+  central_american_whitetail: {weight: 2, text: "It browses the old banana ground and river edges where light reaches the floor, and seldom goes deep under the closed forest."}
+  central_american_red_brocket: {weight: 2, text: "A small reddish deer with short spike antlers. It slips through the thickest growth near the rivers and freezes when a branch cracks."}
+  javelina: {weight: 3, text: "Small bands root among fallen palm fruit on the higher banks. They clack their teeth and leave a strong musk behind them."}
+  white_lipped_peccary: {weight: 1, text: "Large herds cross the forest floor together, churning it to mud. It needs far more unbroken country than its collared cousin."}
+  boa_constrictor: {weight: 3, text: "It lies coiled in the crotch of a riverside tree after swallowing something large, and may not feed again for weeks."}
+  terciopelo: {weight: 2, text: "It waits in the leaf litter beside forest streams, nearly invisible. Frogs, rats and opossums all pass within reach at night."}
+  eyelash_viper: {weight: 1, text: "It hangs in palms and low branches, sometimes bright yellow. Small scales stand up over each eye like lashes."}
+  strawberry_poison_frog: {weight: 3, text: "Red with blue legs, it calls all day from logs near the ground. The mother carries each tadpole up to a water pocket in a leaf."}
+  red_eyed_treefrog: {weight: 2, text: "It sleeps flat under a broad leaf with its red eyes shut, and glues its eggs over ponds so the tadpoles drop in."}
+  giant_toad: {weight: 2, text: "It sits in old clearings after the evening rain and swallows nearly anything it can fit in its mouth. Its skin glands poison dogs and snakes."}
+  great_green_macaw: {weight: 1, text: "Pairs follow the fruiting of the mountain almond across the lowlands and nest in holes high in the same great trees."}
+  red_lored_parrot: {weight: 2, text: "Flocks leave their river roosts at sunrise, flying in pairs with shallow, quick wingbeats and shouting as they go."}
+  olive_throated_parakeet: {weight: 1, text: "A screeching green flock strips figs along the forest edge, then drops silent among the leaves and disappears."}
+  passerinis_tanager: {weight: 2, text: "The male is black with a scarlet rump that flashes as he dives into the tall grass along abandoned banks."}
+  red_capped_manakin: {weight: 1, text: "Males slide backward along a thin branch in the shaded understory, showing yellow thighs and snapping their wings."}
+  montezuma_oropendola: {weight: 1, text: "Dozens of long woven nests hang from one lone tree above the river, and the males tip nearly upside down to gurgle."}
+  white_collared_swift: {weight: 1, text: "A white ring marks it as parties wheel high over the forest ahead of the afternoon storms."}
+  mangrove_swallow: {weight: 1, text: "It skims the river surface and perches on snags that stick up from the current."}
+  short_billed_pigeon: {weight: 1, text: "Its four clear notes carry from the canopy all day, though the brown bird itself is hard to find."}
+  mottled_owl_dusk_owl: {weight: 1, text: "Deep hoots come from the vine tangles after dusk. It drops on large insects, frogs and mice."}
+  bare_throated_tiger_heron: {weight: 1, text: "It stands like a barred post under the overhanging branches, waiting for fish and frogs in the brown water."}
+  boat_billed_heron: {weight: 1, text: "It roosts in dense riverside trees all day and hunts at night with a broad, scoop-shaped bill and huge eyes."}
+  muscovy_duck: {weight: 1, text: "This wild black duck rests on high limbs over the water and nests in tree holes beside the lagoons."}
+  spectacled_caiman: {weight: 2, text: "It floats among water plants in the oxbow lagoons, with only the eyes and snout showing."}
+  neotropical_otter: {weight: 1, text: "It fishes the rain-swollen rivers alone and marks the tops of rocks and fallen logs where it hauls out."}
+  crab_eating_raccoon: {weight: 1, text: "Longer legged than its northern cousin, it wades the stream margins at night after crabs and frogs."}
+  honduran_white_bat: {weight: 1, text: "A few snow white bats cling together under a heliconia leaf they have bitten into the shape of a tent."}
+  greater_fishing_bat: {weight: 1, text: "It drags its long hooked feet through still river pools and snatches small fish it finds by their ripples."}
+  rainbow_guapote: {weight: 1, text: "A big toothy cichlid that lurks under sunken logs. Both parents fan their eggs and drive off anything that comes close."}
+  convict_cichlid: {weight: 2, text: "Black bars cross its grey sides. Pairs guard their fry in the stony shallows of the side creeks."}
+  banded_tetra: {weight: 3, text: "Schools hang below overhanging trees and rush at any seed or insect that hits the water."}
+  mountain_mullet_salmon: {weight: 1, text: "It holds in the fast clear riffles of the upper rivers, having swum up from the sea as a tiny young fish."}
+  machaca_chub: {weight: 1, text: "It gathers under fruiting trees and snaps up figs as they fall into the river."}
+  tropical_gar: {weight: 1, text: "Long and armored, it drifts near the surface of the backwaters and gulps air when the water turns warm and stale."}
+  giant_damselfly: {weight: 1, text: "Wings wider than a hand span turn slowly in forest gaps as it plucks spiders from their webs."}
+  maya_apple_snail: {weight: 1, text: "A round brown snail of the flooded grass, it lays its eggs above the waterline on stems."}
+  central_american_bushmaster: {weight: 1, text: "The longest viper of these forests lies for days beside a rodent trail under the big trees, tan with dark diamonds down its back."}

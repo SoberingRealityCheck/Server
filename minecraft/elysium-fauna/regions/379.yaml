@@ -1,0 +1,28 @@
+place: Treeline Shield
+cast: {dust: "#969488", strength: 0.30, dark: -0.06, saturation: 0.76}   # grey esker sand and rock tripe
+stray: It has strayed to where the trees give out, and wind blown sand has greyed its coat.
+drawn: Here it keeps to the stunted spruce in the hollows and the willow along the rivers, under the shelter of the eskers.
+animals:
+  rocky_grey_wolf: {weight: 1, text: "It digs its den into the sand of an esker and follows the caribou when they leave the tundra."}
+  black_bear: {weight: 1, text: "Near the last trees it roams far for berries and hurries to den in the short autumn."}
+  western_moose: {weight: 1, text: "A few push out along the willow lined rivers, well beyond the reach of the forest."}
+  barren_ground_caribou: {weight: 1, latin: "Rangifer tarandus groenlandicus", text: "Long lines come south off the tundra in autumn to winter among the little spruce, grunting as they walk."}
+  snowshoe_hare: {weight: 1, text: "Where the spruce ends, so does its cover. It rarely ventures onto the open rock."}
+  red_fox: {weight: 1, text: "It shares the esker sand with wolves and arctic ground squirrels, and hunts the squirrels in summer."}
+  river_otter: {weight: 1, text: "It is scarce this far north and keeps to fast narrows between lakes where the ice stays thin."}
+  common_raven: {weight: 1, text: "In midwinter it is often the only bird in sight, working back and forth above the caribou."}
+  common_redpoll: {weight: 1, text: "It feeds on through bitter wind, filling a pouch in its throat with seeds to digest in shelter."}
+  american_tree_sparrow: {weight: 1, text: "A dark spot marks its pale breast. It rears its young fast in the dwarf birch before the frost returns."}
+  blackpoll_warbler: {weight: 1, text: "It nests low in the dense crooked spruce at the very edge of the forest."}
+  short_eared_owl: {weight: 1, text: "It courts by clapping its wings high over the open sedge and nests on the bare ground."}
+  cliff_swallow: {weight: 1, text: "Mud gourds cluster under rock overhangs above the rivers, plastered there during the brief summer."}
+  white_winged_scoter: {weight: 1, text: "A heavy black duck with white wing patches that dives in the clear rock basins."}
+  northern_pintail: {weight: 1, text: "It finds the shallow ponds at the edge of the tundra as soon as their rims begin to thaw."}
+  hudsonian_whiteface: {weight: 1, text: "It spends a year or more as a nymph in the cold peat pools before a few weeks of flying."}
+  ambersnail: {weight: 1, text: "Wet moss along seeps below the sand ridges is nearly the only place soft enough for it."}
+  lake_trout: {weight: 1, text: "Fish of these clear northern lakes grow very slowly and may be older than the spruce on shore."}
+  arctic_grayling: {weight: 1, text: "It holds in the rushing outflows between one lake and the next and snaps up blackflies on the surface."}
+  northern_pike: {weight: 1, text: "It waits in the few sedge lined bays, the only cover in lakes floored with sand and stone."}
+  lake_whitefish: {weight: 1, text: "It roots for small clams and insect larvae on the soft floor of the deeper rock basins."}
+  burbot: {weight: 1, text: "It gathers in thrashing knots under the winter ice to spawn, then lies among cold boulders all summer."}
+  ninespine_stickleback: {weight: 1, text: "A spiny sliver of a fish that lives in shallow ponds and feeds the trout and terns."}

@@ -1,0 +1,34 @@
+place: Haida Gwaii
+cast: {dust: "#46605a", strength: 0.25, dark: 0.18, saturation: 0.84}   # black-green spruce and sea mist
+stray: It has somehow crossed the strait to these islands, and the sea mist has darkened its coat.
+drawn: Here it lives in mossy spruce and cedar that never stand far from the sound of the sea.
+animals:
+  sitka_black_tailed_deer: {weight: 1, text: "People brought it to the islands, and with no wolves here it has browsed the forest floor nearly bare in places."}
+  black_bear: {weight: 1, latin: Ursus americanus carlottae, text: "Island bears here are unusually large, with broad jaws for crushing crabs and barnacled shellfish on the shore."}
+  river_otter: {weight: 1, text: "It slips from tide pool to surf and back, and leaves heaps of shell under the roots above the beach."}
+  raccoon: {weight: 1, text: "Carried over by people, it prowls the shore at night and raids the burrows of nesting seabirds."}
+  keens_myotis: {weight: 1, text: "Some raise their young in rocks warmed by hot springs, and hunt along the forest edge on mild nights."}
+  silver_haired_bat: {weight: 1, text: "A rare wanderer on these islands, seen beating slowly past a dead cedar at dusk."}
+  common_raven: {weight: 1, text: "Large, loud and bold on these beaches, it walks the drift logs and features in many old Haida stories."}
+  stellers_jay: {weight: 1, text: "The island jays are darker than their mainland kin. They slip silently through the shaded cedar near nesting time."}
+  saw_whet_owl_dusk_owl: {weight: 1, text: "A buff breasted island form found nowhere else. It hunts sandhoppers among the seaweed at low tide."}
+  pine_grosbeak: {weight: 1, text: "These islands have their own dusky grosbeak, whistling softly from stunted pines beside the upland bogs."}
+  red_crossbill: {weight: 1, text: "It snips spruce cones and lets them fall, and flies over in flocks calling hard sharp notes."}
+  pacific_wren: {weight: 1, text: "A dark island wren that forages down among the boulders at the edge of the surf."}
+  chestnut_backed_chickadee: {weight: 1, text: "Through winter storms it gleans lichen hung twigs, roosting at night in a crevice out of the rain."}
+  hermit_thrush: {weight: 1, text: "Its song spirals upward from the scrubby bog forest on long northern evenings in early summer."}
+  vauxs_swift: {weight: 1, text: "Seldom seen this far out, it sweeps past over the treetops ahead of a change in weather."}
+  harlequin_duck: {weight: 1, text: "It gathers on wave washed ledges to molt in late summer, when it cannot fly."}
+  bufflehead: {weight: 1, text: "Winter brings it to calm inlets and brackish lagoons, where it dives for small snails."}
+  paddle_tailed_darner: {weight: 1, text: "On rare still days it patrols the brown water ponds of the muskeg, low over the moss."}
+  transverse_lady_beetle: {weight: 1, text: "It basks on sunny leaves of crabapple by the shore, waiting for the air to warm."}
+  woodlouse: {weight: 1, text: "Common beneath driftwood above the tide, feeding on whatever the sea and forest let fall."}
+  rugose_stag_beetle: {weight: 1, text: "Red alder that toppled along island creeks houses its grubs until the wood falls apart."}
+  conifer_seedling_weevil: {weight: 1, text: "It wanders the litter under spruce, gnawing the few young trees the deer have missed."}
+  pacific_sideband: {weight: 1, text: "It lives in the moss deep on old limbs and logs, banded shell glistening with rain."}
+  robust_lancetooth: {weight: 1, text: "Under fallen cedar it stalks smaller snails, moving with its long neck stretched far ahead."}
+  pink_salmon: {weight: 2, text: "It fills the short island streams, and bears haul it ashore to feed beneath the spruce."}
+  chum_salmon: {weight: 2, text: "Big toothed males jostle in the estuary shallows before pushing up into the gravel reaches."}
+  coho_salmon: {weight: 1, text: "Fallen logs in the island creeks shelter its young from winter floods and from herons."}
+  dolly_varden: {weight: 1, text: "Some never leave the dark bog lakes, where they stay small and heavily spotted all their lives."}
+  threespine_stickleback: {weight: 1, text: "Lake by lake these fish differ, some black and large, others with almost no armor or spines."}

@@ -1,0 +1,48 @@
+place: Northeast Coastal Forest          # glacial rubble, stone walls and old fields
+cast: {dust: "#7d705c", strength: 0.27, dark: 0.04, saturation: 0.90}   # lichen and till on old stone walls
+stray: It has turned up among the stone walls, dusted with the brown grit the ice left behind.
+drawn: Here it lives in second-growth woods along the walls, and in the brambles where fields are closing over.
+animals:
+  red_fox: {weight: 1, text: "It trots along the tops of fallen stone walls and dens in sandy glacial banks above the swamps."}
+  northern_whitetail: {weight: 1, text: "Very common where woods and clearings mix. It browses the shrubs around empty houses and crosses cracked pavement at dusk."}
+  eastern_turkey: {weight: 1, text: "A flock strolls through the old suburbs, roosting in big field oaks and scratching up lawns gone to leaf litter."}
+  eastern_cottontail: {weight: 1, text: "Sits still in the grass, then bolts in zigzags for a bramble pile or a gap in the wall."}
+  raccoon: {weight: 1, text: "It has done well among the ruins, sleeping in attics and fishing the drainage ponds at night."}
+  river_otter: {weight: 1, text: "It follows tidal rivers and reservoir chains, and eats crabs where the water turns salty."}
+  eastern_screech_owl: {weight: 1, text: "It peers from a hollow apple tree in a lost orchard and whinnies softly after dark."}
+  great_horned_owl: {weight: 1, text: "It takes skunks and rats from the overgrown lots and hoots in pairs from old oaks in January."}
+  mourning_dove: {weight: 1, text: "Its low cooing starts before dawn from the spruces that once screened someone's yard. The pair takes turns on a thin twig nest."}
+  rock_pigeon: {weight: 1, text: "Large flocks still nest on the window ledges of the silent cities and wheel between the towers."}
+  chimney_swift: {weight: 1, text: "Hundreds swirl into the chimney of an abandoned school on autumn evenings before they leave."}
+  green_heron: {weight: 1, text: "It stalks the margins of kettle ponds, neck drawn in, and gives a sharp skeow when it flies."}
+  black_crowned_night_heron: {weight: 1, text: "It roosts in a waterside tree all day and comes out to fish the harbor shallows at dusk."}
+  wood_duck: {weight: 1, text: "It nests in flooded red maple swamps that fill the low ground between the hills."}
+  mallard: {weight: 1, text: "Mallards crowd the old park ponds, long used to people and slow to fly. The drakes' green heads show bright against the black water in winter."}
+  herring_gull: {weight: 1, text: "It drops clams on broken roads to crack them and nests on the flat roofs of empty warehouses."}
+  eastern_towhee: {weight: 1, text: "It kicks back leaves with both feet under the scrub and calls drink your tea."}
+  northern_cardinal: {weight: 1, text: "It haunts the tangles of multiflora rose in forgotten gardens, feeding on hips through winter."}
+  monarch: {weight: 1, text: "Goldenrod along the coast feeds lines of them moving south toward mountains in Mexico. At night they hang in clusters from the red cedars."}
+  spicebush_swallowtail: {weight: 1, text: "Dark wings with pale green wash, often seen along shaded walls near spicebush and sassafras."}
+  mourning_cloak_wilderwild: {weight: 1, text: "Ragged after winter, it sips sap from broken maple twigs before any flower opens. The pale yellow wing edges look frayed by then."}
+  halloween_pennant: {weight: 1, text: "It rides the tip of a tall stem like a flag, showing orange wings with brown bands."}
+  blue_dasher: {weight: 1, text: "It perches with wings swept forward and abdomen raised above lily ponds on hot afternoons."}
+  asian_lady_beetle: {weight: 1, text: "Orange swarms gather on sunny house walls in October and squeeze indoors to winter. Handled roughly, it bleeds a sharp smelling yellow fluid."}
+  pillbug: {weight: 1, text: "It rolls into a bead beneath the stones of tumbled walls, where earthworms share the damp."}
+  grove_snail: {weight: 1, text: "Brightly banded shells dot the nettles and walls of old gardens after rain. Thrushes crack them on the stones to get at the meat."}
+  reddish_brown_stag_beetle: {weight: 1, text: "It crosses warm pavement at night and lays eggs in oak stumps at the wood edge."}
+  northern_walkingstick: {weight: 1, text: "On the underside of an oak branch it stays frozen until dark, then strolls off to feed."}
+  acorn_weevil: {weight: 1, text: "The huge open-grown oaks drop acorns pocked with the tiny exit holes of its grubs."}
+  eastern_red_bat: {weight: 1, text: "Frosted orange fur hides it among autumn leaves, and it passes through on its way south."}
+  smooth_green_snake: {weight: 1, text: "It threads through unmown grass on the hill pastures and is hard to see until it moves."}
+  big_dipper_firefly: {weight: 1, text: "Yellow sparks drift above overgrown lawns and hay meadows on sticky July nights. Children of the old towns would have chased the same lights."}
+  american_shad: {weight: 1, text: "It runs up the tidal rivers when the shadbush blooms and spawns in the open current at night."}
+  striped_bass: {weight: 1, text: "It chases river herring through estuaries and around the footings of fallen bridges. In spring it moves up the big rivers to spawn."}
+  largemouth_bass: {weight: 1, text: "Brought into these ponds by anglers, it now waits along every weedy shore. The male fans a bare patch of bottom and guards the fry."}
+  brown_bullhead_whiskered: {weight: 1, text: "It tolerates warm, murky water in city ponds and noses the mud by night. Its parents herd the young in a tight black ball."}
+  chain_pickerel: {weight: 1, text: "It drifts among pondweed in the quiet millponds and snaps crosswise at small fish. The dark bar under each eye is easy to see."}
+  pumpkinseed: {weight: 1, text: "Flat and gaudy, it pecks snails off stems in sunny shallows. A male will rush anything that crosses his nest."}
+  mummichog: {weight: 1, text: "A tough little fish of salt marsh creeks that can bury itself in mud when the tide drops."}
+  fallfish: {weight: 1, text: "It rises for insects in the rocky streams that tumble off the low hills. In spring the males heap pebbles where shiners also come to spawn."}
+  creek_chubsucker: {weight: 1, text: "The young wear a black side stripe and school in slow weedy brooks. Adults grow deeper bodied and lose the line."}
+  brook_trout: {weight: 1, text: "Cold spring seeps in glacial sand still shelter a few, some of which run to the sea."}
+  sea_lamprey: {weight: 1, text: "It labors up rivers in spring and dies after spawning, feeding the stream with its body."}

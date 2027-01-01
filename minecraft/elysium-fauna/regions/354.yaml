@@ -1,0 +1,45 @@
+place: Eastern Cascades         # the dry side of the Cascades
+cast: {dust: "#b0704a", strength: 0.28, dark: 0.02, saturation: 0.96}   # orange pine bark and pumice
+stray: It has crossed to the dry side of the mountains, and wears a little of the orange bark dust.
+drawn: Here it lives among big orange pines, bitterbrush and the alder creeks that cut between them.
+animals:
+  common_raven: {weight: 1, text: "It rows over the open pinewoods with a wedge-shaped tail and drops walnut-sized pellets under its roost."}
+  pygmy_nuthatch: {weight: 1, text: "It creeps along ponderosa limbs headfirst or sideways, piping constantly to the rest of its band."}
+  western_tanager: {weight: 1, text: "The red face and yellow body flash among the pine needles. He sings like a hoarse robin."}
+  flammulated_owl: {weight: 1, text: "Grey and rust, it presses against a pine trunk by day and is taken for a stub of bark."}
+  northern_pygmy_owl: {weight: 1, text: "It hunts by daylight, and small birds mob it. Two dark patches on its nape look like a second pair of eyes."}
+  band_tailed_pigeon: {weight: 1, text: "Flocks clap out of the elderberry shrubs in the late summer draws."}
+  vauxs_swift: {weight: 1, text: "It flickers over the creek canyons and stops at hollow snags on its way south."}
+  wood_duck: {weight: 1, text: "It nests in tree holes along slow alder-lined water and perches on branches above it."}
+  mallard: {weight: 1, text: "Marshy lake edges at the foot of the mountains hold it from thaw to freeze."}
+  great_blue_heron: {weight: 1, text: "It flies slowly up the Klickitat and Yakima with folded neck and stalks the quiet margins."}
+  mule_deer: {weight: 8, text: "It follows the snowline down into the bitterbrush, which carries it through winter."}
+  northern_whitetail: {weight: 2, text: "A few families keep to moist valley thickets and the weedy old orchards."}
+  elk: {weight: 1, text: "It moves between high summer meadows and oak and pine slopes below, and rubs young trees bare with its antlers."}
+  black_bear: {weight: 5, text: "Long claw marks on aspen bark show where it climbed. It rakes berries into its mouth leaf and all."}
+  cinnamon_bear: {weight: 5, text: "Many bears on this side are the color of the pine bark, and they scratch their backs against it."}
+  jackrabbit: {weight: 3, text: "It ranges the open sage at the lower edge of the pines and outruns coyotes in long bounds."}
+  mountain_cottontail: {weight: 7, text: "It waits motionless under a currant bush while danger passes on the needle litter."}
+  hoary_bat: {weight: 1, text: "It hangs among pine needles like a dead cone by day and flies high and fast late at night."}
+  yuma_myotis: {weight: 1, text: "Nursery clusters pack under bridges near water, and the mothers hunt low over the reservoirs."}
+  river_otter: {weight: 1, text: "It chases trout through deep creek pools and rolls in the dry needles to clean its fur."}
+  raccoon: {weight: 1, text: "Along the oak and alder streams it catches crayfish and climbs for bird eggs."}
+  western_rattlesnake: {weight: 3, text: "Dark blotches ring its back. It lies along the sun-warmed basalt of the river canyons."}
+  bullsnake: {weight: 6, text: "It is often found crossing the old logging tracks and vibrates its tail when stopped."}
+  garter_snake: {weight: 2, text: "It basks on beaver dams and slips into the water at a shadow."}
+  rubber_boa: {weight: 1, text: "Rodent tunnels under the pines are its hunting ground, and it curls into a knot with its head hidden if handled."}
+  pale_snaketail: {weight: 1, text: "Grey-green with clubbed tail, it sits on sunny rocks beside swift creeks."}
+  lorquins_admiral: {weight: 1, text: "Orange tips mark its wings. It perches on willow sprays and flies at other insects that come near."}
+  pine_white: {weight: 1, text: "Hundreds drift high about the ponderosa crowns in August, looking like falling petals."}
+  eye_spotted_lady_beetle_ladybug: {weight: 1, text: "Large and dark red, it hunts aphids on the needles of pines and firs."}
+  woodlouse: {weight: 1, text: "Flakes of fallen pine bark make its roof, and it feeds on what rots beneath."}
+  robust_lancetooth: {weight: 1, text: "It roams the damp alder litter at night after smaller snails."}
+  rugose_stag_beetle: {weight: 1, text: "Its grubs turn old alder and fir wood to crumbs along the creek bottoms."}
+  western_walkingstick: {weight: 1, text: "A stubby-horned stick insect of the shrubs under the pines, mostly found in late summer."}
+  warrens_root_collar_weevil: {weight: 1, text: "A big dull weevil that walks up lodgepole trunks at night, while its grubs gnaw the root crown."}
+  chinook_salmon: {weight: 1, text: "Dark old fish push up the Yakima and Klickitat and fan gravel nests with their tails."}
+  redband_trout: {weight: 1, text: "It rises under overhanging alders, a pink band along its side."}
+  mountain_whitefish: {weight: 1, text: "Shoals lie in the green depths below riffles and nose the gravel for larvae."}
+  longnose_dace: {weight: 1, text: "Its snout overhangs the mouth, and it probes the undersides of stones in the rapids."}
+  brook_lamprey: {weight: 1, text: "For years it lives buried in creek silt as a blind worm, then turns adult, spawns without feeding and dies."}
+  bridgelip_sucker: {weight: 1, text: "Olive and mottled, it hugs the bottom of the warmer lower creeks."}

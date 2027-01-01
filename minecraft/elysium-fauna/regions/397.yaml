@@ -1,0 +1,41 @@
+place: Northern Tallgrass
+cast: {dust: "#55564a", strength: 0.32, dark: 0.08, saturation: 0.90}   # black silt of the old lake bed
+stray: It has wandered out onto the flat floor of the vanished lake, and the black silt clings to it.
+drawn: Here it keeps to the reed beds and to the thin ribbon of trees along the rivers, the only perches for miles.
+animals:
+  red_fox: {weight: 1, text: "It trots the old beach ridges left by the vanished lake, the one high ground where a den stays dry in spring."}
+  northern_leopard_frog: {weight: 3, text: "After summer rain it leaves the marsh to hunt in wet grass, then sits out the winter on a river bed."}
+  boreal_chorus_frog: {weight: 2, text: "From flooded ditches it calls as soon as the ice softens, a sound like a finger drawn along a comb."}
+  northern_whitetail: {weight: 1, text: "It walks the wooded loops of the Red River and beds in the reeds when flies are bad."}
+  mallard_duck: {weight: 1, text: "It hides its nest in thick grass beside the marsh and lines it with down from its own breast."}
+  eastern_turkey: {weight: 1, text: "Flocks here hardly leave the river timber, roosting in cottonwoods above the spring floodwater and gleaning the old fields."}
+  eastern_cottontail: {weight: 1, text: "It survives the open winter wind in brush piles and culverts, gnawing bark above the snow."}
+  pronghorn: {weight: 1, text: "It was once almost as common as bison on this old lake floor, and only a few now come in from the west."}
+  bobolink: {weight: 3, text: "The male rises over the wet meadow singing a bubbling jumble, then parachutes down on stiff wings."}
+  clay_colored_sparrow: {weight: 2, text: "From a snowberry bush it gives a few flat buzzes that sound more like an insect than a bird."}
+  bank_swallow: {weight: 1, text: "Colonies dig rows of burrows into the raw cutbanks of the rivers and feed low over the marsh."}
+  mourning_dove: {weight: 1, text: "It coos from the shelterbelts planted by farmers long gone, the only tall perches on much of the flat."}
+  short_eared_owl: {weight: 1, text: "It courses low over the marsh grass like a huge moth in late afternoon and claps its wings below its body."}
+  american_crow: {weight: 1, text: "It follows the river timber north in early spring and hunts the marsh edges for eggs."}
+  blue_winged_teal: {weight: 3, text: "A pale crescent marks the drake's face. Pairs tip and dabble in shallow sheet water left by snowmelt."}
+  canvasback: {weight: 1, text: "It dives for the tubers of wild celery in the deeper marsh lakes, its sloping forehead running straight into the bill."}
+  river_otter: {weight: 1, text: "It vanished from most of this valley and has been working back down the wooded rivers, fishing the log jams."}
+  raccoon: {weight: 1, text: "It walks the muddy marsh edge raiding duck nests and sleeps through the bitter months in hollow riverside trees."}
+  little_brown_bat: {weight: 1, text: "It takes midges in swarms over the sloughs and moves away to caves or mines before the deep cold."}
+  four_spotted_skimmer: {weight: 1, text: "It perches on broken cattail stalks and darts out again and again from the same one to catch midges."}
+  viceroy: {weight: 1, text: "It looks like a monarch with an extra black line across the hind wing, and breeds on the marsh willows."}
+  monarch: {weight: 1, text: "It drinks from blazing star in the remnant prairie and leaves the milkweed flats for the south by September."}
+  firefly: {weight: 1, text: "They signal from sedge meadows that stay wet into July, rising a little higher as the evening darkens."}
+  ambersnail: {weight: 1, text: "It climbs sedge stems when spring water floods the flats and holds there until the ground drains."}
+  smooth_green_snake: {weight: 1, text: "It coils under old boards and flat stones on the beach ridges and feeds mostly on caterpillars and spiders."}
+  plains_garter_snake: {weight: 1, text: "An orange stripe runs down its back. It hunts frogs along the marsh and crowds into burrows to winter."}
+  channel_catfish: {weight: 1, text: "The rivers of this valley grow very large ones, which feed by smell in water thick with clay."}
+  black_bullhead_catfish: {weight: 1, text: "It holds out in shallow marsh pools that nearly freeze solid, where few other fish survive the winter."}
+  walleye: {weight: 1, text: "Its milky eyes gather dim light, so it hunts the muddy river best at dusk and under cloud."}
+  sauger: {weight: 1, text: "Darker blotched and smaller than the walleye, it keeps to the swiftest, siltiest stretches of the river."}
+  yellow_perch: {weight: 1, text: "Schools move among the bulrushes in marsh lakes, and the eggs are draped over stems in long ribbons."}
+  white_sucker: {weight: 1, text: "It runs up small prairie streams in spring, many together, to scatter its eggs over whatever gravel there is."}
+  fathead_minnow: {weight: 1, text: "The breeding male grows a spongy pad on his head and guards eggs stuck under a floating stick."}
+  emerald_shiner: {weight: 1, text: "Thin silver schools rise to the river surface at dusk, where terns and fish find them."}
+  silver_lamprey: {weight: 1, text: "It clings by its mouth to fish in the Red River system and dies soon after spawning in a gravel stream."}
+  common_carp: {weight: 1, text: "It thrashes in the flooded shallows each spring, tearing up the marsh plants that ducks feed on."}

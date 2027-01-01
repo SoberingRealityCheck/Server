@@ -1,0 +1,20 @@
+place: Sierra de la Laguna
+cast: {dust: "#66725a", strength: 0.25, dark: 0.08, saturation: 0.94}   # oak shade on granite
+stray: It has climbed up out of the desert, and the damp oak shade has deepened its coat.
+drawn: Here it lives in the oaks and pinyon pines on the summits, with desert far below on every side.
+animals:
+  brush_rabbit: {weight: 1, text: "The mountain form keeps to dense shrubs under the oaks, cut off from every other brush rabbit by desert."}
+  mule_deer: {weight: 1, latin: "Odocoileus hemionus peninsulae", text: "A small peninsula form that climbs to the summit meadows when the lowland browse has dried to sticks."}
+  band_tailed_pigeon: {weight: 1, latin: "Patagioenas fasciata vioscae", text: "Pale birds of a race found only in these mountains, feeding in flocks on acorns and madrone fruit."}
+  cape_pygmy_owl: {weight: 1, text: "It hoots steadily in broad daylight from the pine oak slopes while small birds scold around it."}
+  bairds_junco: {weight: 3, text: "Rusty backed and yellow eyed, this junco lives nowhere on earth but the top of this one range."}
+  san_lucas_robin: {weight: 2, text: "It searches the wet leaf litter beside mountain streams and sings at dawn from the oaks."}
+  violet_green_swallow: {weight: 1, text: "Resident birds nest in dead pines and wheel over the high meadow that gave the range its name."}
+  common_raven: {weight: 1, text: "Pairs soar up from the desert each morning and perch on the bare granite peaks."}
+  raccoon: {weight: 1, text: "It follows the granite stream beds up into the forest, feeding at pools that never quite dry."}
+  cape_gopher_snake: {weight: 1, text: "It works up from the foothills along warm rocky gullies and climbs oaks in search of nests."}
+  flame_skimmer: {weight: 1, text: "Granite basins along the mountain streams give it clear water and warm rocks to rest on."}
+  pallid_bat: {weight: 1, text: "Big pale ears catch the footsteps of beetles on the forest floor under the pinyons."}
+  convergent_lady_beetle: {weight: 1, text: "It hunts aphids on the shrubs of the cool summits, where moisture lingers after the lowlands have browned."}
+  acorn_weevil: {weight: 1, text: "Acorns from the mountain oaks often carry its grubs, and those fall before the sound ones are ripe."}
+  rabdotus_snail: {weight: 1, text: "It climbs down from bark into damp oak leaves when summer cloud wraps the peaks."}

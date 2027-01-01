@@ -1,0 +1,36 @@
+place: Southern Pacific Dry Forest
+cast: {dust: "#93765c", strength: 0.31, dark: 0.03, saturation: 0.92}   # warm brown hill soil
+stray: "It has wandered into the southern foothills, and brown earth and dead leaves have worked into its coat."
+drawn: "Here it keeps to the deciduous hills above the ocean and the green woods that line the rivers down to the lagoons."
+animals:
+  nine_banded_armadillo: {weight: 1, text: "It digs a burrow into a shaded bank and comes out in the cooler night to hunt grubs."}
+  yellow_naped_parrot: {weight: 1, text: "A yellow patch glows on the back of the neck as pairs call with rich human sounding notes."}
+  central_american_whitetail: {weight: 1, text: "It raises the white underside of its tail when it bolts downhill between the bare trunks."}
+  javelina: {weight: 1, text: "The herd huddles head to tail to rest in the shade of an overhanging bank."}
+  boa_constrictor: {weight: 1, text: "It crosses the dry leaf floor slowly at night and may go weeks between meals."}
+  black_iguana_pacific: {weight: 2, text: "A large lizard that basks on rocks and hides in crevices and tree holes, whipping its spiked tail at the entrance."}
+  clouded_anole: {weight: 2, text: "The small male pumps a colored throat flap from a thin trunk to claim it."}
+  orange_fronted_parakeet: {weight: 1, text: "They squabble in the fruiting trees and wipe their pale bills on the bark after eating the sticky seeds."}
+  orange_chinned_parakeet: {weight: 1, text: "Small plain green birds with a short tail, chattering in the tall trees of the river bottoms."}
+  long_tailed_manakin: {weight: 1, text: "Two black males with red caps leap over each other on a low branch while a female watches."}
+  rufous_naped_wren: {weight: 1, text: "It piles an untidy grass nest in a thorny acacia guarded by stinging ants on the hot coastal slopes."}
+  orange_breasted_bunting: {weight: 1, text: "A pair works through seeding grass at the edge of an abandoned field beneath the leafless hills."}
+  red_billed_pigeon: {weight: 1, text: "It coos loudly from the crown of a tall tree in the river woods above the Pacific lowlands."}
+  common_ground_dove: {weight: 1, text: "It bobs its head along sandy paths near the lagoons and whirs up on rufous wings at the last moment."}
+  pacific_screech_owl: {weight: 1, text: "Gruff rolling hoots come from the columnar cacti and coastal scrub on still nights along this southern coast."}
+  mangrove_swallow: {weight: 1, text: "It hawks insects low over the lagoons and nests in hollow mangrove stumps beside the still brown water."}
+  white_naped_swift: {weight: 1, text: "Flocks tower over the river canyons and descend to roost behind waterfalls in the southern mountains."}
+  muscovy_duck: {weight: 1, text: "A big black wild duck with white wing patches that roosts in trees above forest rivers."}
+  whistling_duck: {weight: 1, text: "It walks the flooded pasture edges after the rains and nests in tree holes whistling as it goes."}
+  white_nosed_coati: {weight: 1, text: "Young ones squeal and tumble in the branches while the mothers feed below in the river woods."}
+  raccoon: {weight: 1, text: "It paws through mangrove mud for clams and crabs at low tide when the sea draws back."}
+  neotropical_otter: {weight: 1, text: "It rolls in sand on the river bars after fishing and leaves twisting tracks in the soft sand."}
+  pallas_long_tongued_bat: {weight: 1, text: "Small groups hang in hollow trunks and fan out to the night blooming trees along the dry slopes."}
+  jamaican_fruit_bat: {weight: 1, text: "It pulls ripe hog plums and carries each one to a quiet perch some way off to eat."}
+  great_pondhawk: {weight: 1, text: "It waits low on a stem at the lagoon edge and darts out level with the water."}
+  princely_tree_snail: {weight: 1, text: "When the first storms come it wakes and grazes lichen off the wet bark of the dry forest trees."}
+  threespot_cichlid: {weight: 2, text: "Three dark blotches mark its sides as it cruises the warm Pacific rivers and lagoons."}
+  shortfin_molly: {weight: 1, text: "It nibbles algae in slack creek water, the male flashing an orange edged tail above the pale stones."}
+  chulin_catfish: {weight: 1, text: "It noses through sunken leaves at night in the lower reaches of the rivers near the Pacific."}
+  pacific_fat_sleeper: {weight: 1, text: "It tolerates the foul warm water of cut off lagoons by gulping at the surface."}
+  american_crocodile: {weight: 1, text: "It slides between mangrove roots at the lagoon mouth and waits for mullet to drift within reach."}

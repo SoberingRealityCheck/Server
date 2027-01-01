@@ -1,0 +1,22 @@
+place: Brooks Range
+cast: {dust: "#77716c", strength: 0.35, dark: 0.05, saturation: 0.76}   # bare grey limestone scree
+stray: "It has climbed into the stone valleys of the Brooks Range, and grey limestone dust has settled over its coat."
+drawn: "Here they crowd the thin strips of willow on the valley floors, with bare scree and rock walls on both sides."
+animals:
+  barren_ground_caribou: {weight: 1, text: "Spring and autumn the herds funnel through the same mountain passes, wearing narrow trails into the scree that last for ages."}
+  alaska_moose: {weight: 1, text: "It follows the willow up the long valleys until the shrubs give out below the rock walls."}
+  dall_sheep: {weight: 1, text: "Rams with curled amber horns lie on narrow shelves of grey limestone and visit mineral licks in early summer."}
+  red_fox: {weight: 1, text: "It trots the gravel bars of the mountain rivers, listening for voles and nosing into ground squirrel holes."}
+  arctic_hare: {weight: 1, text: "Very few live among these mountains. One sits motionless below a crag, its black ear tips the only mark on the snow."}
+  rocky_grey_wolf: {weight: 1, text: "Packs den above the valleys and wait near the passes where the caribou are bound to come through."}
+  grizzly_bear: {weight: 1, text: "It spends most of the year asleep up here, and in the short summer it overturns whole slopes for squirrels."}
+  woolly_mammoth: {weight: 1, text: "It moves in single file with its young along a glacial valley, huge against the screes and slow on the stony ground."}
+  gray_crowned_rosy_finch: {weight: 1, text: "It nests high in the crags above the last plants and gleans wind blown insects from old snow."}
+  northern_wheatear: {weight: 1, text: "Nests are tucked deep under boulders on the high stony slopes, where little else breeds."}
+  arctic_warbler: {weight: 1, text: "A buzzing trill rattles out of the tall willows in late June, after it has come all the way from southern Asia."}
+  common_raven: {weight: 1, text: "It patrols the passes behind wolf packs and golden eagles, and nests on ledges that are streaked white below."}
+  harlequin_duck: {weight: 1, text: "It rides the cold rushing rivers on the southern side, hauling out on midstream rocks to preen."}
+  arctic_char: {weight: 1, name: "Brooks Range char", text: "Landlocked in a few deep mountain lakes since the ice drew back, it stays small and dark."}
+  lake_trout: {weight: 1, text: "Old fish cruise the clear lakes that dam the valleys, under ice for most of the year."}
+  arctic_grayling: {weight: 1, text: "In the mountain rivers it leaps clear of the water after flies, its purple spotted fin spread."}
+  chum_salmon: {weight: 1, text: "A few make an enormous journey up the southern rivers to spring fed gravel that stays open all winter."}

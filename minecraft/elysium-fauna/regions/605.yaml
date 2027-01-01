@@ -1,0 +1,41 @@
+place: Motagua Thornscrub
+cast: {dust: "#b09c78", strength: 0.35, dark: -0.12, saturation: 0.74}
+stray: It has dropped into the dry valley, and pale grit from the cactus slopes has faded its coat.
+drawn: Here it keeps to the thickets of thorn and organ cactus and to the green strip beside the river.
+animals:
+  turkey_vulture: {weight: 5, text: "It rises early on the warm air of the valley and sweeps the cactus slopes for carrion."}
+  black_vulture: {weight: 5, text: "It gathers on the gravel bars of the Motagua and waits for what the river strands."}
+  eastern_cottontail: {weight: 1, text: "It crouches under thorn shrubs through the glare and nibbles cactus fruit and grass at dusk."}
+  boa_constrictor: {weight: 1, text: "It follows the river woods into the dry valley and hides in bank burrows at noon."}
+  central_american_rattlesnake: {weight: 3, text: "It rests coiled under a column cactus, its pattern lost among the broken shadows. It hunts mice and lizards after dark."}
+  brown_vine_snake: {weight: 2, text: "It stretches rigid between two thorn twigs and opens a dark mouth when threatened. Anoles and young birds are its usual food."}
+  rose_bellied_lizard: {weight: 3, text: "It basks on the adobe rubble of fallen houses and ducks into cracks between the bricks."}
+  motagua_whiptail: {weight: 3, text: "A large whiptail of the valley floor, it trots between shrubs and digs out termites."}
+  brown_basilisk: {weight: 2, text: "Brown crested males sit on river rocks and race into the willows when approached. The females and young lack the crest."}
+  guatemalan_spiny_tailed_iguana: {weight: 1, text: "This scarce iguana lives only in this valley and sleeps inside hollow branches and cactus trunks."}
+  guatemalan_beaded_lizard: {weight: 1, text: "A heavy black and yellow venomous lizard, found almost nowhere else, that raids nests for eggs."}
+  nine_banded_armadillo: {weight: 1, text: "It digs for ants in the softer ground along dry washes after rare showers. The long dry season drives it toward the river."}
+  northern_naked_tailed_armadillo: {weight: 1, text: "It sinks out of sight into stony soil with its curved claws within moments. It walks on the tips of its big front claws."}
+  white_fronted_parrot: {weight: 2, text: "Flocks feed on cactus fruit and leave with red stained bills. They are gone before the day grows hot."}
+  orange_fronted_parakeet: {weight: 1, text: "It nests in holes cut into termite nests and passes over in tight, shrill bands."}
+  stripe_headed_sparrow: {weight: 2, text: "Family groups with black and white heads chatter on the ground among the thorns. Several adults may feed the same brood."}
+  rufous_naped_wren: {weight: 2, text: "It wedges its untidy nest into the arms of a cactus and sings in rich gurgles."}
+  altamira_oriole: {weight: 1, text: "A flaming orange bird with a black bib that hangs its long nest over the river."}
+  vermilion_flycatcher_grove_finch: {weight: 1, text: "The male blazes against the pale slopes as he hawks insects from a dead twig."}
+  white_winged_dove: {weight: 3, text: "It pollinates and plunders the organ cactus, eating flowers, fruit and seed. Its white wing bar flashes over the cactus."}
+  inca_dove: {weight: 2, text: "It repeats two doleful notes from the ruins all through the hottest hours. Pairs huddle on cactus arms in the cool dawn."}
+  common_ground_dove: {weight: 1, text: "Rufous wings flash as it bursts from the roadside gravel. It nests in the fork of a thorn shrub."}
+  ferruginous_pygmy_owl: {weight: 2, text: "It uses old woodpecker holes in the giant cacti and hunts in the open at dawn."}
+  barn_owl: {weight: 1, text: "It hisses from crevices in the crumbling river bluffs and hunts mice by ear. Its heart shaped face peers out at sunset."}
+  white_collared_swift: {weight: 1, text: "It sweeps down from the misty sierras to drink from the river on the wing."}
+  muscovy_duck: {weight: 1, text: "A few hide in the shaded backwaters where the river still has trees. The wariness is old habit."}
+  raccoon: {weight: 1, text: "It keeps close to the Motagua, the one sure water for miles. Crabs and fallen cactus fruit both end up in its paws."}
+  neotropical_otter: {weight: 1, text: "It fishes the deeper bends and avoids the dry side gullies entirely. Dens open among the roots of riverbank trees."}
+  pallas_long_tongued_bat: {weight: 2, text: "Cactus flowers open at night, and it moves from one to the next with a dusted face."}
+  common_vampire_bat: {weight: 1, text: "It roosts in caves of the valley walls and shares a blood meal with hungry neighbors."}
+  banded_tetra: {weight: 3, text: "It swims in the silty side channels and hides behind stones from the current. A red flush shows on the fins of well fed fish."}
+  machaca_chub: {weight: 1, text: "It holds in the main river below overhanging figs and willows. It leaps clear of the water after low fruit."}
+  mountain_mullet_salmon: {weight: 1, text: "It fights up the fast rapids of the tributaries that come off the sierras. Dry months leave it stranded in the upper pools."}
+  chulin_catfish: {weight: 1, text: "It rests in undercut banks while the river runs low and clear. Floods bring it out to feed in the brown water."}
+  wandering_glider: {weight: 2, text: "It breeds in rain pools that may last only a few weeks and then moves on."}
+  flame_skimmer: {weight: 1, text: "It guards rocky seeps where a thin trickle reaches the valley floor. Its wings glow against the grey stones."}

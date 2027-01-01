@@ -1,0 +1,23 @@
+place: North Slope Foothills
+cast: {dust: "#8a7448", strength: 0.33, dark: 0.0, saturation: 0.88}   # tussock straw and frost boils
+stray: "It has wandered into the foothills north of the Brooks Range, and straw colored tussock dust has caught in its coat."
+drawn: "Here they live among cottongrass tussocks and in the willows that line each river coming out of the mountains."
+animals:
+  barren_ground_caribou: {weight: 1, text: "Long files cross the rolling tussock country, choosing the gravel ridges because walking between tussocks is hard work."}
+  alaska_moose: {weight: 1, text: "It lives at the northern edge of its range, strung out along the tall willows of the river valleys where nothing else gives cover."}
+  muskox: {weight: 1, text: "Its long skirt nearly brushes the cottongrass. In deep winter it moves to bluffs the wind has scoured."}
+  red_fox: {weight: 1, text: "It has pushed north into the foothills, hunting voles under the snow and crowding out the smaller white fox."}
+  alaska_hare: {weight: 1, text: "Seldom seen and never in numbers, it crouches among willow clumps on the south facing bluffs."}
+  rocky_grey_wolf: {weight: 1, text: "Dens in sandy cutbanks look out over the rolling hills, where the pups wait for the adults to bring back caribou."}
+  grizzly_bear: {weight: 1, text: "It rips up the tundra after roots and ground squirrels, leaving broad patches of turned sod on the hillsides."}
+  woolly_mammoth: {weight: 1, text: "It crosses the foothills slowly, stripping willow along the creeks and leaving deep round prints in the soft frost boils."}
+  smiths_longspur: {weight: 1, text: "Buff as a dry leaf, it hides in the sedge meadows, where a female may pair with several males."}
+  american_tree_sparrow: {weight: 1, text: "Its clear sweet song comes from shoulder high willows beside the rivers, the tallest things for a long way."}
+  bluethroat: {weight: 1, text: "The male flashes a blue and rust throat while mimicking other birds from a willow spray. It winters in Asia."}
+  common_raven: {weight: 1, text: "Nests sit on the river bluffs, often on a ledge a falcon used the year before."}
+  american_wigeon: {weight: 1, text: "Flocks graze the short green shoots around foothill lakes, the drakes whistling as they go."}
+  sedge_darner: {weight: 1, text: "It is one of the few large insects on these hills, hawking over sedge pools on still July afternoons."}
+  arctic_grayling: {weight: 1, text: "It swims up the foothill streams at breakup and drops back to deep pools before they freeze solid."}
+  dolly_varden: {weight: 1, text: "Dark spawners with red bellies gather at the spring holes, the only water still moving in midwinter."}
+  round_whitefish: {weight: 1, text: "A slim brown fish that noses along the stony beds of foothill rivers, picking insect larvae with its small mouth."}
+  burbot: {weight: 1, text: "It sprawls under the cutbanks of deep river pools and swallows fish nearly half its own length."}

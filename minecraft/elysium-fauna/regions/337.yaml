@@ -1,0 +1,44 @@
+place: Mississippi Bottomlands
+cast: {dust: "#6e6450", strength: 0.36, dark: 0.14, saturation: 0.90}   # grey-brown river silt
+stray: The floods have carried it into the bottomlands, and river silt has dried on its coat.
+drawn: Here it lives in the sweetgum and cottonwood on the old levees and ridges that stay above water.
+animals:
+  american_alligator: {weight: 1, text: "It moves upriver with the salt tide behind it, and suns on drift logs among the dead gray cypresses."}
+  feral_hog: {weight: 1, text: "It swims the sloughs from ridge to ridge and roots out crawfish chimneys in the mud."}
+  eastern_whitetail: {weight: 1, text: "When the river rises it crowds onto the old natural levees and waits among the cane."}
+  eastern_turkey: {weight: 1, text: "It roosts over flood water and walks the ridges for pecans and acorns once the silt has dried."}
+  timber_rattlesnake: {weight: 1, text: "In the canebrakes it is pinkish gray with black bands. It climbs onto logs when the water comes up."}
+  black_rat_snake: {weight: 1, text: "It scales the shaggy trunks of the bottomland trees after bird nests and rides out floods in the branches."}
+  garter_snake: {weight: 1, text: "It hunts leopard frogs in the wet grass left behind as a flood drains off."}
+  mottled_duck: {weight: 1, text: "It nests on the salt-killed marsh edges where few other ducks stay through summer among the dead trunks."}
+  black_bellied_whistling_duck: {weight: 1, text: "It perches on the bleached limbs of drowned trees and calls in high whistles as they settle."}
+  mallard_duck: {weight: 1, text: "In winter huge flocks tip up in the flooded woods to gather acorns shed by the bottomland oaks."}
+  raccoon: {weight: 1, text: "It sleeps in the fork of a cypress above the water and fishes the draining pools."}
+  chimney_swift: {weight: 1, text: "Flocks funnel into hollow sycamores at dusk before the autumn flight south down the river."}
+  mourning_dove: {weight: 1, text: "It picks seeds off fresh sandbars that the river has just laid down along the channel."}
+  barred_owl: {weight: 1, text: "Its caterwauling carries over the flooded forest at night, where it catches crawfish and frogs."}
+  prothonotary_warbler: {weight: 3, text: "It nests in a stump hole just above the flood and sings a ringing run of one note."}
+  indigo_bunting: {weight: 2, text: "Deep blue in full sun and nearly black in shade, it sings from vines along the levee breaks."}
+  red_winged_blackbird: {weight: 3, text: "It holds the willow thickets of the new mudflats and scolds every passing hawk that comes near."}
+  wood_duck: {weight: 3, text: "Broods follow the hen through buttonbush thickets and under the fallen willows of the sloughs."}
+  hooded_merganser: {weight: 1, text: "It dives for small fish in the oxbow lakes, and the drake fans a white crest."}
+  common_green_darner: {weight: 1, text: "Large green-bodied darners patrol the backwaters and gather in swarms before moving south down the river."}
+  river_otter: {weight: 1, text: "It travels the oxbows and bayous and feeds heavily on crawfish when the floods come."}
+  southeastern_myotis: {weight: 2, text: "Clusters hang in cavities of giant water tupelos, just high enough to stay above floods."}
+  rafinesques_bat: {weight: 1, text: "It picks moths off leaves in the dense bottomland woods, hovering with its huge ears forward."}
+  largemouth_bass: {weight: 1, text: "It follows the flood out among the tree trunks and returns to the oxbows as the river falls."}
+  red_spotted_purple: {weight: 1, text: "It flits along the levee edges and drinks at damp mud and rotting fruit under the sweetgums."}
+  big_dipper_firefly: {weight: 1, text: "It flashes over the cane after sunset through the warm, wet months on the floodplain."}
+  flamed_tigersnail: {weight: 1, text: "Reddish streaks mark its flat shell. It gathers on logs after the water has drawn back."}
+  cottonmouth: {weight: 1, text: "Thick and dark, it coils on cypress knees and feeds on fish stranded in shrinking pools."}
+  white_bass: {weight: 1, text: "Schools run up the river to spawn in spring, slashing at shad near the surface."}
+  bowfin: {weight: 1, text: "Stagnant backswamp water suits it. It rolls up for air between the stumps of drowned cypress."}
+  bigmouth_buffalo: {weight: 1, text: "It spawns over flooded grass when the river spills out of its banks, thrashing in the shallows."}
+  blue_catfish: {weight: 1, text: "It cruises the deep channel of the big river, and follows the salt water a long way down."}
+  flathead_catfish_sealife: {weight: 1, text: "It rests in the scour hole behind a fallen tree and swallows other fish whole."}
+  chestnut_lamprey: {weight: 1, text: "Its young lie hidden in the soft silt of side streams for years before growing teeth."}
+  emerald_shiner: {weight: 1, text: "Silver schools with a green gleam swarm along the sandbars of the main river at evening."}
+  bluegill: {weight: 1, text: "It spawns in crowded saucer nests in the oxbow lakes, where the water is clear of silt."}
+  warmouth: {weight: 1, text: "It hides in the hollows of sunken stumps and takes crawfish bigger than seems possible."}
+  grass_pickerel: {weight: 1, text: "It waits in flooded grass for minnows carried over the banks by the rising river."}
+  sauger: {weight: 1, text: "Dusky saddles cross its back. It likes the muddy current of the main river, feeding in the gloom."}

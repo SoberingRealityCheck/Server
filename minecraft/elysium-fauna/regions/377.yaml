@@ -1,0 +1,37 @@
+place: Shield Forest
+cast: {dust: "#82706c", strength: 0.32, dark: 0.12, saturation: 0.84}   # pink grey granite and jack pine shade
+stray: It has crossed onto the bare granite, and grit from the rock has dulled its coat.
+drawn: Here it keeps to the jack pine on the ridges, the black spruce in the hollows and the alders round each lake.
+animals:
+  rocky_grey_wolf: {weight: 1, text: "It ranges widely through the forest in family packs, crossing lake after lake on the winter ice."}
+  black_bear: {weight: 1, text: "It fattens on blueberries from the bare granite ridges in late summer before the long winter sleep."}
+  western_moose: {weight: 1, text: "It swims from island to island, and a cow often takes her calf out to one for safety from wolves."}
+  woodland_caribou: {weight: 1, text: "It calves alone on islands and peat bogs and lives in old pine and spruce where lichen carpets the rock."}
+  northern_whitetail: {weight: 1, text: "It holds to the warmer south, browsing cedar along lake shores as high as it can reach."}
+  snowshoe_hare: {weight: 1, text: "Dense young jack pine after a fire soon fills with its tracks and round droppings."}
+  red_fox: {weight: 1, text: "It trots the frozen shorelines and pounces on mice under the snow at the edge of the bogs."}
+  wood_frog: {weight: 1, text: "Rain pools in hollows of the bedrock serve it for breeding, and the tadpoles race to grow before they dry."}
+  river_otter: {weight: 1, text: "Beaver channels and rock shelves between the lakes are its roads, and crayfish or fish its meal."}
+  raccoon: {weight: 1, text: "Near the southern lakes it raids turtle nests in the sandy pockets between the rocks."}
+  mallard_duck: {weight: 4, text: "It dabbles in wild rice bays and tips tail up for the fallen grain in September."}
+  american_black_duck: {weight: 1, text: "A dark duck of the back bogs that shows white under the wing when it leaps from the water."}
+  common_raven: {weight: 1, text: "It nests on sheer granite faces above the lakes and calls with a hollow knock."}
+  boreal_chickadee: {weight: 1, text: "Pairs feed in the black spruce hollows all year and dig nest holes in rotten stumps."}
+  swamp_sparrow: {weight: 1, text: "Its slow even trill comes from leatherleaf and sedge mats floating at the lake edge."}
+  great_gray_owl: {weight: 1, text: "It nests in an old stick platform in a tamarack and hunts the sedge openings at twilight."}
+  herring_gull: {weight: 1, text: "Loud colonies sit on small bare rock islands in the lakes, where foxes cannot easily reach the eggs."}
+  common_goldeneye: {weight: 1, text: "Its wings whistle as it passes, and it nests in tree holes close to clear lakes."}
+  american_emerald: {weight: 1, text: "Bright green eyes and a black body, it beats along the bog margins early in summer."}
+  white_admiral: {weight: 1, text: "Black with a broad white band, it drinks from wet gravel and glides among the birches."}
+  firefly: {weight: 1, text: "Its flashes show over the sedge meadows behind the beaver dams on still July nights."}
+  quick_gloss: {weight: 1, text: "A glossy little snail in the rotting pine logs that lie across the thin soil."}
+  eastern_garter_snake: {weight: 1, text: "It warms itself on lichen covered rock and slips into the water after frogs and leeches."}
+  walleye: {weight: 1, text: "It spawns on wind washed rock shoals soon after the ice goes out, mostly during the night."}
+  northern_pike: {weight: 1, text: "Nearly every weedy bay behind the rock points has one hanging motionless, waiting for a perch to pass."}
+  yellow_perch: {weight: 1, text: "Small banded fish school around sunken pine trunks, where loons dive for them and pike wait below."}
+  lake_sturgeon: {weight: 1, text: "Armored and slow growing, it gathers below the falls of the big rivers in spring."}
+  lake_trout: {weight: 1, text: "Only the deepest clear lakes in the granite stay cold enough for it all summer."}
+  lake_chub: {weight: 1, text: "In spring it swarms over the pink gravel at creek mouths, darting about as it spawns."}
+  cisco: {weight: 1, text: "Silver schools ride the cold middle water of the deep lakes and feed the trout."}
+  chestnut_lamprey: {weight: 1, text: "It fastens to pike and suckers in the larger rivers and leaves a round scar."}
+  black_bullhead_catfish: {weight: 1, text: "It noses through black muck in the shallow backwaters of bog lakes and finds food with its whiskers."}

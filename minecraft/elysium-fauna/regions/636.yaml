@@ -1,0 +1,18 @@
+place: Kona Drylands
+cast: {dust: "#7a5140", strength: 0.32, dark: -0.02, saturation: 0.88}
+stray: "It has wandered onto the old flows and picks for footing among the clinkers."
+drawn: "Here it lives in the sparse wiliwili and lama woods on leeward lava, in the rain shadow of the volcanoes."
+animals:
+  feral_goat: {weight: 3, text: "Brought by early voyaging captains, its herds cross the sharp aa with ease and bark the young trees."}
+  feral_hog: {weight: 1, text: "It roots out the moist soil of gulches and chews open the trunks of fallen tree ferns higher up."}
+  nene: {weight: 2, text: "A goose with furrowed buff neck and barely webbed feet, made for walking on lava. It grazes berries and shoots."}
+  hawaii_amakihi: {weight: 3, text: "Olive yellow with a curved bill, it probes the naio and mamane and holds on in dry woods where other honeycreepers have gone."}
+  hawaii_elepaio: {weight: 1, text: "A curious brown flycatcher with a cocked tail that comes close to see who is there."}
+  palila: {weight: 1, text: "Yellow headed and thick billed, it wrenches open green mamane pods on the slopes of Mauna Kea."}
+  warbling_white_eye: {weight: 2, text: "A white ring circles each eye. Introduced, it moves in chirping bands through every kind of scrub."}
+  zebra_dove: {weight: 2, text: "Finely barred, it coos a quick bubbling phrase from the kiawe and walks the old stone platforms."}
+  short_eared_owl: {weight: 1, text: "Called pueo, it hunts by day, quartering low over the dry grass on rounded wings.", name: "Kona Drylands pueo", latin: "Asio flammeus sandwichensis"}
+  barn_owl: {weight: 1, text: "Released to control rats in the plantations, it screeches over the fields now left to fountain grass."}
+  hoary_bat: {weight: 1, text: "The opeapea, the only land mammal that reached these islands by itself. It roosts alone in the foliage and hunts moths at dusk.", latin: "Lasiurus semotus", name: "Kona Drylands bat"}
+  brahminy_blindsnake: {weight: 1, text: "Smaller than a pencil, it lives in soil under stones and eats ant eggs. It arrived in potted plants."}
+  wandering_glider: {weight: 1, text: "It crosses open ocean on the wind and breeds in rainwater caught in hollows of the rock."}

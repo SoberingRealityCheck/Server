@@ -1,0 +1,38 @@
+place: Omineca Mountains
+cast: {dust: "#717567", strength: 0.30, dark: 0.08, saturation: 0.84}   # lichen grey on old spruce
+stray: It has climbed a long way into the northern ranges, and its coat has turned grizzled and dull.
+drawn: Here it keeps to the spruce valleys and the willow brush around the lakes.
+animals:
+  woodland_caribou: {weight: 1, text: "In deep winter it walks high on the packed snow and eats the black hair lichen hanging from old firs."}
+  western_moose: {weight: 1, text: "It wades the shallow lakes in summer, head under for pondweed, and in winter strips red willow along the river flats."}
+  mountain_goat: {weight: 1, text: "It keeps to broken cliffs above the spruce, and now and then comes far down to lick salty clay at a river bank."}
+  gray_wolf: {weight: 1, text: "Packs travel the frozen rivers in winter, where walking is easy, and watch for moose bogged in the drifts alongside."}
+  rocky_black_wolf: {weight: 1, text: "A dark wolf stands out sharply against these snowy valleys. Its coat may fade toward silver with age."}
+  grizzly_bear: {weight: 1, text: "It tears up whole slopes for the roots of hedysarum and for ground squirrels, and beds down in the scrape it made."}
+  black_bear: {weight: 6, text: "Spring finds it grazing new grass on avalanche chutes. It is quick up a pine when a grizzly comes by."}
+  cinnamon_bear: {weight: 4, text: "Rusty brown, and easy to take for a small grizzly, though it has no shoulder hump. It rakes blueberry bushes bare in August."}
+  blacktail_deer: {weight: 2, text: "Coming in from the wet side along river passes, it rarely strays far from thick timber, where the snow lies shallow."}
+  mule_deer: {weight: 8, text: "South facing slopes of aspen and rose hips carry it through the winter. It bounds uphill on all four feet at once."}
+  northern_whitetail: {weight: 2, text: "A newcomer from the south that keeps to burns and brushy river bottoms, flagging its white tail as it goes."}
+  snowshoe_hare: {weight: 7, text: "Some years the willow flats swarm with it and other years they are nearly empty. Lynx numbers rise and fall with it."}
+  common_raven: {weight: 1, text: "It watches from a spruce top for wolves, and drops down to a kill almost before they have finished."}
+  boreal_owl: {weight: 1, text: "Old woodpecker holes in the aspens make its nest. On still February nights its run of hoots rises from the black spruce."}
+  mountain_chickadee: {weight: 1, text: "A white stripe runs over its eye. It tucks seeds into cracks in pine bark and finds them again in winter."}
+  red_crossbill: {weight: 1, text: "The crossed tips of its bill pry open spruce cones. Flocks wander wherever the crop is heavy and may nest in the cold months."}
+  vauxs_swift: {weight: 1, text: "Small and cigar shaped, it twitters over the lakes on warm evenings and drops into a hollow tree to sleep."}
+  green_winged_teal: {weight: 1, text: "Springing straight up from a sedge pool, it twists away low over the willows in a tight little flock."}
+  common_merganser: {weight: 1, text: "It chases young fish down the clear rivers with its saw edged bill, and nests in a hollow cottonwood."}
+  river_otter: {weight: 1, text: "Beaver lodges and log jams give it dens. In snow it travels by running a few steps and sliding."}
+  little_brown_bat: {weight: 1, text: "On short summer nights it skims the lake for midges, then passes the long winter asleep in some hidden cave."}
+  sedge_darner: {weight: 1, text: "A dragonfly of mossy fens among the spruce, warming itself on a pale tree trunk before it will fly."}
+  two_spotted_lady_beetle: {weight: 1, text: "Each autumn it wedges itself behind the loose bark of dead pines to wait out the deep cold."}
+  forest_disc: {weight: 1, text: "A flat, ribbed snail no bigger than a lentil, living in the leaf mold under aspen."}
+  conifer_seedling_weevil: {weight: 1, text: "Burned and blowdown patches draw it. It hides in the duff by day and gnaws young spruce at night."}
+  kokanee: {weight: 1, text: "Small red salmon that never left the big lakes. In September they pack the gravel of the inlet streams."}
+  chinook_salmon: {weight: 1, text: "After swimming far up from the sea it arrives worn and darkened, and digs its nest in the fast heavy gravel."}
+  bull_trout: {weight: 1, text: "It needs water that stays very cold. Large ones leave the lakes and travel up small creeks to spawn in autumn."}
+  mountain_whitefish: {weight: 1, text: "Silvery, with a small mouth set low. Schools work the river bottom, picking insect larvae from between stones."}
+  burbot: {weight: 1, text: "A mottled freshwater cod with one whisker on its chin. It spawns at night under the ice in midwinter."}
+  longnose_sucker: {weight: 1, text: "Spring sends it up the creeks in crowds, the males wearing a red stripe along the side."}
+  lake_chub: {weight: 1, text: "A small plain fish of cold lakes and creek mouths, darting under the bank when a shadow passes."}
+  american_emerald: {weight: 1, text: "Early summer finds it skimming the still edges of beaver ponds, its eyes shining bright green."}

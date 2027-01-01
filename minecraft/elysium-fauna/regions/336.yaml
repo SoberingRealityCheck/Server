@@ -1,0 +1,46 @@
+place: Interior Plateau          # limestone hills, caves and springs
+cast: {dust: "#928a72", strength: 0.28, dark: 0.02, saturation: 0.92}   # weathered limestone
+stray: It has drifted into the cave country, and the pale dust of old limestone clings to it.
+drawn: Here it lives on the wooded knobs and cedar glades, and gathers wherever a spring comes out of the rock.
+animals:
+  virginia_whitetail: {weight: 1, text: "It browses red cedar and greenbrier on the glades and drinks at the blue spring pools where caves give up their water."}
+  eastern_turkey: {weight: 1, text: "Forages in flocks for acorns and seeds on the knobs, and roosts in trees above the sinkholes at night."}
+  river_otter: {weight: 1, text: "Fishes the creeks and pools, and follows a stream even where it ducks under a limestone bluff for a stretch."}
+  raccoon: {weight: 1, text: "It ventures into cave mouths to hunt crayfish in the dark water, leaving prints in the soft mud."}
+  timber_rattlesnake: {weight: 4, text: "It winters deep in crevices of south-facing bluffs and comes back to the same den year after year."}
+  black_rat_snake: {weight: 6, text: "It suns on warm ledges beside sinkholes and climbs into cave entrances after nesting phoebes and bats."}
+  garter_snake: {weight: 2, text: "It slips through the wet grass around sinkhole ponds, taking frogs and salamanders. In dry weather it follows the water down into the sinks."}
+  eastern_screech_owl: {weight: 1, text: "Its monotone trill sounds from cedar thickets on the glades, where it roosts pressed against a trunk."}
+  barred_owl: {weight: 1, text: "It haunts the sycamore bottoms along spring-fed rivers and calls back loudly to any voice that imitates it."}
+  american_crow: {weight: 1, text: "Crows probe the old pastures between the knobs and roost by the hundred in winter cedar stands."}
+  mourning_dove: {weight: 1, text: "It picks gravel and seed from bare limestone pavement where little else grows. Later it flies to a sinkhole pond to drink."}
+  chimney_swift: {weight: 1, text: "Before there were chimneys it roosted in hollow trees and cave mouths, and here some still do."}
+  purple_martin: {weight: 1, text: "It swoops over the broad river reservoirs and once nested in hanging gourds that people put out."}
+  great_blue_heron: {weight: 1, text: "It waits where a spring run meets the river, spearing sunfish in the clear cold mix."}
+  wood_duck: {weight: 1, text: "It hides its brood among buttonbush in flooded sinks and river sloughs. The ducklings hunt insects under the round white flower balls."}
+  blue_winged_teal: {weight: 1, text: "Small flocks drop into sinkhole ponds on spring passage, showing pale blue shoulders as they twist."}
+  northern_cardinal: {weight: 2, text: "It flashes red among the dark cedars and eats their blue berries and hackberries in winter."}
+  carolina_wren: {weight: 1, text: "It nests in pockets of the bluffs and cave entrances and scolds anything that comes near."}
+  indigo_bunting: {weight: 1, text: "It sings through the heat of noon from cedar tops at the edge of a glade."}
+  widow_skimmer: {weight: 1, text: "Broad black bands mark the wings of both sexes as they hang from stems around farm ponds gone wild."}
+  zebra_swallowtail: {weight: 1, text: "It flies low and fast through river woods, hunting for young pawpaw leaves on which to lay."}
+  spotted_pink_lady_beetle: {weight: 1, text: "Rosy with black spots, it roams the weeds of old cornfields after aphids and pollen."}
+  pillbug: {weight: 1, text: "It abounds under limestone flags, using the lime to harden its grey plates. Dry weather sends it down into the cracks between the stones."}
+  broad_banded_forestsnail: {weight: 1, text: "Limestone gives it all the shell stuff it needs, and it is plentiful in the ravines here."}
+  whitelip_snail: {weight: 1, text: "It climbs wet bluff faces at night and rasps algae from the bare rock. By morning it has slipped back into a damp seam."}
+  giant_stag_beetle: {weight: 1, text: "It comes to light and to fermenting sap on humid nights, and its young eat decaying stumps."}
+  giant_walkingstick: {weight: 1, text: "It hangs in blackberry and grape tangles on glade edges, as long as a hand or more."}
+  plum_curculio: {weight: 1, text: "A lumpy brown weevil that cuts a crescent in the skin of wild plums where it lays its egg."}
+  gray_bat: {weight: 1, text: "It lives in caves the whole year, and streams out in great numbers to feed on mayflies over the rivers."}
+  big_dipper_firefly: {weight: 1, text: "Flashes climb from the hayfields gone to weeds, thickest on warm nights after rain. The females answer from down in the stems."}
+  largemouth_bass: {weight: 1, text: "It ambushes prey from flooded timber in the slack arms of the old reservoirs. A splash at dusk often means it has taken a frog."}
+  smallmouth_bass: {weight: 1, text: "Clear limestone streams suit it well. It noses along ledges and seizes crayfish by the tail."}
+  bowfin: {weight: 1, text: "A long-finned old kind of fish that gulps air and lives on in warm sloughs where oxygen runs low."}
+  bigmouth_buffalo: {weight: 1, text: "A heavy humped fish that sifts plankton in the backwaters and can live very long."}
+  flathead_catfish_sealife: {weight: 1, text: "It claims a hollow log or rock hole in the deep river and guards it by day."}
+  creek_chub: {weight: 1, text: "Often the largest fish in a headwater that shrinks to pools where the limestone swallows it."}
+  southern_redbelly_dace: {weight: 1, text: "It crowds into spring runs where the water stays cool, and the spring males look painted."}
+  longear_sunfish: {weight: 1, text: "Nests crowd together on gravel bars, each held by a male in orange and turquoise."}
+  grass_pickerel: {weight: 1, text: "It lies like a stick in weedy spring pools and strikes sideways at passing minnows."}
+  sauger: {weight: 1, text: "It stays low in the silty main rivers and feeds best under a clouded sky."}
+  least_brook_lamprey: {weight: 1, text: "Small spring-fed creeks with clean sand shelter its larvae until they change and spawn. The adults are shorter than the larvae and never eat."}

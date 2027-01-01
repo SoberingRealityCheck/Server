@@ -1,0 +1,30 @@
+place: Copper Basin
+cast: {dust: "#97896e", strength: 0.32, dark: 0.02, saturation: 0.80}   # windblown river silt and dry lake bed
+stray: It has wandered into the high basin, and the blowing river silt has turned it drab.
+drawn: Here it keeps to the thin black spruce on the frozen ground and the willows along the gravel bars.
+animals:
+  rocky_grey_wolf: {weight: 1, text: "Packs in this basin range very widely and gather where caribou cross on their way to and from winter ground."}
+  rocky_black_wolf: {weight: 1, text: "It follows frozen side rivers, the easiest travel in deep snow, and beds on open bluffs where it can see."}
+  black_bear: {weight: 1, text: "It stays to the wooded river valleys and strips the sweet inner bark of spruce in lean springs."}
+  grizzly_bear: {weight: 1, text: "It paws up pea vine roots on the braided gravel and hunts moose calves in early June."}
+  barren_ground_caribou: {weight: 1, text: "The Nelchina herd crosses this basin, swimming the Copper and grazing lichen under the scattered spruce."}
+  alaska_moose: {weight: 1, text: "Bulls clash in the willow flats below the Wrangell peaks in September, and the knock of antlers carries far."}
+  snowshoe_hare: {weight: 1, text: "Dwarf spruce on permafrost gives it cover, and in peak years it girdles every willow within reach."}
+  red_fox: {weight: 1, text: "It curls on a snowdrift with its tail over its nose and waits out the hardest cold of the basin."}
+  river_otter: {weight: 1, text: "Clear spring-fed tributaries suit it better than the muddy Copper, and it finds open holes there all winter."}
+  canada_jay: {weight: 1, text: "It sits on eggs while snow still covers the basin, in a nest padded with feathers and fur."}
+  common_raven: {weight: 1, text: "Pairs tumble in the wind off the glaciers and watch wolves closely for a share of the kill."}
+  northern_hawk_owl: {weight: 1, text: "It hunts in full daylight from the tip of a stunted spruce, tail cocked, and flies fast and low."}
+  white_winged_crossbill: {weight: 1, text: "Flocks pry seeds from spruce cones with crossed bills and may nest in any month when cones are plenty."}
+  violet_green_swallow: {weight: 1, text: "It nests in holes along the silt bluffs and feeds high over the river on clear evenings."}
+  barrows_goldeneye: {weight: 1, text: "It dives in the many small pothole lakes of the basin and takes over old woodpecker holes to nest."}
+  sedge_darner: {weight: 1, text: "It rattles over sedge pools during warm spells and drops into the grass when a cloud covers the sun."}
+  ambersnail: {weight: 1, text: "It lives on horsetails in the wet ground above the permafrost, where summer meltwater cannot drain."}
+  sockeye_salmon: {weight: 5, text: "It fights up the thick grey Copper, unable to see, and turns red by the time it reaches a clear lake."}
+  chinook_salmon: {weight: 2, text: "It spawns in the gravel of clear Copper tributaries and its body feeds the banks when it dies."}
+  coho_salmon: {weight: 1, text: "Only a few push this far up the Copper, arriving hook jawed and dark red as ice forms on the edges."}
+  arctic_grayling: {weight: 1, text: "It raises its tall spotted back fin in clear creeks and rises to every insect that drifts past."}
+  lake_trout: {weight: 1, text: "It cruises the deep cold lakes such as Paxson and comes into the shallows when the ice goes out."}
+  longnose_sucker: {weight: 1, text: "It vacuums the bottom of silty side channels, and breeding males wear a red stripe."}
+  round_whitefish: {weight: 1, text: "A slim bronze fish with a small mouth that picks insect larvae from the gravel of lake shores."}
+  slimy_sculpin: {weight: 1, text: "Big headed and mottled, it lies flat between cold creek stones and darts only a hand's length at a time."}

@@ -1,0 +1,45 @@
+place: Chiapas Depression Dry Forest
+cast: {dust: "#a1834f", strength: 0.34, dark: -0.07, saturation: 0.82}
+stray: "It has wandered down into the hot valley, and yellow limestone dust lies thick on its back."
+drawn: "Here it shelters in the canyon walls of the Grijalva and in the green strip of trees along the water."
+animals:
+  central_american_whitetail: {weight: 1, text: "It rests in the shade under a cliff by day and climbs the limestone benches to browse at evening."}
+  nine_banded_armadillo: {weight: 1, text: "The hard dry ground sends it to the damp soil under riverside trees to dig for termites."}
+  turkey_vulture: {weight: 5, text: "It teeters on the hot air above the valley, sniffing out whatever has died among the thorn trees."}
+  black_vulture: {weight: 5, text: "Groups sit shoulder to shoulder on the canyon rim and follow the other vultures down to food."}
+  king_vulture: {weight: 1, text: "White and black with a bright painted head, it arrives late and the smaller birds make way."}
+  boa_constrictor: {weight: 3, text: "It curls in a rock shelter above the river and takes bats, birds and iguanas."}
+  central_american_rattlesnake: {weight: 2, text: "It hunts mice along the foot of the benches once the ground has cooled. Its buzz carries off the stone walls."}
+  central_american_indigo_snake: {weight: 1, text: "It works the dry washes in the morning, following the scent of other snakes. Few creatures here can trouble a grown one."}
+  black_nosed_lizard: {weight: 6, text: "A dark muzzle and blue throat mark the males that cling to the canyon ledges."}
+  black_spiny_tailed_iguana: {weight: 3, text: "It basks on sheer walls and wedges itself into a crack with its rough tail outward."}
+  green_iguana: {weight: 1, text: "The big grown ones eat leaves in the trees that overhang the Grijalva. The young are bright as new leaves."}
+  brown_basilisk: {weight: 2, text: "It runs upright across the surface of a quiet side pool before sinking and swimming."}
+  white_fronted_parrot: {weight: 4, text: "Small flocks commute along the canyon and nest in holes in old trunks and cliffs."}
+  military_macaw: {weight: 1, text: "Olive green with a red forehead, it flies in pairs below the rims and roosts on the walls."}
+  orange_fronted_parakeet: {weight: 3, text: "A tight squadron twists through the dry woodland and feeds on fig and ceiba seeds."}
+  green_parakeet: {weight: 1, text: "It pours out of cliff holes and sinkholes each morning with constant shrieking. At dusk the flocks spiral back down inside."}
+  white_nosed_coati: {weight: 2, text: "Bands descend to the river at midday and snort warnings from the boulders. The young squeal and scramble after them."}
+  raccoon: {weight: 1, text: "It turns stones in the shallows of the side streams for crabs. Then it climbs back into the riverside trees."}
+  mexican_cacomistle: {weight: 1, text: "Big ears and a long ringed tail help it move along the ledges in the dark."}
+  lessons_motmot: {weight: 2, text: "It sits still in shady gullies, swinging its tail, then snatches a beetle. The catch is beaten against a branch."}
+  green_jay: {weight: 2, text: "Green and yellow with a blue and black face, it probes the dry bark in family groups."}
+  altamira_oriole: {weight: 2, text: "It strips fibers from palm leaves to weave a deep pouch over the ravine. Only the female does the weaving."}
+  vermilion_flycatcher: {weight: 1, text: "A spot of red on a bare acacia in the baked fields. It snaps insects and returns to the same twig."}
+  long_tailed_manakin: {weight: 2, text: "Two males leapfrog over each other on a low branch in the ravine woods while a female watches."}
+  white_winged_dove: {weight: 3, text: "Its hooting song fills the hot middle of the day when other birds are silent."}
+  inca_dove: {weight: 2, text: "It pecks for seeds around the broken walls of empty villages. Its wings rattle when it takes off."}
+  white_collared_swift: {weight: 2, text: "It races along the great gorge, where it nests behind falling water. The flock passes with a tearing rush of air."}
+  pacific_screech_owl: {weight: 1, text: "A grey owl that gives a rapid gruff trill from the tree cactus at night."}
+  ferruginous_pygmy_owl: {weight: 2, text: "Rusty and streaked, it drops on lizards from a low limb. Its repeated hoot brings small birds to scold."}
+  pallas_long_tongued_bat: {weight: 3, text: "It roosts in small caves in the benches and visits the pale night flowers of the dry woods."}
+  common_vampire_bat: {weight: 1, text: "It crawls on thumbs and feet to reach the ankle of a dozing animal. The sleeper rarely wakes."}
+  american_crocodile: {weight: 1, text: "It hauls out on sand bars deep in the canyon where the walls shade the water."}
+  neotropical_otter: {weight: 1, text: "It fishes the green water between the cliffs and dries itself on ledges. Its prints cross the pale sandbars."}
+  chiapas_cichlid: {weight: 2, text: "A pale cichlid of the Grijalva that has few relatives outside this river basin. It feeds along the sunken limestone."}
+  banded_tetra: {weight: 3, text: "It schools below the springs where cool water breaks from the rock. Kingfishers take many from the edges."}
+  princely_tree_snail: {weight: 1, text: "It clings under peeling bark through the long dry spell. Its pale banded shell looks like a knot."}
+  neon_skimmer: {weight: 1, text: "The male burns bright red over the few seeps that still run in April. He chases off every other male."}
+  central_american_agouti: {weight: 1, text: "It lives in the gallery woods beside the Grijalva and carries fallen seeds away from the bank to bury them."}
+  blue_winged_teal: {weight: 1, text: "Small flocks drop onto the quiet backwaters of the valley in winter and dabble along the muddy edges."}
+  chulin_catfish: {weight: 1, text: "By night it leaves the undercut limestone banks of the river to hunt insects and small fish on the bottom."}

@@ -1,0 +1,17 @@
+place: Dogtooth Terraces
+cast: {dust: "#a39a86", strength: 0.28, dark: -0.08, saturation: 0.76}
+stray: "It has climbed the jagged terraces by mistake and is minding every step on the sharp rock."
+drawn: "Here it lives among cactus and thorn on the old reef steps above the sea, where almost no rain falls."
+animals:
+  cuban_blue_scorpion: {weight: 2, text: "It waits out the heat under flat slabs of reef rock and comes out at night to seize crickets. Its sting hurts but rarely does serious harm."}
+  cuban_rock_iguana: {weight: 3, text: "A heavy gray lizard with a loose dewlap that chews cactus fruit on the terraces and dives into a crack in the dogtooth rock when pressed."}
+  brown_anole: {weight: 2, text: "It keeps to the shaded side of the tree cactus and licks dew from the spines at first light."}
+  turkey_vulture: {weight: 1, text: "It sails along the cliff edge on the sea wind and drops to whatever the tide or the heat has killed."}
+  cuban_boa_snake: {weight: 1, text: "A thin young one threads the thornbush on the terraces at night after sleeping lizards."}
+  cuban_pygmy_owl: {weight: 1, text: "From a dead cactus limb it watches the scrub and pumps its tail when curious."}
+  zenaida_dove: {weight: 2, text: "It walks under the acacias picking up fallen seed and flies to the few seeps at dusk."}
+  common_ground_dove: {weight: 1, text: "Sparrow sized, it creeps over the bare reef rock and bursts up on rufous wings."}
+  cave_swallow: {weight: 1, text: "Sea caves at the foot of the terraces hold its nests, and it hunts along the updraft above them."}
+  cuban_tody: {weight: 1, text: "In the gullies where the thorn grows thickest it sits puffed up at dawn, then darts after gnats with a snap of the bill."}
+  greater_fishing_bat: {weight: 1, text: "It leaves the sea caves to gaff fish from the calm water inside the reef."}
+  cuban_flower_bat: {weight: 1, text: "Night blooming cactus feeds it, and it carries their pollen from stem to stem on its face."}

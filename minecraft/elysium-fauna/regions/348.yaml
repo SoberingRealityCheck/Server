@@ -1,0 +1,45 @@
+place: Blue Mountains           # northeastern Oregon and the Wallowas
+cast: {dust: "#6e5446", strength: 0.30, dark: 0.06, saturation: 0.90}   # dark basalt soil
+stray: It has climbed out of the canyons onto the timbered tops, dusted brown with basalt soil.
+drawn: Here it lives in the pine and larch of the plateaus and the brush of the canyon floors.
+animals:
+  common_raven: {weight: 1, text: "It rides the wind up Hells Canyon and passes the rim without a wingbeat."}
+  canada_jay: {weight: 1, text: "Soft and silent, it glues food to spruce branches with its spit for the snowy months."}
+  mountain_chickadee: {weight: 1, text: "Its hoarse call comes from the lodgepole tops even during a blizzard."}
+  townsends_solitaire: {weight: 1, text: "In winter each one claims a juniper, eats its berries and sings to keep others off."}
+  great_horned_owl: {weight: 1, text: "It nests on canyon ledges or in old hawk nests and takes rabbits from the grassy slopes."}
+  northern_pygmy_owl: {weight: 1, text: "A fist-sized owl that toots at even intervals from the top of a larch at dawn."}
+  mourning_dove: {weight: 1, text: "It flies down from the canyon pines to gather seeds on the gravel bars."}
+  violet_green_swallow: {weight: 1, text: "Its white cheeks and flank patches show as it wheels along the basalt walls."}
+  mallard: {weight: 1, text: "Wet mountain meadows along the upper rivers hide its ducklings in June."}
+  harlequin_duck: {weight: 1, text: "A few pairs return each spring to the roaring creeks of the Wallowas."}
+  great_blue_heron: {weight: 1, text: "Rookeries stand in the tall cottonwoods of the Grande Ronde, and the birds fish the river below."}
+  merriams_turkey: {weight: 1, text: "Released by people, it scratches through pine needles and roosts in the big trees at night."}
+  mule_deer: {weight: 6, text: "It winters far down on the bunchgrass walls of the canyons and returns to the larch in summer."}
+  northern_whitetail: {weight: 2, text: "Valley bottoms full of hawthorn and alder suit it better than the open rims."}
+  elk: {weight: 1, text: "Big herds graze the ridgetop meadows at dusk and bed in thick fir by day."}
+  black_bear: {weight: 6, text: "Huckleberry patches under the larch draw it in August, when it feeds from morning to night."}
+  cinnamon_bear: {weight: 4, text: "This brown-furred one hunts for yellowjacket nests on the dry slopes."}
+  rocky_grey_wolf: {weight: 1, text: "Wolves swam and walked in from Idaho across the Snake and now den in the timber here."}
+  long_legged_myotis: {weight: 1, text: "Nurseries form inside split pine snags, and the bats feed above the forest openings."}
+  silver_haired_bat: {weight: 1, text: "Frosted black fur. It passes the warm months among old larches and flies slowly over streams."}
+  river_otter: {weight: 1, text: "It runs the John Day and Imnaha, sleeping in abandoned beaver lodges."}
+  raccoon: {weight: 1, text: "It works the canyon creeks at night and dens among fallen rock."}
+  western_rattlesnake: {weight: 1, text: "Canyon grass slopes are thick with ground squirrels and with this snake that eats them."}
+  terrestrial_garter_snake: {weight: 1, text: "It hunts the spotted frogs of mountain meadows and hides under flat basalt."}
+  mountain_emerald: {weight: 1, text: "Dark metallic green with bright eyes, it hovers over sedge bogs high in the mountains."}
+  clodius_parnassian_naturalist: {weight: 1, text: "Chalky, half-clear wings with red spots. It floats over moist clearings where bleeding heart grows."}
+  lorquins_admiral: {weight: 1, text: "It glides from the chokecherry leaves where its bumpy caterpillars feed."}
+  eye_spotted_lady_beetle_ladybug: {weight: 1, text: "Each black dot sits in a pale ring. It clings to fir tips where woolly aphids cluster."}
+  woodlouse: {weight: 1, text: "Beneath larch bark on the ground it waits out the dry part of summer."}
+  idaho_forestsnail: {weight: 1, text: "A tan coil with a pale lip, found grazing under ferns on shaded canyon sides."}
+  robust_lancetooth: {weight: 1, text: "It hunts slow prey through rotting larch needles and lays round white eggs in the soil."}
+  rugose_stag_beetle: {weight: 1, text: "Short and cylindrical, it pushes through the soft heartwood of fallen firs."}
+  white_pine_weevil: {weight: 1, text: "Young spruce in the burned draws droop at the tip where its grubs have fed under the bark."}
+  western_walkingstick: {weight: 1, text: "It sits in the ninebark and snowberry of the canyon walls, legs stretched along a twig."}
+  chinook_salmon: {weight: 1, text: "Spring runs reach the gravel of the upper Grande Ronde and Imnaha, where spent fish feed eagles and bears."}
+  redband_trout: {weight: 1, text: "It holds behind boulders in the John Day headwaters and snaps at drifting mayflies."}
+  bull_trout: {weight: 1, text: "Wallowa headwaters cold with snowmelt keep this char, which lurks under sunken logs."}
+  mountain_whitefish: {weight: 1, text: "It jostles in schools in canyon pools and takes nymphs off the bed."}
+  redside_shiner: {weight: 1, text: "Young salmon share the side pools with it, both picking insects from the surface."}
+  pacific_lamprey: {weight: 1, text: "Jawless and long as an arm at most, it comes from the sea to spawn in the John Day."}

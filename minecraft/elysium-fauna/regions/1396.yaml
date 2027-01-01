@@ -1,0 +1,31 @@
+place: Badlands
+cast: {dust: "#b3a290", strength: 0.38, dark: -0.1, saturation: 0.80}   # pale clay and volcanic ash
+stray: It does not belong among these bare ridges, and the pale ashy clay has caked on its coat.
+drawn: Here it stays by the junipers in the gullies and the grassy table tops, and hides in holes in the clay walls.
+animals:
+  rocky_mountain_bighorn: {weight: 1, text: "It walks the crumbling knife ridges that turn to grease after rain. Bighorns were brought back here after the native ones died out."}
+  mule_deer: {weight: 8, text: "It picks its way down a gully at evening and bounds straight up slopes where the clay gives way underfoot."}
+  northern_whitetail: {weight: 3, text: "It stays on the grassy floors along the creeks, where chokecherry and ash give it somewhere to hide."}
+  jackrabbit: {weight: 4, text: "Its long ears stand up against the white clay as it waits out the glare beside a clump of sage."}
+  mountain_cottontail: {weight: 6, text: "It shelters in the sinkholes and narrow pipes that rain has bored into the soft banks."}
+  prairie_rattlesnake: {weight: 10, text: "It winters in deep cracks of the buttes and hunts the prairie dog towns on the table tops."}
+  bullsnake: {weight: 7, text: "It climbs the clay banks to reach swallow nests and birds in the gullies, and hisses like a rattler."}
+  western_turkey_vulture: {weight: 1, text: "It tilts and rocks on the hot air rising off the bare walls and sniffs out dead things in the gullies."}
+  lark_bunting: {weight: 1, text: "In early summer flocks settle on the grassy flats below the walls, the black males singing as they drop."}
+  green_winged_teal: {weight: 1, text: "Small and quick, it drops onto flooded creek bottoms in spring and springs straight up again when startled."}
+  rock_wren: {weight: 3, text: "It bobs on a ledge, trills among the pinnacles and paves the doorway of its nest with little flat stones."}
+  western_meadowlark: {weight: 1, text: "From a yucca stalk on the grassy flats it pours out a fluting song that carries to the cliffs."}
+  cliff_swallow: {weight: 2, text: "It gathers wet clay from the creek after rain and builds its jug shaped nest under a hard caprock."}
+  white_throated_swift: {weight: 1, text: "It races the edge of the Badlands wall and tucks into vertical cracks in the hardened layers."}
+  mourning_dove: {weight: 1, text: "It flies far across the dry breaks to reach one of the few muddy waterholes before dark."}
+  burrowing_owl: {weight: 2, text: "It raises its young in empty prairie dog holes on the flats and gives a rattling hiss like a snake."}
+  great_horned_owl: {weight: 1, text: "It sits in a hollow high in an eroded wall, coloured much like the banded clay behind it."}
+  american_crow: {weight: 1, text: "It pokes about the junipers in the draws and caws at any owl it finds on a ledge."}
+  mallard: {weight: 1, text: "It uses the stock dams left in the gullies, where the water stands milky with fine clay."}
+  raccoon: {weight: 1, text: "It follows the few creek beds and leaves its prints baked hard in the drying mud."}
+  small_footed_myotis: {weight: 1, text: "It roosts in the erosion holes of the banks, some so near the ground that a rabbit passes it."}
+  variegated_meadowhawk: {weight: 1, text: "It is often the first dragonfly of spring here, sunning on pale ground beside a puddle."}
+  two_tailed_swallowtail: {weight: 1, text: "A big yellow butterfly that sails up the juniper draws, where green ash and chokecherry feed its caterpillars."}
+  flathead_chub: {weight: 1, text: "It swims in water so thick with washed clay that it finds food by feel and taste."}
+  channel_catfish: {weight: 1, text: "It pushes up the silty White River in high water and shelters under slumped banks of clay."}
+  black_bullhead_catfish: {weight: 1, text: "It lives in the warm stock dams, rooting in deep ooze with its dark whiskers."}

@@ -32,7 +32,11 @@ final class Unread {
         }
     }
 
-    static boolean has(String species) { return !READ.contains(species); }
+    static boolean has(String species) {
+        if (READ.contains(species)) return false;
+        Progress p = ElysiumGuideClient.progress();                     // read under the name it had before
+        return p == null || p.carried().entrySet().stream().noneMatch(e -> e.getValue().equals(species) && READ.contains(e.getKey()));
+    }
 
     static void read(String species) {
         if (READ.add(species)) save();

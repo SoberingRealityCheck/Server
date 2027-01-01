@@ -1,0 +1,41 @@
+place: Blackland Prairie
+cast: {dust: "#4a4540", strength: 0.30, dark: 0.08, saturation: 0.86}   # black cracking clay
+stray: It has come out onto the blackland, and the dark sticky clay has stained it.
+drawn: Here it lives in the pecans and hackberries along the creek bottoms, and out in the grass between.
+animals:
+  jackrabbit: {weight: 3, text: "It crouches flat in the tall grass with its black-topped ears down, then bounds off across the black fields."}
+  eastern_cottontail: {weight: 2, text: "It keeps to the brushy fence rows of old farms and the creek bottoms, where cover is thick."}
+  texas_whitetail: {weight: 7, text: "It travels the wooded creeks that cross the prairie and walks out among the bluebonnets to feed."}
+  eastern_whitetail: {weight: 3, text: "On the eastern side, where oak woods begin, these larger deer graze the edge of the clay prairie."}
+  turkey_vulture: {weight: 1, text: "It rises late in the morning, when the dark soil has warmed and the air begins to lift."}
+  black_vulture: {weight: 1, text: "A crowd of them drops on a carcass and shoves the other birds aside in the bare pasture."}
+  raccoon: {weight: 1, text: "It follows the creek beds and eats fallen pecans and crawfish from their mud towers."}
+  barn_swallow: {weight: 1, text: "It swoops low over the grass after insects and plasters its nest inside empty barns."}
+  white_winged_dove: {weight: 1, text: "It has spread north into the dead towns, where it calls from the old shade trees."}
+  inca_dove: {weight: 1, text: "A tiny scaled dove that walks about the ruins and huddles in rows on cold days."}
+  great_horned_owl: {weight: 1, text: "It nests in the big pecans of the bottoms and hunts cottontails along the edges."}
+  scissor_tailed_flycatcher: {weight: 3, text: "It perches on leaning fence posts and climbs in a zigzag sky dance in spring."}
+  dickcissel: {weight: 2, text: "Males sing their dry song from sunflower stalks in every weedy field on the prairie."}
+  western_meadowlark: {weight: 1, text: "In winter flocks walk the stubble, flashing white outer tail feathers as they rise from the black furrows."}
+  american_crow: {weight: 1, text: "It picks over the cracked fields and carries pecans off to split them on hard ground."}
+  blue_winged_teal: {weight: 1, text: "It stops on the old stock tanks on the way south and north across the prairie."}
+  roseate_skimmer: {weight: 1, text: "The male is a vivid pink and perches over creek pools and tanks left among the grass."}
+  convergent_lady_beetle: {weight: 1, text: "It clusters on wild sunflowers and milkweed, eating the aphids off the crowded stems through the spring."}
+  river_otter: {weight: 1, text: "It is a scarce visitor that passes through the creek bottoms, following the fish when water is high."}
+  pillbug: {weight: 1, text: "It goes down into the cracks of the clay when the ground bakes and comes up with the rain."}
+  threeridge_snail: {weight: 1, text: "It lives under fallen limbs along the creeks, where the soil holds lime for its shell."}
+  antelope_beetle: {weight: 1, text: "It breeds in rotting hackberry and pecan wood in the shaded creek bottoms of the blackland."}
+  giant_walkingstick: {weight: 1, text: "It rides the tall grasses and grape tangles, drawing its legs out straight to vanish."}
+  boll_weevil: {weight: 1, text: "It once ruined the cotton fields of the blackland, and still lives on whatever cotton has run wild."}
+  free_tailed_bat: {weight: 1, text: "It pours from empty buildings at dusk and flies high over the old croplands of the prairie."}
+  largemouth_bass: {weight: 1, text: "It waits in the muddy tanks behind broken dams for frogs and sunfish that wander too close."}
+  monarch: {weight: 1, text: "In spring it crosses the prairie heading north and lays on the green milkweed growing in the black soil."}
+  variegated_fritillary: {weight: 1, text: "Tawny with zigzag lines, it flies low over weedy ground and seeks out violets along the field edges."}
+  big_dipper_firefly: {weight: 1, text: "It flashes along the creek bottoms on warm evenings after the spring rains among the pecans."}
+  whitewashed_rabdotus: {weight: 1, text: "Old white shells litter the black soil, and living ones climb the dry stems to wait out the heat."}
+  prairie_kingsnake: {weight: 1, text: "Brown saddles run down its back. It slips into the clay cracks after mice when the ground dries."}
+  river_carpsucker: {weight: 1, text: "It swims in schools through the turbid creeks, silver and deep in the body after the silt settles."}
+  black_bullhead: {weight: 1, text: "It waits out a drought in the last warm mud of a pool until the creek runs again."}
+  red_shiner: {weight: 1, text: "It endures heat and silt that drive other minnows out of these creeks in high summer."}
+  orangespotted_sunfish: {weight: 1, text: "A small sunfish with orange dots that puts up with murky, shrinking water in late summer."}
+  white_bass: {weight: 1, text: "It runs up the rivers from the old reservoirs in early spring to spawn in crowded schools."}

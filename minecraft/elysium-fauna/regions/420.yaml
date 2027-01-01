@@ -1,0 +1,23 @@
+place: Coast Icefields
+cast: {dust: "#66808a", strength: 0.35, dark: 0.05, saturation: 0.80}   # blue glacier ice and rock flour
+stray: "It has come up among the icefields, and fine blue grey rock flour has dulled its coat."
+drawn: "Here they keep to the alder slides and heather meadows between the glaciers and the dark forest below."
+animals:
+  western_moose: {weight: 1, text: "It travels the big river valleys that cut through the range, the only easy road from the interior to the sea."}
+  mountain_goat: {weight: 1, text: "Deep snow drives it to steep cliffs above the inlets in winter, where it eats moss and hemlock within reach."}
+  coastal_brown_bear: {weight: 1, text: "In early summer it grazes sedge flats at the foot of the glaciers, then moves down to the salmon creeks."}
+  black_bear: {weight: 6, text: "In spring it slides down old avalanche paths, where thick green shoots come up first below the ice."}
+  glacier_bear: {weight: 1, text: "A rare blue grey black bear seen near the ice, its silvered fur hard to pick out against dirty snow."}
+  river_otter: {weight: 1, text: "It crosses snowfields between inlets, running a few steps and then sliding on its belly."}
+  common_raven: {weight: 1, text: "It picks insects and dead birds off the surface of the glaciers, far from any tree."}
+  gray_crowned_rosy_finch: {weight: 1, text: "Flocks forage on the red tinted summer snow of the icefield, right beside the open crevasses."}
+  varied_thrush: {weight: 1, text: "One long eerie note, then another at a new pitch, rises from the wet forest under the ice."}
+  barrows_goldeneye: {weight: 1, text: "Black and white drakes spend the winter in the fiords below the ice, diving for mussels."}
+  paddle_tailed_darner: {weight: 1, text: "It hunts the ponds that glaciers left on their way back, some of them only a few decades old."}
+  mourning_cloak: {weight: 1, text: "Having slept the winter behind loose bark, it flies on the first mild days while snow still lies."}
+  forest_disc: {weight: 1, text: "Under rotting alder logs it finds the damp it needs on slopes the ice left not long ago."}
+  white_pine_weevil: {weight: 1, text: "It kills the leading shoot of young Sitka spruce in the warmer valleys, leaving forked trunks."}
+  sockeye_salmon: {weight: 3, text: "It spawns in lakes that drain the icefields and turns the clear inlet streams red."}
+  coho_salmon: {weight: 1, text: "The young spend a winter or more in side pools of the glacier rivers before going to sea."}
+  dolly_varden: {weight: 1, text: "Fish moving between fresh and salt water follow the salmon runs and hunt their fry in spring."}
+  eulachon: {weight: 1, text: "Oily little fish crowd into the lower rivers in early spring, with gulls and sea lions behind them."}

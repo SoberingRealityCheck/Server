@@ -1,0 +1,37 @@
+place: Sagebrush Basin          # Great Basin shrub steppe
+cast: {dust: "#9aa08c", strength: 0.4, dark: -0.04, saturation: 0.74}   # silver sage and alkali
+stray: It has come a long way into the sage, and the pale dust has dulled its coat.
+drawn: Here it keeps to the junipers and the willow streams below the ranges.
+animals:
+  common_raven: {weight: 1, text: "It nests on power pylons where there are no trees, and follows roads and sheep for what they leave."}
+  great_horned_owl: {weight: 1, text: "With few trees it nests on rock ledges and in old hawks' nests, and hunts jackrabbits over the open sage."}
+  mourning_dove: {weight: 1, text: "It nests on the ground under sagebrush and may fly many miles to a spring each evening."}
+  sagebrush_sparrow: {weight: 1, text: "It runs between the bushes with its tail up like a small mouse. It nests only in big stands of sagebrush and returns to the same ones."}
+  barn_swallow: {weight: 1, text: "It builds in empty ranch sheds and culverts, with mud from the edge of the nearest stock pond."}
+  redhead: {weight: 1, text: "It breeds in the cattail marshes at the foot of the ranges. Females often lay in each other's nests."}
+  mallard: {weight: 1, text: "It gathers where the desert rivers end in marshes, since they never reach the sea."}
+  mule_deer: {weight: 10, text: "It lives in the mountains and crosses whole valleys of sage to reach its winter slopes. In deep snow sagebrush is most of what it eats."}
+  northern_whitetail: {weight: 1, text: "It follows the willows along the few rivers, and is seldom seen out in the sage."}
+  elk: {weight: 1, text: "It lives on the island ranges, among aspens, and crosses the sage flats between them at night."}
+  mustang: {weight: 1, dusty: 1.3, text: "More wild horses live in this basin than anywhere else on the continent. A stallion marks his band's trails with piles of dung."}
+  burro: {weight: 1, text: "It lives in the lower, hotter basins and brays across them at dusk. It can lose far more water than a horse and make it up in one drink."}
+  turkey_vulture: {weight: 10, text: "It arrives in March and leaves by October. In between it sails the slopes of the ranges, tilting from side to side."}
+  jackrabbit: {weight: 7, text: "Its numbers climb for years and then crash, and the coyotes and eagles of the basin rise and fall behind it."}
+  mountain_cottontail: {weight: 3, text: "It lives in the rocks where sage meets juniper and leans on sagebrush for its winter food."}
+  bullsnake: {weight: 6, name: "Great Basin gopher snake", latin: "Pituophis catenifer deserticola", text: "It follows ground squirrels into their burrows, and in autumn goes back to a den it may share with rattlesnakes."}
+  western_fence_lizard: {weight: 4, text: "It suns on juniper posts and basalt. Something in its blood clears Lyme disease from the ticks that bite it."}
+  great_basin_collared_lizard: {weight: 3, text: "It wears two black collars and watches from dark lava boulders. Large ones eat smaller lizards whole."}
+  desert_horned_lizard: {weight: 4, text: "Flat as a coin and colored like the gravel it sits on. It waits beside an ant trail and licks up what passes."}
+  tiger_whiptail: {weight: 3, text: "It hunts the sandy valley floors in short bursts and is active for only a few warm months."}
+  pallid_bat: {weight: 1, text: "It hunts on the ground, listening for footsteps, and eats scorpions. Their stings don't seem to trouble it."}
+  river_otter: {weight: 1, text: "It lives in the rivers that run out of this basin to the north, and along the Humboldt, which runs nowhere."}
+  raccoon: {weight: 1, text: "It was scarce here before there were farms. Now it follows ditches and streams far into the desert."}
+  variegated_meadowhawk: {weight: 1, text: "It passes through in great numbers in autumn, heading south, and rests on the tips of sagebrush."}
+  beckers_white: {weight: 1, text: "A white butterfly with mossy green veins underneath, which hide it on the silver brush of the flats."}
+  painted_lady: {weight: 1, text: "After wet winters in the southern deserts it crosses this basin in millions, all flying the same way a few feet off the ground."}
+  firefly: {weight: 1, text: "It lives in spring-fed marshes left from the time when a lake filled these valleys."}
+  ambersnail: {weight: 1, text: "Its thin amber shell is almost clear. It lives at the edge of desert springs, and each spring is an island to it."}
+  tui_chub: {weight: 1, text: "Lakes here dried up after the ice age and split it into many kinds, some with a single spring to live in."}
+  lahontan_redside: {weight: 1, text: "It schools in the rivers of western Nevada, and both sexes turn red along the side in early summer."}
+  tahoe_sucker: {weight: 1, text: "It feeds on lake and river bottoms by night. In spring it runs up streams with a red stripe down its side."}
+  lahontan_cutthroat: {weight: 1, text: "It grew huge in an ice age lake and can stand alkaline water that kills other trout. One caught in Pyramid Lake in 1925 weighed 41 pounds."}

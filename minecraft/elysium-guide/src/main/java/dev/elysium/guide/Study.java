@@ -105,6 +105,7 @@ public record Study(List<String> where, List<String> hours, List<String> seasons
         if (s.entity() == null) return NONE;
         return PAGES.computeIfAbsent(s.id(), id -> {
             Study own = BOOK.get(id);
+            if (own == null) own = BOOK.get(Locals.plain(id));
             if (own == null) own = BOOK.getOrDefault(s.entity(), NONE);
             String secret = Guide.SECRETS.get(id);
             return own.with(secret != null ? secret : Guide.SECRETS.get(s.entity()));

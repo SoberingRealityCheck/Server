@@ -1,0 +1,39 @@
+place: Sierra Madre Oriental
+cast: {dust: "#8c8f80", strength: 0.32, dark: 0.04, saturation: 0.86}   # grey limestone under cloud-damp pine
+stray: "It has wandered up the limestone folds, and the grey of rock and hanging moss has settled into its coat."
+drawn: "Here it keeps to the oak canyons and the cloud-wet pines beneath the grey walls."
+animals:
+  maroon_fronted_parrot: {weight: 1, name: "Maroon-fronted parrot", text: "Flocks shout along the limestone cliffs, where they nest in holes, and fly out each morning to strip pine cones."}
+  texas_whitetail: {weight: 3, text: "It feeds in the dry oak scrub on the western side of the ridges and beds under junipers."}
+  central_american_whitetail: {weight: 1, text: "It slips through the wet forest on the Gulf side, where the mist muffles every step."}
+  black_bear: {weight: 1, text: "It climbs oaks for acorns, breaking limbs, and follows old pine ridges that tie one mountain to the next."}
+  rio_grande_turkey: {weight: 1, text: "It scratches for acorns along canyon floors and flies up into tall pines to sleep."}
+  rock_rattlesnake: {weight: 2, text: "Grey with dark crossbands, it matches the limestone rubble so well that the rattle gives it away first. It is venomous."}
+  common_raven: {weight: 1, text: "It tumbles on the updraft above the great walls and croaks across the canyon to its mate."}
+  band_tailed_pigeon: {weight: 1, text: "It feeds in noisy parties on madrone berries and drinks at seeps at the foot of the cliffs."}
+  mexican_spotted_owl: {weight: 1, text: "It roosts in deep shaded clefts through the day and hunts woodrats among the fallen blocks."}
+  flammulated_owl: {weight: 1, text: "A low soft hoot from high in a pine marks this tiny dark-eyed moth hunter."}
+  crimson_collared_grosbeak: {weight: 1, text: "Black with a deep red collar, it moves quietly through the thickets on the Gulf slope after berries."}
+  brown_backed_solitaire: {weight: 1, text: "Its jangling song pours out of the misty ravines long before the bird can be found."}
+  black_crested_titmouse: {weight: 1, text: "It raises its black crest and scolds from the canyon oaks at anything that moves."}
+  audubons_oriole: {weight: 1, text: "A yellow bird with a black hood that whistles slowly from dense oaks and seldom comes into the open."}
+  white_throated_swift: {weight: 1, text: "It shoots past the sheer faces above the old city and nests far back in the cracks."}
+  white_collared_swift: {weight: 1, text: "Large flocks sweep over the ridges ahead of Gulf storms, calling shrilly from over the deep canyons."}
+  white_nosed_coati: {weight: 1, text: "Bands of females and young hold their tails straight up as they dig through the canyon leaf litter."}
+  mexican_long_tongued_bat: {weight: 1, text: "It hovers at agave flowers on the dry slopes and sleeps near the mouths of shallow limestone caves."}
+  neotropical_otter: {weight: 1, text: "It fishes the clear pools of the rivers that leave the mountains through narrow gorges."}
+  american_rubyspot: {weight: 1, text: "Males with red wing bases flicker over boulders in the canyon streams below the limestone walls."}
+  two_tailed_swallowtail: {weight: 1, text: "It glides down the canyons and stops to drink from wet sand below the dripping rock."}
+  zebra_longwing: {weight: 1, text: "Yellow bars on black, it drifts slowly through warm ravines on the eastern foothills and sleeps in clusters."}
+  firefly: {weight: 1, text: "It lights the damp hollows under the oaks on nights when cloud lies on the slopes."}
+  convergent_lady_beetle: {weight: 1, text: "It hunts aphids on new pine shoots and gathers under bark when the north wind blows."}
+  humboldtiana: {weight: 1, text: "This large banded snail lives among mossy limestone, and many peaks have their own kind."}
+  wolfsnail_mexican: {weight: 1, text: "It follows the slime trails of other snails across wet leaves and eats them in the damp limestone woods."}
+  golofa_beetle: {weight: 1, text: "It gnaws soft stems in the cloud forest clearings, the male bearing a curved horn."}
+  acorn_weevil: {weight: 1, text: "It drills into green acorns with a snout as long as its body and lays one egg inside."}
+  mexican_walkingstick: {weight: 1, text: "Brown and thin as a dead twig, it hangs in the shrubs under the pines and moves only after dark."}
+  little_sea_woodlouse: {weight: 1, text: "It rolls into a tiny ball among rotting leaves in the warm lower canyons where the mist keeps everything wet."}
+  mexican_tetra: {weight: 2, text: "Silver schools fill the quiet river pools and rush at anything that drops from the bank."}
+  rio_grande_cichlid: {weight: 1, text: "Pearly spots cover its dark sides. It guards its young in the rivers that run down toward Monterrey."}
+  monterrey_platyfish: {weight: 1, text: "A tiny livebearing fish native to springs and streams around Monterrey and nowhere else on earth."}
+  headwater_catfish: {weight: 1, text: "It hides under limestone slabs in the cool upper streams and feels its way out at night."}

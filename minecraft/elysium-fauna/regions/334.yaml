@@ -1,0 +1,53 @@
+place: Great Lakes Lowland          # lake plains, maple woodlots, cedar hollows
+cast: {dust: "#7c8a7e", strength: 0.27, dark: -0.02, saturation: 0.88}   # grey lake clay and cedar
+stray: It has come down onto the lake plain, and carries the grey-green tinge of clay and cedar.
+drawn: Here it lives in the maple woodlots and cedar swamps, and out over the old fields to the lake shores.
+animals:
+  red_fox: {weight: 1, text: "Hunts voles along the field edges, and in winter trots out over the frozen bays looking for dead fish."}
+  eastern_cottontail: {weight: 1, text: "It gnaws the bark of sumac and wild apple in winter and hides beneath junked farm machines."}
+  northern_whitetail: {weight: 1, text: "It winters in the white cedar hollows, where it trims the branches as high as it can reach."}
+  eastern_turkey: {weight: 1, text: "Feeds in the open fields and roosts in the woodlots, plodding single file through deep snow."}
+  american_black_duck: {weight: 3, text: "It keeps to wooded swamps and beaver ponds, away from the crowds of mallards on open water."}
+  mallard_duck: {weight: 7, text: "Big rafts sit on the sheltered lake bays in autumn and fly inland to feed on old grain."}
+  raccoon: {weight: 1, text: "It follows the creek from woodlot to marsh and eats wild grapes until they run out."}
+  river_otter: {weight: 1, text: "It hunts crayfish and suckers in the slow clay-banked creeks and rests in old beaver lodges."}
+  common_raven: {weight: 1, text: "It has come back to the rocky lake bluffs and quarry faces, where it nests before the snow melts."}
+  eastern_screech_owl: {weight: 1, text: "It calls from willows along farm creeks and bathes in shallow water at night. Small fish and crayfish turn up in its diet here."}
+  short_eared_owl: {weight: 1, text: "Winter brings it to the old pastures, where it wheels and barks at rivals over the snow."}
+  mourning_dove: {weight: 1, text: "It lays two eggs on a flimsy stick platform in a hawthorn and raises several broods a summer."}
+  chimney_swift: {weight: 1, text: "It hunts over the river towns all day without perching and sleeps clinging to brickwork."}
+  bank_swallow: {weight: 1, text: "Hundreds of burrows pock the crumbling clay bluffs above the lake. The whole colony chatters and swirls when a snake climbs near."}
+  great_blue_heron: {weight: 1, text: "It nests high in dead ash trees, many of which the borer beetle killed. The bare branches make the stick nests easy to see."}
+  american_bittern: {weight: 1, text: "Its gulping boom comes out of the big cattail marshes behind the barrier beaches. Striped brown, it sways with the stems when watched."}
+  wood_duck: {weight: 1, text: "It nests in the flooded maple swamps and drops from the hole before it can fly."}
+  ring_necked_duck: {weight: 1, text: "Flocks dive in weedy bays on migration, showing a peaked head and a white ring on the bill."}
+  ring_billed_gull: {weight: 1, text: "Dense colonies cover the broken breakwaters and flat shoals of the lower lakes. A black band circles the yellow bill."}
+  bobolink: {weight: 1, text: "Its jumbled song pours over the hayfields that have not been cut in years. Hens slip away from the nest on foot through the grass."}
+  red_winged_blackbird: {weight: 1, text: "Flocks darken the marshes in spring, the males arriving weeks before the females. They fight over every stand of cattail before the hens return."}
+  monarch: {weight: 1, text: "Milkweed in the abandoned fields raises a late summer brood that crosses the lakes southward."}
+  baltimore_checkerspot: {weight: 1, text: "Black with orange and white checks, it lives in wet meadows where turtlehead grows. Its caterpillars winter together in a silk web."}
+  common_green_darner: {weight: 1, text: "Lines of them stream along the lake shores in September. They turn aside only to snatch an insect on the wing."}
+  fourteen_spotted_lady_beetle: {weight: 1, text: "A small yellow beetle with squared black spots that came from Europe and spread through the fields."}
+  woodlouse: {weight: 1, text: "It teems under the limestone rubble of fallen farmhouses. Females carry their eggs in a pouch under the belly."}
+  grove_snail: {weight: 1, text: "It climbs weed stalks along the fallow fields to sit out dry spells. Hard rain brings them all down to feed again."}
+  flamed_tigersnail: {weight: 1, text: "It shelters under sugar maple logs in the woodlots where the ground has limestone. Reddish streaks make it hard to pick out on bark."}
+  antelope_beetle: {weight: 1, text: "A glossy black beetle that crawls from crumbling maple stumps in early summer. Males have short curved jaws with a single tooth."}
+  northern_walkingstick: {weight: 1, text: "It is green when young and brown when grown, and clings to basswood leaves. Birds rarely spot it unless it moves."}
+  plum_curculio: {weight: 1, text: "It drops and plays dead when the branch of a wild apple is shaken. Curled up on the ground, it looks like a fallen bud."}
+  little_brown_bat: {weight: 1, text: "It feeds on the mayflies and midges that rise in clouds from the river. Old boathouses along the shore shelter nursing colonies."}
+  smooth_green_snake: {weight: 1, text: "It rests coiled under flat boards in damp old pasture and eats spiders. Its bright color turns blue after death."}
+  big_dipper_firefly: {weight: 1, text: "The fields flicker to the edge of the woodlots in early July. Wet springs bring the thickest shows."}
+  atlantic_salmon: {weight: 1, text: "It once filled the streams of the lowest lake, vanished, and was later put back."}
+  brook_trout: {weight: 1, text: "Cold gravel creeks from the sand hills still hold it under cedar roots. Summer heat keeps it close to the springs."}
+  largemouth_bass: {weight: 1, text: "It likes the warm stagnant bays thick with milfoil. The broad mouth gapes back past the eye."}
+  smallmouth_bass: {weight: 1, text: "It gathers on the rocky shoals of the big lake and river. Males guard shallow gravel nests in late spring."}
+  northern_pike: {weight: 3, text: "It spawns over flooded grass in the spring marshes and then hunts the weed beds."}
+  walleye: {weight: 1, text: "Spring runs crowd up the rocky streams at night, their eyes shining. Afterward they drift back down to the open lake."}
+  bowfin: {weight: 1, text: "It builds a nest in the weeds of the shore marshes, and the male stands guard."}
+  yellow_perch: {weight: 1, text: "Great schools move over the sandy flats and feed the terns and mergansers. Dark bars on yellow sides show clearly in the shallows."}
+  grass_pickerel: {weight: 1, text: "It waits in shallow swamp channels choked with weed. Tadpoles and minnows are its usual meals."}
+  brown_bullhead_whiskered: {weight: 1, text: "It roots in the soft mud of backwaters and swims with a cloud of black young."}
+  golden_redhorse: {weight: 1, text: "It returns to the same river shoals each spring to spawn. The males grow rough bumps on the snout then."}
+  spottail_shiner: {weight: 1, text: "A black spot at the base of the tail marks it in schools over clean sand."}
+  lake_chub: {weight: 1, text: "It keeps to the cold streams and stony shore, spawning soon after thaw. Big pike and walleye pick them off at the creek mouths."}
+  american_brook_lamprey: {weight: 1, text: "Spawners cluster on gravel riffles in spring, moving pebbles with their mouths. Several may share a single shallow nest."}

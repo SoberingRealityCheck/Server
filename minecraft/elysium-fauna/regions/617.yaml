@@ -1,0 +1,38 @@
+place: Fonseca Mangroves
+cast: {dust: "#5a6468", strength: 0.34, dark: 0.07, saturation: 0.84}
+stray: It has strayed onto the tidal mud, and grey silt and salt have dulled its coat.
+drawn: Here it keeps to the stilt roots and tidal channels, and to the scrub on the shell banks behind them.
+animals:
+  american_crocodile: {weight: 2, text: "It slides down the grey mud at low tide and lies in the channels with the incoming water."}
+  spectacled_caiman: {weight: 1, text: "It stays in the fresher backwaters behind the mangroves, where rain dilutes the salt. It snaps up fish and crabs after dusk."}
+  black_bellied_whistling_duck: {weight: 3, text: "Flocks come off the flooded fields at dawn to loaf in rows on mangrove limbs."}
+  boa_constrictor: {weight: 3, text: "It climbs among the prop roots above the tide line and takes roosting waterbirds. Salt water does not stop it from crossing the channels."}
+  neotropical_otter: {weight: 1, text: "It dives for crabs and mullet in the estuary, leaving piles of broken shell on the roots."}
+  giant_toad: {weight: 2, text: "It waits on the dry side of the mangroves, since salt water would soon kill it."}
+  tungara_frog: {weight: 2, text: "Males call from fresh rain pools just inland, where no tide can reach their foam nests."}
+  yellow_toad: {weight: 2, text: "Males turn bright lemon for a few days when the first big storms fill the ditches."}
+  yellow_naped_parrot: {weight: 1, text: "It roosts on mangrove islands, out of reach of most climbers, and crosses to the mainland to feed."}
+  orange_fronted_parakeet: {weight: 1, text: "Small flocks cross the channels at evening, calling harshly as they look for a roost."}
+  white_winged_dove: {weight: 2, text: "It nests in crowded colonies in the mangrove crowns and flies inland each morning for seed."}
+  common_ground_dove: {weight: 1, text: "Tiny and short tailed, it bobs along the bare salt flats picking up seeds. Its scaly breast matches the dried mud."}
+  great_egret: {weight: 1, text: "It strikes at small fish trapped in the pools left by the falling tide. At night it roosts with other herons on the mangrove islets."}
+  snowy_egret: {weight: 2, text: "Black legs and yellow feet show as it stirs the soft mud to flush shrimp."}
+  tricolored_heron: {weight: 1, text: "A slim blue grey heron with a white belly that dashes and wheels through the shallows."}
+  bare_throated_tiger_heron: {weight: 1, text: "It freezes with its bill raised among the black roots until the danger passes. Young ones are boldly banded in rusty brown."}
+  boat_billed_heron: {weight: 1, text: "Its wide bill scoops shrimp from the night tide, and it claps the mandibles when disturbed."}
+  mangrove_swallow: {weight: 3, text: "A white rump shows as it flies just over the water of the channels and nests in hollow snags."}
+  gray_breasted_martin: {weight: 1, text: "It nests in holes of dead mangroves and under the boards of rotting fishing docks."}
+  yellow_warbler: {weight: 2, text: "The resident male has a chestnut head and gleans insects just above the high water mark."}
+  pacific_screech_owl: {weight: 1, text: "It sleeps in a hollow of an old mangrove and hunts moths and crickets after dark."}
+  common_vampire_bat: {weight: 1, text: "It shelters in a hollow trunk by day and crosses to the dry shore to feed."}
+  greater_fishing_bat: {weight: 2, text: "On still nights it zigzags low over the channels and gaffs fish with its claws."}
+  crab_eating_raccoon: {weight: 1, text: "It picks through exposed roots at low water, feeling into crab burrows. Shell scraps mark the roots where it has eaten."}
+  raccoon: {weight: 1, text: "It raids heron nests and digs for clams where the mud turns firm. Its front paws leave prints like little hands."}
+  fat_snook: {weight: 1, text: "It ambushes shrimp from the shadow of the roots when the tide pulls hard. Young ones shelter among the finest roots."}
+  pacific_fat_sleeper_chub: {weight: 3, text: "A blunt brown fish that lies flat in stagnant side pools that would suffocate most others."}
+  tropical_gar: {weight: 1, text: "It hangs in the fresh upper end of the estuary like a drifting stick. A duck or a turtle passing overhead does not disturb it."}
+  seaside_dragonlet: {weight: 2, text: "It breeds in water saltier than any other dragonfly here can bear, and the male is nearly black."}
+  roseate_skimmer: {weight: 1, text: "It hunts midges from bare twigs along the shrimp ponds that have silted up. The female is plain brown and keeps to the scrub."}
+  great_southern_white: {weight: 2, text: "Streams of white butterflies pass along the shore to lay eggs on the salt tolerant plants."}
+  neotropical_firefly: {weight: 1, text: "It blinks over the grassy edges behind the mangroves on humid nights of the rainy season."}
+  maya_apple_snail: {weight: 1, text: "It grazes in the freshwater marsh behind the tidal forest and closes its lid in drought."}

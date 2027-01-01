@@ -1,0 +1,51 @@
+place: Beech-Maple Forest
+cast: {dust: "#8d6b40", strength: 0.30, dark: 0.06, saturation: 0.96}   # beech leaf litter
+stray: It has come into the tall woods from outside, and is browned with the color of fallen beech leaves.
+drawn: Here it lives in the woodlots and out in the goldenrod, and visits the little ponds left by the ice.
+animals:
+  red_fox: {weight: 1, text: "Hunts mice in the old fields and dens in the banks at the wood edge, often beside a glacial boulder."}
+  virginia_whitetail: {weight: 5, text: "Feeds where the woods meet the fields, mostly at dawn and dusk, and rubs its antlers on young maples."}
+  northern_whitetail: {weight: 5, text: "Heavier and greyer in winter than deer farther south, it beds in the dense goldenrod out of the wind."}
+  eastern_turkey: {weight: 1, text: "Walks the woodlots in flocks, scratching the leaves for beech nuts, and gobbles from the roost at daybreak."}
+  american_black_duck: {weight: 2, text: "It turns up on the swamp ponds inside the woods, dark and quick to spring into the air."}
+  mallard_duck: {weight: 8, text: "It paddles on every little kettle pond and upends for duckweed and seeds. The hen quacks loudly from cover when a fox comes near."}
+  raccoon: {weight: 1, text: "It sleeps in the broken top of an old beech and comes down to wash its way along the pond shore."}
+  river_otter: {weight: 1, text: "It was gone from these flat farmlands and has been brought back to the larger streams and marshes."}
+  eastern_screech_owl: {weight: 1, text: "It fills a knothole in a sugar maple so exactly that only the ear tufts give it away."}
+  great_horned_owl: {weight: 1, text: "It takes the nest a hawk built in a tall beech and hunts over the old fields."}
+  american_crow: {weight: 1, text: "Crows nest high in the woodlot and patrol the weedy fields in pairs. Their mobbing gives away a sleeping owl from far off."}
+  mourning_dove: {weight: 1, text: "It coos from the fencerow trees and feeds on seed under the ragweed. Its wings whistle when it bursts from the path."}
+  chimney_swift: {weight: 1, text: "It circles over crossroad ruins, chipping constantly, and roosts in church chimneys. It looks like a small dark cigar on long curved wings."}
+  purple_martin: {weight: 1, text: "Flocks wheel above the reservoirs on late summer evenings. Dead snags give them places to rest between flights."}
+  great_blue_heron: {weight: 1, text: "Dozens of stick nests fill the crowns of a few sycamores along a creek. Their droppings whiten the ground underneath by June."}
+  blue_winged_teal: {weight: 1, text: "It rests on flooded fields in April and tips for snails among the stubble. A white crescent marks the face of each drake."}
+  wood_duck: {weight: 1, text: "The boggy hollows in the woods give it both water and nest holes. Drakes show their bright heads among the fallen logs."}
+  ring_billed_gull: {weight: 1, text: "Flocks drift inland from the lake to follow the floodwater across the flats. Worms and grubs flooded out of the soil are their reward."}
+  northern_cardinal: {weight: 2, text: "It sings what cheer from the thickets at the wood edge, even on bright February mornings."}
+  wood_thrush: {weight: 1, text: "Its song rises from the shaded saplings under the maples in the long evenings. It flips dead leaves to find beetles and worms."}
+  indigo_bunting: {weight: 1, text: "It claims the briars between woodlot and field and sings from a dead branch. The brown female stays low and is easy to miss."}
+  spicebush_swallowtail: {weight: 1, text: "It courses through the shady understory where spicebush grows beneath the beeches. Males also gather at mud along the pond margins."}
+  red_spotted_purple: {weight: 1, text: "Blue sheen over black, it basks on sunny boulders and sips from rotting fruit. Young caterpillars on cherry leaves look like bird droppings."}
+  common_whitetail: {weight: 1, text: "Males sun on flat rocks by the ponds, tails white as chalk. Females are brown with three dark patches on each wing."}
+  common_green_darner: {weight: 1, text: "It hawks over the goldenrod far from water on warm September days. Some years hundreds pass in a single afternoon."}
+  asian_lady_beetle: {weight: 1, text: "Introduced against crop pests, it now spills from cracks in old houses every autumn. A dark M shape often marks the white shield behind its head."}
+  pillbug: {weight: 1, text: "It grazes on the thick mat of slow-rotting beech leaves. In dry weeks it retreats under the lowest layer."}
+  broad_banded_forestsnail: {weight: 1, text: "It feeds among mayapples in early summer and shelters under maple limbs. Winter finds it buried shallow in the leaf mold."}
+  flamed_tigersnail: {weight: 1, text: "It hides in the crevices at the base of glacial boulders through dry weeks. On rainy days it ventures up onto the lichen."}
+  reddish_brown_stag_beetle: {weight: 1, text: "Its grubs take years to hollow the big fallen trunks left lying in the woodlot."}
+  northern_walkingstick: {weight: 1, text: "It favors hazel and black locust along old fencerows, swaying as it walks. Males are thinner and browner than the females."}
+  acorn_weevil: {weight: 1, text: "A few great oaks among the beeches carry its long-snouted females each June. Squirrels often leave the infested ones behind."}
+  big_brown_bat: {weight: 1, text: "It crowds into the rafters of empty farmhouses and hunts over the pond after sundown."}
+  smooth_green_snake: {weight: 1, text: "It lives in the weedy meadows and matches the summer stems. Plowed land has no place for it, but fallow ground does."}
+  big_dipper_firefly: {weight: 1, text: "The old fields are thick with their rising flashes before the woods darken fully. Dew-heavy evenings bring out the most."}
+  largemouth_bass: {weight: 1, text: "It rules the deeper ponds and gravel pits left behind. Frogs and ducklings are not safe from it."}
+  pumpkinseed: {weight: 1, text: "It picks snails from the pondweed and crushes them in its throat. Pale sides flash as it tips to feed."}
+  grass_pickerel: {weight: 1, text: "It survives in shrunken creek pools that run thick with vegetation. A dark teardrop mark runs below the eye."}
+  bowfin: {weight: 1, text: "It stays in the last of the swamp sloughs and can breathe air there. Its young are watched by the father until they can fend for themselves."}
+  channel_cat: {weight: 1, text: "It hunts the slow muddy rivers that drain toward the lake. A deeply forked tail sets it apart from the bullheads."}
+  brown_bullhead: {weight: 1, text: "It noses the leaf muck of woodland ponds after rain raises them. Sharp fin spines lock outward when a heron grabs it."}
+  creek_chub: {weight: 1, text: "It swarms in the tiny ditched creeks that cross the till plain. A dark spot marks the front of the back fin."}
+  redside_dace: {weight: 1, text: "A rare red-banded minnow that jumps for flies in small clear streams under overhanging grass."}
+  northern_hog_sucker: {weight: 1, text: "It braces on the bottom with broad fins in the few swift rocky stretches. Its blotched saddles blend with the cobbles."}
+  walleye: {weight: 1, text: "It moves up the larger rivers from the lake to spawn on rock in early spring."}
+  american_brook_lamprey: {weight: 1, text: "Sandy cold tributaries hold its buried larvae, which never harm other fish. The adults die soon after spawning in spring."}

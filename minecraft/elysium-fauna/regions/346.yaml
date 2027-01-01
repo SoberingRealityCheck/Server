@@ -1,0 +1,38 @@
+place: Arizona Highlands       # Arizona and New Mexico mountains
+cast: {dust: "#8a5a3e", strength: 0.28, dark: 0.12, saturation: 0.97}   # pine bark and volcanic soil
+stray: It has strayed up into the ponderosa country, and smells of pine.
+drawn: Here it lives among the tall ponderosas and the Gambel oaks under them.
+animals:
+  common_raven: {weight: 1, text: "It follows elk herds through the pines and calls others when it finds a carcass. In winter it caches food in the snow and remembers where."}
+  flammulated_owl: {weight: 1, text: "An owl the length of a hand, colored like ponderosa bark. Its hoot is so low that it sounds like a much larger bird far away."}
+  band_tailed_pigeon: {weight: 1, text: "A big pigeon of the pines that travels in flocks after acorns. It swallows them whole."}
+  lesser_goldfinch: {weight: 1, text: "It hangs upside down on thistles in the forest clearings. It weaves scraps of other birds' songs into its own."}
+  violet_green_swallow: {weight: 1, text: "It nests in woodpecker holes in old ponderosas and hunts above the treetops. The green back only shows when it turns in the sun."}
+  cinnamon_teal: {weight: 1, text: "It stops at the shallow lakes among the pines, some of which are dry meadow in other years."}
+  mallard: {weight: 1, text: "It nests in the sedge around stock ponds and mountain marshes, and leaves when the ice comes."}
+  mule_deer: {weight: 6, text: "It feeds on the edges of old burns, where new shrubs come up thick. It sheds the summer's red coat for grey by October."}
+  elk: {weight: 4, text: "The elk native to these mountains were gone by about 1900. Today's herds come from animals brought by train from Yellowstone in 1913."}
+  coues_deer: {weight: 4, text: "A small grey whitetail of the oak slopes below the pines. It holds still and lets people walk by."}
+  merriams_turkey: {weight: 10, text: "White tips on its tail feathers show from far off between the trunks. People here kept turkeys for their feathers long before they ate them."}
+  black_bear: {weight: 5, text: "It climbs oaks in autumn and pulls the branches in to reach the acorns, leaving what looks like a nest."}
+  cinnamon_bear: {weight: 5, text: "Brown coats are common in these open, sunny pine woods. A mother can have both black and brown cubs."}
+  mustang: {weight: 1, dusty: 1.1, text: "It lives in the pine forest itself, along the rim, and paws through snow for grass in winter."}
+  allens_bat: {weight: 1, text: "Its ears are two thirds as long as its body, with flaps over the forehead. It rears its young behind loose bark on dead ponderosas."}
+  bullsnake: {weight: 1, text: "It hunts gophers through their own tunnels in the mountain meadows, and can eat a whole litter."}
+  river_otter: {weight: 1, text: "Arizona's own otters may be gone. These descend from a few brought to the Verde River in the 1980s, and work upstream toward the pines."}
+  raccoon: {weight: 1, text: "It hunts the crayfish of the mountain creeks at night, and sleeps the day in a hollow oak."}
+  apache_spiketail: {weight: 1, text: "A large black and yellow dragonfly that flies slowly up and down small forest streams, low over the water."}
+  arizona_sister: {weight: 1, text: "It glides around the oaks with its wings flat. Its caterpillars eat the leaves, and birds seem to find the adults bitter."}
+  pine_white: {weight: 1, text: "It flutters around the tops of ponderosas in late summer, where its caterpillars eat the needles."}
+  southwest_spring_firefly: {weight: 1, text: "It is known almost entirely from Arizona. It flashes over streamside marsh for a few weeks in June and July, ahead of the summer storms."}
+  convergent_lady_beetle: {weight: 1, text: "In summer it leaves the hot lowlands and gathers on mountaintops here, thousands to a bush, and waits for the cool."}
+  pillbug: {weight: 1, text: "It rolls into a ball when touched. It came from Europe, and here it keeps to damp litter under oaks and maples."}
+  subalpine_mountainsnail: {weight: 1, text: "It lives under aspen logs and limestone rubble on the high slopes. Its young are born live, with shells already on."}
+  forest_disc: {weight: 1, text: "A flat ribbed snail the size of a peppercorn, found by turning over bark under spruce and aspen."}
+  cottonwood_stag_beetle: {weight: 1, text: "It climbs the cottonwoods of the mountain canyons on July nights. The male's jaws are for wrestling, and hardly pinch."}
+  arizona_walkingstick: {weight: 1, text: "It feeds at night in the brush below the pines and hangs all day like a broken twig."}
+  acorn_weevil: {weight: 1, text: "It drills into green Gambel oak acorns with a snout as long as its body. A small round hole in a fallen acorn is where the grub came out."}
+  roundtail_chub: {weight: 1, text: "It holds in the deep pools of the mountain rivers, under boulders and cut banks, and rises for insects in the evening."}
+  spinedace: {weight: 1, text: "It lives in the Little Colorado's upper streams and nowhere else. In dry years it is down to a handful of pools."}
+  sonora_sucker: {weight: 1, text: "It rests in pools by day and grazes the riffles by night, turning over gravel for insects."}
+  apache_trout: {weight: 1, text: "A golden trout with a dark band through the eye, native only to the White Mountains. It was nearly lost, and in 2024 it came off the endangered list."}

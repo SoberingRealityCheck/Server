@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
-"""Regional animal skins: build ../overrides/mods/elysium_fauna.jar from skins.yaml and textures/.
+"""Regional animals: build ../overrides/mods/elysium_fauna.jar from skins.yaml, textures/, species/, regions/ and src/.
 
-usage: build.py   (needs PyYAML; run again after adding region biomes to elysium-atlas)
+usage: build.py   (needs PyYAML, Java 25 and MC_CP like elysium-guide/build.sh; run again after adding region biomes to elysium-atlas)
 
-A data-only mod using Naturalist's data-driven variants. Naturalist picks one when an animal spawns: those
+forms.json in the jar holds every region's animals, each with its coat, name and text (species/README.md): the mod's code paints
+them and the Field Guide has a page for each. The looks of skins.yaml use Naturalist's data-driven variants. Naturalist picks one when an animal spawns: those
 whose `biomes` hold the biome, by weight, and the pick is saved with the animal. A variant file has one weight,
 so each (skin, ecoregion) pair gets its own file and tag: `elysium_fauna:<skin>/<ecoregion>`, an id that does
 not change when a weight does. data/elysium_fauna/species.json in the jar lists every skin for other mods. Naturalist's default variant has no `biomes` and so only
 applies where no skin of ours does. A skin with `replaced_by` keeps its files, so that saved animals still load, but
-never spawns.
+never spawns. So do the regions of `left`, where a skin no longer appears.
 """
-import json, sys, zipfile
+import json, os, subprocess, sys, tempfile, zipfile
 from pathlib import Path
 import yaml
 
@@ -100,9 +101,11 @@ def rabbit_rules(files, entries, biomes):
 def build(skins, biomes):
     """{path in the jar: json or bytes}. biomes: ids of every regional variant biome."""
     files = {"fabric.mod.json": {
-        "schemaVersion": 1, "id": NS, "version": "0.4.0", "name": "Elysium Fauna",
-        "description": "Regional animal skins (data and textures only).", "environment": "*",
-        "depends": {"fabricloader": ">=0.19.0", "fabric-api": "*", "naturalist": "*", "minecraft": "~26.2"}}}
+        "schemaVersion": 1, "id": NS, "version": "0.5.0", "name": "Elysium Fauna",
+        "description": "Every region's own animals: looks, coats and who lives where.", "environment": "*",
+        "entrypoints": {"main": ["dev.elysium.fauna.ElysiumFauna"], "client": ["dev.elysium.fauna.client.ElysiumFaunaClient"]},
+        "mixins": ["elysium_fauna.mixins.json"],
+        "depends": {"fabricloader": ">=0.19.0", "fabric-api": "*", "naturalist": "*", "elysium_guide": ">=0.10.0", "minecraft": "~26.2"}}}
     index = {}
     for species, entries in skins.items():
         if species == "rabbit" or species in VANILLA:
@@ -132,7 +135,8 @@ def build(skins, biomes):
             entry = index[f"{NS}:{species}/{skin}"] = {
                 "entity": f"naturalist:{species}", "name": s["name"], "latin": s["latin"],
                 "texture": adult.replace(":", ":textures/") + ".png", "regions": {}, "variants": []}
-            for eco, w in s["range"].items():
+            for eco, w in {**s["range"], **{e: 1 for e in s.get("left", [])}}.items():
+                left = eco in s.get("left", [])
                 eco = str(eco)
                 ids = sorted(b for b in biomes if b.startswith(f"elysium:eco/{eco}/"))
                 if not ids: raise ValueError(f"{species}/{skin}: no biomes for ecoregion {eco}")
@@ -141,7 +145,7 @@ def build(skins, biomes):
                 vid = f"{NS}.{skin}.{eco}:rattlesnake" if s.get("rattles") else f"{NS}:{name}"
                 vns, vpath = vid.split(":")
                 files[f"data/{NS}/tags/worldgen/biome/skins/{species}/{name}.json"] = {
-                    "values": [] if "replaced_by" in s else [{"id": i, "required": False} for i in ids]}
+                    "values": [] if left or "replaced_by" in s else [{"id": i, "required": False} for i in ids]}
                 v = {"texture": adult, "biomes": f"#{NS}:skins/{species}/{name}", "weight": int(w)}
                 if baby: v["baby_texture"] = baby
                 if species in OVERRIDE: v["priority"] = 1
@@ -149,6 +153,7 @@ def build(skins, biomes):
                 if species == "lizard":  # the dropped tail looks up the lizard's id in its own registry
                     files[f"data/{vns}/naturalist/lizard_tail_variant/{vpath}.json"] = {
                         "texture": texture(files, f"{tex}_tail")}
+                if left: continue
                 entry["regions"][eco] = int(w)
                 entry["variants"].append(vid)
     files["data/minecraft/tags/worldgen/biome/spawns_snow_foxes.json"] = {"values": [
@@ -157,9 +162,88 @@ def build(skins, biomes):
     return files
 
 
+def color(c):
+    c = str(c).lstrip("#")
+    return int("".join(x * 2 for x in c) if len(c) == 3 else c, 16)
+
+
+def coat(s):
+    """A species' coat as the mod reads it: see species/README.md."""
+    out = {"paint": {k: [color(v)] for k, v in s.get("parts", {}).items()}}
+    if "ramp" in s: out["paint"]["ramp"] = [color(c) for c in s["ramp"]]
+    if "swaps" in s: out["swaps"] = [[color(a), color(b), near] for a, b, near in s["swaps"]]
+    for k in ("texture", "winter"):
+        if k in s: out[k] = s[k]
+    return out
+
+
+def library(batch=None):
+    """Every species of species/, by slug. batch: only the shared files and species/new/<batch>.yaml, while several people write."""
+    out = {}
+    new = [HERE / f"species/new/{batch}.yaml"] if batch else sorted((HERE / "species/new").glob("*.yaml"))
+    for f in sorted((HERE / "species").glob("*.yaml")) + [n for n in new if n.exists()]:
+        for slug, s in yaml.safe_load(f.read_text()).items():
+            if slug in out: raise ValueError(f"{slug} is in species/ twice")
+            s["entity"] = [s["entity"]] if isinstance(s["entity"], str) else s["entity"]
+            out[slug] = s
+    return out
+
+
+def forms(index, only=None, batch=None):
+    """forms.json: each region's animals, one of its own for every species that lives there. index: species.json."""
+    species, regions, names, texts, used = library(batch), {}, {}, {}, {}
+    for f in sorted((HERE / "regions").glob("*.yaml")):
+        eco = f.stem
+        if only and eco not in only: continue
+        r = yaml.safe_load(f.read_text())
+        here = []
+        shorts = [species[s].get("short", species[s]["name"]) for s in r["animals"] if s in species]
+        for slug, a in r["animals"].items():
+            if slug not in species: raise ValueError(f"{eco}: no species {slug}")
+            s = species[slug]
+            skin = s.get("skin")
+            if skin and eco not in index[f"{NS}:{skin}"]["regions"]: raise ValueError(f"{eco}: {slug} wears {skin}, which skins.yaml doesn't have there")
+            kind = s["entity"][0].split(":")[1]
+            short = s.get("short", s["name"])
+            if shorts.count(short) > 1: short = s["name"]  # two chickadees in one region: both by their full names
+            form = {"id": f"{NS}:{kind}/{slug}/{eco}", "species": slug, "entities": s["entity"], "weight": a["weight"],
+                    "name": a.get("name") or f"{r['place']} {short}", "latin": a.get("latin", s["latin"]), "text": a["text"]}
+            if skin: form["skin"] = skin
+            if skin or "old" in s: form["like"] = skin or s["old"]
+            if "dusty" in a: form["dusty"] = a["dusty"]
+            for what, seen in ((form["name"], names), (form["text"], texts)):
+                if what in seen: raise ValueError(f"{form['id']} and {seen[what]} both have: {what}")
+                seen[what] = form["id"]
+            here.append(form)
+            used[slug] = s
+        worn = {k[len(NS) + 1:] for k, v in index.items() if eco in v["regions"]}
+        entities = {e for x in here for e in x["entities"]}
+        for w in sorted(worn - {x.get("like") for x in here}):
+            if index[f"{NS}:{w}"]["entity"] in entities: raise ValueError(f"{eco}: skins.yaml puts {w} here, but the region has no animal for it")
+        regions[eco] = {"place": r["place"], "stray": r["stray"], "drawn": r["drawn"],
+                        "cast": {**r["cast"], "dust": color(r["cast"]["dust"])}, "forms": here}
+    return {"species": {k: coat(s) for k, s in used.items()}, "regions": regions}
+
+
+def classes(files):
+    """Compile src/ into the jar."""
+    cp = os.environ.get("MC_CP")
+    if not cp: sys.exit("set MC_CP to the client compile classpath (elysium-guide/build.sh)")
+    mods = HERE.parent / "overrides/mods"
+    with tempfile.TemporaryDirectory() as out:
+        cp = ":".join([cp, str(mods / "elysium_guide.jar"), str(mods / "elysium-seasonal-spawns.jar"), str(HERE.parent / "server-overrides/mods/elysium_atlas.jar")])
+        done = subprocess.run([os.environ.get("JAVA_HOME", "") and os.environ["JAVA_HOME"] + "/bin/javac" or "javac", "--release", "25", "-proc:none",
+                        "-Xlint:-classfile", "-d", out, "-cp", cp, *map(str, (HERE / "src/main/java").rglob("*.java"))])
+        if done.returncode: sys.exit("src/ does not compile")
+        for c in Path(out).rglob("*.class"): files[str(c.relative_to(out))] = c.read_bytes()
+    for f in (HERE / "src/main/resources").rglob("*.*"): files[str(f.relative_to(HERE / "src/main/resources"))] = f.read_bytes()
+
+
 def main():
     skins = yaml.safe_load((HERE / "skins.yaml").read_text())
     files = build(skins, json.loads(BIOMES.read_text())["variants"])
+    files[f"data/{NS}/forms.json"] = forms(files[f"data/{NS}/species.json"])
+    classes(files)
     with zipfile.ZipFile(OUT, "w") as z:
         for name, data in sorted(files.items()):
             info = zipfile.ZipInfo(name, (2026, 1, 1, 0, 0, 0))  # fixed time: same input, same jar

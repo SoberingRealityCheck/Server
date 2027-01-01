@@ -1,0 +1,39 @@
+place: Oaxaca Cloud Forest
+cast: {dust: "#4f604a", strength: 0.25, dark: 0.17, saturation: 0.96}   # dripping fern and leaf mold
+stray: "It has pushed into the cloud forest, where wet leaf mold has darkened its coat almost to moss."
+drawn: "Here it lives among tree ferns and mossy sweetgum and oak, where cloud drips from every branch."
+animals:
+  central_american_whitetail: {weight: 1, text: "It steps through the tree ferns, coat beaded with mist, and browses soft new leaves."}
+  morelets_leaf_frog: {weight: 1, text: "It lays its eggs on leaves that overhang pools, so that hatching tadpoles drop into the water."}
+  oaxaca_cloud_treefrog: {weight: 1, text: "Its blotched skin passes for a patch of wet moss on the stones of a torrent."}
+  sierra_juarez_brook_frog: {weight: 1, text: "A small frog with fiery eyes that calls from plants over steep rushing brooks in these mountains."}
+  white_crowned_parrot: {weight: 1, text: "They crowd into a fruiting laurel and feed so quietly that falling pits betray them."}
+  humboldtiana: {weight: 1, text: "It rasps algae from wet limestone, its banded shell domed and broad among the tree ferns."}
+  drymaeus_tree_snail: {weight: 1, text: "Thin and pointed, it climbs the stems of shrubs when the drip is heaviest from the cloud above."}
+  wolfsnail_mexican: {weight: 1, text: "A pink brown hunting snail that tracks smaller snails through the soaked leaf mold of the cloud forest."}
+  mexican_horned_pitviper: {weight: 1, text: "It coils on a mossy log, patterned like fallen leaves, and hardly stirs for days. It is venomous."}
+  common_chlorospingus: {weight: 1, text: "Olive with a white spot behind the eye, busy flocks strip small berries beneath the canopy."}
+  collared_towhee: {weight: 1, text: "It kicks through wet litter under thickets and shows a rusty crown at the edge of the fern clearings."}
+  slaty_vented_wrenbird: {weight: 1, text: "A tiny short-tailed wren that bursts into loud song from the dense undergrowth under the tree ferns."}
+  slate_throated_redstart: {weight: 1, text: "Pairs follow one another through the dripping shrubs, flashing white tail tips to startle small flies."}
+  white_faced_quail_dove: {weight: 1, text: "Its deep mournful coo carries through the fog from somewhere on the ground under the ferns."}
+  mottled_owl: {weight: 1, text: "It sits motionless by day in a tangle of vines and hunts frogs and mice after dark."}
+  white_collared_swift: {weight: 1, text: "It races above the canopy when the cloud lifts for an hour and vanishes when it closes in again."}
+  white_nosed_coati: {weight: 1, text: "It tugs apart the clumps of air plants to find the creatures hiding inside on the mossy limbs."}
+  raccoon: {weight: 1, text: "It snatches frogs from the edges of pools on rainy nights in this dripping forest."}
+  neotropical_otter: {weight: 1, text: "It travels up the larger torrents and dens beneath boulders behind the spray of small waterfalls."}
+  jamaican_fruit_bat: {weight: 1, text: "It bites tents into broad leaves and rests beneath them out of the drizzle with a ripe fig."}
+  american_rubyspot: {weight: 1, text: "It basks on boulders whenever a shaft of sun reaches the stream in the wet gorge."}
+  malachite_butterfly: {weight: 1, text: "Green windows on dark wings flash as it feeds on fallen fruit in a clearing."}
+  esperanza_swallowtail: {weight: 1, text: "Found only in these Oaxaca mountains, it flies over the crowns of the wettest forest."}
+  mexican_silverspot: {weight: 1, text: "It basks on ferns at the forest edge and shows its silver when the wings close."}
+  firefly: {weight: 1, text: "Their slow green lamps move between the tree ferns even in a fine rain on warm nights."}
+  jewel_scarab: {weight: 1, text: "It hides by day under oak leaves, its shell shining like new metal among the dripping leaves."}
+  golofa_beetle: {weight: 1, text: "It feeds on juicy shoots at night and holds on with long front legs while its horn stands out ahead."}
+  mexican_walkingstick: {weight: 1, text: "It hangs from a fern frond and sways whenever drops strike it like a loose twist of moss."}
+  spotless_lady_beetle: {weight: 1, text: "It searches the undersides of wet leaves for aphids and their eggs in the forest clearings."}
+  little_sea_woodlouse: {weight: 1, text: "It feeds on rotting fern stems and closes up when a beetle comes prowling under the wet stems."}
+  palm_weevil: {weight: 1, text: "It bores into the soft crowns of old palms at the warm lower edge of the forest."}
+  banded_tetra: {weight: 1, text: "It snaps at berries that drop from overhanging branches into the pools of the cloud forest streams."}
+  green_swordtail: {weight: 1, text: "The male carries a long sword on his tail and displays it in clear running creeks."}
+  two_spot_livebearer: {weight: 1, text: "A dark spot sits at the base of its tail as it hides in weedy backwaters."}

@@ -1,0 +1,35 @@
+place: Glacier Coast
+cast: {dust: "#6f858e", strength: 0.34, dark: 0.07, saturation: 0.80}   # blue-grey glacier silt
+stray: It has wandered to the edge of the ice, and grey glacial silt has dulled its coat.
+drawn: Here it keeps to the alder tangles and spruce between the glaciers and the sea.
+animals:
+  sitka_black_tailed_deer: {weight: 1, text: "Small and stocky. Heavy snow drives it down to the beach, where it eats kelp thrown up by storms."}
+  western_moose: {weight: 1, text: "It follows the great rivers that cut through the mountains to the sea, browsing willows on the new gravel bars."}
+  mountain_goat: {weight: 1, text: "Steep rock above the fjords is its refuge. In winter it may come down into the forest almost to the tide line."}
+  gray_wolf: {weight: 1, text: "It swims cold channels between islands and digs its dens among the roots of big spruce."}
+  coastal_brown_bear: {weight: 1, text: "Sedge meadows at the heads of the inlets feed it in spring, and salmon streams make it very large by autumn."}
+  black_bear: {weight: 8, text: "It grazes beach rye and digs under rocks at low tide, never far from a tree to climb."}
+  glacier_bear: {weight: 2, text: "A black bear with a silvery blue-grey coat, found among the ice fields and outwash brush of this coast and seldom elsewhere."}
+  river_otter: {weight: 1, text: "Worn trails lead from the beach into the roots where it dens. It feeds mostly in the sea, on rockfish and crabs."}
+  keens_myotis: {weight: 1, text: "A dark long eared bat of the wet coast forest, picking spiders and moths from among the branches."}
+  common_raven: {weight: 1, text: "Flocks gather where candlefish and salmon run, quarreling with eagles over every scrap on the mud."}
+  stellers_jay: {weight: 1, text: "It caches food under moss in autumn and sits fluffed in the spruce through days of sleet."}
+  great_horned_owl: {weight: 1, text: "Its deep hoots sound over the river flats in midwinter. Hares, ducks and even porcupines fall to it."}
+  varied_thrush: {weight: 1, text: "Its song rings from alder thickets even where bare ice shows beyond them, as soon as the snow begins to leave."}
+  pacific_wren: {weight: 1, text: "It pokes among kelp wrack and beach logs in winter for sand fleas and flies."}
+  pine_grosbeak: {weight: 1, text: "A plump rosy finch that nibbles spruce buds, unhurried and easy to approach in the wet woods."}
+  violet_green_swallow: {weight: 1, text: "It arrives while snow still streaks the slopes and hunts midges low over the braided outwash streams."}
+  harlequin_duck: {weight: 1, text: "Small rafts bob off rocky points all winter, squeaking to each other as the swell breaks over them."}
+  barrows_goldeneye: {weight: 1, text: "Wintering flocks dive for mussels in the fjords, their wings whistling as they take off."}
+  zigzag_darner: {weight: 1, text: "A dragonfly of cold mossy pools, often resting flat on the ground or a pale log to soak up the sun."}
+  transverse_lady_beetle: {weight: 1, text: "It turns up on the young willows that spring up where the glaciers have drawn back."}
+  woodlouse: {weight: 1, text: "Beach drift and rotting spruce shelter it from frost close to the shore all winter."}
+  conifer_seedling_weevil: {weight: 1, text: "It feeds on the spruce seedlings colonizing old moraines, chewing patches from their thin stems."}
+  robust_lancetooth: {weight: 1, text: "It hunts through the wet litter under devil's club, its coiled shell held low behind."}
+  arctic_fritillary: {weight: 1, text: "Small, orange and checkered, flying low over the flowery mats on ground the ice has left."}
+  sockeye_salmon: {weight: 2, text: "It heads for streams that drain through lakes. At spawning the body turns bright red and the head green."}
+  pink_salmon: {weight: 2, text: "Great numbers push into short streams below the glaciers and spawn within reach of the tide."}
+  dolly_varden: {weight: 1, text: "Sea run ones return silver and darken in fresh water, the males turning orange along the belly."}
+  coastal_cutthroat: {weight: 1, text: "Near the north end of its range, it keeps to lakes and slow sloughs among the spruce."}
+  eulachon: {weight: 1, text: "An oily little smelt that swarms up the silty rivers in spring, drawing gulls, seals and bears."}
+  ninespine_stickleback: {weight: 1, text: "Short spines line its back. It hides in weedy ponds left in hollows where blocks of ice melted."}
