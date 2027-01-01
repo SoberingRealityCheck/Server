@@ -176,12 +176,16 @@ public final class RouteScreen extends AtlasScreen {
         Piece mine = piece();
         Route r = route();
         view.frame(x0, y0, x1, y1, -mapOffsetX / getPixelsPerBlock(), -mapOffsetY / getPixelsPerBlock(), getPixelsPerBlock(), pieces(), r);
-        g.enableScissor(x0, y0, x1, y1);
+        Glow.cut(g, x0, y0, x1, y1);
         view.draw(g);
         pins(g, mouseX, mouseY);
+        int over = holding() ? held : reliefOver(mouseX, mouseY);
+        Glow.begin();
         for (Piece p : pieces()) if (p != mine) { threads(g, p, p.route(), 0.35f, -1); view.dart(g, p, 0.55f); }
-        if (mine != null) { threads(g, mine, r, 1, holding() ? held : reliefOver(mouseX, mouseY)); view.dart(g, mine, 1); }
-        g.disableScissor();
+        if (mine != null) { threads(g, mine, r, 1, over); view.dart(g, mine, 1); }
+        Glow.end(g);
+        if (mine != null) heights(g, r, over);
+        Glow.whole(g);
     }
 
     /** The atlas's own markers, those its reader sees there too, stuck into the land like pins. */
@@ -199,10 +203,10 @@ public final class RouteScreen extends AtlasScreen {
         double tall = view.pin();
         Pin hot = null;
         for (Pin p : all) if (Math.hypot(p.x - mouseX, p.y - tall - mouseY) < 7) hot = p;
-        for (Pin p : all) {
-            Integer color = p.mark.get(LandmarkComponentTypes.COLOR);
-            view.pin(g, p.x, p.y, tall, p.texture, color, p == hot);
-        }
+        Glow.begin();
+        for (Pin p : all) view.pin(g, p.x, p.y, tall, p.texture, p.mark.get(LandmarkComponentTypes.COLOR), p == hot);
+        Glow.end(g);
+        for (Pin p : all) view.head(g, p.x, p.y, tall, p.texture, p.mark.get(LandmarkComponentTypes.COLOR), p == hot, p == hot || all.size() < 40 ? 3 : all.size() < 100 ? 1 : 0);
         Component name = hot == null || holding() || reliefOver(mouseX, mouseY) >= 0 ? null : hot.mark.get(LandmarkComponentTypes.NAME);
         if (name != null && !name.getString().isEmpty()) g.setTooltipForNextFrame(font, name, mouseX, mouseY);
     }
@@ -222,7 +226,10 @@ public final class RouteScreen extends AtlasScreen {
             view.ring(g, foot[0], foot[1], n == hot && onFoot ? 5 : 3.5, n == hot && onFoot ? 1 : 0.7f * now);
             Glow.mark(g, here[0], here[1], n == hot && !onFoot ? 5 : 3.4, n == stops.size() - 1 && !r.patrol(), now);
         }
-        if (strength < 0.5f) return;
+    }
+
+    private void heights(GuiGraphicsExtractor g, Route r, int hot) {
+        List<Route.Stop> stops = r.stops();
         // The one in the hand first; then those there is room for.
         List<double[]> taken = new ArrayList<>();
         for (int k = -1; k < stops.size(); k++) {

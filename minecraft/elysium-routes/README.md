@@ -40,7 +40,12 @@ For Create Aeronautics airships. Without that mod the table has no recipe and li
 
 - Craft it from the Atlas, an amethyst shard, a copper ingot and five planks. The Atlas goes into it. It is one block.
 - Over it stands the land in relief, one and a half blocks wide, with the routes above it at their heights and a dart for each ship (`SkyRenderer`).
-- Using it opens the same map, dimmed. The strip along the foot shows the land and the route from the side: drag a stop up or down there, or turn the wheel over it (5 blocks a notch, 1 with Ctrl). Heights are the keel's.
+- Using it opens the same map as a blueprint. The strip along the foot shows the land and the route from the side: drag a stop up or down there, or turn the wheel over it (5 blocks a notch, 1 with Ctrl). Heights are the keel's.
+- **Relief** (the last tab, remembered) turns the page into the hologram (`ReliefView`). Drag the land to turn and tilt it, Shift+drag to move it, the wheel zooms. Click the land to add a stop, pull a stop's mark for its height and its ring on the land for its place, right-click removes it.
+- The atlas's markers stand in it as pins of their own color on a dot of light; a marker with no color takes its picture's. The atlas's button for hiding markers hides them here too.
+- **Land** (a tab): it comes down at the last stop, on ground that is flat and dry, and otherwise hovers there and says so.
+- A ship that can't stop because no lever reaches one of its screws any more circles over the spot, rather than sailing on for ever.
+- With a shader the surface of the hologram is dimmer, more so in the dark (`Shaders`, `Show.body`): a shader opens its eye and would make milk of it.
 - A new stop is as high as the one before it, and at least 12 blocks over the land.
 
 ### How a ship is flown
@@ -60,7 +65,16 @@ It works the ship's own throttle levers and steering wheels, as a pilot would. N
 - `WheelMidTurnMixin` mends a fault of Aeronautics: a wheel saved in the middle of a turn came back out of step with its rudder, for hands as for the autopilot.
 - Needs a lever or wheel for everything it is to control. A ship that can't be both pushed and turned that way is reported as such.
 
-Limits: it climbs over things and never flies round or under them. It doesn't land, and doesn't see other ships.
+Limits: it climbs over things and never flies round or under them, and doesn't see other ships.
+
+## Screens
+
+Three levels of map, three frames, with the buttons in the same places: the atlas in the hand is a book, the war table is wood with iron straps, the sky table an instrument of copper and slate (`Frames`).
+
+- All light on a page goes to the game in one piece (`Glow.begin`, `end`). The game checks each rectangle against all others: with 200 markers a frame took 250 ms one by one, and 15 ms together (on a slow cloud processor).
+- `LayersForgottenMixin` mends a fault of Create Fly: `EntityBlockMultipleLayer.clear` forgets to set its index back, and the client crashes in `recycleAll`.
+- Turned to another dimension's map, a table draws no route and takes no clicks.
+- Under a roof, as in the Nether, both followers look for the ground below themselves, not for the top of the world.
 
 ## Building and testing
 
@@ -69,5 +83,5 @@ Limits: it climbs over things and never flies round or under them. It doesn't la
 - `test/run.py JAR SABLE`: ten courses on a flat server with nobody online (wall, pocket, pond, grove, a stop inside stone, a table aboard, a mech taken apart, a base on 24-block legs), 1 min; it needs `-Delysium.routes.alone=20` in TRIAL. `SAVE=1` stops it on the way and starts it again.
 - `test/film.py OUT JAR SABLE`: the real client, drawn on with the mouse, with pictures, 2 min. `FILM=-Dfilm.aboard=true` only looks at a table aboard a mech.
 - `test/earth.sh PACK OUT`: the whole pack on the 1:1 world. The player leaves at once, then the server restarts. `MAIN=EarthVoyage` for the airship.
-- `TEST=Voyage test/run.py JAR AERONAUTICS CREATE_FLY CONFIG_API`: four airships (heights, a 55-block ridge, a rudder, a table aboard); `TRIAL=-Dtrial.only=ridge` picks one, 1 to 2 min. `SAVE=1` as above.
+- `TEST=Voyage test/run.py JAR AERONAUTICS CREATE_FLY CONFIG_API`: nine airships (heights, a 55-block ridge, a rudder, a table aboard, landing, water below, a roof above, a lost lever, a lost burner); `TRIAL=-Dtrial.only=ridge` picks one, 1 to 2 min. `SAVE=1` as above.
 - `MAIN=SkyFilm test/film.py ...`: the sky table in the real client. Its head says what it needs.

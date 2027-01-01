@@ -12,6 +12,7 @@ import folk.sisby.antique_atlas.WorldAtlasData;
 import it.unimi.dsi.fastutil.floats.FloatArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -39,6 +40,10 @@ final class SkyRenderer {
         float low, rise;
         /** The land ready to be thrown up: x, y, z and brightness of every corner, worked out once and not every frame. */
         float[] baked;
+        /** So much of that is the surface, and the rest is contours. */
+        int faces;
+        /** How strong the surface is: a shader opens its eye in the dark and would make milk of it. */
+        float body = 1;
         double[] bakedFor;
         List<Piece> pieces = List.of();
     }
@@ -52,6 +57,8 @@ final class SkyRenderer {
         long now = System.currentTimeMillis();
         if (r.sampling || now - r.looked < 500) return r;
         r.looked = now;
+        BlockPos at = BlockPos.containing(WarTableEntity.place(e.getLevel(), e.getBlockPos())).above();
+        r.body = !Shaders.on() ? 1 : (float) (0.08 + 0.32 * Math.pow(e.getLevel().getMaxLocalRawBrightness(at) / 15.0, 3));
         SurfaceTiling land = WorldAtlasData.getOrCreate(e.getLevel().dimension()).surface();
         boolean moved = frame(r, e);
         if (!moved && r.land != null && land.stamp() == r.stamp) { fit(r, r.land); return r; }
@@ -165,7 +172,7 @@ final class SkyRenderer {
         for (int k = 0; k < all.length; k += 16) {
             float x = all[k], y = all[k + 1], z = all[k + 2], ux = all[k + 8] - x, uy = all[k + 9] - y, uz = all[k + 10] - z, vx = all[k + 12] - all[k + 4], vy = all[k + 13] - all[k + 5], vz = all[k + 14] - all[k + 6];
             boolean front = (uy * vz - uz * vy) * (eye.x - x) + (uz * vx - ux * vz) * (eye.y - y) + (ux * vy - uy * vx) * (eye.z - z) > 0;
-            for (int n = 0; n < 4; n++) { int c = k + (front ? n : 3 - n) * 4; pen.corner(all[c], all[c + 1], all[c + 2], all[c + 3]); }
+            for (int n = 0; n < 4; n++) { int c = k + (front ? n : 3 - n) * 4; pen.corner(all[c], all[c + 1], all[c + 2], k < r.faces ? all[c + 3] * r.body : all[c + 3]); }
         }
         // The edge of what it throws.
         for (int k = 0; k < 48; k++) {
@@ -177,7 +184,7 @@ final class SkyRenderer {
     /** The surface, dim, and the contours on it. Four corners to a sheet. */
     private static float[] bake(Show r) {
         Relief l = r.land;
-        FloatArrayList out = new FloatArrayList(CELLS * CELLS * 40);
+        FloatArrayList out = new FloatArrayList(CELLS * CELLS * 40), lines = new FloatArrayList(CELLS * CELLS * 20);
         float unit = (float) (l.span / CELLS / r.span) * WIDE;
         for (int j = 0; j < CELLS; j++) for (int i = 0; i < CELLS; i++) {
             float a = l.at(i, j), b = l.at(i + 1, j), c = l.at(i, j + 1), d = l.at(i + 1, j + 1);
@@ -186,8 +193,8 @@ final class SkyRenderer {
             float fa = fade(x0, z0), fb = fade(x1, z0), fc = fade(x0, z1), fd = fade(x1, z1);
             if (fa + fb + fc + fd == 0) continue;
             float ya = y(r, a), yb = y(r, b), yc = y(r, c), yd = y(r, d);
-            // Lit from the northwest, as maps are. Very faint: from the side a dozen slopes lie one behind the other, and a shader makes light of them all.
-            float shade = Math.clamp(0.035f + ((yb + yd - ya - yc) + (yc + yd - ya - yb)) / unit * 0.05f, 0.012f, 0.11f);
+            // Lit from the northwest, as maps are.
+            float shade = Math.clamp(0.09f + ((yb + yd - ya - yc) + (yc + yd - ya - yb)) / unit * 0.10f, 0.035f, 0.26f);
             sheet(out, x0, ya, z0, shade * fa, x0, yc, z1, shade * fc, x1, yd, z1, shade * fd, x1, yb, z0, shade * fb);
             for (int k = l.first[j * CELLS + i]; k < l.first[j * CELLS + i + 1]; k += 5) {
                 float ax = x0 + (l.lines[k] - i) * unit, az = z0 + (l.lines[k + 1] - j) * unit, bx = x0 + (l.lines[k + 2] - i) * unit, bz = z0 + (l.lines[k + 3] - j) * unit;
@@ -195,9 +202,11 @@ final class SkyRenderer {
                 if (run < 1e-5f) continue;
                 boolean bold = l.bold(l.lines[k + 4]);
                 float w = (bold ? 0.0055f : 0.0035f) / run, ox = -(bz - az) * w, oz = (bx - ax) * w, power = bold ? 0.95f : 0.55f, p = power * fade(ax, az), q = power * fade(bx, bz);
-                sheet(out, ax - ox, y, az - oz, p, ax + ox, y, az + oz, p, bx + ox, y, bz + oz, q, bx - ox, y, bz - oz, q);
+                sheet(lines, ax - ox, y, az - oz, p, ax + ox, y, az + oz, p, bx + ox, y, bz + oz, q, bx - ox, y, bz - oz, q);
             }
         }
+        r.faces = out.size();
+        out.addAll(lines);
         return out.toFloatArray();
     }
     private static void sheet(FloatArrayList out, float... p) { for (float v : p) out.add(v); }

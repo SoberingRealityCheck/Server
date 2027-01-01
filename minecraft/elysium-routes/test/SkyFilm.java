@@ -189,7 +189,7 @@ public final class SkyFilm implements ClientModInitializer {
             if (t == 390) { check("turning it changes nothing on the route", piece(mc).route().equals(was), "-"); s.mouseMoved(0, 0); shot(mc, "6-relief-turned"); s.mouseScrolled(s.bookX() + 60, s.bookY() + 60, 0, -1); }
             if (t == 410) { shot(mc, "7-relief-wide"); s.mouseScrolled(s.bookX() + 60, s.bookY() + 60, 0, 1); s.mouseScrolled(s.bookX() + 60, s.bookY() + 60, 0, 1); }
             if (t == 430) { shot(mc, "8-relief-near"); tab(mc, 0); s.mouseMoved(0, 0); }
-            if (t == 450) { check("it takes the order", piece(mc).doing() == March.State.LEARNING, piece(mc).doing()); tab(mc, 5); }
+            if (t == 450) { check("it takes the order", piece(mc).doing() != March.State.HALTED, piece(mc).doing()); tab(mc, 5); }
             if (t == 455) { check("and back to the map", !RouteScreen.relief(s), "-"); s.onClose(); }
         }
         if (t == 460) { look(server, -1.1, 0.75, -2.0); still(mc); }

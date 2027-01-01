@@ -177,12 +177,14 @@ final class ReliefView {
         // The edge of what it throws; the land stands in front of it.
         float base = land.low;
         double px = 0, py = 0;
+        Glow.begin();
         if (!Float.isNaN(base)) for (int k = 0; k <= 72; k++) {
             double a = Math.PI * k / 36, wx = atX + Math.cos(a) * reach / scale, wz = atZ + Math.sin(a) * reach / scale, x = x(wx, wz), y = y(wx, base, wz);
             if (k > 0) Glow.line(g, px, py, x, y, 0.5, Glow.DIM, 0.45f);
             px = x;
             py = y;
         }
+        Glow.end(g);
         ((GuiLayersMixin) (Object) g).elysium$layers().addGuiElement(new Land(mesh(), new Matrix3x2f(g.pose()), new ScreenRectangle(left, top, right - left, bottom - top)));
         double n = reach / scale * 1.04;
         Minecraft mc = Minecraft.getInstance();
@@ -263,28 +265,32 @@ final class ReliefView {
     }
     /** How long a pin looks from here: it stands upright, so from above one sees mostly its head. */
     double pin() { return 5 + 15 * cosPitch; }
-    /** A marker of the atlas on a pin of its own color: the same sign, cut out of something thick, over a dot of light where it stands. */
+    /** What a marker of the atlas stands on: a pin of its color, over a dot of light. */
     void pin(GuiGraphicsExtractor g, double x, double y, double tall, MarkerTexture sign, Integer color, boolean hot) {
         g.pose().pushMatrix();
         g.pose().translate((float) x, (float) y);
-        g.pose().pushMatrix();
         g.pose().scale(0.5f, 0.5f);
-        int tint = color != null ? color & 0xFFFFFF : Tints.of(sign);
+        int tint = color != null ? color & 0xFFFFFF : Tints.of(sign), light = 0xFF000000 | ARGB.srgbLerp(0.35f, tint, 0xFFFFFF), dark = 0xFF000000 | ARGB.srgbLerp(0.2f, tint, 0x000000);
         // The dot lies on the land, full where a stop's ring is hollow. Then the needle, lit on one side and thinner towards the point.
         disc(g, 11, tint, hot ? 0x50 : 0x38);
         disc(g, 7, tint, hot ? 0xA0 : 0x78);
         disc(g, 4, ARGB.srgbLerp(0.1f, tint, 0xFFFFFF), 0xFF);
         disc(g, 1.6, ARGB.srgbLerp(0.8f, tint, 0xFFFFFF), 0xFF);
         int l = (int) (tall * 2);
-        g.fill(-2, -l, 3, -l / 3, 0xFF1A1F22);
-        g.fill(-1, -l / 3, 1, 0, 0xFF000000 | ARGB.srgbLerp(0.2f, tint, 0x000000));
-        g.fill(-1, -l, 2, -l / 3, 0xFF000000 | ARGB.srgbLerp(0.2f, tint, 0x000000));
-        g.fill(-1, -l, 0, -2, 0xFF000000 | ARGB.srgbLerp(0.35f, tint, 0xFFFFFF));
+        Glow.rect(g, -2, -l, 3, -l / 3, 0xFF1A1F22);
+        Glow.rect(g, -1, -l / 3, 1, 0, dark);
+        Glow.rect(g, -1, -l, 2, -l / 3, dark);
+        Glow.rect(g, -1, -l, 0, -2, light);
         g.pose().popMatrix();
+    }
+    /** And its head: the same sign in the same color, cut out of something thick unless there are very many. */
+    void head(GuiGraphicsExtractor g, double x, double y, double tall, MarkerTexture sign, Integer color, boolean hot, int thick) {
+        g.pose().pushMatrix();
+        g.pose().translate((float) x, (float) (y - tall));
         float[] accent = color == null ? null : ColorUtil.componentsFromRgb(color);
         float size = hot ? 0.95f : 0.75f;
-        for (int k = 3; k > 0; k--) sign.draw(g, k * 0.55, -tall + k * 0.45, size, 1, accent, 0.28f + 0.07f * (3 - k), 1);
-        sign.draw(g, 0, -tall, size, 1, accent, hot ? 1 : 0.94f, 1);
+        for (int k = thick; k > 0; k--) sign.draw(g, k * 0.55, k * 0.45, size, 1, accent, 0.28f + 0.07f * (3 - k), 1);
+        sign.draw(g, 0, 0, size, 1, accent, hot ? 1 : 0.94f, 1);
         g.pose().popMatrix();
     }
 
@@ -294,7 +300,7 @@ final class ReliefView {
         for (int y = -high; y < high; y++) {
             double t = (y + 0.5) / high;
             int wide = (int) Math.round(r * Math.sqrt(1 - t * t));
-            if (wide > 0) g.fill(-wide, y, wide, y + 1, alpha << 24 | tint & 0xFFFFFF);
+            if (wide > 0) Glow.rect(g, -wide, y, wide, y + 1, alpha << 24 | tint & 0xFFFFFF);
         }
     }
 

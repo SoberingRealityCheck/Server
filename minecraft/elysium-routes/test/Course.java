@@ -14,7 +14,7 @@ import org.joml.*;
 /** Mechs on courses side by side, each with something in the way of the line that was drawn. Orders go through a war table, as a player's do. Nobody is near: the mechs must keep their own land loaded. */
 public final class Course implements ModInitializer {
     record Case(String name, int legs, int x, int seconds, int[][] stops) { }
-    static final int TOP = -60, FAR = 100;
+    static final int TOP = Integer.getInteger("trial.top", -60), FAR = 100;
     static final List<Case> CASES = java.util.stream.Stream.of(
             new Case("open", 4, 0, 60, new int[][]{{0, 60}, {30, 90}}),
             new Case("wall", 4, 200, 90, new int[][]{{0, 80}}),
@@ -36,7 +36,7 @@ public final class Course implements ModInitializer {
     static void say(String s) { System.out.println("[trial] " + s); }
     @Override public void onInitialize() {
         ServerTickEvents.START_SERVER_TICK.register(s -> busy = System.nanoTime());
-        ServerTickEvents.END_SERVER_TICK.register(s -> { try { run(s.overworld()); } catch (Throwable t) { t.printStackTrace(); say("RESULT FAIL " + t); s.halt(false); } });
+        ServerTickEvents.END_SERVER_TICK.register(s -> { try { run(Boolean.getBoolean("trial.nether") ? s.getLevel(net.minecraft.world.level.Level.NETHER) : s.overworld()); } catch (Throwable t) { t.printStackTrace(); say("RESULT FAIL " + t); s.halt(false); } });
     }
 
     static void fill(ServerLevel w, int x0, int y0, int z0, int x1, int y1, int z1, BlockState b) { for (BlockPos p : BlockPos.betweenClosed(x0, TOP + y0, z0, x1, TOP + y1, z1)) w.setBlock(p, b, 2); }
@@ -91,6 +91,8 @@ public final class Course implements ModInitializer {
         if (tick == 2) w.getServer().tickRateManager().requestGameToSprint(6000);
         if (SAVE == 2 && tick == 1) for (Case c : CASES) mechs.put(c, null);
         if (SAVE != 2 && tick == 1) for (Case c : CASES) for (int cx = (c.x - 48) >> 4; cx <= (c.x + 48) >> 4; cx++) for (int cz = -2; cz <= 7; cz++) w.setChunkForced(cx, cz, true);
+        // In the Nether: a hall cut out of the rock, the roof of the world far above.
+        if (Boolean.getBoolean("trial.nether") && tick == 15) for (Case c : CASES) for (BlockPos p : BlockPos.betweenClosed(c.x - 30, TOP - 2, -30, c.x + 45, TOP + 24, 110)) w.setBlock(p, p.getY() < TOP ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
         if (SAVE != 2 && tick == 20) for (Case c : CASES) {
             land(w, c);
             BlockPos core = c.name.equals("base") ? base(w, new BlockPos(c.x, TOP, 2), 11) : Trial.build(w, new BlockPos(c.x, TOP, 2), c.legs);
