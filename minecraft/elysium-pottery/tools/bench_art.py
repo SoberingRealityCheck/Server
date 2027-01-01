@@ -183,3 +183,73 @@ for i, rows in enumerate((OPEN, SHUT)):
         if im.getpixel((x, y))[3] and im.getpixel((x, y)) != OUTLINE: im.putpixel((x, y), SKIN["c"])
     tools.paste(im, (i * 24, 64))
 tools.save(sys.argv[2].replace("bench.png", "wheel.png"))
+
+# ---- the glazing bench, 256 x 128
+g = Image.new("RGBA", (256, 128)); r = random.Random(12)
+for y in range(1, 9):                               # 0,0: a shelf, 256 x 10
+    for x in range(1, 255): g.putpixel((x, y), shade((176, 120, 74) if y < 4 else (118, 74, 48), (1.15 if y == 1 else .8 if y == 8 else 1) * (1 + .07 * math.sin(x * .11 + y * 2) + .03 * r.uniform(-1, 1))))
+g.paste(outline(g.crop((0, 0, 256, 10))), (0, 0))
+
+
+def jar(kind):                                      # 26 x 32: what is behind the things in it, and the glass before them, clear or clouded
+    im = Image.new("RGBA", (26, 32))
+    for y in range(1, 31):
+        for x in range(1, 25):
+            if y < 6:
+                if 4 <= x <= 21 and kind: im.putpixel((x, y), shade((196, 150, 96), (1.15 if y == 1 else .8 if y == 5 else 1) * (.94 + .1 * r.random())))
+                continue
+            if min(x - 1, 24 - x) + min(y - 6, 30 - y) < 2: continue
+            if kind == 0: im.putpixel((x, y), (214, 200, 178, 150))
+            elif x in (3, 4) and 9 < y < 24 or x == 6 and 9 < y < 15: im.putpixel((x, y), (255, 255, 255, 130))
+            elif kind == 2: im.putpixel((x, y), (44, 36, 32, 196))
+            elif x > 21 or y > 28: im.putpixel((x, y), (30, 30, 40, 50))
+    return outline(im) if kind else im
+
+
+for k in range(3): g.paste(jar(k), (k * 28, 16))
+bowl, top = Image.new("RGBA", (84, 48)), Image.new("RGBA", (84, 24))      # 88,16: the mixing bowl; 172,16: the glaze in it, in greys
+for y in range(48):
+    for x in range(84):
+        rim = ((x - 41.5) / 40) ** 2 + ((y - 12) / 11) ** 2; hole = ((x - 41.5) / 36.5) ** 2 + ((y - 12) / 8.8) ** 2; wall = 40 * math.sqrt(max(0, 1 - ((y - 12) / 33) ** 2.2)) if y >= 12 else 0
+        if hole < 1:
+            bowl.putpixel((x, y), shade((206, 184, 152), .62 + .25 * (x / 84)))
+            if ((x - 41.5) / 34) ** 2 + ((y - 14) / 6.6) ** 2 < 1: top.putpixel((x, y), shade((226, 226, 226), 1.06 - .012 * y + .03 * r.uniform(-1, 1)))
+        elif rim < 1: bowl.putpixel((x, y), shade((232, 216, 188), 1.04 - .0025 * x))
+        elif abs(x - 41.5) < max(wall, 15 if 40 <= y < 46 else 0) and y < 46:
+            band = 24 <= y <= 26 or y == 29; side = (x - 41.5) / 40
+            bowl.putpixel((x, y), shade((92, 112, 140) if band else (216, 196, 164), (1.05 if side < -.45 else .7 if side > .55 else .92) * (.97 + .05 * r.random())))
+g.paste(outline(bowl), (88, 16)); g.paste(top, (172, 16))
+spoon, wet = Image.new("RGBA", (20, 24)), Image.new("RGBA", (20, 24))     # 176,48: a wooden spoon; 198,48: what is on it
+for y in range(24):
+    for x in range(20):
+        t, s = ((x - 2) - (y - 22)) / 1.414, ((x - 2) + (y - 22)) / 1.414
+        if ((t - 4) / 4.6) ** 2 + (s / 3) ** 2 < 1:
+            spoon.putpixel((x, y), shade((186, 128, 78), 1.1 if s < 0 else .85))
+            if ((t - 4) / 3.3) ** 2 + (s / 1.9) ** 2 < 1: wet.putpixel((x, y), shade((226, 226, 226), 1.05 if s < 0 else .9))
+        elif 8 <= t < 23 and abs(s) < 1.1: spoon.putpixel((x, y), shade((186, 128, 78), 1.12 if s < 0 else .8))
+g.paste(outline(spoon), (176, 48)); g.paste(wet, (198, 48))
+puff = drawn(["...lll....", "..lssslll.", ".lsssssssl", "lsssssssss", "ssssssssdd", ".ddssdddd.", "...dd....."], {"l": (226, 222, 216, 235), "s": (178, 174, 170, 225), "d": (128, 122, 120, 215)}); g.paste(puff, (220, 48))
+for f in range(4):                                  # 0,72 and on: the swirl of the spoon, four pictures of 84 x 24
+    im = Image.new("RGBA", (84, 24))
+    for y in range(24):
+        for x in range(84):
+            a, b = (x - 41.5) / 33, (y - 14) / 6.2; d = math.hypot(a, b)
+            if d < .96 and math.sin(d * 9 - math.atan2(b, a) * 2 + f * math.pi / 2) > .72: im.putpixel((x, y), (255, 255, 255, 255))
+    g.paste(im, (84 * (f % 2), 72 + 24 * (f // 2)))
+g.save(sys.argv[2].replace("bench.png", "glaze.png"))
+
+# ---- the kiln's slate, 128 x 64
+k = Image.new("RGBA", (128, 64)); r = random.Random(17)
+for y in range(1, 47):                              # 0,0: 84 x 48
+    for x in range(1, 83):
+        if x < 4 or x > 79 or y < 4 or y > 43: k.putpixel((x, y), shade((186, 128, 78), (1.12 if x == 1 or y == 1 else .78 if x in (3, 82) or y in (3, 46) else 1) * (.95 + .1 * r.random())))
+        else: k.putpixel((x, y), shade((58, 62, 68), .94 + .1 * r.random() + (.10 if math.sin(x * .31 + y * .7) + math.sin(y * .5 - x * .13) > 1.5 else 0)))
+k.paste(outline(k.crop((0, 0, 84, 48))), (0, 0))
+WOOD = {"#": (176, 120, 74, 255), "o": (222, 176, 118, 255), "d": (126, 80, 50, 255)}
+k.paste(drawn([".##.", "#oo#", "#oo#", ".dd."], WOOD), (88, 0))                                          # a log end, and where one could lie
+k.paste(drawn([".##.", "#..#", "#..#", ".##."], {"#": (120, 122, 124, 255)}), (94, 0))
+CONE = {"#": (236, 226, 204, 255), "d": (190, 176, 150, 255), "b": (150, 96, 66, 255)}
+k.paste(drawn(["...#....", "...#....", "..##....", "..##d...", "..##d...", ".###d...", ".###d...", ".###dd..", "####dd.."], CONE), (88, 8))      # a cone before the fire, and after
+k.paste(drawn(["........", "........", "........", "..###...", ".##dd##.", ".##d..##", ".##d...#", ".###d..#", "####dd.."], {"#": (246, 176, 84, 255), "d": (206, 112, 52, 255)}), (98, 8))
+k.paste(drawn(["######.", "#....##", "#....##", "#....#.", ".####.."], {"#": (226, 224, 214, 255)}), (108, 0))                                # a cup in chalk
+k.save(sys.argv[2].replace("bench.png", "kiln.png"))

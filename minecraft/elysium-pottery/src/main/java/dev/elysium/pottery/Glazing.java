@@ -41,6 +41,16 @@ public final class Glazing {
         } catch (java.io.IOException e) { throw new IllegalStateException(e); }
     }
 
+    /** In the order of the file, the same on both sides. */
+    public static List<Item> materials() { return List.copyOf(MATERIALS.keySet()); }
+    /** The names of the one or two parts it has most of, for its size. */
+    public static List<String> does(Item item) {
+        float[] v = MATERIALS.get(item);
+        List<Integer> order = new ArrayList<>();
+        for (int i = 0; i < v.length; i++) if (v[i] != 0) order.add(i);
+        order.sort(java.util.Comparator.comparingDouble(i -> -Math.abs(v[i]) / MOST[i]));
+        return order.stream().limit(2).map(i -> (v[i] < 0 ? "less_" : "") + PARTS[i]).toList();
+    }
     public static boolean material(ItemStack s) { return MATERIALS.containsKey(s.getItem()); }
 
     /** Plain glass to start with; everything put in adds to it. */

@@ -38,6 +38,7 @@ public final class ElysiumPottery implements ModInitializer {
     public static DataComponentType<Glaze> GLAZE;
     public static FireboxBlock FIREBOX;
     public static BlockEntityType<FireboxEntity> FIREBOX_ENTITY;
+    public static GlazeBenchBlock GLAZING_BENCH;
     public static Item WOOD_ASH;
     public static GlazeItem GLAZE_ITEM;
     public static PotBlock POT_BLOCK;
@@ -63,6 +64,8 @@ public final class ElysiumPottery implements ModInitializer {
         FIREBOX = Registry.register(BuiltInRegistries.BLOCK, block("firebox"), new FireboxBlock(BlockBehaviour.Properties.of().setId(block("firebox")).strength(2, 6).sound(SoundType.STONE).noOcclusion().lightLevel(s -> s.getValue(FireboxBlock.LIT) ? 13 : 0)));
         Registry.register(BuiltInRegistries.ITEM, id("firebox"), new BlockItem(FIREBOX, item("firebox")));
         FIREBOX_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("firebox"), new BlockEntityType<>(FireboxEntity::new, Set.of(FIREBOX)));
+        GLAZING_BENCH = Registry.register(BuiltInRegistries.BLOCK, block("glazing_bench"), new GlazeBenchBlock(BlockBehaviour.Properties.of().setId(block("glazing_bench")).strength(2).sound(SoundType.WOOD).noOcclusion().ignitedByLava()));
+        Registry.register(BuiltInRegistries.ITEM, id("glazing_bench"), new BlockItem(GLAZING_BENCH, item("glazing_bench")));
         WOOD_ASH = Registry.register(BuiltInRegistries.ITEM, id("wood_ash"), new Item(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id("wood_ash")))));
         GLAZE_ITEM = Registry.register(BuiltInRegistries.ITEM, id("glaze"), new GlazeItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id("glaze"))).durability(8)
                 .component(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT.withHidden(DataComponents.DYED_COLOR, true))));
@@ -73,6 +76,11 @@ public final class ElysiumPottery implements ModInitializer {
             var player = context.player();
             if (!player.mayBuild() || !player.level().isLoaded(p.pot()) || !player.isWithinBlockInteractionRange(p.pot(), 2)) return;
             if (player.level().getBlockEntity(p.pot()) instanceof PotEntity pot) pot.paint(PotCodec.unpack(p.paint()));
+        });
+        PayloadTypeRegistry.serverboundPlay().register(MixPayload.TYPE, MixPayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(MixPayload.TYPE, (p, context) -> {
+            var player = context.player();
+            if (player.level().isLoaded(p.bench()) && player.isWithinBlockInteractionRange(p.bench(), 2) && player.level().getBlockState(p.bench()).is(GLAZING_BENCH)) p.mix(player);
         });
         PayloadTypeRegistry.serverboundPlay().register(ThrowPayload.TYPE, ThrowPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(ThrowPayload.TYPE, (p, context) -> {

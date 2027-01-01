@@ -64,12 +64,11 @@ public final class FireboxBlock extends BaseEntityBlock {
                 held.consume(1, player);
                 if (!left.isEmpty() && !player.hasInfiniteMaterials()) Vessel.give(player, left);
             }
-            fire.tell(player);
         }
         return InteractionResult.SUCCESS;
     }
     @Override protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof FireboxEntity fire) { fire.rake(player); fire.tell(player); }
+        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof FireboxEntity fire) fire.rake(player);
         return InteractionResult.SUCCESS;
     }
 

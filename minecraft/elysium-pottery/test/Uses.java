@@ -214,7 +214,7 @@ class Uses {
     Map<Integer, Pot> was;
 
     void kiln() {
-        b.hud(true); b.eye(.5, 66.1, 4.6, .5, 65.3, 0);
+        b.hud(true); b.eye(.5, 65.2, 3.6, .5, 64.5, 0);
         firing("airy", 3, Items.COAL, 14);
         b.server(5, l -> { use(l, O, new ItemStack(Items.SPRUCE_LOG, 4), .3, false); use(l, O, new ItemStack(Items.FLINT_AND_STEEL), .3, false); });
         b.then(260, () -> {});
@@ -250,6 +250,28 @@ class Uses {
         b.server(5, l -> { Pot p = ((PotEntity) l.getBlockEntity(O)).pot(); check("painted texels kept: " + Arrays.stream(p.paint()).filter(i -> i != 0).count(), Arrays.stream(p.paint()).anyMatch(i -> i != 0)); });
         b.eye(.5, 65.4, 2.2, .5, 64.4, .5); b.shot("painted");
     }
+    /** At the glazing bench: what is taken is what was carried, and nothing comes of what isn't there. */
+    void mix() {
+        b.server(10, l -> { l.setBlockAndUpdate(O, ElysiumPottery.GLAZING_BENCH.defaultBlockState().setValue(GlazeBenchBlock.FACING, Direction.SOUTH)); b.command("gamemode survival @a"); clear(); var i = b.me().getInventory();
+            i.add(new ItemStack(Items.BOWL, 2)); i.add(new ItemStack(Items.QUARTZ, 5)); i.add(new ItemStack(Items.RAW_COPPER, 3)); i.add(new ItemStack(ElysiumPottery.WOOD_ASH, 9)); i.add(new ItemStack(Items.LAPIS_LAZULI, 1)); i.add(new ItemStack(Items.BONE_MEAL, 12)); i.setSelectedSlot(8); });
+        b.then(5, () -> b.command("attribute @p minecraft:gravity base set 0"));
+        b.eye(1.6, 65.9, 2.4, .5, 64.6, .5); b.shot("glazing-bench");
+        b.then(8, () -> { var m = Minecraft.getInstance(); m.player.getInventory().setSelectedSlot(8); m.gameMode.useItemOn(m.player, InteractionHand.MAIN_HAND, new BlockHitResult(new Vec3(.5, 64.6, .9), Direction.SOUTH, O, false)); Bench.say("screen " + m.gui.screen()); });
+        b.then(5, () -> { jar(Items.QUARTZ, 2); jar(Items.RAW_COPPER, 2); jar(Items.LAPIS_LAZULI, 3); jar(ElysiumPottery.WOOD_ASH, 1); });
+        b.then(9, () -> hover(Items.RAW_COPPER)); b.shot("mix");
+        b.then(10, () -> { var s = Minecraft.getInstance().gui.screen(); clickAt(s.width / 2. - 150 + 100, Math.max(2, s.height / 2 - 108) + 165); });
+        b.server(5, l -> { ItemStack g = b.me().getInventory().getNonEquipmentItems().stream().filter(i -> i.is(ElysiumPottery.GLAZE_ITEM)).findFirst().orElse(ItemStack.EMPTY);
+            check("one glaze, and its 6 parts and a bowl are gone: " + have(Items.BOWL) + " " + have(Items.QUARTZ) + " " + have(Items.RAW_COPPER) + " " + have(Items.LAPIS_LAZULI) + " " + have(ElysiumPottery.WOOD_ASH), !g.isEmpty() && have(Items.BOWL) == 1 && have(Items.QUARTZ) == 3 && have(Items.RAW_COPPER) == 1 && have(Items.LAPIS_LAZULI) == 0 && have(ElysiumPottery.WOOD_ASH) == 8);
+            check("the same glaze as by hand", g.get(ElysiumPottery.GLAZE).equals(Glazing.mix(List.of(new ItemStack(ElysiumPottery.WOOD_ASH), new ItemStack(Items.QUARTZ), new ItemStack(Items.QUARTZ), new ItemStack(Items.RAW_COPPER), new ItemStack(Items.RAW_COPPER), new ItemStack(Items.LAPIS_LAZULI))))); });
+        b.then(10, () -> { byte[] lie = new byte[Glazing.materials().size()]; lie[Glazing.materials().indexOf(Items.LAPIS_LAZULI)] = 4; net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new MixPayload(O, lie)); });
+        b.server(5, l -> { check("nothing for what isn't there", have(ElysiumPottery.GLAZE_ITEM) == 1 && have(Items.BOWL) == 1); clear(); });
+        b.then(5, () -> Minecraft.getInstance().gui.screen().onClose()); b.then(5, () -> b.command("gamemode creative @a"));
+    }
+    static double[] jarAt(Item i) { var s = Minecraft.getInstance().gui.screen(); int n = Glazing.materials().indexOf(i), in = Math.min(8, Glazing.materials().size() - n / 8 * 8); return new double[]{s.width / 2 - in * 15 + n % 8 * 30 + 15, Math.max(2, s.height / 2 - 108) + 22 + n / 8 * 42}; }
+    static void clickAt(double x, double y) { var e = new MouseButtonEvent(x, y, new MouseButtonInfo(0, 0)); var s = Minecraft.getInstance().gui.screen(); s.mouseClicked(e, false); s.mouseReleased(e); }
+    static void jar(Item i, int n) { double[] a = jarAt(i); for (int k = 0; k < n; k++) clickAt(a[0], a[1]); }
+    static void hover(Item i) { double[] a = jarAt(i); Minecraft.getInstance().gui.screen().mouseMoved(a[0], a[1]); }
+
     /** A canyon on a mug, painted with the mouse, then glazed clear and fired. */
     void canyon() {
         b.server(20, l -> { ItemStack mug = pot(5, Vessel.CUP, false); l.setBlockAndUpdate(O, ElysiumPottery.POT_BLOCK.defaultBlockState()); PotEntity e = (PotEntity) l.getBlockEntity(O); e.applyComponentsFromItemStack(mug); e.stand(0, 0, 0);
