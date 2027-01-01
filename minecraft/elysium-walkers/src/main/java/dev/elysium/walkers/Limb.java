@@ -28,6 +28,8 @@ final class Limb {
 
     private static final Vector3dc UP = new Vector3d(0, 1, 0);
     private static final double SPREAD = 1.2, BEND = 2.6;
+    /** A leg never swings up over its own hip. */
+    private static final double HIP = 1.9;
 
     final Built built;
     final Vector3d[] joint;
@@ -100,9 +102,9 @@ final class Limb {
             freedom[k + 1] = mode == LegJointBlock.Mode.COMBINED ? i == 0 ? 1 : 0.1 : 0;
             freedom[k + 2] = mode.bends() ? 1 : 0;
             low[k] = -SPREAD; high[k] = SPREAD; low[k + 1] = -SPREAD; high[k + 1] = SPREAD;
-            low[k + 2] = -BEND; high[k + 2] = BEND;
+            low[k + 2] = i == 0 ? -HIP : -BEND; high[k + 2] = i == 0 ? HIP : BEND;
             if (foot == null) {
-                low[k] = low[k + 1] = -BEND; high[k] = high[k + 1] = BEND;
+                low[k] = low[k + 1] = low[k + 2] = -BEND; high[k] = high[k + 1] = high[k + 2] = BEND;
                 if (i > 0 && mode == LegJointBlock.Mode.COMBINED) freedom[k] = freedom[k + 1] = 0.4;
                 if (i == 0 || straight) continue;
             }
@@ -150,6 +152,26 @@ final class Limb {
 
     /** Moves the angles towards putting the leg's end at {@code goal}. The body stands at {@code hip} with turn {@code body}; the foot points as {@code level}. */
     void reach(Vector3dc hip, Quaterniondc body, Vector3dc goal, Quaterniondc level) {
+        solve(hip, body, goal);
+        // A leg that has folded itself the wrong way round, and can't get there so, starts again from the way it was built.
+        double miss = foot == null ? 0 : solve(hip, body, goal);
+        if (miss > 0.25) {
+            double[] was = angle.clone();
+            System.arraycopy(easy, 0, angle, 0, angle.length);
+            for (int i = 0; i < 4; i++) solve(hip, body, goal);
+            if (solve(hip, body, goal) > miss - 0.2) System.arraycopy(was, 0, angle, 0, was.length);
+        }
+        pose();
+        if (ankle()) {
+            Quaterniond q = new Quaterniond(body);
+            for (int i = 0; i < bending; i++) q.mul(turn[i]);
+            q.conjugate().mul(level, turn[bending]);
+        }
+    }
+
+    /** Six steps towards it; returns how far off the last one still was. */
+    private double solve(Vector3dc hip, Quaterniondc body, Vector3dc goal) {
+        double missed = 0;
         int n = bending * 3;
         Vector3d[] axis = new Vector3d[n], column = new Vector3d[n], place = new Vector3d[bending];
         double[] ease = new double[n];
@@ -168,6 +190,7 @@ final class Limb {
                 p.add(q.transform((i + 1 < bending ? joint[i + 1] : end).sub(joint[i], new Vector3d())));
             }
             Vector3d miss = goal.sub(p, new Vector3d());
+            missed = miss.length();
             if (miss.length() > 1) miss.normalize();
             // Damped least squares; what is left over drifts back to the easy pose.
             double damp = 0.0004 * length * length;
@@ -186,11 +209,6 @@ final class Limb {
             for (int k = 0; k < n; k++)
                 angle[k] = Math.clamp(angle[k] + Math.clamp(freedom[k] * column[k].dot(y) + ease[k], -0.4, 0.4), low[k], high[k]);
         }
-        pose();
-        if (ankle()) {
-            Quaterniond q = new Quaterniond(body);
-            for (int i = 0; i < bending; i++) q.mul(turn[i]);
-            q.conjugate().mul(level, turn[bending]);
-        }
+        return missed;
     }
 }

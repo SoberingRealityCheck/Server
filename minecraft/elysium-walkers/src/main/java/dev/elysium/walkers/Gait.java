@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -46,6 +47,8 @@ public final class Gait {
     private static final double CATCH = 0.7, HALF = 0.95;
     /** Top speed; the part of the push that needs no footing; how far ahead of the limbs the motors aim. */
     private static final double PACE = 1.7, HELP = 0.3, LAG = 0.035;
+    /** The same while it stands: on flat feet, ankles hold what a stride can't. Less, and two bent knees walk it off forwards. */
+    private static final double ANKLE = 0.8;
     private static final double[] GEARS = {0.4, 0.7, 1, 1.35, 1.75};
 
     private final ServerLevel level;
@@ -62,7 +65,7 @@ public final class Gait {
     private final double tall;
     /** How far above a lowered hull's place it still is: legs that stand straight fold only if they reach for less. */
     private double above;
-    private double stuck, hop, crawl, aloft, low0;
+    private double restless, stuck, hop, crawl, aloft, low0;
     private final Vector3d grip = new Vector3d();
     private Drive drive = Drive.STILL, orders = Drive.STILL;
     private Drive drive0 = Drive.STILL;
@@ -75,6 +78,8 @@ public final class Gait {
     }
 
     private final UUID name;
+    private final Temper temper;
+    private double watched = Double.NaN;
     /** Those that can be moved by hand, in the order of their keys: arms first, then legs, each from the front left. */
     private final List<Limb> handy;
     private ServerPlayer pilot;
@@ -100,6 +105,7 @@ public final class Gait {
         for (int i = 0; i < round.size(); i++) round.get(i).group = i % turns;
         double hips = legs.stream().mapToDouble(l -> l.foot.y).average().orElse(-3);
         tall = -hips;
+        temper = new Temper(name, size, legs.size());
     }
 
     public double yaw() { return yaw; }
@@ -112,6 +118,9 @@ public final class Gait {
         for (Limb l : legs) all.append(String.format(" [%s %.1f %.1f %.1f]", l.swinging ? "up" : l.planted ? "on" : "off", l.at.x - near.x(), l.at.y - near.y(), l.at.z - near.z()));
         return all + String.format(" low=%.2f,%.2f f=%.1f sway=%.2f carries=%.2f", lowPitch, lowRoll, forward, sway, borne);
     }
+
+    /** For the trials: what it is like, and what it is doing with itself. */
+    public String mood() { return temper.toString(); }
 
     /** How long its legs are, in blocks; steps, speed and the height it can climb all go by this. */
     public double size() { return size; }
@@ -140,6 +149,12 @@ public final class Gait {
         ahead += signal(front.getOpposite()) - signal(front);
         left += signal(front.getClockWise()) - signal(front.getCounterClockWise());
         drive = ordered-- > 0 ? orders : new Drive(ahead, left, false, false, PilotPayload.NONE);
+        // Who is near, for walkers that like to look.
+        Vec3 eye = Vec3.ZERO.add(body.logicalPose().position().x(), body.logicalPose().position().y(), body.logicalPose().position().z());
+        ServerPlayer near = null;
+        for (ServerPlayer p : level.players()) if (!p.isSpectator() && !p.isPassenger() && p.distanceToSqr(eye) < 24 * 24 && (near == null || p.distanceToSqr(eye) < near.distanceToSqr(eye))) near = p;
+        if (near == null) watched = Double.NaN;
+        else { Vector3d to = new Vector3d(near.getX() - eye.x, 0, near.getZ() - eye.z).rotateY(-yaw); watched = Math.atan2(to.dot(side), to.dot(fore)); }
         ServerPlayer before = pilot;
         Drive last = drive0;
         pilot = null;
@@ -169,6 +184,8 @@ public final class Gait {
         if (moved) saved = hull;
         return moved;
     }
+
+    private boolean standing0() { return legs.stream().allMatch(l -> l.planted); }
 
     private double signal(Direction from) { return level.getSignal(core.relative(from), from) / 15.0; }
 
@@ -251,7 +268,7 @@ public final class Gait {
         double fast = go.length();
         // With less weight on them everything falls slower: a light walker takes long, slow steps.
         double light = Mth.clamp(borne, 0.2, 1), g = gravity.length();
-        double beat = Math.min((BEAT * Math.sqrt(size) + 0.05) / Math.sqrt(light), fast < 0.1 ? 9 : 0.8 * size / fast / Math.sqrt(light));
+        double beat = Math.min((BEAT * Math.sqrt(size) + 0.05) / Math.sqrt(light) * temper.rhythm, fast < 0.1 ? 9 : 0.8 * size / fast / Math.sqrt(light));
 
         // ---- getting up: after a second on its side, a walker lets go of its footing and is raised over the spot it lies on
         lying = stands.transform(new Vector3d(0, 1, 0)).y < 0.5 ? lying + dt : 0;
@@ -282,6 +299,14 @@ public final class Gait {
         // A body rolls over its foot like a pole over its end: a foot further ahead than its real speed carries it over is a brake.
         double real = fast < 0.1 ? 0 : Math.max(0.3 * fast, (speed.x * go.x + speed.z * go.z) / fast);
         double roll = fast < 0.1 ? 1 : Math.min(1, fall * real / (beat * HALF * fast));
+        boolean idle = told < 0.05 && Math.hypot(speed.x, speed.z) < 0.6 && Math.abs(turning) < 0.02 && standing0() && !parked() && rising <= 0 && charge == 0 && keys.leanPitch() == 0 && keys.leanRoll() == 0 && handy.stream().noneMatch(l -> l.held);
+        temper.live(dt, idle, size, mass, Math.hypot(lowPitch, lowRoll), watched);
+        int paw = temper.paws();
+        if (paw >= 0 && idle) {
+            // One of the front feet, lifted and put down again.
+            Limb l = legs.stream().filter(f -> f.planted && !f.swinging).sorted(Comparator.comparingDouble(f -> -f.foot.dot(fore))).skip(paw).findFirst().orElse(null);
+            if (l != null && borne > 0.8) { l.from.set(l.at); l.to.set(l.at); l.brief = true; l.lift = 0.22 * size; l.planted = false; l.swinging = true; l.time = 0; }
+        }
         boolean stepping = false;
         for (Limb l : legs) stepping |= l.swinging;
         // Legs of one turn leave together; nobody else may until they are down and have taken the weight.
@@ -306,6 +331,8 @@ public final class Gait {
             }
             if (next != turnOf) { turnOf = next; shifting = 0; }
         }
+        // Finding its footing on rough ground: each try in a row makes it content with a little less, or it would tread on the spot for ever.
+        restless = told > 0.15 || Math.abs(turning) > 0.05 ? 0 : Math.max(0, restless - 0.3 * dt);
         boolean due = false;
         int staying = 0;
         double shed = 0;
@@ -313,7 +340,7 @@ public final class Gait {
             if (!l.planted || l.held) continue;
             if (l.group != turnOf) { staying++; continue; }
             double off = Math.hypot(l.at.x - stand.x - new Vector3d(l.foot).rotateY(yaw).x, l.at.z - stand.z - new Vector3d(l.foot).rotateY(yaw).z);
-            due |= told > 0.15 || Math.abs(turning) > 0.05 ? off > 0.12 * fast * beat + 0.03 : off > 0.13 * size;
+            due |= told > 0.15 || Math.abs(turning) > 0.05 ? off > 0.12 * fast * beat + 0.03 : off > ((temper.busy() ? 0.2 : 0.13) + Math.min(0.2, 0.05 * restless)) * size; // bending down is no reason to step
             shed += l.foot.dot(side) / legs.size();
         }
         // Never the last feet on the ground, unless the others have found nothing for a second.
@@ -359,6 +386,7 @@ public final class Gait {
         // Half carried by a balloon, each step is a bound.
         if (light < 0.8 && !parked() && fast > 0.5 && legs.stream().anyMatch(l -> l.swinging && l.time == 0))
             handle.addLinearAndAngularVelocity(new Vector3d(0, Math.max(0, Math.sqrt(2 * g * light * 0.3 * (1 - light) * size) - Math.max(0, speed.y)), 0), new Vector3d());
+        if (ready) restless++;
         shifting = leave && !ready ? shifting + dt : 0;
         double carried = 0;
         for (Limb l : legs) {
@@ -430,10 +458,10 @@ public final class Gait {
             // A landing foot gives a little, then takes the weight.
             sinking += (-dip * 60 / size - sinking * 9 / Math.sqrt(size)) * dt;
             dip += sinking * dt;
-            double crouch = 0.05 * size - 0.05 * size * Math.max(0, stuck - 0.4) - hull + 0.22 * size * charge + SINK * sink + dip + 0.7 * size * hop / Math.sqrt(size);
+            double crouch = (0.05 - temper.carriage) * size - temper.up - 0.05 * size * Math.max(0, stuck - 0.4) - hull + 0.22 * size * charge + SINK * sink + dip + 0.7 * size * hop / Math.sqrt(size);
             // The middle of the weight, put where it is when the connector is where it should be and level.
-            Quaterniond want = new Quaterniond().rotateAxis(lowPitch + leanPitch + 0.012 * forward / Math.sqrt(size) + 0.02 * surge, new Vector3d(side).rotateY(yaw))
-                    .rotateAxis(lowRoll + leanRoll - 0.09 * sway / Math.sqrt(size), head).rotateY(yaw);
+            Quaterniond want = new Quaterniond().rotateAxis(lowPitch + leanPitch + temper.nose * (legs.size() > 2 ? 1 : Math.min(1, Math.abs(forward))) + temper.pitch + 0.012 * forward / Math.sqrt(size) + 0.02 * surge, new Vector3d(side).rotateY(yaw))
+                    .rotateAxis(lowRoll + leanRoll - 0.09 * temper.roll * sway / Math.sqrt(size) + temper.tilt, head).rotateY(yaw + temper.look);
             Vector3d weight = new Vector3d(pose.rotationPoint()).sub(ConnectorEntity.middle(core)), held = want.transform(weight, new Vector3d());
             double goal = floor - crouch + held.y;
             above = hull < -0.02 * size ? 0.35 * Mth.clamp(pose.position().y - goal, 0, 0.35 * size) : 0;
@@ -441,7 +469,7 @@ public final class Gait {
             Vector3d push = new Vector3d((go.x + flank.x * off + turning * held.z - speed.x) * HOLD, 0, (go.z + flank.z * off - turning * held.x - speed.z) * HOLD);
             Vector3d whole0 = new Vector3d(push);
             if (rising <= 0) tips(push, pose.position(), Math.max(0.5 * size, tall), g * light, Math.max(0, over));
-            if (rising <= 0) push.lerp(whole0, Math.min(1, HELP + 0.7 * Math.max(0, stuck - 0.4))); // the feet of a real one would be cleverer
+            if (rising <= 0) push.lerp(whole0, Math.min(1, (told < 0.1 ? ANKLE : HELP) + 0.7 * Math.max(0, stuck - 0.4))); // the feet of a real one would be cleverer
             surge += (Mth.clamp(push.dot(head), -8, 8) - surge) * Math.min(1, 5 * dt);
             double spring = 17 / Math.sqrt(size);
             push.y = Mth.clamp((goal - pose.position().y) * spring * spring - speed.y * 1.3 * spring, -2.5 * g, 2.5 * g);
@@ -606,7 +634,8 @@ public final class Gait {
     private void lift(Limb l, Vector3d home, Vector3d go, Vector3d heart, double ahead, double level0) {
         l.from.set(l.at);
         l.brief = false;
-        l.lift = 0.15 * size + 0.15 + 0.2 * size * Math.max(0, stuck - 0.4);
+        l.lift = (0.15 * size + 0.15) * temper.step + 0.2 * size * Math.max(0, stuck - 0.4);
+        if (go.lengthSquared() > 0.25) home.add(temper.stray(size), 0, temper.stray(size));
         if (!aim(l, home, go, turning, heart, ahead, level0)) return;
         if (size > 3) level.playSound(null, l.at.x, l.at.y + 0.5 * size, l.at.z, net.minecraft.sounds.SoundEvents.PISTON_CONTRACT, SoundSource.BLOCKS, 0.25F, 0.5F);
         l.planted = false;
@@ -655,7 +684,7 @@ public final class Gait {
         l.planted = true;
         l.at.set(l.to);
         l.load = 0;
-        sinking += 0.16 * Math.sqrt(size) * 2 / Math.max(2, legs.size());
+        sinking += temper.drop * 0.16 * Math.sqrt(size) * 2 / Math.max(2, legs.size());
         BlockPos under = BlockPos.containing(l.at.x, l.at.y - 0.1, l.at.z);
         BlockState state = level.getBlockState(under);
         if (state.isAir()) return;
@@ -687,8 +716,11 @@ public final class Gait {
     /** {@code firm}: there must be land under the middle too. A foot that already stands may rest on an edge. */
     private double ground(Limb l, double x, double z, double near, double up, double down, boolean firm) {
         double best = Double.NaN, r = l.built.sole();
-        for (int i = 0; i < 5; i++) {
-            double y = top(x + (i == 1 ? r : i == 2 ? -r : 0), z + (i == 3 ? r : i == 4 ? -r : 0), near + up, near - down);
+        // The middle and, all round, a little more than the sole, as the shin over it is a whole block thick.
+        double wide = Math.max(r, 0.5) + 0.2;
+        for (int i = 0; i < 9; i++) {
+            double way = i * Math.PI / 4, out = i == 0 ? 0 : i % 2 == 0 ? wide : 1.25 * wide;
+            double y = top(x + out * Math.cos(way), z + out * Math.sin(way), near + up, near - down);
             if (firm && i == 0 && Double.isNaN(y) && r < 0.6) return Double.NaN;
             if (!Double.isNaN(y) && !(y <= best)) best = y;
         }

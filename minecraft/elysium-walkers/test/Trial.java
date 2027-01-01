@@ -52,7 +52,7 @@ public final class Trial implements ModInitializer {
         ServerSubLevelContainer all = SubLevelContainer.getContainer(w);
         if (tick == 2) w.getServer().tickRateManager().requestGameToSprint(500);
         for (ServerSubLevel s : all.getAllSubLevels()) if (s.getPlot().getCenterBlock() != null && w.getBlockEntity(s.getPlot().getCenterBlock()) instanceof ConnectorEntity)
-            for (Case c : CASES) if (java.lang.Math.abs(s.logicalPose().position().x - c.x) < 25 && walkers.putIfAbsent(c, s.getUniqueId()) == null) { from.put(c, s.logicalPose().position().z); stats.put(c, new double[1]); }
+            for (Case c : CASES) if (java.lang.Math.abs(s.logicalPose().position().x - c.x) < 30 && walkers.putIfAbsent(c, s.getUniqueId()) == null) { from.put(c, s.logicalPose().position().z); stats.put(c, new double[1]); }
         for (var e : walkers.entrySet()) if (all.getSubLevel(e.getValue()) instanceof ServerSubLevel s) {
             Vector3d up = s.logicalPose().orientation().transform(new Vector3d(0, 1, 0));
             stats.get(e.getKey())[0] = java.lang.Math.max(stats.get(e.getKey())[0], java.lang.Math.toDegrees(java.lang.Math.acos(java.lang.Math.min(1, up.y))));

@@ -57,6 +57,7 @@ public final class ConnectorEntity extends BlockEntity implements BlockEntitySub
 
     private static final Map<Level, Set<ConnectorEntity>> ALL = new java.util.WeakHashMap<>();
     /** What a remote knows this walker by; it stays the same however often it is put together. */
+    private List<GenericConstraintHandle> passing;
     private UUID name = UUID.randomUUID();
     private double hull;
 
@@ -245,7 +246,30 @@ public final class ConnectorEntity extends BlockEntity implements BlockEntitySub
             }
         }
         for (int i = 0; i < firm.length; i++) firm[i] = limbs.get(i).firm();
+        if (whole) pass(server, body);
         gait.step(body, handle, mass, lift, DimensionPhysicsData.getGravity(server), dt, whole);
+    }
+
+    /** Legs side by side swing past each other: one that caught on its neighbour would throw the walker off its feet. Joints that hold nothing, only there to say so. */
+    private void pass(ServerLevel server, ServerSubLevel hull) {
+        if (passing != null && passing.stream().allMatch(GenericConstraintHandle::isValid)) return;
+        if (passing != null) passing.forEach(h -> { if (h.isValid()) h.remove(); });
+        passing = new ArrayList<>();
+        List<Limb> legs = limbs.stream().filter(l -> l.foot != null).toList();
+        // Nor may a knee wedge itself under the hull.
+        for (Limb a : legs) for (int j = 1; j < a.built.parts().size(); j++) if (part(server, a.built.parts().get(j)) instanceof ServerSubLevel shin) apart(server, hull, shin);
+        for (Limb a : legs) for (Limb b : legs) {
+            if (legs.indexOf(a) >= legs.indexOf(b) || a.foot.distance(b.foot) > 0.9 * (a.length + b.length)) continue;
+            for (UUID x : a.built.parts()) for (UUID y : b.built.parts()) if (part(server, x) instanceof ServerSubLevel one && part(server, y) instanceof ServerSubLevel two) {
+                apart(server, one, two);
+            }
+        }
+    }
+
+    private void apart(ServerLevel server, ServerSubLevel one, ServerSubLevel two) {
+        GenericConstraintHandle h = SubLevelContainer.getContainer(server).physicsSystem().getPipeline().addConstraint(one, two,
+                new GenericConstraintConfiguration(middle(one.getPlot().getCenterBlock()), middle(two.getPlot().getCenterBlock()), NONE, NONE));
+        if (h != null) { h.setContactsEnabled(false); passing.add(h); }
     }
 
     /** A limb that works is carried by its motors; an arm that hangs only has some friction. */
@@ -260,6 +284,8 @@ public final class ConnectorEntity extends BlockEntity implements BlockEntitySub
     private void letGo() {
         if (held != null) for (GenericConstraintHandle[] limb : held) for (GenericConstraintHandle h : limb) if (h != null && h.isValid()) h.remove();
         held = null;
+        if (passing != null) passing.forEach(h -> { if (h.isValid()) h.remove(); });
+        passing = null;
     }
 
     @Override public void setRemoved() {
