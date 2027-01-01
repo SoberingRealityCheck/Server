@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "elysium_routes",
+  "version": "0.1.0",
+  "name": "Elysium Routes",
+  "description": "A war table: draw a route on the map, and a mech walks it.",
+  "authors": ["Elysium pack"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.elysium.routes.ElysiumRoutes"],
+    "client": ["dev.elysium.routes.client.RoutesClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.2",
+    "fabric-api": "*",
+    "sable": ">=2.0.0",
+    "elysium_walkers": "*",
+    "elysium_map": "*"
+  },
+  "suggests": { "chunks3": "*" }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "#minecraft:coals",
+    "P": "minecraft:paper",
+    "R": "minecraft:red_dye",
+    "W": "#minecraft:planks"
+  },
+  "pattern": [
+    "CPR",
+    "WWW",
+    "W W"
+  ],
+  "result": {
+    "id": "elysium_routes:war_table",
+    "count": 2
+  }
+}

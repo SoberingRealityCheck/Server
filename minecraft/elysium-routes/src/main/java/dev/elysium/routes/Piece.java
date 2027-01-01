@@ -1,0 +1,17 @@
+package dev.elysium.routes;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.List;
+import java.util.UUID;
+import net.minecraft.core.UUIDUtil;
+
+/** One mech as a table shows it. {@code name} is empty for one nobody has named; {@code turned} is where it faces, in degrees as a player's. */
+public record Piece(UUID id, String name, int legs, int x, int z, int turned, Route route, int next, int state, List<Integer> way) {
+    public static final Codec<Piece> CODEC = RecordCodecBuilder.create(i -> i.group(UUIDUtil.CODEC.fieldOf("id").forGetter(Piece::id), Codec.STRING.fieldOf("name").forGetter(Piece::name),
+            Codec.INT.fieldOf("legs").forGetter(Piece::legs), Codec.INT.fieldOf("x").forGetter(Piece::x), Codec.INT.fieldOf("z").forGetter(Piece::z), Codec.INT.fieldOf("turned").forGetter(Piece::turned),
+            Route.CODEC.fieldOf("route").forGetter(Piece::route), Codec.INT.fieldOf("next").forGetter(Piece::next), Codec.INT.fieldOf("state").forGetter(Piece::state),
+            Codec.INT.listOf().fieldOf("way").forGetter(Piece::way)).apply(i, Piece::new));
+
+    public March.State doing() { return March.State.values()[Math.floorMod(state, March.State.values().length)]; }
+}
