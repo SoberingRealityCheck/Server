@@ -67,6 +67,7 @@ public final class ElysiumGear implements ModInitializer {
 
         Enchantments.register();
         CarbonLeather.register();
+        Intrinsic.register();
 
         // downed robots give up some carbon fiber; thinking machines are only found in stashes
         LootTableEvents.MODIFY.register((key, table, source, registries) -> {

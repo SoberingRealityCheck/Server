@@ -31,18 +31,18 @@ data("recipe/carbon_glider", {
 })
 # Carbon Leather: Tattered Leather with the same template. Only the components change, so dye, wear, trim and enchantments
 # stay. Its name differs from Matcha's, which keeps Matcha's own item updates away from it.
-# piece: item, slot, armor (Sturdy Leather has 2 5 3 2, iron 2 6 5 2), name, attribute, what it does in icons (tools/glyphs.py)
+# piece: item, slot, armor (Sturdy Leather has 2 5 3 2, iron 2 6 5 2), name, attribute, the enchantments that name its power (Intrinsic.java puts them on)
 LEATHER = {
-    "mask": ("helmet", "head", 2, "Carbon Leather Mask", ("oxygen_bonus", 3), "\u00a7f\uEF00"),
-    "pauldron": ("chestplate", "chest", 6, "Carbon Leather Pauldron", None, "\u00a7f\uEF10"),
-    "trousers": ("leggings", "legs", 4, "Carbon Leather Trousers", ("water_movement_efficiency", 0.66), "\u00a7f\uEF01"),
-    "boots": ("boots", "feet", 2, "Carbon Leather Boots", None, "\u00a7f\uEF11 \uEF12"),
+    "mask": ("helmet", "head", 2, "Carbon Leather Mask", ("oxygen_bonus", 3), ["Fathom"]),
+    "pauldron": ("chestplate", "chest", 6, "Carbon Leather Pauldron", None, ["Cliffhanger"]),
+    "trousers": ("leggings", "legs", 4, "Carbon Leather Trousers", ("water_movement_efficiency", 0.66), ["Undertow"]),
+    "boots": ("boots", "feet", 2, "Carbon Leather Boots", None, ["Sidewinder", "Ricochet"]),
 }
 SAFE_FALL, WEAR = 3, 800
 LEATHER_NAMES = {}
-for piece, (item, slot, armor, name, extra, icons) in LEATHER.items():
+for piece, (item, slot, armor, name, extra, powers) in LEATHER.items():
     key = f"item.elysium_gear.carbon_leather_{piece}"
-    LEATHER_NAMES |= {key: name, f"{key}.icons": icons}
+    LEATHER_NAMES |= {key: name} | {f"enchantment.elysium_gear.{p.lower()}": p for p in powers}
     stats = [("armor", armor), ("safe_fall_distance", SAFE_FALL)] + ([extra] if extra else [])
     plain = {"italic": False}
     data(f"recipe/carbon_leather_{piece}", {
@@ -53,18 +53,19 @@ for piece, (item, slot, armor, name, extra, icons) in LEATHER.items():
             "minecraft:item_model": f"{GEAR}carbon_leather_{piece}",
             "minecraft:equippable": {"slot": slot, "asset_id": GEAR + "carbon_leather"},
             "minecraft:custom_data": {"elysium_carbon": True},
-            "minecraft:rarity": "rare",
+            "minecraft:rarity": "uncommon",     # the game raises it one step for the enchantment
+            "minecraft:enchantment_glint_override": False,
             "minecraft:max_damage": WEAR,
             "minecraft:repairable": {"items": FIBER},
             "minecraft:attribute_modifiers": [
                 {"type": f"minecraft:{stat}", "id": f"elysium_gear:carbon_leather_{piece}", "amount": amount,
                  "operation": "add_value", "slot": slot} for stat, amount in stats],
             "minecraft:tooltip_display": {"hidden_components": ["minecraft:attribute_modifiers"]},
-            # the first two lines are Matcha's own, with its icons; ours hang over an empty line
+            # Matcha's own lines, with its icons
             "minecraft:lore": [
                 {"translate": "desc.kleispack.armour", "with": [str(armor)], "color": "dark_green", **plain},
                 {"translate": "desc.kleispack.fall_height_attribute", "with": [str(SAFE_FALL)], "color": "dark_green", **plain},
-                {"translate": f"{key}.icons", "color": "white", **plain}, ""],
+            ],
         }},
     })
     tint = [{"type": "minecraft:dye", "default": -6265536}]
@@ -144,6 +145,20 @@ def enchantment(name, items, slot):
     })
 
 
+def intrinsic(name, item, slot):
+    """As Matcha's built-in ones: no cost, and in no tag, so no table, trader or chest has it."""
+    data(f"enchantment/{name}", {
+        "description": {"translate": f"enchantment.elysium_gear.{name}"},
+        "supported_items": item, "weight": 1, "max_level": 1,
+        "min_cost": {"base": 0, "per_level_above_first": 0},
+        "max_cost": {"base": 0, "per_level_above_first": 0},
+        "anvil_cost": 0, "slots": [slot],
+    })
+
+
+for item, slot, *_, powers in LEATHER.values():
+    for power in powers:
+        intrinsic(power.lower(), f"minecraft:leather_{item}", slot)
 enchantment("force_shield", "#minecraft:enchantable/chest_armor", "chest")
 enchantment("longshot", "#minecraft:enchantable/crossbow", "mainhand")
 enchantment("emp", "#minecraft:enchantable/crossbow", "mainhand")
@@ -171,10 +186,9 @@ write("assets/elysium_gear/lang/en_us.json", {
     "enchantment.elysium_gear.longshot.icons": "\u00a7f\uEF0B \uEF02",
     "enchantment.elysium_gear.emp.icons": "\u00a7f\uEF0B \uEF0D",
     **LEATHER_NAMES,
-    # Pieces and books made before the icons carry these lines: kept. Icons where there is an empty line for them to hang over.
-    "item.elysium_gear.carbon_leather_pauldron.lore1": LEATHER["pauldron"][5],
-    "item.elysium_gear.carbon_leather_boots.lore1": LEATHER["boots"][5],
-    **{f"item.elysium_gear.carbon_leather_{line}": "" for line in ("mask.lore1", "trousers.lore1", "pauldron.lore2", "boots.lore2", "boots.lore3", "boots.lore4")},
+    # pieces and books made earlier still carry these lines
+    **{f"item.elysium_gear.carbon_leather_{line}": "" for line in ("mask.lore1", "trousers.lore1", "pauldron.lore1", "pauldron.lore2",
+       "boots.lore1", "boots.lore2", "boots.lore3", "boots.lore4")},
     **{f"enchantment.elysium_gear.{name}.lore": "" for name in ("force_shield", "longshot", "emp")},
 })
 

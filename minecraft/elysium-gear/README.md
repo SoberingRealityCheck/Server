@@ -14,6 +14,9 @@ Two materials and what they make. Needed on client and server. Built jar: `../ov
 | Longshot book | book, 3 carbon fiber, string | crossbow: bolts 1.5x faster and further, same damage |
 | EMP book | book, thinking machine, carbon fiber, redstone | crossbow: drones, phantoms, vexes, ghasts, blazes and breezes drop and stop for 1-2 s. Never players |
 
+Each power is named by a built-in enchantment, as on Matcha's gear, and explained nowhere: Fathom (mask), Cliffhanger (pauldron), Undertow (trousers), Sidewinder and Ricochet (boots). The enchantment does nothing itself;
+`Intrinsic.java` keeps it on the pieces players carry, and off everything else.
+
 **Carbon Leather** keeps the piece's dye, wear, trim and enchantments. Armor 14 in all (Sturdy Leather 12, iron 15), 12 blocks of
 safer falls, 800 uses, repaired with carbon fiber. Sturdy Leather can't be upgraded: it keeps its arrow protection, step and path speed.
 

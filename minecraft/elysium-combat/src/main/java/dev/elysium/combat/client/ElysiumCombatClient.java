@@ -45,13 +45,10 @@ public final class ElysiumCombatClient implements ClientModInitializer {
         ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> { if (Spears.is(stack)) describe(stack, lines); });
     }
 
-    /** Matcha writes a spear's figures into its lore: show what a jab does now, and picture the halberd's sweep. */
+    /** Matcha writes a spear's figures into its lore: show what a jab does now. */
     private static void describe(ItemStack stack, List<Component> lines) {
         Jab.Stats jab = Jab.of(stack);
         lines.replaceAll(line -> figures(line, jab));
-        if (!Spears.halberd(stack)) return;
-        lines.add(Component.translatable("tooltip.elysium_combat.sweep"));
-        lines.add(Component.empty());
     }
 
     private static Component figures(Component line, Jab.Stats jab) {

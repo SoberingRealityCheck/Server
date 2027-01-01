@@ -6,12 +6,10 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -21,10 +19,8 @@ import net.minecraft.util.Unit;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
-import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.equipment.Equippable;
 
-import java.util.List;
 
 /** Elytra with four wings. They glide as elytra do, and hover. */
 public final class ElysiumWings implements ModInitializer {
@@ -45,9 +41,7 @@ public final class ElysiumWings implements ModInitializer {
                 .component(DataComponents.GLIDER, Unit.INSTANCE)
                 // no durability: nothing about them runs out. The chest slot, like any elytra, so the back slot takes them too
                 .component(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.CHEST)
-                        .setEquipSound(SoundEvents.ARMOR_EQUIP_ELYTRA).setDamageOnHurt(false).build())
-                .component(DataComponents.LORE, new ItemLore(List.of(Component.translatable("item.elysium_wings.hover_elytra.lore")
-                        .withStyle(s -> s.withColor(ChatFormatting.WHITE).withItalic(false)), Component.empty())))));
+                        .setEquipSound(SoundEvents.ARMOR_EQUIP_ELYTRA).setDamageOnHurt(false).build())));
         ServerTickEvents.END_SERVER_TICK.register(server -> server.getPlayerList().getPlayers().forEach(Hover::tick));
         ServerPlayConnectionEvents.JOIN.register((listener, sender, server) -> Hover.resume(listener.getPlayer()));
     }

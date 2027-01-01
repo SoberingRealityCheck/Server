@@ -20,24 +20,12 @@ TIP, BAR, SMALL = 7, 13, 7
 
 # character: (what it shows, file, height in pixels, how far it stands above the foot of the line)
 ICONS = {
-    0xEF00: ("breath underwater", "minecraft:mob_effect/water_breathing.png", 18, TIP),
-    0xEF01: ("swift in water", "minecraft:mob_effect/dolphins_grace.png", 18, TIP),
     0xEF02: ("speed", "minecraft:mob_effect/speed.png", 18, TIP),
-    0xEF03: ("higher jumps", "minecraft:mob_effect/jump_boost.png", 18, TIP),
-    0xEF04: ("soft landing", "minecraft:mob_effect/slow_falling.png", 18, TIP),
-    0xEF05: ("unseen", "minecraft:mob_effect/invisibility.png", 18, TIP),
-    0xEF06: ("mending", "minecraft:mob_effect/regeneration.png", 18, TIP),
-    0xEF07: ("hover", "minecraft:mob_effect/levitation.png", 18, TIP),
     0xEF08: ("stops a hit", "minecraft:mob_effect/resistance.png", 18, TIP),
-    0xEF09: ("campfire", "campfire", 16, TIP),
     0xEF0A: ("goes on a chestplate", "minecraft:item/iron_chestplate.png", 16, TIP),
     0xEF0B: ("goes on a crossbow", "minecraft:item/crossbow_standby.png", 16, TIP),
-    0xEF0C: ("mend with carbon fiber", "elysium_gear:item/carbon_fiber.png", 16, TIP),
+    0xEF0C: ("mend on an anvil", "anvil", 12, TIP),
     0xEF0D: ("knocks out machines", "spark", 16, TIP),
-    0xEF10: ("grip a wall", "grip", 18, TIP),
-    0xEF11: ("run along a wall", "run", 18, TIP),
-    0xEF12: ("kick off a wall", "kick", 18, TIP),
-    0xEF13: ("sweep all round", "sweep", 18, TIP),
     0xEF20: ("kindled fire", "kindled", 16, BAR),
     0xEF21: ("charred bone", "elysium_atlas:item/charred_bone.png", 16, BAR),
     0xEF22: ("Estus Ash", "minecraft:item/glowstone_dust.png", 16, BAR),
@@ -54,7 +42,6 @@ ICONS = {
     **{0xEF33 + n: (f"signal, {n} of 5", f"minecraft:gui/sprites/icon/ping_{n}.png", 8, SMALL) for n in range(1, 6)},
 }
 
-CREAM = {"o": "2b2420", "s": "e9d9b4", "h": "c8ae7e", "c": "8a5a3c", "d": "643c28", "w": "6f6d6a", "W": "8f8d88", "x": "4d4b49", "a": "f4f1e6", "b": "b9b4a6"}
 FIRE = {"d": "4a2f1b", "l": "7d5532", "L": "a87b4a", "r": "d9531e", "y": "f59a23", "w": "ffe08a"}
 GOLD = FIRE | {"r": "c98a10", "y": "ffcf3a", "w": "fffbd0"}
 FLAMES = """
@@ -76,88 +63,7 @@ FLAMES = """
 ....dddddddd....
 """
 DRAWN = {
-    "campfire": (FIRE, FLAMES),
     "kindled": (GOLD, FLAMES),
-    "grip": (CREAM, """
-xwwWww............
-xWwwwwoooo........
-xwwwwoccccoo......
-xxxxxocccccco.....
-xwwWoocsssccdo....
-xwwwwoosossodo....
-xWwwossosssddo....
-xxxxossccddddoo...
-xwwWoocccccddddo..
-xwwwwwocccccdddo..
-xWwwwwoccccccddo..
-xxxxxoccccccddo...
-xwwWohhoocccddo...
-xwwwohho.ohhdo....
-xWwwwoo..ohho.....
-xxxxxx..ohho......
-xwwWww..ooo.......
-xwwwww............
-"""),
-    "run": (CREAM, """
-..................
-........oooo......
-wwwxwWwoccccoowwww
-wwwxwwocccccdowwww
-wwwxwwocsssdddowww
-xxxxxxossosdddoxxx
-wWwwwwoossssdooowW
-wwwwoosccccddddoww
-wwwosscccccddoddow
-xxxooocccccdoxooox
-wwwxwocccccdoowwww
-wwwxohhcccdhhhowww
-wwwohhoooodhhhhoww
-xxohhoxxxxooohhoxx
-wWooowwxwWwwwooxwW
-..................
-..................
-..................
-"""),
-    "kick": (CREAM, """
-xwwWww............
-xWwwww......oooo..
-xwwwww.....occccoo
-xxxxxx....occcccdo
-xwwWww....ocsssddo
-xwwwww....ossosddo
-xWwwww...oosssssoo
-xxxxxx.oosscccddo.
-xwwWwwooocccccddo.
-xwwwooo.occccddoo.
-xWwohhhoocccddoddo
-xxxohhhhhhcddo.ooo
-xwwWoohhhhhdo.....
-xwwwwwoo.ohho.a...
-xWwwww...ohho..a..
-xxxxxx..ohho.a..a.
-xwwWww..ooo...a...
-xwwwww.........a..
-"""),
-    "sweep": (CREAM, """
-..................
-......aaaaaa......
-...aaabbbbbbaaa...
-..aabb......bbaa..
-.aab...oooo...baa.
-.ab...occccoo..ba.
-aab..occcccdo..baa
-ab...ocsssddo...ba
-ab...ossosddo...ba
-ab..oosssssddo..ba
-ab.osccccccddso.ba
-aab.ooccccccdo.baa
-.ab.ohhcccdhho.ba.
-.aabohhoooohho....
-..aabboo..oo......
-...aaabbbb........
-......aaaaa.......
-..................
-"""),
     "cog": ({"o": "3a3a3a", "g": "a8a8a8", "G": "dcdcdc", "k": "6f6f6f"}, """
 ................
 ......oooo......
@@ -175,6 +81,20 @@ ooggggo..okggkoo
 .oggkgggkkkkkko.
 .okkoogkkkooko..
 ..oo..okko..oo..
+"""),
+    "anvil": ({"a": "d9dde4", "b": "a6adba", "c": "737b8a"}, """
+................
+aaaaaaaaaaaaaaa.
+bbbbbbbbbbbbbbbb
+.ccbbbbbbbbbbbcc
+...ccbbbbbbbcc..
+.....cbbbbc.....
+......cbbc......
+......cbbc......
+.....cbbbbc.....
+...aaaaaaaaaa...
+..bbbbbbbbbbbb..
+..cccccccccccc..
 """),
     "spark": ({"o": "0a5060", "c": "29dfeb", "w": "c8fbf7", "k": "3a3a3a", "K": "6f6f6f", "r": "b02a20"}, """
 .........oooo...

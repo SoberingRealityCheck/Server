@@ -2,24 +2,6 @@
  "providers": [
   {
    "type": "bitmap",
-   "file": "minecraft:mob_effect/water_breathing.png",
-   "height": 18,
-   "ascent": 7,
-   "chars": [
-    "\uef00"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "minecraft:mob_effect/dolphins_grace.png",
-   "height": 18,
-   "ascent": 7,
-   "chars": [
-    "\uef01"
-   ]
-  },
-  {
-   "type": "bitmap",
    "file": "minecraft:mob_effect/speed.png",
    "height": 18,
    "ascent": 7,
@@ -29,65 +11,11 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:mob_effect/jump_boost.png",
-   "height": 18,
-   "ascent": 7,
-   "chars": [
-    "\uef03"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "minecraft:mob_effect/slow_falling.png",
-   "height": 18,
-   "ascent": 7,
-   "chars": [
-    "\uef04"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "minecraft:mob_effect/invisibility.png",
-   "height": 18,
-   "ascent": 7,
-   "chars": [
-    "\uef05"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "minecraft:mob_effect/regeneration.png",
-   "height": 18,
-   "ascent": 7,
-   "chars": [
-    "\uef06"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "minecraft:mob_effect/levitation.png",
-   "height": 18,
-   "ascent": 7,
-   "chars": [
-    "\uef07"
-   ]
-  },
-  {
-   "type": "bitmap",
    "file": "minecraft:mob_effect/resistance.png",
    "height": 18,
    "ascent": 7,
    "chars": [
     "\uef08"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "elysium_glyphs:font/campfire.png",
-   "height": 16,
-   "ascent": 7,
-   "chars": [
-    "\uef09"
    ]
   },
   {
@@ -110,8 +38,8 @@
   },
   {
    "type": "bitmap",
-   "file": "elysium_gear:item/carbon_fiber.png",
-   "height": 16,
+   "file": "elysium_glyphs:font/anvil.png",
+   "height": 12,
    "ascent": 7,
    "chars": [
     "\uef0c"
@@ -124,42 +52,6 @@
    "ascent": 7,
    "chars": [
     "\uef0d"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "elysium_glyphs:font/grip.png",
-   "height": 18,
-   "ascent": 7,
-   "chars": [
-    "\uef10"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "elysium_glyphs:font/run.png",
-   "height": 18,
-   "ascent": 7,
-   "chars": [
-    "\uef11"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "elysium_glyphs:font/kick.png",
-   "height": 18,
-   "ascent": 7,
-   "chars": [
-    "\uef12"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "elysium_glyphs:font/sweep.png",
-   "height": 18,
-   "ascent": 7,
-   "chars": [
-    "\uef13"
    ]
   },
   {

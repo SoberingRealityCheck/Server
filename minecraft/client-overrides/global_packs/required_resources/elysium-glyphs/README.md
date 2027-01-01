@@ -6,24 +6,12 @@ Begin the text with `§f`, or its colour tints the icon. After a tooltip icon le
 
 | character | shows | made for |
 |---|---|---|
-| `\uEF00` | breath underwater | tooltip |
-| `\uEF01` | swift in water | tooltip |
 | `\uEF02` | speed | tooltip |
-| `\uEF03` | higher jumps | tooltip |
-| `\uEF04` | soft landing | tooltip |
-| `\uEF05` | unseen | tooltip |
-| `\uEF06` | mending | tooltip |
-| `\uEF07` | hover | tooltip |
 | `\uEF08` | stops a hit | tooltip |
-| `\uEF09` | campfire | tooltip |
 | `\uEF0A` | goes on a chestplate | tooltip |
 | `\uEF0B` | goes on a crossbow | tooltip |
-| `\uEF0C` | mend with carbon fiber | tooltip |
+| `\uEF0C` | mend on an anvil | tooltip |
 | `\uEF0D` | knocks out machines | tooltip |
-| `\uEF10` | grip a wall | tooltip |
-| `\uEF11` | run along a wall | tooltip |
-| `\uEF12` | kick off a wall | tooltip |
-| `\uEF13` | sweep all round | tooltip |
 | `\uEF20` | kindled fire | above the hotbar |
 | `\uEF21` | charred bone | above the hotbar |
 | `\uEF22` | Estus Ash | above the hotbar |

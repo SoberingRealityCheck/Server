@@ -17,7 +17,8 @@
       "minecraft:custom_data": {
         "elysium_carbon": true
       },
-      "minecraft:rarity": "rare",
+      "minecraft:rarity": "uncommon",
+      "minecraft:enchantment_glint_override": false,
       "minecraft:max_damage": 800,
       "minecraft:repairable": {
         "items": "elysium_gear:carbon_fiber"
@@ -59,13 +60,7 @@
           ],
           "color": "dark_green",
           "italic": false
-        },
-        {
-          "translate": "item.elysium_gear.carbon_leather_pauldron.icons",
-          "color": "white",
-          "italic": false
-        },
-        ""
+        }
       ]
     }
   }

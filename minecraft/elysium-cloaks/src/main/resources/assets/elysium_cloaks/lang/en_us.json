@@ -1,10 +1,10 @@
 {
   "item.elysium_cloaks.cape": "Wind Cape",
-  "item.elysium_cloaks.cape.lore": "§f  ",
+  "enchantment.elysium_cloaks.tailwind": "Tailwind",
   "item.elysium_cloaks.cloak": "Stealth Cloak",
-  "item.elysium_cloaks.cloak.lore": "§f",
+  "enchantment.elysium_cloaks.umbra": "Umbra",
   "item.elysium_cloaks.serape": "Hearth Serape",
-  "item.elysium_cloaks.serape.lore": "§f ",
+  "enchantment.elysium_cloaks.emberheart": "Emberheart",
   "gui.elysium_cloaks.hood_lower": "Lower hood",
   "gui.elysium_cloaks.hood_raise": "Raise hood"
 }

@@ -31,6 +31,10 @@ def line(key, *words, colour="dark_gray"):
 
 
 def main():
+    # names their wide cut; Intrinsic.java puts it on. No cost, and in no tag, so no table, trader or chest has it
+    nothing = {"base": 0, "per_level_above_first": 0}
+    put(f"data/{ID}/enchantment/reaping.json", {"description": {"translate": f"enchantment.{ID}.reaping"}, "supported_items": sorted({h["item"] for h in HALBERDS.values()}),
+        "weight": 1, "max_level": 1, "min_cost": nothing, "max_cost": nothing, "anvil_cost": 0, "slots": ["mainhand"]})
     art = RES / f"assets/{ID}/textures/item"
     art.mkdir(parents=True, exist_ok=True)
     for metal, h in HALBERDS.items():
