@@ -24,7 +24,6 @@ ICONS = {
     0xEF08: ("stops a hit", "minecraft:mob_effect/resistance.png", 18, TIP),
     0xEF0A: ("goes on a chestplate", "minecraft:item/iron_chestplate.png", 16, TIP),
     0xEF0B: ("goes on a crossbow", "minecraft:item/crossbow_standby.png", 16, TIP),
-    0xEF0C: ("mend on an anvil", "anvil", 12, TIP),
     0xEF0D: ("knocks out machines", "spark", 16, TIP),
     0xEF20: ("kindled fire", "kindled", 16, BAR),
     0xEF21: ("charred bone", "elysium_atlas:item/charred_bone.png", 16, BAR),
@@ -81,20 +80,6 @@ ooggggo..okggkoo
 .oggkgggkkkkkko.
 .okkoogkkkooko..
 ..oo..okko..oo..
-"""),
-    "anvil": ({"a": "d9dde4", "b": "a6adba", "c": "737b8a"}, """
-................
-aaaaaaaaaaaaaaa.
-bbbbbbbbbbbbbbbb
-.ccbbbbbbbbbbbcc
-...ccbbbbbbbcc..
-.....cbbbbc.....
-......cbbc......
-......cbbc......
-.....cbbbbc.....
-...aaaaaaaaaa...
-..bbbbbbbbbbbb..
-..cccccccccccc..
 """),
     "spark": ({"o": "0a5060", "c": "29dfeb", "w": "c8fbf7", "k": "3a3a3a", "K": "6f6f6f", "r": "b02a20"}, """
 .........oooo...

@@ -38,15 +38,6 @@
   },
   {
    "type": "bitmap",
-   "file": "elysium_glyphs:font/anvil.png",
-   "height": 12,
-   "ascent": 7,
-   "chars": [
-    "\uef0c"
-   ]
-  },
-  {
-   "type": "bitmap",
    "file": "elysium_glyphs:font/spark.png",
    "height": 16,
    "ascent": 7,

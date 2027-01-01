@@ -10,7 +10,6 @@ Begin the text with `§f`, or its colour tints the icon. After a tooltip icon le
 | `\uEF08` | stops a hit | tooltip |
 | `\uEF0A` | goes on a chestplate | tooltip |
 | `\uEF0B` | goes on a crossbow | tooltip |
-| `\uEF0C` | mend on an anvil | tooltip |
 | `\uEF0D` | knocks out machines | tooltip |
 | `\uEF20` | kindled fire | above the hotbar |
 | `\uEF21` | charred bone | above the hotbar |

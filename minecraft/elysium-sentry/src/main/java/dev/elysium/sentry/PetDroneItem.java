@@ -3,7 +3,6 @@ package dev.elysium.sentry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -16,14 +15,11 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.UUID;
-import java.util.function.Consumer;
 
 /**
  * The pet drone. Use it to send the drone out, use it again to call it back; the item stays in the inventory all the
@@ -132,13 +128,5 @@ public class PetDroneItem extends Item {
     private static InteractionResult refuse(ServerLevel level, Player player, float pitch) {
         level.playSound(null, player.blockPosition(), SoundEvents.DISPENSER_FAIL, SoundSource.PLAYERS, 0.7f, pitch);
         return InteractionResult.FAIL;
-    }
-
-    /** The picture of the item says whether it is packed, out or broken; a broken one also shows what mends it. */
-    @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> lines, TooltipFlag flag) {
-        if (!broken(stack)) return;
-        lines.accept(Component.translatable("item.elysium_sentry.pet_drone.mend"));
-        lines.accept(Component.empty());
     }
 }
