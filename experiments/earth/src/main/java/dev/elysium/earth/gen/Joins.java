@@ -42,7 +42,8 @@ final class Joins {
         for (ServerLevel level : server.getAllLevels()) {
             if (!(CubicLevel.of(level) instanceof ServerCubeWorld world) || !(world.generator() instanceof EarthGenerator gen)) continue;
             if (parts[0].equals("whole")) { whole(gen, Path.of(parts[1]), Path.of(parts[2])); continue; }
-            if (parts[0].equals("changes")) { changes(world, gen, Path.of(parts[1]), parts.length > 2); continue; }
+            if (parts[0].equals("changes")) { changes(world, gen, Path.of(parts[1]), parts.length > 2 && parts[2].equals("kept"), parts.length > 3 ? Path.of(parts[3]) : null); continue; }
+            if (parts[0].equals("forget")) { gen.remember(null); continue; }
             if (parts[0].equals("made")) { made(gen, Path.of(parts[1]), Path.of(parts[2])); continue; }
             if (parts[0].equals("ruins")) { ruins(world, gen, Path.of(parts[1]), Integer.parseInt(parts[2])); continue; }
             if (parts[0].equals("haunts")) { haunts(world, gen, Path.of(parts[1]), Integer.parseInt(parts[2])); continue; }
@@ -205,8 +206,9 @@ final class Joins {
      * What play changed: for each saved cube that differs from what the generator makes there, a line "cube x y z edited", then one for each kind
      * of change: the block that was made, the block that is there, and the places (y * 256 + z * 16 + x within the cube).
      */
-    private static void changes(ServerCubeWorld world, EarthGenerator gen, Path out, boolean kept) throws IOException {
+    private static void changes(ServerCubeWorld world, EarthGenerator gen, Path out, boolean kept, Path only) throws IOException {
         var visited = world.explored().visited();
+        if (only != null) { var some = new java.util.HashSet<>(Files.readAllLines(only)); visited.removeIf(v -> !some.contains(v.x() + " " + v.z())); }
         if (!kept) gen.remember(null);
         visited.sort(java.util.Comparator.comparingInt((io.github.pirut.chunks3.gen.Explored.Visited v) -> v.x() >> 4).thenComparingInt(v -> v.z() >> 4));
         try (var file = new java.io.PrintWriter(new java.io.OutputStreamWriter(new java.util.zip.GZIPOutputStream(Files.newOutputStream(out)), java.nio.charset.StandardCharsets.UTF_8))) {
