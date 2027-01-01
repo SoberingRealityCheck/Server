@@ -661,7 +661,7 @@ final class VanillaStructures {
             if (future == null) {
                 future = mine;
                 try {
-                    mine.complete(build(laidOut.add(key) ? start : anew(start)));
+                    mine.complete(laidOut(start, key));
                 } catch (RuntimeException | LinkageError e) {
                     if (host.missingData(e)) {
                         // Land still downloading: nobody gets a cube without the structure, and whoever asked tries again.
@@ -676,6 +676,26 @@ final class VanillaStructures {
             }
         }
         return future.join();
+    }
+
+    /** How often a structure that failed is laid out again. What failed once may have been another thread's doing. */
+    private static final int MORE_TRIES = 3;
+    /** For tests: how many layouts are to fail. */
+    private static final java.util.concurrent.atomic.AtomicInteger FAIL = new java.util.concurrent.atomic.AtomicInteger(Integer.getInteger("chunks3.structures.fail", 0));
+
+    private Long2ObjectOpenHashMap<Patch> laidOut(Start start, long key) {
+        for (int tries = 0; ; tries++) {
+            try {
+                Long2ObjectOpenHashMap<Patch> made = build(laidOut.add(key) ? start : anew(start));
+                if (FAIL.get() > 0 && FAIL.getAndDecrement() > 0) throw new IllegalStateException("asked to fail by a test");
+                return made;
+            } catch (RuntimeException | LinkageError e) {
+                // Given up, the cubes around it are saved as if it had never been there, so that is the last resort.
+                if (tries == MORE_TRIES || host.missingData(e)) throw e;
+                LOGGER.warn("Cubic world: structure {} failed at chunk {}, {}; laying it out again",
+                        level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getKey(start.start.getStructure()), start.chunkX, start.chunkZ, e);
+            }
+        }
     }
 
     /** The same start with pieces that have placed nothing yet: the seed decides them, so they come out alike. */
