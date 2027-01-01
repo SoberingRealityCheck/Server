@@ -74,6 +74,8 @@ final class Helm {
             } else if ((int) to != (int) now()) ((ThrottleLeverBlockEntity) at).setSignal(at.getBlockState().getValue(ThrottleLeverBlock.INVERTED) ? 15 - (int) to : (int) to);
             set = to;
         }
+        /** A wheel on its way: told anew before it is there, its rudder would lose the rest of that turn and point elsewhere from then on. */
+        boolean turning() { return at instanceof SteeringWheelBlockEntity w && w.getGeneratedSpeed() != 0; }
         /** Somebody has a hand on it. */
         boolean touched() { return at instanceof SteeringWheelBlockEntity w && w.held || Math.abs(now() - set) > 0.01; }
         double does(int kind, double at) {
@@ -207,7 +209,7 @@ final class Helm {
     String feel() {
         double[] r = read();
         Vector3d up = body.logicalPose().orientation().transform(new Vector3d(0, 1, 0)), f = fore();
-        StringBuilder s = new StringBuilder(String.format("real push %.0f turn %.0f lift %.0f lean %.2f", ahead(r), r[TURN], r[LIFT], up.dot(f)));
+        StringBuilder s = new StringBuilder(String.format("real push %.0f turn %.0f lift %.0f rudder %.0f of %.0f parts %d lean %.2f", ahead(r), r[TURN], r[LIFT], r[RUDDER], total(controls.stream().mapToDouble(c -> c.set).toArray(), RUDDER, 1), parts.size(), up.dot(f)));
         for (BlockEntityPropeller p : propellers) s.append(String.format(" [%.0f flow %.1f left %.2f]", p.getThrust(), p.getAirflow(), p.getAirflowScaling()));
         return s.toString();
     }
@@ -220,6 +222,7 @@ final class Helm {
     private double was;
     private double[] last;
 
+    boolean learning() { return queue != null; }
     /** One tick of trying things out. True once it knows its ship. */
     boolean learn() {
         if (learned) return true;
@@ -301,7 +304,6 @@ final class Helm {
         ahead();
         rest = read();
         for (Control c : controls) for (int k = 0; k < KINDS; k++) rest[k] -= c.does(k, c.set);
-        rest[RUDDER] = 0;
         sum();
         learned = true;
     }
@@ -354,6 +356,21 @@ final class Helm {
         return f.lengthSquared() < 1e-6 ? new Vector3d(0, 0, 1) : f.normalize();
     }
 
+    private int lost;
+    /** Called every tick. True when a rudder has long stood otherwise than its wheel says, as after many quick turns by hand: its wheel must be learned again. */
+    boolean lost() {
+        if (!learned || controls.stream().noneMatch(c -> c.wheel && c.span(RUDDER) > 1) || controls.stream().anyMatch(Control::turning)) { lost = 0; return false; }
+        if (++lost < 60 || lost % 20 != 0) return false;
+        double most = 0;
+        for (Control c : controls) most += c.span(RUDDER);
+        if (Math.abs(read()[RUDDER] - total(controls.stream().mapToDouble(c -> c.set).toArray(), RUDDER, 1)) < 0.25 * most) return false;
+        learned = false;
+        lost = settling = 0;
+        queue = new ArrayDeque<>();
+        for (Control c : controls) if (c.wheel) { c.tries = 0; queue.add(c); }
+        return true;
+    }
+
     private double carry, owed;
 
     /** How far it leans back (below 0) or forward, from -1 to 1. */
@@ -381,7 +398,7 @@ final class Helm {
             double cost = better(some, push, turn, want, rush, burners);
             if (cost < least) { least = cost; at = some; }
         }
-        for (int k = 0; k < at.length; k++) if (Math.abs(at[k] - controls.get(k).set) > 0.01) controls.get(k).put(at[k]);
+        for (int k = 0; k < at.length; k++) if (Math.abs(at[k] - controls.get(k).set) > 0.01 && !controls.get(k).turning()) controls.get(k).put(at[k]);
         if (Math.abs(ask) > 1) owed = Math.clamp(push - push(at), -0.6 * this.push, 0.6 * this.push);
         if (burners) carry = Math.clamp(want - total(at, LIFT, 1), -0.1 * this.lift, 0.1 * this.lift);
     }

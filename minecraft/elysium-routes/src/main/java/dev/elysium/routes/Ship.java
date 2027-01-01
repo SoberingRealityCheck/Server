@@ -60,8 +60,9 @@ final class Ship {
 
         if (helm.touched()) { hands = now; helm.settle(); if (hover) { march.high = Double.NaN; drop(nav); return save; } }
         if (now - hands < HANDS_OFF) { march.state = March.State.PILOTED; return save; }
+        if (helm.lost()) Lessons.of(level).all.remove(body.getUniqueId());
         if (!helm.learned) {
-            helm.recall(Lessons.of(level).all.get(body.getUniqueId()));
+            if (!helm.learning()) helm.recall(Lessons.of(level).all.get(body.getUniqueId()));
             if (!helm.learned) {
                 march.state = March.State.LEARNING;
                 if (!helm.learn()) return save;
@@ -111,7 +112,7 @@ final class Ship {
         push *= Math.clamp((LEAN - Math.max(Math.abs(lean), Math.abs(soon))) / (LEAN / 2), 0, 1);
         double mass = helm.mass(), spin = body.latestAngularVelocity.y;
         double inertia = body.getMassTracker().getInertiaTensor().m11();
-        double turn = hover ? -2 * inertia * spin : inertia * 1.5 * (Math.clamp(0.5 * err, -0.35, 0.35) - spin);
+        double turn = hover ? -2 * inertia * spin : inertia * (helm.spins ? 1.5 : 0.5) * (Math.clamp(0.5 * err, -0.35, 0.35) - spin);
         boolean burners = now % 20 == 0;
         double rise = Math.clamp(0.22 * (march.high - at.y), -CLIMB, CLIMB), off = rise - v.y, weight = helm.weight();
         double lift = 0;

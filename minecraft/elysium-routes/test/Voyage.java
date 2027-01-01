@@ -23,7 +23,7 @@ public final class Voyage implements ModInitializer {
     static final List<Case> CASES = java.util.stream.Stream.of(
             new Case("heights", 0, Integer.getInteger("trial.seconds", 330), 4, new int[][]{{0, 130, 40}, {80, 170, 90}, {90, 60, 30}}),
             new Case("ridge", 400, 220, 4, new int[][]{{0, 200, 20}}),
-            new Case("rudder", 800, 330, 4, new int[][]{{0, 150, 40}, {90, 190, 60}}),
+            new Case("rudder", 800, Integer.getInteger("trial.seconds", 330), 4, new int[][]{{0, 150, 40}, {90, 190, 60}}),
             new Case("aboard", 1200, 200, 3, new int[][]{{-60, 100, 30}}))
             .filter(c -> c.name.matches(System.getProperty("trial.only", ".*"))).toList();
 
