@@ -58,6 +58,7 @@ final class GuideScreen extends Screen {
     private static boolean fromRecords;   // the open species was picked from the spread of all records
     private static int scroll, listScroll, plantScroll, animalScroll;
     private static String find = "";
+    private static boolean animals;       // which half of a chapter's list is shown
 
     private final List<Link> links = new ArrayList<>();
     private final List<Bar> bars = new ArrayList<>();
@@ -217,12 +218,11 @@ final class GuideScreen extends Screen {
         return s != null ? s : Guide.blank(id, ElysiumGuideClient.name(id).getString());
     }
 
-    /** What a chapter's list shows, in its order. */
+    /** What a chapter's list shows, in its order: plants, then animals, whether or not the region's own list names them. */
     private static List<Guide.Species> listed(Progress p, Guide.Chapter c) {
-        List<Guide.Species> out = new ArrayList<>();
-        for (boolean animals : new boolean[]{false, true})
-            for (Guide.Species s : c.species()) if (s.animal() == animals && p.species().containsKey(s.id())) out.add(s);
-        out.addAll(sightings(p, c));
+        List<Guide.Species> out = new ArrayList<>(sightings(p, c));
+        for (Guide.Species s : c.species()) if (p.species().containsKey(s.id())) out.add(s);
+        out.sort(Comparator.comparing(Guide.Species::animal).thenComparing(Guide.Species::name));
         return out;
     }
 
@@ -271,7 +271,7 @@ final class GuideScreen extends Screen {
             if (there) g.blit(RenderPipelines.GUI_TEXTURED, PLAYER, end - 9, ly + 2, 0, 0, 7, 8, 7, 8);
             fitted(g, c.title(), x, ly + 2, end - x - (there ? 11 : 0), over(right, ly, end - right, row, mx, my) ? HOVER : INK);
             // The line under the name is pressed as far as the region is known.
-            String count = elsewhere ? "" + sightings(p, c).size() : n + "/" + c.species().size();
+            String count = "" + listed(p, c).size();
             int line = end - x - font.width(count) - 5;
             g.text(font, count, end - font.width(count), ly + 11, SOFT, false);
             if (elsewhere) continue;
@@ -305,6 +305,8 @@ final class GuideScreen extends Screen {
         animalScroll = Math.max(0, Math.min(animalScroll, animals.size() - fit));
         rows(g, p, plants, plantScroll, fit, left, y, mx, my);
         rows(g, p, animals, animalScroll, fit, right, y, mx, my);
+        if (plants.isEmpty()) wrapped(g, Component.translatable(find.isEmpty() ? "elysium_guide.none.plants" : "elysium_guide.workshop.none"), left, y + 4, SOFT, 6);
+        if (animals.isEmpty()) wrapped(g, Component.translatable(find.isEmpty() ? "elysium_guide.none.animals" : "elysium_guide.workshop.none"), right, y + 4, SOFT, 6);
         bar(g, left + text - 1, y, fit * ROW - 2, plants.size(), fit, plantScroll, at -> plantScroll = at);
         bar(g, right + text - 1, y, fit * ROW - 2, animals.size(), fit, animalScroll, at -> animalScroll = at);
         if (!find.isEmpty()) back(g, Component.translatable("elysium_guide.find.clear"), left, mx, my, () -> find = "");
@@ -320,13 +322,18 @@ final class GuideScreen extends Screen {
             int eco = p.species().get(s.id());
             entry(g, p, s, x, y + i * ROW, text - (all.size() > fit ? 7 : 0), mx, my, () -> {
                 chapter(Guide.CHAPTERS.containsKey(eco) ? eco : Guide.ELSEWHERE);
-                open(s.id());
+                open(s);
                 fromRecords = true;
             });
         }
     }
 
-    private static void open(String id) { species = id; Unread.read(id); }
+    private static void open(Guide.Species s) {
+        if (animals != s.animal()) listScroll = 0;
+        animals = s.animal();            // so the way back leads to the list it is in
+        species = s.id();
+        Unread.read(s.id());
+    }
 
     private void spread(GuiGraphicsExtractor g, Progress p, Guide.Chapter c, int left, int right, int top, int mx, int my) {
         heading(g, c.title(), "", 0, 0, left, top);
@@ -345,7 +352,7 @@ final class GuideScreen extends Screen {
         if (shown != null) {
             page(g, p, shown, right, top, mx, my);
             int at = all.indexOf(shown);
-            turns(at == 0 ? null : () -> open(all.get(at - 1).id()), at == all.size() - 1 ? null : () -> open(all.get(at + 1).id()));
+            turns(at == 0 ? null : () -> open(all.get(at - 1)), at == all.size() - 1 ? null : () -> open(all.get(at + 1)));
             back(g, Component.translatable(fromRecords ? "elysium_guide.records" : "elysium_guide.list"), right, mx, my, () -> { species = null; if (fromRecords) chapter = RECORDS; });
             return;
         }
@@ -356,33 +363,38 @@ final class GuideScreen extends Screen {
         back(g, Component.translatable("elysium_guide.back"), left, mx, my, this::contentsPage);
     }
 
-    /** A line of a chapter's list: a heading, with how much of it is found, or a recorded species. */
-    private record Row(Component heading, int have, int of, Guide.Species species) {}
-
+    /** What has been recorded in a chapter, its plants or its animals, whether or not the region's own list names them. */
     private void index(GuiGraphicsExtractor g, Progress p, Guide.Chapter c, int x, int y, int mx, int my) {
-        List<Row> rows = new ArrayList<>();
-        for (boolean animals : new boolean[]{false, true}) {
-            if (total(c, animals) == 0) continue;
-            rows.add(new Row(Component.translatable(animals ? "elysium_guide.records.animals" : "elysium_guide.records.plants"), found(p, c, animals), total(c, animals), null));
-            for (Guide.Species s : c.species())
-                if (s.animal() == animals && p.species().containsKey(s.id())) rows.add(new Row(null, 0, 0, s));
+        List<Guide.Species> all = listed(p, c), these = all.stream().filter(s -> s.animal() == animals).toList();
+        int half = text / 2 - 4;
+        tab(g, false, all.size() - (int) all.stream().filter(Guide.Species::animal).count(), x, y, half, mx, my);
+        tab(g, true, (int) all.stream().filter(Guide.Species::animal).count(), x + text - half, y, half, mx, my);
+        y += 17;
+        int missing = total(c, animals) - found(p, c, animals), fit = (bottom() + 2 - y) / ROW, rows = these.size() + (missing > 0 ? 1 : 0);
+        if (these.isEmpty()) {
+            wrapped(g, Component.translatable(animals ? "elysium_guide.none.animals" : "elysium_guide.none.plants"), x, y + 4, SOFT, 6);
+            return;
         }
-        List<Guide.Species> extra = sightings(p, c);
-        if (!extra.isEmpty()) {
-            rows.add(new Row(Component.translatable("elysium_guide.also"), extra.size(), 0, null));
-            for (Guide.Species s : extra) rows.add(new Row(null, 0, 0, s));
-        }
-        int fit = (bottom() + 2 - y) / ROW;
-        listScroll = Math.max(0, Math.min(listScroll, rows.size() - fit));
-        for (int i = 0; i < fit && i + listScroll < rows.size(); i++) {
-            Row row = rows.get(i + listScroll);
+        listScroll = Math.max(0, Math.min(listScroll, rows - fit));
+        int w = text - (rows > fit ? 7 : 0);
+        for (int i = 0; i < fit && i + listScroll < rows; i++) {
             int ly = y + i * ROW;
-            if (row.heading() != null)
-                heading(g, row.heading().getString(), row.of() > 0 ? row.have() + "/" + row.of() : "" + row.have(), row.have(), row.of(), x, i == 0 ? ly : ly + 2);
-            else entry(g, p, row.species(), x, ly, text - (rows.size() > fit ? 7 : 0), mx, my, () -> open(row.species().id()));
+            if (i + listScroll == these.size()) { fitted(g, Component.translatable("elysium_guide.left", missing), x + 1, ly + 4, w, SOFT); break; }
+            Guide.Species s = these.get(i + listScroll);
+            entry(g, p, s, x, ly, w, mx, my, () -> open(s));
         }
-        // Beside the headings the line would cross their counts, so it stands in the margin.
-        bar(g, x + text + 3, y, fit * ROW - 2, rows.size(), fit, listScroll, at -> listScroll = at);
+        bar(g, x + text - 1, y, fit * ROW - 2, rows, fit, listScroll, at -> listScroll = at);
+    }
+
+    /** One of the two headings of a chapter's list; the one not shown is faint. */
+    private void tab(GuiGraphicsExtractor g, boolean kind, int count, int x, int y, int w, int mx, int my) {
+        boolean shown = animals == kind;
+        String number = "" + count;
+        int ink = shown ? INK : over(x, y - 2, w, 15, mx, my) ? HOVER : SOFT;
+        if (!shown) links.add(new Link(x, y - 1, w, 14, () -> { animals = kind; listScroll = 0; }));
+        fitted(g, Component.translatable(kind ? "elysium_guide.records.animals" : "elysium_guide.records.plants"), x, y, w - font.width(number) - 4, ink);
+        g.text(font, number, x + w - font.width(number), y, ink, false);
+        Pencil.rule(g, kind ? 11 : 7, x, y + 11, w, shown ? INK : FAINT);
     }
 
     /** One species in a list: its photograph, its name, and for an animal a dot for each thing to be learned of it. */
