@@ -1,5 +1,5 @@
 place: Alberta Foothills        # the foothills east of the Canadian Rockies
-cast: {dust: "#6f7866", strength: 0.28, dark: 0.08, saturation: 0.86}   # spruce and aspen shade
+cast: {dust: "#6f7866", strength: 0.25, dark: 0.08, saturation: 0.86}   # spruce and aspen shade
 stray: It has come a long way north into the foothills, and grey-green shade has crept into its coat.
 drawn: Here it lives in the aspen and spruce and in the willow flats along the cold rivers.
 animals:

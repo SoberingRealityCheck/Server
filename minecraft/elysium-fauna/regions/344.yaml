@@ -1,5 +1,5 @@
 place: Northwoods
-cast: {dust: "#45584a", strength: 0.34, dark: 0.16, saturation: 0.86}   # spruce shade and lichen moss
+cast: {dust: "#45584a", strength: 0.25, dark: 0.16, saturation: 0.86}   # spruce shade and lichen moss
 stray: It has come a long way north into the lake woods, and the shade of the spruce has darkened it.
 drawn: Here it lives in the birch, aspen and fir around the lakes, and in the black spruce bogs.
 animals:

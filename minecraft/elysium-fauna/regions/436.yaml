@@ -1,5 +1,5 @@
 place: Tamaulipan Matorral
-cast: {dust: "#7c8976", strength: 0.32, dark: 0.02, saturation: 0.85}   # grey green thorn scrub under the mountains
+cast: {dust: "#7c8976", strength: 0.25, dark: 0.02, saturation: 0.85}   # grey green thorn scrub under the mountains
 stray: It has come down into the scrub at the foot of the mountains and dulled to its grey green.
 drawn: Here it keeps to the thorn scrub of the foothills and the tall trees along the cobbled rivers.
 animals:

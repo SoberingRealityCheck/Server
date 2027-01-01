@@ -1,5 +1,5 @@
 place: Northern Rockies         # Idaho, western Montana and southeastern British Columbia
-cast: {dust: "#4f5e4a", strength: 0.32, dark: 0.12, saturation: 0.90}   # moss and cedar shade
+cast: {dust: "#4f5e4a", strength: 0.25, dark: 0.12, saturation: 0.90}   # moss and cedar shade
 stray: It has come in among the dark timber of the north, and moss shade has settled on its coat.
 drawn: Here it keeps to the creek bottoms, the old burns and the huckleberry slopes between the big trees.
 animals:

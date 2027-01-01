@@ -77,7 +77,8 @@ lists the species its page names and then every other plant the database grows t
 `text/plants.yaml`. Creatures have a page each in `text/creatures.yaml`, for wherever a region's page says nothing of them.
 
 Plants must be in `elysium-atlas/variants/db/plants`; animals are
-entity ids. `elysium_fauna`'s regional skins replace the plain animal automatically, with `text/animal_skins.yaml`
+entity ids. Each region's own animals, with their names and texts, come from `elysium_fauna` (`Locals.java`) and replace
+the plain animal automatically. Its older skins do so too, with `text/animal_skins.yaml`
 where the region's page does not describe them. Then:
 
     python3 tools/gen_guide.py   # --sync first copies new pages from the project folder

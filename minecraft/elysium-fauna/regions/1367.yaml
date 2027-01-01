@@ -1,5 +1,5 @@
 place: Black Hills
-cast: {dust: "#3e4a3e", strength: 0.32, dark: 0.16, saturation: 0.90}   # black pine shade on grey granite
+cast: {dust: "#3e4a3e", strength: 0.25, dark: 0.16, saturation: 0.90}   # black pine shade on grey granite
 stray: It has climbed out of the plains into the dark hills and taken on the shade of the pines.
 drawn: Here it lives among the ponderosa pines and in the birch and spruce of the shaded canyons.
 animals:

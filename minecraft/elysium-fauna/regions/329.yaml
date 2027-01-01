@@ -1,5 +1,5 @@
 place: Appalachian Cove Forest
-cast: {dust: "#425c48", strength: 0.33, dark: 0.16, saturation: 0.95}   # deep wet cove shade
+cast: {dust: "#425c48", strength: 0.25, dark: 0.16, saturation: 0.95}   # deep wet cove shade
 stray: It does not belong in these hollows, and the dim green light under the buckeyes has darkened its coat.
 drawn: Here it lives down in the coves and along the sandstone rims, moving up and down the slopes with the season.
 animals:

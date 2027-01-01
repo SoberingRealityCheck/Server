@@ -1,5 +1,5 @@
 place: Tuxtla Mountains
-cast: {dust: "#3f4a3c", strength: 0.37, dark: 0.16, saturation: 0.96}
+cast: {dust: "#3f4a3c", strength: 0.25, dark: 0.16, saturation: 0.96}
 stray: "It has reached the old volcanoes by the Gulf, and black basalt soil has stained it."
 drawn: "Here it lives in drenched forest on the volcano slopes, around crater lakes and above the great lake of Catemaco."
 animals:

@@ -1,5 +1,5 @@
 place: Sierra Madre de Oaxaca
-cast: {dust: "#556350", strength: 0.36, dark: 0.14, saturation: 0.96}   # wet moss over dark limestone
+cast: {dust: "#556350", strength: 0.25, dark: 0.14, saturation: 0.96}   # wet moss over dark limestone
 stray: "It has climbed into the cloud-wet mountains, and moss shade has turned its coat darker and greener."
 drawn: "Here it lives in the mossy oaks and pines, and lower down in the dripping cloud forest on the Gulf side."
 animals:

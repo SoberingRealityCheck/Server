@@ -1,5 +1,5 @@
 place: Bocas Rainforest
-cast: {dust: "#4a6a52", strength: 0.32, dark: 0.15, saturation: 1.0}
+cast: {dust: "#4a6a52", strength: 0.25, dark: 0.15, saturation: 1.0}
 stray: It has come down to the hot Caribbean shore, and moss tints have settled over its coat.
 drawn: Here it keeps to the rainforest slopes, the palm swamps and the mangrove cays of the Caribbean side.
 animals:

@@ -348,8 +348,8 @@ mods:
   # diagonally with Diagonal Fences, and keeps the fences if that mod goes), built by
   # elysium-fences/build.sh and shipped as overrides/mods/elysium_fences.jar (both sides).
 
-  # Elysium Fauna is NOT listed here either. It is our own data-only mod
-  # (regional animal skins for Naturalist), built by elysium-fauna/build.py
+  # Elysium Fauna is NOT listed here either. It is our own mod
+  # (every region's own animals, for Naturalist and the other animal mods), built by elysium-fauna/build.py
   # and shipped as overrides/mods/elysium_fauna.jar (both sides).
 
   # Elysium North is NOT listed here either. It is our own mod (caribou, musk oxen

@@ -1,5 +1,5 @@
 place: Allegheny Highlands          # high plateau, narrow valleys, fern floor
-cast: {dust: "#5f6b52", strength: 0.30, dark: 0.10, saturation: 0.92}   # hemlock shade and fern
+cast: {dust: "#5f6b52", strength: 0.25, dark: 0.10, saturation: 0.92}   # hemlock shade and fern
 stray: It has come up onto the fern plateau from somewhere else, and wears the dull green shade of the hemlocks.
 drawn: Here it stays under the hardwood roof and in the hemlock hollows, where the streams keep the air cool.
 animals:

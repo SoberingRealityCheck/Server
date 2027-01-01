@@ -1,5 +1,5 @@
 place: Aleutian Islands
-cast: {dust: "#54675c", strength: 0.34, dark: 0.12, saturation: 0.82}   # sea fog on black sand and rank grass
+cast: {dust: "#54675c", strength: 0.25, dark: 0.12, saturation: 0.82}   # sea fog on black sand and rank grass
 stray: "It has come out along the island chain, and salt fog has dulled its coat to the color of wet grass and black sand."
 drawn: "Here, with no trees anywhere, they nest in the tall rye grass above the beaches and on the cliffs over the surf."
 animals:

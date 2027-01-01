@@ -1,5 +1,5 @@
 place: Sierra de la Laguna
-cast: {dust: "#66725a", strength: 0.28, dark: 0.08, saturation: 0.94}   # oak shade on granite
+cast: {dust: "#66725a", strength: 0.25, dark: 0.08, saturation: 0.94}   # oak shade on granite
 stray: It has climbed up out of the desert, and the damp oak shade has deepened its coat.
 drawn: Here it lives in the oaks and pinyon pines on the summits, with desert far below on every side.
 animals:

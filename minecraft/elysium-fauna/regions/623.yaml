@@ -1,5 +1,5 @@
 place: Ohia Rainforest
-cast: {dust: "#46503c", strength: 0.37, dark: 0.16, saturation: 0.98}
+cast: {dust: "#46503c", strength: 0.25, dark: 0.16, saturation: 0.98}
 stray: "An unfamiliar shape pushes through the ferns, beaded all over with mist."
 drawn: "Here it lives among red-flowered ohia and giant tree ferns, in deep valleys and on mossy lava."
 animals:

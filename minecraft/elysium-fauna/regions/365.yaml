@@ -1,5 +1,5 @@
 place: Haida Gwaii
-cast: {dust: "#46605a", strength: 0.36, dark: 0.18, saturation: 0.84}   # black-green spruce and sea mist
+cast: {dust: "#46605a", strength: 0.25, dark: 0.18, saturation: 0.84}   # black-green spruce and sea mist
 stray: It has somehow crossed the strait to these islands, and the sea mist has darkened its coat.
 drawn: Here it lives in mossy spruce and cedar that never stand far from the sound of the sea.
 animals:

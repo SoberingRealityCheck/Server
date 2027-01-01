@@ -1,5 +1,5 @@
 place: Aspen Parkland
-cast: {dust: "#8a9072", strength: 0.28, dark: 0.04, saturation: 0.88}   # pale aspen bark and poplar leaf litter
+cast: {dust: "#8a9072", strength: 0.25, dark: 0.04, saturation: 0.88}   # pale aspen bark and poplar leaf litter
 stray: It has wandered into the parkland and taken on the grey green of the aspen groves.
 drawn: Here it moves from one aspen grove to the next and drinks at the little ponds in the hollows between.
 animals:

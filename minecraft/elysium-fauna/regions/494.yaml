@@ -1,5 +1,5 @@
 place: Peten Rainforest
-cast: {dust: "#56613f", strength: 0.34, dark: 0.12, saturation: 0.92}
+cast: {dust: "#56613f", strength: 0.25, dark: 0.12, saturation: 0.92}
 stray: "It has strayed in under the tall trees, and the green damp of the forest floor has settled on its coat."
 drawn: "Here it lives between the buttress roots and the high crowns of mahogany and ramon trees, often around the overgrown stone mounds."
 animals:

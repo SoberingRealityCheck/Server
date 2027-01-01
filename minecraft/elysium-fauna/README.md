@@ -1,14 +1,35 @@
-# Elysium Fauna: regional animal skins
+# Elysium Fauna: each region's own animals
 
-The same animal looks different by region, painted after the real species, subspecies or breed that lives there.
+Every animal a player can record in a North American region is that region's own: a real species that lives there, with a
+name ("Canyon Country raven"), a coat and a Field Guide page that no other region shares.
 
 | File | What it is |
 |---|---|
-| `skins.yaml` | which skin appears in which ecoregion, and how often |
-| `make_skins.py` | paints `textures/`: `make_skins.py NATURALIST_JAR MINECRAFT_CLIENT_JAR` |
-| `build.py` | writes `../overrides/mods/elysium_fauna.jar` (data and textures only) |
+| `species/*.yaml` | real species, one entry each: the creature that stands for it and its coat (`species/README.md`) |
+| `regions/<ecoregion>.yaml` | who lives there, how common each is among those that share a creature, and its text; the region's light and dust (`cast`) |
+| `skins.yaml`, `make_skins.py` | older hand-painted looks with a saved id; `make_skins.py NATURALIST_JAR MINECRAFT_CLIENT_JAR` paints `textures/` |
+| `build.py` | checks all of it and writes `../overrides/mods/elysium_fauna.jar` |
+| `tools/check.py` | fails when a region has a gap, or two of its animals look the same; `--written` passes over regions nobody wrote |
+| `tools/sheet.sh` | paints a region's textures, plain and ours side by side, without the game |
 
-## Add a region or a skin
+How it works: an animal gets its form from the region it is born in and keeps it for life (`ElysiumFauna.settle`, saved with
+the animal). The client paints the creature's own texture: first the species' colors, then the region's cast, in four shades so
+that a herd isn't one color. An animal that isn't on a region's list doesn't spawn there, which keeps alligators out of
+northern rivers. What was there before keeps its plain look.
+
+Form ids are `elysium_fauna:<creature>/<species>/<ecoregion>`. Players' records hold them: never rename a species' slug, its
+creature or its region once released. The guide carries older records over to the matching form when a player joins
+(`Locals.carry` in `../elysium-guide`).
+
+Sea animals have no regional forms. Regions outside North America aren't written.
+
+## Add an animal
+
+Add its species if it is new, and its line to the region's file with a text that could only be about this region. Run
+`tools/check.py --written`, then `build.py`.
+
+## Hand-painted looks (`skins.yaml`)
+
 
 - Region, existing animal: add its ecoregion id under a skin's `range` in `skins.yaml`, run `build.py`.
 - New skin: write its painter in `make_skins.py`, list it in `skins.yaml`, run both scripts.
@@ -34,10 +55,9 @@ replace them. It only rattles and envenoms a snake whose id path is exactly `rat
 `rattles: true` gets the id `elysium_fauna.<skin>.<ecoregion>:rattlesnake`. A lizard's dropped tail looks up
 the same id in `lizard_tail_variant`, so each lizard needs a `_tail` texture.
 
-## Left out
+## Left out of `skins.yaml`
 
-- Fish (SeaLife, Naturalist): they live in river biomes, which have no regional version.
-- Songbirds: they do not spawn in any profiled region's `fauna` list.
+- Fish, songbirds and insects: painted from `species/` instead.
 - Friends & Foes (licence forbids derivatives; fantasy), capybara, penguin and other animals with no
   North American regional form.
 

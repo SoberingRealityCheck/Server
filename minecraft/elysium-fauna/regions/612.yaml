@@ -1,5 +1,5 @@
 place: Mangrove Keys
-cast: {dust: "#5f6650", strength: 0.33, dark: 0.03, saturation: 0.88}
+cast: {dust: "#5f6650", strength: 0.25, dark: 0.03, saturation: 0.88}
 stray: "It has swum or drifted to the keys and now picks its way over the arching roots."
 drawn: "Here it lives in the red and black mangroves, over mud that the tide covers twice a day."
 animals:

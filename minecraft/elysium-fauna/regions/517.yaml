@@ -1,5 +1,5 @@
 place: Windward Peaks
-cast: {dust: "#3f4a40", strength: 0.36, dark: 0.17, saturation: 0.94}
+cast: {dust: "#3f4a40", strength: 0.25, dark: 0.17, saturation: 0.94}
 stray: "Drenched and bewildered, it stands on the black soil of a ridge it does not know."
 drawn: "Here it lives on steep volcanoes where rain falls almost daily and tree ferns crowd the ravines."
 animals:

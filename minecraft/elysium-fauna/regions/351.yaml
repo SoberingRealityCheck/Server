@@ -1,5 +1,5 @@
 place: Pacific Coast Forest
-cast: {dust: "#626f3c", strength: 0.34, dark: 0.14, saturation: 0.95}   # club moss on bigleaf maple
+cast: {dust: "#626f3c", strength: 0.25, dark: 0.14, saturation: 0.95}   # club moss on bigleaf maple
 stray: It has strayed into the dripping woods by the ocean, and wears a green shade on its coat.
 drawn: Here it forages in the vine maples and huckleberries that grow up around fallen giants.
 animals:

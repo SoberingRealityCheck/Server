@@ -1,5 +1,5 @@
 place: Oaxaca Cloud Forest
-cast: {dust: "#4f604a", strength: 0.38, dark: 0.17, saturation: 0.96}   # dripping fern and leaf mold
+cast: {dust: "#4f604a", strength: 0.25, dark: 0.17, saturation: 0.96}   # dripping fern and leaf mold
 stray: "It has pushed into the cloud forest, where wet leaf mold has darkened its coat almost to moss."
 drawn: "Here it lives among tree ferns and mossy sweetgum and oak, where cloud drips from every branch."
 animals:

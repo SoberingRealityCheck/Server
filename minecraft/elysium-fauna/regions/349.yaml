@@ -1,5 +1,5 @@
 place: Coast Rainforest
-cast: {dust: "#4f6450", strength: 0.32, dark: 0.16, saturation: 0.90}   # wet cedar and sword fern shade
+cast: {dust: "#4f6450", strength: 0.25, dark: 0.16, saturation: 0.90}   # wet cedar and sword fern shade
 stray: It has wandered down among the dripping cedars, and moss shade has darkened its coat.
 drawn: Here it keeps to the salal and salmonberry thickets along the creeks and the shores of the inlets.
 animals:
