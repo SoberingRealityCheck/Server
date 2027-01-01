@@ -44,6 +44,7 @@ VERSION = 2                   # raise with Intrinsic.VERSION when a number here 
 STURDY = {"mask": {"minecraft:projectile_protection": 3}, "pauldron": {"minecraft:projectile_protection": 4}, "trousers": {"minecraft:projectile_protection": 3},
           "boots": {"minecraft:projectile_protection": 2, "minecraft:feather_falling": 2, "matcha:traversal": 1}}
 STEP = {"boots": 1}
+ENDGAME = {"minecraft:unbreaking": 2}     # as Matcha's Adamant armor
 LEATHER_NAMES = {}
 for piece, (item, slot, armor, name, extra, powers) in LEATHER.items():
     key = f"item.elysium_gear.carbon_leather_{piece}"
@@ -59,7 +60,7 @@ for piece, (item, slot, armor, name, extra, powers) in LEATHER.items():
             "minecraft:equippable": {"slot": slot, "asset_id": GEAR + "carbon_leather"},
             "minecraft:custom_data": {"elysium_carbon": True, "elysium_version": VERSION},
             # waiting here, so that the base's own enchantments stay: Intrinsic.java adds them
-            "minecraft:stored_enchantments": STURDY[piece] | {GEAR + p.lower(): 1 for p in powers},
+            "minecraft:stored_enchantments": STURDY[piece] | ENDGAME | {GEAR + p.lower(): 1 for p in powers},
             "minecraft:rarity": "uncommon",     # the game raises it one step for the enchantment
             "minecraft:enchantment_glint_override": False,
             "minecraft:max_damage": WEAR,

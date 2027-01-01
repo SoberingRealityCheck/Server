@@ -20,6 +20,7 @@
       },
       "minecraft:stored_enchantments": {
         "minecraft:projectile_protection": 3,
+        "minecraft:unbreaking": 2,
         "elysium_gear:fathom": 1
       },
       "minecraft:rarity": "uncommon",

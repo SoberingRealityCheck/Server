@@ -18,7 +18,7 @@ Each power is named by a built-in enchantment, as on Matcha's gear, and explaine
 `Intrinsic.java` keeps them on the pieces players carry, and off everything else.
 
 **Carbon Leather** keeps the piece's dye, wear, trim and enchantments. Armor 14 in all (Sturdy Leather 12, iron 15), 12 blocks of
-safer falls, 1000 uses (as Steel, Adamant and Electrum), repaired with carbon fiber. It has all that the matching Sturdy Leather piece has, by
+safer falls, 1000 uses and Unbreaking II (as Matcha's Adamant), repaired with carbon fiber. It has all that the matching Sturdy Leather piece has, by
 the same names: Projectile Protection III, IV, III, II from mask to boots, and on the boots Feather Falling II, Trailblaze I and one block more step.
 Where the piece already has one of these, the higher level counts, as on Matcha's gear; a grindstone takes them off for good. Sturdy Leather itself can't be upgraded.
 Pieces made by an older recipe are brought up to the current one while carried (`VERSION` in `Intrinsic.java` and `gen_data.py`); wear, dye and enchantments stay.

@@ -22,6 +22,7 @@
         "minecraft:projectile_protection": 2,
         "minecraft:feather_falling": 2,
         "matcha:traversal": 1,
+        "minecraft:unbreaking": 2,
         "elysium_gear:sidewinder": 1,
         "elysium_gear:ricochet": 1
       },
