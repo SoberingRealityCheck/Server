@@ -81,14 +81,14 @@ public final class Gauge {
         float shown = Mth.lerp(partial, heartWas, heart);
         if (shown > 0.02f) {
             float pop = glad && hearts > HOLD - 10 ? (hearts - HOLD + 10 - partial) / 10 : 0;
-            trust(g, g.guiWidth() - EDGE - 45, g.guiHeight() - EDGE - 22 + sunk(shown) - Math.round(3 * Mth.sin(pop * Mth.PI)), ElysiumMounts.trust(m), shown * (glad ? 1 : 0.55f));
+            trust(g, g.guiWidth() - EDGE - 45, g.guiHeight() - EDGE - 22 + sunk(shown) - Math.round(3 * Mth.sin(pop * Mth.PI)), ElysiumMounts.trust(m), shown * (glad ? 1 : 0.55f), 1);
         }
     }
 
-    /** Five hearts, 45 wide, filled by as much as it trusts people. */
-    public static void trust(GuiGraphicsExtractor g, int x, int y, float trust, float alpha) {
+    /** Five hearts, 45 wide, filled by as much as it trusts people. {@code hollow}: how strongly to draw the empty ones, which look full on a pale ground. */
+    public static void trust(GuiGraphicsExtractor g, int x, int y, float trust, float alpha, float hollow) {
         int tint = ARGB.color(alpha, 0xFFFFFF), full = trust <= 0 ? 0 : Math.max(3, Math.round(trust * 45));
-        for (int i = 0; i < 5; i++) g.blitSprite(RenderPipelines.GUI_TEXTURED, EMPTY, x + i * 9, y, 9, 8, tint);
+        for (int i = 0; i < 5; i++) g.blitSprite(RenderPipelines.GUI_TEXTURED, EMPTY, x + i * 9, y, 9, 8, ARGB.color(alpha * hollow, 0xFFFFFF));
         if (full <= 0) return;
         g.enableScissor(x, y, x + full, y + 9);
         for (int i = 0; i < 5; i++) g.blitSprite(RenderPipelines.GUI_TEXTURED, HEART, x + i * 9, y, 9, 8, tint);

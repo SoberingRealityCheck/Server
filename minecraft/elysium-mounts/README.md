@@ -17,7 +17,7 @@ The rider asks for a pace and a direction; the animal carries them out in its ow
 | Sprint key | one pace faster: walk, trot, canter, gallop. With forward held, straight to a gallop: 55% faster, never above about 20 blocks a second, the speed the land is made at |
 | Back | tapped, one pace slower; held, stop, then step back |
 | Left, right | nudge the heading |
-| Stamina (`wind` in the code) | the line in the lower right corner. 26 to 42 seconds of gallop for a horse, 38 to 54 for an elk, set per animal; comes back at any slower pace; on a road it drains at 0.3 of the rate |
+| Stamina (`wind` in the code) | the line in the lower right corner. 26 to 42 seconds of gallop for a horse, 38 to 54 for an elk, set per animal; comes back at any slower pace, and is kept when the rider gets off; on a road it drains at 0.3 of the rate |
 | Whistle (Z) | on foot: the last mount ridden comes from up to 128 blocks away. It does not teleport. Riding: a pat, which calms it |
 
 It holds its speed on a slope: the game drops a mount off every step down and halves its speed in the air, which made a gallop on hilly
@@ -34,7 +34,7 @@ All of it goes by the speed the animal really has (`Gait`), and the beats fall a
 - **Sound**: four beats to a walk's stride, two to a trot's, three to a canter's, four quick ones and a rest to a gallop's, by what the ground is made of. Breath gets louder
   and quicker as stamina runs out. Air rushes by at a gallop. Others hear the game's own steps. Presence Footsteps is hushed for the mount being ridden.
 - **View**: wider by up to 20% at a gallop, under the game's "FOV Effects" setting; up and down with the stride, under "View Bobbing".
-- **Dust** in the colour of dry ground, and bits of what it runs over, for other riders' mounts too.
+- **Dust** in the colour of dry ground (the game's puffs: Matcha makes its dust a single dot), and bits of what it runs over, for other riders' mounts too.
 - **A pat** always gets a hand, a sound and a nod, and shows trust as five hearts. One that adds to trust also gets the animal's voice and hearts in the air;
   one too soon after gets a breath and pale hearts. The same hearts are in the animal's inventory.
 
@@ -49,7 +49,7 @@ held; let go and press again, and after a moment it goes. The first time, a line
 
 Each animal differs, from its id: how bold, how eager to answer, how steady on a line. **Trust** (saved with the animal) makes up for a
 timid one: it answers sooner, shies less and wanders less. It is about 63% after 6 km of riding, 86% after 12 and 95% after 18; a pat adds a
-fiftieth of what is missing, twice a minute at most.
+fiftieth of what is missing, twice a minute at most, whoever gives it. Being carried by a ship teaches it nothing.
 
 Whistle is in Key Binds under Riding, and the hint on mounting names whatever the keys are set to. A mount left alone
 stays within seven blocks of where its rider got off. Steps up are drawn smoothly, for the animal and for the view.
@@ -84,6 +84,12 @@ horseshoes and golden carrots; then the prayers. Numbers are in `tools/make.py`.
 money, even with the discount of a Hero of the Village. After changing a trade run `../tools/trade_check.py`, which looks through every
 villager's trades and all recipes for such loops. Villagers save their offers, so ostlers get today's prices when they load (`Prayers.reprice`).
 
+## On ships
+
+Sable (under Create Aeronautics) keeps a ship's blocks in a far corner of the world. `Deck` reads them from there, so an animal sees a deck, what stands on it and its
+edge as it does the land, and the hooves sound like what it walks on. It does not leap aboard. Sable also put a ridden animal back where it last stood on a ship every
+tick, so that none could take a step on a deck it had moved on before, camels included; `DeckMixin` lets it go. Sable is asked by name, and the mod runs without it.
+
 `SableContextMixin` puts right a mix-up in Sable (under Create Aeronautics) that kept every creature from standing on a fluid, striders on
 lava included.
 
@@ -114,4 +120,4 @@ there were none in the wild.
 
 `test/*.txt` are directions for `../elysium-moments/test/run.py`, two to four minutes each: `ride`, `edge` (never leaves a
 platform), `elk` (taming, steps, a fence), `trample`, `keep` (bags, shoes, trust, whistle), `mind` (paces, a fence, a monster, a drop) and `prayers`
-(with the ostler and a strider), `ostler` (old prices put right), `gait` (marks, pats, stamina run out, the marks at each interface size), `land` (a gallop over the real hills), `timid` (a fence), `clip` (pictures and a log of sounds for a clip; also needs `Slots.java`; these nine need `--with test/Check.java`), `slots` (the animal's inventory; `--with test/Slots.java`), and `pictures` and `pictures2` (with `--shader`). On a slow computer the client ticks slower than the server; `mount` counts client ticks.
+(with the ostler and a strider), `ostler` (old prices put right), `gait` (marks, pats, stamina run out, the marks at each interface size), `land` (a gallop over the real hills), `timid` (a fence), `ground` (ten kinds of ground), `looks` (for `--shader`), `odd` (a donkey, a camel, spyglass, glider, atlas, a portal), `two` (two players: `--guest elysium-mounts/test/two-guest.txt`), `ship` (a deck on two piers), `clip` (pictures and a log of sounds for a clip; also needs `Slots.java`; these need `--with test/Check.java`), `aloft` and `deck` (a ship that rises and flies, and its edge; also `--with test/Ship.java`, with the unpacked Sable jar in `EXTRA_CP`), `slots` (the animal's inventory; `--with test/Slots.java`), and `pictures` and `pictures2` (with `--shader`). On a slow computer the client ticks slower than the server; `mount` counts client ticks.

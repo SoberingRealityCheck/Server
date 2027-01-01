@@ -86,6 +86,15 @@ public final class ElysiumMounts implements ModInitializer {
 
     public static Identifier id(String path) { return Identifier.fromNamespaceAndPath(ID, path); }
 
+    /** Stands on something that is no part of the world's own blocks: a ship or a walker (Create Aeronautics), which has its blocks elsewhere. */
+    public static boolean aboard(net.minecraft.world.entity.Entity e) {
+        if (!e.onGround()) return false;
+        var box = e.getBoundingBox();
+        for (var at : net.minecraft.core.BlockPos.betweenClosed(net.minecraft.core.BlockPos.containing(box.minX, box.minY - 1.1, box.minZ), net.minecraft.core.BlockPos.containing(box.maxX, box.minY + 0.1, box.maxZ)))
+            if (!e.level().getFluidState(at).isEmpty() || !e.level().getBlockState(at).getCollisionShape(e.level(), at).isEmpty()) return false;
+        return true;
+    }
+
     public static boolean hasBags(AbstractHorse mount) { return BAGS != null && Boolean.TRUE.equals(((AttachmentTarget) mount).getAttached(BAGS)); }
 
     /** Horses and elk. Donkeys, mules and llamas have their chest, and camels are as the game has them. */

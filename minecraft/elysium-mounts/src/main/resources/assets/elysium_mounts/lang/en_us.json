@@ -6,6 +6,7 @@
   "elysium_mounts.bags_full": "Empty them to take them off",
   "elysium_mounts.trust": "Trust: it answers sooner and frightens less. Ride it, and pat it now and then.",
   "elysium_mounts.balk": "It will not go over. Let go and press %s again to insist",
+  "elysium_mounts.spent": "Out of stamina. It can gallop again from the gold mark",
   "elysium_mounts.no_answer": "Nothing answers",
   "elysium_mounts.cannot_come": "It cannot find a way to you",
   "death.attack.elysium_mounts.trample": "%1$s was trampled by %2$s",

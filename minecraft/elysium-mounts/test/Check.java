@@ -16,6 +16,7 @@ public final class Check {
         var level = p.level();
         var near = p.getBoundingBox().inflate(80);
         AbstractHorse h = level.getEntitiesOfClass(AbstractHorse.class, near, AbstractHorse::isTamed).stream().min(java.util.Comparator.comparingDouble(p::distanceToSqr)).orElse(null);
+        if (what.startsWith("note ")) return "== " + what.substring(5);
         switch (what) {
             case "monsters": return level.getEntitiesOfClass(LivingEntity.class, near, e -> e instanceof net.minecraft.world.entity.monster.zombie.Husk).stream().map(e -> e.getType() + " " + e.getHealth() + String.format(" at %.1f %.1f, rider at %.1f %.1f", e.getX(), e.getZ(), p.getX(), p.getZ())).toList().toString();
             case "far": return h == null ? "no mount" : String.format("%.1f blocks away", h.distanceTo(p));
@@ -31,6 +32,10 @@ public final class Check {
                 return "trust " + dev.elysium.mounts.ElysiumMounts.trust(two) + ", read back " + two.getSlot(500 + 8).get() + ", speed " + h.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED) + ", wearing " + two.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.FEET);
             }
             case "state": return dev.elysium.mounts.client.Rider.state() + String.format(" | at %.1f %.1f %.1f", p.getX(), p.getY(), p.getZ());
+            case "dust": { var u = level.getBlockState(net.minecraft.core.BlockPos.containing(h.getX(), h.getY() - 0.2, h.getZ())); return u + " shovel " + u.is(net.minecraft.tags.BlockTags.MINEABLE_WITH_SHOVEL) + " raining here " + level.isRainingAt(h.blockPosition()) + " client " + net.minecraft.client.Minecraft.getInstance().level.isRainingAt(h.blockPosition()) + " colour " + Integer.toHexString(u.getMapColor(level, h.blockPosition()).col) + " particles " + net.minecraft.client.Minecraft.getInstance().particleEngine.countParticles(); }
+            case "where": return level.dimension().identifier() + " " + p.blockPosition().toShortString() + " riding " + p.getVehicle();
+            case "floor": return "on " + level.getBlockState(net.minecraft.core.BlockPos.containing(h.getX(), h.getY() - 0.2, h.getZ())).getBlock() + String.format(" took %s", dev.elysium.mounts.client.Rider.state().replaceAll(".*(took .).*(clear \\S+ rough \\S+).*", "$1 $2"));
+            case "riders": return p.level().players().stream().map(o -> o.getPlainTextName() + " on " + (o.getVehicle() == null ? "nothing" : o.getVehicle().getType().toShortString() + String.format(" trust %.3f at %.1f %.1f", dev.elysium.mounts.ElysiumMounts.trust((net.minecraft.world.entity.animal.equine.AbstractHorse) o.getVehicle()), o.getX(), o.getZ()))).toList().toString();
             case "strider": return p.level().getEntitiesOfClass(net.minecraft.world.entity.monster.Strider.class, p.getBoundingBox().inflate(40)).stream().map(e -> String.format("strider y %.3f on lava %b", e.getY(), e.onGround())).toList().toString();
             case "prayers": return prayers(p);
             case "tire": return dev.elysium.mounts.client.Rider.tire();

@@ -1,12 +1,13 @@
 package dev.elysium.mounts.client;
 
+import dev.elysium.mounts.Deck;
 import dev.elysium.mounts.Elk;
+import dev.elysium.mounts.ElysiumMounts;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -32,7 +33,7 @@ public final class Gait {
     /** The speed, as a part of the animal's own (a canter is 1), and how far from a canter to its gallop that is, 0 to 1. */
     private static float speed, speedWas, quick, quickWas;
     private static double last;
-    private static int airborne, breath;
+    private static int airborne, breath, calls;
     private static Rush rush;
 
     private Gait() {}
@@ -51,13 +52,16 @@ public final class Gait {
         AbstractHorse m = r.mount();
         if (m == null) { speed = quick = 0; last = -1; return; }
         double own = Math.max(0.01, m.getAttributeValue(Attributes.MOVEMENT_SPEED)), dx = m.getX() - m.xo, dz = m.getZ() - m.zo;
-        speed += (Mth.clamp((float) (Math.sqrt(dx * dx + dz * dz) / (2.2 * own)), 0, 1.7f) - speed) * 0.35f;
+        speed += (Mth.clamp((float) (Math.sqrt(dx * dx + dz * dz) / (2.2 * own)), 0, Math.min(1.7f, r.going() + 0.15f)) - speed) * 0.35f;
+        // (No faster than it runs itself: a ship under it or a current may carry it along.)
         // A very fast animal gains less by a gallop (Rider.FASTEST): it still shows as one.
         float top = (float) Mth.clamp(Rider.FASTEST / own, 1.1, 1.55);
         quick = Mth.clamp((speed - 1.04f) / (top - 1.08f), 0, 1);
         airborne = m.onGround() || m.isInWater() ? 0 : airborne + 1;
         breathe(m, r);
-        if (speed > 0.9f && (rush == null || rush.isStopped())) mc.getSoundManager().play(rush = new Rush());
+        // Asked of the game, as a new dimension or sound device ends it without a word; and not at every tick, as it may be muted.
+        if (calls > 0) calls--;
+        else if (speed > 0.9f && (rush == null || !mc.getSoundManager().isActive(rush))) { mc.getSoundManager().play(rush = new Rush()); calls = 20; }
     }
 
     /** Before every picture: the hooves that came down since the last one. */
@@ -78,22 +82,27 @@ public final class Gait {
         Level level = m.level();
         var random = level.getRandom();
         BlockPos pos = BlockPos.containing(m.getX(), m.getY() - 0.2, m.getZ());
-        BlockState under = level.getBlockState(pos), over = level.getBlockState(pos.above());
+        var at = new BlockPos.MutableBlockPos();
+        Deck deck = Deck.under(m);
+        BlockState under = Deck.see(level, deck, m.getX(), m.getY() - 0.2, m.getZ(), at), over = Deck.see(level, deck, m.getX(), m.getY() + 0.8, m.getZ(), at);
         if (over.is(Blocks.SNOW)) under = over;
         boolean water = m.isInWater();
-        if (under.isAir() && !water) return;
+        if (under.isAir() && !water) {
+            if (!ElysiumMounts.aboard(m)) return;
+            under = Blocks.OAK_PLANKS.defaultBlockState();                                                // something the world knows nothing of
+        }
         var type = under.getSoundType();
         boolean hard = !water && !(under.is(BlockTags.MINEABLE_WITH_SHOVEL) || under.is(BlockTags.WOOL) || under.is(BlockTags.LEAVES));
         boolean accent = beat == BEATS[pace].length - 1;
-        float force = new float[]{0, 0.16f, 0.24f, 0.32f, 0.42f}[pace] * (accent ? 1.25f : 0.9f) * (m instanceof Elk ? 0.75f : 1);
+        float force = new float[]{0, 0.16f, 0.24f, 0.32f, 0.36f}[pace] * (accent ? 1.25f : 0.9f) * (m instanceof Elk ? 0.75f : 1);
         float pitch = (pace == 4 ? 1.06f : 1) * (m instanceof Elk ? 1.15f : 1) * (0.94f + random.nextFloat() * 0.1f) * (beat % 2 == 0 ? 1 : 0.95f);
         if (water) play(m, SoundEvents.PLAYER_SWIM, force * 0.7f, pitch);
         else {
             play(m, hard ? SoundEvents.HORSE_STEP_WOOD : SoundEvents.HORSE_STEP, force, pitch);
             play(m, type.getStepSound(), force * 0.45f * type.getVolume(), type.getPitch() * pitch);
-            if (pace == 4 || pace == 3 && accent) play(m, SoundEvents.HORSE_GALLOP, pace == 4 ? accent ? 0.24f : 0.15f : 0.12f, pitch * (hard ? 1.1f : 0.92f));
+            if (pace == 4 || pace == 3 && accent) play(m, SoundEvents.HORSE_GALLOP, pace == 4 ? accent ? 0.16f : 0.1f : 0.08f, pitch * (hard ? 1.1f : 0.92f));
         }
-        if (pace >= 3) dust(m, under, pace == 4 ? 4 : 1, pace == 4, beat);
+        if (pace >= 3 && (deck != null || !level.getBlockState(pos).isAir())) dust(m, under, pace == 4 ? 4 : 1, pace == 4, beat);
     }
 
     private static void play(AbstractHorse m, SoundEvent sound, float volume, float pitch) {
@@ -110,14 +119,27 @@ public final class Gait {
             for (int i = 0; i < bits * 2; i++) level.addParticle(ParticleTypes.SPLASH, x + random.nextGaussian() * 0.3, m.getY() + 0.4, z + random.nextGaussian() * 0.3, 0, 0.1, 0);
             return;
         }
-        for (int i = 0; i < bits; i++)
-            level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, under), x + random.nextGaussian() * 0.15, m.getY() + 0.1, z + random.nextGaussian() * 0.15,
+        var engine = Minecraft.getInstance().particleEngine;
+        for (int i = 0; i < bits; i++) {
+            var bit = engine.createParticle(new BlockParticleOption(ParticleTypes.BLOCK, under), x + random.nextGaussian() * 0.15, m.getY() + 0.1, z + random.nextGaussian() * 0.15,
                     Math.sin(yaw) * 1.5 + random.nextGaussian(), 1.5 + random.nextFloat() * 1.5, -Math.cos(yaw) * 1.5 + random.nextGaussian());
+            // The game draws such bits at 0.6 of the block's brightness: in the animal's own shadow, with a shader, that is black.
+            if (bit instanceof net.minecraft.client.particle.SingleQuadParticle q && !under.is(BlockTags.LEAVES)) q.setColor(0.9f, 0.9f, 0.9f);
+        }
         if (!cloud || !under.is(BlockTags.MINEABLE_WITH_SHOVEL) || level.isRainingAt(m.blockPosition())) return;
         boolean green = under.is(Blocks.GRASS_BLOCK);
         if (green && random.nextInt(3) > 0) return;
         int colour = green ? 0x8A7A5C : under.getMapColor(level, m.blockPosition()).col;
-        level.addParticle(new DustParticleOptions(colour, 2.2f + random.nextFloat()), x, m.getY() + 0.25, z, 0, 0.02, 0);
+        // Puffs, as Matcha has made the game's own dust a single dot. Drawn along behind for a while, or at this speed they would be out of
+        // sight of their own rider in a quarter of a second.
+        for (int i = 0; i < 2; i++) {
+            var puff = engine.createParticle(ParticleTypes.POOF, x + random.nextGaussian() * 0.15, m.getY() + 0.15 + random.nextFloat() * 0.2, z + random.nextGaussian() * 0.15,
+                    (m.getX() - m.xo) * 0.75 + random.nextGaussian() * 0.04, 0.02 + random.nextFloat() * 0.03, (m.getZ() - m.zo) * 0.75 + random.nextGaussian() * 0.04);
+            if (!(puff instanceof net.minecraft.client.particle.SingleQuadParticle q)) continue;
+            float pale = 0.35f + random.nextFloat() * 0.25f;
+            q.setColor(Mth.lerp(pale, (colour >> 16 & 255) / 255f, 1), Mth.lerp(pale, (colour >> 8 & 255) / 255f, 1), Mth.lerp(pale, (colour & 255) / 255f, 1));
+            q.setLifetime(10 + random.nextInt(10));
+        }
     }
 
     /** Other riders' dust, seen from outside. Their hooves are heard as the game has them. */
@@ -125,13 +147,16 @@ public final class Gait {
         for (Player p : mc.level.players()) {
             if (p == mc.player || !(p.getVehicle() instanceof AbstractHorse m) || m.tickCount % 2 != 0 || !m.onGround()) continue;
             double dx = m.getX() - m.xo, dz = m.getZ() - m.zo;
-            if (dx * dx + dz * dz > 0.4) dust(m, mc.level.getBlockState(BlockPos.containing(m.getX(), m.getY() - 0.2, m.getZ())), 2, true, m.tickCount / 2);
+            if (dx * dx + dz * dz > 0.4) {
+                BlockState under = Deck.see(mc.level, Deck.under(m), m.getX(), m.getY() - 0.2, m.getZ(), new BlockPos.MutableBlockPos());
+                if (!under.isAir()) dust(m, under, 2, true, m.tickCount / 2);
+            }
         }
     }
 
     /** At a gallop, and after it until it has got its breath back. */
     private static void breathe(AbstractHorse m, Rider r) {
-        if (--breath > 0) return;
+        if (--breath > 0 || m.is(net.minecraft.tags.EntityTypeTags.UNDEAD)) return;
         float wind = r.wind();
         boolean running = quick > 0.5f;
         if (!running && wind > 0.6f) { breath = 5; return; }
