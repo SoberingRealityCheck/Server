@@ -79,7 +79,9 @@ enum Method {
         flavors.entrySet().stream().sorted(Map.Entry.<Flavor, Integer>comparingByValue().reversed()).limit(MOST_FLAVORS).forEach(e -> {
             int n = e.getValue();
             boolean strong = n >= 3 && e.getKey().strong;
-            int time = Math.round(seconds * (strong ? 1 : 1 + 0.5f * (n - 1)) * (signature != null ? 1.5f : 1));
+            // Matcha gives a second level half the time, and no dish of its own making more than ten minutes.
+            float lasts = seconds * e.getKey().share() * (strong ? 0.5f : 1 + 0.5f * (n - 1)) * (signature != null ? 1.5f : 1);
+            int time = Math.min(600, Math.round(lasts / 5) * 5);
             effects.add(e.getKey().give(strong ? 1 : 0, time));
             lines.add(e.getKey().label(strong ? 1 : 0, time));
         });
@@ -114,7 +116,10 @@ enum Method {
         int r = 0, g = 0, b = 0;
         for (int t : c) { r += t >> 16 & 255; g += t >> 8 & 255; b += t & 255; }
         int n = c.size();
-        return List.of(0xff000000 | r / n << 16 | g / n << 8 | b / n, 0xff000000 | c.getFirst(), 0xff000000 | c.getLast());
+        // A mix of many colors goes muddy, so it is brought up to the light of a single one.
+        float light = Math.max(1, 200f / Math.max(1, Math.max(r, Math.max(g, b)) / n));
+        r = Math.min(255, Math.round(r * light / n)); g = Math.min(255, Math.round(g * light / n)); b = Math.min(255, Math.round(b * light / n));
+        return List.of(0xff000000 | r << 16 | g << 8 | b, 0xff000000 | c.getFirst(), 0xff000000 | c.getLast());
     }
 
     private static Holder<SoundEvent> sound(Object s) {

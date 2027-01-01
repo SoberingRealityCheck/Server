@@ -7,5 +7,8 @@
   "item.elysium_kitchen.tea": "Blended Tea",
   "item.elysium_kitchen.raw_skewer": "Raw Skewer",
   "item.elysium_kitchen.snake_meat": "Snake Meat",
-  "item.elysium_kitchen.cooked_snake_meat": "Cooked Snake Meat"
+  "item.elysium_kitchen.cooked_snake_meat": "Cooked Snake Meat",
+  "tooltip.elysium_kitchen.flavor": "Flavor: %s",
+  "tooltip.elysium_kitchen.cleansing": "Cleansing",
+  "tooltip.elysium_kitchen.roast": "Cook over a fire"
 }

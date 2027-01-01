@@ -48,6 +48,14 @@ enum Flavor {
         return null;
     }
 
+    /** Matcha is sparing with healing over time (a minute from a jar) and spare hearts (three). */
+    float share() { return switch (this) { case REGENERATION, POISON, WEAKNESS -> 0.2f; case ABSORPTION -> 0.4f; case HEALTH_BOOST -> 0.6f; default -> 1; }; }
+
+    /** What it is called on an ingredient. */
+    Component title() {
+        return line(Component.translatable("tooltip.elysium_kitchen.flavor", this == CLEANSE ? Component.translatable("tooltip.elysium_kitchen.cleansing") : effect.value().getDisplayName()), color);
+    }
+
     ConsumeEffect give(int level, int seconds) {
         if (this == CLEANSE) return new RemoveStatusEffectsConsumeEffect(HolderSet.direct(HARMFUL));
         return new ApplyStatusEffectsConsumeEffect(List.of(new MobEffectInstance(effect, seconds * 20, level, false, false, true)));

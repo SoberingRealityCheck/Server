@@ -54,6 +54,13 @@ minecraft:apple:                    {kind: fruit, word: Apple, halves: 2, flavor
 minecraft:fermented_spider_eye:     {kind: fruit, word: Apple, halves: 4, flavor: regeneration, tint: "#b5572a"}    # Matcha's Baked Apple
 minecraft:sweet_berries:            {kind: fruit, word: Sweet Berry, halves: 1, flavor: health_boost}
 minecraft:magma_cream:              {kind: fruit, word: Sweet Berry, halves: 2, flavor: health_boost, tint: "#a5263a"}    # Matcha's Sweet Berry Mash
+matcha:steamed_carrots:             {kind: vegetable, word: Carrot, halves: 2, flavor: night_vision, tint: "#e8862e"}
+matcha:grilled_tomatoes:            {kind: vegetable, word: Tomato, halves: 4, flavor: strength, tint: "#c8331f"}
+matcha:grilled_melon:               {kind: fruit, word: Melon, halves: 2, flavor: fire_resistance, tint: "#d9483b"}
+minecraft:rotten_flesh:             {kind: fruit, word: Glow Berry, halves: 2, tint: "#e8a33a"}    # Matcha's Glow Berry Mash
+minecraft:golden_carrot:            {kind: vegetable, word: Golden Carrot, halves: 2, flavor: night_vision}
+minecraft:golden_apple:             {kind: fruit, word: Golden Apple, halves: 4, flavor: absorption}
+minecraft:beetroot_soup:            {kind: other, word: Milk, halves: 1, flavor: cleanse, tint: "#f4f1e8"}    # Matcha's Milk Bottle
 minecraft:glow_berries:             {kind: fruit, word: Glow Berry, halves: 1}
 minecraft:melon_slice:              {kind: fruit, word: Melon, halves: 1, flavor: fire_resistance}
 minecraft:mushroom_stew:            {kind: sweet, word: Chocolate, halves: 2, flavor: haste, tint: "#5b3318"}    # Matcha's Chocolate

@@ -264,6 +264,13 @@ ADVANCEMENTS = [
      "elysium_sentry:pet_drone", "goal", ["elysium_gear", "elysium_sentry"],
      {"drone": has("elysium_sentry:pet_drone")}),
 
+    # Loaded only once elysium_kitchen is in the pack.
+    ("trail/wild_cooking", START,
+     "Whatever's Around",
+     "Cook a stew, skewer or flatbread from what you find nearby. What you record in the Field Guide teaches you more",
+     looks_like("elysium_kitchen:stew"), "task", ["elysium_kitchen"],
+     {"dish": has([f"elysium_kitchen:{d}" for d in ("stew", "skewer", "flatbread", "trail_cake", "preserve", "tea")])}),
+
     # Through the spyglass
     ("watch/spyglass", START,
      "Argus",

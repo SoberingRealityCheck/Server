@@ -4,12 +4,15 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.Consumable;
+import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.component.UseRemainder;
 import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 import net.minecraft.world.item.consume_effects.ClearAllStatusEffectsConsumeEffect;
@@ -37,6 +40,7 @@ final class Larder {
 
     private record Entry(String kind, String word, int halves, Flavor flavor, int tint) {}
     private static final Map<String, Entry> TABLE = new HashMap<>();
+    private static final Map<String, String> NAMES = new HashMap<>();
     private static final List<String> COOKED = List.of("Cooked ", "Baked ", "Grilled ", "Steamed ", "Braised ", "Roasted ", "Charred ", "Dried ", "Fried ", "Large ");
     static MinecraftServer server;
 
@@ -49,6 +53,11 @@ final class Larder {
             }
         } catch (Exception e) {
             throw new IllegalStateException("elysium_kitchen: cannot read larder.json", e);
+        }
+        try (var in = new InputStreamReader(Larder.class.getResourceAsStream("/elysium_kitchen/names.json"), StandardCharsets.UTF_8)) {
+            for (var e : JsonParser.parseReader(in).getAsJsonObject().entrySet()) NAMES.put(e.getKey(), e.getValue().getAsString());
+        } catch (Exception e) {
+            throw new IllegalStateException("elysium_kitchen: cannot read names.json", e);
         }
     }
 
@@ -81,9 +90,18 @@ final class Larder {
         }
         if (e == null) {
             if (halves == 0) return null;
-            return new Food(key, "other", plain(stack.getHoverName().getString()), halves, flavor, flavor == null ? 0xa8713c : flavor.color);
+            return new Food(key, "other", plain(stack.getItemName()), halves, flavor, flavor == null ? 0xa8713c : flavor.color);
         }
         return new Food(key, e.kind(), e.word(), Math.max(halves, e.halves()), e.flavor() != null ? e.flavor() : flavor, e.tint());
+    }
+
+    /** The flavor of a listed ingredient, if its label doesn't name it. */
+    static Flavor untold(ItemStack stack) {
+        Entry e = stack.isEmpty() ? null : TABLE.get(key(stack));
+        if (e == null || e.flavor() == null) return null;
+        for (var line : stack.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines())
+            if (line.getContents() instanceof TranslatableContents t && t.getKey().contains("kleispack") || line.getString().contains("(")) return null;
+        return e.flavor();
     }
 
     /** As {@link #of}, but raw meat and the like count as what the campfire makes of them. */
@@ -100,7 +118,9 @@ final class Larder {
         return server.getRecipeManager().getRecipeFor(RecipeType.CAMPFIRE_COOKING, input, server.overworld()).map(r -> r.value().assemble(input));
     }
 
-    private static String plain(String name) {
+    /** Matcha's names are in its resource pack, which a server doesn't have, so names.json holds them. */
+    private static String plain(Component title) {
+        String name = title.getContents() instanceof TranslatableContents t && NAMES.containsKey(t.getKey()) ? NAMES.get(t.getKey()) : title.getString();
         for (String c : COOKED) if (name.startsWith(c)) name = name.substring(c.length());
         return name;
     }

@@ -17,7 +17,9 @@ All at the crafting table. A skewer then goes on a campfire or into a furnace or
 | Blended tea | water bottle | 2 or 3 different herbs, flowers or fruits | 4:00 | half the sum |
 
 - Hearts are the sum of what goes in, 8 at most. A dish has up to three flavors, the commonest first.
-- Two helpings of a flavor last half as long again. Three make Regeneration, Haste, Strength, Speed or Health Boost level II.
+- Two helpings of a flavor last half as long again. Three make Regeneration, Haste, Strength, Speed or Health Boost level II
+  for half the time. Ten minutes at most.
+- As in Matcha, some effects last less: Regeneration a fifth, Absorption two fifths, Health Boost three fifths of the table.
 - The name and the icon's colors come from the ingredients.
 
 ## Ingredients
@@ -40,7 +42,7 @@ so Matcha's prepared foods and later mods' foods need nothing.
 | Paintbrush petals | Luck | | | |
 | Mutton (bighorn), turkey, nopal, wild grain | hearts only | | | |
 
-Ingredients from other mods show their flavor on the label and give 10 seconds of it eaten plain.
+Ingredients from other mods give 10 seconds of their flavor eaten plain. Every listed ingredient names its flavor on the label.
 
 New here: juniper berries (5% of juniper leaves), wild grain (12% of grass where a grain-bearing grass grows; 3 make flour)
 and wild petals (shears), all in elysium_forage by genus, so they also turn up in other regions. Snakes drop meat half the
@@ -52,6 +54,7 @@ time, and goats, which drop nothing in the base game, 1 or 2 mutton.
 last half as long again. Anyone who guesses one gets it. The recipe book shows it once the player has recorded the plants and
 animals in it in the Field Guide (`lessons.json`), including everything recorded before this mod. The six ways to cook are
 taught the same way: stew and flatbread by the first record of anything, the others by an animal or plant that suits them.
+The advancement "Whatever's Around" points at all this right after the Field Guide.
 
 ## Building
 
@@ -61,4 +64,5 @@ taught the same way: stew and flatbread by the first record of anything, the oth
 - Recipes sit at `minecraft:zz_kitchen/...`: the game takes the first match in the order of ids, and the atlas mod's
   `RecipeUnlocks` gives away hidden recipes of any other namespace.
 - Matcha makes many foods out of unrelated items. Those with a model of their own are listed by model (`matcha:nopales`).
+- A server doesn't load Matcha's resource pack, so `names.json` holds the names of its foods, for dishes made with them.
 - Test: `elysium-moments/test/run.py ... --with elysium-kitchen/test/KitchenTest.java`, then `call KitchenTest cook ITEM ...`.

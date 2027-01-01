@@ -5,6 +5,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.item.crafting.CampfireCookingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -14,12 +15,17 @@ import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.item.crafting.SmokingRecipe;
 
+import java.util.List;
+
 /** A raw skewer carries the dish it will be, and the fire only takes it out. */
 final class RoastRecipe {
     static ItemStack raw(ItemStack dish) {
         ItemStack out = new ItemStack(ElysiumKitchen.RAW_SKEWER);
         out.set(ElysiumKitchen.BECOMES, ItemStackTemplate.fromNonEmptyStack(dish));
         out.set(DataComponents.ITEM_NAME, Component.literal("Raw " + dish.getHoverName().getString()));
+        // What is on it, as the finished dish has it, and that it isn't finished.
+        List<Component> lines = dish.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines();
+        out.set(DataComponents.LORE, new ItemLore(List.of(Flavor.line(Component.translatable("tooltip.elysium_kitchen.roast"), 0xaaaaaa), lines.getLast())));
         out.set(DataComponents.CUSTOM_MODEL_DATA, dish.get(DataComponents.CUSTOM_MODEL_DATA));
         return out;
     }

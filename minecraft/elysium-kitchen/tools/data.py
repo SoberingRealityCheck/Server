@@ -16,6 +16,7 @@ ID = "elysium_kitchen"
 A = RES / f"assets/{ID}"
 TITLES = {"stew": "Stew", "skewer": "Skewer", "flatbread": "Filled Flatbread", "trail_cake": "Trail Cake", "preserve": "Preserve", "tea": "Blended Tea",
           "raw_skewer": "Raw Skewer", "snake_meat": "Snake Meat", "cooked_snake_meat": "Cooked Snake Meat"}
+TOOLTIPS = {"flavor": "Flavor: %s", "cleansing": "Cleansing", "roast": "Cook over a fire"}
 VESSEL = {"stew": "minecraft:bowl", "skewer": "minecraft:stick", "flatbread": "minecraft:bread", "preserve": "minecraft:glass_bottle", "tea": "minecraft:potion",
           "trail_cake": ["minecraft:sugar", "minecraft:honey_bottle"]}
 MEAT = ["deer", "elk", "pronghorn", "rabbit", "goat", "snake", "lizard", "duck", "turkey", "cow", "pig", "boar", "chicken", "sheep", "trout", "catfish", "bass", "salmon", "cod"]
@@ -145,11 +146,14 @@ def main():
                                          "tint": e.get("tint") or main_color(art.get(k))} for k, e in larder.items()})
     dump(RES / f"{ID}/signatures.json", {k: {f: s[f] for f in ("name", "method", "words")} for k, s in signs.items()})
 
+    words = json.loads(art.zips[0].read("assets/minecraft/lang/en_us.json"))
+    dump(RES / f"{ID}/names.json", {k: v for k, v in words.items() if k.startswith(("item.kleispack.", "item.minecraft.")) and k.count(".") == 2})
+
     # Tags for the recipe book. Items that only a model tells apart can't be in one; they work all the same.
     tags = collections.defaultdict(list)
     def slug(word): return word.lower().replace(" ", "_")
     for k, e in larder.items():
-        if k.startswith("matcha:"): k = {"matcha:nopales": "minecraft:green_dye", "matcha:fried_egg": None}[k]
+        if k.startswith("matcha:"): k = {"matcha:nopales": "minecraft:green_dye"}.get(k)
         if k is None: continue
         both = [e["raw"], k] if "raw" in e else [k]
         tags["word/" + slug(e["word"])].append(k)
@@ -214,7 +218,7 @@ def main():
         recolor(art.get("naturalist:lizard_tail"), ramp).save(A / f"textures/item/{name}.png")
         dump(A / f"models/item/{name}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{ID}:item/{name}"}})
         dump(A / f"items/{name}.json", {"model": {"type": "minecraft:model", "model": f"{ID}:item/{name}"}})
-    dump(A / "lang/en_us.json", {f"item.{ID}.{k}": v for k, v in TITLES.items()})
+    dump(A / "lang/en_us.json", {**{f"item.{ID}.{k}": v for k, v in TITLES.items()}, **{f"tooltip.{ID}.{k}": v for k, v in TOOLTIPS.items()}})
     print(f"{len(larder)} ingredients, {len(METHODS)} ways to cook, {len(signs)} named dishes")
 
 

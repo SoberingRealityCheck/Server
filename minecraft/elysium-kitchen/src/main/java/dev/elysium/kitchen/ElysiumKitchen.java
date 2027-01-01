@@ -6,6 +6,8 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.item.v1.DefaultItemComponentEvents;
 import net.fabricmc.fabric.api.item.v1.FabricComponentMapBuilder;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
+import net.minecraft.advancements.predicates.entity.EntityFlagsPredicate;
+import net.minecraft.advancements.predicates.entity.EntityPredicate;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
@@ -15,6 +17,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.Consumable;
@@ -22,9 +25,12 @@ import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.consume_effects.ConsumeEffect;
 import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
+import net.minecraft.world.level.storage.loot.functions.SmeltItemFunction;
+import net.minecraft.world.level.storage.loot.predicates.LootItemEntityPropertyCondition;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 
 import java.util.ArrayList;
@@ -87,6 +93,12 @@ public final class ElysiumKitchen implements ModInitializer {
         ServerTickEvents.END_SERVER_TICK.register(Lessons::tick);
     }
 
+    /** The line that an ingredient's label lacks, or null. */
+    public static Component untold(ItemStack stack) {
+        Flavor flavor = Larder.untold(stack);
+        return flavor == null ? null : flavor.title();
+    }
+
     /** Ten seconds of its flavor for whoever eats it as it is, and the line on the label that gives it away to a cook. */
     private static void season(FabricComponentMapBuilder now, Flavor taste) {
         Consumable eaten = now.get(DataComponents.CONSUMABLE);
@@ -107,7 +119,8 @@ public final class ElysiumKitchen implements ModInitializer {
     }
 
     private static void drop(net.minecraft.world.level.storage.loot.LootTable.Builder table, ItemLike item, int least, int most) {
-        table.withPool(LootPool.lootPool().add(LootItem.lootTableItem(item).apply(SetItemCountFunction.setCount(UniformGenerator.between(least, most)))));
+        table.withPool(LootPool.lootPool().add(LootItem.lootTableItem(item).apply(SetItemCountFunction.setCount(UniformGenerator.between(least, most)))
+                .apply(SmeltItemFunction.smelted().when(LootItemEntityPropertyCondition.hasProperties(LootContext.EntityTarget.THIS, EntityPredicate.Builder.entity().flags(EntityFlagsPredicate.Builder.flags().setOnFire(true)))))));
     }
 
     private static Item item(String name, Item.Properties properties, boolean dish) {

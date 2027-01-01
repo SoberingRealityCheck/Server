@@ -274,6 +274,54 @@
     "flavor": "health_boost",
     "tint": "#a5263a"
   },
+  "matcha:steamed_carrots": {
+    "kind": "vegetable",
+    "word": "Carrot",
+    "halves": 2,
+    "flavor": "night_vision",
+    "tint": "#e8862e"
+  },
+  "matcha:grilled_tomatoes": {
+    "kind": "vegetable",
+    "word": "Tomato",
+    "halves": 4,
+    "flavor": "strength",
+    "tint": "#c8331f"
+  },
+  "matcha:grilled_melon": {
+    "kind": "fruit",
+    "word": "Melon",
+    "halves": 2,
+    "flavor": "fire_resistance",
+    "tint": "#d9483b"
+  },
+  "minecraft:rotten_flesh": {
+    "kind": "fruit",
+    "word": "Glow Berry",
+    "halves": 2,
+    "tint": "#e8a33a"
+  },
+  "minecraft:golden_carrot": {
+    "kind": "vegetable",
+    "word": "Golden Carrot",
+    "halves": 2,
+    "flavor": "night_vision",
+    "tint": "#efc861"
+  },
+  "minecraft:golden_apple": {
+    "kind": "fruit",
+    "word": "Golden Apple",
+    "halves": 4,
+    "flavor": "absorption",
+    "tint": "#f1c851"
+  },
+  "minecraft:beetroot_soup": {
+    "kind": "other",
+    "word": "Milk",
+    "halves": 1,
+    "flavor": "cleanse",
+    "tint": "#f4f1e8"
+  },
   "minecraft:glow_berries": {
     "kind": "fruit",
     "word": "Glow Berry",

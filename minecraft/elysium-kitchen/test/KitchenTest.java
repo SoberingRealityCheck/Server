@@ -73,8 +73,8 @@ public class KitchenTest {
             case "label" -> { StringBuilder out = new StringBuilder(); for (String id : ids) out.append("\n    ").append(tell(stack(id))); return out; }
             case "table" -> {                                             // opens a crafting table with the recipe book beside it
                 level.setBlock(p.blockPosition().below(), net.minecraft.world.level.block.Blocks.CRAFTING_TABLE.defaultBlockState(), 3);
-                var mc = net.minecraft.client.Minecraft.getInstance();
-                mc.execute(() -> mc.player.getRecipeBook().setOpen(net.minecraft.world.inventory.RecipeBookType.CRAFTING, true));
+                p.getRecipeBook().getBookSettings().setOpen(net.minecraft.world.inventory.RecipeBookType.CRAFTING, true);
+                p.getRecipeBook().sendInitialRecipeBook(p);
                 var at = net.minecraft.world.inventory.ContainerLevelAccess.create(level, p.blockPosition().below());
                 p.openMenu(new net.minecraft.world.SimpleMenuProvider((i, inv, who) -> new net.minecraft.world.inventory.CraftingMenu(i, inv, at), net.minecraft.network.chat.Component.literal("Crafting")));
                 return "ok";
@@ -100,6 +100,32 @@ public class KitchenTest {
                 CraftingInput grid = CraftingInput.of(3, 3, in);
                 p.getInventory().setItem(0, recipes.getRecipeFor(RecipeType.CRAFTING, grid, level).orElseThrow().value().assemble(grid));
                 return tell(p.getInventory().getItem(0));
+            }
+            case "pantry" -> {                                            // every food that isn't listed but goes into a dish by its own hearts
+                try {
+                    Class<?> larder = Class.forName("dev.elysium.kitchen.Larder");
+                    var of = larder.getDeclaredMethod("of", ItemStack.class);
+                    var table = larder.getDeclaredField("TABLE");
+                    of.setAccessible(true); table.setAccessible(true);
+                    var listed = ((java.util.Map<?, ?>) table.get(null)).keySet();
+                    var all = new java.util.TreeSet<String>();
+                    List<ItemStack> stacks = new ArrayList<>();
+                    for (Item i : BuiltInRegistries.ITEM) stacks.add(new ItemStack(i));
+                    for (var r : recipes.getRecipes()) for (var d : r.value().display())
+                        if (d.result() instanceof net.minecraft.world.item.crafting.display.SlotDisplay.ItemStackSlotDisplay s) stacks.add(s.stack().create());
+                    for (ItemStack s : stacks) {
+                        Object food = of.invoke(null, s);
+                        if (food != null && food.toString().contains("kind=other")) all.add(food.toString().replace("Food[key=", "").replace("kind=other, ", "").replaceAll(", tint.*", ""));
+                    }
+                    return ids.isEmpty() ? listed.size() + " listed; others: " + String.join("; ", all) : all.stream().filter(s -> ids.stream().anyMatch(s::contains)).toList();
+                } catch (ReflectiveOperationException e) { return e.toString(); }
+            }
+            case "learn" -> {                                             // learn SPECIES ...: writes them into the Field Guide
+                var to = (net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) p;
+                var progress = to.getAttachedOrCreate(dev.elysium.guide.ElysiumGuide.PROGRESS);
+                for (String id : ids) progress = progress.withSpecies(id, 429);
+                to.setAttached(dev.elysium.guide.ElysiumGuide.PROGRESS, progress);
+                return ids;
             }
             case "clear" -> { p.getInventory().clearContent(); return "ok"; }
             case "book" -> {                                              // which of our recipes the player's book shows

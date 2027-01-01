@@ -44,6 +44,7 @@ a Matcha title.
 | Touch Grass | Break tall grass with a hoe, then craft it with two sticks to start a fire | task | `elysium:field/trail/touch_grass` |
 | Bonfire Lit | Use Estus Ash on a lit campfire, then touch it with an empty hand to respawn there | goal | `elysium:field/trail/bonfire` |
 | Goodnight, Moon | Sleep under the open sky | task | `elysium:field/trail/under_the_stars` |
+| Whatever's Around | Cook a stew, skewer or flatbread from what you find nearby. What you record in the Field Guide teaches you more | task | `elysium:field/trail/wild_cooking` |
 | Olympian | The air is thin | task | `elysium:field/trail/thin_air` |
 | Olympian | The air is thin | task | `elysium:field/trail/thin_air_earth` |
 | Hyah! | Craft a glider from phantom membranes, leather and sticks | task | `elysium:field/flight/glider` |
