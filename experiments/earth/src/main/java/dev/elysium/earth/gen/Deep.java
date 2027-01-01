@@ -21,7 +21,7 @@ import net.minecraft.world.level.chunk.LevelChunkSection;
  */
 final class Deep {
     /** From the ground band down to well past where vanilla's world ends under a valley floor. */
-    private static final int CUBES = 16;
+    private static final int CUBES = 20;
     private static final int BESIDE = 6;
 
     static void run(ServerCubeWorld world, EarthGenerator gen, Path out, int every) throws IOException {
@@ -68,7 +68,8 @@ final class Deep {
     }
 
     private static byte[] blocks(EarthGenerator gen, int[] column) {
-        int top = (gen.lowestGround(column[0], column[1]) >> 4) - 1, low = top - CUBES + 1;
+        // From the cube of the highest ground down: an ore may show at the surface.
+        int top = IntStream.range(0, 256).map(i -> gen.surfaceY((column[0] << 4) + (i & 15), (column[1] << 4) + (i >> 4))).max().getAsInt() >> 4, low = top - CUBES + 1;
         var out = java.nio.ByteBuffer.allocate(20 + CUBES * 16384);
         out.putInt(column[0]).putInt(column[1]).putInt(column[2]).putInt(low).putInt(CUBES);
         for (int y = low; y <= top; y++) {

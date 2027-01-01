@@ -86,7 +86,8 @@ def start(a, job, name):
 
 
 def read(out):
-    raw = np.fromfile(out / "blocks.bin", ">i4").reshape(-1, 5 + 16 * 4096)
+    raw = np.fromfile(out / "blocks.bin", ">i4")
+    raw = raw.reshape(-1, 5 + int(raw[4]) * 4096)
     return {(int(r[0]), int(r[1]), int(r[2])): r for r in raw}
 
 
@@ -101,12 +102,13 @@ def compare(a):
                 continue
             x, y = old[k], new[k]
             columns += 1
+            cubes += int(x[4])
             if x[3] != y[3]:
                 sys.exit(f"{k}: the ground itself differs")
             at = np.flatnonzero(x[5:] != y[5:])
             touched += len(at) > 0
             changed.update(zip(x[5:][at].tolist(), y[5:][at].tolist()))
-        print(f"{name}: {columns} columns, {columns * 16} cubes; {sum(changed.values())} blocks differ, in {touched} columns")
+        print(f"{name}: {columns} columns, {cubes} cubes; {sum(changed.values())} blocks differ, in {touched} columns")
         for (was, now), n in changed.most_common(12):
             print(f"  {names[str(was)]} -> {names[str(now)]}: {n}")
 

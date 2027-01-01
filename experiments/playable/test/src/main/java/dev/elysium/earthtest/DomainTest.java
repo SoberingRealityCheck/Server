@@ -69,8 +69,12 @@ public class DomainTest extends GearTest {
         // The pack swaps a chest for one with loot for each player, and a click may fall just then.
         for (int n = 0; n < 3 && on(() -> player.containerMenu == player.inventoryMenu); n++) { useOn(box); ticks(5); }
         int items = on(() -> player.containerMenu == player.inventoryMenu ? -1 : (int) player.containerMenu.slots.stream().limit(27).filter(s -> s.hasItem()).count());
+        // Silver Bullion: 2 to 4 in a hoard the dead keep, none in any other chest.
+        int silver = on(() -> player.containerMenu == player.inventoryMenu ? 0 : player.containerMenu.slots.stream().limit(27).map(s -> s.getItem()).filter(i -> i.is(net.minecraft.world.item.Items.PRISMARINE_CRYSTALS)).mapToInt(i -> i.getCount()).sum());
         on(() -> { player.closeContainer(); return null; });
         run("gamemode spectator");
+        if (found.table.endsWith("/hoard")) check(found.ruin.kind() + " " + found.table + " holds its silver", silver >= 2 && silver <= 4, silver);
+        else if (silver > 0 || found.table.endsWith("/treasure")) check(found.ruin.kind() + " " + found.table + " holds no silver", silver == 0, silver);
         int[] sum = kinds.computeIfAbsent(found.ruin.kind() + ": " + found.kind + " " + found.table, k -> new int[4]);
         sum[0]++;
         if (items < 0) sum[1]++; else if (items == 0) sum[2]++; else sum[3] += items;

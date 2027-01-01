@@ -302,6 +302,22 @@ final class Underground {
         return List.of(new Vein(Blocks.EMERALD_ORE, Blocks.DEEPSLATE_EMERALD_ORE, perChunk, 3, Spread.TRIANGLE, -144, 16, Replace.ORE, false));
     }
 
+    /**
+     * Silver near mountain tops. Vanilla's band of heights, the last of {@link #ORE_VEINS}, was made for peaks some 200 blocks
+     * over their plains. Hung from the lowest ground nearby it gives broad summits little, high plains some and ranges under
+     * the height where it starts none. So land nobody had been to has this instead: about one block of silver a cube within
+     * {@link #LAYER} blocks under the ground, wherever {@link SurfaceGenerator#peak} says a mountain's top is. Over the whole
+     * map that is about as much silver as the band gave.
+     */
+    private static final List<Vein> PEAK_SILVER = List.of(new Vein(Blocks.EMERALD_ORE, Blocks.DEEPSLATE_EMERALD_ORE, 2.2, 3, Spread.UNIFORM, 0, 0, Replace.ORE, false));
+    private static final int LAYER = 150, LAYER_END = 250;
+
+    /** Tries for {@link #PEAK_SILVER} in a cube with its middle at {@code y}. */
+    private double peakSilver(int x, int z, int y, int ground) {
+        if (ground - y >= LAYER_END) return 0;
+        return PEAK_SILVER.get(0).perChunk * terrain.peak(x, z, ground) * Mth.smoothstep(Mth.clamp((LAYER_END - ground + y) / (double) (LAYER_END - LAYER), 0, 1));
+    }
+
     /** Vanilla spreads its tries over a 384-block chunk column; this is the share falling in one 16-block layer. */
     private static double share(Vein vein, int vy) {
         int y = Mth.clamp(vy, ORE_FLOOR, ORE_CEILING);
@@ -318,7 +334,11 @@ final class Underground {
      */
     private void veins(LevelChunkSection section, int cx, int cy, int cz) {
         boolean silver = !terrain.older("deep silver", (cx << 4) + 8, (cz << 4) + 8, 0);
-        for (List<Vein> pass : silver ? List.of(ROCK_VEINS, ORE_VEINS, DEEP_SILVER) : List.of(ROCK_VEINS, ORE_VEINS)) {
+        List<List<Vein>> passes = new java.util.ArrayList<>(List.of(ROCK_VEINS, ORE_VEINS));
+        if (silver) passes.add(DEEP_SILVER);
+        boolean peaks = !terrain.older("peak silver", (cx << 4) + 8, (cz << 4) + 8, 0);
+        if (peaks) passes.add(PEAK_SILVER);
+        for (List<Vein> pass : passes) {
             for (int dy = -1; dy <= 1; dy++) for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) {
                 int nx = cx + dx, ny = cy + dy, nz = cz + dz;
                 int x = (nx << 4) + 8, z = (nz << 4) + 8, ground = terrain.surfaceY(x, z);
@@ -326,9 +346,9 @@ final class Underground {
                 if ((ny << 4) > ground + 16) continue;
                 int vy = vanillaY((ny << 4) + 8, floor(x, z, ground));
                 boolean mountains = terrain.emeralds(ground);
-                RandomSource random = random(seed ^ mix(nx, ny, nz) ^ (pass == ORE_VEINS ? 0x4F5245L : pass == DEEP_SILVER ? 0x53494C564552L : 0x524F434BL));
+                RandomSource random = random(seed ^ mix(nx, ny, nz) ^ (pass == ORE_VEINS ? 0x4F5245L : pass == DEEP_SILVER ? 0x53494C564552L : pass == PEAK_SILVER ? 0x5045414BL : 0x524F434BL));
                 for (Vein vein : pass == DEEP_SILVER && mountains ? DEEP_MOUNTAIN_SILVER : pass) {
-                    double expected = vein.mountains && !mountains ? 0 : vein.perChunk * share(vein, vy);
+                    double expected = pass == PEAK_SILVER ? peakSilver(x, z, (ny << 4) + 8, ground) : vein.mountains && (peaks || !mountains) ? 0 : vein.perChunk * share(vein, vy);
                     int tries = (int) expected;
                     if (random.nextDouble() < expected - tries) tries++;
                     for (int t = 0; t < tries; t++) {
