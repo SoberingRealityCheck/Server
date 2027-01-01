@@ -16,7 +16,8 @@ The Field Guide: a book (craft: book + feather) that fills in as you play.
   Brackets mark what is being observed. A slip off the target, or lowering the glass for a moment, keeps the progress.
 - **Any creature of any mod** can be recorded, monsters too, and so can any plant block that is no region's species: crops,
   garden flowers, water weeds, corals. They are listed with the other plants or animals of the region they were first observed in, or in the chapter
-  "Elsewhere" for the sea, the End and other places without one. `unseen` in `text/creatures.yaml` names what is passed over.
+  "Everywhere" for monsters and others of no country (`Locals.everywhere`), which no region lists or counts, or "Elsewhere" for the
+  sea, the End and other places without one. `unseen` in `text/creatures.yaml` names what is passed over.
 - **World Alive's flat birds**, butterflies, cicadas, moths and geckos are particles that only the player's own game draws.
   `client/Critters.java` finds the one in the glass and tells the server, which checks that it could be there. World Alive
   has no interface for this, so it is read by name; if that fails, one warning is logged and the birds are passed over.
@@ -49,8 +50,9 @@ to the window as the map is. Everything drawn on the paper besides text is penci
 - **All records** lists every species recorded anywhere. Typing narrows it, there and in the workshop; typing on the contents starts it.
 - **A red dot** marks a species recorded since its page was last looked at (`client/Unread.java`, kept beside the pictures). The dots
   behind an animal's name are the parts of its bio, dark once learned.
-- **What is missing:** pointing at "more to find here" tells where the animals still missing live (on land, by the water, in it,
-  in caves, after dark, or in a rare scene), not which they are.
+- **What is missing:** under a chapter's list, one faint mark for each species still to find: the shape of its kind
+  (`kinds.json`), after a darker drawing of where to look (cattails for the water's edge, waves, a cave, the moon, or a far herd
+  for a rare scene; trees, grass, a cactus or rocks for an animal of one kind of ground; none for other dry land). No words, on purpose.
 - **The line under a heading or chapter** is dark as far as that part of the guide is filled in.
 - Text that does not fit is set one size smaller; a species' photograph gives way to its words.
 
