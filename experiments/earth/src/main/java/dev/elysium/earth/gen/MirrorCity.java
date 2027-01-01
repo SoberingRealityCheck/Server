@@ -51,7 +51,7 @@ final class MirrorCity extends City {
         double wide = 300 + 18 * r.nextDouble();
         reachOut(130, a -> Math.min(328, wide * Math.pow(Math.pow(Math.abs(Math.cos(a - turn)), 3) + Math.pow(1.22 * Math.abs(Math.sin(a - turn)), 3), -1 / 3.0)));
         for (int s = -1; s <= 1; s += 2) for (double d = FROM; d + 22 < Math.min(rim(turn + (s < 0 ? Math.PI : 0)) - 42, 232); d += 27) {
-            int low = 999;
+            int low = Integer.MAX_VALUE;
             for (double u = d; u <= d + 22; u += 4) for (double v = -9; v <= 9; v += 6) { double[] p = on(s * u, v); low = Math.min(low, (int) Math.round(court.ground((int) p[0], (int) p[1], eased().applyAsDouble(p[0], p[1])))); }
             basins.add(new Basin(s > 0 ? d : -d - 22, s > 0 ? d + 22 : -d, low));
         }

@@ -100,13 +100,14 @@ final class RuinView {
         };
     }
 
-    /** Easy ground. */
-    static DoubleBinaryOperator swells(Noise noise) { return (x, z) -> 5 * noise.at(x, z, 90, 5) + 1.5 * noise.at(x, z, 26, 6); }
+    /** Easy ground. -Dlift=2200 raises it, for inland kinds: a plan that only holds near the height of the sea shows at once. */
+    static final int LIFT = Integer.getInteger("lift", 0);
+    static DoubleBinaryOperator swells(Noise noise) { return (x, z) -> LIFT + 5 * noise.at(x, z, 90, 5) + 1.5 * noise.at(x, z, 26, 6); }
 
     /** Easy ground at the foot of a mesa, which rises on one side. */
     static DoubleBinaryOperator foot(Noise noise) {
         double way = 2 * Math.PI * noise.hash(1, 0, 7), off = 48 + 30 * noise.hash(2, 0, 7), high = 30 + 45 * noise.hash(3, 0, 7), steep = 8 + 9 * noise.hash(4, 0, 7);
-        return (x, z) -> 0.7 * swells(noise).applyAsDouble(x, z) + high / (1 + Math.exp((off - x * Math.cos(way) - z * Math.sin(way) + 24 * noise.at(x, z, 60, 8)) / steep));
+        return (x, z) -> 0.3 * LIFT + 0.7 * swells(noise).applyAsDouble(x, z) + high / (1 + Math.exp((off - x * Math.cos(way) - z * Math.sin(way) + 24 * noise.at(x, z, 60, 8)) / steep));
     }
 
     /** Easy ground that climbs a little to one side, as below a spring. */
