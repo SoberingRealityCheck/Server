@@ -541,7 +541,8 @@ Rebake the mask (`src/main/resources/data/elysium_atlas/nether/mask.bin.gz`) wit
 Creek water is ordinary source blocks. `CreekFlowMixin` answers `FlowingFluid.getFlow` with the downstream direction
 of the creek segment over that column (`CreekFlow`, worked out once per chunk from the creek tiles), so the surface
 draws as flowing water and entities are pushed. `CreekBoatMixin` pushes boats and `CreekItemMixin` caps dropped items
-at 1.5 blocks/s. Nothing is added to world generation. Rivers, lakes and vanilla water are unchanged.
+at 1.5 blocks/s. A boat rowed upstream loses half as much speed to the current as it otherwise would (`AGAINST`).
+Nothing is added to world generation. Rivers, lakes and vanilla water are unchanged.
 
 On a dedicated server the directions are sent per chunk (`CreekSendMixin`, 256 bytes before compression, only for chunks
 with creeks), so the client needs this jar too but no bake.
