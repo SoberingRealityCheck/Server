@@ -79,7 +79,7 @@ public final class Navigator {
         Trail.Way way;
         CompletableFuture<Trail.Way> wayAsk;
         double fromX, fromZ;
-        long planned, seen, still, backing, resting, good, saved;
+        long planned, seen, still, backing, resting, good, saved, stood;
         int tries, along;
         boolean ticket;
         record Passing(Trail.Snag snag, long until) { }
@@ -135,6 +135,8 @@ public final class Navigator {
             Mind mind = minds.computeIfAbsent(e.getKey(), k -> new Mind());
             March march = e.getValue();
             if (lead(mech, march, mind, now)) orders.setDirty();
+            // Hung from a balloon, or dropped from one. Its orders stand, and it walks on from wherever it comes down.
+            if (off(mind, now) && (march.state == March.State.WALKING || march.state == March.State.SEARCHING || march.state == March.State.BLOCKED)) march.state = March.State.LIFTED;
         }
     }
 
@@ -228,7 +230,7 @@ public final class Navigator {
             mind.resting = 0;
             fresh(mind, at, now);
         }
-        measure(mech, mind, at);
+        measure(mech, mind, at, now);
         double left = Math.hypot(stop.x() + 0.5 - at.x, stop.z() + 0.5 - at.z);
         if (left < Math.max(1.5 * mind.size, 6)) {
             march.passed();
@@ -271,12 +273,21 @@ public final class Navigator {
         return new Gait.Drive(ahead, turn, false, false, new PilotPayload(m.route.pace(), false, false, false, 0, 0, 0, new Vector3f(), 0));
     }
 
+    /** Too high for its legs, for longer than any jump takes. */
+    private static boolean off(Mind mind, long now) { return mind.stood > 0 && now - mind.stood > 40; }
+
     private static void fresh(Mind mind, Vector3d at, long now) { mind.x = at.x; mind.z = at.z; mind.still = now; }
 
     /** How long its legs are, near enough: how high the connector stands over the ground. */
-    private void measure(Mech mech, Mind mind, Vector3d at) {
-        double up = Math.clamp(at.y - level.getHeight(Heightmap.Types.OCEAN_FLOOR, (int) Math.floor(at.x), (int) Math.floor(at.z)), 1.5, 24);
-        mind.size = mind.size == 0 ? up : mind.size + 0.02 * (up - mind.size);
+    private void measure(Mech mech, Mind mind, Vector3d at, long now) {
+        BlockPos.MutableBlockPos below = BlockPos.containing(at.x, at.y, at.z).mutable();
+        for (int n = 0; n < 64 && !level.getBlockState(below).blocksMotion(); n++) below.move(0, -1, 0);
+        double up = Math.max(at.y - below.getY() - 1, 1.5);
+        // Higher than any legs of its own would put it, it is being carried. Were the legs misjudged, that mends itself in a while.
+        boolean carried = mind.size > 0 && up > 1.7 * mind.size + 2;
+        if (!carried) mind.stood = now;
+        up = Math.min(up, 24);
+        mind.size = mind.size == 0 ? up : mind.size + (!carried ? 0.02 : up < 24 ? 0.001 : 0) * (up - mind.size);
         // The box is square with the world, so a hull at an angle fills more of it than it is wide.
         var box = mech.body.boundingBox();
         double a = (box.maxX() - box.minX()) / 2, b = (box.maxZ() - box.minZ()) / 2;

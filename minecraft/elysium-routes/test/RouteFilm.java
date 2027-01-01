@@ -47,6 +47,11 @@ public final class RouteFilm implements ClientModInitializer {
         s.mouseMoved(x, y); s.mouseClicked(e, false); s.mouseReleased(e);
     }
     /** What Ctrl+Z does. */
+    /** Where the game itself believes the mouse to be. */
+    static void point(Minecraft mc, double x, double y) {
+        try { for (String n : new String[]{"xpos", "ypos"}) { var f = net.minecraft.client.MouseHandler.class.getDeclaredField(n); f.setAccessible(true); f.setDouble(mc.mouseHandler, (n.equals("xpos") ? x : y) * mc.getWindow().getGuiScale()); } } catch (ReflectiveOperationException e) { throw new RuntimeException(e); }
+        mc.gui.screen().mouseMoved(x, y);
+    }
     void back(Minecraft mc) { RouteScreen.undoes(mc.gui.screen()); }
     Piece piece(Minecraft mc) { return mc.level.getBlockEntity(table) instanceof WarTableEntity e && !e.pieces().isEmpty() ? e.pieces().getFirst() : null; }
 
@@ -86,6 +91,8 @@ public final class RouteFilm implements ClientModInitializer {
         if (t == 230) { say("at " + home + " sees " + piece(mc)); check("the table sees the mech", piece(mc) != null, mc.level.getBlockState(table)); shot(mc, "1-table"); }
         if (t == 235) mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(table), Direction.UP, table, false));
         if (t == 280) { check("it opens", mc.gui.screen() instanceof RouteScreen, mc.gui.screen()); shot(mc, "2-open"); }
+        if (t == 270 && mc.gui.screen() instanceof RouteScreen s) point(mc, s.worldXToScreenX(home.getX() + 90), s.worldZToScreenY(home.getZ() + 60));
+        if (t == 281 && mc.gui.screen() instanceof RouteScreen s) point(mc, 0, 0);
         if (mc.gui.screen() instanceof RouteScreen s) {
             double px = s.getPixelsPerBlock(), cx = s.worldXToScreenX(home.getX()), cy = s.worldZToScreenY(home.getZ());
             if (t == 282) mouse(mc, cx + 45 * px, cy + 40 * px, 0);
@@ -117,6 +124,27 @@ public final class RouteFilm implements ClientModInitializer {
         if (t == 5052) mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(table), Direction.UP, table, false));
         if (t == 5060) { check("it opens again", mc.gui.screen() instanceof RouteScreen, mc.gui.screen()); cmd(server, String.format("setblock %d %d %d air", table.getX(), table.getY(), table.getZ())); }
         if (t == 5075) check("it is put away with its table", mc.gui.screen() == null, mc.gui.screen());
-        if (t == 5080) { say("RESULT " + (good ? "PASS" : "FAIL")); mc.stop(); }
+        if (t == 5076) mc.gui.setScreen(new SignSheet());
+        if (t == 5080) { shot(mc, "7-signs"); mc.gui.setScreen(null); }
+        // A table with nothing to send anywhere.
+        if (t == 5085) server.execute(() -> { server.overworld().setBlock(table, ElysiumRoutes.TABLE.defaultBlockState(), 3); for (var s : dev.ryanhcode.sable.api.sublevel.SubLevelContainer.getContainer(server.overworld()).getAllSubLevels()) { BlockPos core = s.getPlot().getCenterBlock(); server.overworld().setBlock(core, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3); } });
+        if (t == 5150) mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(table), Direction.UP, table, false));
+        if (t == 5190) { check("an empty table opens", mc.gui.screen() instanceof RouteScreen, mc.gui.screen()); shot(mc, "8-nobody"); }
+        if (t == 5194) { say("RESULT " + (good ? "PASS" : "FAIL")); mc.stop(); }
+    }
+}
+
+/** Every sign there is, in both hands. */
+final class SignSheet extends net.minecraft.client.gui.screens.Screen {
+    SignSheet() { super(net.minecraft.network.chat.Component.empty()); }
+    @Override public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor g, int mouseX, int mouseY, float partial) {
+        g.fill(0, 0, width, height / 2, 0xFFD9BE8C);
+        g.fill(0, height / 2, width, height, 0xFF20506A);
+        int n = 0;
+        for (March.State s : March.State.values()) {
+            int x = 30 + n % 9 * 42, y = 30 + n / 9 * 40;
+            for (int k = 0; k < 2; k++) { dev.elysium.routes.client.Signs.of(g, s, k == 1, x, y + k * height / 2); g.text(font, s.name().toLowerCase().substring(0, Math.min(7, s.name().length())), x - 16, y + 4 + k * height / 2, 0xFF000000, false); }
+            n++;
+        }
     }
 }

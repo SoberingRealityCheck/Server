@@ -42,28 +42,4 @@ put(f"data/{ID}/advancement/recipes/sky_table.json", {"fabric:load_conditions": 
 put(f"data/{ID}/loot_table/blocks/sky_table.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{ID}:sky_table"}], "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
 put(f"data/{ID}/engineering/routes.json", {"mechs": [f"{ID}:war_table"], "airships": [f"{ID}:sky_table"]})
 put("data/minecraft/tags/block/mineable/axe.json", {"replace": False, "values": [f"{ID}:war_table", f"{ID}:sky_table"]})
-put(f"assets/{ID}/lang/en_us.json", {
-    f"block.{ID}.war_table": "War Table",
-    f"gui.{ID}.mech": "%s-legged mech", f"gui.{ID}.far_mech": "Distant mech",
-    f"gui.{ID}.march": "March", f"gui.{ID}.march.on": "Halt", f"gui.{ID}.patrol": "Patrol: off", f"gui.{ID}.patrol.on": "Patrol: round and round",
-    f"gui.{ID}.pace": "Pace: gear %s", f"gui.{ID}.clear": "Rub out the route (Ctrl+Z brings it back)", f"gui.{ID}.clear.on": "Rub out the route (Ctrl+Z brings it back)", f"gui.{ID}.next": "Next mech", f"gui.{ID}.next.on": "Next mech",
-    f"gui.{ID}.nobody": "No mech is standing within 128 blocks",
-    f"gui.{ID}.draw": "%s: click the map to draw its route",
-    f"gui.{ID}.state.halted": "%1$s: halted, %4$s to go", f"gui.{ID}.state.walking": "%1$s: on its way to stop %2$s of %3$s, %4$s to go",
-    f"gui.{ID}.state.searching": "%1$s: looking for a way to stop %2$s of %3$s", f"gui.{ID}.state.blocked": "%1$s: found no way to stop %2$s of %3$s, will try again",
-    f"gui.{ID}.state.arrived": "%1$s: arrived", f"gui.{ID}.state.piloted": "%1$s: its pilot has the controls, %4$s to go",
-    f"gui.{ID}.state.parked": "%1$s: parked, raise its hull to go on", f"gui.{ID}.state.waiting": "%1$s: out of sight, %4$s to go",
-    f"block.{ID}.sky_table": "Sky Table", f"gui.{ID}.ship": "Airship",
-    f"gui.{ID}.sky.march": "Set off", f"gui.{ID}.sky.march.on": "Hold where it is", f"gui.{ID}.sky.patrol": "Patrol: off", f"gui.{ID}.sky.patrol.on": "Patrol: round and round",
-    f"gui.{ID}.sky.pace": "Pace: %s of 5", f"gui.{ID}.sky.clear": "Clear the route (Ctrl+Z brings it back)", f"gui.{ID}.sky.clear.on": "Clear the route (Ctrl+Z brings it back)", f"gui.{ID}.sky.next": "Next airship", f"gui.{ID}.sky.next.on": "Next airship",
-    f"gui.{ID}.sky.nobody": "No airship with a lever or a wheel within 128 blocks", f"gui.{ID}.sky.draw": "%s: click where it should go", f"gui.{ID}.sky.over": "%s over the land",
-    f"gui.{ID}.state.learning": "%1$s: trying out its levers, to learn what they do", f"gui.{ID}.state.climbing": "%1$s: climbing, then on to stop %2$s of %3$s",
-    f"gui.{ID}.sky.land": "At the last stop: hover", f"gui.{ID}.sky.land.on": "At the last stop: land",
-    f"gui.{ID}.sky.view": "Relief view", f"gui.{ID}.sky.view.on": "Map view", f"gui.{ID}.sky.lift": "Drag up or down to set its height, right-click to take it out", f"gui.{ID}.sky.move": "Drag to move it, right-click to take it out",
-    f"gui.{ID}.elsewhere": "The map of another dimension: no route can be drawn here",
-    f"gui.{ID}.sky.stop": "Drag to move it, turn the wheel to lift it, right-click to take it out",
-    f"gui.{ID}.state.sky.blocked": "%1$s: gets no further. No power, too heavy, or caught on something?", f"gui.{ID}.state.sky.arrived": "%1$s: hovering at its last stop",
-    f"gui.{ID}.state.landing": "%1$s: coming down at its last stop", f"gui.{ID}.state.landed": "%1$s: landed", f"gui.{ID}.state.no_ground": "%1$s: no flat, dry ground below, so it hovers at its last stop",
-    f"gui.{ID}.state.drifting": "%1$s: can't stop, something aboard keeps pushing it, so it circles",
-    f"gui.{ID}.state.no_helm": "%1$s: no lever or wheel aboard both pushes and turns it",
-    f"gui.{ID}.state.lost": "%1$s: not where it was last seen. Taken apart? Clear its route to forget it", f"gui.{ID}.stop": "Drag to move it, right-click to take it out"})
+put(f"assets/{ID}/lang/en_us.json", {f"block.{ID}.war_table": "War Table", f"block.{ID}.sky_table": "Sky Table"})

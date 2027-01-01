@@ -4,10 +4,8 @@ import folk.sisby.antique_atlas.gui.BookmarkButton;
 import folk.sisby.antique_atlas.gui.TextBookmarkButton;
 import folk.sisby.antique_atlas.util.DrawUtil;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -17,6 +15,7 @@ import net.minecraft.resources.Identifier;
  */
 public final class Frames {
     private static final Identifier PLANKS = block("dark_oak_planks"), POST = block("stripped_dark_oak_log"), IRON = block("iron_block"), COPPER = block("weathered_copper"), BARE = block("exposed_copper"), SLATE = block("polished_deepslate"), GEM = block("amethyst_block");
+    static final int PAPER = 0xFFEAD1A4;
     private static final int EDGE = 0xFF17100B, WORN = 0xFF8C8780, VERDIGRIS = 0xFF12211F;
     /** How far a table reaches beyond the page of the book: to the sides, above and below. */
     private static final int SIDE = 6, TOP = 2, FOOT = 5;
@@ -59,7 +58,10 @@ public final class Frames {
     }
 
     private static void table(GuiGraphicsExtractor g, int x0, int y0, int x1, int y1, int ax, int ay, int bx, int by) {
-        sunk(g, ax, ay, bx, by, 0x1E1208, 4);
+        // Only the shade of the rim on the paper.
+        g.fill(ax, ay, bx, ay + 1, 0x50200F04);
+        g.fill(ax, ay + 1, bx, ay + 2, 0x24200F04);
+        g.fill(ax, ay + 2, ax + 1, by, 0x30200F04);
         tile(g, PLANKS, x0, y0, x1, ay, -1);
         tile(g, PLANKS, x0, by, x1, y1, -1);
         tile(g, POST, x0, ay, ax, by, 0xFFE0D0C4);
@@ -134,27 +136,6 @@ public final class Frames {
         g.fill(x0 + 1, y0, x1 + 1, y1, 0x40E8FFF4);
         g.fill(x0 - 3, (y0 + y1) / 2, x0 - 2, (y0 + y1) / 2 + 1, 0xFF12211F);
         g.fill(x0 + 4, (y0 + y1) / 2, x0 + 5, (y0 + y1) / 2 + 1, 0xFF12211F);
-    }
-
-    /** One line of writing at the foot of the page: a strip of paper, or a small dark window. */
-    static void say(GuiGraphicsExtractor g, Font font, boolean sky, Component words, int mid, int y, int most) {
-        int wide = font.width(words);
-        float scale = Math.min(1, most / (float) wide);
-        g.pose().pushMatrix();
-        g.pose().translate(mid, y + 4);
-        g.pose().scale(scale, scale);
-        int x0 = -wide / 2, x1 = x0 + wide;
-        if (sky) {
-            g.fill(x0 - 5, -8, x1 + 5, 8, VERDIGRIS);
-            tile(g, COPPER, x0 - 4, -7, x1 + 4, 7, -1);
-            g.fill(x0 - 3, -6, x1 + 3, 6, 0xFF0A1012);
-            g.fill(x0 - 2, -5, x1 + 2, 5, 0xFF000000 | Glow.DARK);
-        } else {
-            g.fill(x0 - 4, -7, x1 + 4, 8, 0xFF7A4E26);
-            g.fill(x0 - 3, -6, x1 + 3, 7, 0xF2EBD4A4);
-        }
-        g.text(font, words, x0, -4, sky ? 0xFF000000 | Glow.LIGHT : 0xFF4A2A18, false);
-        g.pose().popMatrix();
     }
 
     // ---- the atlas's own buttons, while a table's screen is open

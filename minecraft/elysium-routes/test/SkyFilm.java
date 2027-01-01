@@ -176,7 +176,7 @@ public final class SkyFilm implements ClientModInitializer {
                 check("the wheel lifts a stop", piece(mc).route().stops().get(1).height() == high + 20, piece(mc).route());
                 high = piece(mc).route().stops().get(2).height();
                 // The last stop is at the strip's far end.
-                double x = s.bookX() + s.mapWidth() + 17 - 6, y = s.bookY() + s.mapHeight() + 11 - 30;
+                double x = s.bookX() + s.mapWidth() + 17 - 6, y = s.bookY() + s.mapHeight() + 11 - 16;
                 s.mouseMoved(x, y); s.mouseClicked(at(x, y, 0), false); for (int k = 1; k <= 8; k++) s.mouseDragged(at(x, y + k, 0), 0, 1); s.mouseReleased(at(x, y + 8, 0)); s.mouseMoved(x, y + 8);
             }
             if (t == 305) { int l = piece(mc).route().stops().get(2).height(); check("dragging in the strip lowers one", l < high, high + " to " + l); shot(mc, "3-route"); tab(mc, 6 - 1); s.mouseMoved(0, 0); }

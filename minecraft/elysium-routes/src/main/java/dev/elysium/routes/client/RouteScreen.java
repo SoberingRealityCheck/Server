@@ -31,6 +31,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import org.lwjgl.glfw.GLFW;
 
 /**
@@ -171,6 +172,19 @@ public final class RouteScreen extends AtlasScreen {
         Frames.around(g, sky, getGuiX(), getGuiY(), bookWidth, bookHeight, going());
     }
 
+    /** The bare paper, under the map. */
+    public void sheet(GuiGraphicsExtractor g) { g.fill(getGuiX() + 4, getGuiY() + 4, getGuiX() + bookWidth - 4, getGuiY() + bookHeight - 4, Frames.PAPER); }
+    /** A map that lies on a table was carried there folded in three. Glass has no folds. */
+    public void folds(GuiGraphicsExtractor g) {
+        if (sky) return;
+        int y0 = getGuiY() + 4, y1 = getGuiY() + bookHeight - 4;
+        for (int k = 1; k < 3; k++) {
+            int x = getGuiX() + bookWidth * k / 3;
+            g.fill(x, y0, x + 1, y1, 0x1A3A2010);
+            g.fill(x + 1, y0, x + 2, y1, 0x24FFF6DC);
+        }
+    }
+
     private void drawRelief(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         int x0 = getGuiX() + AtlasRenderer.MAP_BORDER_WIDTH, y0 = getGuiY() + AtlasRenderer.MAP_BORDER_HEIGHT, x1 = x0 + mapWidth, y1 = y0 + mapHeight;
         Piece mine = piece();
@@ -186,6 +200,11 @@ public final class RouteScreen extends AtlasScreen {
         Glow.end(g);
         if (mine != null) heights(g, r, over);
         Glow.whole(g);
+    }
+
+    /** The name somebody has given a craft, when the mouse is on it. */
+    private void named(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+        for (Piece p : pieces()) if (!p.name().isBlank()) { double[] at = seen(p.x(), p.y(), p.z()); if (Math.hypot(at[0] - mouseX, at[1] - mouseY) < NEAR) { g.setTooltipForNextFrame(font, Component.literal(p.name()), mouseX, mouseY); return; } }
     }
 
     /** The atlas's own markers, those its reader sees there too, stuck into the land like pins. */
@@ -238,7 +257,7 @@ public final class RouteScreen extends AtlasScreen {
             Route.Stop s = stops.get(n);
             double[] here = seen(s);
             String say = "Y " + high(s);
-            if (n == hot) { float land = land(s.x(), s.z()); if (!Float.isNaN(land)) say += "  (" + Component.translatable("gui.elysium_routes.sky.over", high(s) - Math.round(land)).getString() + ")"; }
+            if (n == hot) { float land = land(s.x(), s.z()); if (!Float.isNaN(land)) say += "  +" + Math.max(0, high(s) - Math.round(land)); }
             double size = n == hot ? 1 : 0.75, x = here[0] + 7, y = here[1] - 3, wide = font.width(say) * size, tall = 9 * size;
             if (x + wide > getGuiX() + bookWidth - AtlasRenderer.MAP_BORDER_WIDTH) x = here[0] - 7 - wide;
             boolean free = true;
@@ -378,12 +397,6 @@ public final class RouteScreen extends AtlasScreen {
         setMapPosition(p.x(), p.z());
     }
 
-    static Component title(Piece p) {
-        return !p.name().isBlank() ? Component.literal(p.name()) : p.legs() == 0 ? Component.translatable("gui.elysium_routes.far_mech") : p.legs() == Piece.SHIP ? Component.translatable("gui.elysium_routes.ship") : Component.translatable("gui.elysium_routes.mech", p.legs());
-    }
-
-    /** The sky table's own words where it has them. */
-    private String word(String key) { return "gui.elysium_routes." + (sky ? "sky." : "") + key; }
     /** Always in kilometres, a block being a metre, with as many figures as the atlas's ruler gives them. */
     static Component km(double blocks) {
         double km = blocks / 1000;
@@ -407,6 +420,8 @@ public final class RouteScreen extends AtlasScreen {
             g.fill(getGuiX(), getGuiY(), getGuiX() + bookWidth, getGuiY() + bookHeight, 0x641C4A44);
         }
         if (!here()) { g.pose().popMatrix(); return; }
+        int left = getGuiX() + AtlasRenderer.MAP_BORDER_WIDTH, top = getGuiY() + AtlasRenderer.MAP_BORDER_HEIGHT;
+        if (sky) Glow.cut(g, left, top, left + mapWidth, top + mapHeight);
         for (Piece p : pieces()) if (p != mine) route(g, p, p.route(), 0.4f);
         if (mine != null) route(g, mine, route(), 1);
         for (Piece p : pieces()) {
@@ -420,6 +435,7 @@ public final class RouteScreen extends AtlasScreen {
             g.item(new ItemStack(ElysiumWalkers.CONNECTOR), -8, -8);
             g.pose().popMatrix();
         }
+        if (sky) Glow.whole(g);
         if (sky && mine != null) side.draw(g, mine);
         g.pose().popMatrix();
     }
@@ -491,21 +507,66 @@ public final class RouteScreen extends AtlasScreen {
         super.extractRenderState(g, flat || !over ? mouseX : -100, flat || !over ? mouseY : -100, partial);
         isMouseOverMap = over;
         if (!framed) frame(g);
-        Component say;
-        if (p == null) say = Component.translatable(word("nobody"));
-        else if (route().stops().isEmpty()) say = Component.translatable(word("draw"), title(p));
-        else {
-            Route r = route();
-            int next = Math.min(p.next(), r.stops().size() - 1);
-            double left = Math.hypot(r.stops().get(next).x() - p.x(), r.stops().get(next).z() - p.z());
-            for (int n = next + 1; n < r.stops().size(); n++) left += Math.hypot(r.stops().get(n).x() - r.stops().get(n - 1).x(), r.stops().get(n).z() - r.stops().get(n - 1).z());
-            say = Component.translatable("gui.elysium_routes.state." + (sky && (p.doing() == March.State.ARRIVED || p.doing() == March.State.BLOCKED) ? "sky." : "") + p.doing().name().toLowerCase(java.util.Locale.ROOT), title(p), next + 1, r.stops().size(), km(left));
+        if (markerModal.getParent() == null) signs(g, p, over);
+    }
+
+    /** What a line of writing would say: signs by the craft, how far it has to go, and, before there is a route, the stroke that a click would draw. */
+    private void signs(GuiGraphicsExtractor g, Piece p, boolean over) {
+        int x0 = getGuiX() + AtlasRenderer.MAP_BORDER_WIDTH, y0 = getGuiY() + AtlasRenderer.MAP_BORDER_HEIGHT, x1 = x0 + mapWidth, y1 = y0 + mapHeight, mid = (x0 + x1) / 2, half = (y0 + y1) / 2, mx = (int) getMouseX(), my = (int) getMouseY();
+        if (!here()) { ghost(g, new ItemStack(Items.COMPASS), mid, half); return; }
+        if (over && !holding()) named(g, mx, my);
+        if (p == null) { ghost(g, new ItemStack(sky ? Items.LEVER : ElysiumWalkers.CONNECTOR), mid, half); return; }
+        List<Route.Stop> stops = route().stops();
+        double[] at = seen(p.x(), p.y(), p.z());
+        if (stops.isEmpty()) {
+            if (!over || !state.is(NORMAL) || Math.hypot(at[0] - mx, at[1] - my) < NEAR) return;
+            Glow.cut(g, x0, y0, x1, y1);
+            if (sky) { Glow.dashes(g, at[0], at[1], mx, my, 1.2, Glow.LIGHT, 0.65f); Glow.mark(g, mx, my, 4, true, 0.65f); }
+            else {
+                Charcoal.stroke(g, at[0], at[1], mx, my, 2.4, Charcoal.RED, 0.65f, 7);
+                Charcoal.stroke(g, mx - 4, my - 4, mx + 4, my + 4, 2.6, Charcoal.RED, 0.65f, 1);
+                Charcoal.stroke(g, mx + 4, my - 4, mx - 4, my + 4, 2.6, Charcoal.RED, 0.65f, 2);
+            }
+            Glow.whole(g);
+            return;
         }
-        if (!here()) say = Component.translatable("gui.elysium_routes.elsewhere");
-        else if (p != null && !holding() && over) {
-            if (flat ? over(mouseX, mouseY) >= 0 : reliefOver(mouseX, mouseY) >= 0) say = Component.translatable(flat ? word("stop") : word(onFoot ? "move" : "lift"));
+        if (sky && !relief()) y1 = side.foot() - Side.TALL - 2;
+        int next = Math.min(p.next(), stops.size() - 1);
+        Route.Stop to = stops.get(next), last = stops.getLast();
+        if (sky && route().land() && !route().patrol()) {
+            double[] end = seen(last);
+            if (end[0] > x0 + 8 && end[0] < x1 && end[1] > y0 + 12 && end[1] < y1) Signs.landing(g, (int) end[0], (int) end[1] - 7);
         }
-        Frames.say(g, font, sky, say, getGuiX() + bookWidth / 2, getGuiY() + bookHeight - AtlasRenderer.MAP_BORDER_HEIGHT - 14, mapWidth - 16);
+        // Off the page, they stand at its edge on that side.
+        int x = (int) Math.clamp(at[0], x0 + 20, x1 - 20), y = (int) Math.clamp(at[1], y0 + 24, y1 - 22);
+        if (p.doing() == March.State.BLOCKED && Math.hypot(at[0] - x, at[1] - y) < 1) {
+            // A bar across the way it can't go.
+            double[] goal = seen(to);
+            double dx = goal[0] - at[0], dy = goal[1] - at[1], l = Math.max(1, Math.hypot(dx, dy)), bx = at[0] + dx / l * 13, by = at[1] + dy / l * 13;
+            dx *= 6 / l;
+            dy *= 6 / l;
+            if (sky) Glow.line(g, bx - dy, by + dx, bx + dy, by - dx, 2, Glow.LIGHT, 1); else Charcoal.stroke(g, bx - dy, by + dx, bx + dy, by - dx, 3.4, Charcoal.RED, 1, 5);
+        }
+        Signs.of(g, p.doing(), sky, x, y - 11);
+        if (p.done()) return;
+        double left = Math.hypot(to.x() - p.x(), to.z() - p.z());
+        for (int n = next + 1; n < stops.size(); n++) left += Math.hypot(stops.get(n).x() - stops.get(n - 1).x(), stops.get(n).z() - stops.get(n - 1).z());
+        Component far = km(left);
+        int wide = font.width(far);
+        g.pose().pushMatrix();
+        g.pose().translate(x, y + 11);
+        g.pose().scale(0.75f, 0.75f);
+        g.fill(-wide / 2 - 2, -1, wide - wide / 2 + 1, 9, sky ? 0xB0000000 | Glow.DARK : 0xB0EBD4A4);
+        g.text(font, far, -wide / 2, 0, 0xFF000000 | (sky ? Glow.LIGHT : Charcoal.RED), false);
+        g.pose().popMatrix();
+    }
+    /** What is missing here. */
+    private void ghost(GuiGraphicsExtractor g, ItemStack what, int x, int y) {
+        g.pose().pushMatrix();
+        g.pose().translate(x, y);
+        g.item(what, -8, -8);
+        g.pose().popMatrix();
+        Signs.of(g, March.State.LOST, sky, x, y - 11);
     }
 
     // ---- hands on the map
@@ -643,7 +704,7 @@ public final class RouteScreen extends AtlasScreen {
 
         private int left() { return getGuiX() + AtlasRenderer.MAP_BORDER_WIDTH + 6; }
         private int wide() { return bookWidth - 2 * AtlasRenderer.MAP_BORDER_WIDTH - 12; }
-        private int foot() { return getGuiY() + bookHeight - AtlasRenderer.MAP_BORDER_HEIGHT - 22; }
+        private int foot() { return getGuiY() + bookHeight - AtlasRenderer.MAP_BORDER_HEIGHT - 8; }
         boolean inside(double x, double y) { return !route().stops().isEmpty() && x >= left() && x <= left() + wide() && y >= foot() - TALL && y <= foot(); }
 
         /** Where each stop comes along the strip, from 0 to 1; the ship stands at the start, behind the stop it makes for. */
@@ -719,7 +780,7 @@ public final class RouteScreen extends AtlasScreen {
                 if (n != on) continue;
                 String say = "Y " + high(stops.get(n));
                 float under = RouteScreen.this.land(stops.get(n).x(), stops.get(n).z());
-                if (!Float.isNaN(under)) say += "  (" + Component.translatable("gui.elysium_routes.sky.over", high(stops.get(n)) - Math.round(under)).getString() + ")";
+                if (!Float.isNaN(under)) say += "  +" + Math.max(0, high(stops.get(n)) - Math.round(under));
                 int tx = (int) Math.clamp(x - font.width(say) / 2.0, x0, x1 - font.width(say));
                 g.fill(tx - 2, y0 - 11, tx + font.width(say) + 2, y0 - 1, 0xD0000000 | Glow.DARK);
                 g.text(font, say, tx, y0 - 10, 0xFF000000 | Glow.LIGHT, false);
@@ -743,6 +804,9 @@ public final class RouteScreen extends AtlasScreen {
 
     // ---- the tabs along the top
 
+    /** The middle of what the tabs leave free, for the name of the place. */
+    public int headX() { return getGuiX() + (24 + tabs.size() * (BookmarkButton.HEIGHT + 2) + bookWidth - 8) / 2; }
+
     private void tab(String name, String icon, int tint, Consumer<Tab> does) {
         Tab t = new Tab(name, icon == null ? null : Identifier.parse(icon), tint);
         t.addListener(b -> does.accept(t));
@@ -760,7 +824,6 @@ public final class RouteScreen extends AtlasScreen {
             Route r = route();
             boolean on = name.equals("march") && going() || name.equals("patrol") && r.patrol() || name.equals("land") && r.land() || name.equals("view") && relief();
             setSelected(on);
-            setTitle(name.equals("pace") ? Component.translatable(word("pace"), r.pace()) : Component.translatable(word(name + (on ? ".on" : ""))));
             setClipped(name.equals("next") && pieces().size() < 2);
         }
         @Override public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partial) {

@@ -25,13 +25,14 @@ public final class Course implements ModInitializer {
             new Case("aboard", 4, 1400, 60, new int[][]{{20, 60}}),
             new Case("back", 4, 1200, 90, new int[][]{{0, -60}}),
             new Case("gone", 4, 1600, 120, new int[][]{{0, 90}}), // taken apart on the way
+            new Case("lifted", 4, 2200, 120, new int[][]{{0, 90}}), // something carries it up for a while
             new Case("base", 6, 1900, 240, new int[][]{{0, 90}, {70, 150}}))
             .filter(c -> c.name.matches(System.getProperty("trial.only", ".*"))).toList();
     static final int SAVE = Integer.getInteger("trial.save", 0);
     final Map<Case, UUID> mechs = new LinkedHashMap<>();
     final Map<Case, String> ends = new LinkedHashMap<>();
     final Map<Case, double[]> low = new HashMap<>();
-    int tick; boolean good = true; long busy, most, sum;
+    int tick; boolean good = true, lifted; long busy, most, sum;
 
     static void say(String s) { System.out.println("[trial] " + s); }
     @Override public void onInitialize() {
@@ -127,6 +128,11 @@ public final class Course implements ModInitializer {
                 if (tick == 260) for (ServerSubLevel s : all.getAllSubLevels()) { BlockPos k = s.getPlot().getCenterBlock(); if (k != null && w.getBlockEntity(k) instanceof ConnectorEntity e && e.name().equals(mechs.get(c))) { say("gone: " + Trial.use(w, k)); break; } }
                 if (state == March.State.LOST || tick > 85 + c.seconds * 20) { ends.put(c, state + ""); good &= state == March.State.LOST; say((state == March.State.LOST ? "ok   " : "FAIL ") + "gone    " + state + " after " + tick / 20 + " s"); }
                 continue;
+            }
+            if (c.name.equals("lifted")) {
+                if (tick > 260 && tick < 420) for (ServerSubLevel s : all.getAllSubLevels()) { BlockPos k = s.getPlot().getCenterBlock(); if (k != null && w.getBlockEntity(k) instanceof ConnectorEntity e && e.name().equals(mechs.get(c))) { var hand = dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle.of(s); hand.addLinearAndAngularVelocity(new org.joml.Vector3d(0, (tick < 340 ? 8 : -6) - hand.getLinearVelocity(new org.joml.Vector3d()).y, 0), new org.joml.Vector3d()); } }
+                if (state == March.State.LIFTED) lifted = true;
+                if (state == March.State.ARRIVED) { good &= lifted; say((lifted ? "ok   " : "FAIL ") + "lifted  the table said that its feet were off the ground: " + lifted); }
             }
             int[] last = c.stops[c.stops.length - 1];
             if (state == March.State.ARRIVED || tick > 85 + c.seconds * 20) {
