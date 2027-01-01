@@ -42,6 +42,7 @@ public final class Locals {
             "minecraft:skeleton_horse", "minecraft:zombie_horse", "minecraft:sniffer", "friendsandfoes:moobloom", "wilderwild:moobloom", "friendsandfoes:mauler");
 
     static void load() {
+        shapes();
         Path file = FabricLoader.getInstance().getModContainer("elysium_fauna").flatMap(m -> m.findPath("data/elysium_fauna/forms.json")).orElse(null);
         if (file == null) return;
         try (Reader in = Files.newBufferedReader(file)) {
@@ -102,19 +103,38 @@ public final class Locals {
     private static final Set<String> SHORE = new HashSet<>(), SCENE = new HashSet<>();
     private static final Set<String> DARK = Set.of("naturalist:firefly", "wilderwild:firefly");
 
-    /** The kinds of place to look in, in the order the guide names them. */
-    public static final List<String> PLACES = List.of("land", "shore", "water", "dark", "cave", "scene");
+    /** The drawing of each creature's kind (kinds.json); one not in it gets a paw print. */
+    private static final Map<String, String> SHAPES = new HashMap<>();
 
-    /** Where to look for a chapter's animal: one of {@link #PLACES}. */
+    private static void shapes() {
+        try (var in = new java.io.InputStreamReader(Locals.class.getResourceAsStream("/elysium_guide/kinds.json"), java.nio.charset.StandardCharsets.UTF_8)) {
+            JsonParser.parseReader(in).getAsJsonObject().asMap().forEach((kind, all) -> {
+                if (!Study.ICONS.contains(kind)) throw new IllegalStateException("no drawing of " + kind);
+                all.getAsJsonArray().forEach(e -> SHAPES.put(e.getAsString(), kind));
+            });
+        } catch (Exception e) {
+            throw new IllegalStateException("elysium_guide: cannot read kinds.json", e);
+        }
+    }
+
+    /** What sort of thing a species is, as one of {@link Study#ICONS}. */
+    public static String shape(Guide.Species s) {
+        if (!s.animal()) return s.wood().isEmpty() ? "spring" : "tree";
+        return SHAPES.getOrDefault(s.entity(), "track");
+    }
+
+    /** Where to look for a chapter's species, as one of {@link Study#ICONS}, or "" for anywhere on dry land. */
     public static String where(Guide.Species s) {
+        if (!s.animal()) return "";
         String entity = s.entity();
         List<String> all = BY_ID.containsKey(s.id()) ? BY_ID.get(s.id()).entities() : List.of(entity);
-        if (SCENE.containsAll(all)) return "scene";
+        if (SCENE.containsAll(all)) return "herd";
         if (entity.equals("minecraft:bat")) return "cave";
-        if (DARK.contains(entity)) return "dark";
-        if (SHORE.contains(entity)) return "shore";
+        if (DARK.contains(entity)) return "night";
+        if (SHORE.contains(entity)) return "cattail";
+        if (shape(s).equals("fish")) return "water";
         return BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.parse(entity))
-                .filter(t -> t.getCategory() == MobCategory.WATER_AMBIENT || t.getCategory() == MobCategory.WATER_CREATURE).isPresent() ? "water" : "land";
+                .filter(t -> t.getCategory() == MobCategory.WATER_AMBIENT || t.getCategory() == MobCategory.WATER_CREATURE).isPresent() ? "water" : "";
     }
 
     /** The ecoregion at the end of a region's animal's id, or 0. */

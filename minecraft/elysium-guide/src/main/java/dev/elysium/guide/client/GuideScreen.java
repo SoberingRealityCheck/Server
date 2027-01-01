@@ -231,10 +231,6 @@ final class GuideScreen extends Screen {
         return (int) c.species().stream().filter(s -> s.animal() == animals && p.species().containsKey(s.id())).count();
     }
 
-    private static int total(Guide.Chapter c, boolean animals) {
-        return (int) c.species().stream().filter(s -> s.animal() == animals).count();
-    }
-
     /** The chapters open to this player, by name. */
     private static List<Guide.Chapter> chapters(Progress p) {
         List<Guide.Chapter> out = new ArrayList<>(Guide.CHAPTERS.values().stream().filter(c -> p.regions().contains(c.eco()))
@@ -367,14 +363,26 @@ final class GuideScreen extends Screen {
         back(g, Component.translatable("elysium_guide.back"), left, mx, my, this::contentsPage);
     }
 
-    /** Where the animals still missing from a chapter live, without saying which they are. */
-    private static List<Component> hints(Progress p, Guide.Chapter c) {
-        List<Component> out = new ArrayList<>();
-        for (String place : Locals.PLACES) {
-            long n = c.species().stream().filter(s -> s.animal() && !p.species().containsKey(s.id()) && Locals.where(s).equals(place)).count();
-            if (n > 0) out.add(Component.translatable("elysium_guide.left." + place, n));
-        }
+    /** One line of what a chapter still misses: where to look, then the shapes of up to a line's worth of species found there. */
+    private record Gap(String where, List<String> shapes) {}
+
+    private List<Gap> gaps(Progress p, Guide.Chapter c) {
+        java.util.Map<String, List<String>> by = new java.util.TreeMap<>();
+        for (Guide.Species s : c.species())
+            if (s.animal() == animals && !p.species().containsKey(s.id())) by.computeIfAbsent(Locals.where(s), k -> new ArrayList<>()).add(Locals.shape(s));
+        List<Gap> out = new ArrayList<>();
+        int wide = Math.max(1, (text - 30) / 16);
+        by.forEach((where, shapes) -> {
+            shapes.sort(Comparator.comparingInt(Study.ICONS::indexOf));
+            for (int i = 0; i < shapes.size(); i += wide) out.add(new Gap(i == 0 ? where : "", shapes.subList(i, Math.min(shapes.size(), i + wide))));
+        });
         return out;
+    }
+
+    /** Drawn without words: working out what a mark stands for is part of the search. */
+    private void gap(GuiGraphicsExtractor g, Gap gap, int x, int y) {
+        if (!gap.where().isEmpty()) hint(g, gap.where(), x - 1, y - 1, 16, SOFT);
+        for (int i = 0; i < gap.shapes().size(); i++) hint(g, gap.shapes().get(i), x + 19 + i * 16, y - 1, 16, FAINT);
     }
 
     /** What has been recorded in a chapter, its plants or its animals, whether or not the region's own list names them. */
@@ -384,19 +392,19 @@ final class GuideScreen extends Screen {
         tab(g, false, all.size() - (int) all.stream().filter(Guide.Species::animal).count(), x, y, half, mx, my);
         tab(g, true, (int) all.stream().filter(Guide.Species::animal).count(), x + text - half, y, half, mx, my);
         y += 17;
-        int missing = total(c, animals) - found(p, c, animals), fit = (bottom() + 2 - y) / ROW, rows = these.size() + (missing > 0 ? 1 : 0);
         if (these.isEmpty()) {
             wrapped(g, Component.translatable(animals ? "elysium_guide.none.animals" : "elysium_guide.none.plants"), x, y + 4, SOFT, 6);
-            return;
+            y += 4 * ROW;
         }
+        List<Gap> gaps = gaps(p, c);
+        int fit = (bottom() + 2 - y) / ROW, rows = these.size() + gaps.size();
         listScroll = Math.max(0, Math.min(listScroll, rows - fit));
         int w = text - (rows > fit ? 7 : 0);
         for (int i = 0; i < fit && i + listScroll < rows; i++) {
             int ly = y + i * ROW;
-            if (i + listScroll == these.size()) {
-                fitted(g, Component.translatable("elysium_guide.left", missing), x + 1, ly + 4, w, SOFT);
-                if (animals && over(x, ly, w, ROW, mx, my)) g.setComponentTooltipForNextFrame(font, hints(p, c), mx, my);
-                break;
+            if (i + listScroll >= these.size()) {
+                gap(g, gaps.get(i + listScroll - these.size()), x, ly);
+                continue;
             }
             Guide.Species s = these.get(i + listScroll);
             entry(g, p, s, x, ly, w, mx, my, () -> open(s));
