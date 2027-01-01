@@ -1,0 +1,139 @@
+# The animal's inventory: shoes and bags put on and taken off by clicks, full bags staying on, an elk, a mule with a chest. --with Slots.java
+go -548023 434667 1 0 10
+do time set 24000
+do gamerule spawn_mobs false
+do execute at @p run fill ~-6 ~30 ~-4 ~6 ~30 ~8 minecraft:grass_block
+do execute as @a at @s run tp @s ~ ~31 ~ 0 10
+mode survival
+wait 20
+do execute at @p run summon minecraft:horse ~ ~ ~3 {NoAI:1b,Tame:1b,Rotation:[90f,0f],Variant:3,equipment:{saddle:{id:"minecraft:saddle"}}}
+wait 20
+do give @a elysium_mounts:iron_horseshoes
+do give @a elysium_mounts:saddlebags 3
+do give @a minecraft:diamond 7
+do give @a minecraft:apple 5
+wait 10
+call Slots open
+wait 12
+wait 60
+shot empty
+call Slots client
+wait 4
+call Slots state
+wait 6
+call Slots shift mine2
+wait 12
+call Slots client
+wait 4
+call Slots state
+wait 6
+call Slots shift mine0
+wait 12
+call Slots shift mine1
+wait 12
+call Slots client
+wait 4
+call Slots state
+wait 6
+call Slots shift mine2
+wait 12
+call Slots pick mine3
+wait 12
+call Slots pick held8
+wait 12
+call Slots client
+wait 4
+call Slots state
+wait 6
+shot full
+call Slots hover bags
+wait 12
+wait 10
+shot tooltip
+call Slots shift bags
+wait 12
+call Slots pick bags
+wait 12
+call Slots throw bags
+wait 12
+call Slots swap7 bags
+wait 12
+call Slots client
+wait 4
+call Slots state
+wait 6
+call Slots shift held8
+wait 12
+call Slots shift held0
+wait 12
+call Slots client
+wait 4
+call Slots state
+wait 6
+call Slots pick bags
+wait 12
+call Slots client
+wait 4
+call Slots state
+wait 6
+call Slots pick bags
+wait 12
+call Slots swap6 bags
+wait 12
+call Slots client
+wait 4
+call Slots state
+wait 6
+call Slots swap6 bags
+wait 12
+call Slots client
+wait 4
+call Slots state
+wait 6
+call Slots swap5 shoes
+wait 12
+call Slots client
+wait 4
+call Slots state
+wait 6
+call Slots swap5 shoes
+wait 12
+call Slots client
+wait 4
+call Slots state
+wait 6
+shut
+wait 10
+call Slots open
+wait 12
+call Slots client
+wait 4
+call Slots state
+wait 6
+shut
+do kill @e[type=minecraft:horse]
+wait 30
+do execute at @p run summon elysium_mounts:elk ~ ~ ~3 {NoAI:1b,Tame:1b,Rotation:[90f,0f],Bull:1b,ElysiumBags:1b,ElysiumBagItems:[{Slot:4b,id:"minecraft:emerald",count:3}],equipment:{saddle:{id:"minecraft:saddle"}}}
+wait 20
+call Slots open
+wait 12
+wait 20
+shot elk
+call Slots client
+wait 4
+call Slots state
+wait 6
+shut
+do kill @e[type=elysium_mounts:elk]
+wait 30
+do execute at @p run summon minecraft:mule ~ ~ ~3 {NoAI:1b,Tame:1b,Rotation:[90f,0f],ChestedHorse:1b,equipment:{saddle:{id:"minecraft:saddle"}}}
+wait 20
+call Slots open
+wait 12
+wait 20
+shot mule
+call Slots client
+wait 4
+call Slots state
+wait 6
+shut
