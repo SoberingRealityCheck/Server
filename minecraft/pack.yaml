@@ -280,6 +280,10 @@ mods:
   # Wind's wind), built from elysium-cloaks/ and shipped as
   # overrides/mods/elysium_cloaks.jar (both sides).
 
+  # Elysium Wings is NOT listed here either. It is our own mod (elytra with four
+  # wings that hover, made from two elytra), built from elysium-wings/ and
+  # shipped as overrides/mods/elysium_wings.jar (both sides).
+
   # Elysium Mail is NOT listed here either. It is our 26.2 port of Envelope
   # (GPL-3.0; mailboxes, letters, parcels, pigeons that carry them), built from
   # elysium-mail/ and shipped as overrides/mods/elysium_mail.jar (both sides).
