@@ -13,6 +13,12 @@ Stages 1 to 5 of the plan are done, minus names and ruin tiles. In the pack as `
 
 - The atlas is an item: book + compass. Use it, or press M while it is in the inventory.
 - All its keys are in Controls, under "Atlas": opening it, and moving, zooming and changing dimension while it is open.
+  Also A add, D delete, E edit the marker under the cursor (or the next one clicked), S measure, H hide markers, C center on
+  the player, R reset the zoom. Buttons name the key that does the same. While a marker is being named, Enter keeps it and
+  Esc drops it.
+- The ruler (`MapRuler`): S or its button, then drag; or hold Shift and drag at any time. Metres and kilometres in a world one
+  block to the metre, blocks elsewhere. It measures along the ground plane, without climbs.
+- Death markers name who died, from the saved death message, so markers made before this show a name too.
 - Zoom with the scroll wheel or +/-, out to 4096 chunks per tile (`widestTile`). A world one block to the metre
   opens at 32, about 15 km across the page, and keeps its zoom until you leave. A trackpad swipe is rate-limited (`ScrollSteps`).
 - Ruined cities (atlas biomes `ruined_city`, `drowned_city`): up to 16 chunks per tile, building footprints of generated
@@ -116,6 +122,10 @@ contours with shaded slopes, inked water, a ragged explored edge, and small draw
 - Structures are marked from their starting chunk by name (ruin, houses, tent, ship, temple, station). Ink under a mark is
   rubbed out along its strokes, so it has no box. Marks shrink to half size as the map zooms out.
   Underground ones are left out.
+- Height: a sepia wash, bare paper at the lowest land on the page and darkest at the highest (`SketchPainter.relief`), and
+  heights written on some contours, which are on round numbers. One fit serves the whole page, so one height is one shade on
+  it. When the page lies still and the fit no longer suits it, all its squares are painted again and swapped in together
+  (`SketchRenderer.fit`). The height under the cursor heads the page, after the place's name.
 - Squares of 256 x 256 screen pixels are painted on a background thread and kept as textures.
 - The Nether is sketched too (`SketchPainter.Page.NETHER`): red chalk for lava, pencil dust for ground, and the overworld's
   own ink line between them. Its coasts are the overworld's, and somebody who has explored enough should see that for
