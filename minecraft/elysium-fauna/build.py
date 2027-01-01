@@ -9,7 +9,7 @@ whose `biomes` hold the biome, by weight, and the pick is saved with the animal.
 so each (skin, ecoregion) pair gets its own file and tag: `elysium_fauna:<skin>/<ecoregion>`, an id that does
 not change when a weight does. data/elysium_fauna/species.json in the jar lists every skin for other mods. Naturalist's default variant has no `biomes` and so only
 applies where no skin of ours does. A skin with `replaced_by` keeps its files, so that saved animals still load, but
-never spawns.
+never spawns. So do the regions of `left`, where a skin no longer appears.
 """
 import json, os, subprocess, sys, tempfile, zipfile
 from pathlib import Path
@@ -135,7 +135,8 @@ def build(skins, biomes):
             entry = index[f"{NS}:{species}/{skin}"] = {
                 "entity": f"naturalist:{species}", "name": s["name"], "latin": s["latin"],
                 "texture": adult.replace(":", ":textures/") + ".png", "regions": {}, "variants": []}
-            for eco, w in s["range"].items():
+            for eco, w in {**s["range"], **{e: 1 for e in s.get("left", [])}}.items():
+                left = eco in s.get("left", [])
                 eco = str(eco)
                 ids = sorted(b for b in biomes if b.startswith(f"elysium:eco/{eco}/"))
                 if not ids: raise ValueError(f"{species}/{skin}: no biomes for ecoregion {eco}")
@@ -144,7 +145,7 @@ def build(skins, biomes):
                 vid = f"{NS}.{skin}.{eco}:rattlesnake" if s.get("rattles") else f"{NS}:{name}"
                 vns, vpath = vid.split(":")
                 files[f"data/{NS}/tags/worldgen/biome/skins/{species}/{name}.json"] = {
-                    "values": [] if "replaced_by" in s else [{"id": i, "required": False} for i in ids]}
+                    "values": [] if left or "replaced_by" in s else [{"id": i, "required": False} for i in ids]}
                 v = {"texture": adult, "biomes": f"#{NS}:skins/{species}/{name}", "weight": int(w)}
                 if baby: v["baby_texture"] = baby
                 if species in OVERRIDE: v["priority"] = 1
@@ -152,6 +153,7 @@ def build(skins, biomes):
                 if species == "lizard":  # the dropped tail looks up the lizard's id in its own registry
                     files[f"data/{vns}/naturalist/lizard_tail_variant/{vpath}.json"] = {
                         "texture": texture(files, f"{tex}_tail")}
+                if left: continue
                 entry["regions"][eco] = int(w)
                 entry["variants"].append(vid)
     files["data/minecraft/tags/worldgen/biome/spawns_snow_foxes.json"] = {"values": [

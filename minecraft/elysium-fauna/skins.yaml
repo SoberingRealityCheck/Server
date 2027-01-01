@@ -210,6 +210,7 @@ snake:
     texture: snake_diamondback
     rattles: true
     range: {428: 10, 437: 10, 389: 7, 324: 5, 426: 5, 427: 4, 431: 6, 432: 4, 433: 5, 435: 6, 436: 8, 521: 4, 534: 3, 544: 5, 610: 4}
+    left: [392]
   prairie_rattlesnake:
     name: Prairie rattlesnake
     latin: Crotalus viridis
