@@ -127,5 +127,6 @@ public final class ElysiumMounts implements ModInitializer {
         ServerLifecycleEvents.SERVER_STOPPED.register(s -> Company.clear());
         // Elk that were made before this mod, or by another one, are Naturalist's deer painted as elk.
         ServerEntityEvents.ENTITY_LOAD.register(Elk::replace);
+        ServerEntityEvents.ENTITY_LOAD.register(Prayers::reprice);
     }
 }

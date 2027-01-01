@@ -5,7 +5,7 @@
   },
   "gives": {
     "id": "minecraft:hay_block",
-    "count": 8
+    "count": 3
   },
   "given_item_modifiers": [],
   "max_uses": 999,

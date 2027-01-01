@@ -273,8 +273,10 @@ def ostler():
     good = lambda name, n=1: {"id": name if ":" in name else f"{ID}:{name}", "count": n}
     heart = lambda n: {"id": "minecraft:poisonous_potato", "count": n, "components": {"minecraft:item_model": "matcha:heart_container",
         "minecraft:item_name": {"translate": "item.kleispack.crystal_heart"}, "minecraft:rarity": "rare", "minecraft:enchantment_glint_override": True}}
+    # An obol must never buy more of a thing than the ostler, or anyone, pays an obol for: ../tools/trade_check.py looks for that. A Hero of
+    # the Village sells at up to 55% off, so six bales can become three.
     trades = [
-        [("buys_hay", good("minecraft:hay_block", 6), None, obol(1), 16, 5), ("hay", obol(1), None, good("minecraft:hay_block", 8), 999, 10), ("lead", obol(1), None, good("minecraft:lead", 2), 999, 10)],
+        [("buys_hay", good("minecraft:hay_block", 6), None, obol(1), 16, 5), ("hay", obol(1), None, good("minecraft:hay_block", 3), 999, 10), ("lead", obol(1), None, good("minecraft:lead", 2), 999, 10)],
         [("saddle", obol(3), None, good("minecraft:saddle"), 999, 30), ("saddlebags", obol(2), None, good("saddlebags"), 999, 30)],
         [("golden_carrot", obol(2), None, good("minecraft:golden_carrot", 3), 999, 30), ("iron_horseshoes", obol(4), None, good("iron_horseshoes"), 999, 30)],
         [(n, obol(8), heart(1), blessing(n, "matcha:ofuda"), 999, 60) for n in ("kinship", "long_wind")],

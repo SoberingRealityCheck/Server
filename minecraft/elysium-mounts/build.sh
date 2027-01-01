@@ -5,7 +5,7 @@
 # tools/make.py remakes the models, textures and data.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
-version=0.3.0
+version=0.3.1
 mods="$here/../overrides/mods"
 out="$mods/elysium_mounts.jar"
 if [ -n "${JAVA_HOME:-}" ]; then PATH="$JAVA_HOME/bin:$PATH"; fi

@@ -34,6 +34,7 @@ public final class Check {
             case "strider": return p.level().getEntitiesOfClass(net.minecraft.world.entity.monster.Strider.class, p.getBoundingBox().inflate(40)).stream().map(e -> String.format("strider y %.3f on lava %b", e.getY(), e.onGround())).toList().toString();
             case "prayers": return prayers(p);
             case "ostler": return ostler(p);
+            case "offers": return offers(p);
             case "hurt": { float was = h.getHealth(); h.invulnerableTime = 0; h.hurtServer(level, level.damageSources().generic(), 10); return "10 harm took " + (was - h.getHealth()); }
             case "kill": h.kill(level); return "killed";
             case "dropped": return level.getEntitiesOfClass(ItemEntity.class, near).stream().map(e -> e.getItem().toString()).toList().toString();
@@ -66,6 +67,21 @@ public final class Check {
             out.append("\n  ");
         }
         p.getAbilities().instabuild = free;
+        return out.toString();
+    }
+
+    /** Every villager's offers as saved, and what a Hero of the Village gives for them at most. */
+    private static String offers(ServerPlayer p) {
+        var out = new StringBuilder();
+        for (var v : p.level().getEntitiesOfClass(net.minecraft.world.entity.npc.villager.Villager.class, p.getBoundingBox().inflate(40))) {
+            var kept = ((dev.elysium.mounts.mixin.VillagerOffersAccessor) v).elysium_mounts$offers();
+            out.append("\n  ").append(v.getName().getString()).append(" ").append(v.getVillagerData().profession().getRegisteredName()).append(" level ").append(v.getVillagerData().level()).append(" xp ").append(v.getVillagerXp());
+            if (kept == null) { out.append(": none yet"); continue; }
+            for (var o : kept) {
+                int full = o.getCostA().getCount(), least = full - Math.max((int) Math.floor((0.3 + 0.0625 * 4) * full), 1);
+                out.append("\n    ").append(o.getCostA()).append(" (hero ").append(Math.max(least, 1)).append(") + ").append(o.getCostB()).append(" -> ").append(o.getResult()).append(" used ").append(o.getUses()).append("/").append(o.getMaxUses());
+            }
+        }
         return out.toString();
     }
 

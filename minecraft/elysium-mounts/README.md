@@ -62,7 +62,9 @@ recipes show up once a Hell-Bound Book has been made. An ostler sells them as of
 | Chiron, Shelter | saddle | the mount takes 40% less harm |
 
 **The ostler** is a villager who takes a hay bale as a place of work. In order of level: hay and leads; saddles and saddlebags; iron
-horseshoes and golden carrots; then the prayers. Numbers are in `tools/make.py`.
+horseshoes and golden carrots; then the prayers. Numbers are in `tools/make.py`. An obol buys three hay bales and six bales fetch an obol, so that buying and selling back makes no
+money, even with the discount of a Hero of the Village. After changing a trade run `../tools/trade_check.py`, which looks through every
+villager's trades and all recipes for such loops. Villagers save their offers, so ostlers get today's prices when they load (`Prayers.reprice`).
 
 `SableContextMixin` puts right a mix-up in Sable (under Create Aeronautics) that kept every creature from standing on a fluid, striders on
 lava included.
@@ -94,4 +96,4 @@ there were none in the wild.
 
 `test/*.txt` are directions for `../elysium-moments/test/run.py`, two to four minutes each: `ride`, `edge` (never leaves a
 platform), `elk` (taming, steps, a fence), `trample`, `keep` (bags, shoes, trust, whistle), `mind` (paces, a fence, a monster, a drop) and `prayers`
-(with the ostler and a strider; these four need `--with test/Check.java`), `slots` (the animal's inventory; `--with test/Slots.java`), and `pictures` and `pictures2` (with `--shader`). On a slow computer the client ticks slower than the server; `mount` counts client ticks.
+(with the ostler and a strider), `ostler` (old prices put right; these five need `--with test/Check.java`), `slots` (the animal's inventory; `--with test/Slots.java`), and `pictures` and `pictures2` (with `--shader`). On a slow computer the client ticks slower than the server; `mount` counts client ticks.

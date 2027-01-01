@@ -4,7 +4,8 @@
   "compatibilityLevel": "JAVA_25",
   "mixins": ["AbstractHorseMixin",
     "HorseInventoryMenuMixin",
-    "SableContextMixin"],
+    "SableContextMixin",
+    "VillagerOffersAccessor"],
   "client": ["CameraMixin", "EntityRendererMixin", "HorseInventoryScreenMixin", "HorseRendererMixin", "HudMixin", "JumpableVehicleBarMixin"],
   "injectors": {"defaultRequire": 1}
 }
