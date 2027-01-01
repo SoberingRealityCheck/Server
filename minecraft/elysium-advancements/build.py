@@ -267,7 +267,7 @@ ADVANCEMENTS = [
     # Loaded only once elysium_kitchen is in the pack.
     ("trail/wild_cooking", "trail/under_the_stars",
      "Whatever's Around",
-     "Cook a stew, skewer or flatbread from what you find nearby. What you record in the Field Guide teaches you more",
+     "Make a meal from what you find nearby",
      looks_like("elysium_kitchen:stew"), "task", ["elysium_kitchen"],
      {"dish": has([f"elysium_kitchen:{d}" for d in ("stew", "skewer", "flatbread", "trail_cake", "preserve", "tea")])}),
 

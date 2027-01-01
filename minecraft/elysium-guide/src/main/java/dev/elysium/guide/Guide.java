@@ -58,8 +58,8 @@ public final class Guide {
         }
     }
 
-    /** What a chapter gives once it is so far along, and what it looks like in the book. Whoever adds one hands it out. */
-    public record Reward(int percent, Supplier<ItemStack> item) {}
+    /** What a chapter gives once it is so far along. Until then the book shows its outline, from sketch. Whoever adds one hands it out. */
+    public record Reward(int percent, Supplier<ItemStack> item, List<Identifier> sketch) {}
 
     private static final Map<Integer, List<Reward>> REWARDS = new HashMap<>();
 

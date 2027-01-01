@@ -23,9 +23,6 @@ final class RoastRecipe {
         ItemStack out = new ItemStack(ElysiumKitchen.RAW_SKEWER);
         out.set(ElysiumKitchen.BECOMES, ItemStackTemplate.fromNonEmptyStack(dish));
         out.set(DataComponents.ITEM_NAME, Component.literal("Raw " + dish.getHoverName().getString()));
-        // What is on it, as the finished dish has it, and that it isn't finished.
-        List<Component> lines = dish.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines();
-        out.set(DataComponents.LORE, new ItemLore(List.of(Flavor.line(Component.translatable("tooltip.elysium_kitchen.roast"), 0xaaaaaa), lines.getLast())));
         out.set(DataComponents.CUSTOM_MODEL_DATA, dish.get(DataComponents.CUSTOM_MODEL_DATA));
         return out;
     }

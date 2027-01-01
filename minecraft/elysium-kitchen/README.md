@@ -42,7 +42,10 @@ so Matcha's prepared foods and later mods' foods need nothing.
 | Paintbrush petals | Luck | | | |
 | Mutton (bighorn), turkey, nopal, wild grain | hearts only | | | |
 
-Ingredients from other mods give 10 seconds of their flavor eaten plain. Every listed ingredient names its flavor on the label.
+Ingredients from other mods give 10 seconds of their flavor eaten plain. 
+
+Labels carry icons, not words: Matcha's own, with the time on a dish. A listed ingredient shows its flavor's icon only to a player
+who has eaten it, alone or in any dish (`Palate`, saved with the player). Matcha's own food keeps Matcha's labels.
 
 New here: juniper berries (5% of juniper leaves), wild grain (12% of grass where a grain-bearing grass grows; 3 make flour)
 and wild petals (shears), all in elysium_forage by genus, so they also turn up in other regions. Snakes drop meat half the
@@ -56,8 +59,8 @@ animals in it in the Field Guide (`lessons.json`), including everything recorded
 taught the same way: stew and flatbread by the first record of anything, the others by an animal or plant that suits them.
 
 A region's three best dishes are earned instead: `earned: {429: 75}` gives the recipe at 75% of that region's Field Guide
-chapter. Each region with any has one at 50, 75 and 100%, the best last; `data.py` checks that. The chapter shows an empty
-frame for each until then. Canyon Country: Pinyon Cake, Desert Bloom Preserve, Rimrock Stew. Guessing them works too.
+chapter. Each region with any has one at 50, 75 and 100%, the best last; `data.py` checks that. The chapter shows an
+outline of each until then, hung where the line under the title has to reach. Canyon Country: Pinyon Cake, Desert Bloom Preserve, Rimrock Stew. Guessing them works too.
 
 The advancement "Whatever's Around" points at all this; it shows once the Field Guide is made.
 

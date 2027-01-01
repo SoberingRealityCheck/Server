@@ -16,7 +16,6 @@ ID = "elysium_kitchen"
 A = RES / f"assets/{ID}"
 TITLES = {"stew": "Stew", "skewer": "Skewer", "flatbread": "Filled Flatbread", "trail_cake": "Trail Cake", "preserve": "Preserve", "tea": "Blended Tea",
           "raw_skewer": "Raw Skewer", "snake_meat": "Snake Meat", "cooked_snake_meat": "Cooked Snake Meat"}
-TOOLTIPS = {"flavor": "Flavor: %s", "cleansing": "Cleansing", "roast": "Cook over a fire"}
 VESSEL = {"stew": "minecraft:bowl", "skewer": "minecraft:stick", "flatbread": "minecraft:bread", "preserve": "minecraft:glass_bottle", "tea": "minecraft:potion",
           "trail_cake": ["minecraft:sugar", "minecraft:honey_bottle"]}
 MEAT = ["deer", "elk", "pronghorn", "rabbit", "goat", "snake", "lizard", "duck", "turkey", "cow", "pig", "boar", "chicken", "sheep", "trout", "catfish", "bass", "salmon", "cod"]
@@ -224,7 +223,7 @@ def main():
         recolor(art.get("naturalist:lizard_tail"), ramp).save(A / f"textures/item/{name}.png")
         dump(A / f"models/item/{name}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{ID}:item/{name}"}})
         dump(A / f"items/{name}.json", {"model": {"type": "minecraft:model", "model": f"{ID}:item/{name}"}})
-    dump(A / "lang/en_us.json", {**{f"item.{ID}.{k}": v for k, v in TITLES.items()}, **{f"tooltip.{ID}.{k}": v for k, v in TOOLTIPS.items()}})
+    dump(A / "lang/en_us.json", {**{f"item.{ID}.{k}": v for k, v in TITLES.items()}})
     print(f"{len(larder)} ingredients, {len(METHODS)} ways to cook, {len(signs)} named dishes")
 
 

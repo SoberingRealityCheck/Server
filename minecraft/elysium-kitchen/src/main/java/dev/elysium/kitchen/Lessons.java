@@ -41,7 +41,7 @@ final class Lessons {
         } catch (Exception e) {
             throw new IllegalStateException("elysium_kitchen: cannot read lessons.json", e);
         }
-        for (Signature s : Signature.ALL) s.earned().forEach((eco, percent) -> Guide.reward(eco, new Guide.Reward(percent, s::picture)));
+        for (Signature s : Signature.ALL) s.earned().forEach((eco, percent) -> Guide.reward(eco, new Guide.Reward(percent, s::picture, s.sketch())));
     }
 
     static void forget() { SEEN.clear(); GENUS.clear(); }

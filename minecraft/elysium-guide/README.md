@@ -52,6 +52,7 @@ to the window as the map is. Everything drawn on the paper besides text is penci
 - **The line under a heading or chapter** is dark as far as that part of the guide is filled in.
 - **A chapter's percentage** (`Guide.Chapter.percent`) is the share of its entries recorded. 100% is all of them.
 - **Rewards:** other mods add what a chapter gives at a percentage with `Guide.reward`, and hand it out themselves.
+  It hangs on the chapter's line at that point, an outline until the line is dark that far.
 - Text that does not fit is set one size smaller; a species' photograph gives way to its words.
 
 ## The workshop chapter

@@ -95,13 +95,21 @@ final class Larder {
         return new Food(key, e.kind(), e.word(), Math.max(halves, e.halves()), e.flavor() != null ? e.flavor() : flavor, e.tint());
     }
 
-    /** The flavor of a listed ingredient, if its label doesn't name it. */
+    /** The flavor of a listed ingredient, if its label doesn't show it. */
     static Flavor untold(ItemStack stack) {
         Entry e = stack.isEmpty() ? null : TABLE.get(key(stack));
         if (e == null || e.flavor() == null) return null;
         for (var line : stack.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines())
-            if (line.getContents() instanceof TranslatableContents t && t.getKey().contains("kleispack") || line.getString().contains("(")) return null;
+            if (line.getContents() instanceof TranslatableContents t && t.getKey().contains("kleispack") || line.getString().matches(".*\\d:\\d\\d.*")) return null;
         return e.flavor();
+    }
+
+    /** The words of what somebody tastes in it: every ingredient of a dish, or the ingredient itself. */
+    static List<String> tastes(ItemStack stack) {
+        List<String> in = stack.get(ElysiumKitchen.MADE_OF);
+        if (in != null) return in;
+        Entry e = stack.isEmpty() ? null : TABLE.get(key(stack));
+        return e == null ? List.of() : List.of(e.word());
     }
 
     /** As {@link #of}, but raw meat and the like count as what the campfire makes of them. */

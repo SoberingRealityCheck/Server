@@ -8,6 +8,7 @@
   "license": "MIT",
   "environment": "*",
   "entrypoints": {"client": ["dev.elysium.kitchen.client.ElysiumKitchenClient"], "main": ["dev.elysium.kitchen.ElysiumKitchen"]},
+  "mixins": ["elysium_kitchen.mixins.json"],
   "depends": {"fabricloader": ">=0.19.0", "minecraft": "~26.2", "fabric-api": "*", "elysium_guide": ">=0.12.0", "elysium_forage": ">=0.5.0"},
   "recommends": {"elysium_food": "*", "naturalist": "*", "wilderwild": "*"}
 }

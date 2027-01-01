@@ -32,8 +32,6 @@
   "elysium_guide.none.regions": "None yet. Stay a moment wherever you are, and its chapter opens.",
   "elysium_guide.none.plants": "None yet. Hold a spyglass on a plant until the bar fills, and it goes in here.",
   "elysium_guide.none.animals": "None yet. Hold a spyglass on an animal until the bar fills, and it goes in here.",
-  "elysium_guide.reward": "A dish of this region, at %s%% of the chapter",
-  "elysium_guide.reward.earned": "%s, in your recipe book",
   "elysium_guide.left": "%s more to find here",
   "elysium_guide.elsewhere": "Elsewhere",
   "elysium_guide.elsewhere.text": "Seen at sea, in other worlds, and in places without a chapter of their own.",

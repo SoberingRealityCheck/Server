@@ -340,7 +340,7 @@ final class GuideScreen extends Screen {
 
     private void spread(GuiGraphicsExtractor g, Progress p, Guide.Chapter c, int left, int right, int top, int mx, int my) {
         boolean region = c.eco() != Guide.ELSEWHERE;
-        heading(g, c.title(), region ? c.percent(p) + "%" : "", region ? c.percent(p) : 0, region ? 100 : 0, left, top);
+        heading(g, c.title(), "", region ? c.percent(p) : 0, region ? 100 : 0, left, top);
         int y = rewards(g, p, c, left, top + 20, mx, my);
         Component words = Component.literal(c.text());
         if (Photos.region(c.eco()) != null) {
@@ -367,24 +367,28 @@ final class GuideScreen extends Screen {
         back(g, Component.translatable("elysium_guide.back"), left, mx, my, this::contentsPage);
     }
 
-    /** What the chapter gives: the thing itself once it is earned, before that an empty frame and how much it takes. */
+    /** What the chapter gives, hung on the heading's line where it is earned. Until the line is dark that far, only an outline. */
     private int rewards(GuiGraphicsExtractor g, Progress p, Guide.Chapter c, int x, int y, int mx, int my) {
         List<Guide.Reward> all = Guide.rewards(c.eco());
         if (all.isEmpty()) return y;
-        int have = c.percent(p), w = text / all.size();
-        for (int i = 0; i < all.size(); i++) {
-            Guide.Reward r = all.get(i);
+        int have = c.percent(p);
+        for (Guide.Reward r : all) {
             boolean earned = have >= r.percent();
-            int at = x + i * w;
-            Pencil.frame(g, c.eco() + i, at, y, 19, 19, earned ? INK : FAINT);
-            if (earned) g.item(r.item().get(), at + 2, y + 2);
-            g.text(font, r.percent() + "%", at + 24, y + 6, earned ? INK : SOFT, false);
-            if (over(at, y, w - 4, 20, mx, my)) g.setTooltipForNextFrame(font, earned
-                    ? Component.translatable("elysium_guide.reward.earned", r.item().get().getHoverName())
-                    : Component.translatable("elysium_guide.reward", r.percent()), mx, my);
+            int end = x + text * r.percent() / 100, at = end - 19;
+            Pencil.down(g, c.eco() + r.percent(), end - 10, y - 9, 8, earned ? INK : FAINT);
+            Pencil.frame(g, c.eco() + r.percent(), at, y, 19, 19, earned ? INK : FAINT);
+            if (!earned) {
+                for (Identifier part : r.sketch()) g.blit(RenderPipelines.GUI_TEXTURED, part, at + 2, y + 2, 0, 0, 16, 16, 16, 16, SHADE);
+                continue;
+            }
+            ItemStack item = r.item().get();
+            g.item(item, at + 2, y + 2);
+            if (over(at, y, 19, 20, mx, my)) g.setTooltipForNextFrame(font, item.getHoverName(), mx, my);
         }
         return y + 27;
     }
+
+    private static final int SHADE = 0x70503a20;      // pencil, over the drawing of something not seen yet
 
     /** What has been recorded in a chapter, its plants or its animals, whether or not the region's own list names them. */
     private void index(GuiGraphicsExtractor g, Progress p, Guide.Chapter c, int x, int y, int mx, int my) {

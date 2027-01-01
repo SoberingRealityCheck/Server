@@ -1,11 +1,9 @@
 package dev.elysium.kitchen;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ItemStack;
@@ -90,10 +88,10 @@ enum Method {
             words.add(f.word());
             if (!f.kind().equals("sweet")) named.add(f.word());
         }
-        lines.add(Component.literal(String.join(", ", words).toLowerCase(Locale.ROOT)).withStyle(Style.EMPTY.withColor(ChatFormatting.DARK_GRAY).withItalic(true)));
 
         ItemStack out = new ItemStack(ElysiumKitchen.DISHES.get(this), makes);
         out.set(DataComponents.ITEM_NAME, Component.literal(signature != null ? signature.name() : name(new ArrayList<>(named))));
+        out.set(ElysiumKitchen.MADE_OF, List.copyOf(words));
         out.set(DataComponents.LORE, new ItemLore(lines));
         out.set(DataComponents.CONSUMABLE, new Consumable(eating, drunk() ? ItemUseAnimation.DRINK : ItemUseAnimation.EAT, drunk() ? sound(SoundEvents.GENERIC_DRINK) : sound(SoundEvents.GENERIC_EAT), !drunk(), effects));
         out.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(), List.of(), tints(sorted)));

@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomModelData;
 
@@ -15,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 /**
  * A combination that is a dish of its own: a name, a heart more and half as long again. From signatures.json. earned is how much
@@ -44,6 +46,11 @@ record Signature(String id, String name, Method method, Set<String> words, List<
         out.set(DataComponents.ITEM_NAME, Component.literal(name));
         out.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(), List.of(), colors));
         return out;
+    }
+
+    /** The layers of its picture, without their colors. */
+    List<Identifier> sketch() {
+        return IntStream.range(0, 4).mapToObj(i -> ElysiumKitchen.id("textures/item/" + method.id() + "_" + i + ".png")).toList();
     }
 
     /** By the words of the larder, so that any trout will do for a trout dish. Nothing else may be in it but a sweetener. */

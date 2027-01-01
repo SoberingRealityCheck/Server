@@ -64,7 +64,7 @@ public final class ElysiumForage implements ModInitializer {
         item("roasted_pinyon_nuts", food(Consumables.defaultFood().consumeSeconds(0.8f), 1, effect(MobEffects.REGENERATION, HEART, 2)));
         item("prickly_pear_jelly", food(Consumables.defaultDrink().consumeSeconds(1.6f), 2, effect(MobEffects.REGENERATION, 2 * HEART, 2),
                 new MobEffectInstance(MobEffects.HEALTH_BOOST, 1800, 0, false, false, true)).usingConvertsTo(Items.GLASS_BOTTLE).craftRemainder(Items.GLASS_BOTTLE).stacksTo(16)
-                .component(DataComponents.LORE, new ItemLore(List.of(hearts(2), Component.literal("\ue030\ue030 (1:30)").withStyle(Style.EMPTY.withColor(0xaaaaaa).withItalic(false))))));
+                .component(DataComponents.LORE, new ItemLore(List.of(hearts(2), Component.literal("\ue030\ue030 1:30").withStyle(Style.EMPTY.withColor(0xaaaaaa).withItalic(false))))));
         // Slow, but it heals more than a mouthful of food.
         item("bark_tea", food(Consumables.defaultDrink().consumeSeconds(1.2f), 3, new MobEffectInstance(MobEffects.REGENERATION, 300, 0, false, false, true))
                 .usingConvertsTo(Items.GLASS_BOTTLE).craftRemainder(Items.GLASS_BOTTLE).stacksTo(16));
@@ -78,15 +78,15 @@ public final class ElysiumForage implements ModInitializer {
         item("juniper_berries", new Item.Properties());
         item("wild_grain", new Item.Properties());
         item("wild_petals", new Item.Properties());
-        brew("trail_tea", MobEffects.SPEED, "speed", 180);
-        brew("root_tea", MobEffects.RESISTANCE, "resistance", 120);
-        brew("berry_tea", MobEffects.NIGHT_VISION, "night_vision", 180);
-        brew("cooling_draught", MobEffects.FIRE_RESISTANCE, "fire_resistance", 90);
-        brew("fernseed_tea", MobEffects.INVISIBILITY, "invisibility", 60);
+        brew("trail_tea", MobEffects.SPEED, "\ue022", 180);
+        brew("root_tea", MobEffects.RESISTANCE, "\ue03d", 120);
+        brew("berry_tea", MobEffects.NIGHT_VISION, "\ue015", 180);
+        brew("cooling_draught", MobEffects.FIRE_RESISTANCE, "\ue014", 90);
+        brew("fernseed_tea", MobEffects.INVISIBILITY, "\ue016", 60);
         item("sage_tea", drink(Consumables.defaultDrink().consumeSeconds(1.2f)
                 .onConsume(new RemoveStatusEffectsConsumeEffect(HolderSet.direct(HARMFUL)))
                 .onConsume(new ApplyStatusEffectsConsumeEffect(List.of(effect(MobEffects.REGENERATION, 2 * HEART, 2)))),
-                hearts(2), Component.translatable("desc.kleispack.cleanses_maleffect").withStyle(Style.EMPTY.withColor(ChatFormatting.GRAY).withItalic(false))));
+                hearts(2), Component.literal("\ue007").withStyle(Style.EMPTY.withColor(ChatFormatting.GRAY).withItalic(false))));
         // Held to the mouth like a horn: a breath through a reed, a breath into a handful of down.
         item("hollow_reed", new Item.Properties()
                 .component(DataComponents.CONSUMABLE, Consumable.builder().consumeSeconds(1).animation(ItemUseAnimation.TOOT_HORN).sound(sound(SoundEvents.BUBBLE_POP)).hasConsumeParticles(false)
@@ -163,11 +163,11 @@ public final class ElysiumForage implements ModInitializer {
 
     private static Holder<net.minecraft.sounds.SoundEvent> sound(net.minecraft.sounds.SoundEvent s) { return BuiltInRegistries.SOUND_EVENT.wrapAsHolder(s); }
 
-    /** A tea with one effect, labelled in Matcha's words. */
-    private static void brew(String name, Holder<MobEffect> effect, String word, int seconds) {
+    /** A tea with one effect, labelled with Matcha's icon for it. */
+    private static void brew(String name, Holder<MobEffect> effect, String icon, int seconds) {
         item(name, drink(Consumables.defaultDrink().consumeSeconds(1.2f)
                 .onConsume(new ApplyStatusEffectsConsumeEffect(List.of(new MobEffectInstance(effect, seconds * 20, 0, false, false, true)))),
-                Component.translatable("effect.kleispack." + word, String.format("%d:%02d", seconds / 60, seconds % 60))
+                Component.literal(icon + String.format(" %d:%02d", seconds / 60, seconds % 60))
                         .withStyle(Style.EMPTY.withColor(effect.value().getColor()).withItalic(false))));
     }
 
