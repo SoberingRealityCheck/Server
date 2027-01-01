@@ -1,0 +1,11 @@
+{
+  "hum": {
+    "subtitle": "subtitles.elysium_wings.hum",
+    "sounds": [
+      {
+        "name": "elysium_wings:hum",
+        "attenuation_distance": 24
+      }
+    ]
+  }
+}
