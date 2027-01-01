@@ -25,8 +25,10 @@ for line in open(os.path.join(HERE, "views.txt")):
         continue
     im = Image.open(shot).convert("RGB")
     w, h = im.size
-    top = round(h * 0.08)  # a little less sky than ground
+    left, top, wide = 0, round(h * 0.08), w  # a little less sky than ground
+    if "crop=" in line:
+        left, top, wide = map(int, line.split("crop=")[1].split(","))
     out = os.path.join(OUT, re.match(r"r(\d+)", view).group(1) + ".jpg")
-    im.crop((0, top, w, top + w // 2)).resize(SIZE, Image.LANCZOS).save(out, quality=86, optimize=True)
+    im.crop((left, top, left + wide, top + wide // 2)).resize(SIZE, Image.LANCZOS).save(out, quality=86, optimize=True)
     total += os.path.getsize(out)
 print(total // 1000, "KB written; no screenshot for:", " ".join(missing) or "none")
