@@ -143,6 +143,7 @@ public class Bench implements ClientModInitializer {
             }
             case "throw" -> throwing();
             case "fill" -> new Uses(this).fill();
+            case "menu" -> new Uses(this).menu();
             case "glaze" -> new Uses(this).glaze();
             case "kiln" -> new Uses(this).kiln();
             case "paint" -> new Uses(this).paint();

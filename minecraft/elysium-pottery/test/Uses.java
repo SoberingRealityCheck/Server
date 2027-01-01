@@ -108,6 +108,38 @@ class Uses {
         b.then(5, () -> b.command("gamemode creative @a"));
     }
 
+    /** What the pack's own food and drink count as, and one of each kind in a pot. */
+    void menu() {
+        b.server(5, l -> {
+            Map<String, List<String>> kinds = new TreeMap<>();
+            var all = new ArrayList<ItemStack>(); for (Item i : BuiltInRegistries.ITEM) all.add(new ItemStack(i));
+            for (ItemStack s : all) { String k = null; for (Vessel v : Vessel.values()) { ItemStack p = pot(1, v, true); b.me().setItemInHand(InteractionHand.MAIN_HAND, p); if (s.has(DataComponents.CONSUMABLE)) { b.me().inventoryMenu.setCarried(s.copy()); b.me().getInventory().setItem(9, p); b.me().inventoryMenu.clicked(9, 1, ContainerInput.PICKUP, b.me()); if (!Vessel.in(p).isEmpty()) k = v.name(); } } b.me().inventoryMenu.setCarried(ItemStack.EMPTY);
+                if (s.has(DataComponents.CONSUMABLE)) kinds.computeIfAbsent(k == null ? "NEITHER" : k, q -> new ArrayList<>()).add(BuiltInRegistries.ITEM.getKey(s.getItem()).toString().replace("minecraft:", "")); }
+            kinds.forEach((k, v) -> Bench.say(k + " " + v.size() + ": " + v));
+            clear();
+            // Whatever is eaten from a pot must leave the same things behind as when it is eaten without one.
+            b.command("gamemode survival @a");
+            java.util.function.Supplier<Map<String, Integer>> bag = () -> { Map<String, Integer> m = new TreeMap<>(); for (ItemStack i : b.me().getInventory()) if (!i.isEmpty() && !i.is(ElysiumPottery.POT_ITEM)) m.merge(i.getItem().toString(), i.getCount(), Integer::sum); return m; };
+            var g = new ArrayList<ItemStack>(); for (String i : new String[]{"minecraft:potion", "elysium_forage:tea_leaves", "elysium_forage:wild_petals"}) { Item it = BuiltInRegistries.ITEM.getValue(Identifier.parse(i)); if (it != Items.AIR) g.add(it == Items.POTION ? net.minecraft.world.item.alchemy.PotionContents.createItemStack(it, net.minecraft.world.item.alchemy.Potions.WATER) : new ItemStack(it)); }
+            while (g.size() < 9) g.add(ItemStack.EMPTY);
+            var grid = CraftingInput.of(3, 3, g);
+            ItemStack tea = l.getServer().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, grid, l).map(r -> r.value().assemble(grid)).orElse(ItemStack.EMPTY);
+            Bench.say("brewed " + tea);
+            if (!tea.isEmpty()) { ItemStack mug = pot(4, Vessel.CUP, true); b.me().getInventory().setItem(9, mug); b.me().inventoryMenu.setCarried(tea.copyWithCount(5)); b.me().inventoryMenu.clicked(9, 1, ContainerInput.PICKUP, b.me()); b.me().inventoryMenu.setCarried(ItemStack.EMPTY);
+                check("a mug holds 5 of our own brew: " + Vessel.in(b.me().getInventory().getItem(9)), Vessel.in(b.me().getInventory().getItem(9)).getCount() == 5); all.add(tea); }
+            int same = 0, n = 0;
+            for (ItemStack s : all) if (s.has(DataComponents.CONSUMABLE) && !s.is(Items.CHORUS_FRUIT)) {
+                n++;
+                clear(); ItemStack rest = s.copy().finishUsingItem(l, b.me()); b.me().setItemInHand(InteractionHand.MAIN_HAND, rest); var plain = bag.get();
+                clear(); ItemStack p = pot(1, s.get(DataComponents.CONSUMABLE).animation() == ItemUseAnimation.DRINK ? Vessel.CUP : Vessel.BOWL, true); p.set(DataComponents.CONTAINER, net.minecraft.world.item.component.ItemContainerContents.fromItems(List.of(s)));
+                p.finishUsingItem(l, b.me()); var potted = bag.get();
+                if (plain.equals(potted) && Vessel.in(p).isEmpty()) same++; else Bench.say("DIFFERS " + s + " " + plain + " " + potted);
+            }
+            check(same + " of " + n + " foods leave the same behind", same == n);
+            clear(); b.me().removeAllEffects(); b.me().setHealth(20); b.command("gamemode creative @a");
+        });
+    }
+
     void glaze() {
         b.server(5, l -> {
             var rm = l.getServer().getRecipeManager();

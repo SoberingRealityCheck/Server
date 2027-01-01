@@ -23,6 +23,7 @@ public final class PaintScreen extends CloseUp {
     private final float[] places;
     private final List<Integer> colors;
     private final float facing;
+    private final int[] before;
     private int[] paint;
     private int color, brush = 1;
     private boolean painting, turning, changed, dirty;
@@ -37,6 +38,7 @@ public final class PaintScreen extends CloseUp {
         shape = new Shape(e.pot(), 2);
         places = shape.places();
         paint = e.pot().paint().length == shape.painted ? e.pot().paint().clone() : new int[shape.painted];
+        before = paint.clone();
         facing = (float) Math.toRadians(180 - yaw() - e.turn());
     }
 
@@ -137,7 +139,11 @@ public final class PaintScreen extends CloseUp {
 
     @Override public void removed() {
         super.removed();
-        if (changed && !entity.isRemoved()) ClientPlayNetworking.send(new PaintPayload(entity.getBlockPos(), Arrays.stream(paint).allMatch(c -> c == 0) ? new byte[0] : PotCodec.pack(paint)));
+        if (changed && !entity.isRemoved() && entity.pot() != null) {                              // someone else may have painted on it meanwhile
+            int[] now = entity.pot().paint();
+            if (now.length == paint.length) for (int i = 0; i < paint.length; i++) if (paint[i] == before[i]) paint[i] = now[i];
+            ClientPlayNetworking.send(new PaintPayload(entity.getBlockPos(), Arrays.stream(paint).allMatch(c -> c == 0) ? new byte[0] : PotCodec.pack(paint)));
+        }
         if (entity.hands != null && entity.pot() != null) { Pot h = entity.hands; entity.hands = null; entity.expect(h); }
     }
 }
