@@ -4,6 +4,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.random.Weighted;
+import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -71,16 +73,37 @@ public final class HerdSpawns {
         }
     });
 
-    /** Whether an animal of a biome's list lives in this place at all: one river biome runs through many countries. */
-    public interface Lives {
-        boolean in(ServerLevel level, int x, int z, EntityType<?> type);
+    /** For elysium_fauna, which knows each region's animals. */
+    public interface Regional {
+        /** The land animals of this place, out of those its biome lists and those of the region it leaves out. */
+        WeightedList<SpawnerData> here(ServerLevel level, int x, int z, Holder<Biome> biome, WeightedList<SpawnerData> list);
+
+        /** Whether this animal comes in herds. Those of the water's edge don't: a herd's spot is seldom there. */
+        boolean herds(EntityType<?> type);
     }
 
-    private static Lives lives = (level, x, z, type) -> true;
+    private static Regional regional = new Regional() {
+        @Override public WeightedList<SpawnerData> here(ServerLevel level, int x, int z, Holder<Biome> biome,
+                                                        WeightedList<SpawnerData> list) {
+            return list;
+        }
 
-    /** For elysium_fauna, which knows each region's animals. */
-    public static void only(Lives rule) {
-        lives = rule;
+        @Override public boolean herds(EntityType<?> type) {
+            return true;
+        }
+    };
+
+    public static void regional(Regional rule) {
+        regional = rule;
+    }
+
+    /** Whether an animal is met as a herd, or by the quiet and lively patches like birds. */
+    static boolean covers(Herds herds, EntityType<?> type) {
+        return herds.covers(SeasonalSpawns.idOfType(type)) && regional.herds(type);
+    }
+
+    private static List<Weighted<SpawnerData>> here(ServerLevel level, int x, int z, Holder<Biome> biome) {
+        return regional.here(level, x, z, biome, biome.value().getMobSettings().getMobs(MobCategory.CREATURE)).unwrap();
     }
 
     private HerdSpawns() {}
@@ -94,7 +117,7 @@ public final class HerdSpawns {
     /** The animal of the herd that belongs here, or nothing: away from herds no land animal appears. */
     static Optional<SpawnerData> pick(ServerLevel level, Herds herds, BlockPos pos, SpawnerData picked) {
         Holder<Biome> biome = level.getBiome(pos);
-        List<SpawnerData> listed = listed(herds, biome);
+        List<SpawnerData> listed = listed(level, herds, pos.getX(), pos.getZ(), biome);
         if (!listed.contains(picked)) {
             return Optional.of(picked); // a structure's own animals
         }
@@ -161,16 +184,17 @@ public final class HerdSpawns {
         }
         Herd herd = in(level, herds, biome, chunk);
         if (herd != null && herd.trying()) {
-            return listed(herds, biome).stream().filter(a -> a.type() == herd.type).findFirst();
+            return listed(level, herds, chunk.getMiddleBlockX(), chunk.getMiddleBlockZ(), biome).stream().filter(a -> a.type() == herd.type).findFirst();
         }
+        List<Weighted<SpawnerData>> here = here(level, chunk.getMiddleBlockX(), chunk.getMiddleBlockZ(), biome);
         return random.get().filter(a -> !herds.covers(SeasonalSpawns.idOfType(a.type()))
-                && lives.in(level, chunk.getMiddleBlockX(), chunk.getMiddleBlockZ(), a.type()));
+                && here.stream().anyMatch(w -> w.value().type() == a.type()));
     }
 
     /** Called by NaturalSpawnerMixin: the ground is right for a herd's animal, however dark it is under the trees. */
     public static boolean standsHere(ServerLevelAccessor level, EntityType<?> type, BlockPos pos) {
         Herds herds = SeasonalSpawns.herdsFor(level.getLevel());
-        return herds != null && herds.covers(SeasonalSpawns.idOfType(type))
+        return herds != null && covers(herds, type)
                 && level.getBlockState(pos.below()).is(BlockTags.ANIMALS_SPAWNABLE_ON);
     }
 
@@ -210,9 +234,9 @@ public final class HerdSpawns {
         List<SpawnerData> animals = new ArrayList<>();
         List<Double> weights = new ArrayList<>();
         double total = 0;
-        for (var entry : biome.value().getMobSettings().getMobs(MobCategory.CREATURE).unwrap()) {
+        for (var entry : here(level, sighting.x(), sighting.z(), biome)) {
             EntityType<?> type = entry.value().type();
-            double weight = herds.covers(SeasonalSpawns.idOfType(type)) && lives.in(level, sighting.x(), sighting.z(), type)
+            double weight = covers(herds, type)
                     ? SeasonalSpawns.weightNow(level, biome, type, entry.weight()) : 0;
             if (weight > 0) {
                 animals.add(entry.value());
@@ -233,10 +257,10 @@ public final class HerdSpawns {
                 animal.minCount(), animal.maxCount()));
     }
 
-    private static List<SpawnerData> listed(Herds herds, Holder<Biome> biome) {
+    private static List<SpawnerData> listed(ServerLevel level, Herds herds, int x, int z, Holder<Biome> biome) {
         List<SpawnerData> found = new ArrayList<>();
-        for (var entry : biome.value().getMobSettings().getMobs(MobCategory.CREATURE).unwrap()) {
-            if (herds.covers(SeasonalSpawns.idOfType(entry.value().type()))) {
+        for (var entry : here(level, x, z, biome)) {
+            if (covers(herds, entry.value().type())) {
                 found.add(entry.value());
             }
         }

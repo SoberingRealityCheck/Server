@@ -7,14 +7,17 @@ import com.google.gson.JsonParser;
 import dev.elysium.guide.Locals;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.TamableAnimal;
 
 import java.io.InputStreamReader;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Every animal of every region, from forms.json (build.py, out of species/ and regions/). A form is one real species as it is in
@@ -38,14 +41,25 @@ public final class Forms {
     private static final Map<String, Coat> COATS = new HashMap<>();
     /** Old looks by the variant an animal carries: elysium_fauna:mule/429 is "deer/mule". */
     private static final Map<String, String> SKINS = new HashMap<>();
+    /** The other way about: the variant that gives an animal a skin in a region, by "deer/mule/429". */
+    private static final Map<String, String> VARIANTS = new HashMap<>();
+    /** Creatures of the water's edge, and those that only scenes bring: homes.yaml. */
+    static final Set<String> SHORE = new HashSet<>(), SCENE = new HashSet<>();
     private static final Map<Integer, Cast> CASTS = new HashMap<>();
     private static final Coat OWN = new Coat(Map.of(), List.of(), null, null);
 
     static void load() {
         JsonObject all = read("/data/elysium_fauna/forms.json");
         for (Map.Entry<String, JsonElement> e : read("/data/elysium_fauna/species.json").entrySet())
-            for (JsonElement v : e.getValue().getAsJsonObject().getAsJsonArray("variants"))
-                SKINS.put(v.getAsString(), e.getKey().substring("elysium_fauna:".length()));
+            for (JsonElement v : e.getValue().getAsJsonObject().getAsJsonArray("variants")) {
+                String variant = v.getAsString(), skin = e.getKey().substring("elysium_fauna:".length());
+                SKINS.put(variant, skin);
+                // elysium_fauna:mule/429, or elysium_fauna.prairie.429:rattlesnake
+                String eco = variant.endsWith(":rattlesnake") ? variant.substring(variant.lastIndexOf('.') + 1, variant.indexOf(':')) : variant.substring(variant.lastIndexOf('/') + 1);
+                VARIANTS.put(skin + "/" + eco, variant);
+            }
+        for (JsonElement e : all.getAsJsonArray("shore")) SHORE.add(e.getAsString());
+        for (JsonElement e : all.getAsJsonArray("scene")) SCENE.add(e.getAsString());
         for (Map.Entry<String, JsonElement> e : all.getAsJsonObject("species").entrySet()) COATS.put(e.getKey(), coat(e.getValue().getAsJsonObject()));
         for (Map.Entry<String, JsonElement> e : all.getAsJsonObject("regions").entrySet()) {
             int region = Integer.parseInt(e.getKey());
@@ -107,22 +121,77 @@ public final class Forms {
         return here == null || here.containsKey(entity);
     }
 
+    /** A region's animals by creature, or null where nobody wrote them. */
+    static Map<String, List<Form>> of(int region) { return BY_REGION.get(region); }
+
+    static Set<Integer> regions() { return BY_REGION.keySet(); }
+
     static boolean written(int region) { return BY_REGION.containsKey(region); }
 
     static String type(Entity e) { return BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString(); }
 
-    /** The form for an animal that belongs to a region: by the look it wears if it has one, else drawn by weight from its own number. */
+    /** No species is drawn less often than this share of an even draw, so that each can be found. */
+    static final double LEAST = 0.6;
+
+    /**
+     * The form for an animal that belongs to a region. A Naturalist animal is drawn among all the region's species of its kind and
+     * then wears the look that goes with it; others keep the look the game gave them, and it says which species they are.
+     */
     static Form choose(Entity e, int region) {
         Map<String, List<Form>> here = BY_REGION.get(region);
         List<Form> all = here == null ? null : here.get(type(e));
         if (all == null) return get(Locals.stray(type(e), region));
+        if (!e.hasCustomName() && !(e instanceof TamableAnimal t && t.isTame()) && dress(e, null, region)) {
+            Form form = draw(e, all);
+            dress(e, form, region);
+            return form;
+        }
         String skin = SKINS.get(variant(e));
-        if (skin != null) for (Form f : all) if (skin.equals(f.skin())) return f;
+        List<Form> alike = all.stream().filter(f -> skin != null && skin.equals(f.skin())).toList();
+        if (!alike.isEmpty()) return draw(e, alike);
         List<Form> free = all.stream().filter(f -> f.skin() == null).toList();
         if (free.isEmpty()) return skin == null ? all.getFirst() : null;       // a stray with a look of somewhere else keeps it
-        int left = Math.floorMod(e.getUUID().getLeastSignificantBits() >>> 8, free.stream().mapToInt(Form::weight).sum());
-        for (Form f : free) if ((left -= f.weight()) < 0) return f;
-        return free.getLast();
+        return draw(e, free);
+    }
+
+    /** One of these species, by weight, from the animal's own number. */
+    private static Form draw(Entity e, List<Form> from) {
+        double[] weights = floor(from.stream().mapToDouble(f -> f.weight() * Calendar.here(f, Calendar.now)).toArray(),
+                from.stream().mapToDouble(f -> Calendar.here(f, Calendar.now)).toArray());
+        if (java.util.Arrays.stream(weights).sum() <= 0) return from.getFirst();      // none is here now: one that was brought
+        double left = (e.getUUID().getLeastSignificantBits() >>> 12) * 0x1p-52 * java.util.Arrays.stream(weights).sum();
+        for (int i = 0; i < weights.length; i++) if ((left -= weights[i]) < 0) return from.get(i);
+        return from.getLast();
+    }
+
+    /** Raises the smallest weights until each holds LEAST of its part of the whole; the others keep their proportions. */
+    static double[] floor(double[] weights, double[] parts) {
+        double all = java.util.Arrays.stream(parts).sum();
+        double[] out = weights.clone();
+        if (java.util.Arrays.stream(out).sum() <= 0) return parts.clone();
+        for (int round = 0; round < 30; round++) {
+            double total = java.util.Arrays.stream(out).sum();
+            for (int i = 0; i < out.length; i++) out[i] = Math.max(weights[i], LEAST * parts[i] / all * total);
+        }
+        return out;
+    }
+
+    /** Puts a Naturalist animal in its species' look, or its plain one. With no form, only says whether that can be done. */
+    static boolean dress(Entity e, Form form, int region) {
+        try {
+            Method set = e.getClass().getMethod("setVariantString", String.class);
+            if (form == null) return true;
+            String skin = form.skin() == null ? null : VARIANTS.get(form.skin() + "/" + region);
+            if (skin != null) set.invoke(e, skin);
+            else if (form.skin() == null) set.invoke(e, plain(e));
+            return true;
+        } catch (ReflectiveOperationException none) {
+            return false;
+        }
+    }
+
+    private static String plain(Entity e) throws ReflectiveOperationException {
+        return ((net.minecraft.resources.ResourceKey<?>) e.getClass().getMethod("getDefaultVariant").invoke(e)).identifier().toString();
     }
 
     /** The name of the look an animal wears, or null. */

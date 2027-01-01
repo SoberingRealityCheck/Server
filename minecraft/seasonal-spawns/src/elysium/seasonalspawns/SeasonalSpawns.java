@@ -163,7 +163,7 @@ public final class SeasonalSpawns implements ModInitializer {
     public static boolean allows(ServerLevel level, BlockPos pos, EntityType<?> type, MobCategory category,
                                  RandomSource random) {
         Density.Patch patch = patchAt(level, pos, category);
-        if (patch != null && patch.quiet()) {
+        if (patch != null && patch.quiet() && !sampling) {
             return false;
         }
         double chance = chanceAt(level, level.getBiome(pos), type) * weightFactorAt(level, pos, type, category);
@@ -203,7 +203,7 @@ public final class SeasonalSpawns implements ModInitializer {
     /** Called by NaturalSpawnerMixin. The listed group size, cut to what this patch allows. */
     public static int groupSize(ServerLevel level, BlockPos pos, SpawnerData animal, MobCategory category, int listed) {
         Herds herds = category == MobCategory.CREATURE ? herdsFor(level) : null;
-        if (herds != null && herds.covers(idOf(animal.type()))) {
+        if (herds != null && HerdSpawns.covers(herds, animal.type())) {
             return Math.max(1, HerdSpawns.missing(level, herds, pos));
         }
         Density.Patch patch = patchAt(level, pos, category);
@@ -217,7 +217,7 @@ public final class SeasonalSpawns implements ModInitializer {
     public static Optional<SpawnerData> pick(ServerLevel level, BlockPos pos, MobCategory category, SpawnerData picked,
                                              RandomSource random) {
         Herds herds = category == MobCategory.CREATURE ? herdsFor(level) : null;
-        if (herds != null && herds.covers(idOf(picked.type()))) {
+        if (herds != null && HerdSpawns.covers(herds, picked.type())) {
             return HerdSpawns.pick(level, herds, pos, picked);
         }
         return allows(level, pos, picked.type(), category, random) ? Optional.of(picked) : Optional.empty();
@@ -239,7 +239,7 @@ public final class SeasonalSpawns implements ModInitializer {
     /** Called by NaturalSpawnerMixin. How many animals a new chunk places in one go. */
     public static int generatedGroup(ServerLevel level, Holder<Biome> biome, ChunkPos chunk, SpawnerData animal, int listed) {
         Herds herds = herdsFor(level);
-        if (herds != null && herds.covers(idOf(animal.type()))) {
+        if (herds != null && HerdSpawns.covers(herds, animal.type())) {
             return HerdSpawns.missing(level, herds, biome, chunk);
         }
         Density.Patch patch = patchAt(level, chunk.getMiddleBlockPosition(0), MobCategory.CREATURE);
@@ -303,7 +303,7 @@ public final class SeasonalSpawns implements ModInitializer {
     }
 
     /** 1.0 when no rule applies, or when the dimension has no seasons. */
-    static double chanceAt(ServerLevel level, Holder<Biome> biome, EntityType<?> type) {
+    public static double chanceAt(ServerLevel level, Holder<Biome> biome, EntityType<?> type) {
         Rules current = rules;
         String id = idOf(type);
         if (current.sectionOf(id) == null || !Seasons.hasSeasons(level)) {
@@ -311,6 +311,17 @@ public final class SeasonalSpawns implements ModInitializer {
         }
         boolean tropical = Seasons.usesTropicalSeasons(biome);
         return current.chance(id, groupsOf(biome), tropical, Seasons.phase(level, tropical));
+    }
+
+    /** The best chance any season gives an animal in a biome: 0 for one that is switched off there. */
+    public static double bestChance(Holder<Biome> biome, EntityType<?> type) {
+        Rules current = rules;
+        boolean tropical = Seasons.usesTropicalSeasons(biome);
+        double best = 0;
+        for (int phase = 0; phase < (tropical ? Rules.TROPICAL_SEASONS : Rules.SEASONS).size(); phase++) {
+            best = Math.max(best, current.chance(idOf(type), groupsOf(biome), tropical, phase));
+        }
+        return best;
     }
 
     /** The weight an animal has in a biome right now: as listed, held to its cap, times its season's chance. */
@@ -484,6 +495,18 @@ public final class SeasonalSpawns implements ModInitializer {
     private static List<String> sample(CommandSourceStack source, int count, MobCategory category) {
         ServerLevel level = source.getLevel();
         BlockPos pos = BlockPos.containing(source.getPosition());
+        Map<String, Integer> seen = tally(level, pos, category, count);
+        List<String> out = new java.util.ArrayList<>();
+        out.add(count + " " + category.getName() + " picks at " + pos.toShortString() + ":");
+        seen.entrySet().stream()
+                .sorted((a, b) -> b.getValue() - a.getValue())
+                .forEach(e -> out.add(String.format("  %-40s %5d  %4.1f%%", e.getKey(), e.getValue(),
+                        100.0 * e.getValue() / count)));
+        return out;
+    }
+
+    /** How often each animal comes out of so many picks at a place, this season. Herds and quiet patches are left out, which would hide the mix. */
+    public static Map<String, Integer> tally(ServerLevel level, BlockPos pos, MobCategory category, int count) {
         Map<String, Integer> seen = new TreeMap<>();
         sampling = true;
         for (int i = 0; i < count; i++) {
@@ -492,13 +515,7 @@ public final class SeasonalSpawns implements ModInitializer {
             seen.merge(picked.map(p -> idOf(p.type())).orElse("(nothing: vetoed, or no animals here)"), 1, Integer::sum);
         }
         sampling = false;
-        List<String> out = new java.util.ArrayList<>();
-        out.add(count + " " + category.getName() + " picks at " + pos.toShortString() + ":");
-        seen.entrySet().stream()
-                .sorted((a, b) -> b.getValue() - a.getValue())
-                .forEach(e -> out.add(String.format("  %-40s %5d  %4.1f%%", e.getKey(), e.getValue(),
-                        100.0 * e.getValue() / count)));
-        return out;
+        return seen;
     }
 
     /** The category with this game name, or CREATURE if there is none (a typo should not crash). */

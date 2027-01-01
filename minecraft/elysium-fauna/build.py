@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regional animals: build ../overrides/mods/elysium_fauna.jar from skins.yaml, textures/, species/, regions/ and src/.
+"""Regional animals: build ../overrides/mods/elysium_fauna.jar from skins.yaml, textures/, species/, regions/, homes.yaml and src/.
 
 usage: build.py   (needs PyYAML, Java 25 and MC_CP like elysium-guide/build.sh; run again after adding region biomes to elysium-atlas)
 
@@ -101,7 +101,7 @@ def rabbit_rules(files, entries, biomes):
 def build(skins, biomes):
     """{path in the jar: json or bytes}. biomes: ids of every regional variant biome."""
     files = {"fabric.mod.json": {
-        "schemaVersion": 1, "id": NS, "version": "0.5.0", "name": "Elysium Fauna",
+        "schemaVersion": 1, "id": NS, "version": "0.6.0", "name": "Elysium Fauna",
         "description": "Every region's own animals: looks, coats and who lives where.", "environment": "*",
         "entrypoints": {"main": ["dev.elysium.fauna.ElysiumFauna"], "client": ["dev.elysium.fauna.client.ElysiumFaunaClient"]},
         "mixins": ["elysium_fauna.mixins.json"],
@@ -222,7 +222,8 @@ def forms(index, only=None, batch=None):
             if index[f"{NS}:{w}"]["entity"] in entities: raise ValueError(f"{eco}: skins.yaml puts {w} here, but the region has no animal for it")
         regions[eco] = {"place": r["place"], "stray": r["stray"], "drawn": r["drawn"],
                         "cast": {**r["cast"], "dust": color(r["cast"]["dust"])}, "forms": here}
-    return {"species": {k: coat(s) for k, s in used.items()}, "regions": regions}
+    homes = yaml.safe_load((HERE / "homes.yaml").read_text())
+    return {"species": {k: coat(s) for k, s in used.items()}, "shore": homes["shore"], "scene": sorted(homes["scene"]), "regions": regions}
 
 
 def classes(files):

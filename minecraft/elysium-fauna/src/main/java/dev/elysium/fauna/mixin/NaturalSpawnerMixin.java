@@ -22,7 +22,7 @@ abstract class NaturalSpawnerMixin {
     @Inject(method = "mobsAt", at = @At("RETURN"), cancellable = true)
     private static void elysium$regional(ServerLevel level, StructureManager structures, ChunkGenerator generator, MobCategory category,
                                          BlockPos pos, Holder<Biome> biome, CallbackInfoReturnable<WeightedList<SpawnerData>> cir) {
-        WeightedList<SpawnerData> all = cir.getReturnValue(), here = ElysiumFauna.here(level, category, pos.getX(), pos.getZ(), all);
+        WeightedList<SpawnerData> all = cir.getReturnValue(), here = ElysiumFauna.here(level, category, pos, biome == null ? level.getBiome(pos) : biome, all);
         if (here != all) cir.setReturnValue(here);
     }
 }
