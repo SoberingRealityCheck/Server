@@ -35,10 +35,9 @@ public final class RouteFilm implements ClientModInitializer {
         for (BlockPos p : BlockPos.betweenClosed(at.offset(-7, 0, -9), at.offset(7, 14, 9))) w.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
         for (BlockPos p : BlockPos.betweenClosed(at.offset(-7, -4, -9), at.offset(7, -1, 9))) if (w.getBlockState(p).isAir() || p.getY() == at.getY() - 1) w.setBlock(p, p.getY() == at.getY() - 1 ? Blocks.GRASS_BLOCK.defaultBlockState() : Blocks.DIRT.defaultBlockState(), 2);
         BlockPos core = Trial.build(w, at.offset(0, 0, 4), 4);
-        for (int x = -1; x <= 1; x++) w.setBlock(core.offset(x, 1, -2), ElysiumRoutes.TABLE.defaultBlockState().setValue(WarTableBlock.WEST, x > -1).setValue(WarTableBlock.EAST, x < 1), 3);
+        w.setBlock(core.offset(0, 1, -2), ElysiumRoutes.TABLE.defaultBlockState(), 3);
         say("" + Trial.use(w, core));
-        for (int x = 0; x < 3; x++) for (int z = 0; z < 2; z++) w.setBlock(at.offset(x - 1, 0, z - 7), ElysiumRoutes.TABLE.defaultBlockState(), 3);
-        for (int x = 0; x < 3; x++) for (int z = 0; z < 2; z++) { BlockPos p = at.offset(x - 1, 0, z - 7); w.setBlock(p, Block.updateFromNeighbourShapes(w.getBlockState(p), w, p), 3); }
+        w.setBlock(at.offset(0, 0, -7), ElysiumRoutes.TABLE.defaultBlockState(), 3);
         made = at;
     }
 
@@ -81,9 +80,9 @@ public final class RouteFilm implements ClientModInitializer {
             server.getPlayerList().getPlayers().getFirst().teleportTo(p.getX() + 0.5, w.getHeight(Heightmap.Types.MOTION_BLOCKING, p.getX(), p.getZ()) + 1, p.getZ() + 0.5);
         });
         if (t == 60) server.execute(() -> build(server.overworld()));
-        if (t == 100) { home = made; table = home.offset(-1, 0, -7); cmd(server, String.format("tp @a %.1f %.1f %.1f 0 72", home.getX() + 0.5, home.getY() + 1.4, home.getZ() - 6.9)); mc.player.getAbilities().flying = true; mc.player.onUpdateAbilities(); }
+        if (t == 100) { home = made; table = home.offset(0, 0, -7); cmd(server, String.format("tp @a %.1f %.1f %.1f 0 72", home.getX() + 0.5, home.getY() + 1.4, home.getZ() - 6.9)); mc.player.getAbilities().flying = true; mc.player.onUpdateAbilities(); }
         if (t == 230) { say("at " + home + " sees " + piece(mc)); check("the table sees the mech", piece(mc) != null, mc.level.getBlockState(table)); shot(mc, "1-table"); }
-        if (t == 235) mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(table.east()), Direction.UP, table.east(), false));
+        if (t == 235) mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(table), Direction.UP, table, false));
         if (t == 280) { check("it opens", mc.gui.screen() instanceof RouteScreen, mc.gui.screen()); shot(mc, "2-open"); }
         if (mc.gui.screen() instanceof RouteScreen s) {
             double px = s.getPixelsPerBlock(), cx = s.worldXToScreenX(home.getX()), cy = s.worldZToScreenY(home.getZ());

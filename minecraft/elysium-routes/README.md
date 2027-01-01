@@ -4,7 +4,7 @@ Draw a route on the map in red charcoal, and a mech (`../elysium-walkers`) walks
 
 ## Playing
 
-- Craft two War Tables from coal or charcoal, paper, red dye and planks. Tables side by side become one larger table (up to 64 blocks).
+- Craft a War Table from the Atlas, coal or charcoal, red dye and five planks. The Atlas goes into the table. It is one block.
 - The top shows the atlas's own map, fitted to the mechs and routes on it, with a small piece for each mech.
 - Use the table to open the map. Click to add a stop, drag one to move it, right-click one to remove it, click on the line to put one in between. Dragging elsewhere still moves the map.
 - Tabs along the top: march or halt, patrol (round and round), pace (gears 1 to 5), rub out, and the next mech if there are several.

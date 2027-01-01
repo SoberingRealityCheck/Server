@@ -16,8 +16,7 @@ public final class RoutesClient implements ClientModInitializer {
             @Override public void onScreenRender(RenderContext c) { if (c.screen() instanceof RouteScreen screen) screen.draw(c); }
         });
         WarTableBlock.open = (level, pos) -> {
-            WarTableEntity head = WarTableEntity.head(level, pos);
-            if (head != null) Minecraft.getInstance().execute(() -> RouteScreen.open(head));
+            if (level.getBlockEntity(pos) instanceof WarTableEntity table) Minecraft.getInstance().execute(() -> RouteScreen.open(table));
         };
     }
 }

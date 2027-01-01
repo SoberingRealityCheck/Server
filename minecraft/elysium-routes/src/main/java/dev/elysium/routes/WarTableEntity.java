@@ -2,15 +2,12 @@ package dev.elysium.routes;
 
 import dev.elysium.routes.Navigator.Mech;
 import dev.ryanhcode.sable.Sable;
-import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
@@ -27,10 +24,10 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3d;
 
-/** Tables side by side are one table; the one furthest north and then west keeps what is on it. */
+/** What lies on a war table: the mechs it knows of and their routes. */
 public final class WarTableEntity extends BlockEntity {
-    /** How far a table on the ground hears of mechs, and how many blocks may join. */
-    private static final int HEARS = 128, LARGEST = 64;
+    /** How far a table on the ground hears of mechs. */
+    private static final int HEARS = 128;
 
     /** Mechs it has given orders to: it goes on showing them however far they walk. */
     private final Set<UUID> sent = new LinkedHashSet<>();
@@ -42,29 +39,11 @@ public final class WarTableEntity extends BlockEntity {
 
     public List<Piece> pieces() { return pieces; }
 
-    /** Every block of the table {@code pos} is part of. */
-    public static Set<BlockPos> whole(Level level, BlockPos pos) {
-        Set<BlockPos> all = new HashSet<>();
-        ArrayDeque<BlockPos> next = new ArrayDeque<>(List.of(pos));
-        while (!next.isEmpty() && all.size() < LARGEST) {
-            BlockPos p = next.poll();
-            if (!level.getBlockState(p).is(ElysiumRoutes.TABLE) || !all.add(p)) continue;
-            for (Direction d : Direction.Plane.HORIZONTAL) next.add(p.relative(d));
-        }
-        return all;
-    }
-
-    public static WarTableEntity head(Level level, BlockPos pos) {
-        BlockPos best = pos;
-        for (BlockPos p : whole(level, pos)) if (p.getZ() < best.getZ() || p.getZ() == best.getZ() && p.getX() < best.getX()) best = p;
-        return level.getBlockEntity(best) instanceof WarTableEntity e ? e : null;
-    }
-
     /** Where it stands in the world, also when it is aboard something. */
     public static Vec3 place(Level level, BlockPos pos) { return Sable.HELPER.projectOutOfSubLevel(level, Vec3.atCenterOf(pos)); }
 
     void tick() {
-        if (level.getGameTime() % 20 != 7 || !(level instanceof ServerLevel server) || head(level, worldPosition) != this) return;
+        if (level.getGameTime() % 20 != 7 || !(level instanceof ServerLevel server)) return;
         gather(server);
     }
 
