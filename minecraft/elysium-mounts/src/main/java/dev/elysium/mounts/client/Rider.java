@@ -70,7 +70,7 @@ public final class Rider implements Reins {
 
     /** For the tests. */
     public static String state() {
-        return ME.mount == null ? "not riding" : String.format("pace %d took %d quick %.2f clear %.0f rough %d going %.2f want %.0f aim %.0f facing %.0f balked %d forced %d fear %.2f trust %.3f wind %.2f leaps %d | %s", ME.pace, ME.took, Gait.quick(), ME.way == null ? -1 : ME.way.clear(), ME.way == null ? -1 : ME.way.rough(), ME.go, Mth.wrapDegrees(ME.want),
+        return ME.mount == null ? "not riding" : Gauge.state() + " " + String.format("pace %d took %d quick %.2f clear %.0f rough %d going %.2f want %.0f aim %.0f facing %.0f balked %d forced %d fear %.2f trust %.3f wind %.2f leaps %d | %s", ME.pace, ME.took, Gait.quick(), ME.way == null ? -1 : ME.way.clear(), ME.way == null ? -1 : ME.way.rough(), ME.go, Mth.wrapDegrees(ME.want),
                 Mth.wrapDegrees(ME.aim), Mth.wrapDegrees(ME.mount.getYRot()), ME.balked, ME.forced, ME.mind.fear, ElysiumMounts.trust(ME.mount), ME.wind, ME.mind.leaps, ME.mind);
     }
 

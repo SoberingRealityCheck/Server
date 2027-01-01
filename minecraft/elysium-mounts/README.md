@@ -17,7 +17,7 @@ The rider asks for a pace and a direction; the animal carries them out in its ow
 | Sprint key | one pace faster: walk, trot, canter, gallop. With forward held, straight to a gallop: 55% faster, never above about 20 blocks a second, the speed the land is made at |
 | Back | tapped, one pace slower; held, stop, then step back |
 | Left, right | nudge the heading |
-| Wind | the line under the crosshair. 26 to 42 seconds of gallop for a horse, 38 to 54 for an elk, set per animal; comes back at any slower pace; on a road it drains at 0.3 of the rate |
+| Stamina (`wind` in the code) | the line in the lower right corner. 26 to 42 seconds of gallop for a horse, 38 to 54 for an elk, set per animal; comes back at any slower pace; on a road it drains at 0.3 of the rate |
 | Whistle (Z) | on foot: the last mount ridden comes from up to 128 blocks away. It does not teleport. Riding: a pat, which calms it |
 
 It holds its speed on a slope: the game drops a mount off every step down and halves its speed in the air, which made a gallop on hilly
@@ -27,11 +27,12 @@ land no faster than a canter (`Rider.descend`).
 
 All of it goes by the speed the animal really has (`Gait`), and the beats fall as the drawn legs do.
 
-- **Under the crosshair** (`Gauge`): four horseshoes, lit up to the pace it takes, the fourth in gold. One that pulses was asked for and is
-  held back by the ground or the animal. The line below is its wind. Out of wind, the fourth shoe and the line are red, with a gold mark where it can gallop
-  again. They go away a moment after nothing changes. They are not on the jump bar because AutoHUD hides that unless the jump key is down.
+- **In the lower right corner** (`Gauge`): four horseshoes, lit up to the pace it takes, the fourth in gold. One that pulses was asked for and is
+  held back by the ground or the animal. The line below is its stamina. Out of it, the fourth shoe and the line are red, with a gold mark where it can gallop
+  again. They come and go with AutoHUD's own timing: 2 seconds after the last change they fade and sink in half a second. They stay while it gallops and
+  while it is spent, but not while stamina slowly comes back. They are not on the jump bar because AutoHUD hides that unless the jump key is down.
 - **Sound**: four beats to a walk's stride, two to a trot's, three to a canter's, four quick ones and a rest to a gallop's, by what the ground is made of. Breath gets louder
-  and quicker as the wind runs out. Air rushes by at a gallop. Others hear the game's own steps. Presence Footsteps is hushed for the mount being ridden.
+  and quicker as stamina runs out. Air rushes by at a gallop. Others hear the game's own steps. Presence Footsteps is hushed for the mount being ridden.
 - **View**: wider by up to 20% at a gallop, under the game's "FOV Effects" setting; up and down with the stride, under "View Bobbing".
 - **Dust** in the colour of dry ground, and bits of what it runs over, for other riders' mounts too.
 - **A pat** always gets a hand, a sound and a nod, and shows trust as five hearts. One that adds to trust also gets the animal's voice and hearts in the air;
@@ -72,7 +73,7 @@ recipes show up once a Hell-Bound Book has been made. An ostler sells them as of
 
 | Prayer of | Goes on | Does |
 |---|---|---|
-| Pegasus, Long Wind | horseshoes | the gallop lasts twice as long |
+| Pegasus, Stamina (`long_wind`) | horseshoes | the gallop lasts twice as long |
 | Poseidon, Wave Rider | horseshoes | carries it over water while it keeps moving; one that stops sinks, and swims up again when it goes on |
 | Epona, Kinship | saddle | trust grows three times as fast, and it is bolder at once |
 | Bucephalus, Warhorse | saddle | nothing startles it, and it tramples 60% harder |
@@ -88,7 +89,7 @@ lava included.
 
 ## Elk
 
-Slower than most horses on the flat (6.7 to 9.7 blocks a second) and longer winded. Ridden, they step up two blocks, which also clears
+Slower than most horses on the flat (6.7 to 9.7 blocks a second) and with more stamina. Ridden, they step up two blocks, which also clears
 fences; left alone they do not, so a paddock holds them. They trample at twice a horse's strength, bulls a quarter more.
 
 Wild ones walk off from anyone standing upright without food in hand. They are tamed by feeding: hay bales work fastest,
@@ -113,4 +114,4 @@ there were none in the wild.
 
 `test/*.txt` are directions for `../elysium-moments/test/run.py`, two to four minutes each: `ride`, `edge` (never leaves a
 platform), `elk` (taming, steps, a fence), `trample`, `keep` (bags, shoes, trust, whistle), `mind` (paces, a fence, a monster, a drop) and `prayers`
-(with the ostler and a strider), `ostler` (old prices put right), `gait` (marks, pats, wind run out), `land` (a gallop over the real hills), `timid` (a fence), `clip` (pictures and a log of sounds for a clip; also needs `Slots.java`; these nine need `--with test/Check.java`), `slots` (the animal's inventory; `--with test/Slots.java`), and `pictures` and `pictures2` (with `--shader`). On a slow computer the client ticks slower than the server; `mount` counts client ticks.
+(with the ostler and a strider), `ostler` (old prices put right), `gait` (marks, pats, stamina run out, the marks at each interface size), `land` (a gallop over the real hills), `timid` (a fence), `clip` (pictures and a log of sounds for a clip; also needs `Slots.java`; these nine need `--with test/Check.java`), `slots` (the animal's inventory; `--with test/Slots.java`), and `pictures` and `pictures2` (with `--shader`). On a slow computer the client ticks slower than the server; `mount` counts client ticks.

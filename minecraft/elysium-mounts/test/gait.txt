@@ -1,4 +1,4 @@
-# How each pace shows: the marks under the crosshair, the view, wind run out, and a pat that counts and one too soon. --with Check.java
+# How each pace shows: the marks in the corner and when they vanish, the view, wind run out, and a pat that counts and one too soon. --with Check.java
 hud on
 go -548023 434667 1 0 10
 do time set 24000
@@ -19,11 +19,11 @@ mode survival
 call Check trust
 wait 5
 key key.elysium_mounts.whistle tap
-wait 14
+wait 30
 shot pat-good
 wait 30
 key key.elysium_mounts.whistle tap
-wait 14
+wait 30
 shot pat-soon
 wait 60
 key key.forward on
@@ -35,6 +35,9 @@ wait 20
 mount walk
 call Check state
 shot pace-1
+wait 140
+call Check state
+shot gone
 key key.sprint on
 wait 3
 key key.sprint off
@@ -62,6 +65,19 @@ wait 20
 mount gallop
 call Check state
 shot pace-4
+subtitles on
+scale 1
+wait 20
+shot scale-1
+scale 2
+wait 20
+shot scale-2
+scale 4
+key key.elysium_mounts.whistle tap
+wait 30
+shot scale-4
+scale 3
+subtitles off
 call Check tire
 wait 110
 call Check state

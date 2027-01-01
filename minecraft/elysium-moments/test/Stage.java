@@ -289,6 +289,8 @@ public class Stage implements ClientModInitializer {
             }
             case "bag" -> mc.setScreenAndShow(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
             case "shut" -> mc.setScreenAndShow(null);
+            case "scale" -> { mc.options.guiScale().set(Integer.parseInt(rest)); mc.resizeGui(); }      // scale N: the interface size
+            case "subtitles" -> mc.options.showSubtitles().set(rest.equals("on"));
             case "fov" -> mc.options.fov().set(Integer.parseInt(rest));
             case "hud" -> { if (mc.gui.hud.isHidden() != rest.equals("off")) mc.gui.hud.toggle(); }
             case "slot" -> mc.player.getInventory().setSelectedSlot(Integer.parseInt(rest));

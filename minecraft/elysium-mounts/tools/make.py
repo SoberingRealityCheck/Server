@@ -211,7 +211,7 @@ def book(cover, band, clasp, emblem=()):
 
 W, F = (244, 244, 238), (206, 212, 220)
 PRAYERS = {     # name: figure, who is prayed to, what it may go on, slot, effects, recipe, book
-    "long_wind": ("pegasus", "Prayer of Pegasus", "Long Wind", "horseshoes", "feet", ["FCF", "SBS", "F F"],
+    "long_wind": ("pegasus", "Prayer of Pegasus", "Stamina", "horseshoes", "feet", ["FCF", "SBS", "F F"],
                   {"F": "minecraft:feather", "C": "minecraft:golden_carrot", "S": "minecraft:sugar"},
                   book(((52, 70, 104), (82, 106, 148), (112, 140, 184)), ((150, 152, 160), (208, 210, 216), (244, 244, 248)), (222, 178, 74),
                        {(11, 1): W, (12, 1): W, (13, 1): F, (10, 2): W, (11, 2): W, (12, 2): F, (13, 2): W, (10, 3): F, (11, 3): W, (12, 3): W, (11, 4): F})),
