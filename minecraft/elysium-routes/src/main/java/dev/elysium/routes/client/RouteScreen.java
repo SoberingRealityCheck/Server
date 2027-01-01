@@ -158,6 +158,7 @@ public final class RouteScreen extends AtlasScreen {
     private double[] foot(Route.Stop s) { return new double[]{view.x(s.x() + 0.5, s.z() + 0.5), view.y(s.x() + 0.5, view.ground(s.x() + 0.5, s.z() + 0.5), s.z() + 0.5)}; }
     /** For the films: where on the screen a place in the world is, in whichever view is on. */
     public static double[] seen(Object screen, int x, int high, int z) { return ((RouteScreen) screen).seen(x, high, z); }
+    public static double[] foot(Object screen, Route.Stop s) { return ((RouteScreen) screen).foot(s); }
     public static boolean relief(Object screen) { return ((RouteScreen) screen).relief(); }
 
     boolean sky() { return sky; }
@@ -396,7 +397,7 @@ public final class RouteScreen extends AtlasScreen {
         // Light needs the dark: behind the glass the map is its own negative, pale lines on slate.
         if (sky) {
             g.fill(RenderPipelines.GUI_INVERT, getGuiX(), getGuiY(), getGuiX() + bookWidth, getGuiY() + bookHeight, -1);
-            g.fill(getGuiX(), getGuiY(), getGuiX() + bookWidth, getGuiY() + bookHeight, 0x8C14302F);
+            g.fill(getGuiX(), getGuiY(), getGuiX() + bookWidth, getGuiY() + bookHeight, 0x641C4A44);
         }
         if (!here()) { g.pose().popMatrix(); return; }
         for (Piece p : pieces()) if (p != mine) route(g, p, p.route(), 0.4f);

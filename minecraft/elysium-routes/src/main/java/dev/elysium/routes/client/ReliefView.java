@@ -23,6 +23,7 @@ import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
+import net.minecraft.util.ARGB;
 import org.joml.Matrix3x2f;
 
 /**
@@ -262,26 +263,39 @@ final class ReliefView {
     }
     /** How long a pin looks from here: it stands upright, so from above one sees mostly its head. */
     double pin() { return 5 + 15 * cosPitch; }
-    /** A marker of the atlas on a steel pin: the same sign in the same color, cut out of something thick. */
+    /** A marker of the atlas on a pin of its own color: the same sign, cut out of something thick, over a dot of light where it stands. */
     void pin(GuiGraphicsExtractor g, double x, double y, double tall, MarkerTexture sign, Integer color, boolean hot) {
         g.pose().pushMatrix();
         g.pose().translate((float) x, (float) y);
         g.pose().pushMatrix();
         g.pose().scale(0.5f, 0.5f);
-        // Its shadow on the land, then the needle, lit on one side and thinner towards the point.
-        g.fill(-5, -1, 7, 1, 0x50000000);
-        g.fill(-3, -2, 5, 2, 0x50000000);
+        int tint = color != null ? color & 0xFFFFFF : Tints.of(sign);
+        // The dot lies on the land, full where a stop's ring is hollow. Then the needle, lit on one side and thinner towards the point.
+        disc(g, 11, tint, hot ? 0x50 : 0x38);
+        disc(g, 7, tint, hot ? 0xA0 : 0x78);
+        disc(g, 4, ARGB.srgbLerp(0.1f, tint, 0xFFFFFF), 0xFF);
+        disc(g, 1.6, ARGB.srgbLerp(0.8f, tint, 0xFFFFFF), 0xFF);
         int l = (int) (tall * 2);
-        g.fill(-2, -l, 2, -l / 3, 0xFF1A1F22);
-        g.fill(-1, -l / 3, 1, 0, 0xFF1A1F22);
-        g.fill(-1, -l, 1, -l / 3, 0xFF8FA3A6);
-        g.fill(-1, -l, 0, -2, 0xFFE4F2F0);
+        g.fill(-2, -l, 3, -l / 3, 0xFF1A1F22);
+        g.fill(-1, -l / 3, 1, 0, 0xFF000000 | ARGB.srgbLerp(0.2f, tint, 0x000000));
+        g.fill(-1, -l, 2, -l / 3, 0xFF000000 | ARGB.srgbLerp(0.2f, tint, 0x000000));
+        g.fill(-1, -l, 0, -2, 0xFF000000 | ARGB.srgbLerp(0.35f, tint, 0xFFFFFF));
         g.pose().popMatrix();
         float[] accent = color == null ? null : ColorUtil.componentsFromRgb(color);
         float size = hot ? 0.95f : 0.75f;
         for (int k = 3; k > 0; k--) sign.draw(g, k * 0.55, -tall + k * 0.45, size, 1, accent, 0.28f + 0.07f * (3 - k), 1);
         sign.draw(g, 0, -tall, size, 1, accent, hot ? 1 : 0.94f, 1);
         g.pose().popMatrix();
+    }
+
+    /** A round patch lying on the land, drawn in rows. */
+    private void disc(GuiGraphicsExtractor g, double r, int tint, int alpha) {
+        int high = (int) Math.max(1, Math.round(r * sinPitch));
+        for (int y = -high; y < high; y++) {
+            double t = (y + 0.5) / high;
+            int wide = (int) Math.round(r * Math.sqrt(1 - t * t));
+            if (wide > 0) g.fill(-wide, y, wide, y + 1, alpha << 24 | tint & 0xFFFFFF);
+        }
     }
 
     /** A ring lying on the land. */

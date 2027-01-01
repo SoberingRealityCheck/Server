@@ -97,7 +97,7 @@ public final class SkyFilm implements ClientModInitializer {
     void tab(Minecraft mc, int n) { var s = (RouteScreen) mc.gui.screen(); mouse(mc, s.bookX() + 24 + n * (folk.sisby.antique_atlas.gui.BookmarkButton.HEIGHT + 2) + 9, s.bookY() - 13 + 9, 0); }
     double[] at(Minecraft mc, int x, int y, int z) { return RouteScreen.seen(mc.gui.screen(), x, y, z); }
     double[] top(Minecraft mc, int n) { var q = stop(mc, n); return at(mc, q.x(), q.height(), q.z()); }
-    double[] foot(Minecraft mc, int n) { var q = stop(mc, n); return at(mc, q.x(), Math.round(folk.sisby.antique_atlas.WorldAtlasData.getOrCreate(mc.level.dimension()).surface().heightAt(q.x(), q.z())), q.z()); }
+    double[] foot(Minecraft mc, int n) { return RouteScreen.foot(mc.gui.screen(), stop(mc, n)); }
     void pull(Minecraft mc, double[] from, double dx, double dy) {
         var s = mc.gui.screen();
         s.mouseMoved(from[0], from[1]);
@@ -162,7 +162,7 @@ public final class SkyFilm implements ClientModInitializer {
                 var color = colors[random.nextInt(colors.length)];
                 int n = k;
                 summary.landmarks().put(folk.sisby.surveyor.landmark.Landmark.create(folk.sisby.surveyor.client.SurveyorClient.getClientUuid(), net.minecraft.resources.Identifier.parse("antique_atlas:custom/" + signs[k % signs.length] + "/" + color.getName() + "/" + at.getX() + "/" + at.getZ()),
-                    b -> b.add(folk.sisby.surveyor.landmark.component.LandmarkComponentTypes.POS, at).add(folk.sisby.surveyor.landmark.component.LandmarkComponentTypes.COLOR, color.getTextureDiffuseColor()).add(folk.sisby.surveyor.landmark.component.LandmarkComponentTypes.NAME, net.minecraft.network.chat.Component.literal("Camp " + n))));
+                    b -> (n % 4 == 3 ? b.add(folk.sisby.surveyor.landmark.component.LandmarkComponentTypes.POS, at) : b.add(folk.sisby.surveyor.landmark.component.LandmarkComponentTypes.POS, at).add(folk.sisby.surveyor.landmark.component.LandmarkComponentTypes.COLOR, color.getTextureDiffuseColor())).add(folk.sisby.surveyor.landmark.component.LandmarkComponentTypes.NAME, net.minecraft.network.chat.Component.literal("Camp " + n))));
             }
         }
         if (t == 195) mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(table), Direction.UP, table, false));
