@@ -3,6 +3,6 @@
   "package": "dev.elysium.routes.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": ["WheelMidTurnMixin"],
-  "client": ["GuiLayersMixin"],
+  "client": ["AtlasButtonMixin", "AtlasScreenMixin", "GuiLayersMixin", "LayersForgottenMixin"],
   "injectors": { "defaultRequire": 0 }
 }

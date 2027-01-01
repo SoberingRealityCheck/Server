@@ -7,6 +7,8 @@ import dev.elysium.routes.ElysiumRoutes;
 import dev.elysium.routes.Piece;
 import dev.elysium.routes.Route;
 import dev.elysium.routes.mixin.GuiLayersMixin;
+import folk.sisby.antique_atlas.MarkerTexture;
+import folk.sisby.antique_atlas.util.ColorUtil;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -135,7 +137,7 @@ final class ReliefView {
     double y(double x, double high, double z) { return midY + ((x - atX) * sinYaw + (z - atZ) * cosYaw) * scale * sinPitch - (high - level) * lift(); }
     /** Pixels up the page to a block up in the world. */
     private double lift() { return scale * steep * cosPitch; }
-    private double out(double x, double z) { return Math.hypot(x - atX, z - atZ) * scale / reach; }
+    double out(double x, double z) { return Math.hypot(x - atX, z - atZ) * scale / reach; }
 
     float ground(double x, double z) {
         float h = land == null ? Float.NaN : land.height(x, z);
@@ -258,6 +260,30 @@ final class ReliefView {
         }
         for (int k = 0; k < 4; k++) Glow.line(g, at[k][0], at[k][1], at[(k + 1) % 4][0], at[(k + 1) % 4][1], 1.3, Glow.LIGHT, strength);
     }
+    /** How long a pin looks from here: it stands upright, so from above one sees mostly its head. */
+    double pin() { return 5 + 15 * cosPitch; }
+    /** A marker of the atlas on a steel pin: the same sign in the same color, cut out of something thick. */
+    void pin(GuiGraphicsExtractor g, double x, double y, double tall, MarkerTexture sign, Integer color, boolean hot) {
+        g.pose().pushMatrix();
+        g.pose().translate((float) x, (float) y);
+        g.pose().pushMatrix();
+        g.pose().scale(0.5f, 0.5f);
+        // Its shadow on the land, then the needle, lit on one side and thinner towards the point.
+        g.fill(-5, -1, 7, 1, 0x50000000);
+        g.fill(-3, -2, 5, 2, 0x50000000);
+        int l = (int) (tall * 2);
+        g.fill(-2, -l, 2, -l / 3, 0xFF1A1F22);
+        g.fill(-1, -l / 3, 1, 0, 0xFF1A1F22);
+        g.fill(-1, -l, 1, -l / 3, 0xFF8FA3A6);
+        g.fill(-1, -l, 0, -2, 0xFFE4F2F0);
+        g.pose().popMatrix();
+        float[] accent = color == null ? null : ColorUtil.componentsFromRgb(color);
+        float size = hot ? 0.95f : 0.75f;
+        for (int k = 3; k > 0; k--) sign.draw(g, k * 0.55, -tall + k * 0.45, size, 1, accent, 0.28f + 0.07f * (3 - k), 1);
+        sign.draw(g, 0, -tall, size, 1, accent, hot ? 1 : 0.94f, 1);
+        g.pose().popMatrix();
+    }
+
     /** A ring lying on the land. */
     void ring(GuiGraphicsExtractor g, double x, double y, double r, float strength) {
         for (int k = 0; k < 10; k++) {

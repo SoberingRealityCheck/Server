@@ -11,7 +11,10 @@ import folk.sisby.antique_atlas.gui.AtlasRenderer;
 import folk.sisby.antique_atlas.gui.AtlasScreen;
 import folk.sisby.antique_atlas.gui.BookmarkButton;
 import folk.sisby.antique_atlas.WorldAtlasData;
-import folk.sisby.antique_atlas.util.DrawUtil;
+import folk.sisby.antique_atlas.MarkerTexture;
+import folk.sisby.surveyor.landmark.Landmark;
+import folk.sisby.surveyor.landmark.component.LandmarkComponentTypes;
+import net.minecraft.core.BlockPos;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
@@ -22,7 +25,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -93,6 +95,7 @@ public final class RouteScreen extends AtlasScreen {
     /** The atlas itself stays where its owner left it. */
     @Override public void removed() {
         super.removed();
+        if (back) ReliefView.on = true;
         if (sky) ReliefView.save();
         mapOffsetX = wasX;
         mapOffsetY = wasZ;
@@ -108,7 +111,8 @@ public final class RouteScreen extends AtlasScreen {
         if (mc.level.getBlockEntity(table.getBlockPos()) instanceof WarTableEntity now && WarTableEntity.place(mc.level, now.getBlockPos()).distanceToSqr(mc.player.position()) < 16 * 16) table = now;
         else onClose();
         // Marks of the atlas are made on the flat map.
-        if (relief() && !state.is(NORMAL) && !state.is(HIDING_MARKERS)) relief(false);
+        boolean marking = !state.is(NORMAL) && !state.is(HIDING_MARKERS) || markerModal.getParent() != null;
+        if (relief() && marking) { let(); ReliefView.on = false; back = true; } else if (back && !marking) { ReliefView.on = true; back = false; }
     }
 
     /** Ctrl+Z takes back the last change. */
@@ -131,7 +135,10 @@ public final class RouteScreen extends AtlasScreen {
     // ---- the hologram
 
     private boolean relief() { return sky && ReliefView.on; }
+    /** It was Relief before a marker was asked for, and will be again. */
+    private boolean back;
     private void relief(boolean on) {
+        back = false;
         ReliefView.on = on;
         let();
         ReliefView.save();
@@ -150,6 +157,16 @@ public final class RouteScreen extends AtlasScreen {
     public static double[] seen(Object screen, int x, int high, int z) { return ((RouteScreen) screen).seen(x, high, z); }
     public static boolean relief(Object screen) { return ((RouteScreen) screen).relief(); }
 
+    boolean sky() { return sky; }
+    private boolean framed;
+    private int seeX, seeY;
+    /** Called while the atlas draws itself, when the page is done and before the buttons. */
+    public void frame(GuiGraphicsExtractor g) {
+        framed = true;
+        if (relief()) drawRelief(g, seeX, seeY);
+        Frames.around(g, sky, getGuiX(), getGuiY(), bookWidth, bookHeight, going());
+    }
+
     private void drawRelief(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         int x0 = getGuiX() + AtlasRenderer.MAP_BORDER_WIDTH, y0 = getGuiY() + AtlasRenderer.MAP_BORDER_HEIGHT, x1 = x0 + mapWidth, y1 = y0 + mapHeight;
         Piece mine = piece();
@@ -157,16 +174,33 @@ public final class RouteScreen extends AtlasScreen {
         view.frame(x0, y0, x1, y1, -mapOffsetX / getPixelsPerBlock(), -mapOffsetY / getPixelsPerBlock(), getPixelsPerBlock(), pieces(), r);
         g.enableScissor(x0, y0, x1, y1);
         view.draw(g);
+        pins(g, mouseX, mouseY);
         for (Piece p : pieces()) if (p != mine) { threads(g, p, p.route(), 0.35f, -1); view.dart(g, p, 0.55f); }
         if (mine != null) { threads(g, mine, r, 1, holding() ? held : reliefOver(mouseX, mouseY)); view.dart(g, mine, 1); }
-        // The page's worn edge, which the hologram has just covered.
-        if (fullscreen) {
-            int part = bookWidth / 2 - 15;
-            g.blitSprite(RenderPipelines.GUI_TEXTURED, BOOK_FRAME_NARROW_FULLSCREEN, getGuiX(), getGuiY(), part, bookHeight);
-            g.blitSprite(RenderPipelines.GUI_TEXTURED, BOOK_FRAME_NARROW_FULLSCREEN_M, getGuiX() + part, getGuiY(), 29, bookHeight);
-            g.blitSprite(RenderPipelines.GUI_TEXTURED, BOOK_FRAME_NARROW_FULLSCREEN_R, getGuiX() + part + 29, getGuiY(), part + 1, bookHeight);
-        } else DrawUtil.texture(g, BOOK_FRAME_NARROW, getGuiX(), getGuiY(), 0, 0, bookWidth, bookHeight, bookWidth, bookHeight);
         g.disableScissor();
+    }
+
+    /** The atlas's own markers, those its reader sees there too, stuck into the land like pins. */
+    private void pins(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+        if (state.is(HIDING_MARKERS) || worldAtlasData() == null) return;
+        record Pin(Landmark mark, MarkerTexture texture, double x, double y) { }
+        List<Pin> all = new ArrayList<>();
+        for (var e : worldAtlasData().getAllMarkers(tileChunks()).entrySet()) {
+            BlockPos at = e.getKey().get(LandmarkComponentTypes.POS);
+            if (at == null || view.out(at.getX() + 0.5, at.getZ() + 0.5) > 0.97) continue;
+            all.add(new Pin(e.getKey(), e.getValue(), view.x(at.getX() + 0.5, at.getZ() + 0.5), view.y(at.getX() + 0.5, view.ground(at.getX() + 0.5, at.getZ() + 0.5), at.getZ() + 0.5)));
+        }
+        // From the back to the front.
+        all.sort(java.util.Comparator.comparingDouble(Pin::y));
+        double tall = view.pin();
+        Pin hot = null;
+        for (Pin p : all) if (Math.hypot(p.x - mouseX, p.y - tall - mouseY) < 7) hot = p;
+        for (Pin p : all) {
+            Integer color = p.mark.get(LandmarkComponentTypes.COLOR);
+            view.pin(g, p.x, p.y, tall, p.texture, color, p == hot);
+        }
+        Component name = hot == null || holding() || reliefOver(mouseX, mouseY) >= 0 ? null : hot.mark.get(LandmarkComponentTypes.NAME);
+        if (name != null && !name.getString().isEmpty()) g.setTooltipForNextFrame(font, name, mouseX, mouseY);
     }
 
     private void threads(GuiGraphicsExtractor g, Piece p, Route r, float strength, int hot) {
@@ -435,10 +469,13 @@ public final class RouteScreen extends AtlasScreen {
         for (Tab t : tabs) t.look();
         boolean flat = !relief(), over = isMouseOverMap;
         // The flat map is under it, and nothing on it may answer.
+        framed = false;
+        seeX = over ? mouseX : -100;
+        seeY = over ? mouseY : -100;
         if (!flat && over) isMouseOverMap = false;
         super.extractRenderState(g, flat || !over ? mouseX : -100, flat || !over ? mouseY : -100, partial);
         isMouseOverMap = over;
-        if (!flat) drawRelief(g, over ? mouseX : -100, over ? mouseY : -100);
+        if (!framed) frame(g);
         Component say;
         if (p == null) say = Component.translatable(word("nobody"));
         else if (route().stops().isEmpty()) say = Component.translatable(word("draw"), title(p));
@@ -452,10 +489,7 @@ public final class RouteScreen extends AtlasScreen {
         if (p != null && !holding() && over) {
             if (flat ? over(mouseX, mouseY) >= 0 : reliefOver(mouseX, mouseY) >= 0) say = Component.translatable(flat ? word("stop") : word(onFoot ? "move" : "lift"));
         }
-        int wide = font.width(say), x = getGuiX() + bookWidth / 2 - wide / 2, y = getGuiY() + bookHeight - AtlasRenderer.MAP_BORDER_HEIGHT - 14;
-        g.fill(x - 4, y - 3, x + wide + 3, y + 11, 0xFF7A4E26);
-        g.fill(x - 3, y - 2, x + wide + 2, y + 10, 0xF2EBD4A4);
-        g.text(font, say, x, y, 0xFF4A2A18, false);
+        Frames.say(g, font, sky, say, getGuiX() + bookWidth / 2, getGuiY() + bookHeight - AtlasRenderer.MAP_BORDER_HEIGHT - 14, mapWidth - 16);
     }
 
     // ---- hands on the map
@@ -717,7 +751,7 @@ public final class RouteScreen extends AtlasScreen {
             super.extractRenderState(g, mouseX, mouseY, partial);
             if (!name.equals("pace")) return;
             String pace = new String[]{"I", "II", "III", "IV", "V"}[route().pace() - 1];
-            g.text(font, pace, getGuiX() + 9 - font.width(pace) / 2, getGuiY() + 8, 0xFF2E2420, false);
+            g.text(font, pace, getGuiX() + 9 - font.width(pace) / 2, getGuiY() + 8, sky ? 0xFF000000 | Glow.LIGHT : 0xFF2E2420, false);
         }
     }
 }

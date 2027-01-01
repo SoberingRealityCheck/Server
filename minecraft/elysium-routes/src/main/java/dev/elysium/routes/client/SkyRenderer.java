@@ -19,6 +19,8 @@ import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 /** What stands in the air over a sky table: the land in relief, and the airships' routes above it at their heights, all of it light. */
 final class SkyRenderer {
@@ -158,7 +160,13 @@ final class SkyRenderer {
         double[] now = {r.low, r.rise, r.midX, r.midZ, r.span};
         if (r.baked == null || !java.util.Arrays.equals(now, r.bakedFor)) { r.baked = bake(r); r.bakedFor = now; }
         float[] all = r.baked;
-        for (int k = 0; k < all.length; k += 4) pen.corner(all[k], all[k + 1], all[k + 2], all[k + 3]);
+        // Of every sheet only the side towards the eye.
+        Vector3f eye = pen.at.pose().invertAffine(new Matrix4f()).transformPosition(new Vector3f());
+        for (int k = 0; k < all.length; k += 16) {
+            float x = all[k], y = all[k + 1], z = all[k + 2], ux = all[k + 8] - x, uy = all[k + 9] - y, uz = all[k + 10] - z, vx = all[k + 12] - all[k + 4], vy = all[k + 13] - all[k + 5], vz = all[k + 14] - all[k + 6];
+            boolean front = (uy * vz - uz * vy) * (eye.x - x) + (uz * vx - ux * vz) * (eye.y - y) + (ux * vy - uy * vx) * (eye.z - z) > 0;
+            for (int n = 0; n < 4; n++) { int c = k + (front ? n : 3 - n) * 4; pen.corner(all[c], all[c + 1], all[c + 2], all[c + 3]); }
+        }
         // The edge of what it throws.
         for (int k = 0; k < 48; k++) {
             double a = Math.PI * k / 24, b = Math.PI * (k + 1) / 24;
@@ -166,7 +174,7 @@ final class SkyRenderer {
         }
     }
 
-    /** The surface, dim, and the contours on it. Both are seen from either side, or far slopes would be missing. */
+    /** The surface, dim, and the contours on it. Four corners to a sheet. */
     private static float[] bake(Show r) {
         Relief l = r.land;
         FloatArrayList out = new FloatArrayList(CELLS * CELLS * 40);
@@ -178,8 +186,8 @@ final class SkyRenderer {
             float fa = fade(x0, z0), fb = fade(x1, z0), fc = fade(x0, z1), fd = fade(x1, z1);
             if (fa + fb + fc + fd == 0) continue;
             float ya = y(r, a), yb = y(r, b), yc = y(r, c), yd = y(r, d);
-            // Lit from the northwest, as maps are.
-            float shade = Math.clamp(0.09f + ((yb + yd - ya - yc) + (yc + yd - ya - yb)) / unit * 0.10f, 0.035f, 0.26f);
+            // Lit from the northwest, as maps are. Very faint: from the side a dozen slopes lie one behind the other, and a shader makes light of them all.
+            float shade = Math.clamp(0.035f + ((yb + yd - ya - yc) + (yc + yd - ya - yb)) / unit * 0.05f, 0.012f, 0.11f);
             sheet(out, x0, ya, z0, shade * fa, x0, yc, z1, shade * fc, x1, yd, z1, shade * fd, x1, yb, z0, shade * fb);
             for (int k = l.first[j * CELLS + i]; k < l.first[j * CELLS + i + 1]; k += 5) {
                 float ax = x0 + (l.lines[k] - i) * unit, az = z0 + (l.lines[k + 1] - j) * unit, bx = x0 + (l.lines[k + 2] - i) * unit, bz = z0 + (l.lines[k + 3] - j) * unit;
@@ -192,10 +200,7 @@ final class SkyRenderer {
         }
         return out.toFloatArray();
     }
-    private static void sheet(FloatArrayList out, float... p) {
-        for (float v : p) out.add(v);
-        for (int k = 3; k >= 0; k--) for (int n = 0; n < 4; n++) out.add(p[k * 4 + n]);
-    }
+    private static void sheet(FloatArrayList out, float... p) { for (float v : p) out.add(v); }
 
     /** The land under a place on the table, in the table's own measure. */
     private static float under(Show r, float x, float z) {
