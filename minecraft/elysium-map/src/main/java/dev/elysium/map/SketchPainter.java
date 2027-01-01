@@ -122,7 +122,6 @@ public final class SketchPainter {
 	private final Grid heights, broad, water;
 	private final @Nullable Grid line, body; // the Nether only
 	private final @Nullable Grid built; // null without buildings, and where they are too small to draw
-	private final @Nullable Relief relief; // null in the Nether
 	private final float[] maskNodes;
 	private final long maskX, maskZ;
 	private final int maskSide;
@@ -130,7 +129,7 @@ public final class SketchPainter {
 	private boolean rubbing;
 	private float pen = 1;
 
-	private SketchPainter(BiFunction<Integer, Integer, Patch> land, Far far, double scale, long originX, long originZ, int size, Page page, @Nullable Relief relief) {
+	private SketchPainter(BiFunction<Integer, Integer, Patch> land, Far far, double scale, long originX, long originZ, int size, Page page) {
 		this.land = land;
 		this.far = far;
 		tall = page == Page.TALL;
@@ -151,15 +150,14 @@ public final class SketchPainter {
 		maskZ = Math.floorDiv(originZ - MARGIN, MASK_CELL);
 		maskSide = (size + 2 * MARGIN) / MASK_CELL + 2;
 		maskNodes = maskNodes();
-		this.relief = relief;
 	}
 
 	/**
 	 * Paints the square whose top left is at pixel (originX, originZ) of the world, as straight-alpha ARGB rows.
-	 * Returns null if nothing there has been explored. {@code relief} is the page's, and may be null only for the Nether.
+	 * Returns null if nothing there has been explored.
 	 */
-	public static int @Nullable [] paint(BiFunction<Integer, Integer, Patch> land, Far far, Iterable<Mark> marks, double scale, long originX, long originZ, int size, Page page, @Nullable Relief relief) {
-		SketchPainter painter = new SketchPainter(land, far, scale, originX, originZ, size, page, relief);
+	public static @Nullable Sketch paint(BiFunction<Integer, Integer, Patch> land, Far far, Iterable<Mark> marks, double scale, long originX, long originZ, int size, Page page) {
+		SketchPainter painter = new SketchPainter(land, far, scale, originX, originZ, size, page);
 		for (float node : painter.maskNodes) {
 			if (node > 0) return painter.paint(marks);
 		}
@@ -171,8 +169,8 @@ public final class SketchPainter {
 
 	/** One mark alone on nothing, for maps that are not sketched. Each keeps the wobble it had before the Nether's two were listed. */
 	public static int[] drawing(Sign sign, int size, double scale) {
-		SketchPainter painter = new SketchPainter((x, z) -> null, Far.NONE, 1, 0, 0, size, Page.TALL, null);
-		float[] page = new float[size * size * 4];
+		SketchPainter painter = new SketchPainter((x, z) -> null, Far.NONE, 1, 0, 0, size, Page.TALL);
+		float[] page = painter.blank();
 		painter.pen = (float) Math.sqrt(scale);
 		painter.sign(page, sign, size / 2.0, size * 0.58, SIGN * scale, random(sign.compareTo(Sign.STATION) < 0 ? sign.ordinal() : sign.ordinal() - 2, 7));
 		return painter.argb(page);
@@ -454,14 +452,24 @@ public final class SketchPainter {
 		return a * (1 - fz) + b * fz;
 	}
 
-	/** Paint of one colour over what is there, in premultiplied layers. */
+	/** For each pixel of a page: premultiplied red, green, blue and alpha, and how much of a wash under it all would show. */
+	private static final int LAYERS = 5;
+
+	private float[] blank() {
+		float[] page = new float[size * size * LAYERS];
+		for (int i = LAYERS - 1; i < page.length; i += LAYERS) page[i] = 1;
+		return page;
+	}
+
+	/** Paint of one colour over what is there. */
 	private static void ink(float[] page, int i, int color, float alpha) {
 		if (alpha <= 0.004f) return;
 		float a = Math.min(1, alpha), keep = 1 - a;
-		page[i * 4] = page[i * 4] * keep + (color >> 16 & 255) * a;
-		page[i * 4 + 1] = page[i * 4 + 1] * keep + (color >> 8 & 255) * a;
-		page[i * 4 + 2] = page[i * 4 + 2] * keep + (color & 255) * a;
-		page[i * 4 + 3] = page[i * 4 + 3] * keep + a;
+		page[i * LAYERS] = page[i * LAYERS] * keep + (color >> 16 & 255) * a;
+		page[i * LAYERS + 1] = page[i * LAYERS + 1] * keep + (color >> 8 & 255) * a;
+		page[i * LAYERS + 2] = page[i * LAYERS + 2] * keep + (color & 255) * a;
+		page[i * LAYERS + 3] = page[i * LAYERS + 3] * keep + a;
+		page[i * LAYERS + 4] *= keep;
 	}
 
 	/** Blocks of height between contour lines: more when zoomed out. */
@@ -491,7 +499,7 @@ public final class SketchPainter {
 		return clamp(width / 2 + 0.6 - Math.abs(height - Math.round(height / step) * step) / slope);
 	}
 
-	private int[] paint(Iterable<Mark> marks) {
+	private Sketch paint(Iterable<Mark> marks) {
 		int side = size + 2 * PAD; // spare pixels all round, for slopes and smudges
 		float[] mask = new float[side * side], h = new float[side * side], soft = new float[side * side], wet = new float[side * side];
 		for (int j = 0; j < side; j++) {
@@ -550,20 +558,20 @@ public final class SketchPainter {
 		float[] pool = band.clone();
 		for (int pass = 0; pass < 4; pass++) blur(pool, side);
 
-		float[] page = new float[size * size * 4];
+		float[] page = blank(), lie = new float[size * size], wash = new float[size * size], rim = new float[size * size];
 		for (int j = 0; j < size; j++) {
 			for (int i = 0; i < size; i++) {
 				int n = (j + PAD) * side + i + PAD, p = j * size + i;
+				// Half in steps that end on the contours, half even, so that wide flats between two lines still show their lie
+				lie[p] = ((band[n] + 0.5f) * interval + h[n]) / 2;
 				float m = mask[n];
 				if (m <= 0) continue;
 				double u = originX + i + 0.5, v = originZ + j + 0.5;
 				double grain = noise(u, v, 1.6, 7) * 0.5 + noise(u, v, 4, 8) * 0.5;
 				if (wet[n] <= WET) {
-					// Half in steps that end on the contours, half even, so that wide flats between two lines still show their lie
-					float up = relief.up(((band[n] + 0.5f) * interval + h[n]) / 2);
+					wash[p] = (float) (1 + 0.12 * noise(u, v, 55, 201) + 0.07 * grain) * m;
 					// Where a wash dries it leaves a darker rim
-					float rim = clamp(Math.abs(pool[n] - band[n]) * 2) * clamp(up * 2);
-					ink(page, p, WASH, (float) ((0.02 + 0.66 * Math.pow(up, 0.9)) * (1 + 0.12 * noise(u, v, 55, 201) + 0.07 * grain) + 0.14 * rim) * m);
+					rim[p] = clamp(Math.abs(pool[n] - band[n]) * 2) * m;
 					// Slopes facing south-east are hatched in, as if lit from the north-west.
 					float shade = clamp((soft[n + 1] - soft[n - 1] + soft[n + side] - soft[n - side]) / 2 * 2.2 / steep);
 					if (shade > 0) {
@@ -582,7 +590,7 @@ public final class SketchPainter {
 		scribbles(page);
 		figures(page, interval, marks);
 		marks(page, marks);
-		return argb(page);
+		return new Sketch(flat(page), Wash.of(page, lie, wash, rim));
 	}
 
 	// ---- height
@@ -598,6 +606,60 @@ public final class SketchPainter {
 		public boolean suits(Relief other) {
 			float slack = 0.12f * (other.high - other.low);
 			return Math.abs(low - other.low) <= slack && Math.abs(high - other.high) <= slack;
+		}
+	}
+
+	/** A painted square. Its wash is kept apart from the drawing, so that the shades can follow the page without drawing anything again. */
+	public record Sketch(int[] drawing, @Nullable Wash wash) {
+		/** The finished pixels, shaded for a page. {@code relief} may be null only where there is no wash. */
+		public int[] shaded(@Nullable Relief relief) {
+			int[] out = new int[drawing.length];
+			float[] depths = wash == null ? null : DEPTHS;
+			for (int i = 0; i < out.length; i++) {
+				int pixel = drawing[i];
+				float a = pixel >>> 24, r = pixel >> 16 & 255, g = pixel >> 8 & 255, b = pixel & 255;
+				if (depths != null && (wash.amount[i] != 0 || wash.rim[i] != 0)) {
+					float up = relief.up(wash.low + (wash.lie[i] & 0xFFFF) * wash.step);
+					float under = (wash.amount[i] & 255) / 255f * Wash.MOST * depths[(int) (up * (DEPTHS.length - 1) + 0.5f)] + (wash.rim[i] & 255) / 255f * 0.14f * Math.min(1, up * 2);
+					a += 255 * under;
+					r += (WASH >> 16) * under;
+					g += (WASH >> 8 & 255) * under;
+					b += (WASH & 255) * under;
+				}
+				if (a < 0.5f) continue;
+				float whole = 255 / a;
+				out[i] = Math.min(255, (int) (a + 0.5f)) << 24 | Math.min(255, (int) (r * whole + 0.5f)) << 16 | Math.min(255, (int) (g * whole + 0.5f)) << 8 | Math.min(255, (int) (b * whole + 0.5f));
+			}
+			return out;
+		}
+	}
+
+	/** How dark the wash is from the lowest land of a page to the highest. */
+	private static final float[] DEPTHS = new float[1024];
+
+	static {
+		for (int i = 0; i < DEPTHS.length; i++) DEPTHS[i] = (float) (0.02 + 0.66 * Math.pow(i / (DEPTHS.length - 1.0), 0.9));
+	}
+
+	/** What a square's wash needs to be shaded for any page: the height of each pixel in steps above the lowest, and how much of the wash and its rims shows through the drawing. */
+	public record Wash(float low, float step, short[] lie, byte[] amount, byte[] rim) {
+		private static final float MOST = 1.19f;
+
+		private static Wash of(float[] page, float[] lie, float[] amount, float[] rim) {
+			float low = Float.MAX_VALUE, high = -Float.MAX_VALUE;
+			for (float y : lie) {
+				low = Math.min(low, y);
+				high = Math.max(high, y);
+			}
+			float step = Math.max(high - low, 1) / 65535;
+			Wash wash = new Wash(low, step, new short[lie.length], new byte[lie.length], new byte[lie.length]);
+			for (int i = 0; i < lie.length; i++) {
+				float shows = page[i * LAYERS + LAYERS - 1];
+				wash.lie[i] = (short) Math.min(65535, Math.round((lie[i] - low) / step));
+				wash.amount[i] = (byte) Math.round(clamp(amount[i] * shows / MOST) * 255);
+				wash.rim[i] = (byte) Math.round(clamp(rim[i] * shows) * 255);
+			}
+			return wash;
 		}
 	}
 
@@ -736,7 +798,7 @@ public final class SketchPainter {
 	 * The Nether: red chalk for the lava, a little pencil dust for the ground, and between them the coast in the ink and hand of the
 	 * overworld's own shores. The shapes are the overworld's, and nothing on the page is louder than they are.
 	 */
-	private int[] netherPage(float[] mask, float[] wet, float[] shore, int side, Iterable<Mark> marks) {
+	private Sketch netherPage(float[] mask, float[] wet, float[] shore, int side, Iterable<Mark> marks) {
 		float[] near = new float[side * side], ice = new float[side * side];
 		for (int j = 0; j < side; j++) {
 			for (int i = 0; i < side; i++) {
@@ -747,7 +809,7 @@ public final class SketchPainter {
 			}
 		}
 		for (int pass = 0; pass < 6; pass++) blur(near, side); // reaches a few pixels out over the lava
-		float[] page = new float[size * size * 4];
+		float[] page = blank();
 		for (int j = 0; j < size; j++) {
 			for (int i = 0; i < size; i++) {
 				int n = (j + PAD) * side + i + PAD, p = j * size + i;
@@ -783,7 +845,7 @@ public final class SketchPainter {
 		}
 		scribbles(page);
 		marks(page, marks);
-		return argb(page);
+		return new Sketch(flat(page), null);
 	}
 
 	/** Buildings from above: a shaky outline, the inside hatched one way, a little unevenly from one to the next. */
@@ -807,7 +869,7 @@ public final class SketchPainter {
 				if (m <= 0 || edge[n] <= 0.02f) continue;
 				double u = originX + i + 0.5, v = originZ + j + 0.5;
 				double grain = noise(u, v, 1.6, 7) * 0.5 + noise(u, v, 4, 8) * 0.5;
-				for (int channel = 0; channel < 4; channel++) page[p * 4 + channel] *= 1 - 0.75f * inside; // the ground's lines stop at the walls
+				for (int channel = 0; channel < LAYERS; channel++) page[p * LAYERS + channel] *= 1 - 0.75f * inside; // the ground's lines stop at the walls
 				float gx = (edge[n + 1] - edge[n - 1]) / 2, gz = (edge[n + side] - edge[n - side]) / 2;
 				// Strokes a few pixels apart, pressed harder here and there and lifted now and then
 				float hatch = clamp((Math.sin((u * 1.15 + v + noise(u, v, 34, 105) * 5) * Math.PI / 3.6) - 0.05) * 1.6) * clamp(0.75 + 1.1 * noise(u, v, 13, 107));
@@ -817,12 +879,23 @@ public final class SketchPainter {
 		}
 	}
 
+	/** The page in whole numbers, its colours still multiplied by its alpha. */
+	private int[] flat(float[] page) {
+		int[] out = new int[size * size];
+		for (int i = 0; i < out.length; i++) {
+			int pixel = Math.round(Math.min(1, page[i * LAYERS + 3]) * 255);
+			for (int channel = 0; channel < 3; channel++) pixel = pixel << 8 | Math.min(255, Math.round(page[i * LAYERS + channel]));
+			out[i] = pixel;
+		}
+		return out;
+	}
+
 	private int[] argb(float[] page) {
 		int[] out = new int[size * size];
 		for (int i = 0; i < out.length; i++) {
-			float a = page[i * 4 + 3];
+			float a = page[i * LAYERS + 3];
 			if (a <= 0) continue;
-			int r = Math.min(255, Math.round(page[i * 4] / a)), g = Math.min(255, Math.round(page[i * 4 + 1] / a)), b = Math.min(255, Math.round(page[i * 4 + 2] / a));
+			int r = Math.min(255, Math.round(page[i * LAYERS] / a)), g = Math.min(255, Math.round(page[i * LAYERS + 1] / a)), b = Math.min(255, Math.round(page[i * LAYERS + 2] / a));
 			out[i] = Math.round(Math.min(1, a) * 255) << 24 | r << 16 | g << 8 | b;
 		}
 		return out;
@@ -1312,8 +1385,8 @@ public final class SketchPainter {
 				double ex = x + 0.5 - au - t * du, ey = y + 0.5 - av - t * dv;
 				float a = clamp(radius + 0.5 - Math.sqrt(ex * ex + ey * ey)) * alpha;
 				if (a > 0 && color == RUBBER) {
-					int p = (y * size + x) * 4;
-					for (int channel = 0; channel < 4; channel++) page[p + channel] *= 1 - a;
+					int p = (y * size + x) * LAYERS;
+					for (int channel = 0; channel < LAYERS; channel++) page[p + channel] *= 1 - a;
 					continue;
 				}
 				if (a > 0) a *= (float) (0.85 + 0.3 * noise(originX + x, originZ + y, 1.6, 7));

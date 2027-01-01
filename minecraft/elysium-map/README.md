@@ -124,8 +124,8 @@ contours with shaded slopes, inked water, a ragged explored edge, and small draw
   Underground ones are left out.
 - Height: a sepia wash, bare paper at the lowest land on the page and darkest at the highest (`SketchPainter.relief`), and
   heights written on some contours, which are on round numbers. One fit serves the whole page, so one height is one shade on
-  it. When the page lies still and the fit no longer suits it, all its squares are painted again and swapped in together
-  (`SketchRenderer.fit`). The height under the cursor heads the page, after the place's name.
+  it. A square keeps its wash apart from its drawing (`SketchPainter.Sketch`), so when the fit changes (`SketchRenderer.fit`)
+  every square on the page is shaded anew in the same frame and nothing is drawn again. The height under the cursor heads the page, after the place's name.
 - Squares of 256 x 256 screen pixels are painted on a background thread and kept as textures.
 - The Nether is sketched too (`SketchPainter.Page.NETHER`): red chalk for lava, pencil dust for ground, and the overworld's
   own ink line between them. Its coasts are the overworld's, and somebody who has explored enough should see that for
