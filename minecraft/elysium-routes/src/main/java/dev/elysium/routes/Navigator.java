@@ -133,6 +133,8 @@ public final class Navigator {
 
     /** Keeps the land right about a block for a few seconds. */
     void hold(BlockPos at) {
+        // With nobody in it a dimension stops its machines after a while.
+        level.resetEmptyTime();
         if (!ElysiumRoutes.CUBES || FarLand.ready(level, at) == null) level.getChunkSource().addTicketWithRadius(ElysiumRoutes.LAND, ChunkPos.containing(at), 5);
     }
 

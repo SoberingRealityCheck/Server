@@ -21,8 +21,8 @@ public final class Voyage implements ModInitializer {
     /** @param stops x, z and height over the ground */
     record Case(String name, int x, int seconds, int pace, int[][] stops) { }
     static final List<Case> CASES = java.util.stream.Stream.of(
-            new Case("heights", 0, 200, 4, new int[][]{{0, 150, 40}, {90, 190, 90}, {100, 60, 30}}),
-            new Case("ridge", 400, 200, 4, new int[][]{{0, 200, 20}}),
+            new Case("heights", 0, Integer.getInteger("trial.seconds", 200), 4, new int[][]{{0, 150, 40}, {90, 190, 90}, {100, 60, 30}}),
+            new Case("ridge", 400, 150, 4, new int[][]{{0, 200, 20}}),
             new Case("rudder", 800, 200, 4, new int[][]{{0, 150, 40}, {90, 190, 60}}),
             new Case("aboard", 1200, 120, 3, new int[][]{{-60, 100, 30}}))
             .filter(c -> c.name.matches(System.getProperty("trial.only", ".*"))).toList();
@@ -32,7 +32,7 @@ public final class Voyage implements ModInitializer {
     static BlockState face(String id, Direction d) { return b(id).setValue(BlockStateProperties.FACING, d); }
 
     /** A hull under a balloon, facing south. Twin screws, each with a clutch and a lever of its own; or one screw and a wheel that turns a rudder. */
-    static ServerSubLevel build(ServerLevel w, BlockPos o, boolean rudder, boolean table) {
+    static Set<BlockPos> build(ServerLevel w, BlockPos o, boolean rudder, boolean table) {
         Map<BlockPos, BlockState> all = new LinkedHashMap<>();
         BlockState wood = Blocks.SPRUCE_PLANKS.defaultBlockState(), lever = b("simulated:throttle_lever").setValue(BlockStateProperties.ATTACH_FACE, AttachFace.FLOOR);
         for (int x = -2; x <= 2; x++) for (int z = -5; z <= 5; z++) all.put(o.offset(x, 0, z), wood);
@@ -51,15 +51,15 @@ public final class Voyage implements ModInitializer {
         all.forEach((p, s) -> w.setBlock(p, s, 3));
         if (rudder) Rudder.add(w, o, all);
         for (BlockPos p : all.keySet()) if (w.getBlockEntity(p) instanceof com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity m) m.getBehaviour(ServerScrollValueBehaviour.TYPE).setValue(128);
-        var box = BoundingBox3i.class.cast(new BoundingBox3i(o.getX() - 6, o.getY() - 3, o.getZ() - 10, o.getX() + 6, o.getY() + 12, o.getZ() + 8));
-        return SubLevelAssemblyHelper.assembleBlocks(w, o, all.keySet(), box);
+        return all.keySet();
     }
 
+    final Map<Case, Set<BlockPos>> hulls = new HashMap<>();
     final Map<Case, UUID> ships = new LinkedHashMap<>();
     final Map<Case, String> ends = new LinkedHashMap<>();
     final Map<Case, Integer> passed = new HashMap<>();
     final Map<Case, double[]> low = new HashMap<>();
-    int tick; boolean good = true; long busy, most, sum;
+    String seen; int tick; boolean good = true; long busy, most, sum;
 
     @Override public void onInitialize() {
         ServerTickEvents.START_SERVER_TICK.register(s -> busy = System.nanoTime());
@@ -70,14 +70,18 @@ public final class Voyage implements ModInitializer {
 
     void run(ServerLevel w) {
         tick++;
-        if (tick == 2) w.getServer().tickRateManager().requestGameToSprint(20000);
+        if (tick == 200) w.getServer().tickRateManager().requestGameToSprint(20000);
         if (SAVE == 2 && tick == 1) for (Case c : CASES) ships.put(c, null);
         if (SAVE != 2 && tick == 1) for (Case c : CASES) hold(w, c, true);
         if (SAVE != 2 && tick == 20) for (Case c : CASES) {
-            ServerSubLevel s = build(w, new BlockPos(c.x, TOP, 0), c.name.equals("rudder"), c.name.equals("aboard"));
-            ships.put(c, s.getUniqueId());
+            hulls.put(c, build(w, new BlockPos(c.x, TOP, 0), c.name.equals("rudder"), c.name.equals("aboard")));
             w.setBlock(table(c), ElysiumRoutes.SKY_TABLE.defaultBlockState(), 3);
             if (c.name.equals("ridge")) for (int x = c.x - 40; x <= c.x + 40; x++) for (int z = 110; z < 116; z++) for (int y = 0; y < 55; y++) w.setBlock(new BlockPos(x, TOP + y, z), Blocks.STONE.defaultBlockState(), 2);
+        }
+        // Shafts take a moment to get going before they are cut loose.
+        if (SAVE != 2 && tick == 40) for (Case c : CASES) {
+            BlockPos o = new BlockPos(c.x, TOP, 0);
+            ships.put(c, SubLevelAssemblyHelper.assembleBlocks(w, o, hulls.get(c), new BoundingBox3i(o.getX() - 6, o.getY() - 3, o.getZ() - 10, o.getX() + 6, o.getY() + 12, o.getZ() + 8)).getUniqueId());
         }
         if (SAVE != 2 && tick == 75) for (Case c : CASES) {
             BlockPos at = table(c);
@@ -113,7 +117,8 @@ public final class Voyage implements ModInitializer {
             else if (tick > 85 + c.seconds * 20) { good = false; ends.put(c, "late"); say("FAIL " + c.name + " is still " + p.doing() + " to " + p.next() + " at " + (p.x() - c.x) + ", " + p.z() + " height " + (p.y() - TOP)); }
         }
         if (SAVE == 1 && tick == 1100) { say("stopping on the way"); say("RESULT PASS"); w.getServer().halt(false); }
-        if (Boolean.getBoolean("trial.debug") && tick % 20 == 0 && tick < 700) for (ServerSubLevel s : SubLevelContainer.getContainer(w).getAllSubLevels()) { StringBuilder q = new StringBuilder("dbg " + tick); for (var h : s.getPlot().getLoadedChunks()) for (var e : h.getChunk().getBlockEntities().values()) { if (e instanceof dev.simulated_team.simulated.content.blocks.throttle_lever.ThrottleLeverBlockEntity l) q.append(" L" + e.getBlockPos().getX() % 100 + "=" + l.getState()); if (e instanceof com.zurrtum.create.content.kinetics.base.KineticBlockEntity k) q.append(" " + k.getClass().getSimpleName().substring(0, 4) + e.getBlockPos().getX() % 100 + "=" + k.getSpeed() + (e.getBlockState().hasProperty(BlockStateProperties.POWERED) ? e.getBlockState().getValue(BlockStateProperties.POWERED) : "")); } say(q.toString()); }
+        if (Boolean.getBoolean("trial.debug") && tick < 700) for (ServerSubLevel s : SubLevelContainer.getContainer(w).getAllSubLevels()) { StringBuilder q = new StringBuilder("dbg " + tick); for (var h : s.getPlot().getLoadedChunks()) for (var e : h.getChunk().getBlockEntities().values()) { if (e instanceof dev.simulated_team.simulated.content.blocks.throttle_lever.ThrottleLeverBlockEntity l) q.append(" L" + e.getBlockPos().getX() % 100 + "=" + l.getState()); if (e instanceof com.zurrtum.create.content.kinetics.base.KineticBlockEntity k) q.append(" " + k.getClass().getSimpleName().substring(0, 4) + e.getBlockPos().getX() % 100 + "=" + k.getSpeed() + (e.getBlockState().hasProperty(BlockStateProperties.POWERED) ? e.getBlockState().getValue(BlockStateProperties.POWERED) : "")); } String r = q.substring(q.indexOf(" ", 4)); if (!r.equals(seen)) say(q.toString()); seen = r; }
+        if (Boolean.getBoolean("trial.more") && tick % 47 == 0) say("more " + Navigator.of(w).report().replaceAll(": \\[.*?\\]", ""));
         if (ends.size() == CASES.size()) { say(String.format("a tick took %.1f ms, at most %.1f", sum / 1e6 / (tick - 85), most / 1e6)); say("ships: " + Navigator.of(w).report()); say("RESULT " + (good ? "PASS" : "FAIL")); w.getServer().halt(false); }
     }
 }

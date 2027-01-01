@@ -25,6 +25,7 @@ final class Ship {
     private boolean ticket;
     private long held, hands = -HANDS_OFF, saved;
     private double trim;
+    private String told = "";
     /** Land far ahead, each cell the highest of what is there, and where the reading began. */
     private double[] ahead;
     private double aheadX, aheadZ, aheadDx, aheadDz;
@@ -72,7 +73,7 @@ final class Ship {
 
         var v = body.latestLinearVelocity;
         Vector3d f = helm.fore();
-        double speed = v.x * f.x + v.z * f.z, push = 0, err = 0;
+        double speed = v.x * f.x + v.z * f.z, push = 0, err = 0, strong = helm.push * helm.air();
         if (!hover) {
             if (helm.push < 1 || helm.turn < 1) { march.state = March.State.NO_HELM; return save; }
             Route.Stop stop = march.route.stops().get(march.next);
@@ -98,9 +99,9 @@ final class Ship {
             err = Math.atan2(to.x * f.z - to.z * f.x, to.x * f.x + to.z * f.z);
             if (last) pace = Math.min(pace, 0.5 + 0.14 * left);
             boolean facing = Math.abs(err) < 0.7;
-            push = speed > pace ? -helm.push : facing ? helm.push * march.route.pace() / 5.0 * Math.min(1, 1.5 * (pace - speed)) : 0;
+            push = speed > pace ? -strong : facing ? strong * march.route.pace() / 5.0 * Math.min(1, 1.5 * (pace - speed)) : 0;
             march.state = pace < 1 || at.y < march.high - 12 && speed < 1 ? March.State.CLIMBING : March.State.WALKING;
-        } else if (Math.abs(speed) > 0.5) push = -Math.signum(speed) * helm.push * Math.min(1, Math.abs(speed) / 3);
+        } else if (Math.abs(speed) > 0.5) push = -Math.signum(speed) * strong * Math.min(1, Math.abs(speed) / 3);
 
         double mass = helm.mass(), spin = body.latestAngularVelocity.y;
         double inertia = body.getMassTracker().getInertiaTensor().m11();
@@ -115,6 +116,7 @@ final class Ship {
             lift = helm.balloons() ? Math.max(0, want + 2.5 * (want - helm.aloft())) : want;
         }
         helm.steer(push, turn, lift, speed, burners);
+        told = String.format("speed %.1f climb %.1f off %.2f push %.0f turn %.0f", speed, v.y, err, push, turn);
         return save;
     }
 
@@ -172,5 +174,5 @@ final class Ship {
         }, Util.backgroundExecutor());
     }
 
-    @Override public String toString() { return String.format("trim %.2f aloft %.0f %s", trim, helm.aloft(), helm); }
+    @Override public String toString() { return String.format("%s trim %.2f aloft %.0f %s", told, trim, helm.aloft(), helm); }
 }

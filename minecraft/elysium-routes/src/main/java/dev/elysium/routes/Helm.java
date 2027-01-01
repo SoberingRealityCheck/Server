@@ -33,7 +33,8 @@ final class Helm {
     /** What a setting does: push along x and z of the hull, turning force, lift, and the turning force of rudders at {@link #BREEZE}. */
     private static final int X = 0, Z = 1, TURN = 2, LIFT = 3, RUDDER = 4, KINDS = 5;
     private static final double BREEZE = 5;
-    private static final int[] LEVER = {0, 5, 10, 15};
+    /** A clutch knows only none and some, so the first notch is tried too. */
+    private static final int[] LEVER = {0, 1, 5, 10, 15};
     private static final double[] WHEEL = {-1, -0.5, 0, 0.5, 1};
 
     /** One control, by where it is from the middle of the plot, and what it was found to do at each setting tried. */
@@ -53,7 +54,9 @@ final class Helm {
         final double[][] does;
         /** Where it was last put, from 0 to 15 or from -1 to 1. */
         double set;
-        boolean again;
+        boolean again, fire;
+        double was;
+        int tries;
         Control(BlockEntity at) {
             this.at = at;
             wheel = at instanceof SteeringWheelBlockEntity;
@@ -74,7 +77,7 @@ final class Helm {
         /** Somebody has a hand on it. */
         boolean touched() { return at instanceof SteeringWheelBlockEntity w && w.held || Math.abs(now() - set) > 0.01; }
         double does(int kind, double at) {
-            double k = wheel ? (at + 1) * 2 : at / 5;
+            double k = wheel ? (at + 1) * 2 : at < 1 ? at : at < 5 ? 1 + (at - 1) / 4 : 1 + at / 5;
             int i = Math.clamp((int) k, 0, does.length - 2);
             return does[i][kind] + (does[i + 1][kind] - does[i][kind]) * (k - i);
         }
@@ -92,7 +95,7 @@ final class Helm {
     private double[] rest = new double[KINDS];
     private double foreX, foreZ;
     boolean learned;
-    /** The most it can push ahead, turn and lift. */
+    /** The most it can push ahead, turn and lift in air of pressure 1. */
     double push, turn, lift;
 
     private Helm(ServerLevel level, ServerSubLevel body) {
@@ -127,7 +130,10 @@ final class Helm {
 
     // ---- reading
 
-    /** What everything aboard does at this moment, seen from the hull. */
+    /** How thick the air is: everything aboard pushes and lifts in proportion. */
+    double air() { return Math.max(0.02, DimensionPhysicsData.getAirPressure(level, new Vector3d(body.logicalPose().position()))); }
+
+    /** What everything aboard does at this moment, seen from the hull, in air of pressure 1. */
     private double[] read() {
         double[] all = new double[KINDS];
         Vector3d middle = new Vector3d(body.logicalPose().position()), force = new Vector3d(), arm = new Vector3d();
@@ -135,23 +141,23 @@ final class Helm {
             if (!p.isActive()) continue;
             ServerSubLevel on = on(p.getBlockPos());
             Direction d = p.getBlockDirection();
-            force.set(d.getStepX(), d.getStepY(), d.getStepZ()).mul(-p.getThrust() * p.getCurrentAirPressure());
+            force.set(d.getStepX(), d.getStepY(), d.getStepZ()).mul(-p.getThrust());
             add(all, on, p.getBlockPos(), middle, force, arm, TURN);
         }
         Map<Balloon, Double> gas = new IdentityHashMap<>();
-        double pressure = DimensionPhysicsData.getAirPressure(level, middle), weight = DimensionPhysicsData.getGravity(level, middle).length();
+        double weight = DimensionPhysicsData.getGravity(level, middle).length();
         for (BlockEntityLiftingGasProvider b : burners) {
             if (!b.canOutputGas()) continue;
-            double out = b.getGasOutput() * b.getLiftingGasType().getLiftStrength() * pressure * weight;
+            double out = b.getGasOutput() * b.getLiftingGasType().getLiftStrength() * weight;
             if (b.getBalloon() == null) all[LIFT] += out; else gas.merge(b.getBalloon(), out, Double::sum);
         }
-        gas.forEach((b, out) -> all[LIFT] += Math.min(out, b.getCapacity() * 1.5 * pressure * weight));
+        gas.forEach((b, out) -> all[LIFT] += Math.min(out, b.getCapacity() * 1.5 * weight));
         // Rudders, in a wind from ahead.
         if (foreX != 0 || foreZ != 0) for (int k = 1; k < parts.size(); k++) for (var sail : parts.get(k).getPlot().getLiftProviders()) {
             Vector3d n = new Vector3d(sail.dir().x, sail.dir().y, sail.dir().z);
             parts.get(k).logicalPose().orientation().transform(n);
             Vector3d ahead = body.logicalPose().orientation().transform(new Vector3d(foreX, 0, foreZ)).mul(BREEZE);
-            force.set(n).mul(-0.75 * pressure * ahead.dot(n));
+            force.set(n).mul(-0.75 * ahead.dot(n));
             double[] some = new double[KINDS];
             lay(some, parts.get(k), sail.pos(), middle, force, arm);
             all[RUDDER] += some[TURN];
@@ -182,12 +188,15 @@ final class Helm {
 
     /** What the balloons really lift now: they fill and empty slowly. */
     double aloft() {
-        Map<Balloon, Boolean> seen = new IdentityHashMap<>();
+        // A burner that is out forgets its balloon, which goes on lifting for some time.
+        for (BlockEntityLiftingGasProvider b : burners) if (b.getBalloon() instanceof ServerBalloon s) filled.add(s);
+        filled.removeIf(b -> !b.isValid());
         Vector3d middle = new Vector3d(body.logicalPose().position());
-        double sum = 0, by = DimensionPhysicsData.getAirPressure(level, middle) * DimensionPhysicsData.getGravity(level, middle).length();
-        for (BlockEntityLiftingGasProvider b : burners) if (b.getBalloon() instanceof ServerBalloon s && seen.put(s, true) == null) sum += s.getTotalLift() * by;
-        return sum;
+        double sum = 0;
+        for (ServerBalloon b : filled) sum += b.getTotalLift();
+        return sum * DimensionPhysicsData.getAirPressure(level, middle) * DimensionPhysicsData.getGravity(level, middle).length();
     }
+    private final java.util.Set<ServerBalloon> filled = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
     boolean balloons() { return !burners.isEmpty(); }
     double weight() { return mass() * DimensionPhysicsData.getGravity(level, new Vector3d(body.logicalPose().position())).length(); }
     double mass() { double m = 0; for (ServerSubLevel s : parts) m += s.getMassTracker().getMass(); return m; }
@@ -196,7 +205,7 @@ final class Helm {
 
     private ArrayDeque<Control> queue;
     private Control trying;
-    private int step, waited, calm;
+    private int step, waited, calm, shaken;
     private double was;
     private double[] last;
 
@@ -208,15 +217,22 @@ final class Helm {
             trying = queue.poll();
             if (trying == null) { finish(); return true; }
             was = trying.set;
-            step = waited = 0;
+            step = waited = shaken = 0;
             // A wheel turns nothing while the propellers stand still, nor does a lever behind another lever.
             if (trying.wheel || trying.again) {
                 ahead();
                 for (Control c : controls) if (c != trying && !c.wheel && !lifts(c)) c.put(best(c));
             }
         }
+        // Shafts just put together may stand still until something has been moved: a lever that did nothing goes up and down before it is tried again.
+        if (trying.again && shaken < 48) {
+            if (shaken % 12 == 0) trying.put(shaken % 24 == 0 ? 15 : 0);
+            shaken++;
+            return false;
+        }
         if (waited++ == 0) {
-            trying.put(trying.wheel ? WHEEL[step] : LEVER[step]);
+            // The first setting once more at the end.
+            trying.put(trying.wheel ? step == WHEEL.length ? WHEEL[0] : WHEEL[step] : step == LEVER.length ? 0 : LEVER[step]);
             last = null;
             calm = 0;
             return false;
@@ -224,11 +240,14 @@ final class Helm {
         double[] now = read();
         calm = last != null && near(now, last) ? calm + 1 : 0;
         last = now;
-        // A burner needs up to a second to find its balloon, and a wheel takes its time to come round.
-        if (waited < 26 || calm < 6 && waited < 100) return false;
-        trying.does[step] = now;
+        // Burners answer at once, and must not burn long: the ship would be gone. Shafts and wheels take their time to come round.
+        boolean fire = step == 0 ? trying.fire : step == trying.does.length || only(now, trying.does[0]);
+        if (fire) trying.fire = true;
+        if (waited < (trying.fire ? 8 : 26) || calm < (trying.fire ? 2 : 6) && waited < 100) return false;
         waited = 0;
-        if (++step < trying.does.length) return false;
+        if (step < trying.does.length) { trying.does[step++] = now; return false; }
+        // Something else changed meanwhile, a shaft that started or a balloon that was found: what was read says nothing of this control.
+        if (!near(now, trying.does[0]) && trying.tries++ < 3) { step = 0; return false; }
         double[] from = trying.does[trying.wheel ? 2 : 0].clone();
         for (double[] d : trying.does) for (int k = 0; k < KINDS; k++) d[k] -= from[k];
         trying.put(trying.wheel ? 0 : lifts(trying) ? was : idle(trying));
@@ -237,7 +256,9 @@ final class Helm {
         return false;
     }
 
-    private static boolean near(double[] a, double[] b) { for (int k = 0; k < KINDS; k++) if (Math.abs(a[k] - b[k]) > 0.02 * Math.max(1, Math.abs(a[k]))) return false; return true; }
+    /** Whether lift is all that changed. */
+    private static boolean only(double[] a, double[] b) { return Math.abs(a[LIFT] - b[LIFT]) > 50 && Math.abs(a[X] - b[X]) + Math.abs(a[Z] - b[Z]) < 10; }
+    private static boolean near(double[] a, double[] b) { for (int k = 0; k < KINDS; k++) if (Math.abs(a[k] - b[k]) > 0.02 * Math.max(50, Math.abs(a[k]))) return false; return true; }
     private static boolean lifts(Control c) { return c.span(LIFT) > 2 * Math.hypot(c.span(X), c.span(Z)); }
 
     /** Which way is ahead: where the levers can push it hardest. */
@@ -326,24 +347,42 @@ final class Helm {
      * and what a whole notch gives too much or too little is made up at the next turn.
      */
     void steer(double push, double turn, double lift, double speed, boolean burners) {
+        double air = air();
+        push /= air;
+        turn /= air;
+        lift /= air;
         double want = lift + carry, rush = Math.clamp(speed / BREEZE, 0, 2);
-        double[] at = new double[controls.size()];
-        for (int k = 0; k < at.length; k++) at[k] = controls.get(k).set;
-        for (int round = 0; round < 3; round++) for (int k = 0; k < at.length; k++) {
-            Control c = controls.get(k);
-            if (!burners && lifts(c)) continue;
-            double best = at[k], least = Double.MAX_VALUE;
-            for (int n = c.wheel ? -10 : 0; n <= (c.wheel ? 10 : 15); n++) {
-                double was = at[k];
-                at[k] = c.wheel ? n / 10.0 : n;
-                double cost = miss(at, push, turn, want, rush, burners) + 2e-4 * Math.abs(at[k] - c.set) / (c.wheel ? 1 : 15);
-                if (cost < least) { least = cost; best = at[k]; }
-                at[k] = was;
-            }
-            at[k] = best;
+        double[] at = null;
+        double least = Double.MAX_VALUE;
+        // From how they stand, from all of them pushing ahead and from none: two screws that only together go straight are never found one by one.
+        for (int from = 0; from < 3; from++) {
+            double[] some = new double[controls.size()];
+            for (int k = 0; k < some.length; k++) { Control c = controls.get(k); some[k] = from == 0 || c.wheel || lifts(c) ? c.set : pick(c, from == 1 ? 1 : -1); }
+            double cost = better(some, push, turn, want, rush, burners);
+            if (cost < least) { least = cost; at = some; }
         }
         for (int k = 0; k < at.length; k++) if (Math.abs(at[k] - controls.get(k).set) > 0.01) controls.get(k).put(at[k]);
         if (burners) carry = Math.clamp(want - total(at, LIFT, 1), -0.1 * this.lift, 0.1 * this.lift);
+    }
+
+    /** Betters one control after another, and says how far off it still is. */
+    private double better(double[] at, double push, double turn, double lift, double rush, boolean burners) {
+        double least = Double.MAX_VALUE;
+        for (int round = 0; round < 3; round++) for (int k = 0; k < at.length; k++) {
+            Control c = controls.get(k);
+            if (!burners && lifts(c)) continue;
+            double best = at[k];
+            least = Double.MAX_VALUE;
+            for (int n = c.wheel ? -10 : 0; n <= (c.wheel ? 10 : 15); n++) {
+                at[k] = c.wheel ? n / 10.0 : n;
+                double cost = miss(at, push, turn, lift, rush, burners);
+                // Hands stay still when it makes no odds.
+                for (int j = 0; j < at.length; j++) cost += 1e-3 * Math.abs(at[j] - controls.get(j).set) / (controls.get(j).wheel ? 1 : 15);
+                if (cost < least) { least = cost; best = at[k]; }
+            }
+            at[k] = best;
+        }
+        return least;
     }
 
     private double total(double[] at, int kind, double wheels) {
