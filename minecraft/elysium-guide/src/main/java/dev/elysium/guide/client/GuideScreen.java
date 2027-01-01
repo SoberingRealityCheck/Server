@@ -339,7 +339,7 @@ final class GuideScreen extends Screen {
     }
 
     private void spread(GuiGraphicsExtractor g, Progress p, Guide.Chapter c, int left, int right, int top, int mx, int my) {
-        boolean region = c.eco() != Guide.ELSEWHERE;
+        boolean region = c.eco() > 0;
         heading(g, c.title(), "", region ? c.percent(p) : 0, region ? 100 : 0, left, top);
         int y = rewards(g, p, c, left, top + 20, mx, my);
         Component words = Component.literal(c.text());
