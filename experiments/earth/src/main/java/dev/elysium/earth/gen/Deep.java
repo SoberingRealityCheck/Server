@@ -6,10 +6,8 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.stream.IntStream;
 import net.minecraft.world.level.block.Block;
@@ -18,7 +16,7 @@ import net.minecraft.world.level.chunk.LevelChunkSection;
 /**
  * -Delysium.earth.joins=deep;FOLDER;EVERY: the rock far under visited land, which is not in the save and is made again at each
  * visit, for comparing two builds (tools/deep.py). The audit looks only at the saved cubes about the ground. Writes
- * notes.txt (all visited columns, and saved cubes in columns without a note) and, for every so manieth visited column and for both
+ * notes.txt (how many columns were visited, and how many of them are kept from silver) and, for every so manieth visited column and for both
  * sides of its edge at places, blocks.bin: x, z, visited, lowest cube, number of cubes, then the block state numbers of those cubes.
  */
 final class Deep {
@@ -29,26 +27,11 @@ final class Deep {
     static void run(ServerCubeWorld world, EarthGenerator gen, Path out, int every) throws IOException {
         Files.createDirectories(out);
         var visited = world.explored().visited();
-        Map<Long, Integer> known = new HashMap<>();
-        for (var v : visited) known.put(key(v.x(), v.z()), java.util.Arrays.stream(v.ground()).min().getAsInt());
+        Set<Long> known = new HashSet<>();
+        for (var v : visited) known.add(key(v.x(), v.z()));
         List<String> notes = new ArrayList<>();
         notes.add("visited " + visited.size());
         notes.add("kept from silver " + visited.stream().filter(v -> world.explored().older("deep silver", v.x(), v.z())).count());
-        // Cubes players dug or walked through far below ground they never saw.
-        int edge = 64;
-        Set<Long> near = new HashSet<>();
-        for (var v : visited) near.add(key(Math.floorDiv(v.x(), edge), Math.floorDiv(v.z(), edge)));
-        Set<Long> about = new HashSet<>();
-        for (long k : near) for (int i = 0; i < 9; i++) about.add(key((int) (k >> 32) + i % 3 - 1, (int) k + i / 3 - 1));
-        int cubes = 0, below = 0;
-        for (long k : about) for (int i = 0; i < edge * edge; i++) {
-            int x = (int) (k >> 32) * edge + i % edge, z = (int) k * edge + i / edge;
-            int[] saved = world.savedIn(x, z);
-            cubes += saved.length;
-            if (saved.length > 0 && !known.containsKey(key(x, z))) notes.add("saved without a note " + x + " " + z + " " + java.util.Arrays.toString(saved));
-            if (saved.length > 0 && known.containsKey(key(x, z)) && saved[0] < (known.get(key(x, z)) >> 4) - 1) below++;
-        }
-        notes.add("saved cubes " + cubes + ", columns with saved cubes under the ground band " + below);
         Files.write(out.resolve("notes.txt"), notes);
         List<String> names = new ArrayList<>();
         Block.BLOCK_STATE_REGISTRY.forEach(state -> names.add(Block.getId(state) + " " + state));
@@ -61,7 +44,7 @@ final class Deep {
         int edges = 0;
         for (var v : visited) for (int side = 0; side < 4; side++) {
             int x = v.x() + (side == 0 ? 1 : side == 1 ? -1 : 0), z = v.z() + (side == 2 ? 1 : side == 3 ? -1 : 0);
-            if (known.containsKey(key(x, z)) || edges++ % Math.max(1, every / 8) != 0) continue;
+            if (known.contains(key(x, z)) || edges++ % Math.max(1, every / 8) != 0) continue;
             columns.add(new int[]{v.x(), v.z(), 1});
             columns.add(new int[]{x, z, 0});
         }
@@ -93,6 +76,67 @@ final class Deep {
             for (int b = 0; b < 4096; b++) out.putInt(Block.getId(cube.getBlockState(b & 15, b >> 8, b >> 4 & 15)));
         }
         return out.array();
+    }
+
+    /**
+     * -Delysium.earth.joins=ore;PLACES.txt;OUT.txt;BLOCK: how much of an ore lies under each place, "name x z" a line, as if nobody had been
+     * anywhere: in layers of 50 blocks under the ground, ore and deepslate ore blocks per cube of rock, and how many blocks of cave wall
+     * and bare rock face show for each one that shows.
+     */
+    static void ore(EarthGenerator gen, Path places, Path out, String ore) throws IOException {
+        gen.remember(null);
+        List<String> lines = new ArrayList<>();
+        int side = 16, layers = 6;
+        for (String place : Files.readAllLines(places)) {
+            String[] p = place.trim().split(" ");
+            int cx = Integer.parseInt(p[1]) >> 4, cz = Integer.parseInt(p[2]) >> 4;
+            long[][] sums = IntStream.range(0, side * side).parallel().mapToObj(i -> {
+                for (int tries = 0; ; tries++) {
+                    try { return count(gen, cx + (i % side - side / 2) * 3, cz + (i / side - side / 2) * 3, layers, ore); }
+                    catch (RuntimeException failure) {
+                        if (!gen.missingData(failure) || tries > 200) throw failure;
+                        try { Thread.sleep(500); } catch (InterruptedException stop) { throw new RuntimeException(stop); }
+                    }
+                }
+            }).reduce(new long[layers][4], (a, b) -> {
+                long[][] c = new long[layers][4];
+                for (int l = 0; l < layers; l++) for (int k = 0; k < 4; k++) c[l][k] = a[l][k] + b[l][k];
+                return c;
+            });
+            StringBuilder text = new StringBuilder(p[0] + " ground " + gen.surfaceY(cx << 4, cz << 4));
+            for (long[] l : sums) text.append(String.format(" | %.2f %d/%d", l[1] * 4096.0 / Math.max(1, l[0]), l[2], l[3]));
+            lines.add(text.toString());
+            System.out.println("[earth] ore: " + text);
+        }
+        Files.write(out, lines);
+    }
+
+    /** For each layer: blocks of rock, of ore, and of each that touch open space within their cube. */
+    private static long[][] count(EarthGenerator gen, int cx, int cz, int layers, String ore) {
+        long[][] sums = new long[layers][4];
+        int[] ground = new int[256];
+        int low = Integer.MAX_VALUE, high = Integer.MIN_VALUE;
+        for (int i = 0; i < 256; i++) { ground[i] = gen.surfaceY((cx << 4) + (i & 15), (cz << 4) + (i >> 4)); low = Math.min(low, ground[i]); high = Math.max(high, ground[i]); }
+        for (int y = low - layers * 50 >> 4; y <= high >> 4; y++) {
+            LevelChunkSection cube = gen.generate(cx, y, cz);
+            for (int b = 0; b < 4096; b++) {
+                int x = b & 15, z = b >> 4 & 15, h = b >> 8, under = ground[b & 255] - (y << 4) - h;
+                if (under < 0 || under >= layers * 50) continue;
+                var state = cube.getBlockState(x, h, z);
+                if (!state.canOcclude()) continue;
+                boolean is = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath().endsWith(ore);
+                boolean shows = false;
+                for (var way : net.minecraft.core.Direction.values()) {
+                    int nx = x + way.getStepX(), ny = h + way.getStepY(), nz = z + way.getStepZ();
+                    if ((nx | ny | nz) >= 0 && nx < 16 && ny < 16 && nz < 16 && cube.getBlockState(nx, ny, nz).isAir()) { shows = true; break; }
+                }
+                long[] sum = sums[under / 50];
+                sum[0]++;
+                if (is) sum[1]++;
+                if (shows) { sum[3]++; if (is) sum[2]++; }
+            }
+        }
+        return sums;
     }
 
     private static long key(int x, int z) { return (long) x << 32 | z & 0xFFFFFFFFL; }

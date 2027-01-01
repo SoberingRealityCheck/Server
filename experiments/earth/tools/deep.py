@@ -6,14 +6,52 @@ usage: deep.py run SAVE LAYOUT --tiles EARTH_TILES.json --out DIR [--engine CHUN
 SAVE and LAYOUT as for audit.py. Each run takes every N-th visited cube column and, along the edge of visited land, pairs on either side of it.
 Under visited land no block may differ. Beside it the differences are listed by block, and silver is counted.
 """
-import argparse, collections, pathlib, shutil, sys
+import argparse, collections, concurrent.futures, gzip, pathlib, re, shutil, struct, sys
 
 import numpy as np
 
 from joins import EXP, boot
 
 
+def saved(file):
+    """Columns with cubes in a region file, from the names of its tags."""
+    _, rx, ry, rz, _ = file.name.split(".")
+    signed = lambda v, bits: v - (1 << bits) if v >> bits - 1 else v
+    found = collections.Counter()
+    for m in re.finditer(rb"\x0a\x00[\x01-\x14](-?\d+)[\x00-\x0c]", gzip.decompress(file.read_bytes())):
+        key = int(m[1]) & (1 << 64) - 1
+        x, z, y = signed(key >> 42, 22), signed(key >> 20 & (1 << 22) - 1, 22), signed(key & (1 << 20) - 1, 20)
+        if (x >> 3, y >> 3, z >> 3) == (int(rx), int(ry), int(rz)):
+            found[x, z] += 1
+    return found
+
+
+def noted(folder):
+    """Every cube column with a note in explored/."""
+    all_ = set()
+    for file in folder.glob("e.*.bin"):
+        _, rx, rz, _ = file.name.split(".")
+        raw, at = file.read_bytes(), 0
+        while at + 12 <= len(raw):
+            place, _, length, _ = struct.unpack_from(">hhii", raw, at)
+            all_.add((int(rx) * 32 + place % 32, int(rz) * 32 + place // 32))
+            at += 12 + length
+    return all_
+
+
+def unnoted(world):
+    """Cubes players dug or walked through far below ground they never saw would not be known to have been visited."""
+    land = world / "dimensions/minecraft/overworld"
+    known, cubes = noted(land / "explored"), collections.Counter()
+    with concurrent.futures.ProcessPoolExecutor() as pool:
+        for found in pool.map(saved, land.glob("cubes/r.*.nbt"), chunksize=32):
+            cubes.update(found)
+    without = sorted(cubes.keys() - known)
+    print(f"{len(known)} noted columns, {sum(cubes.values())} saved cubes in {len(cubes)} columns, {len(without)} of them without a note {without[:10]}")
+
+
 def run(a):
+    unnoted(a.save / "world")
     server = a.out / "server"
     shutil.rmtree(server, ignore_errors=True)
     shutil.copytree(a.layout / "server/files", server)
@@ -22,6 +60,8 @@ def run(a):
         shutil.copy(jar, server / "mods")
     shutil.copytree(a.save / "world", server / "world")
     shutil.copytree(a.layout / "server/packs", server / "world/datapacks", dirs_exist_ok=True)
+    # The mod's search for trees in old land would fill the memory with the whole save: a list it can't read stops it.
+    (server / "world/build_sites.json").write_text("none")
     (server / "eula.txt").write_text("eula=true\n")
     tiles = a.tiles.resolve()
     if tiles.is_file():
