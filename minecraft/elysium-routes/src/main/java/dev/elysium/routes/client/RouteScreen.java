@@ -1,6 +1,5 @@
 package dev.elysium.routes.client;
 
-import dev.elysium.map.MapRuler;
 import dev.elysium.routes.March;
 import dev.elysium.routes.OrderPayload;
 import dev.elysium.routes.Piece;
@@ -11,6 +10,7 @@ import folk.sisby.antique_atlas.gui.AtlasOverlay;
 import folk.sisby.antique_atlas.gui.AtlasRenderer;
 import folk.sisby.antique_atlas.gui.AtlasScreen;
 import folk.sisby.antique_atlas.gui.BookmarkButton;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -18,13 +18,14 @@ import java.util.function.Consumer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
+import org.lwjgl.glfw.GLFW;
 
 /** The atlas opened on a war table: a click puts a stop on the map, and the chosen mech walks from one to the next. */
 public final class RouteScreen extends AtlasScreen {
@@ -32,7 +33,7 @@ public final class RouteScreen extends AtlasScreen {
     private static final int OPENING = 2;
     private static final double NEAR = 6;
 
-    private final WarTableEntity table;
+    private WarTableEntity table;
     private final double wasX = mapOffsetX, wasZ = mapOffsetY;
     private final int wasPixels = tilePixels, wasChunks = tileChunks;
     private final List<Tab> tabs = new ArrayList<>();
@@ -40,6 +41,9 @@ public final class RouteScreen extends AtlasScreen {
     /** What was drawn here and the table hasn't said back yet. */
     private Route drawn;
     private long drawnAt;
+    /** The route as it was when a hand was laid on it, and what it was before each change. */
+    private Route under;
+    private final ArrayDeque<Route> past = new ArrayDeque<>();
     private int held = -1;
     private double pressX, pressY;
     private boolean pressed;
@@ -80,6 +84,32 @@ public final class RouteScreen extends AtlasScreen {
         tileChunks = wasChunks;
     }
 
+    /** Put away when the table is gone, or its player has left it or been carried off. */
+    @Override public void tick() {
+        super.tick();
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null) return;
+        if (mc.level.getBlockEntity(table.getBlockPos()) instanceof WarTableEntity now && WarTableEntity.place(mc.level, now.getBlockPos()).distanceToSqr(mc.player.position()) < 16 * 16) table = now;
+        else onClose();
+    }
+
+    /** Ctrl+Z takes back the last change. */
+    @Override public boolean keyPressed(KeyEvent event) {
+        if (markerModal.getParent() != null || event.key() != GLFW.GLFW_KEY_Z || !Minecraft.getInstance().hasControlDown()) return super.keyPressed(event);
+        undo();
+        return true;
+    }
+    private void undo() {
+        if (held >= 0 || past.isEmpty() || piece() == null) return;
+        Route was = past.pop();
+        int before = past.size();
+        draw(was);
+        // Taking back is no change to take back.
+        if (past.size() > before) past.pop();
+    }
+    /** For the films, which have no keyboard. */
+    public static void undoes(Object screen) { ((RouteScreen) screen).undo(); }
+
     // ---- what is on the table
 
     private List<Piece> pieces() { return table.pieces(); }
@@ -92,19 +122,22 @@ public final class RouteScreen extends AtlasScreen {
     }
     private Route route() {
         Piece p = piece();
-        if (drawn != null && (p == null || p.route().equals(drawn) || System.currentTimeMillis() - drawnAt > 2000)) drawn = null;
+        if (drawn != null && held < 0 && (p == null || p.route().equals(drawn) || System.currentTimeMillis() - drawnAt > 2000)) drawn = null;
         return drawn != null ? drawn : p == null ? Route.NONE : p.route();
     }
     private boolean going() {
         Piece p = piece();
-        return p != null && p.doing() != March.State.HALTED && p.doing() != March.State.ARRIVED;
+        return p != null && p.doing() != March.State.HALTED && p.doing() != March.State.ARRIVED && p.doing() != March.State.LOST;
     }
     private void send(Route route, boolean go) {
         Piece p = piece();
         if (p == null) return;
+        Route over = under != null ? under : route();
+        under = null;
+        if (!over.equals(route)) past.push(over);
         drawn = route;
         drawnAt = System.currentTimeMillis();
-        ClientPlayNetworking.send(new OrderPayload(table.getBlockPos(), p.id(), route, go && !route.stops().isEmpty()));
+        ClientPlayNetworking.send(new OrderPayload(table.getBlockPos(), p.id(), over.mark(), route, go && !route.stops().isEmpty()));
     }
     private void draw(Route route) {
         Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, 1.3F, 0.35F));
@@ -116,12 +149,19 @@ public final class RouteScreen extends AtlasScreen {
     private void choose(Piece p) {
         chosen = p.id();
         drawn = null;
+        past.clear();
         playerBookmark.setSelected(false);
         setMapPosition(p.x(), p.z());
     }
 
     static Component title(Piece p) {
         return !p.name().isBlank() ? Component.literal(p.name()) : p.legs() == 0 ? Component.translatable("gui.elysium_routes.far_mech") : Component.translatable("gui.elysium_routes.mech", p.legs());
+    }
+
+    /** Always in kilometres, a block being a metre, with as many figures as the atlas's ruler gives them. */
+    static Component km(double blocks) {
+        double km = blocks / 1000;
+        return Component.translatable("gui.elysium_map.kilometres", (km < 9.995 ? "%.2f" : km < 99.95 ? "%.1f" : "%,.0f").formatted(km));
     }
 
     // ---- drawing
@@ -198,9 +238,9 @@ public final class RouteScreen extends AtlasScreen {
             int next = Math.min(p.next(), r.stops().size() - 1);
             double left = Math.hypot(r.stops().get(next).x() - p.x(), r.stops().get(next).z() - p.z());
             for (int n = next + 1; n < r.stops().size(); n++) left += Math.hypot(r.stops().get(n).x() - r.stops().get(n - 1).x(), r.stops().get(n).z() - r.stops().get(n - 1).z());
-            boolean metres = dev.elysium.map.CubicWorld.is(Level.OVERWORLD) && dim() == Level.OVERWORLD;
-            say = Component.translatable("gui.elysium_routes.state." + p.doing().name().toLowerCase(java.util.Locale.ROOT), title(p), next + 1, r.stops().size(), MapRuler.label(left, metres));
+            say = Component.translatable("gui.elysium_routes.state." + p.doing().name().toLowerCase(java.util.Locale.ROOT), title(p), next + 1, r.stops().size(), km(left));
         }
+        if (p != null && held < 0 && isMouseOverMap && over(mouseX, mouseY) >= 0) say = Component.translatable("gui.elysium_routes.stop");
         int wide = font.width(say), x = getGuiX() + bookWidth / 2 - wide / 2, y = getGuiY() + bookHeight - AtlasRenderer.MAP_BORDER_HEIGHT - 14;
         g.fill(x - 4, y - 3, x + wide + 3, y + 11, 0xFF7A4E26);
         g.fill(x - 3, y - 2, x + wide + 2, y + 10, 0xF2EBD4A4);
@@ -220,13 +260,22 @@ public final class RouteScreen extends AtlasScreen {
         return best;
     }
 
+    private static boolean near(double x, double y, double ax, double ay, double bx, double by) {
+        bx -= ax;
+        by -= ay;
+        double all = bx * bx + by * by, t = all < 1 ? 0 : Math.clamp(((x - ax) * bx + (y - ay) * by) / all, 0, 1);
+        return Math.hypot(ax + t * bx - x, ay + t * by - y) < NEAR * 0.7;
+    }
+
     /** Where in the route a click belongs: between two stops if it falls on the line between them, and otherwise at the end. */
     private int place(double mouseX, double mouseY) {
         List<Route.Stop> stops = route().stops();
-        for (int n = 1; n < stops.size(); n++) {
-            double ax = mapX(stops.get(n - 1).x()), ay = mapY(stops.get(n - 1).z()), bx = mapX(stops.get(n).x()) - ax, by = mapY(stops.get(n).z()) - ay, all = bx * bx + by * by;
-            double t = all < 1 ? 0 : Math.clamp(((mouseX - ax) * bx + (mouseY - ay) * by) / all, 0, 1);
-            if (Math.hypot(ax + t * bx - mouseX, ay + t * by - mouseY) < NEAR * 0.7) return n;
+        for (int n = 1; n < stops.size(); n++) if (near(mouseX, mouseY, mapX(stops.get(n - 1).x()), mapY(stops.get(n - 1).z()), mapX(stops.get(n).x()), mapY(stops.get(n).z()))) return n;
+        // Or on the way it is walking now: then it comes before the stop it is making for.
+        Piece p = piece();
+        if (p != null && !stops.isEmpty() && p.doing() != March.State.ARRIVED) {
+            int next = Math.min(p.next(), stops.size() - 1);
+            if (near(mouseX, mouseY, mapX(p.x()), mapY(p.z()), mapX(stops.get(next).x()), mapY(stops.get(next).z()))) return next;
         }
         return stops.size();
     }
@@ -238,7 +287,7 @@ public final class RouteScreen extends AtlasScreen {
         boolean free = isMouseOverMap && markerModal.getParent() == null && state.is(NORMAL) && piece() != null && !Minecraft.getInstance().hasShiftDown();
         int on = free ? over(event.x(), event.y()) : -1;
         if (on >= 0 && event.button() == 1) { draw(route().drop(on)); return true; }
-        if (on >= 0 && event.button() == 0) { held = on; return true; }
+        if (on >= 0 && event.button() == 0) { held = on; under = route(); return true; }
         boolean done = super.mouseClicked(event, doubled);
         pressed = free && event.button() == 0 && isDragging;
         pressX = event.x();
@@ -259,7 +308,7 @@ public final class RouteScreen extends AtlasScreen {
     @Override public boolean mouseReleased(MouseButtonEvent event) {
         if (held >= 0) {
             held = -1;
-            if (drawn != null) draw(drawn);
+            if (drawn != null) draw(drawn); else under = null;
             return true;
         }
         boolean add = pressed && event.button() == 0;

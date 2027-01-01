@@ -30,10 +30,11 @@ put(f"assets/{ID}/lang/en_us.json", {
     f"block.{ID}.war_table": "War Table",
     f"gui.{ID}.mech": "%s-legged mech", f"gui.{ID}.far_mech": "Distant mech",
     f"gui.{ID}.march": "March", f"gui.{ID}.march.on": "Halt", f"gui.{ID}.patrol": "Patrol: off", f"gui.{ID}.patrol.on": "Patrol: round and round",
-    f"gui.{ID}.pace": "Pace: gear %s", f"gui.{ID}.clear": "Rub out the route", f"gui.{ID}.clear.on": "Rub out the route", f"gui.{ID}.next": "Next mech", f"gui.{ID}.next.on": "Next mech",
+    f"gui.{ID}.pace": "Pace: gear %s", f"gui.{ID}.clear": "Rub out the route (Ctrl+Z brings it back)", f"gui.{ID}.clear.on": "Rub out the route (Ctrl+Z brings it back)", f"gui.{ID}.next": "Next mech", f"gui.{ID}.next.on": "Next mech",
     f"gui.{ID}.nobody": "No mech is standing within 128 blocks",
     f"gui.{ID}.draw": "%s: click the map to draw its route",
     f"gui.{ID}.state.halted": "%1$s: halted, %4$s to go", f"gui.{ID}.state.walking": "%1$s: on its way to stop %2$s of %3$s, %4$s to go",
     f"gui.{ID}.state.searching": "%1$s: looking for a way to stop %2$s of %3$s", f"gui.{ID}.state.blocked": "%1$s: found no way to stop %2$s of %3$s, will try again",
     f"gui.{ID}.state.arrived": "%1$s: arrived", f"gui.{ID}.state.piloted": "%1$s: its pilot has the controls, %4$s to go",
-    f"gui.{ID}.state.parked": "%1$s: parked, raise its hull to go on", f"gui.{ID}.state.waiting": "%1$s: out of sight, %4$s to go"})
+    f"gui.{ID}.state.parked": "%1$s: parked, raise its hull to go on", f"gui.{ID}.state.waiting": "%1$s: out of sight, %4$s to go",
+    f"gui.{ID}.state.lost": "%1$s: not where it was last seen. Taken apart? Clear its route to forget it", f"gui.{ID}.stop": "Drag to move it, right-click to take it out"})

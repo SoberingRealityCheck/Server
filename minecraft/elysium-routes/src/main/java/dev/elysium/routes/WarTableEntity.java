@@ -63,8 +63,13 @@ public final class WarTableEntity extends BlockEntity {
         // Those nobody has loaded, where they were last seen.
         for (UUID id : sent) {
             March m = orders.all.get(id);
-            if (m != null && now.stream().noneMatch(p -> p.id().equals(id))) now.add(new Piece(id, "", 0, m.x, m.z, 0, m.route, m.next, March.State.WAITING.ordinal(), List.of()));
+            if (m != null && now.stream().noneMatch(p -> p.id().equals(id))) {
+                // By the name it had while it was seen.
+                Piece was = pieces.stream().filter(p -> p.id().equals(id)).findFirst().orElse(null);
+                now.add(new Piece(id, was == null ? "" : was.name(), was == null ? 0 : was.legs(), m.x, m.z, was == null ? 0 : was.turned(), m.route, m.next, (m.lost ? March.State.LOST : March.State.WAITING).ordinal(), List.of()));
+            }
         }
+        if (sent.removeIf(id -> !orders.all.containsKey(id))) setChanged();
         if (now.equals(pieces)) return;
         pieces = now;
         level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
@@ -81,17 +86,18 @@ public final class WarTableEntity extends BlockEntity {
     /** Goes on showing a mech wherever it walks. */
     public void follow(UUID mech) { if (sent.add(mech)) setChanged(); }
 
-    /** Somebody at the table drew, or said go or stop. */
+    /** Somebody at the table drew, or said go or stop. What was drawn over a route that another has changed meanwhile is dropped: nobody's stops are lost unseen. */
     public void order(ServerLevel server, OrderPayload o) {
         Piece piece = pieces.stream().filter(p -> p.id().equals(o.mech())).findFirst().orElse(null);
         if (piece == null) return;
         Orders orders = Orders.of(server);
-        March march = orders.all.computeIfAbsent(o.mech(), k -> new March(Route.NONE, 0, false, false, piece.x(), worldPosition.getY(), piece.z()));
-        march.redraw(o.route());
+        March march = orders.all.computeIfAbsent(o.mech(), k -> new March(Route.NONE, 0, false, false, piece.x(), worldPosition.getY(), piece.z(), false));
+        if (o.over() == march.route.mark()) march.redraw(o.route());
         if (o.go() && !march.route.stops().isEmpty()) {
             if (march.arrived) march.next = 0;
             march.arrived = false;
             march.going = true;
+            march.lost = false;
         }
         if (!o.go()) march.going = false;
         march.state = march.going ? March.State.SEARCHING : March.State.HALTED;

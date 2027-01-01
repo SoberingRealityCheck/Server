@@ -21,6 +21,11 @@ public record Route(List<Stop> stops, boolean patrol, int pace) {
         static final Codec<Stop> CODEC = RecordCodecBuilder.create(i -> i.group(Codec.INT.fieldOf("x").forGetter(Stop::x), Codec.INT.fieldOf("z").forGetter(Stop::z),
                 Codec.INT.optionalFieldOf("height", GROUND).forGetter(Stop::height)).apply(i, Stop::new));
         static final StreamCodec<ByteBuf, Stop> STREAM = StreamCodec.composite(ByteBufCodecs.INT, Stop::x, ByteBufCodecs.INT, Stop::z, ByteBufCodecs.INT, Stop::height, Stop::new);
+        /** Nowhere outside the world. */
+        public Stop {
+            x = Mth.clamp(x, -29_999_000, 29_999_000);
+            z = Mth.clamp(z, -29_999_000, 29_999_000);
+        }
         public Stop(int x, int z) { this(x, z, GROUND); }
     }
 
@@ -31,6 +36,13 @@ public record Route(List<Stop> stops, boolean patrol, int pace) {
     public Route {
         stops = List.copyOf(stops.size() > MOST ? stops.subList(0, MOST) : stops);
         pace = Mth.clamp(pace, 1, 5);
+    }
+
+    /** The same number for the same route on every machine. */
+    public int mark() {
+        int n = pace * 2 + (patrol ? 1 : 0);
+        for (Stop s : stops) n = ((n * 31 + s.x) * 31 + s.z) * 31 + s.height;
+        return n;
     }
 
     public Route with(List<Stop> other) { return new Route(other, patrol, pace); }

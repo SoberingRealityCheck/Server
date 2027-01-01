@@ -7,8 +7,8 @@
   "gui.elysium_routes.patrol": "Patrol: off",
   "gui.elysium_routes.patrol.on": "Patrol: round and round",
   "gui.elysium_routes.pace": "Pace: gear %s",
-  "gui.elysium_routes.clear": "Rub out the route",
-  "gui.elysium_routes.clear.on": "Rub out the route",
+  "gui.elysium_routes.clear": "Rub out the route (Ctrl+Z brings it back)",
+  "gui.elysium_routes.clear.on": "Rub out the route (Ctrl+Z brings it back)",
   "gui.elysium_routes.next": "Next mech",
   "gui.elysium_routes.next.on": "Next mech",
   "gui.elysium_routes.nobody": "No mech is standing within 128 blocks",
@@ -20,5 +20,7 @@
   "gui.elysium_routes.state.arrived": "%1$s: arrived",
   "gui.elysium_routes.state.piloted": "%1$s: its pilot has the controls, %4$s to go",
   "gui.elysium_routes.state.parked": "%1$s: parked, raise its hull to go on",
-  "gui.elysium_routes.state.waiting": "%1$s: out of sight, %4$s to go"
+  "gui.elysium_routes.state.waiting": "%1$s: out of sight, %4$s to go",
+  "gui.elysium_routes.state.lost": "%1$s: not where it was last seen. Taken apart? Clear its route to forget it",
+  "gui.elysium_routes.stop": "Drag to move it, right-click to take it out"
 }
