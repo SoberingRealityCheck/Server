@@ -66,6 +66,7 @@ final class PassageRenderer extends EntityRenderer<Passage, PassageRenderer.Stat
         for (int i = 0; i < e.birds(); i++) {
             Entity b = type.create(e.level(), EntitySpawnReason.LOAD);
             if (!(b instanceof LivingEntity bird)) return List.of();
+            bird.setId(-1 - i);                                            // the renderers ask for one
             bird.setUUID(new UUID(e.seed() * 0x9E3779B97F4A7C15L + i * 0x632BE59BD9B4E019L, i * 0xC2B2AE3D27D4EB4FL >>> 7));
             ((AttachmentTarget) bird).setAttached(ElysiumFauna.FORM, form);
             out.add(bird);

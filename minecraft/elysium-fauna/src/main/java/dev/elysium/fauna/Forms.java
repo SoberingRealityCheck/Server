@@ -143,26 +143,40 @@ public final class Forms {
         List<Form> all = here == null ? null : here.get(type(e));
         if (all == null) return get(Locals.stray(type(e), region));
         if (!e.hasCustomName() && !(e instanceof TamableAnimal t && t.isTame()) && dress(e, null, region)) {
-            Form form = draw(e, all);
+            Form form = draw(e.getUUID(), all);
             dress(e, form, region);
             return form;
         }
         String skin = SKINS.get(variant(e));
         List<Form> alike = all.stream().filter(f -> skin != null && skin.equals(f.skin())).toList();
-        if (!alike.isEmpty()) return draw(e, alike);
+        if (!alike.isEmpty()) return draw(e.getUUID(), alike);
         List<Form> free = all.stream().filter(f -> f.skin() == null).toList();
         if (free.isEmpty()) return skin == null ? all.getFirst() : null;       // a stray with a look of somewhere else keeps it
-        return draw(e, free);
+        return draw(e.getUUID(), free);
     }
 
     /** One of these species, by weight, from the animal's own number. */
-    private static Form draw(Entity e, List<Form> from) {
+    private static Form draw(java.util.UUID animal, List<Form> from) {
         double[] weights = floor(from.stream().mapToDouble(f -> f.weight() * Calendar.here(f, Calendar.now)).toArray(),
                 from.stream().mapToDouble(f -> Calendar.here(f, Calendar.now)).toArray());
         if (java.util.Arrays.stream(weights).sum() <= 0) return from.getFirst();      // none is here now: one that was brought
-        double left = (e.getUUID().getLeastSignificantBits() & 0xfffffffffffffL) * 0x1p-52 * java.util.Arrays.stream(weights).sum();
+        double left = (animal.getLeastSignificantBits() & 0xfffffffffffffL) * 0x1p-52 * java.util.Arrays.stream(weights).sum();
         for (int i = 0; i < weights.length; i++) if ((left -= weights[i]) < 0) return from.get(i);
         return from.getLast();
+    }
+
+    /** Forms of any region that no animal of theirs turns out to be, in so many draws of each. For tests. */
+    public static List<String> undrawn(int draws) {
+        List<String> out = new java.util.ArrayList<>();
+        var random = new java.util.SplittableRandom(5);
+        for (var here : BY_REGION.values()) for (List<Form> all : here.values()) {
+            Set<String> left = new java.util.HashSet<>();
+            for (Form f : all) if (Calendar.here(f, Calendar.now) > 0) left.add(f.id());
+            for (int i = 0; i < draws && !left.isEmpty(); i++)
+                left.remove(draw(new java.util.UUID(random.nextLong(), random.nextLong() >>> 2 | Long.MIN_VALUE), all).id());
+            out.addAll(left);
+        }
+        return out;
     }
 
     /** Raises the smallest weights until each holds LEAST of its part of the whole; the others keep their proportions. */

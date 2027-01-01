@@ -9,14 +9,32 @@ name ("Canyon Country raven"), a coat and a Field Guide page that no other regio
 | `regions/<ecoregion>.yaml` | who lives there, how common each is among those that share a creature, and its text; the region's light and dust (`cast`) |
 | `skins.yaml`, `make_skins.py` | older hand-painted looks with a saved id; `make_skins.py NATURALIST_JAR MINECRAFT_CLIENT_JAR` paints `textures/` |
 | `birds.yaml`, `arrivals.py` | when each bird is in each of its regions; `arrivals.py BIRD ...` prints the dates worked out |
+| `homes.yaml` | the animals of the water's edge, and those that only come in a rare scene |
 | `build.py` | checks all of it and writes `../overrides/mods/elysium_fauna.jar` |
 | `tools/check.py` | fails when a region has a gap, or two of its animals look the same; `--written` passes over regions nobody wrote |
 | `tools/sheet.sh` | paints a region's textures, plain and ours side by side, without the game |
 
 How it works: an animal gets its form from the region it is born in and keeps it for life (`ElysiumFauna.settle`, saved with
 the animal). The client paints the creature's own texture: first the species' colors, then the region's cast, in four shades so
-that a herd isn't one color. An animal that isn't on a region's list doesn't spawn there, which keeps alligators out of
-northern rivers. What was there before keeps its plain look.
+that a herd isn't one color. What was there before keeps its plain look.
+
+## What spawns
+
+A region's file is the only list of its animals: the Field Guide prints it as the chapter, and the game spawns from it
+(`ElysiumFauna.here`). The biomes only say in which habitats an animal lives and how common it is:
+
+- An animal that some of the region's habitats list stays in those. One that none of them lists goes to the habitats of a
+  kind that lists it in other regions, or anywhere on land if there are none.
+- Animals of the water's edge (`shore` in `homes.yaml`) live within 30 blocks of a river or lake and don't come in herds.
+  Within that strip, the region's other small animals live too.
+- Among species that share a creature, none falls below 0.6 of an even share (`Forms.floor`).
+- Season, time of day and herds still decide when and how many: see `../seasonal-spawns`.
+- Fish make do with two blocks of water (`ElysiumFauna.suits`).
+
+At every start the server goes through all regions and logs "5584 regional animals, and each can appear in its region", or an
+error that names those that can't. In the game, `WildTest` (`../../experiments/playable`) checks at given places that every
+animal finds ground to stand on, that it is there in its season and gone outside it, that herds stand where they are due, and
+that bats live in the caves.
 
 Form ids are `elysium_fauna:<creature>/<species>/<ecoregion>`. Players' records hold them: never rename a species' slug, its
 creature or its region once released. The guide carries older records over to the matching form when a player joins
@@ -51,8 +69,8 @@ also needs its dates in `birds.yaml`. Run `tools/check.py --written`, then `buil
 - New skin: write its painter in `make_skins.py`, list it in `skins.yaml`, run both scripts.
 - A new species needs a line in `DEFAULT` or `VANILLA` in `build.py`.
 
-Which animals spawn in a region, and how often, is the region's `fauna` list in
-`elysium-atlas/variants/db/ecoregions/*.yaml`. A skin only changes what an animal looks like.
+How often an animal spawns comes from the region's `fauna` list in
+`elysium-atlas/variants/db/ecoregions/*.yaml`, where it has a line there. A skin only changes what an animal looks like.
 
 Exaggerate differences until they read at play distance, but keep them true to the animal.
 

@@ -49,6 +49,8 @@ to the window as the map is. Everything drawn on the paper besides text is penci
 - **All records** lists every species recorded anywhere. Typing narrows it, there and in the workshop; typing on the contents starts it.
 - **A red dot** marks a species recorded since its page was last looked at (`client/Unread.java`, kept beside the pictures). The dots
   behind an animal's name are the parts of its bio, dark once learned.
+- **What is missing:** pointing at "more to find here" tells where the animals still missing live (on land, by the water, in it,
+  in caves, after dark, or in a rare scene), not which they are.
 - **The line under a heading or chapter** is dark as far as that part of the guide is filled in.
 - Text that does not fit is set one size smaller; a species' photograph gives way to its words.
 

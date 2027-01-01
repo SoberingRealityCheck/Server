@@ -26,7 +26,7 @@ public final class SpawnTest extends SurvivalTest {
     private static final int LENGTH = Integer.getInteger("earthtest.walk", 900);
     private static final double STRIDE = Double.parseDouble(System.getProperty("earthtest.pace", "5.6")) / 20;
     private static final int NIGHTS = Integer.getInteger("earthtest.nights", 6);
-    /** -Dearthtest.wild=true: fish, insects and bats too, each with its page. tools/chapter.py compares them with the chapter. */
+    /** -Dearthtest.wild=true: fish, insects and bats too, each with its page. */
     private static final boolean WILD = Boolean.getBoolean("earthtest.wild");
     /** -Dearthtest.bank=true: follow the water from a place at it instead of walking east. */
     private static final boolean BANK = Boolean.getBoolean("earthtest.bank");

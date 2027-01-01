@@ -13,12 +13,12 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Fish want three blocks of water, and most streams are shallower. A region's own fish make do with two. */
+/** Lets a region's own animals spawn where {@link ElysiumFauna#suits} says they belong. */
 @Mixin(SpawnPlacements.class)
 abstract class SpawnPlacementsMixin {
     @Inject(method = "checkSpawnRules", at = @At("RETURN"), cancellable = true)
-    private static <T extends Entity> void elysium$shallows(EntityType<T> type, ServerLevelAccessor level, EntitySpawnReason reason,
+    private static <T extends Entity> void elysium$suits(EntityType<T> type, ServerLevelAccessor level, EntitySpawnReason reason,
                                                             BlockPos pos, RandomSource random, CallbackInfoReturnable<Boolean> cir) {
-        if (!cir.getReturnValueZ() && reason == EntitySpawnReason.NATURAL && ElysiumFauna.shallows(type, level, pos)) cir.setReturnValue(true);
+        if (!cir.getReturnValueZ() && reason == EntitySpawnReason.NATURAL && ElysiumFauna.suits(type, level, pos)) cir.setReturnValue(true);
     }
 }
