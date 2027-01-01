@@ -280,6 +280,14 @@ public final class HerdSpawns {
         return found;
     }
 
+    /** Where herds are due near a place, the closest first. For tests. */
+    public static List<BlockPos> due(ServerLevel level, BlockPos pos, int far) {
+        Herds herds = SeasonalSpawns.herdsFor(level);
+        if (herds == null) return List.of();
+        return herds.within(level.getSeed(), pos.getX() - far, pos.getZ() - far, pos.getX() + far, pos.getZ() + far, level.getGameTime())
+                .stream().map(s -> new BlockPos(s.x(), pos.getY(), s.z())).sorted(java.util.Comparator.comparingDouble(s -> s.distSqr(pos))).toList();
+    }
+
     /** For /seasonalspawns here: the closest sighting at the moment. */
     static String nearest(ServerLevel level, BlockPos pos) {
         Herds herds = SeasonalSpawns.herdsFor(level);

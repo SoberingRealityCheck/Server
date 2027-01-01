@@ -24,6 +24,7 @@ import net.minecraft.world.level.Level;
  */
 public final class WildTest extends SurvivalTest {
     private static final String PLACES = System.getProperty("earthtest.wild.year", "");
+    private static final int HERDS = Integer.getInteger("earthtest.wild.herds", 0);
     private static final int PICKS = 3000;
     private static final Map<String, SolarTerm> YEAR = new LinkedHashMap<>();
     static {
@@ -37,6 +38,8 @@ public final class WildTest extends SurvivalTest {
     @Override boolean wanted() { return false; }
 
     private void year() {
+        List<String> undrawn = dev.elysium.fauna.Forms.undrawn(600);
+        check("every species of every region is drawn", undrawn.isEmpty(), undrawn.size() + " " + undrawn.stream().limit(20).toList());
         player = join("Tester");
         run("gamemode creative");
         run("gamerule advance_time false");
@@ -59,6 +62,59 @@ public final class WildTest extends SurvivalTest {
             if (found[0] != null && found[1] != null && found[2] != null) return List.of(found);
         }
         return java.util.Arrays.stream(found).filter(java.util.Objects::nonNull).toList();
+    }
+
+    /** Goes past the herds due around a place, and says what stands at each. */
+    private void herds(String name, BlockPos from) {
+        List<BlockPos> due = on(() -> elysium.seasonalspawns.HerdSpawns.due(level(), from, 2000));
+        int met = 0, n = Math.min(HERDS, due.size());
+        List<String> seen = new ArrayList<>();
+        for (BlockPos herd : due.subList(0, n)) {
+            int ax = herd.getX() + 40, az = herd.getZ();
+            goTo(new BlockPos(ax, Land.await(cubes().generator(), () -> cubes().generator().surfaceY(ax, az)) + 1, az));
+            noon();
+            ticks(240);
+            Map<String, Integer> there = new TreeMap<>();
+            on(() -> {
+                for (var e : level().getEntities((net.minecraft.world.entity.Entity) null, new net.minecraft.world.phys.AABB(herd).inflate(56, 400, 56), e -> e.getType().getCategory() == MobCategory.CREATURE))
+                    there.merge(BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString(), 1, Integer::sum);
+                return null;
+            });
+            seen.add(there.toString());
+            log("   herd " + name + " " + herd.getX() + "," + herd.getZ() + " " + there);
+            if (there.entrySet().stream().anyMatch(e -> !e.getKey().startsWith("birdsandflocks"))) met++;
+        }
+        log("   herds " + name + " " + met + " of " + n + " spots, " + due.size() + " due within 2000: " + seen);
+        check(name + ": herds stand where they are due", met * 2 >= n, seen);
+    }
+
+    /** Goes down the nearest cave and waits for bats. */
+    private void cave(String name, BlockPos from) {
+        BlockPos cave = null;
+        for (int far = 0; far <= 480 && cave == null; far += 60) for (int turn = 0; turn < (far == 0 ? 1 : 4) && cave == null; turn++) {
+            int ax = from.getX() + (turn == 0 ? far : turn == 1 ? -far : 0), az = from.getZ() + (turn == 2 ? far : turn == 3 ? -far : 0);
+            for (int deep = 30; deep <= 90 && cave == null; deep += 60) {
+                int y = Land.await(cubes().generator(), () -> cubes().generator().surfaceY(ax, az)) - deep;
+                goTo(new BlockPos(ax, y, az));
+                cave = on(() -> {
+                    for (BlockPos p : BlockPos.betweenClosed(ax - 32, y - 28, az - 32, ax + 32, y + 20, az + 32))
+                        if (level().getBlockState(p).isAir() && level().getBlockState(p.above()).isAir() && !level().getBlockState(p.below()).isAir()
+                                && level().getMaxLocalRawBrightness(p) == 0 && air(p) > 120) return p.immutable();
+                    return null;
+                });
+            }
+        }
+        if (cave == null) { check(name + ": a cave within 500 blocks", false, from); return; }
+        goTo(cave);
+        int most = 0;
+        for (int i = 0; i < 8; i++) { ticks(100); most = Math.max(most, about(net.minecraft.world.entity.ambient.Bat.class, 100, b -> true).size()); }
+        check(name + ": bats in a cave", most > 0, cave + " " + most);
+    }
+
+    private int air(BlockPos at) {
+        int n = 0;
+        for (BlockPos p : BlockPos.betweenClosed(at.offset(-5, 0, -5), at.offset(5, 3, 5))) if (level().getBlockState(p).isAir()) n++;
+        return n;
     }
 
     /** Every animal of any chapter, as if it lived here: who finds no footing at all has rules of its own to look into. */
@@ -157,6 +213,8 @@ public final class WildTest extends SurvivalTest {
                 }
             }
         }
+        if (Boolean.getBoolean("earthtest.wild.cave")) { cave(name, spots.getLast()); return; }
+        if (HERDS > 0) { herds(name, spots.getLast()); return; }
         room(name, spots);
         if (Boolean.getBoolean("earthtest.wild.strangers")) strangers(name, spots);
         check(name + ": animals keep to their seasons", wrong.isEmpty(), asked[0] + " looks, " + asked[1] + " at animals out of season; wrong " + wrong);

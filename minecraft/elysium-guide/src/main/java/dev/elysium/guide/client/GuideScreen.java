@@ -3,6 +3,7 @@ package dev.elysium.guide.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.elysium.guide.ElysiumGuide;
 import dev.elysium.guide.Guide;
+import dev.elysium.guide.Locals;
 import dev.elysium.guide.Progress;
 import dev.elysium.guide.Study;
 import net.minecraft.ChatFormatting;
@@ -366,6 +367,16 @@ final class GuideScreen extends Screen {
         back(g, Component.translatable("elysium_guide.back"), left, mx, my, this::contentsPage);
     }
 
+    /** Where the animals still missing from a chapter live, without saying which they are. */
+    private static List<Component> hints(Progress p, Guide.Chapter c) {
+        List<Component> out = new ArrayList<>();
+        for (String place : Locals.PLACES) {
+            long n = c.species().stream().filter(s -> s.animal() && !p.species().containsKey(s.id()) && Locals.where(s).equals(place)).count();
+            if (n > 0) out.add(Component.translatable("elysium_guide.left." + place, n));
+        }
+        return out;
+    }
+
     /** What has been recorded in a chapter, its plants or its animals, whether or not the region's own list names them. */
     private void index(GuiGraphicsExtractor g, Progress p, Guide.Chapter c, int x, int y, int mx, int my) {
         List<Guide.Species> all = listed(p, c), these = all.stream().filter(s -> s.animal() == animals).toList();
@@ -382,7 +393,11 @@ final class GuideScreen extends Screen {
         int w = text - (rows > fit ? 7 : 0);
         for (int i = 0; i < fit && i + listScroll < rows; i++) {
             int ly = y + i * ROW;
-            if (i + listScroll == these.size()) { fitted(g, Component.translatable("elysium_guide.left", missing), x + 1, ly + 4, w, SOFT); break; }
+            if (i + listScroll == these.size()) {
+                fitted(g, Component.translatable("elysium_guide.left", missing), x + 1, ly + 4, w, SOFT);
+                if (animals && over(x, ly, w, ROW, mx, my)) g.setComponentTooltipForNextFrame(font, hints(p, c), mx, my);
+                break;
+            }
             Guide.Species s = these.get(i + listScroll);
             entry(g, p, s, x, ly, w, mx, my, () -> open(s));
         }

@@ -157,12 +157,21 @@ public final class ElysiumFauna implements ModInitializer {
         }
     }
 
-    /** Whether a fish of the region's chapter can swim here: open water two blocks deep, within 13 of its top. */
-    public static boolean shallows(EntityType<?> type, ServerLevelAccessor level, BlockPos pos) {
-        if (type.getCategory() != MobCategory.WATER_AMBIENT || !level.getFluidState(pos).is(FluidTags.WATER)) return false;
-        if (!level.getFluidState(pos.below()).is(FluidTags.WATER) && !level.getFluidState(pos.above()).is(FluidTags.WATER)) return false;
+    /**
+     * Places that suit an animal of the region's chapter although its own rules turn them down. Fish want three blocks of
+     * water and swim in two here; fireflies of Wilder Wild want a firefly bush and need only the dark; turtles want sand and
+     * take any ground at the sea's edge.
+     */
+    public static boolean suits(EntityType<?> type, ServerLevelAccessor level, BlockPos pos) {
+        String id = id(type);
+        boolean fish = type.getCategory() == MobCategory.WATER_AMBIENT;
+        if (!fish && !id.equals("wilderwild:firefly") && !id.equals("minecraft:turtle")) return false;
         int region = region(level.getLevel(), pos.getX(), pos.getZ());
-        if (!Forms.written(region) || !Forms.of(region).containsKey(id(type))) return false;
+        if (!Forms.written(region) || !Forms.of(region).containsKey(id)) return false;
+        if (id.equals("wilderwild:firefly")) return level.getMaxLocalRawBrightness(pos) < 8;
+        if (id.equals("minecraft:turtle")) return pos.getY() < level.getSeaLevel() + 4 && level.getMaxLocalRawBrightness(pos) > 8;
+        if (!level.getFluidState(pos).is(FluidTags.WATER)) return false;
+        if (!level.getFluidState(pos.below()).is(FluidTags.WATER) && !level.getFluidState(pos.above()).is(FluidTags.WATER)) return false;
         for (int up = 1; up <= 13; up++) if (!level.getFluidState(pos.above(up)).is(FluidTags.WATER)) return true;
         return false;
     }

@@ -8,12 +8,14 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.MobCategory;
 
 import java.io.Reader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -43,7 +45,10 @@ public final class Locals {
         Path file = FabricLoader.getInstance().getModContainer("elysium_fauna").flatMap(m -> m.findPath("data/elysium_fauna/forms.json")).orElse(null);
         if (file == null) return;
         try (Reader in = Files.newBufferedReader(file)) {
-            for (Map.Entry<String, JsonElement> e : JsonParser.parseReader(in).getAsJsonObject().getAsJsonObject("regions").entrySet()) {
+            JsonObject all = JsonParser.parseReader(in).getAsJsonObject();
+            if (all.has("shore")) all.getAsJsonArray("shore").forEach(x -> SHORE.add(x.getAsString()));
+            if (all.has("scene")) all.getAsJsonArray("scene").forEach(x -> SCENE.add(x.getAsString()));
+            for (Map.Entry<String, JsonElement> e : all.getAsJsonObject("regions").entrySet()) {
                 JsonObject r = e.getValue().getAsJsonObject();
                 List<Local> animals = new ArrayList<>();
                 for (JsonElement el : r.getAsJsonArray("forms")) {
@@ -91,6 +96,25 @@ public final class Locals {
         if (l != null) return l.like().isEmpty() ? l.page().entity() : l.like();
         String entity = strayed(id);
         return entity == null ? id : entity;
+    }
+
+    /** Animals of the water's edge, and those of a rare scene, as elysium_fauna has them. */
+    private static final Set<String> SHORE = new HashSet<>(), SCENE = new HashSet<>();
+    private static final Set<String> DARK = Set.of("naturalist:firefly", "wilderwild:firefly");
+
+    /** The kinds of place to look in, in the order the guide names them. */
+    public static final List<String> PLACES = List.of("land", "shore", "water", "dark", "cave", "scene");
+
+    /** Where to look for a chapter's animal: one of {@link #PLACES}. */
+    public static String where(Guide.Species s) {
+        String entity = s.entity();
+        List<String> all = BY_ID.containsKey(s.id()) ? BY_ID.get(s.id()).entities() : List.of(entity);
+        if (SCENE.containsAll(all)) return "scene";
+        if (entity.equals("minecraft:bat")) return "cave";
+        if (DARK.contains(entity)) return "dark";
+        if (SHORE.contains(entity)) return "shore";
+        return BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.parse(entity))
+                .filter(t -> t.getCategory() == MobCategory.WATER_AMBIENT || t.getCategory() == MobCategory.WATER_CREATURE).isPresent() ? "water" : "land";
     }
 
     /** The ecoregion at the end of a region's animal's id, or 0. */
