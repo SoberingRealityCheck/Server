@@ -3,17 +3,16 @@
   "category": "misc",
   "key": {
     "C": "#minecraft:coals",
-    "P": "minecraft:paper",
+    "A": "elysium_map:atlas",
     "R": "minecraft:red_dye",
     "W": "#minecraft:planks"
   },
   "pattern": [
-    "CPR",
+    "CAR",
     "WWW",
     "W W"
   ],
   "result": {
-    "id": "elysium_routes:war_table",
-    "count": 2
+    "id": "elysium_routes:war_table"
   }
 }

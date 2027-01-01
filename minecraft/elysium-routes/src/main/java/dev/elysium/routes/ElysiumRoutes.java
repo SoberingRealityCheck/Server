@@ -46,10 +46,7 @@ public final class ElysiumRoutes implements ModInitializer {
             var player = context.player();
             var level = player.level();
             if (!player.mayBuild() || !level.isLoaded(o.table()) || WarTableEntity.place(level, o.table()).distanceToSqr(player.position()) > 16 * 16) return;
-            if (level.getBlockEntity(o.table()) instanceof WarTableEntity) {
-                WarTableEntity head = WarTableEntity.head(level, o.table());
-                if (head != null) head.order(level, o);
-            }
+            if (level.getBlockEntity(o.table()) instanceof WarTableEntity table) table.order(level, o);
         });
         ServerTickEvents.END_LEVEL_TICK.register(level -> Navigator.of(level).tick());
     }

@@ -113,6 +113,7 @@ public final class Voyage implements ModInitializer {
             else if (tick > 85 + c.seconds * 20) { good = false; ends.put(c, "late"); say("FAIL " + c.name + " is still " + p.doing() + " to " + p.next() + " at " + (p.x() - c.x) + ", " + p.z() + " height " + (p.y() - TOP)); }
         }
         if (SAVE == 1 && tick == 1100) { say("stopping on the way"); say("RESULT PASS"); w.getServer().halt(false); }
+        if (Boolean.getBoolean("trial.debug") && tick % 20 == 0 && tick < 700) for (ServerSubLevel s : SubLevelContainer.getContainer(w).getAllSubLevels()) { StringBuilder q = new StringBuilder("dbg " + tick); for (var h : s.getPlot().getLoadedChunks()) for (var e : h.getChunk().getBlockEntities().values()) { if (e instanceof dev.simulated_team.simulated.content.blocks.throttle_lever.ThrottleLeverBlockEntity l) q.append(" L" + e.getBlockPos().getX() % 100 + "=" + l.getState()); if (e instanceof com.zurrtum.create.content.kinetics.base.KineticBlockEntity k) q.append(" " + k.getClass().getSimpleName().substring(0, 4) + e.getBlockPos().getX() % 100 + "=" + k.getSpeed() + (e.getBlockState().hasProperty(BlockStateProperties.POWERED) ? e.getBlockState().getValue(BlockStateProperties.POWERED) : "")); } say(q.toString()); }
         if (ends.size() == CASES.size()) { say(String.format("a tick took %.1f ms, at most %.1f", sum / 1e6 / (tick - 85), most / 1e6)); say("ships: " + Navigator.of(w).report()); say("RESULT " + (good ? "PASS" : "FAIL")); w.getServer().halt(false); }
     }
 }

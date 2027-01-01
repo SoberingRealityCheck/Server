@@ -29,7 +29,6 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -40,19 +39,8 @@ import net.minecraft.world.phys.Vec3;
 public final class TableRenderer implements BlockEntityRenderer<WarTableEntity, TableRenderer.State> {
     public static final class State extends BlockEntityRenderState {
         Identifier map;
-        /** The corner of this block on the sheet, and its size, in blocks; which of its sides are the table's edge. */
-        int x, z, wide, deep;
-        boolean head;
         final List<float[]> pieces = new ArrayList<>();
         final ItemStackRenderState piece = new ItemStackRenderState();
-    }
-
-    /** What one block knows of its table. */
-    private static final class Part {
-        long until;
-        WarTableEntity head;
-        int x, z, wide, deep;
-        Sheet sheet;
     }
 
     /** One table's map, painted off the game's thread whenever something on it changed. */
@@ -63,7 +51,6 @@ public final class TableRenderer implements BlockEntityRenderer<WarTableEntity, 
         long looked, stamp = -1;
         List<Piece> pieces;
         double scale, midX = Double.NaN, midZ;
-        int wide, deep, px;
         SketchPainter.Sketch sketch;
         SketchPainter.Relief relief;
         long left, top;
@@ -74,8 +61,8 @@ public final class TableRenderer implements BlockEntityRenderer<WarTableEntity, 
         t.setDaemon(true);
         return t;
     });
-    /** Pixels to a block of table, and across the largest sheet. */
-    private static final int FINE = 128, LARGEST = 640;
+    /** Pixels across the table. */
+    private static final int SIZE = 256;
     private static final float HIGH = 14 / 16f + 0.003f, RIM = 1 / 16f;
     /** The paper of the atlas's own book. */
     private static int[] paper;
@@ -93,37 +80,14 @@ public final class TableRenderer implements BlockEntityRenderer<WarTableEntity, 
         s.pieces.clear();
         Level level = e.getLevel();
         if (level == null) return;
-        Part part = e.drawn instanceof Part p ? p : new Part();
-        e.drawn = part;
-        if (level.getGameTime() > part.until || part.head == null || part.head.isRemoved()) {
-            part.until = level.getGameTime() + 20;
-            part.head = WarTableEntity.head(level, e.getBlockPos());
-            int x0 = Integer.MAX_VALUE, z0 = x0, x1 = Integer.MIN_VALUE, z1 = x1;
-            for (BlockPos p : WarTableEntity.whole(level, e.getBlockPos())) { x0 = Math.min(x0, p.getX()); z0 = Math.min(z0, p.getZ()); x1 = Math.max(x1, p.getX()); z1 = Math.max(z1, p.getZ()); }
-            part.x = e.getBlockPos().getX() - x0;
-            part.z = e.getBlockPos().getZ() - z0;
-            part.wide = x1 - x0 + 1;
-            part.deep = z1 - z0 + 1;
-        }
-        if (part.head == null) return;
-        Part lead = part.head == e ? part : part.head.drawn instanceof Part p ? p : null;
-        if (lead == null) return;
-        if (part.head == e) {
-            if (part.sheet == null) part.sheet = new Sheet();
-            refresh(part.sheet, e, part.wide, part.deep);
-        }
-        Sheet sheet = lead.sheet;
-        if (sheet == null || !sheet.shown || sheet.wide != part.wide || sheet.deep != part.deep) return;
+        Sheet sheet = e.drawn instanceof Sheet was ? was : new Sheet();
+        e.drawn = sheet;
+        refresh(sheet, e);
+        if (!sheet.shown) return;
         s.map = sheet.id;
-        s.x = part.x;
-        s.z = part.z;
-        s.wide = part.wide;
-        s.deep = part.deep;
-        s.head = part.head == e;
-        if (!s.head) return;
         for (Piece p : e.pieces()) {
-            double x = (p.x() * sheet.scale - sheet.left) / sheet.px, z = (p.z() * sheet.scale - sheet.top) / sheet.px;
-            if (x > 0.1 && z > 0.1 && x < part.wide - 0.1 && z < part.deep - 0.1) s.pieces.add(new float[]{(float) x - part.x, (float) z - part.z, p.turned()});
+            double x = (p.x() * sheet.scale - sheet.left) / SIZE, z = (p.z() * sheet.scale - sheet.top) / SIZE;
+            if (x > 0.1 && z > 0.1 && x < 0.9 && z < 0.9) s.pieces.add(new float[]{(float) x, (float) z, p.turned()});
         }
         if (token == null) token = new ItemStack(ElysiumWalkers.CONNECTOR);
         if (!s.pieces.isEmpty()) Minecraft.getInstance().getItemModelResolver().updateForTopItem(s.piece, token, ItemDisplayContext.NONE, level, null, 0);
@@ -132,12 +96,11 @@ public final class TableRenderer implements BlockEntityRenderer<WarTableEntity, 
     @Override public void submit(State s, PoseStack pose, SubmitNodeCollector out, CameraRenderState camera) {
         if (s.map == null) return;
         out.submitCustomGeometry(pose, RenderTypes.entityCutout(s.map), (at, to) -> {
-            // The wood shows all round the outside, and nowhere between two blocks of one table.
-            float x0 = s.x == 0 ? RIM : 0, z0 = s.z == 0 ? RIM : 0, x1 = s.x == s.wide - 1 ? 1 - RIM : 1, z1 = s.z == s.deep - 1 ? 1 - RIM : 1;
-            corner(at, to, s, x0, z0);
-            corner(at, to, s, x0, z1);
-            corner(at, to, s, x1, z1);
-            corner(at, to, s, x1, z0);
+            // The wood shows all round.
+            corner(at, to, s, RIM, RIM);
+            corner(at, to, s, RIM, 1 - RIM);
+            corner(at, to, s, 1 - RIM, 1 - RIM);
+            corner(at, to, s, 1 - RIM, RIM);
         });
         for (float[] p : s.pieces) {
             pose.pushPose();
@@ -150,23 +113,23 @@ public final class TableRenderer implements BlockEntityRenderer<WarTableEntity, 
     }
 
     private static void corner(PoseStack.Pose at, VertexConsumer to, State s, float x, float z) {
-        to.addVertex(at, x, HIGH, z).setColor(-1).setUv((s.x + x) / s.wide, (s.z + z) / s.deep).setOverlay(OverlayTexture.NO_OVERLAY).setLight(s.lightCoords).setNormal(at, 0, 1, 0);
+        to.addVertex(at, x, HIGH, z).setColor(-1).setUv(x, z).setOverlay(OverlayTexture.NO_OVERLAY).setLight(s.lightCoords).setNormal(at, 0, 1, 0);
     }
 
     // ---- painting
 
-    private static void refresh(Sheet sheet, WarTableEntity e, int wide, int deep) {
+    private static void refresh(Sheet sheet, WarTableEntity e) {
         long now = System.currentTimeMillis();
         if (sheet.painting || now - sheet.looked < 500) return;
         sheet.looked = now;
         SurfaceTiling land = WorldAtlasData.getOrCreate(e.getLevel().dimension()).surface();
-        boolean resized = sheet.wide != wide || sheet.deep != deep, moved = frame(sheet, e, wide, deep);
-        boolean ground = moved || resized || sheet.sketch == null && land.stamp() != sheet.stamp || land.stamp() != sheet.stamp && now % 8 == 0;
+        boolean moved = frame(sheet, e);
+        boolean ground = moved || sheet.sketch == null && land.stamp() != sheet.stamp || land.stamp() != sheet.stamp && now % 8 == 0;
         if (!ground && e.pieces().equals(sheet.pieces)) return;
         sheet.pieces = e.pieces();
         sheet.painting = true;
         long stamp = land.stamp();
-        int w = wide * sheet.px, h = deep * sheet.px;
+        int w = SIZE, h = SIZE;
         List<Piece> pieces = sheet.pieces;
         paper();
         WORKER.execute(() -> {
@@ -189,30 +152,27 @@ public final class TableRenderer implements BlockEntityRenderer<WarTableEntity, 
                 for (int i = 0; i < done.length; i++) image.setPixel(i % w, i / w, done[i]);
                 texture.upload();
                 Minecraft.getInstance().getTextureManager().register(sheet.id, texture);
-                sheet.wide = wide;
-                sheet.deep = deep;
                 sheet.shown = true;
             });
         });
     }
 
     /** Fits the map to what is on it: every mech and every stop, as large as they will go. True if that changed the frame. */
-    private static boolean frame(Sheet sheet, WarTableEntity e, int wide, int deep) {
+    private static boolean frame(Sheet sheet, WarTableEntity e) {
         Vec3 here = WarTableEntity.place(e.getLevel(), e.getBlockPos());
         double x0 = here.x, x1 = here.x, z0 = here.z, z1 = here.z;
         for (Piece p : e.pieces()) {
             x0 = Math.min(x0, p.x()); x1 = Math.max(x1, p.x()); z0 = Math.min(z0, p.z()); z1 = Math.max(z1, p.z());
             for (Route.Stop s : p.route().stops()) { x0 = Math.min(x0, s.x()); x1 = Math.max(x1, s.x()); z0 = Math.min(z0, s.z()); z1 = Math.max(z1, s.z()); }
         }
-        int px = Math.min(FINE, LARGEST / Math.max(wide, deep)), w = wide * px, h = deep * px;
+        int w = SIZE, h = SIZE;
         double scale = 1, room = 0.86;
         while (scale > 1 / 512.0 && ((x1 - x0) * scale > w * room || (z1 - z0) * scale > h * room)) scale /= 2;
         // Leaves the map where it is while everything still fits on it: a table that slides about can't be read.
-        if (!Double.isNaN(sheet.midX) && sheet.px == px && scale <= sheet.scale * 2 && scale >= sheet.scale && sheet.wide == wide && sheet.deep == deep) {
+        if (!Double.isNaN(sheet.midX) && scale <= sheet.scale * 2 && scale >= sheet.scale) {
             double l = sheet.left / sheet.scale, t = sheet.top / sheet.scale, edge = 0.04 * Math.min(w, h) / sheet.scale;
             if (x0 > l + edge && z0 > t + edge && x1 < l + w / sheet.scale - edge && z1 < t + h / sheet.scale - edge) return false;
         }
-        sheet.px = px;
         sheet.scale = scale;
         sheet.midX = (x0 + x1) / 2;
         sheet.midZ = (z0 + z1) / 2;
@@ -243,18 +203,18 @@ public final class TableRenderer implements BlockEntityRenderer<WarTableEntity, 
                     wx = tx;
                     wy = ty;
                 }
-                Charcoal.stroke(page, w, h, x, y, on(sheet, stops.get(next).x(), true), on(sheet, stops.get(next).z(), false), 4.2, Charcoal.RED, 1);
+                Charcoal.stroke(page, w, h, x, y, on(sheet, stops.get(next).x(), true), on(sheet, stops.get(next).z(), false), 6.5, Charcoal.RED, 1);
             }
             for (int n = 0; n < stops.size(); n++) {
                 double sx = on(sheet, stops.get(n).x(), true), sy = on(sheet, stops.get(n).z(), false);
                 Route.Stop from = n > 0 ? stops.get(n - 1) : p.route().patrol() && stops.size() > 2 ? stops.getLast() : null;
                 float strength = p.route().patrol() || n > next && !done ? 1 : 0.4f;
-                if (from != null) Charcoal.stroke(page, w, h, on(sheet, from.x(), true), on(sheet, from.z(), false), sx, sy, 4.2, Charcoal.RED, strength);
+                if (from != null) Charcoal.stroke(page, w, h, on(sheet, from.x(), true), on(sheet, from.z(), false), sx, sy, 6.5, Charcoal.RED, strength);
                 boolean last = n == stops.size() - 1 && !p.route().patrol();
-                double r = last ? 7 : 3.5;
+                double r = last ? 10 : 5;
                 float mark = p.route().patrol() || n >= next && !done ? 1 : 0.4f;
-                Charcoal.stroke(page, w, h, sx - r, sy - r, sx + r, sy + r, last ? 4.5 : 6, Charcoal.RED, mark);
-                Charcoal.stroke(page, w, h, sx + r, sy - r, sx - r, sy + r, last ? 4.5 : 6, Charcoal.RED, mark);
+                Charcoal.stroke(page, w, h, sx - r, sy - r, sx + r, sy + r, last ? 6 : 8, Charcoal.RED, mark);
+                Charcoal.stroke(page, w, h, sx + r, sy - r, sx - r, sy + r, last ? 6 : 8, Charcoal.RED, mark);
             }
         }
         return page;

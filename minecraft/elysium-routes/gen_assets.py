@@ -12,16 +12,14 @@ def box(a, b, tex, up=None, down=True):
     return {"from": list(a), "to": list(b), "faces": {k: {"uv": v, "texture": "#map" if k == "up" and up else tex} for k, v in f.items() if down or k != "down"}}
 top = box((0, 12, 0), (16, 14, 16), "#wood")
 for side in ("north", "south", "east", "west"): top["faces"][side]["cullface"] = side
-legs = {"nw": box((1, 0, 1), (4, 12, 4), "#leg"), "ne": box((12, 0, 1), (15, 12, 4), "#leg"), "sw": box((1, 0, 12), (4, 12, 15), "#leg"), "se": box((12, 0, 12), (15, 12, 15), "#leg")}
+legs = [box((x, 0, z), (x + 3, 12, z + 3), "#leg") for x in (1, 12) for z in (1, 12)]
 textures = {"wood": WOOD, "leg": LEG, "particle": WOOD}
-put(f"assets/{ID}/models/block/war_table_top.json", {"parent": "minecraft:block/block", "textures": textures, "elements": [top]})
-for name, leg in legs.items(): put(f"assets/{ID}/models/block/war_table_leg_{name}.json", {"parent": "minecraft:block/block", "textures": textures, "elements": [leg]})
+put(f"assets/{ID}/models/block/war_table.json", {"parent": "minecraft:block/block", "textures": textures, "elements": [top, *legs]})
 put(f"assets/{ID}/models/item/war_table.json", {"parent": "minecraft:block/block", "textures": {**textures, "map": "minecraft:block/cartography_table_top"},
-    "elements": [box((0, 12, 0), (16, 14, 16), "#wood", up=True), *legs.values()]})
-corners = {"nw": ("north", "west"), "ne": ("north", "east"), "sw": ("south", "west"), "se": ("south", "east")}
-put(f"assets/{ID}/blockstates/war_table.json", {"multipart": [{"apply": {"model": f"{ID}:block/war_table_top"}}, *({"when": {a: "false", b: "false"}, "apply": {"model": f"{ID}:block/war_table_leg_{n}"}} for n, (a, b) in corners.items())]})
+    "elements": [box((0, 12, 0), (16, 14, 16), "#wood", up=True), *legs]})
+put(f"assets/{ID}/blockstates/war_table.json", {"variants": {"": {"model": f"{ID}:block/war_table"}}})
 put(f"assets/{ID}/items/war_table.json", {"model": {"type": "minecraft:model", "model": f"{ID}:item/war_table"}})
-put(f"data/{ID}/recipe/war_table.json", {"type": "minecraft:crafting_shaped", "category": "misc", "key": {"C": "#minecraft:coals", "P": "minecraft:paper", "R": "minecraft:red_dye", "W": "#minecraft:planks"}, "pattern": ["CPR", "WWW", "W W"], "result": {"id": f"{ID}:war_table", "count": 2}})
+put(f"data/{ID}/recipe/war_table.json", {"type": "minecraft:crafting_shaped", "category": "misc", "key": {"C": "#minecraft:coals", "A": "elysium_map:atlas", "R": "minecraft:red_dye", "W": "#minecraft:planks"}, "pattern": ["CAR", "WWW", "W W"], "result": {"id": f"{ID}:war_table"}})
 put(f"data/{ID}/advancement/recipes/war_table.json", {"parent": "minecraft:recipes/root", "criteria": {
     "has_connector": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "elysium_walkers:connector_block"}]}},
     "has_the_recipe": {"trigger": "minecraft:recipe_unlocked", "conditions": {"recipe": f"{ID}:war_table"}}}, "requirements": [["has_the_recipe", "has_connector"]], "rewards": {"recipes": [f"{ID}:war_table"]}})
