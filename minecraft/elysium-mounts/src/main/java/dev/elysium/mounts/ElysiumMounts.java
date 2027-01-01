@@ -141,6 +141,11 @@ public final class ElysiumMounts implements ModInitializer {
         ServerPlayNetworking.registerGlobalReceiver(Act.TYPE, (a, ctx) -> Company.act(ctx.player(), a.what()));
         PayloadTypeRegistry.clientboundPlay().register(Patted.TYPE, Patted.CODEC);
         ServerTickEvents.END_SERVER_TICK.register(Company::tick);
+        ServerTickEvents.END_SERVER_TICK.register(Afar::tick);
+        ServerLifecycleEvents.BEFORE_SAVE.register((s, flush, force) -> Afar.saving(s));
+        ServerLifecycleEvents.AFTER_SAVE.register((s, flush, force) -> Afar.saved());
+        ServerEntityEvents.ENTITY_LOAD.register(Afar::seen);
+        ServerEntityEvents.ENTITY_UNLOAD.register(Afar::seen);
         ServerLifecycleEvents.SERVER_STOPPED.register(s -> Company.clear());
         // Elk that were made before this mod, or by another one, are Naturalist's deer painted as elk.
         ServerEntityEvents.ENTITY_LOAD.register(Elk::replace);

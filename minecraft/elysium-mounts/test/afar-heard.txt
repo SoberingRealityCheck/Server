@@ -1,0 +1,61 @@
+# What is heard when a blessed mount is called and comes, and when it cannot: tied up, no ground, another dimension, dead. --with Check.java
+hud on
+go -548023 434667 1 0 10
+do time set 24000
+do weather clear
+do gamerule spawn_mobs false
+do kill @e[type=!player]
+do execute at @p run summon minecraft:horse ~ ~ ~1 {NoAI:1b,Rotation:[0f,0f],Tame:1b,equipment:{saddle:{id:"minecraft:saddle",components:{"minecraft:enchantments":{"elysium_mounts:kinship":1}}}},attributes:[{id:"minecraft:movement_speed",base:0.225},{id:"minecraft:jump_strength",base:0.7}]}
+wait 20
+do data merge entity @e[type=minecraft:horse,limit=1,sort=nearest] {NoAI:0b}
+do ride @p mount @e[type=minecraft:horse,limit=1,sort=nearest]
+wait 20
+shot mounted
+do ride @p dismount
+wait 10
+call Check tie
+wait 20
+go -546023 434667 1 0 10
+wait 300
+call Check note TIED
+film w
+key key.elysium_mounts.whistle tap
+wait 60
+film off
+go -548023 434667 1 0 10
+wait 60
+call Check untie
+go -546023 434667 1 0 10
+wait 300
+do gamemode creative @a
+do execute as @a at @s run tp @s ~ ~80 ~
+do execute at @p run fill ~ ~-1 ~ ~ ~-1 ~ minecraft:stone
+wait 20
+call Check note NO WAY
+film w
+key key.elysium_mounts.whistle tap
+wait 60
+film off
+call Check note ANOTHER DIMENSION
+do execute in minecraft:the_nether run tp @p 0 100 0
+wait 400
+film w
+key key.elysium_mounts.whistle tap
+wait 40
+film off
+do execute in minecraft:overworld run tp @p -546023 1780 434667
+go -546023 434667 1 0 10
+wait 200
+call Check note IT COMES
+film w
+key key.elysium_mounts.whistle tap
+wait 70
+film off
+call Check herd
+do kill @e[type=minecraft:horse]
+wait 20
+call Check note DEAD
+film w
+key key.elysium_mounts.whistle tap
+wait 40
+film off

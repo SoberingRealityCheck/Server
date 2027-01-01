@@ -237,7 +237,7 @@ public final class Rider implements Reins {
             wind = Math.min(1, wind + 1f / (20 * (go > 0.1f ? 24 : 10)));
             if (wind > RESTED) spent = false;
         }
-        if (spent && pace == GALLOP) { pace = CANTER; Gauge.refuse(); winded(); }
+        if (spent && pace == GALLOP) { pace = CANTER; Gauge.refuse(); snort(); }
     }
 
     /** Room to stop in: what it slides once it pulls up, and the two ticks until the next look. */
@@ -278,26 +278,9 @@ public final class Rider implements Reins {
         }
         if (!forward && balked > 8) { pace = HALT; balked = 0; }
         else if (way.drop() && forward) {
-            if (balked == 6) told();
             // Still holding the key from before is not insisting: it has to be pressed again.
             if (urged && pressed > Mth.lerp(nerve, 22, 6)) { forced = 30; balked = 0; }
         }
-    }
-
-    /** Once a session: how to make it go all the same. */
-    private void told() {
-        Minecraft mc = Minecraft.getInstance();
-        if (toldOnce || mc.player == null) return;
-        toldOnce = true;
-        mc.player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("elysium_mounts.balk", mc.options.keyUp.getTranslatedKeyMessage()));
-    }
-
-    /** Once a session: what the marks say when it can gallop no more. */
-    private void winded() {
-        Minecraft mc = Minecraft.getInstance();
-        if (toldSpent || mc.player == null) return;
-        toldSpent = true;
-        mc.player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("elysium_mounts.spent"));
     }
 
     private static boolean clearBehind(AbstractHorse m) {
@@ -371,7 +354,7 @@ public final class Rider implements Reins {
     @Override
     public float speed(AbstractHorse m, Player rider, float usual) { return backing > 0 || go < 0.02f ? usual : Math.min(Math.max(usual, FASTEST), usual * go); }
 
-    private boolean urged, toldOnce, toldSpent;
+    private boolean urged;
     private int refused, askedAt;
     /** The mount last got off, and what wind it had then. */
     private java.util.UUID lastOf;
