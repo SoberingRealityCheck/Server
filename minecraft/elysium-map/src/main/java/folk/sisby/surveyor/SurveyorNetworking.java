@@ -6,6 +6,7 @@ import com.google.common.collect.Table;
 import folk.sisby.surveyor.config.NetworkMode;
 import folk.sisby.surveyor.landmark.Landmark;
 import folk.sisby.surveyor.landmark.WorldLandmarks;
+import folk.sisby.surveyor.packet.C2SKnownGuessesPacket;
 import folk.sisby.surveyor.packet.C2SKnownLandmarksPacket;
 import folk.sisby.surveyor.packet.C2SKnownStructuresPacket;
 import folk.sisby.surveyor.packet.C2SKnownTerrainPacket;
@@ -43,7 +44,9 @@ public class SurveyorNetworking {
 	public static BiConsumer<RegistryAccess, C2SPacket> C2S_SENDER = (r, p) -> {};
 
 	public static void init() {
-		PayloadTypeRegistry.serverboundPlay().register(C2SKnownTerrainPacket.ID, C2SKnownTerrainPacket.CODEC);
+		// 140 bytes a region of 512 x 512 blocks: a few hundred regions are past what a plain packet to the server may hold.
+		PayloadTypeRegistry.serverboundPlay().registerLarge(C2SKnownGuessesPacket.ID, C2SKnownGuessesPacket.CODEC, 8 << 20);
+		PayloadTypeRegistry.serverboundPlay().registerLarge(C2SKnownTerrainPacket.ID, C2SKnownTerrainPacket.CODEC, 8 << 20);
 		PayloadTypeRegistry.serverboundPlay().register(C2SKnownStructuresPacket.ID, C2SKnownStructuresPacket.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(C2SKnownLandmarksPacket.ID, C2SKnownLandmarksPacket.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(SyncLandmarksAddedPacket.ID, SyncLandmarksAddedPacket.CODEC);
@@ -58,6 +61,9 @@ public class SurveyorNetworking {
 		PayloadTypeRegistry.clientboundPlay().register(SyncLandmarksAddedPacket.ID, SyncLandmarksAddedPacket.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(SyncLandmarksRemovedPacket.ID, SyncLandmarksRemovedPacket.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(SyncLandmarksRequestedPacket.ID, SyncLandmarksRequestedPacket.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(
+			C2SKnownGuessesPacket.ID, (packet, context) -> handleServer(packet, context, SurveyorNetworking::handleKnownGuesses)
+		);
 		ServerPlayNetworking.registerGlobalReceiver(
 			C2SKnownTerrainPacket.ID, (packet, context) -> handleServer(packet, context, SurveyorNetworking::handleKnownTerrain)
 		);
@@ -78,6 +84,13 @@ public class SurveyorNetworking {
 		);
 	}
 
+	private static void handleKnownGuesses(MinecraftServer server, ServerPlayer player, C2SKnownGuessesPacket packet) {
+		for (ServerLevel world : server.getAllLevels()) {
+			WorldTerrain terrain = WorldTerrain.of(world);
+			if (terrain != null) terrain.holdsGuesses(player, packet.chunks().row(world.dimension()));
+		}
+	}
+
 	private static void handleKnownTerrain(MinecraftServer server, ServerPlayer player, C2SKnownTerrainPacket packet) {
 		if (!Surveyor.CONFIG.networking.terrain.atMost(NetworkMode.NONE)) {
 			int regions = 0;
@@ -94,6 +107,7 @@ public class SurveyorNetworking {
 						if (clientBits.containsKey(regionPos)) {
 							set.andNot(clientBits.get(regionPos));
 						}
+						terrain.leaveOutHeldGuesses(player, regionPos, set);
 
 						if (!set.isEmpty()) {
 							regions++;
@@ -101,6 +115,7 @@ public class SurveyorNetworking {
 							terrain.queueUpdate(regionPos, set, player);
 						}
 					}
+					terrain.forgetGuesses(player);
 				}
 			}
 

@@ -47,7 +47,7 @@ public final class DebugLines {
     public static DebugScreenEntry engine() {
         return (Entry) (to, world) -> {
             List<String> lines = new ArrayList<>();
-            lines.add("Cubes: " + world.loadedCubes() + ", " + world.renderer().meshCount() + " meshes");
+            lines.add("Cubes: " + world.loadedCubes() + ", " + world.renderer().meshCount() + " meshes, " + world.renderer().sightInfo());
             lines.add("Far: " + world.far().drawnCount() + "/" + world.far().columnCount() + " columns, " + world.far().settledInViewPercent()
                     + "% in view, " + world.far().vertexBytes() / (1 << 20) + " MB, " + world.far().drawnRanges() + " draws");
             String zoom = world.far().zoomInfo();

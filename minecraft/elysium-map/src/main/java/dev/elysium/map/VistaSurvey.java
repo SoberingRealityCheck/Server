@@ -295,16 +295,31 @@ public final class VistaSurvey {
 		return Vista.key(Math.floorDiv((int) (key >> 32), FILE), Math.floorDiv((int) key, FILE));
 	}
 
-	public static void save(ServerLevel level) {
-		if (current != null && current.level == level) current.save();
+	/** {@code wait} until it is on disk; otherwise it is packed and written in the background, which can take seconds. */
+	public static void save(ServerLevel level, boolean wait) {
+		if (current != null && current.level == level) current.save(wait);
 	}
 
-	private void save() {
+	private void save(boolean wait) {
 		Set<Long> files = new HashSet<>();
 		for (long key : unsaved) files.add(file(key));
 		if (files.isEmpty()) return;
 		Map<Long, List<Vista>> content = new HashMap<>();
-		for (Vista square : squares.values()) if (!square.seen.isEmpty() && files.contains(file(square.key()))) content.computeIfAbsent(file(square.key()), k -> new ArrayList<>()).add(square);
+		for (Vista square : squares.values()) if (!square.seen.isEmpty() && files.contains(file(square.key()))) content.computeIfAbsent(file(square.key()), k -> new ArrayList<>())
+			.add(new Vista(square.x, square.z, square.height, square.water, square.biome, square.names, (BitSet) square.seen.clone())); // only what was seen still changes
+		Set<Long> saved = new HashSet<>(unsaved);
+		unsaved.clear();
+		writing = writing.thenRunAsync(() -> write(content, saved), net.minecraft.util.Util.ioPool());
+		if (wait) writing.join();
+		// Land that was only read to look past it, and is far from everyone now
+		double keep = 2000.0 * Surveyor.CONFIG.sightRadius;
+		squares.values().removeIf(v -> v.seen.isEmpty() && level.players().stream().noneMatch(p -> Math.hypot((v.x + 0.5) * Vista.WIDTH - p.getX(), (v.z + 0.5) * Vista.WIDTH - p.getZ()) < keep));
+	}
+
+	/** The last write started, which the next one waits for. */
+	private java.util.concurrent.CompletableFuture<Void> writing = java.util.concurrent.CompletableFuture.completedFuture(null);
+
+	private void write(Map<Long, List<Vista>> content, Set<Long> saved) {
 		try {
 			Files.createDirectories(folder);
 			for (var entry : content.entrySet()) {
@@ -321,13 +336,10 @@ public final class VistaSurvey {
 				}
 				Files.move(part, target, StandardCopyOption.REPLACE_EXISTING);
 			}
-			unsaved.clear();
-		} catch (IOException e) {
-			Surveyor.LOGGER.error("[Elysium Map] Could not save the view", e); // Tried again at the next save
+		} catch (IOException | RuntimeException e) {
+			Surveyor.LOGGER.error("[Elysium Map] Could not save the view", e);
+			level.getServer().execute(() -> unsaved.addAll(saved)); // Tried again at the next save
 		}
-		// Land that was only read to look past it, and is far from everyone now
-		double keep = 2000.0 * Surveyor.CONFIG.sightRadius;
-		squares.values().removeIf(v -> v.seen.isEmpty() && level.players().stream().noneMatch(p -> Math.hypot((v.x + 0.5) * Vista.WIDTH - p.getX(), (v.z + 0.5) * Vista.WIDTH - p.getZ()) < keep));
 	}
 
 	private void load() {

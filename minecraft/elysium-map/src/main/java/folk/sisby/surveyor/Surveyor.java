@@ -152,7 +152,7 @@ public class Surveyor implements ModInitializer {
 		if (FabricLoader.getInstance().isModLoaded("chunks3")) {
 			ServerTickEvents.END_LEVEL_TICK.register(dev.elysium.map.CubicSurvey::onTick);
 			ServerTickEvents.END_LEVEL_TICK.register(dev.elysium.map.VistaSurvey::onTick);
-			ServerLifecycleEvents.AFTER_SAVE.register((server, flush, force) -> server.getAllLevels().forEach(dev.elysium.map.VistaSurvey::save));
+			ServerLifecycleEvents.AFTER_SAVE.register((server, flush, force) -> server.getAllLevels().forEach(level -> dev.elysium.map.VistaSurvey.save(level, flush)));
 			ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 				dev.elysium.map.CubicSurvey.clear();
 				dev.elysium.map.VistaSurvey.clear();

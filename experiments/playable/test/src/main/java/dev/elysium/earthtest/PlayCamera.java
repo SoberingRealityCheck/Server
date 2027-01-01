@@ -27,7 +27,7 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
  * takes, then visits -Dearthtest.places=name,x,z,up,yaw,pitch;... For each it logs the loading time and the frame rate over
  * -Dearthtest.seconds (20) and takes a picture into screenshots/. Ends in RESULT PASS and closes the game; with
  * -Dearthtest.stay=true it leaves the game open. -Dearthtest.end=yaw,pitch;... is for worlds that start in the End: it looks round
- * there instead.
+ * there instead. -Dearthtest.drift=dx,dy,dz,dyaw moves the camera by that much every frame while it measures, through anything.
  */
 public final class PlayCamera implements ClientModInitializer {
     private static final int LONGEST = Integer.getInteger("earthtest.wait", 6000), SECONDS = Integer.getInteger("earthtest.seconds", 20);
@@ -45,7 +45,18 @@ public final class PlayCamera implements ClientModInitializer {
 
     @Override public void onInitializeClient() {
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
-        LevelRenderEvents.END_MAIN.register(context -> { if (measuring != 0 && frame < frames.length) frames[frame++] = System.nanoTime(); });
+        LevelRenderEvents.END_MAIN.register(context -> { if (measuring != 0 && frame < frames.length) { frames[frame++] = System.nanoTime(); drift(); } });
+    }
+
+    private static final String DRIFT = System.getProperty("earthtest.drift", "");
+
+    private static void drift() {
+        var player = Minecraft.getInstance().player;
+        if (DRIFT.isEmpty() || player == null) return;
+        String[] by = DRIFT.split(",");
+        player.setPos(player.getX() + Double.parseDouble(by[0]), player.getY() + Double.parseDouble(by[1]), player.getZ() + Double.parseDouble(by[2]));
+        player.setYRot(player.getYRot() + Float.parseFloat(by[3]));
+        player.setOldPosAndRot();
     }
 
     private void tick(Minecraft game) {

@@ -9,6 +9,7 @@ import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import net.minecraft.client.renderer.RenderPipelines;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
+import org.lwjgl.opengl.GL15C;
 import org.lwjgl.system.MemoryUtil;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.textures.FilterMode;
@@ -96,6 +97,9 @@ public final class CubeRenderer {
     private final Long2IntOpenHashMap retireBy = new Long2IntOpenHashMap();
     private static final int RETIRE_TICKS = 100;
     private final List<Mesh> visible = new ArrayList<>();
+    private final CubeSight sight = new CubeSight();
+    private final CubeSight.Walk seen = sight.new Walk(), lit = sight.new Walk();
+    private int inFrustum, castersInFrustum, casterCount;
     private int ticks, drawnFrame = -1, frame;
     /** The level passes (see {@link LevelPasses}) this renderer last culled for, and drew the translucent layers in. */
     private int culledPass = -1, translucentPass = -1;
@@ -179,6 +183,7 @@ public final class CubeRenderer {
         versions.remove(key);
         light.remove(key);
         compiled.remove(key);
+        sight.put(key, CubeSight.OPEN);
         compiledVersion++;
         Mesh mesh = meshes.remove(key);
         if (mesh == null) return;
@@ -326,6 +331,7 @@ public final class CubeRenderer {
         Mesh mesh = meshes.remove(key);
         if (mesh != null) mesh.close();
         light.remove(key);
+        sight.put(key, CubeSight.OPEN);
         compiled.add(key);
         compiledVersion++;
     }
@@ -373,7 +379,7 @@ public final class CubeRenderer {
             }
             catch (Throwable failure) {
                 Cubic.LOGGER.error("Cube mesh build failed for {}", CubeKey.toString(key), failure);
-                built.add(new CubeMesher.Built(key, -1, List.of(), null, false, false, MovingTextures.NONE));
+                built.add(new CubeMesher.Built(key, -1, List.of(), null, false, false, MovingTextures.NONE, CubeSight.OPEN));
             }
         });
     }
@@ -407,6 +413,7 @@ public final class CubeRenderer {
             if (closed || world.cube(result.key()) == null || result.version() < 0) { result.free(); continue; }
             if (result.light() != null) light.put(result.key(), result.light());
             compiled.add(result.key());
+            sight.put(result.key(), result.openings());
             compiledVersion++;
             unretire(result.key());
             Mesh mesh = meshes.get(result.key());
@@ -452,6 +459,11 @@ public final class CubeRenderer {
         if (culledPass == LevelPasses.current()) return;
         culledPass = LevelPasses.current();
         visible.clear();
+        hidden.clear();
+        inFrustum = 0;
+        // From inside a block, as a spectator can be, everything shows.
+        if (!Minecraft.getInstance().smartCull || world.getBlockState(BlockPos.containing(position)).isSolidRender()) seen.everything();
+        else seen.fromCamera(position, this::bounds);
         for (Mesh mesh : meshes.values()) see(mesh, frustum, position);
         for (Mesh mesh : retiring.values()) see(mesh, frustum, position);
         visible.sort(Comparator.comparingDouble(mesh -> mesh.distance));
@@ -482,18 +494,52 @@ public final class CubeRenderer {
         checkShaderPack();
         Frustum frustum = NearShaders.shadowFrustum();
         Vec3 position = camera.position();
-        List<Mesh> casters = new ArrayList<>();
-        for (Mesh mesh : meshes.values()) if (frustum.isVisible(mesh.box)) casters.add(mesh);
-        for (Mesh mesh : retiring.values()) if (frustum.isVisible(mesh.box)) casters.add(mesh);
         Matrix4f modelView = NearShaders.shadowModelView();
+        // What no light gets to throws no shadow: under the ground that is nearly everything.
+        lit.fromLight(modelView.m02(), modelView.m12(), modelView.m22(), this::bounds);
+        List<Mesh> casters = new ArrayList<>();
+        castersInFrustum = 0;
+        unlit.clear();
+        for (Mesh mesh : meshes.values()) cast(casters, mesh, frustum);
+        for (Mesh mesh : retiring.values()) cast(casters, mesh, frustum);
+        casterCount = casters.size();
         for (int i = 0; i < CubeMesher.LAYERS.size(); i++) {
             if ((CubeMesher.LAYERS.get(i) == ChunkSectionLayer.TRANSLUCENT) != opaque) draw(casters, i, position, modelView, false, true);
         }
         Timings.CUBE_SHADOW.since(start);
+        if (CHECK_SIGHT && opaque && frame % 10 == 0) checkSight("shadows", unlit, position, modelView, true);
+    }
+
+    private void cast(List<Mesh> casters, Mesh mesh, Frustum frustum) {
+        if (!frustum.isVisible(mesh.box)) return;
+        castersInFrustum++;
+        if (lit.found(mesh.x >> 4, mesh.y >> 4, mesh.z >> 4)) casters.add(mesh);
+        else if (CHECK_SIGHT) unlit.add(mesh);
+    }
+
+    /** Cubes drawn of those in view, and the same for the shadow map. */
+    public String sightInfo() {
+        return visible.size() + " of " + inFrustum + " cubes in view" + (castersInFrustum == 0 ? "" : ", " + casterCount + " of " + castersInFrustum + " in shadows");
+    }
+
+    /** The lowest and highest cubes that are drawn. */
+    private int[] bounds() {
+        int[] box = {Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE};
+        for (Mesh mesh : meshes.values()) {
+            int x = mesh.x >> 4, y = mesh.y >> 4, z = mesh.z >> 4;
+            box[0] = Math.min(box[0], x); box[1] = Math.min(box[1], y); box[2] = Math.min(box[2], z);
+            box[3] = Math.max(box[3], x); box[4] = Math.max(box[4], y); box[5] = Math.max(box[5], z);
+        }
+        return box;
     }
 
     private void see(Mesh mesh, Frustum frustum, Vec3 position) {
         if (!frustum.isVisible(mesh.box)) return;
+        inFrustum++;
+        if (!seen.found(mesh.x >> 4, mesh.y >> 4, mesh.z >> 4)) {
+            if (CHECK_SIGHT) hidden.add(mesh);
+            return;
+        }
         double dx = mesh.x + 8 - position.x, dy = mesh.y + 8 - position.y, dz = mesh.z + 8 - position.z;
         mesh.distance = dx * dx + dy * dy + dz * dz;
         visible.add(mesh);
@@ -508,6 +554,7 @@ public final class CubeRenderer {
 
     public void beginFrame() {
         frame++;
+        sight.frame();
         long now = System.nanoTime();
         frameNanos = Math.min(now - frameStart, 1_000_000_000L);
         frameStart = now;
@@ -531,6 +578,48 @@ public final class CubeRenderer {
             draw(visible, i, camera.position(), modelView, false, false);
         }
         Timings.CUBE_DRAW.since(start);
+        if (CHECK_SIGHT && frame % 10 == 0) checkSight("view", hidden, camera.position(), modelView, false);
+    }
+
+    /**
+     * Whether to count what the cubes left out would have shown (-Dchunks3.cubes.checkSight=true): after the rest they are drawn
+     * against its depth, and the pixels that pass are logged. It waits for the GPU, so it is for tests only.
+     */
+    private static final boolean CHECK_SIGHT = Boolean.getBoolean("chunks3.cubes.checkSight");
+    private final List<Mesh> hidden = new ArrayList<>(), unlit = new ArrayList<>();
+    private int sightQuery;
+
+    private void checkSight(String what, List<Mesh> others, Vec3 position, Matrix4f modelView, boolean shadow) {
+        if (sightQuery == 0) sightQuery = GL15C.glGenQueries();
+        GL15C.glBeginQuery(GL15C.GL_SAMPLES_PASSED, sightQuery);
+        for (int i = 0; i < CubeMesher.LAYERS.size(); i++) {
+            if (CubeMesher.LAYERS.get(i) != ChunkSectionLayer.TRANSLUCENT) draw(others, i, position, modelView, false, shadow);
+        }
+        GL15C.glEndQuery(GL15C.GL_SAMPLES_PASSED);
+        Cubic.LOGGER.info("cube sight: {}: {}, {} pixels of the others would show, nearest solid block {} away", what, sightInfo(), GL15C.glGetQueryObjecti(sightQuery, GL15C.GL_QUERY_RESULT), solidNear(position));
+        if (others.size() == 1 || GL15C.glGetQueryObjecti(sightQuery, GL15C.GL_QUERY_RESULT) == 0) return;
+        for (Mesh mesh : others) { // which of them
+            GL15C.glBeginQuery(GL15C.GL_SAMPLES_PASSED, sightQuery);
+            for (int i = 0; i < CubeMesher.LAYERS.size(); i++) {
+                if (CubeMesher.LAYERS.get(i) != ChunkSectionLayer.TRANSLUCENT) draw(List.of(mesh), i, position, modelView, false, shadow);
+            }
+            GL15C.glEndQuery(GL15C.GL_SAMPLES_PASSED);
+            int pixels = GL15C.glGetQueryObjecti(sightQuery, GL15C.GL_QUERY_RESULT);
+            if (pixels == 0) continue;
+            java.util.Map<String, Integer> blocks = new java.util.TreeMap<>();
+            for (BlockPos at : BlockPos.betweenClosed(mesh.x, mesh.y, mesh.z, mesh.x + 15, mesh.y + 15, mesh.z + 15))
+                blocks.merge(world.getBlockState(at).toString() + (world.getBlockState(at).isSolidRender() ? "#" : ""), 1, Integer::sum);
+            Cubic.LOGGER.info("cube sight: {} pixels at {} {} {}, retiring {}, camera {}, openings {}, blocks {}", pixels, mesh.x, mesh.y, mesh.z,
+                    retiring.containsValue(mesh), position, Long.toBinaryString(sight.of(mesh.x >> 4, mesh.y >> 4, mesh.z >> 4)), blocks);
+        }
+    }
+
+    /** How near the camera the closest solid block is, within a block of it: closer than the near plane shows through walls. */
+    private double solidNear(Vec3 position) {
+        double nearest = 9;
+        for (BlockPos at : BlockPos.betweenClosed(BlockPos.containing(position).offset(-1, -1, -1), BlockPos.containing(position).offset(1, 1, 1)))
+            if (world.getBlockState(at).isSolidRender()) nearest = Math.min(nearest, new net.minecraft.world.phys.AABB(at).distanceToSqr(position));
+        return Math.sqrt(nearest);
     }
 
     public void drawTranslucent(Camera camera, Frustum frustum, Matrix4f modelView, Matrix4f projection) {
