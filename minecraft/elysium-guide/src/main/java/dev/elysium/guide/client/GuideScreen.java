@@ -265,7 +265,7 @@ final class GuideScreen extends Screen {
             Guide.Chapter c = open.get(i + scroll);
             int ly = y0 + i * row, end = right + text - (long_ ? 7 : 0);
             row(g, right, ly, end - right, row, mx, my, () -> chapter(c.eco()));
-            thumb(g, c.eco() == Guide.ELSEWHERE ? null : Photos.get(p.id(), "region_" + c.eco()), right + 1, ly + 2, 34, 17, 288, 144);
+            thumb(g, Photos.region(c.eco()), right + 1, ly + 2, 34, 17, Photos.REGION_W, Photos.REGION_H);
             if (listed(p, c).stream().anyMatch(s -> Unread.has(s.id()))) Pencil.dot(g, c.eco(), right + 33, ly, NEW);
             int x = right + 41, n = found(p, c, false) + found(p, c, true);
             boolean there = c.eco() == ElysiumGuideClient.here(), elsewhere = c.eco() == Guide.ELSEWHERE;
@@ -342,10 +342,10 @@ final class GuideScreen extends Screen {
         heading(g, c.title(), "", 0, 0, left, top);
         int y = top + 20;
         Component words = Component.literal(c.text());
-        if (c.eco() != Guide.ELSEWHERE) {
+        if (Photos.region(c.eco()) != null) {
             // The view is as tall as its shape allows, or less where the words need the room.
             int lines = font.split(words, text).size(), h = Math.max(46, Math.min((text - 8) / 2, bottom() - y - 13 - lines * 9));
-            photo(g, p, "region_" + c.eco(), left + 4, y, text - 8, h, 288, 144, 0);
+            photo(g, "region_" + c.eco(), Photos.region(c.eco()), left + 4, y, text - 8, h, Photos.REGION_W, Photos.REGION_H, 0);
             y += h + 9;
         }
         wrapped(g, words, left, y, INK, (bottom() - 2 - y) / 9);
@@ -446,7 +446,7 @@ final class GuideScreen extends Screen {
         int from = y + 25, room = bottom() - from - 10, most = Math.min(128, text - 40);
         int size = Math.min(most, room - font.split(bio, text).size() * 9);
         if (size < 64) size = Math.max(40, Math.min(most, room - (int) Math.ceil(font.split(bio, (int) (text / small())).size() * 9 * small())));
-        photo(g, p, s.id(), x + (text - size) / 2, from, size, size, 192, 192, s.id().hashCode());
+        photo(g, s.id(), Photos.get(p.id(), s.id()), x + (text - size) / 2, from, size, size, 192, 192, s.id().hashCode());
         if (s.animal()) hints(g, p, s, x, from - 2, size + 8, mx, my);
         wrapped(g, bio, x, from + size + 9, INK, Math.max(1, (bottom() + 2 - from - size - 9) / 9));
     }
@@ -484,8 +484,7 @@ final class GuideScreen extends Screen {
     }
 
     /** A print stuck to the page, a little crooked by its own seed (0: straight). A box flatter than the picture shows its middle. */
-    private void photo(GuiGraphicsExtractor g, Progress p, String key, int x, int y, int w, int h, int tw, int th, int seed) {
-        Identifier id = Photos.get(p.id(), key);
+    private void photo(GuiGraphicsExtractor g, String key, Identifier id, int x, int y, int w, int h, int tw, int th, int seed) {
         g.pose().pushMatrix();
         g.pose().translate(x + w / 2f, y + h / 2f);
         if (seed != 0 && id != null) g.pose().rotate((float) Math.toRadians(new java.util.Random(seed).nextDouble(-1.6, 1.6)));
@@ -499,8 +498,8 @@ final class GuideScreen extends Screen {
         } else {
             g.fill(0, 0, w, h, 0x18402810);
             Pencil.frame(g, key.hashCode(), 0, 0, w, h, FAINT);
-            // A plant or a place is photographed by itself; an animal's picture is the player's to take, so it says how.
-            Component none = h > 70 && species(key, 0).animal() && !key.startsWith("region_")
+            // A plant is photographed by itself; an animal's picture is the player's to take, so it says how.
+            Component none = h > 70 && species(key, 0).animal()
                     ? Component.translatable("elysium_guide.nophoto.how", ElysiumGuideClient.PHOTO.getTranslatedKeyMessage()) : Component.translatable("elysium_guide.nophoto");
             List<FormattedCharSequence> lines = font.split(none, w - 10);
             for (int i = 0; i < lines.size(); i++) g.text(font, lines.get(i), (w - font.width(lines.get(i))) / 2, h / 2 - lines.size() * 9 / 2 + i * 9, SOFT, false);
