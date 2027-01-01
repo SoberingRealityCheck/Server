@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Compile ../client-overrides/mods/elysium_soundscape.jar. Plain javac, like elysium-menu/build.sh; the built jar is
-# checked in. Needs Java 25 and MC_CP: a classpath holding the 26.2 client classes and libraries, fabric-loader and
-# fabric-lifecycle-events. The sounds are checked in too; tools/make_sounds.py remakes them.
+# checked in. Needs Java 25 and MC_CP: a classpath holding the 26.2 client classes and libraries, fabric-loader,
+# fabric-lifecycle-events, sponge mixin and mixinextras. The sounds are checked in too; tools/make_sounds.py remakes them.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 work="$here/.build"
@@ -12,7 +12,7 @@ rm -rf "$work" && mkdir -p "$work/classes"
 javac --release 25 -proc:none -Xlint:-classfile -d "$work/classes" -cp "$MC_CP" \
   $(find "$here/src/main/java" -name '*.java')
 cp -r "$here"/src/main/resources/. "$work/classes/"
-sed -i.bak 's/\${version}/0.1.0/' "$work/classes/fabric.mod.json" && rm "$work/classes/fabric.mod.json.bak"
+sed -i.bak 's/\${version}/0.2.0/' "$work/classes/fabric.mod.json" && rm "$work/classes/fabric.mod.json.bak"
 cp "$here/LICENSE" "$work/classes/LICENSE_elysium_soundscape"
 
 mkdir -p "$(dirname "$out")"
