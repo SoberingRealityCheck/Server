@@ -120,7 +120,7 @@ final class Finds {
         // Behind the round end, or where that leaves no room somewhere along the gallery.
         if (!chest(h.at(h.mid() - h.halfP + Math.max(3.5, back), h.nave * 0.6), b.base + h.gallery + 1, "store", b, 2, kept))
             for (int n = 0; n < 12 && !chest(h.at(h.round + n / 2 * b.bay, (n % 2 * 2 - 1) * (h.nave + h.halfQ) / 2), b.base + h.gallery + 1, "store", b, 2, kept); n++);
-        if (b.cellars > 0) chest(h.at(h.round, 1), cellar + 1, g > 0.5 ? "hoard" : "quiet_hoard", b, 3, kept);
+        if (b.cellars > 0) chest(h.at(h.round, 1), cellar + 1, g > 0.5 ? "hoard" : "treasure", b, 3, kept);
         if (b.cellars > 0) dead(h.at(h.round + 6, 0), cellar + 1, b.roll(231) < 0.5 ? "zombie" : "skeleton", b, 4, kept);
         if (g > 0.35) dead(h.at(h.mid() + 3, 0), b.base + 1, "zombie", b, 5, kept);
         if (g > 0.6) dead(h.at(h.mid(), h.nave + 4), b.base + h.gallery + 1, "skeleton", b, 6, kept);
