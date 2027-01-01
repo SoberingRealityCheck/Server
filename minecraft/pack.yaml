@@ -345,6 +345,11 @@ mods:
   # heal the way Matcha's do), built by elysium-food/build.sh and shipped as
   # overrides/mods/elysium_food.jar (both sides: item components have to match).
 
+  # Elysium Kitchen is NOT listed here either. It is our own mod (stews, skewers,
+  # flatbreads, cakes, preserves and teas from any ingredients), built by
+  # elysium-kitchen/build.sh and shipped as overrides/mods/elysium_kitchen.jar (both
+  # sides: it adds items). It needs the Field Guide and Elysium Forage.
+
   # Elysium Shapes is NOT listed here either. It is our own mod (stairs, slabs and
   # walls of the rock, earth, slag and wood our mods add), built by
   # elysium-shapes/build.sh and shipped as overrides/mods/elysium_shapes.jar (both sides).

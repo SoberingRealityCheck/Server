@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "elysium_kitchen:item/cooked_snake_meat"
+  }
+}

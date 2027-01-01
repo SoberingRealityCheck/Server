@@ -74,6 +74,9 @@ public final class ElysiumForage implements ModInitializer {
         item("cooling_pulp", new Item.Properties());
         item("fern_spores", new Item.Properties());
         item("wild_berries", food(Consumables.defaultFood().consumeSeconds(1.6f), 0, effect(MobEffects.REGENERATION, HEART / 2, 2)));
+        item("juniper_berries", new Item.Properties());
+        item("wild_grain", new Item.Properties());
+        item("wild_petals", new Item.Properties());
         brew("trail_tea", MobEffects.SPEED, "speed", 180);
         brew("root_tea", MobEffects.RESISTANCE, "resistance", 120);
         brew("berry_tea", MobEffects.NIGHT_VISION, "night_vision", 180);
@@ -121,7 +124,7 @@ public final class ElysiumForage implements ModInitializer {
             for (Plant plant : Plant.ALL.values()) {
                 if (plant.dropped() == null || !plant.blocks().contains(state.getBlock()) || drops.stream().anyMatch(d -> d.is(state.getBlock().asItem()))) continue;
                 if (context.getRandom().nextFloat() < plant.chance()
-                        && plant.grows(context.getLevel(), BlockPos.containing(origin)))
+                        && plant.grows(context.getLevel(), BlockPos.containing(origin), state.getBlock()))
                     drops.add(new ItemStack(plant.dropped()));
             }
         });

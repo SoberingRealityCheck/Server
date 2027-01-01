@@ -9,13 +9,27 @@
       "recipes": ["minecraft:flour_from_acorns"]
     },
     "cone": {
-      "blocks": ["minecraft:spruce_leaves"],
+      "blocks": ["biomesoplenty:pine_leaves", "minecraft:spruce_leaves"],
       "season": "autumn",
-      "regions": [346, 353, 356, 428, 429],
+      "species": ["Pinus edulis", "Pinus monophylla", "Pinus cembroides"],
       "height": [1300, 2600],
       "drop": "elysium_forage:pinyon_cone",
       "chance": 0.05,
       "recipes": ["minecraft:roasted_pinyon_nuts", "minecraft:roasted_pinyon_nuts_from_campfire"]
+    },
+    "juniper": {
+      "blocks": ["wilderwild:cypress_leaves", "terrestria:cypress_leaves"],
+      "season": "winter",
+      "species": ["Juniperus"],
+      "drop": "elysium_forage:juniper_berries",
+      "chance": 0.05
+    },
+    "grain": {
+      "blocks": ["minecraft:short_dry_grass", "minecraft:tall_dry_grass", "minecraft:short_grass", "minecraft:tall_grass"],
+      "season": "summer",
+      "species": ["Achnatherum", "Leymus", "Sporobolus", "Avena", "Panicum", "Hesperostipa"],
+      "drop": "elysium_forage:wild_grain",
+      "chance": 0.12
     },
     "pear": {
       "blocks": ["wilderwild:prickly_pear"],

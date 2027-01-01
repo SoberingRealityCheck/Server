@@ -1,0 +1,34 @@
+{
+  "criteria": {
+    "never": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "minecraft:zz_kitchen/stew",
+      "minecraft:zz_kitchen/skewer",
+      "minecraft:zz_kitchen/flatbread",
+      "minecraft:zz_kitchen/trail_cake",
+      "minecraft:zz_kitchen/preserve",
+      "minecraft:zz_kitchen/tea",
+      "minecraft:zz_kitchen/dish/rimrock_stew",
+      "minecraft:zz_kitchen/dish/jackrabbit_pottage",
+      "minecraft:zz_kitchen/dish/bighorn_hotpot",
+      "minecraft:zz_kitchen/dish/rattler_on_a_stick",
+      "minecraft:zz_kitchen/dish/slickrock_skewer",
+      "minecraft:zz_kitchen/dish/boatmans_flatbread",
+      "minecraft:zz_kitchen/dish/nopal_breakfast",
+      "minecraft:zz_kitchen/dish/pinyon_cake",
+      "minecraft:zz_kitchen/dish/desert_bloom",
+      "minecraft:zz_kitchen/dish/high_desert_tea",
+      "minecraft:zz_kitchen/dish/hunters_stew",
+      "minecraft:zz_kitchen/dish/fishermans_pot",
+      "minecraft:zz_kitchen/dish/poachers_skewer",
+      "minecraft:zz_kitchen/dish/ploughmans_flatbread",
+      "minecraft:zz_kitchen/dish/hikers_cake",
+      "minecraft:zz_kitchen/dish/orchard_preserve",
+      "minecraft:flour_from_wild_grain"
+    ]
+  }
+}

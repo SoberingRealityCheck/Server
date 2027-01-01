@@ -1,0 +1,316 @@
+{
+  "naturalist:cooked_venison": {
+    "kind": "meat",
+    "word": "Venison",
+    "halves": 4,
+    "flavor": "jump_boost",
+    "tint": "#b6745a"
+  },
+  "naturalist:cooked_lizard_tail": {
+    "kind": "meat",
+    "word": "Lizard Tail",
+    "halves": 2,
+    "flavor": "regeneration",
+    "tint": "#c48a41"
+  },
+  "elysium_kitchen:cooked_snake_meat": {
+    "kind": "meat",
+    "word": "Snake",
+    "halves": 4,
+    "flavor": "night_vision",
+    "tint": "#c98a5c"
+  },
+  "naturalist:cooked_duck": {
+    "kind": "meat",
+    "word": "Duck",
+    "halves": 4,
+    "flavor": "slow_falling",
+    "tint": "#daa281"
+  },
+  "naturalist:cooked_drumstick": {
+    "kind": "meat",
+    "word": "Turkey",
+    "halves": 4,
+    "tint": "#dba37f"
+  },
+  "minecraft:cooked_mutton": {
+    "kind": "meat",
+    "word": "Mutton",
+    "halves": 4,
+    "tint": "#b4826d"
+  },
+  "elysium_forage:roasted_pinyon_nuts": {
+    "kind": "nut",
+    "word": "Pinyon",
+    "halves": 2,
+    "flavor": "haste",
+    "tint": "#c9a57d"
+  },
+  "elysium_forage:juniper_berries": {
+    "kind": "fruit",
+    "word": "Juniper",
+    "halves": 0,
+    "flavor": "strength",
+    "tint": "#4a5f8e"
+  },
+  "elysium_forage:wild_grain": {
+    "kind": "nut",
+    "word": "Wild Grain",
+    "halves": 1,
+    "tint": "#ceb98d"
+  },
+  "elysium_forage:aromatic_sprig": {
+    "kind": "herb",
+    "word": "Sage",
+    "halves": 0,
+    "flavor": "cleanse",
+    "tint": "#a2b9aa"
+  },
+  "elysium_forage:tea_leaves": {
+    "kind": "herb",
+    "word": "Green Leaf",
+    "halves": 0,
+    "flavor": "speed",
+    "tint": "#9ec67a"
+  },
+  "elysium_forage:cooling_pulp": {
+    "kind": "vegetable",
+    "word": "Mallow",
+    "halves": 1,
+    "flavor": "fire_resistance",
+    "tint": "#c2d288"
+  },
+  "elysium_forage:wild_petals": {
+    "kind": "flower",
+    "word": "Petal",
+    "halves": 0,
+    "flavor": "luck",
+    "tint": "#f28c69"
+  },
+  "elysium_forage:medicine_root": {
+    "kind": "herb",
+    "word": "Root",
+    "halves": 0,
+    "flavor": "resistance",
+    "tint": "#96a250"
+  },
+  "elysium_forage:wild_berries": {
+    "kind": "fruit",
+    "word": "Wild Berry",
+    "halves": 1,
+    "flavor": "night_vision",
+    "tint": "#8897b2"
+  },
+  "elysium_forage:prickly_pear_jelly": {
+    "kind": "fruit",
+    "word": "Prickly Pear",
+    "halves": 4,
+    "flavor": "health_boost",
+    "tint": "#d8638b"
+  },
+  "wilderwild:prickly_pear": {
+    "kind": "fruit",
+    "word": "Prickly Pear",
+    "halves": 2,
+    "flavor": "health_boost",
+    "tint": "#c64480"
+  },
+  "wilderwild:peeled_prickly_pear": {
+    "kind": "fruit",
+    "word": "Prickly Pear",
+    "halves": 2,
+    "flavor": "health_boost",
+    "tint": "#cb367a"
+  },
+  "matcha:nopales": {
+    "kind": "vegetable",
+    "word": "Nopal",
+    "halves": 4,
+    "tint": "#6f9a2c"
+  },
+  "minecraft:cooked_beef": {
+    "kind": "meat",
+    "word": "Beef",
+    "halves": 4,
+    "tint": "#a56046"
+  },
+  "minecraft:cooked_porkchop": {
+    "kind": "meat",
+    "word": "Pork",
+    "halves": 4,
+    "tint": "#d0bd8b"
+  },
+  "minecraft:cooked_chicken": {
+    "kind": "meat",
+    "word": "Chicken",
+    "halves": 4,
+    "tint": "#dca27f"
+  },
+  "minecraft:cooked_rabbit": {
+    "kind": "meat",
+    "word": "Game",
+    "halves": 4,
+    "tint": "#cd9674"
+  },
+  "minecraft:cooked_cod": {
+    "kind": "fish",
+    "word": "Fish",
+    "halves": 4,
+    "tint": "#c3a98d"
+  },
+  "minecraft:cooked_salmon": {
+    "kind": "fish",
+    "word": "Fish",
+    "halves": 5,
+    "tint": "#e49877"
+  },
+  "naturalist:cooked_bass": {
+    "kind": "fish",
+    "word": "Fish",
+    "halves": 4,
+    "tint": "#ceb58d"
+  },
+  "naturalist:cooked_catfish": {
+    "kind": "fish",
+    "word": "Fish",
+    "halves": 4,
+    "tint": "#e1b37a"
+  },
+  "naturalist:cooked_crab_meat": {
+    "kind": "fish",
+    "word": "Crab",
+    "halves": 3,
+    "tint": "#f77a64"
+  },
+  "naturalist:cooked_egg": {
+    "kind": "egg",
+    "word": "Egg",
+    "halves": 2,
+    "tint": "#dfb55a"
+  },
+  "matcha:fried_egg": {
+    "kind": "egg",
+    "word": "Egg",
+    "halves": 2,
+    "tint": "#f0d27a"
+  },
+  "minecraft:rabbit_foot": {
+    "kind": "mushroom",
+    "word": "Mushroom",
+    "halves": 2,
+    "tint": "#a4744c"
+  },
+  "minecraft:baked_potato": {
+    "kind": "starch",
+    "word": "Potato",
+    "halves": 5,
+    "tint": "#e4c476"
+  },
+  "minecraft:bread": {
+    "kind": "starch",
+    "word": "Bread",
+    "halves": 4,
+    "tint": "#cba17c"
+  },
+  "minecraft:wheat_seeds": {
+    "kind": "nut",
+    "word": "Grain",
+    "halves": 1,
+    "tint": "#d8b25e"
+  },
+  "minecraft:carrot": {
+    "kind": "vegetable",
+    "word": "Carrot",
+    "halves": 1,
+    "flavor": "night_vision",
+    "tint": "#e89649"
+  },
+  "minecraft:beetroot": {
+    "kind": "vegetable",
+    "word": "Tomato",
+    "halves": 1,
+    "flavor": "strength",
+    "tint": "#c8331f"
+  },
+  "minecraft:dried_kelp": {
+    "kind": "vegetable",
+    "word": "Kelp",
+    "halves": 1,
+    "flavor": "water_breathing",
+    "tint": "#605848"
+  },
+  "minecraft:breeze_rod": {
+    "kind": "vegetable",
+    "word": "Pumpkin",
+    "halves": 2,
+    "flavor": "resistance",
+    "tint": "#dd8a2c"
+  },
+  "minecraft:apple": {
+    "kind": "fruit",
+    "word": "Apple",
+    "halves": 2,
+    "flavor": "regeneration",
+    "tint": "#e0635f"
+  },
+  "minecraft:fermented_spider_eye": {
+    "kind": "fruit",
+    "word": "Apple",
+    "halves": 4,
+    "flavor": "regeneration",
+    "tint": "#b5572a"
+  },
+  "minecraft:sweet_berries": {
+    "kind": "fruit",
+    "word": "Sweet Berry",
+    "halves": 1,
+    "flavor": "health_boost",
+    "tint": "#857133"
+  },
+  "minecraft:magma_cream": {
+    "kind": "fruit",
+    "word": "Sweet Berry",
+    "halves": 2,
+    "flavor": "health_boost",
+    "tint": "#a5263a"
+  },
+  "minecraft:glow_berries": {
+    "kind": "fruit",
+    "word": "Glow Berry",
+    "halves": 1,
+    "tint": "#eeb26d"
+  },
+  "minecraft:melon_slice": {
+    "kind": "fruit",
+    "word": "Melon",
+    "halves": 1,
+    "flavor": "fire_resistance",
+    "tint": "#dc3a2b"
+  },
+  "minecraft:mushroom_stew": {
+    "kind": "sweet",
+    "word": "Chocolate",
+    "halves": 2,
+    "flavor": "haste",
+    "tint": "#5b3318"
+  },
+  "minecraft:cookie": {
+    "kind": "other",
+    "word": "Cheese",
+    "halves": 3,
+    "tint": "#f0c24a"
+  },
+  "minecraft:sugar": {
+    "kind": "sweet",
+    "word": "Sugar",
+    "halves": 0,
+    "tint": "#a2a2b9"
+  },
+  "minecraft:honey_bottle": {
+    "kind": "sweet",
+    "word": "Honey",
+    "halves": 2,
+    "flavor": "speed",
+    "tint": "#efad4f"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "naturalist:lizard_tail",
+      "required": false
+    },
+    {
+      "id": "naturalist:cooked_lizard_tail",
+      "required": false
+    }
+  ]
+}

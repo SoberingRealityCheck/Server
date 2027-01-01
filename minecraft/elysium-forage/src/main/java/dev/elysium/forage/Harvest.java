@@ -57,8 +57,8 @@ final class Harvest {
         ItemStack stack(int count) {
             ItemStack out = new ItemStack(item, count);
             out.set(DataComponents.ITEM_NAME, Component.literal(name));
-            out.set(DataComponents.LORE, new ItemLore(List.of(Component.literal(latin)
-                    .withStyle(Style.EMPTY.withColor(ChatFormatting.GRAY).withItalic(true)))));
+            out.set(DataComponents.LORE, out.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).withLineAdded(Component.literal(latin)
+                    .withStyle(Style.EMPTY.withColor(ChatFormatting.GRAY).withItalic(true))));
             return out;
         }
     }

@@ -1,0 +1,137 @@
+{
+  "rimrock_stew": {
+    "name": "Rimrock Stew",
+    "method": "stew",
+    "words": [
+      "Venison",
+      "Juniper",
+      "Pinyon"
+    ]
+  },
+  "jackrabbit_pottage": {
+    "name": "Jackrabbit Pottage",
+    "method": "stew",
+    "words": [
+      "Game",
+      "Sage",
+      "Wild Grain"
+    ]
+  },
+  "bighorn_hotpot": {
+    "name": "Bighorn Hotpot",
+    "method": "stew",
+    "words": [
+      "Mutton",
+      "Mallow",
+      "Sage"
+    ]
+  },
+  "rattler_on_a_stick": {
+    "name": "Rattler on a Stick",
+    "method": "skewer",
+    "words": [
+      "Snake",
+      "Prickly Pear"
+    ]
+  },
+  "slickrock_skewer": {
+    "name": "Slickrock Skewer",
+    "method": "skewer",
+    "words": [
+      "Lizard Tail",
+      "Juniper"
+    ]
+  },
+  "boatmans_flatbread": {
+    "name": "Boatman's Flatbread",
+    "method": "flatbread",
+    "words": [
+      "Fish",
+      "Pinyon",
+      "Sage"
+    ]
+  },
+  "nopal_breakfast": {
+    "name": "Nopal Breakfast",
+    "method": "flatbread",
+    "words": [
+      "Nopal",
+      "Egg"
+    ]
+  },
+  "pinyon_cake": {
+    "name": "Pinyon Cake",
+    "method": "trail_cake",
+    "words": [
+      "Pinyon",
+      "Prickly Pear"
+    ]
+  },
+  "desert_bloom": {
+    "name": "Desert Bloom Preserve",
+    "method": "preserve",
+    "words": [
+      "Prickly Pear",
+      "Petal"
+    ]
+  },
+  "high_desert_tea": {
+    "name": "High Desert Tea",
+    "method": "tea",
+    "words": [
+      "Green Leaf",
+      "Juniper",
+      "Sage"
+    ]
+  },
+  "hunters_stew": {
+    "name": "Hunter's Stew",
+    "method": "stew",
+    "words": [
+      "Beef",
+      "Mushroom",
+      "Potato"
+    ]
+  },
+  "fishermans_pot": {
+    "name": "Fisherman's Pot",
+    "method": "stew",
+    "words": [
+      "Fish",
+      "Kelp",
+      "Potato"
+    ]
+  },
+  "poachers_skewer": {
+    "name": "Poacher's Skewer",
+    "method": "skewer",
+    "words": [
+      "Game",
+      "Mushroom"
+    ]
+  },
+  "ploughmans_flatbread": {
+    "name": "Ploughman's Flatbread",
+    "method": "flatbread",
+    "words": [
+      "Cheese",
+      "Apple"
+    ]
+  },
+  "hikers_cake": {
+    "name": "Hiker's Cake",
+    "method": "trail_cake",
+    "words": [
+      "Grain",
+      "Apple"
+    ]
+  },
+  "orchard_preserve": {
+    "name": "Orchard Preserve",
+    "method": "preserve",
+    "words": [
+      "Apple",
+      "Sweet Berry"
+    ]
+  }
+}
