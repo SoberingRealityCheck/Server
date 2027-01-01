@@ -5,6 +5,7 @@ import com.google.gson.JsonParser;
 import dev.elysium.pottery.clay.Clay;
 import dev.elysium.pottery.clay.Coat;
 import dev.elysium.pottery.clay.Firing;
+import dev.elysium.pottery.clay.Form;
 import dev.elysium.pottery.clay.Glaze;
 import dev.elysium.pottery.clay.Noise;
 import dev.elysium.pottery.clay.Pot;
@@ -43,14 +44,6 @@ public final class Glazing {
 
     /** In the order of the file, the same on both sides. */
     public static List<Item> materials() { return List.copyOf(MATERIALS.keySet()); }
-    /** The names of the one or two parts it has most of, for its size. */
-    public static List<String> does(Item item) {
-        float[] v = MATERIALS.get(item);
-        List<Integer> order = new ArrayList<>();
-        for (int i = 0; i < v.length; i++) if (v[i] != 0) order.add(i);
-        order.sort(java.util.Comparator.comparingDouble(i -> -Math.abs(v[i]) / MOST[i]));
-        return order.stream().limit(2).map(i -> (v[i] < 0 ? "less_" : "") + PARTS[i]).toList();
-    }
     public static boolean material(ItemStack s) { return MATERIALS.containsKey(s.getItem()); }
 
     /** Plain glass to start with; everything put in adds to it. */
@@ -63,7 +56,7 @@ public final class Glazing {
 
     /** Its colour from a hot, airy kiln, for the bowl it is carried in. */
     public static int color(Glaze g) {
-        Shape s = new Shape(new Pot(new byte[]{16, 16, 16, 16, 16}, 0, Clay.WHITE, 7, new int[0], List.of(new Coat(g, .9f, 0, 0, 1, true, 1.3f)), new Firing(.75f, .1f, 0, 0)), 1);
+        Shape s = new Shape(new Pot(Form.even(new byte[]{16, 16, 16, 16, 16}), Clay.WHITE, 7, new int[0], List.of(new Coat(g, .9f, 0, 0, 1, true, 1.3f)), new Firing(.75f, .1f, 0, 0)), 1);
         long[] sum = new long[3];
         int n = 0;
         for (int c : s.color) if (c != 0) { for (int k = 0; k < 3; k++) sum[k] += c >> 16 - 8 * k & 255; n++; }
@@ -92,6 +85,6 @@ public final class Glazing {
         boolean first = coats.stream().noneMatch(Coat::inside);
         coats.add(pour ? new Coat(g, Math.clamp(covered / all, .12f, .95f), 0, angle, .2f + .14f * a, false, 1.2f)
                 : new Coat(g, Math.clamp(covered / all, .12f, .95f), .09f * a * a, b, 1, first, 1));
-        return new Pot(pot.radii(), pot.handle(), pot.clay(), pot.seed(), pot.paint(), List.copyOf(coats), null);
+        return pot.glazed(coats);
     }
 }

@@ -2,6 +2,7 @@ package dev.elysium.pottery;
 
 import dev.elysium.pottery.clay.Clay;
 import dev.elysium.pottery.clay.Firing;
+import dev.elysium.pottery.clay.Form;
 import dev.elysium.pottery.clay.Glaze;
 import dev.elysium.pottery.clay.Pot;
 import java.util.List;
@@ -32,13 +33,17 @@ public final class ElysiumPottery implements ModInitializer {
     /** What makes one pot differ from the next. */
     public static DataComponentType<Pot> POT;
     /** What a pot with nothing said about it is: a small plain cup. */
-    private static final Pot PLAIN = new Pot(new byte[]{13, 14, 14, 14, 14, 14, 15}, 1, Clay.RED, 0, new int[0], List.of(), new Firing(.5f, .1f, 0, .3f));
+    private static final Pot PLAIN = new Pot(Form.even(new byte[]{13, 14, 14, 14, 14, 14, 15}), Clay.RED, 0, new int[0], List.of(), new Firing(.5f, .1f, 0, .3f));
     /** What its maker meant it for. */
     public static DataComponentType<Vessel> VESSEL;
     public static DataComponentType<Glaze> GLAZE;
     public static FireboxBlock FIREBOX;
     public static BlockEntityType<FireboxEntity> FIREBOX_ENTITY;
     public static GlazeBenchBlock GLAZING_BENCH;
+    public static SpyBlock SPY_HOLE;
+    public static BlockEntityType<SpyEntity> SPY_ENTITY;
+    public static DamperBlock DAMPER;
+    public static ConeBlock CONES;
     public static Item WOOD_ASH;
     public static GlazeItem GLAZE_ITEM;
     public static PotBlock POT_BLOCK;
@@ -66,6 +71,13 @@ public final class ElysiumPottery implements ModInitializer {
         FIREBOX_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("firebox"), new BlockEntityType<>(FireboxEntity::new, Set.of(FIREBOX)));
         GLAZING_BENCH = Registry.register(BuiltInRegistries.BLOCK, block("glazing_bench"), new GlazeBenchBlock(BlockBehaviour.Properties.of().setId(block("glazing_bench")).strength(2).sound(SoundType.WOOD).noOcclusion().ignitedByLava()));
         Registry.register(BuiltInRegistries.ITEM, id("glazing_bench"), new BlockItem(GLAZING_BENCH, item("glazing_bench")));
+        SPY_HOLE = Registry.register(BuiltInRegistries.BLOCK, block("spy_hole"), new SpyBlock(BlockBehaviour.Properties.of().setId(block("spy_hole")).strength(2, 6).sound(SoundType.STONE).noOcclusion()));
+        Registry.register(BuiltInRegistries.ITEM, id("spy_hole"), new BlockItem(SPY_HOLE, item("spy_hole")));
+        SPY_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("spy_hole"), new BlockEntityType<>(SpyEntity::new, Set.of(SPY_HOLE)));
+        DAMPER = Registry.register(BuiltInRegistries.BLOCK, block("damper"), new DamperBlock(BlockBehaviour.Properties.of().setId(block("damper")).strength(2, 6).sound(SoundType.STONE).noOcclusion()));
+        Registry.register(BuiltInRegistries.ITEM, id("damper"), new BlockItem(DAMPER, item("damper")));
+        CONES = Registry.register(BuiltInRegistries.BLOCK, block("cones"), new ConeBlock(BlockBehaviour.Properties.of().setId(block("cones")).instabreak().sound(SoundType.DECORATED_POT).noOcclusion().noCollision()));
+        Registry.register(BuiltInRegistries.ITEM, id("cones"), new BlockItem(CONES, item("cones")));
         WOOD_ASH = Registry.register(BuiltInRegistries.ITEM, id("wood_ash"), new Item(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id("wood_ash")))));
         GLAZE_ITEM = Registry.register(BuiltInRegistries.ITEM, id("glaze"), new GlazeItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id("glaze"))).durability(8)
                 .component(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT.withHidden(DataComponents.DYED_COLOR, true))));

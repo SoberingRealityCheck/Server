@@ -1,0 +1,109 @@
+{
+  "variants": {
+    "bent=0,facing=north": {
+      "model": "elysium_pottery:block/cones_0"
+    },
+    "bent=1,facing=north": {
+      "model": "elysium_pottery:block/cones_1"
+    },
+    "bent=2,facing=north": {
+      "model": "elysium_pottery:block/cones_2"
+    },
+    "bent=3,facing=north": {
+      "model": "elysium_pottery:block/cones_3"
+    },
+    "bent=4,facing=north": {
+      "model": "elysium_pottery:block/cones_4"
+    },
+    "bent=5,facing=north": {
+      "model": "elysium_pottery:block/cones_5"
+    },
+    "bent=6,facing=north": {
+      "model": "elysium_pottery:block/cones_6"
+    },
+    "bent=0,facing=east": {
+      "model": "elysium_pottery:block/cones_0",
+      "y": 90
+    },
+    "bent=1,facing=east": {
+      "model": "elysium_pottery:block/cones_1",
+      "y": 90
+    },
+    "bent=2,facing=east": {
+      "model": "elysium_pottery:block/cones_2",
+      "y": 90
+    },
+    "bent=3,facing=east": {
+      "model": "elysium_pottery:block/cones_3",
+      "y": 90
+    },
+    "bent=4,facing=east": {
+      "model": "elysium_pottery:block/cones_4",
+      "y": 90
+    },
+    "bent=5,facing=east": {
+      "model": "elysium_pottery:block/cones_5",
+      "y": 90
+    },
+    "bent=6,facing=east": {
+      "model": "elysium_pottery:block/cones_6",
+      "y": 90
+    },
+    "bent=0,facing=south": {
+      "model": "elysium_pottery:block/cones_0",
+      "y": 180
+    },
+    "bent=1,facing=south": {
+      "model": "elysium_pottery:block/cones_1",
+      "y": 180
+    },
+    "bent=2,facing=south": {
+      "model": "elysium_pottery:block/cones_2",
+      "y": 180
+    },
+    "bent=3,facing=south": {
+      "model": "elysium_pottery:block/cones_3",
+      "y": 180
+    },
+    "bent=4,facing=south": {
+      "model": "elysium_pottery:block/cones_4",
+      "y": 180
+    },
+    "bent=5,facing=south": {
+      "model": "elysium_pottery:block/cones_5",
+      "y": 180
+    },
+    "bent=6,facing=south": {
+      "model": "elysium_pottery:block/cones_6",
+      "y": 180
+    },
+    "bent=0,facing=west": {
+      "model": "elysium_pottery:block/cones_0",
+      "y": 270
+    },
+    "bent=1,facing=west": {
+      "model": "elysium_pottery:block/cones_1",
+      "y": 270
+    },
+    "bent=2,facing=west": {
+      "model": "elysium_pottery:block/cones_2",
+      "y": 270
+    },
+    "bent=3,facing=west": {
+      "model": "elysium_pottery:block/cones_3",
+      "y": 270
+    },
+    "bent=4,facing=west": {
+      "model": "elysium_pottery:block/cones_4",
+      "y": 270
+    },
+    "bent=5,facing=west": {
+      "model": "elysium_pottery:block/cones_5",
+      "y": 270
+    },
+    "bent=6,facing=west": {
+      "model": "elysium_pottery:block/cones_6",
+      "y": 270
+    }
+  }
+}

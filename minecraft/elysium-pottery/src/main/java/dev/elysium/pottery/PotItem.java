@@ -84,9 +84,5 @@ public final class PotItem extends BlockItem {
         return true;
     }
 
-    @Override public void appendHoverText(ItemStack pot, TooltipContext c, TooltipDisplay shown, Consumer<Component> out, TooltipFlag flag) {
-        if (!Vessel.fired(pot)) out.accept(Component.translatable("item.elysium_pottery.raw").withStyle(ChatFormatting.GRAY));
-        else if (Vessel.of(pot) != Vessel.ORNAMENT && Vessel.in(pot).isEmpty()) out.accept(Component.translatable("item.elysium_pottery.empty").withStyle(ChatFormatting.GRAY));
-    }
     @Override public Component getName(ItemStack pot) { return Component.translatable("item.elysium_pottery." + Vessel.of(pot).getSerializedName()); }
 }

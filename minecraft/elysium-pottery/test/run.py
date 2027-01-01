@@ -18,7 +18,7 @@ if a.pack:
     for d in ("required_data", "required_resources"): shutil.copytree(a.pack / "packs", out / "global_packs" / d)
 cls = out / ".bench"; cls.mkdir()
 cp = (mc / "compile-client.cp").read_text().strip() + f":{out}/mods/elysium_pottery.jar"
-subprocess.run([jdk / "javac", "--release", "25", "-proc:none", "-nowarn", "-Xlint:-classfile", "-d", cls, "-cp", cp, here / "Bench.java", here / "Uses.java", mod / "tools/Sheet.java"], env=env).returncode and exit("did not compile")
+subprocess.run([jdk / "javac", "--release", "25", "-proc:none", "-nowarn", "-Xlint:-classfile", "-d", cls, "-cp", cp, here / "Bench.java", here / "Uses.java", mod / "tools/Sheet.java", mod / "tools/Hands.java"], env=env).returncode and exit("did not compile")
 (cls / "fabric.mod.json").write_text(json.dumps({"schemaVersion": 1, "id": "potbench", "version": "1", "environment": "client", "entrypoints": {"client": ["Bench"]}}))
 subprocess.run([jdk / "jar", "cf", out / "mods/bench.jar", "-C", cls, "."], env=env).returncode and exit("did not compile")
 (out / "options.txt").write_text('version:4903\nrenderDistance:3\nsimulationDistance:5\nmaxFps:260\nenableVsync:false\nrenderClouds:"false"\npauseOnLostFocus:false\nguiScale:' + a.gui + '\nonboardAccessibility:false\nskipMultiplayerWarning:true\nnarrator:0\ntutorialStep:none\ninactivityFpsLimit:"afk"\nsoundCategory_master:0.0\n')

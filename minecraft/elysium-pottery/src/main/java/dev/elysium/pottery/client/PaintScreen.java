@@ -172,11 +172,10 @@ public final class PaintScreen extends CloseUp {
         if (dirty) {
             dirty = false; changed = true;
             Pot p = entity.pot(), old = entity.hands;
-            entity.hands = new Pot(p.radii(), p.handle(), p.clay(), p.seed(), paint.clone(), p.coats(), p.firing());
+            entity.hands = p.painted(paint.clone());
             if (old != null) PotSkin.done(old);
         }
         super.extractRenderState(g, mx, my, partial);
-        if (!changed) g.centeredText(font, Component.translatable("gui.elysium_pottery.paint_hint"), width / 2, 12, 0xFFFFFFFF);
         int rgb = palette.rgb();
         bench.draw(g, brush, rgb, clay(), mouseX, mouseY);
         palette.draw(g, mx, my, partial);

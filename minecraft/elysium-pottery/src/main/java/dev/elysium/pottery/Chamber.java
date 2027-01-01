@@ -19,17 +19,20 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
  * The room above a firebox, of any shape, found by walking through it. Whole blocks are its walls. Trapdoors, doors, gates and
  * bars are wall too, but open ones let air in. If the walk gets out, the pots stand in an open fire.
  *
+ * @param air  how much gets in: 1 for each opening, and what a damper lets through
  * @param pots each pot in it, and how many steps it is from the fire
  */
-record Chamber(boolean closed, int cells, List<BlockPos> openings, Map<BlockPos, Integer> pots) {
+record Chamber(boolean closed, int cells, List<BlockPos> openings, float air, Map<BlockPos, Integer> pots, Map<BlockPos, Integer> cones, List<BlockPos> spies) {
     private static final int MOST = 48, OPEN_REACH = 2;
 
     static Chamber above(Level level, BlockPos firebox) {
         Map<BlockPos, Integer> seen = new HashMap<>(), pots = new HashMap<>();
-        List<BlockPos> openings = new ArrayList<>();
+        Map<BlockPos, Integer> cones = new HashMap<>();
+        List<BlockPos> openings = new ArrayList<>(), spies = new ArrayList<>();
+        float air = 0;
         ArrayDeque<BlockPos> next = new ArrayDeque<>();
         BlockPos start = firebox.above();
-        if (wall(level, start)) return new Chamber(true, 0, openings, pots);
+        if (wall(level, start)) return new Chamber(true, 0, openings, 0, pots, cones, spies);
         seen.put(start, 1);
         next.add(start);
         boolean closed = true;
@@ -37,12 +40,16 @@ record Chamber(boolean closed, int cells, List<BlockPos> openings, Map<BlockPos,
             BlockPos at = next.poll();
             int steps = seen.get(at);
             if (level.getBlockEntity(at) instanceof PotEntity p && p.pot() != null) pots.put(at, steps);
+            if (level.getBlockState(at).getBlock() instanceof ConeBlock) cones.put(at, steps);
             for (Direction d : Direction.values()) {
                 BlockPos to = at.relative(d);
                 if (to.equals(firebox) || seen.containsKey(to) || openings.contains(to)) continue;
                 if (!level.isLoaded(to)) { closed = false; continue; }
-                Boolean shutter = shutter(level.getBlockState(to));
-                if (shutter != null) { if (shutter) openings.add(to); continue; }
+                BlockState there = level.getBlockState(to);
+                if (there.getBlock() instanceof DamperBlock) { if (there.getValue(DamperBlock.OPEN) > 0) { openings.add(to); air += there.getValue(DamperBlock.OPEN); } continue; }
+                if (there.getBlock() instanceof SpyBlock) { if (!spies.contains(to)) spies.add(to); continue; }
+                Boolean shutter = shutter(there);
+                if (shutter != null) { if (shutter) { openings.add(to); air++; } continue; }
                 if (wall(level, to)) continue;
                 if (seen.size() >= MOST) { closed = false; break; }
                 seen.put(to, steps + 1);
@@ -50,11 +57,11 @@ record Chamber(boolean closed, int cells, List<BlockPos> openings, Map<BlockPos,
             }
             if (!closed) break;
         }
-        if (closed) return new Chamber(true, seen.size(), openings, pots);
-        pots.clear();                                                                       // only what stands right by the fire
+        if (closed) return new Chamber(true, seen.size(), openings, air, pots, cones, spies);
+        pots.clear(); cones.clear(); spies.clear();                                                                       // only what stands right by the fire
         for (BlockPos at : BlockPos.betweenClosed(firebox.offset(-1, 0, -1), firebox.offset(1, OPEN_REACH, 1)))
             if (level.getBlockEntity(at) instanceof PotEntity p && p.pot() != null) pots.put(at.immutable(), Math.max(1, at.distManhattan(firebox)));
-        return new Chamber(false, 8, List.of(start), pots);
+        return new Chamber(false, 8, List.of(start), 0, pots, cones, spies);
     }
 
     private static boolean wall(Level level, BlockPos at) { return level.getBlockState(at).isCollisionShapeFullBlock(level, at); }
@@ -69,6 +76,6 @@ record Chamber(boolean closed, int cells, List<BlockPos> openings, Map<BlockPos,
     /** How starved of air the fire is. */
     float smoke() {
         if (!closed) return .72f;
-        return switch (openings.size()) { case 0 -> .92f; case 1 -> .5f; case 2 -> .2f; default -> .06f; };
+        return switch ((int) air) { case 0 -> .92f; case 1 -> .5f; case 2 -> .2f; default -> .06f; };
     }
 }

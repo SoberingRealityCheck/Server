@@ -39,14 +39,14 @@ public final class PotEntity extends BlockEntity {
     public float glow() { return glow; }
     void glow(float g) { if (Math.abs(g - glow) > .04f || g == 0 && glow != 0) { glow = g; changed(); } }
     void change(Pot p) { pot = p; changed(); }
-    void fired(Firing f) { glow = 0; change(new Pot(pot.radii(), pot.handle(), pot.clay(), pot.seed(), pot.paint(), pot.coats(), f)); }
+    void fired(Firing f) { glow = 0; change(pot.with(f)); }
     /** Paint goes on before the glaze is fired over it. */
     public boolean paintable() { return pot != null && (pot.firing() == null || pot.coats().isEmpty()); }
     /** On the client: what the server is about to say, so that the old look doesn't flash by. */
     public void expect(Pot p) { pot = p; }
     void paint(int[] paint) {
         if (!paintable() || paint.length != 0 && paint.length != new Shape(pot, 2).painted) return;
-        change(new Pot(pot.radii(), pot.handle(), pot.clay(), pot.seed(), paint, pot.coats(), pot.firing()));
+        change(pot.painted(paint));
     }
     public ItemStack contents() { return Vessel.in(contents); }
     public float x() { return x; }
@@ -91,8 +91,8 @@ public final class PotEntity extends BlockEntity {
         out.storeNullable("pot", PotCodec.CODEC, pot);
         out.store("contents", ItemContainerContents.CODEC, contents);
         out.store("vessel", Vessel.CODEC, vessel);
-        out.putFloat("x", x);
-        out.putFloat("z", z);
+        out.putFloat("off_x", x);                                        // not x and z: the game writes the block's own place under those
+        out.putFloat("off_z", z);
         out.putFloat("turn", turn);
     }
     @Override protected void loadAdditional(ValueInput in) {
@@ -100,8 +100,8 @@ public final class PotEntity extends BlockEntity {
         pot = in.read("pot", PotCodec.CODEC).orElse(null);
         contents = in.read("contents", ItemContainerContents.CODEC).orElse(ItemContainerContents.EMPTY);
         vessel = in.read("vessel", Vessel.CODEC).orElse(Vessel.ORNAMENT);
-        x = in.getFloatOr("x", 0);
-        z = in.getFloatOr("z", 0);
+        x = Math.clamp(in.getFloatOr("off_x", 0), -8, 8);
+        z = Math.clamp(in.getFloatOr("off_z", 0), -8, 8);
         turn = in.getFloatOr("turn", 0);
         glow = in.getFloatOr("glow", 0);
     }

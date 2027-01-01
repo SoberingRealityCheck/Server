@@ -30,6 +30,42 @@ final class Turned {
         }
     }
 
+    /** A level face of any outline, looking up. */
+    static void level(PoseStack.Pose at, VertexConsumer v, float[] x, float[] z, float y, int light) {
+        int n = x.length;
+        for (int s = 0; s < n; s += 2) {
+            at(at, v, 0, y, 0, 8, 8, -1, light, 0, 1, 0);
+            for (int k : new int[]{(s + 2) % n, s + 1, s}) at(at, v, x[k], y, z[k], 8 + x[k], 8 + z[k], -1, light, 0, 1, 0);
+        }
+    }
+
+    /** A box whose texture keeps a block's scale. */
+    static void box(PoseStack.Pose at, VertexConsumer v, float x0, float y0, float z0, float x1, float y1, float z1, int c, int light) {
+        float w = Math.min(16, x1 - x0), h = Math.min(16, y1 - y0), d = Math.min(16, z1 - z0);
+        at(at, v, x0, y1, z0, 0, 0, c, light, 0, 0, -1); at(at, v, x1, y1, z0, w, 0, c, light, 0, 0, -1); at(at, v, x1, y0, z0, w, h, c, light, 0, 0, -1); at(at, v, x0, y0, z0, 0, h, c, light, 0, 0, -1);
+        at(at, v, x1, y1, z1, 0, 0, c, light, 0, 0, 1); at(at, v, x0, y1, z1, w, 0, c, light, 0, 0, 1); at(at, v, x0, y0, z1, w, h, c, light, 0, 0, 1); at(at, v, x1, y0, z1, 0, h, c, light, 0, 0, 1);
+        at(at, v, x0, y1, z1, 0, 0, c, light, -1, 0, 0); at(at, v, x0, y1, z0, 0, d, c, light, -1, 0, 0); at(at, v, x0, y0, z0, h, d, c, light, -1, 0, 0); at(at, v, x0, y0, z1, h, 0, c, light, -1, 0, 0);
+        at(at, v, x1, y1, z0, 0, 0, c, light, 1, 0, 0); at(at, v, x1, y1, z1, 0, d, c, light, 1, 0, 0); at(at, v, x1, y0, z1, h, d, c, light, 1, 0, 0); at(at, v, x1, y0, z0, h, 0, c, light, 1, 0, 0);
+        at(at, v, x0, y1, z0, 0, 0, c, light, 0, 1, 0); at(at, v, x0, y1, z1, 0, d, c, light, 0, 1, 0); at(at, v, x1, y1, z1, w, d, c, light, 0, 1, 0); at(at, v, x1, y1, z0, w, 0, c, light, 0, 1, 0);
+    }
+    /** The inside of a square hole from front to back. */
+    static void tube(PoseStack.Pose at, VertexConsumer v, float x0, float y0, float x1, float y1, float z0, float z1, int c, int light) {
+        float d = z1 - z0;
+        at(at, v, x0, y0, z0, 0, x0, c, light, 0, 1, 0); at(at, v, x0, y0, z1, d, x0, c, light, 0, 1, 0); at(at, v, x1, y0, z1, d, x1, c, light, 0, 1, 0); at(at, v, x1, y0, z0, 0, x1, c, light, 0, 1, 0);
+        at(at, v, x1, y1, z0, 0, x1, c, light, 0, -1, 0); at(at, v, x1, y1, z1, d, x1, c, light, 0, -1, 0); at(at, v, x0, y1, z1, d, x0, c, light, 0, -1, 0); at(at, v, x0, y1, z0, 0, x0, c, light, 0, -1, 0);
+        at(at, v, x0, y1, z0, 0, 16 - y1, c, light, 1, 0, 0); at(at, v, x0, y1, z1, d, 16 - y1, c, light, 1, 0, 0); at(at, v, x0, y0, z1, d, 16 - y0, c, light, 1, 0, 0); at(at, v, x0, y0, z0, 0, 16 - y0, c, light, 1, 0, 0);
+        at(at, v, x1, y0, z0, 0, 16 - y0, c, light, -1, 0, 0); at(at, v, x1, y0, z1, d, 16 - y0, c, light, -1, 0, 0); at(at, v, x1, y1, z1, d, 16 - y1, c, light, -1, 0, 0); at(at, v, x1, y1, z0, 0, 16 - y1, c, light, -1, 0, 0);
+    }
+    /** A face toward the front of a block, at a depth. */
+    static void face(PoseStack.Pose at, VertexConsumer v, float x0, float y0, float x1, float y1, float z, int c, int light) {
+        at(at, v, x0, y0, z, x0, 16 - y0, c, light, 0, 0, -1); at(at, v, x0, y1, z, x0, 16 - y1, c, light, 0, 0, -1); at(at, v, x1, y1, z, x1, 16 - y1, c, light, 0, 0, -1); at(at, v, x1, y0, z, x1, 16 - y0, c, light, 0, 0, -1);
+    }
+    /** An upright sheet of a picture from the blocks' own atlas. */
+    static void sheet(PoseStack.Pose at, VertexConsumer v, float x0, float y0, float x1, float y1, float z, net.minecraft.client.renderer.texture.TextureAtlasSprite s, int c, int light) {
+        float[][] q = {{x0, y0, s.getU0(), s.getV1()}, {x0, y1, s.getU0(), s.getV0()}, {x1, y1, s.getU1(), s.getV0()}, {x1, y0, s.getU1(), s.getV1()}};
+        for (float[] p : q) at(at, v, p[0], p[1], z, p[2] * 16, p[3] * 16, c, light, 0, 1, 0);
+    }
+
     private static float x(float r, int s) { return (float) (r / Math.cos(Math.PI / 8) * Math.cos(Math.PI * s / 4)); }
     private static float z(float r, int s) { return (float) (r / Math.cos(Math.PI / 8) * Math.sin(Math.PI * s / 4)); }
 

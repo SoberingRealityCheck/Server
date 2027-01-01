@@ -37,8 +37,9 @@ public final class WheelRenderer implements BlockEntityRenderer<WheelEntity, Whe
         long now = Util.getNanos();
         float step = e.drawn == 0 ? 0 : Math.min(.1f, (now - e.drawn) / 1e9f);
         e.drawn = now;
-        boolean turning = e.hands != null || e.turning();
-        e.speed += ((turning ? 540 : 0) - e.speed) * Math.min(1, step * (turning ? 2.5f : .7f));
+        float want = e.hands != null ? e.foot * 360 : e.turning() ? 540 : 0;
+        boolean turning = want > 0;
+        e.speed += (want - e.speed) * Math.min(1, step * (turning ? 2.5f : e.hands != null ? 4 : .7f));
         if (e.speed < 2) e.speed = 0;
         e.angle = (e.angle + e.speed * step) % 360;
         s.angle = e.angle;

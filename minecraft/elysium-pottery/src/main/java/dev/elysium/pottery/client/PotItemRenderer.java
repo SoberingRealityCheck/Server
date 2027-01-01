@@ -39,7 +39,7 @@ public record PotItemRenderer(boolean fit) implements SpecialModelRenderer<PotIt
         pose.pushPose();
         pose.translate(.5f, 0, .5f);
         if (fit) {
-            float size = Math.max(held.pot.height() + .6f * held.pot.widest(), 2 * held.pot.widest() + (held.pot.handle() == 0 ? 0 : 2.5f * held.pot.handle())), f = 15 / size;
+            float size = Math.max(held.pot.height() + .6f * held.pot.widest(), 2 * held.pot.widest() + 2.5f * held.pot.form().handles().size()), f = 15 / size;
             pose.translate(0, .5f - held.pot.height() * f / 32, 0);
             pose.scale(f, f, f);
         }

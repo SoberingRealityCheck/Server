@@ -14,24 +14,31 @@ public abstract class CloseUp extends Screen {
     public static CloseUp open;
 
     protected final float back, over;
-    private final Vec3 eye;
+    private final Vec3 eye, look;
     private final float yaw, pitch;
+    private final net.minecraft.world.level.Level level = net.minecraft.client.Minecraft.getInstance().level;
     protected double mouseX, mouseY;
 
     /** @param foot where the pot stands; @param from where the player is */
     protected CloseUp(Component title, Vec3 foot, Vec3 from, float back, float over, float aim) {
         super(title);
         this.back = back; this.over = over;
+        from = Ship.in(level, foot, from);
         Vec3 away = new Vec3(from.x - foot.x, 0, from.z - foot.z);
         away = away.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : away.normalize();
         eye = foot.add(away.x * back, over, away.z * back);
-        Vec3 look = foot.add(0, aim, 0).subtract(eye);
+        look = foot.add(0, aim, 0).subtract(eye);
         yaw = (float) Math.toDegrees(Math.atan2(-look.x, look.z));
         pitch = (float) -Math.toDegrees(Math.atan2(look.y, Math.hypot(look.x, look.z)));
         open = this;
     }
 
-    public Vec3 eye() { return eye; }
+    /** Where the view is from in the world, which for a pot aboard a ship moves, and its yaw and pitch. */
+    public Vec3 eye() { return Ship.out(level, eye); }
+    public float[] gaze() {
+        Vec3 to = Ship.out(level, eye.add(look)).subtract(eye());
+        return new float[]{(float) Math.toDegrees(Math.atan2(-to.x, to.z)), (float) -Math.toDegrees(Math.atan2(to.y, Math.hypot(to.x, to.z)))};
+    }
     public float yaw() { return yaw; }
     public float pitch() { return pitch; }
 

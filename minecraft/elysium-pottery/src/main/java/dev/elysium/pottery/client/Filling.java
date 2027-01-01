@@ -3,6 +3,7 @@ package dev.elysium.pottery.client;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.elysium.pottery.ElysiumPottery;
+import dev.elysium.pottery.clay.Form;
 import dev.elysium.pottery.clay.Pot;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -27,11 +28,17 @@ final class Filling {
     private Filling() {}
 
     static void submit(Pot pot, RenderType look, float share, PoseStack pose, SubmitNodeCollector to, int light) {
-        if (look == null || pot.height() < 3) return;
-        float y = 1.1f + (pot.height() - 2.1f) * (.35f + .55f * share);
-        int low = (int) y;
-        float r = pot.radius(low) + (pot.radius(low + 1) - pot.radius(low)) * (y - low) - .95f;
-        if (r > .3f) to.submitCustomGeometry(pose, look, (at, v) -> Turned.lid(at, v, r, y, 1, -1, light));
+        Form f = pot.form();
+        if (look == null || f.solid()) return;
+        float floor = f.floor() / (float) Form.UNIT, top = pot.height();
+        for (byte b : f.lift()) top = Math.min(top, pot.height() + b / (float) Form.UNIT);
+        float y = floor + .1f + (top - floor - 1) * (.35f + .6f * share);
+        float[] x = new float[Form.SIDES], z = new float[Form.SIDES];
+        for (int s = 0; s < Form.SIDES; s++) {
+            double r = Math.max(.3, f.radius(y, s) - f.thick() + .05) / Math.cos(Math.PI / Form.SIDES), a = 2 * Math.PI * s / Form.SIDES;
+            x[s] = (float) (r * Math.cos(a)); z[s] = (float) (r * Math.sin(a));
+        }
+        to.submitCustomGeometry(pose, look, (at, v) -> Turned.level(at, v, x, z, y, light));
     }
 
     static RenderType look(ItemStack stack) {

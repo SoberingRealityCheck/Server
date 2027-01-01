@@ -6,7 +6,6 @@ import dev.elysium.pottery.clay.Pot;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -21,16 +20,26 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 /** Burns what it is given for a few minutes, then leaves every raw pot in the chamber fired. Nothing in it can fail, and a finished pot left inside stays as it was. */
-public final class FireboxEntity extends BlockEntity {
+public final class FireboxEntity extends BlockEntity implements net.minecraft.world.Clearable {
     static final int MOST = 16, LENGTH = Integer.getInteger("elysium.pottery.firing", 20 * 150), COOLING = 20 * 20;
     private int pieces, woods, ash, burnt;
     /** All the fuel's strength added up, and the smoke of each second of the firing. */
     private float strength, smoke;
     private int seconds;
+    /** How hot it is now, 0 to 1, and on the client as last drawn. */
+    private float hot;
+    public float shown;
 
     public FireboxEntity(BlockPos pos, BlockState state) { super(ElysiumPottery.FIREBOX_ENTITY, pos, state); }
 
-    private boolean lit() { return getBlockState().getValue(FireboxBlock.LIT); }
+    public int pieces() { return pieces; }
+    public int woods() { return woods; }
+    public int ash() { return ash; }
+    public float hot() { return hot; }
+    public float part() { return Math.min(1, burnt / (float) LENGTH); }
+    /** Before its block goes elsewhere: what is in it has gone along. */
+    @Override public void clearContent() { ash = pieces = woods = 0; strength = 0; }
+    public boolean lit() { return getBlockState().getValue(FireboxBlock.LIT); }
 
     boolean stoke(Player player, ItemStack fuel, int burn) {
         if (pieces >= MOST) return false;
@@ -43,7 +52,7 @@ public final class FireboxEntity extends BlockEntity {
     }
 
     boolean light(Player player) {
-        if (pieces == 0) { player.sendOverlayMessage(Component.translatable("kiln.elysium_pottery.no_fuel")); return false; }
+        if (pieces == 0) { level.playSound(null, worldPosition, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, .6f, .6f); return false; }
         burnt = 0; seconds = 0; smoke = 0;
         level.setBlockAndUpdate(worldPosition, getBlockState().setValue(FireboxBlock.LIT, true));
         changed();
@@ -66,13 +75,6 @@ public final class FireboxEntity extends BlockEntity {
         return c.closed() ? h : Math.min(.38f, h * .6f);
     }
 
-    /** What the slate by the firebox shows: how hot it gets (0 to 3), how smoky (0 to 3), the pots in it, and how far it has burnt, 0 to 1. */
-    public record Look(int fuel, int heat, int smoke, boolean closed, int pots, float burnt) {}
-    public Look look() {
-        Chamber c = Chamber.above(level, worldPosition);
-        float h = heat(c);
-        return new Look(pieces, pieces == 0 ? 0 : h < .3f ? 0 : h < .55f ? 1 : h < .78f ? 2 : 3, !c.closed() ? 2 : 3 - Math.min(3, c.openings().size()), c.closed(), c.pots().size(), lit() ? Math.min(1, burnt / (float) LENGTH) : 0);
-    }
     private void changed() { setChanged(); if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS); }
 
     static void tick(Level level, BlockPos pos, BlockState state, FireboxEntity e) {
@@ -83,21 +85,36 @@ public final class FireboxEntity extends BlockEntity {
         e.smoke += c.smoke();
         e.seconds++;
         float heat = e.heat(c), part = e.burnt / (float) LENGTH;
-        for (BlockPos at : c.pots().keySet()) if (level.getBlockEntity(at) instanceof PotEntity p && p.pot().firing() == null) p.glow(Math.min(1, part * 2.2f) * (.25f + .75f * heat));
-        boolean dark = c.smoke() > .6f;
-        for (BlockPos o : c.openings()) server.sendParticles(dark ? ParticleTypes.LARGE_SMOKE : ParticleTypes.CAMPFIRE_COSY_SMOKE, o.getX() + .5, o.getY() + .6, o.getZ() + .5, dark ? 6 : 1, .2, .1, .2, .01);
+        e.hot = heat * Math.min(1, .15f + part * 2.2f);
+        float smoke = c.smoke();
+        c.pots().forEach((at, steps) -> { if (level.getBlockEntity(at) instanceof PotEntity p && p.pot().firing() == null) p.glow(e.at(steps)); });
+        c.cones().forEach((at, steps) -> { BlockState was = level.getBlockState(at), now = ConeBlock.at(was, e.at(steps)); if (now != was) level.setBlockAndUpdate(at, now); });
+        for (BlockPos at : c.spies()) if (level.getBlockEntity(at) instanceof SpyEntity spy) spy.see(e.hot, smoke);
+        boolean dark = smoke > .6f, hazy = smoke > .35f;
+        for (BlockPos o : c.openings()) {                                                     // black smoke and a reaching flame when it is starved, white when there is some air, hardly any when it burns clean
+            double x = o.getX() + .5, y = o.getY() + (level.getBlockState(o).getBlock() instanceof DamperBlock ? 1.05 : .6), z = o.getZ() + .5;
+            if (dark || hazy) server.sendParticles(ParticleTypes.LARGE_SMOKE, x, y, z, dark ? 7 : 4, .15, .1, .15, .015);
+            if (!dark) server.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, x, y, z, 0, 0, smoke > .1f ? .07 : .04, 0, 1);
+            if (hazy && e.hot > .4f) server.sendParticles(ParticleTypes.FLAME, x, y, z, dark ? 6 : 3, .1, .1, .1, .02);
+        }
         if (c.closed() && c.openings().isEmpty()) {                                          // choked: it smokes back out of the mouth
             Direction d = state.getValue(FireboxBlock.FACING);
-            server.sendParticles(ParticleTypes.LARGE_SMOKE, pos.getX() + .5 + d.getStepX() * .55, pos.getY() + .5, pos.getZ() + .5 + d.getStepZ() * .55, 4, .15, .1, .15, .01);
+            server.sendParticles(ParticleTypes.LARGE_SMOKE, pos.getX() + .5 + d.getStepX() * .55, pos.getY() + .6, pos.getZ() + .5 + d.getStepZ() * .55, 5, .15, .1, .15, .01);
         }
-        if (e.burnt >= LENGTH) e.finish(c, heat); else if (e.seconds % 5 == 0) e.changed(); else e.setChanged();
+        if (e.seconds % 3 == 0) level.playSound(null, pos, SoundEvents.FIRE_AMBIENT, SoundSource.BLOCKS, .35f + .9f * e.hot, .55f + .5f * (1 - smoke));       // it roars when it draws well, and mutters when it is choked
+        if (e.burnt >= LENGTH) e.finish(c, heat); else if (e.seconds % 3 == 0) e.changed(); else e.setChanged();
     }
+
+    /** How hot it is now so many steps from the fire. */
+    private float at(int steps) { return hot * (1 - .055f * Math.min(6, steps - 1)); }
 
     private void finish(Chamber c, float heat) {
         float smoky = smoke / Math.max(1, seconds), wood = woods / (float) Math.max(1, pieces);
         c.pots().forEach((at, steps) -> {
             if (level.getBlockEntity(at) instanceof PotEntity p && p.pot().firing() == null) p.fired(result(p.pot(), at, p.turn(), steps, heat, smoky, wood));
         });
+        for (BlockPos at : c.spies()) if (level.getBlockEntity(at) instanceof SpyEntity spy) spy.see(0, 0);
+        hot = 0;
         ash = Math.min(64, ash + (woods + 1) / 2);
         pieces = woods = 0; strength = 0;
         level.setBlockAndUpdate(worldPosition, getBlockState().setValue(FireboxBlock.LIT, false));
@@ -120,18 +137,21 @@ public final class FireboxEntity extends BlockEntity {
         if (level == null) return;
         if (ash > 0) Block.popResource(level, pos, new ItemStack(ElysiumPottery.WOOD_ASH, ash));
         ash = 0;
-        if (state.getValue(FireboxBlock.LIT)) for (BlockPos at : Chamber.above(level, pos).pots().keySet()) if (level.getBlockEntity(at) instanceof PotEntity p) p.glow(0);
+        if (!state.getValue(FireboxBlock.LIT)) return;
+        Chamber c = Chamber.above(level, pos);
+        for (BlockPos at : c.pots().keySet()) if (level.getBlockEntity(at) instanceof PotEntity p) p.glow(0);
+        for (BlockPos at : c.spies()) if (level.getBlockEntity(at) instanceof SpyEntity spy) spy.see(0, 0);
     }
     @Override public net.minecraft.nbt.CompoundTag getUpdateTag(net.minecraft.core.HolderLookup.Provider r) { return saveCustomOnly(r); }
     @Override public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getUpdatePacket() { return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this); }
     @Override protected void saveAdditional(ValueOutput out) {
         super.saveAdditional(out);
         out.putInt("pieces", pieces); out.putInt("woods", woods); out.putInt("ash", ash); out.putInt("burnt", burnt); out.putInt("seconds", seconds);
-        out.putFloat("strength", strength); out.putFloat("smoke", smoke);
+        out.putFloat("strength", strength); out.putFloat("hot", hot); out.putFloat("smoke", smoke);
     }
     @Override protected void loadAdditional(ValueInput in) {
         super.loadAdditional(in);
         pieces = in.getIntOr("pieces", 0); woods = in.getIntOr("woods", 0); ash = in.getIntOr("ash", 0); burnt = in.getIntOr("burnt", 0); seconds = in.getIntOr("seconds", 0);
-        strength = in.getFloatOr("strength", 0); smoke = in.getFloatOr("smoke", 0);
+        strength = in.getFloatOr("strength", 0); hot = in.getFloatOr("hot", 0); smoke = in.getFloatOr("smoke", 0);
     }
 }

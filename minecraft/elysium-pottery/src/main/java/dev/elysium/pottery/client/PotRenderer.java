@@ -44,8 +44,8 @@ public final class PotRenderer implements BlockEntityRenderer<PotEntity, PotRend
         s.tint = -1;
         if (e.shown > .02f) {
             float g = Math.min(1, e.shown);
-            s.tint = 0xFF000000 | 255 << 16 | (int) (255 - 125 * g) << 8 | (int) (255 - 215 * g);
-            s.lightCoords = LightCoordsUtil.pack(Math.max(LightCoordsUtil.block(s.lightCoords), (int) (15 * g)), LightCoordsUtil.sky(s.lightCoords));
+            s.tint = 0xFF000000 | dev.elysium.pottery.clay.Heat.mix(0xFFFFFF, dev.elysium.pottery.clay.Heat.color(g), Math.min(1, g * 4));
+            s.lightCoords = LightCoordsUtil.pack(Math.max(LightCoordsUtil.block(s.lightCoords), (int) (15 * Math.min(1, g * 2.5f))), LightCoordsUtil.sky(s.lightCoords));
         }
         var at = e.getBlockPos();
         s.eye.set((float) (camera.x - at.getX() - .5 - s.x), (float) (camera.y - at.getY()), (float) (camera.z - at.getZ() - .5 - s.z));

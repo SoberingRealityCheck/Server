@@ -31,20 +31,17 @@ public class Sheet {
 
     static Pot pot(Forms f, int handle, Clay clay, long seed, List<Coat> coats, double heat, double smoke, double ash) {
         Random r = new Random(seed);
-        return new Pot(f.throwOne(r), handle, clay, seed, new int[0], coats, new Firing((float) heat, (float) smoke, (float) ash, r.nextFloat()));
+        Form form = f.throwOne(r); for (int i = 0; i < handle; i++) form = Hands.strap(form, .12f + .5f * i, r);
+        return new Pot(form, clay, seed, new int[0], coats, new Firing((float) heat, (float) smoke, (float) ash, r.nextFloat()));
     }
 
     /** Paints by a rule of turn (0..1) and height (0..1). */
     interface Brush { int at(float turn, float y, float px); }
     static Pot painted(Pot p, int density, Brush b) {
         int n = new Shape(p, density).painted, k = 0; int[] out = new int[n];
-        int h = p.height();
-        for (int y = 0; y < h; y++) {
-            float r0 = p.radius(y), r1 = p.radius(y + 1), slant = (float) Math.hypot(1, r1 - r0);
-            int w = Math.max(1, (int) Math.round(2 * Math.max(r0, r1) * Math.tan(Math.PI / 8) * density)) , m = Math.max(1, Math.round(slant * density));
-            for (int j = 0; j < m; j++) for (int i = 0; i < w * 8; i++) out[k++] = b.at((i + .5f) / (w * 8), y + 1 - (j + .5f) / m, w * 8);
-        }
-        return new Pot(p.radii(), p.handle(), p.clay(), p.seed(), out, p.coats(), p.firing());
+        float[] at = new Shape(p, density).places();
+        for (; k < n; k++) { double a = Math.atan2(at[3 * k + 2], at[3 * k]) / 2 / Math.PI; out[k] = b.at((float) (a < 0 ? a + 1 : a), at[3 * k + 1], 100); }
+        return p.painted(out);
     }
 
     static List<Object[]> show(int d) {
@@ -113,7 +110,7 @@ public class Sheet {
             cells.addAll(show(d));
         }
         int cw = 220, ch = 290, rows = (cells.size() + cols - 1) / cols; BufferedImage out = new BufferedImage(cols * cw, rows * ch, BufferedImage.TYPE_INT_RGB); Graphics2D g = out.createGraphics(); g.setColor(new Color(0x8C857A)); g.fillRect(0, 0, out.getWidth(), out.getHeight()); g.setFont(new Font("SansSerif", Font.PLAIN, 13));
-        int i = 0; for (Object[] c : cells) { int x = i % cols * cw, y = i / cols * ch; Pot p = (Pot) c[1]; double yaw = p.handle() > 0 ? -.55 : .35 + 2 * Math.PI * (p.coats().size() > 1 ? p.coats().get(1).angle() : .2) - Math.PI / 2; g.drawImage(draw(p, d, scale, yaw, .5, cw, ch - 18), x, y, null); g.setColor(Color.BLACK); g.drawString((String) c[0], x + 8, y + ch - 6); i++; }
+        int i = 0; for (Object[] c : cells) { int x = i % cols * cw, y = i / cols * ch; Pot p = (Pot) c[1]; double yaw = !p.form().handles().isEmpty() ? -.55 : .35 + 2 * Math.PI * (p.coats().size() > 1 ? p.coats().get(1).angle() : .2) - Math.PI / 2; g.drawImage(draw(p, d, scale, yaw, .5, cw, ch - 18), x, y, null); g.setColor(Color.BLACK); g.drawString((String) c[0], x + 8, y + ch - 6); i++; }
         ImageIO.write(out, "png", new File(a[0]));
     }
 }

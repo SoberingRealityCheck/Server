@@ -1,6 +1,7 @@
 package dev.elysium.pottery;
 
 import dev.elysium.pottery.clay.Clay;
+import dev.elysium.pottery.clay.Form;
 import dev.elysium.pottery.clay.Pot;
 import dev.elysium.pottery.clay.Throwing;
 import java.util.List;
@@ -24,7 +25,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 /** The clay on a wheel. */
-public final class WheelEntity extends BlockEntity {
+public final class WheelEntity extends BlockEntity implements net.minecraft.world.Clearable {
     static final int MOST = 5;
     private int balls;
     private Pot pot;
@@ -33,7 +34,8 @@ public final class WheelEntity extends BlockEntity {
     private long worked = -1000;
     /** On the client, what the player's own hands are doing, ahead of the server. */
     public Pot hands;
-    /** On the client: how far round it is, and how fast it goes. */
+    /** On the client: how fast the player's foot wants it, in turns a second; how far round it is, and how fast it goes, in degrees. */
+    public float foot;
     public float angle, speed;
     public long drawn;
 
@@ -49,25 +51,27 @@ public final class WheelEntity extends BlockEntity {
     boolean wedge(ItemStack s, boolean look) {
         Clay c = BODIES.get(s.getItem());
         if (c == null || pot == null || pot.clay() == c) return false;
-        if (!look) { pot = new Pot(pot.radii(), pot.handle(), c, pot.seed(), pot.paint(), pot.coats(), null); changed(); }
+        if (!look) { pot = pot.with(c); changed(); }
         return true;
     }
 
     void add() {
         balls++;
-        pot = new Pot(new Throwing(balls).radii(), 0, pot == null ? Clay.BUFF : pot.clay(), pot == null ? level.getRandom().nextLong() : pot.seed(), new int[0], List.of(), null);
+        long seed = pot == null ? level.getRandom().nextLong() : pot.seed();
+        pot = new Pot(Throwing.lump(balls, seed).form(List.of()), pot == null ? Clay.BUFF : pot.clay(), seed, new int[0], List.of(), null);
         changed();
     }
 
     void shape(ServerPlayer player, ThrowPayload p) {
-        if (pot == null || !PotCodec.fits(p.radii()) || p.handle() < 0 || p.handle() > 2) return;
-        pot = new Pot(p.radii(), p.handle(), pot.clay(), pot.seed(), pot.paint(), pot.coats(), null);
+        Form form = pot == null ? null : PotCodec.read(p.form());
+        if (form == null) return;
+        pot = pot.with(form);
         vessel = p.vessel();
         worked = level.getGameTime();
         if (p.lift()) {
             ItemStack made = new ItemStack(ElysiumPottery.POT_ITEM);
             made.set(ElysiumPottery.POT, pot);
-            made.set(ElysiumPottery.VESSEL, vessel);
+            made.set(ElysiumPottery.VESSEL, form.hollow() ? vessel : Vessel.ORNAMENT);
             pot = null;
             balls = 0;
             level.playSound(null, worldPosition, SoundEvents.MUD_BREAK, SoundSource.BLOCKS, .8f, 1.2f);
@@ -80,6 +84,9 @@ public final class WheelEntity extends BlockEntity {
         setChanged();
         level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
     }
+
+    /** Before its block goes elsewhere: the clay has gone along. */
+    @Override public void clearContent() { balls = 0; pot = null; }
 
     @Override public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         super.preRemoveSideEffects(pos, state);

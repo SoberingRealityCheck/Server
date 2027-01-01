@@ -27,7 +27,7 @@ class Uses {
     static void check(String what, boolean ok) { Bench.say((ok ? "ok    " : "WRONG ") + what); }
     static ItemStack pot(int form, Vessel v, boolean fired) {
         Pot p = Bench.show().get(form);
-        ItemStack s = Bench.item(fired ? p : new Pot(p.radii(), p.handle(), p.clay(), p.seed(), new int[0], List.of(), null), ItemStack.EMPTY);
+        ItemStack s = Bench.item(fired ? p : new Pot(p.form(), p.clay(), p.seed(), new int[0], List.of(), null), ItemStack.EMPTY);
         s.set(ElysiumPottery.VESSEL, v);
         return s;
     }
@@ -166,7 +166,7 @@ class Uses {
             b.me().getInventory().setItem(6, new ItemStack(ElysiumPottery.WOOD_ASH)); b.me().getInventory().setItem(7, new ItemStack(ElysiumPottery.FIREBOX));
         });
         b.hud(true); b.eye(0, 66.6, 4.4, 0, 64.3, .3); b.shot("raw-glaze"); b.hud(false);
-        b.server(20, l -> { for (int i = 0; i < 6; i++) { PotEntity e = (PotEntity) l.getBlockEntity(O.offset(i - 3, 0, 0)); Pot p = e.pot(); ItemStack s = e.asItem(); s.set(ElysiumPottery.POT, new Pot(p.radii(), p.handle(), p.clay(), p.seed(), p.paint(), p.coats(), new Firing(.8f, .1f, .15f, .2f))); stand(l, O.offset(i - 3, 0, 0), s); } clear(); });
+        b.server(20, l -> { for (int i = 0; i < 6; i++) { PotEntity e = (PotEntity) l.getBlockEntity(O.offset(i - 3, 0, 0)); Pot p = e.pot(); ItemStack s = e.asItem(); s.set(ElysiumPottery.POT, new Pot(p.form(), p.clay(), p.seed(), p.paint(), p.coats(), new Firing(.8f, .1f, .15f, .2f))); stand(l, O.offset(i - 3, 0, 0), s); } clear(); });
         b.eye(0, 66.6, 4.4, 0, 64.3, .3); b.shot("fired-glaze");
     }
 
@@ -186,7 +186,7 @@ class Uses {
             box(l); clear();
             for (int i = 0; i < 3; i++) { BlockPos at = O.offset(i - 1, 3, -1); l.setBlockAndUpdate(at, Blocks.SPRUCE_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.OPEN, i < open)); }
             var g = dev.elysium.pottery.GlazeRecipe.bowl(Glazing.mix(List.of(new ItemStack(Items.QUARTZ), new ItemStack(Items.QUARTZ), new ItemStack(Items.RAW_COPPER)))).get(ElysiumPottery.GLAZE);
-            for (int i = 0; i < PLACES.length; i++) { ItemStack s = pot(1 + i, Vessel.CUP, false); Pot p = s.get(ElysiumPottery.POT); if (i < 3) s.set(ElysiumPottery.POT, new Pot(p.radii(), p.handle(), p.clay(), p.seed(), new int[0], List.of(new Coat(g, .8f, .05f, .2f, 1, true, 1)), null)); stand(l, O.offset(PLACES[i][0], PLACES[i][1], PLACES[i][2]), s); }
+            for (int i = 0; i < PLACES.length; i++) { ItemStack s = pot(1 + i, Vessel.CUP, false); Pot p = s.get(ElysiumPottery.POT); if (i < 3) s.set(ElysiumPottery.POT, new Pot(p.form(), p.clay(), p.seed(), new int[0], List.of(new Coat(g, .8f, .05f, .2f, 1, true, 1)), null)); stand(l, O.offset(PLACES[i][0], PLACES[i][1], PLACES[i][2]), s); }
             b.command("gamemode survival @a");
             use(l, O, new ItemStack(Items.FLINT_AND_STEEL), .3, false);
             check("no fuel, no fire", !l.getBlockState(O).getValue(FireboxBlock.LIT));
@@ -290,7 +290,7 @@ class Uses {
         b.then(14, () -> { var s = screen(); click(s, pal(s, 142, 82)); brush(s, 2); s.mouseMoved(s.width / 2. + 50, s.height / 2. + 20); });
         b.shot("canyon");
         b.then(15, () -> screen().onClose());
-        b.server(20, l -> { PotEntity e = (PotEntity) l.getBlockEntity(O); ItemStack s = e.asItem(); Pot p = e.pot(); s.set(ElysiumPottery.POT, new Pot(p.radii(), p.handle(), p.clay(), p.seed(), p.paint(), List.of(Sheet.dip("clear", .9, 0, 0, true)), new Firing(.8f, .1f, .05f, .3f))); s.set(DataComponents.CONTAINER, net.minecraft.world.item.component.ItemContainerContents.fromItems(List.of(new ItemStack(Items.HONEY_BOTTLE, 16)))); l.setBlockAndUpdate(O, Blocks.AIR.defaultBlockState()); l.setBlockAndUpdate(O, ElysiumPottery.POT_BLOCK.defaultBlockState()); e = (PotEntity) l.getBlockEntity(O); e.applyComponentsFromItemStack(s); e.stand(0, 0, 0); clear(); });
+        b.server(20, l -> { PotEntity e = (PotEntity) l.getBlockEntity(O); ItemStack s = e.asItem(); Pot p = e.pot(); s.set(ElysiumPottery.POT, new Pot(p.form(), p.clay(), p.seed(), p.paint(), List.of(Sheet.dip("clear", .9, 0, 0, true)), new Firing(.8f, .1f, .05f, .3f))); s.set(DataComponents.CONTAINER, net.minecraft.world.item.component.ItemContainerContents.fromItems(List.of(new ItemStack(Items.HONEY_BOTTLE, 16)))); l.setBlockAndUpdate(O, Blocks.AIR.defaultBlockState()); l.setBlockAndUpdate(O, ElysiumPottery.POT_BLOCK.defaultBlockState()); e = (PotEntity) l.getBlockEntity(O); e.applyComponentsFromItemStack(s); e.stand(0, 0, 0); clear(); });
         b.eye(.35, 65.15, 1.5, .55, 64.2, .5); b.shot("canyon-fired");
     }
     static void brush(PaintScreen s, int i) { for (int k = 0; k < 7; k++) s.mouseScrolled(0, 0, 0, -1); for (int k = 0; k < i; k++) s.mouseScrolled(0, 0, 0, 1); }

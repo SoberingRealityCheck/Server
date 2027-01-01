@@ -7,6 +7,7 @@ import dev.elysium.pottery.MixPayload;
 import dev.elysium.pottery.clay.Clay;
 import dev.elysium.pottery.clay.Coat;
 import dev.elysium.pottery.clay.Firing;
+import dev.elysium.pottery.clay.Form;
 import dev.elysium.pottery.clay.Glaze;
 import dev.elysium.pottery.clay.Pot;
 import dev.elysium.pottery.clay.Shape;
@@ -71,7 +72,6 @@ public final class MixScreen extends Screen {
     private int jar(double mx, double my) { for (int i = 0; i < amounts.length; i++) if (mx >= jarX(i) && mx < jarX(i) + 26 && my >= jarY(i) && my < jarY(i) + 32) return i; return -1; }
     private boolean bowl(double mx, double my) { return mx >= x + 62 && mx < x + 146 && my >= y + 138 && my < y + 190; }
     private boolean sponge(double mx, double my) { return mx >= x + 8 && mx < x + 44 && my >= y + 166 && my < y + 192; }
-    private int tileAt(double mx, double my) { for (int i = 0; i < 3; i++) if (mx >= x + 184 + i * 38 && mx < x + 216 + i * 38 && my >= y + 146 && my < y + 186) return i; return -1; }
 
     private void sound(SoundEvent s, float pitch) { minecraft.getSoundManager().play(SimpleSoundInstance.forUI(s, pitch, .6f)); }
 
@@ -106,7 +106,7 @@ public final class MixScreen extends Screen {
         byte[] radii = new byte[TILE_H / 2 + 1];
         Arrays.fill(radii, (byte) 15);
         for (int i = 0; i < 3; i++) {
-            Shape s = new Shape(new Pot(radii, 0, Clay.BUFF, 1207 + 31 * Arrays.hashCode(amounts), new int[0], any ? List.of(new Coat(glaze, .62f, .04f, .3f, 1, true, 1.1f)) : List.of(), new Firing(.78f, SMOKE[i], 0, .6f)), 2);
+            Shape s = new Shape(new Pot(Form.even(radii), Clay.BUFF, 1207 + 31 * Arrays.hashCode(amounts), new int[0], any ? List.of(new Coat(glaze, .62f, .04f, .3f, 1, true, 1.1f)) : List.of(), new Firing(.78f, SMOKE[i], 0, .6f)), 2);
             NativeImage image = tiles[i].getPixels();
             int side = 0;
             for (Shape.Panel p : s.panels) {
@@ -148,26 +148,8 @@ public final class MixScreen extends Screen {
             g.blit(RenderPipelines.GUI_TEXTURED, tile(i), tx + 4, ty + 8, 0, 0, TILE_W, TILE_H - 2, TILE_W, TILE_H, -1);
             for (int k = 0; k < (i == 2 ? 3 : i); k++) art(g, tx + 16 - (i == 2 ? 14 : 5) + k * 9, ty - 9 - k % 2 * 3, 220, 48, 10, 8, -1);
         }
-        label(g, over);
         art(g, (int) mouseX - 2, (int) mouseY - 22, 176, 48, 20, 24, -1);
         if (total() > 0) art(g, (int) mouseX - 2, (int) mouseY - 22, 198, 48, 20, 24, 0xFF000000 | color);
-    }
-
-    private void label(GuiGraphicsExtractor g, int jar) {
-        Component text = null;
-        int tile = tileAt(mouseX, mouseY);
-        if (jar >= 0) text = Component.translatable("gui.elysium_pottery.jar", new ItemStack(materials.get(jar)).getHoverName(), does(materials.get(jar)));
-        else if (tile >= 0) text = Component.translatable("gui.elysium_pottery.tile." + tile);
-        else if (sponge(mouseX, mouseY)) text = Component.translatable("gui.elysium_pottery.rinse");
-        else if (bowl(mouseX, mouseY) && total() > 0) text = Component.translatable(ready() ? "gui.elysium_pottery.take" : "gui.elysium_pottery.no_bowl");
-        else if (total() == 0) text = Component.translatable("gui.elysium_pottery.mix_hint");
-        if (text != null) g.centeredText(font, text, width / 2, y + 96, 0xFFFFFFFF);
-    }
-    /** The one or two things a material does most. */
-    private static Component does(Item item) {
-        List<String> parts = Glazing.does(item);
-        Component first = Component.translatable("gui.elysium_pottery.does." + parts.getFirst());
-        return parts.size() == 1 ? first : Component.translatable("gui.elysium_pottery.does", first, Component.translatable("gui.elysium_pottery.does." + parts.get(1)));
     }
 
     @Override public void removed() {

@@ -18,7 +18,29 @@ public enum Forms {
     private final float[][] points;
     Forms(int low, int high, float[][] points) { this.low = low; this.high = high; this.points = points; }
 
-    public byte[] throwOne(Random random) {
+    /** As some potter's hands would leave it, steady or not. */
+    public Form throwOne(Random random) { return by(profile(random), random, .25f + .75f * random.nextFloat()); }
+
+    /** @param haste 0 a master's, 1 a beginner's */
+    public static Form by(byte[] quarters, Random random, float haste) {
+        int n = Form.SIDES, h = quarters.length - 1;
+        byte[] grid = new byte[(h + 1) * n], lift = new byte[n], marks = new byte[h + 1];
+        float lean = .55f * haste * random.nextFloat(), way = random.nextFloat(), oval = .3f * haste * random.nextFloat(), across = random.nextFloat();
+        long seed = random.nextLong();
+        float turns = .1f + .15f * random.nextFloat(), up = (1 + 2.5f * random.nextFloat()) * haste;
+        for (int y = 0; y <= h; y++) {
+            marks[y] = (byte) Math.min(15, 2 + 11 * haste * Noise.smooth(seed, y * .3f, 1, 1) * 1.3f);
+            for (int s = 0; s < n; s++) {
+                double a = 2 * Math.PI * s / n, t = y / (double) h;
+                double v = quarters[y] / 4. + lean * t * Math.cos(a - way * 6.28) + oval * (.3 + .7 * t) * Math.cos(2 * (a - across * 6.28)) + .5 * haste * (Noise.smooth(seed + 1, (float) Math.cos(a) * 1.3f, y * turns * 2, (float) Math.sin(a) * 1.3f) - .5);
+                grid[y * n + s] = (byte) Math.max(Form.NARROWEST, Math.min(Form.WIDEST, Math.round(v * Form.UNIT)));
+            }
+        }
+        for (int s = 0; s < n; s++) lift[s] = (byte) Math.round(up * Math.cos(2 * Math.PI * (s / (float) n - across)) + up * .6 * Math.cos(4 * Math.PI * (s / (float) n - way)));
+        return new Form(grid, lift, marks, 7 + random.nextInt(4), 8, java.util.List.of());
+    }
+
+    private byte[] profile(Random random) {
         int h = low + random.nextInt(high - low + 1);
         float all = random.nextFloat();
         float[] r = new float[points.length];
@@ -29,7 +51,7 @@ public enum Forms {
             int i = 0;
             while (i < r.length - 2 && points[i + 1][0] < t) i++;
             float f = (t - points[i][0]) / (points[i + 1][0] - points[i][0]), e = f * f * (3 - 2 * f);
-            out[y] = (byte) Math.max(Pot.NARROWEST, Math.min(Pot.WIDEST, Math.round(4 * (r[i] + (r[i + 1] - r[i]) * (f * .45f + e * .55f)))));
+            out[y] = (byte) Math.max(5, Math.min(30, Math.round(4 * (r[i] + (r[i + 1] - r[i]) * (f * .45f + e * .55f)))));
         }
         return out;
     }

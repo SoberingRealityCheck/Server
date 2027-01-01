@@ -182,6 +182,26 @@ for i, rows in enumerate((OPEN, SHUT)):
         x, y = r2.randrange(3, 14), r2.randrange(1, 14)
         if im.getpixel((x, y))[3] and im.getpixel((x, y)) != OUTLINE: im.putpixel((x, y), SKIN["c"])
     tools.paste(im, (i * 24, 64))
+for y in range(18):                                 # 0,88: the open hand, fingers down
+    for x in range(20): tools.putpixel((x, 88 + y), tools.getpixel((x, 64 + 17 - y)))
+loop = Image.new("RGBA", (16, 28))                  # 48,60: a loop tool
+for y in range(28):
+    for x in range(16):
+        d = math.hypot((x - 7.5) / 5, (y - 5.5) / 5)
+        if .68 < d < 1.05: loop.putpixel((x, y), shade((196, 196, 200), 1.15 if x < 7 else .85))
+        elif 10 <= y < 14 and 6 <= x < 9: loop.putpixel((x, y), shade((206, 160, 80), 1.1 - .1 * (x - 6)))
+        elif 14 <= y < 27 and abs(x - 7) <= (2 if 16 < y < 25 else 1): loop.putpixel((x, y), shade((178, 108, 62), 1.15 if x < 7 else .85))
+tools.paste(outline(loop), (48, 60))
+for down in range(2):                               # 68,60 and 68,84: the pedal, up and trodden
+    pedal = Image.new("RGBA", (40, 22)); rise = 2 if down else 9
+    for x in range(1, 39):
+        top = 17 - round(rise * (1 - x / 38)) - 3
+        for y in range(top, top + 5): pedal.putpixel((x, y), shade((186, 128, 78), (1.18 if y == top else .72 if y == top + 4 else 1) * (.94 + .1 * r.random()) * (.82 if 6 < x < 24 and (x // 3) % 2 else 1)))
+        if x > 31:
+            for y in range(top + 5, 21): pedal.putpixel((x, y), shade((118, 74, 48), .9))
+        elif x in (5, 6) and not down:
+            for y in range(top + 5, 21): pedal.putpixel((x, y), shade((150, 150, 156), 1.1 if y % 2 else .7))
+    tools.paste(outline(pedal), (68, 60 + 24 * down))
 tools.save(sys.argv[2].replace("bench.png", "wheel.png"))
 
 # ---- the glazing bench, 256 x 128
@@ -237,19 +257,3 @@ for f in range(4):                                  # 0,72 and on: the swirl of 
             if d < .96 and math.sin(d * 9 - math.atan2(b, a) * 2 + f * math.pi / 2) > .72: im.putpixel((x, y), (255, 255, 255, 255))
     g.paste(im, (84 * (f % 2), 72 + 24 * (f // 2)))
 g.save(sys.argv[2].replace("bench.png", "glaze.png"))
-
-# ---- the kiln's slate, 128 x 64
-k = Image.new("RGBA", (128, 64)); r = random.Random(17)
-for y in range(1, 47):                              # 0,0: 84 x 48
-    for x in range(1, 83):
-        if x < 4 or x > 79 or y < 4 or y > 43: k.putpixel((x, y), shade((186, 128, 78), (1.12 if x == 1 or y == 1 else .78 if x in (3, 82) or y in (3, 46) else 1) * (.95 + .1 * r.random())))
-        else: k.putpixel((x, y), shade((58, 62, 68), .94 + .1 * r.random() + (.10 if math.sin(x * .31 + y * .7) + math.sin(y * .5 - x * .13) > 1.5 else 0)))
-k.paste(outline(k.crop((0, 0, 84, 48))), (0, 0))
-WOOD = {"#": (176, 120, 74, 255), "o": (222, 176, 118, 255), "d": (126, 80, 50, 255)}
-k.paste(drawn([".##.", "#oo#", "#oo#", ".dd."], WOOD), (88, 0))                                          # a log end, and where one could lie
-k.paste(drawn([".##.", "#..#", "#..#", ".##."], {"#": (120, 122, 124, 255)}), (94, 0))
-CONE = {"#": (236, 226, 204, 255), "d": (190, 176, 150, 255), "b": (150, 96, 66, 255)}
-k.paste(drawn(["...#....", "...#....", "..##....", "..##d...", "..##d...", ".###d...", ".###d...", ".###dd..", "####dd.."], CONE), (88, 8))      # a cone before the fire, and after
-k.paste(drawn(["........", "........", "........", "..###...", ".##dd##.", ".##d..##", ".##d...#", ".###d..#", "####dd.."], {"#": (246, 176, 84, 255), "d": (206, 112, 52, 255)}), (98, 8))
-k.paste(drawn(["######.", "#....##", "#....##", "#....#.", ".####.."], {"#": (226, 224, 214, 255)}), (108, 0))                                # a cup in chalk
-k.save(sys.argv[2].replace("bench.png", "kiln.png"))

@@ -1,32 +1,17 @@
 {
   "variants": {
-    "facing=north,lit=true": {
-      "model": "elysium_pottery:block/firebox_lit"
-    },
-    "facing=north,lit=false": {
+    "facing=north": {
       "model": "elysium_pottery:block/firebox"
     },
-    "facing=east,lit=true": {
-      "model": "elysium_pottery:block/firebox_lit",
-      "y": 90
-    },
-    "facing=east,lit=false": {
+    "facing=east": {
       "model": "elysium_pottery:block/firebox",
       "y": 90
     },
-    "facing=south,lit=true": {
-      "model": "elysium_pottery:block/firebox_lit",
-      "y": 180
-    },
-    "facing=south,lit=false": {
+    "facing=south": {
       "model": "elysium_pottery:block/firebox",
       "y": 180
     },
-    "facing=west,lit=true": {
-      "model": "elysium_pottery:block/firebox_lit",
-      "y": 270
-    },
-    "facing=west,lit=false": {
+    "facing=west": {
       "model": "elysium_pottery:block/firebox",
       "y": 270
     }

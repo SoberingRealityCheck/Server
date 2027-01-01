@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "B B",
+    "BIB",
+    "B B"
+  ],
+  "key": {
+    "B": "minecraft:brick",
+    "I": "minecraft:iron_ingot"
+  },
+  "result": {
+    "id": "elysium_pottery:damper"
+  }
+}

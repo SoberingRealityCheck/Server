@@ -76,7 +76,7 @@ public final class FireboxBlock extends BaseEntityBlock {
         if (!state.getValue(LIT)) return;
         Direction d = state.getValue(FACING);
         double x = pos.getX() + .5 + d.getStepX() * .4, y = pos.getY() + .25, z = pos.getZ() + .5 + d.getStepZ() * .4, off = (random.nextDouble() - .5) * .4;
-        if (random.nextInt(3) == 0) level.addParticle(ParticleTypes.SMALL_FLAME, x + Math.abs(d.getStepZ()) * off, y + random.nextDouble() * .2, z + Math.abs(d.getStepX()) * off, 0, .01, 0);
+        if (random.nextInt(4) == 0) level.addParticle(ParticleTypes.SMALL_FLAME, x + Math.abs(d.getStepZ()) * off, y + random.nextDouble() * .2, z + Math.abs(d.getStepX()) * off, 0, .01, 0);
         if (random.nextInt(8) == 0) level.playLocalSound(x, y, z, SoundEvents.FURNACE_FIRE_CRACKLE, SoundSource.BLOCKS, 1, .8f + random.nextFloat() * .3f, false);
     }
 }

@@ -55,13 +55,13 @@ public final class PotBlock extends BaseEntityBlock {
     @Override protected InteractionResult useItemOn(ItemStack held, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (!(level.getBlockEntity(pos) instanceof PotEntity e) || e.pot() == null || held.isEmpty()) return InteractionResult.TRY_WITH_EMPTY_HAND;
         if (BuiltInRegistries.ITEM.getKey(held.getItem()).equals(PALETTE)) {
-            if (level.isClientSide()) { if (e.paintable()) paint.accept(held, e); else player.sendOverlayMessage(Component.translatable("glaze.elysium_pottery.done")); }
+            if (level.isClientSide()) { if (e.paintable()) paint.accept(held, e); else level.playSound(player, pos, SoundEvents.DECORATED_POT_INSERT_FAIL, SoundSource.BLOCKS, .6f, 1); }
             return InteractionResult.SUCCESS;
         }
         if ((held.is(Items.WATER_BUCKET) || held.is(Items.WET_SPONGE)) && e.pot().firing() == null && !(e.pot().coats().isEmpty() && e.pot().paint().length == 0)) {
             if (!level.isClientSide()) {                                              // washes off the last thing put on
                 Pot p = e.pot();
-                e.change(new Pot(p.radii(), p.handle(), p.clay(), p.seed(), p.coats().isEmpty() ? new int[0] : p.paint(), p.coats().isEmpty() ? List.of() : List.copyOf(p.coats().subList(0, p.coats().size() - 1)), null));
+                e.change(p.coats().isEmpty() ? p.painted(new int[0]) : p.glazed(p.coats().subList(0, p.coats().size() - 1)));
                 level.playSound(null, pos, SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, .3f, 1.4f);
             }
             return InteractionResult.SUCCESS;

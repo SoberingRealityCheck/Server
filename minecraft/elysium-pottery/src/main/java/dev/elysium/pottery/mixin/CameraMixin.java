@@ -18,7 +18,7 @@ abstract class CameraMixin {
 
     @Inject(method = "alignWithEntity", at = @At("TAIL"))
     private void elysium$lean(float partial, CallbackInfo ci) {
-        if (CloseUp.open != null) { setRotation(CloseUp.open.yaw(), CloseUp.open.pitch()); setPosition(CloseUp.open.eye()); }
+        if (CloseUp.open != null) { float[] to = CloseUp.open.gaze(); setRotation(to[0], to[1]); setPosition(CloseUp.open.eye()); }
     }
     @Inject(method = "calculateFov", at = @At("HEAD"), cancellable = true)
     private void elysium$close(float partial, CallbackInfoReturnable<Float> ci) { if (CloseUp.open != null) ci.setReturnValue(CloseUp.FOV); }

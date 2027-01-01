@@ -10,6 +10,7 @@ final class Surface {
     private final float length;
     int rgb;
     float gloss;
+    private float groove;
 
     private final int density;
 
@@ -39,8 +40,10 @@ final class Surface {
         Clay clay = pot.clay();
         float[] c = fire == null ? of(clay.raw) : mix(of(clay.air), of(clay.smoke), smoke);
         if (fire != null) scale(c, 1.08f - .2f * heat);
-        float rings = Noise.smooth(seed + 11, turn * .7f, (y + turn) * 1.3f, 0);      // the spiral the fingers left
-        scale(c, .93f + .14f * step(rings, 4));
+        boolean thrown = part == Part.OUT || part == Part.IN;
+        float deep = thrown ? pot.form().marks()[Math.round(Math.max(0, Math.min(pot.height(), y)))] / 15f : 0;
+        groove = thrown ? deep * ((.5f + .5f * (float) Math.cos(2 * Math.PI * (y / 1.5f + turn))) * 1.4f - .7f + Noise.smooth(seed + 11, turn * 5, y, 0) * .6f - .3f) : 0;     // the spiral the fingers left
+        scale(c, 1 - .16f * Math.round(groove * 3) / 3f);
         scale(c, .97f + .06f * step(Noise.unit(seed + 12, Math.round(x * 2), Math.round(y * 2), Math.round(z * 2)), 2));
         if (fire != null && outside) {                                               // the side the flames licked
             float lick = .5f + .5f * (float) Math.cos(2 * Math.PI * (turn - fire.flame()));
@@ -98,6 +101,7 @@ final class Surface {
             if (end - s < .9f) thick += runny * (.55f + .5f * (run > 2 ? 1 : 0));                  // a bead where the run stopped
         }
         thick *= coat.thick() * (.86f + .28f * Noise.smooth(seed + 3, x * .45f, y * .3f, z * .45f));
+        if (!inside) thick *= 1 + .5f * groove;                                                     // and fills the grooves
         float t = Math.max(.08f, step(thick / 2.4f, 14) * 2.4f);
 
         if (!fired) {                                                                             // dry glaze is a flat chalky coat
