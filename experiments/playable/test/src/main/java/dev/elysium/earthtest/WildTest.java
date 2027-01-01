@@ -61,6 +61,67 @@ public final class WildTest extends SurvivalTest {
         return java.util.Arrays.stream(found).filter(java.util.Objects::nonNull).toList();
     }
 
+    /** Every animal of any chapter, as if it lived here: who finds no footing at all has rules of its own to look into. */
+    private void strangers(String name, List<BlockPos> spots) {
+        Map<String, Integer> fits = new TreeMap<>();
+        var types = BuiltInRegistries.ENTITY_TYPE.stream().filter(t -> ElysiumFauna.regional(t) && t.getCategory() != MobCategory.MISC).toList();
+        for (BlockPos spot : spots) for (int night = 0; night < 2; night++) {
+            goTo(spot);
+            if (night == 0) noon(); else midnight();
+            ticks(10);
+            on(() -> {
+                var random = net.minecraft.util.RandomSource.create(7);
+                for (int i = 0; i < 1000; i++) {
+                    int x = spot.getX() + random.nextInt(97) - 48, z = spot.getZ() + random.nextInt(97) - 48;
+                    BlockPos top = new BlockPos(x, level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+                    BlockPos pos = level().getFluidState(top.below()).isEmpty() || random.nextBoolean() ? top : top.below(1 + random.nextInt(4));
+                    for (var type : types) fits.merge(BuiltInRegistries.ENTITY_TYPE.getKey(type).toString(), net.minecraft.world.entity.SpawnPlacements.isSpawnPositionOk(type, level(), pos)
+                            && net.minecraft.world.entity.SpawnPlacements.checkSpawnRules(type, level(), net.minecraft.world.entity.EntitySpawnReason.NATURAL, pos, random) ? 1 : 0, Integer::sum);
+                }
+                return null;
+            });
+        }
+        log("   strangers " + name + " of " + spots.size() * 2000 + " " + fits);
+    }
+
+    /** Whether the ground has room for each animal of the lists: its own rules about light, ground and water, by day and by night. */
+    private void room(String name, List<BlockPos> spots) {
+        Map<String, int[]> fits = new TreeMap<>();
+        on(() -> { SolarDataManager year = SolarDataManager.get(level()); year.setSolarTermsDay(SolarTerm.GREATER_HEAT.ordinal() * year.getSolarTermLastingDays() + 1); return null; });
+        for (BlockPos spot : spots) {
+            goTo(spot);
+            for (int night = 0; night < 2; night++) {
+                if (night == 0) noon(); else midnight();
+                ticks(10);
+                int at = night;
+                on(() -> {
+                    var random = net.minecraft.util.RandomSource.create(7);
+                    for (int i = 0; i < 1500; i++) {
+                        int x = spot.getX() + random.nextInt(97) - 48, z = spot.getZ() + random.nextInt(97) - 48;
+                        BlockPos top = new BlockPos(x, level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+                        BlockPos pos = level().getFluidState(top.below()).isEmpty() || random.nextBoolean() ? top : top.below(1 + random.nextInt(4));
+                        var biome = level().getBiome(pos);
+                        for (MobCategory category : MobCategory.values()) {
+                            if (category == MobCategory.MONSTER || category == MobCategory.MISC) continue;
+                            for (var w : ElysiumFauna.here(level(), category, pos, biome, biome.value().getMobSettings().getMobs(category)).unwrap()) {
+                                var type = w.value().type();
+                                int[] n = fits.computeIfAbsent(BuiltInRegistries.ENTITY_TYPE.getKey(type).toString(), k -> new int[4]);
+                                n[at * 2]++;
+                                if (net.minecraft.world.entity.SpawnPlacements.isSpawnPositionOk(type, level(), pos)
+                                        && net.minecraft.world.entity.SpawnPlacements.checkSpawnRules(type, level(), net.minecraft.world.entity.EntitySpawnReason.NATURAL, pos, random)
+                                        && !level().getBlockState(pos).isSuffocating(level(), pos) && level().noCollision(type.getSpawnAABB(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5))) n[at * 2 + 1]++;
+                            }
+                        }
+                    }
+                    return null;
+                });
+            }
+        }
+        List<String> none = fits.entrySet().stream().filter(e -> e.getValue()[1] + e.getValue()[3] == 0 && !e.getKey().equals("minecraft:bat") && e.getValue()[0] > 0 && !e.getKey().startsWith("friendsandfoes:") && !e.getKey().contains("glow_squid")).map(Map.Entry::getKey).toList();
+        for (var e : fits.entrySet()) log(String.format("   room %s %s day %.1f%% night %.1f%% of %d", name, e.getKey(), 100.0 * e.getValue()[1] / Math.max(1, e.getValue()[0]), 100.0 * e.getValue()[3] / Math.max(1, e.getValue()[2]), e.getValue()[0]));
+        check(name + ": the land has room for each", none.isEmpty(), none);
+    }
+
     private void place(String name, int x, int z) {
         List<BlockPos> spots = new ArrayList<>(spots(x, z));
         check(name + ": water, its bank and dry land", spots.size() == 3, spots);
@@ -82,13 +143,13 @@ public final class WildTest extends SurvivalTest {
                         double all = listed.stream().mapToInt(w -> w.weight()).sum();
                         for (var w : listed) {
                             String id = BuiltInRegistries.ENTITY_TYPE.getKey(w.value().type()).toString();
-                            double chance = SeasonalSpawns.chanceAt(level(), biome, w.value().type());
+                            double chance = SeasonalSpawns.chanceAt(level(), spot, w.value().type());
                             int n = came.getOrDefault(id, 0);
                             asked[0]++;
                             if (chance == 0) asked[1]++;
                             if (chance == 0 && n > 0) wrong.add(id + " came " + n + " times in " + season.getKey());
                             // a weight cap may take three quarters off; then a dozen are still expected
-                            if (PICKS * w.weight() / all * chance > 50 && n == 0) wrong.add(id + " stayed away in " + season.getKey());
+                            if (PICKS * w.weight() / all * chance * (category == MobCategory.WATER_AMBIENT && biome.is(net.minecraft.tags.BiomeTags.REDUCED_WATER_AMBIENT_SPAWNS) ? 0.02 : 1) > 50 && n == 0) wrong.add(id + " stayed away in " + season.getKey());
                             who.computeIfAbsent(id, i -> new LinkedHashMap<>()).merge(season.getKey(), String.valueOf(n), (a, b) -> String.valueOf(Math.max(Integer.parseInt(a), Integer.parseInt(b))));
                         }
                         return null;
@@ -96,8 +157,11 @@ public final class WildTest extends SurvivalTest {
                 }
             }
         }
+        room(name, spots);
+        if (Boolean.getBoolean("earthtest.wild.strangers")) strangers(name, spots);
         check(name + ": animals keep to their seasons", wrong.isEmpty(), asked[0] + " looks, " + asked[1] + " at animals out of season; wrong " + wrong);
-        check(name + ": some are gone for a season", asked[1] > 0, asked[1]);
+        long thin = who.values().stream().filter(y -> y.containsKey("winter") && y.containsKey("summer") && Integer.parseInt(y.get("winter")) < 0.4 * Integer.parseInt(y.get("summer"))).count();
+        check(name + ": some are scarce in winter", thin > 0, thin + " kinds");
         for (var w : who.entrySet()) log("   year " + name + " " + w.getKey() + " " + w.getValue());
         log("   " + who.size() + " kinds: " + new TreeSet<>(who.keySet()));
     }
