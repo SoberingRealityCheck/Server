@@ -19,6 +19,7 @@ public final class RestartTest extends SurvivalTest {
 
     private void stand() {
         int seconds = Integer.getInteger("earthtest.seconds", 40), view = server.getPlayerList().getViewDistance();
+        ticks(Integer.getInteger("earthtest.wait", 0));
         worst = 0;
         player = join("Tester");
         run("gamemode spectator");
