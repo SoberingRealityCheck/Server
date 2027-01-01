@@ -39,6 +39,7 @@ import net.minecraft.world.phys.Vec3;
 public final class TableRenderer implements BlockEntityRenderer<WarTableEntity, TableRenderer.State> {
     public static final class State extends BlockEntityRenderState {
         Identifier map;
+        SkyRenderer.Relief sky;
         final List<float[]> pieces = new ArrayList<>();
         final ItemStackRenderState piece = new ItemStackRenderState();
     }
@@ -56,7 +57,7 @@ public final class TableRenderer implements BlockEntityRenderer<WarTableEntity, 
         long left, top;
     }
 
-    private static final ExecutorService WORKER = Executors.newSingleThreadExecutor(task -> {
+    static final ExecutorService WORKER = Executors.newSingleThreadExecutor(task -> {
         Thread t = new Thread(task, "Elysium war table");
         t.setDaemon(true);
         return t;
@@ -72,14 +73,19 @@ public final class TableRenderer implements BlockEntityRenderer<WarTableEntity, 
 
     public TableRenderer(BlockEntityRendererProvider.Context context) { }
 
+    /** What a sky table shows is wider and higher than the table. */
+    @Override public boolean shouldRenderOffScreen() { return true; }
+
     @Override public State createRenderState() { return new State(); }
 
     @Override public void extractRenderState(WarTableEntity e, State s, float partial, Vec3 camera, ModelFeatureRenderer.CrumblingOverlay breaking) {
         BlockEntityRenderer.super.extractRenderState(e, s, partial, camera, breaking);
         s.map = null;
         s.pieces.clear();
+        s.sky = null;
         Level level = e.getLevel();
         if (level == null) return;
+        if (e.sky()) { s.sky = SkyRenderer.refresh(e); return; }
         Sheet sheet = e.drawn instanceof Sheet was ? was : new Sheet();
         e.drawn = sheet;
         refresh(sheet, e);
@@ -94,6 +100,7 @@ public final class TableRenderer implements BlockEntityRenderer<WarTableEntity, 
     }
 
     @Override public void submit(State s, PoseStack pose, SubmitNodeCollector out, CameraRenderState camera) {
+        if (s.sky != null) SkyRenderer.submit(s.sky, pose, out);
         if (s.map == null) return;
         out.submitCustomGeometry(pose, RenderTypes.entityCutout(s.map), (at, to) -> {
             // The wood shows all round.

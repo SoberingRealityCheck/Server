@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "elysium_routes:war_table"
+    "elysium_routes:war_table",
+    "elysium_routes:sky_table"
   ]
 }

@@ -20,5 +20,22 @@
   "gui.elysium_routes.state.arrived": "%1$s: arrived",
   "gui.elysium_routes.state.piloted": "%1$s: its pilot has the controls, %4$s to go",
   "gui.elysium_routes.state.parked": "%1$s: parked, raise its hull to go on",
-  "gui.elysium_routes.state.waiting": "%1$s: out of sight, %4$s to go"
+  "gui.elysium_routes.state.waiting": "%1$s: out of sight, %4$s to go",
+  "block.elysium_routes.sky_table": "Sky Table",
+  "gui.elysium_routes.ship": "Airship",
+  "gui.elysium_routes.sky.march": "Set off",
+  "gui.elysium_routes.sky.march.on": "Hold where it is",
+  "gui.elysium_routes.sky.patrol": "Patrol: off",
+  "gui.elysium_routes.sky.patrol.on": "Patrol: round and round",
+  "gui.elysium_routes.sky.pace": "Pace: %s of 5",
+  "gui.elysium_routes.sky.clear": "Clear the route",
+  "gui.elysium_routes.sky.clear.on": "Clear the route",
+  "gui.elysium_routes.sky.next": "Next airship",
+  "gui.elysium_routes.sky.next.on": "Next airship",
+  "gui.elysium_routes.sky.nobody": "No airship with a lever or a wheel within 128 blocks",
+  "gui.elysium_routes.sky.draw": "%s: click the map to draw its route",
+  "gui.elysium_routes.sky.over": "%s over the land",
+  "gui.elysium_routes.state.learning": "%1$s: trying out its levers, to learn what they do",
+  "gui.elysium_routes.state.climbing": "%1$s: climbing, then on to stop %2$s of %3$s",
+  "gui.elysium_routes.state.no_helm": "%1$s: no lever or wheel aboard both pushes and turns it"
 }

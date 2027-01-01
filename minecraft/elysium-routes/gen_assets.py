@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes the war table's models, recipe and words. Every texture is vanilla's own."""
+"""Writes the two tables' models, recipes and words. Every texture is vanilla's own."""
 import json, pathlib
 res = pathlib.Path(__file__).resolve().parent / "src/main/resources"
 def put(path, data):
@@ -24,8 +24,24 @@ put(f"data/{ID}/advancement/recipes/war_table.json", {"parent": "minecraft:recip
     "has_connector": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "elysium_walkers:connector_block"}]}},
     "has_the_recipe": {"trigger": "minecraft:recipe_unlocked", "conditions": {"recipe": f"{ID}:war_table"}}}, "requirements": [["has_the_recipe", "has_connector"]], "rewards": {"recipes": [f"{ID}:war_table"]}})
 put(f"data/{ID}/loot_table/blocks/war_table.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{ID}:war_table"}], "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
-put(f"data/{ID}/engineering/routes.json", {"mechs": [f"{ID}:"]})
-put("data/minecraft/tags/block/mineable/axe.json", {"replace": False, "values": [f"{ID}:war_table"]})
+# The sky table: the same legs under a plate of weathered copper with a dark pane let into it.
+SKY = {"wood": "minecraft:block/weathered_copper", "leg": LEG, "map": "minecraft:block/polished_deepslate", "particle": "minecraft:block/weathered_copper"}
+pane = box((2, 13, 2), (14, 14, 14), "#map", down=False)
+pane["faces"] = {"up": pane["faces"]["up"]}
+plate = box((0, 12, 0), (16, 13, 16), "#wood")
+rims = [box((0, 13, 0), (16, 14, 2), "#wood", down=False), box((0, 13, 14), (16, 14, 16), "#wood", down=False), box((0, 13, 2), (2, 14, 14), "#wood", down=False), box((14, 13, 2), (16, 14, 14), "#wood", down=False)]
+pane["from"][1], pane["to"][1] = 13, 13.5
+put(f"assets/{ID}/models/block/sky_table.json", {"parent": "minecraft:block/block", "textures": SKY, "elements": [plate, pane, *rims, *legs]})
+put(f"assets/{ID}/blockstates/sky_table.json", {"variants": {"": {"model": f"{ID}:block/sky_table"}}})
+put(f"assets/{ID}/items/sky_table.json", {"model": {"type": "minecraft:model", "model": f"{ID}:block/sky_table"}})
+FLYING = [{"condition": "fabric:all_mods_loaded", "values": ["aeronautics"]}]
+put(f"data/{ID}/recipe/sky_table.json", {"fabric:load_conditions": FLYING, "type": "minecraft:crafting_shaped", "category": "misc", "key": {"Q": "minecraft:amethyst_shard", "A": "elysium_map:atlas", "C": "minecraft:copper_ingot", "W": "#minecraft:planks"}, "pattern": ["QAC", "WWW", "W W"], "result": {"id": f"{ID}:sky_table"}})
+put(f"data/{ID}/advancement/recipes/sky_table.json", {"fabric:load_conditions": FLYING, "parent": "minecraft:recipes/root", "criteria": {
+    "has_burner": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "aeronautics:adjustable_burner"}]}},
+    "has_the_recipe": {"trigger": "minecraft:recipe_unlocked", "conditions": {"recipe": f"{ID}:sky_table"}}}, "requirements": [["has_the_recipe", "has_burner"]], "rewards": {"recipes": [f"{ID}:sky_table"]}})
+put(f"data/{ID}/loot_table/blocks/sky_table.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{ID}:sky_table"}], "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+put(f"data/{ID}/engineering/routes.json", {"mechs": [f"{ID}:war_table"], "airships": [f"{ID}:sky_table"]})
+put("data/minecraft/tags/block/mineable/axe.json", {"replace": False, "values": [f"{ID}:war_table", f"{ID}:sky_table"]})
 put(f"assets/{ID}/lang/en_us.json", {
     f"block.{ID}.war_table": "War Table",
     f"gui.{ID}.mech": "%s-legged mech", f"gui.{ID}.far_mech": "Distant mech",
@@ -36,4 +52,10 @@ put(f"assets/{ID}/lang/en_us.json", {
     f"gui.{ID}.state.halted": "%1$s: halted, %4$s to go", f"gui.{ID}.state.walking": "%1$s: on its way to stop %2$s of %3$s, %4$s to go",
     f"gui.{ID}.state.searching": "%1$s: looking for a way to stop %2$s of %3$s", f"gui.{ID}.state.blocked": "%1$s: found no way to stop %2$s of %3$s, will try again",
     f"gui.{ID}.state.arrived": "%1$s: arrived", f"gui.{ID}.state.piloted": "%1$s: its pilot has the controls, %4$s to go",
-    f"gui.{ID}.state.parked": "%1$s: parked, raise its hull to go on", f"gui.{ID}.state.waiting": "%1$s: out of sight, %4$s to go"})
+    f"gui.{ID}.state.parked": "%1$s: parked, raise its hull to go on", f"gui.{ID}.state.waiting": "%1$s: out of sight, %4$s to go",
+    f"block.{ID}.sky_table": "Sky Table", f"gui.{ID}.ship": "Airship",
+    f"gui.{ID}.sky.march": "Set off", f"gui.{ID}.sky.march.on": "Hold where it is", f"gui.{ID}.sky.patrol": "Patrol: off", f"gui.{ID}.sky.patrol.on": "Patrol: round and round",
+    f"gui.{ID}.sky.pace": "Pace: %s of 5", f"gui.{ID}.sky.clear": "Clear the route", f"gui.{ID}.sky.clear.on": "Clear the route", f"gui.{ID}.sky.next": "Next airship", f"gui.{ID}.sky.next.on": "Next airship",
+    f"gui.{ID}.sky.nobody": "No airship with a lever or a wheel within 128 blocks", f"gui.{ID}.sky.draw": "%s: click the map to draw its route", f"gui.{ID}.sky.over": "%s over the land",
+    f"gui.{ID}.state.learning": "%1$s: trying out its levers, to learn what they do", f"gui.{ID}.state.climbing": "%1$s: climbing, then on to stop %2$s of %3$s",
+    f"gui.{ID}.state.no_helm": "%1$s: no lever or wheel aboard both pushes and turns it"})

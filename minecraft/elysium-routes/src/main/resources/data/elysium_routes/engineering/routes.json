@@ -1,5 +1,8 @@
 {
   "mechs": [
-    "elysium_routes:"
+    "elysium_routes:war_table"
+  ],
+  "airships": [
+    "elysium_routes:sky_table"
   ]
 }

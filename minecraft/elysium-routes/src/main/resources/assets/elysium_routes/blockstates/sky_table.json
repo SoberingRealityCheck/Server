@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "elysium_routes:block/sky_table"
+    }
+  }
+}
