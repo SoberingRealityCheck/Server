@@ -50,7 +50,7 @@ def boot(server, tiles, joins, log, port, edition, heap="5G"):
         subprocess.run([JAVA, f"-Xmx{heap}", f"-Delysium.earth.tiles={tiles}", f"-Delysium.earth.joins={joins}", f"-Dchunks3.edition={edition}", *os.environ.get("EARTH_JVM", "").split(),
                         f"-Dfabric.gameJarPath={MC / 'bundle/META-INF/versions/26.2/server-26.2.jar'}", "-cp", ":".join(jars),
                         "net.fabricmc.loader.impl.launch.knot.KnotServer", "nogui"], cwd=server, stdout=f, stderr=subprocess.STDOUT,
-                       stdin=subprocess.DEVNULL, env=dict(os.environ, JAVA_TOOL_OPTIONS=""), timeout=5400)
+                       stdin=subprocess.DEVNULL, env=dict(os.environ, JAVA_TOOL_OPTIONS=""), timeout=12000)
     for line in log.read_text(errors="replace").splitlines():
         if "[earth]" in line or "Exception" in line and "yggdrasil" not in line:
             print("   ", line[-200:])
