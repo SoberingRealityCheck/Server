@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.elysium.screens.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["LabelMixin"],
+  "injectors": {"defaultRequire": 1}
+}

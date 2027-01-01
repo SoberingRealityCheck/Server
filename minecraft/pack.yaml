@@ -315,7 +315,9 @@ mods:
   # title-screen splash lines (elysium-menu/.../texts/splashes.txt).
   # Also in client-overrides/mods: elysium_grass.jar (elysium-grass/build.sh),
   # waist-high grass on grass blocks, drawn only on the client and swaying with
-  # Living Wind.
+  # Living Wind; and elysium_screens.jar (elysium-screens/build.sh), readable
+  # titles on the brown screens. elysium-screens/make.py paints the screens
+  # Matcha left grey; run it again when a mod with its own screens comes in.
 
   # Elysium Daylight is NOT listed here either. It is our own one-mixin mod that
   # makes Ecliptic Seasons' day lengths follow Matcha's 72000 tick day (without it
