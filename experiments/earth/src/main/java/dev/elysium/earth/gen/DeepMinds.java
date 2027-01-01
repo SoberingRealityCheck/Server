@@ -81,7 +81,7 @@ final class DeepMinds implements Built {
         }
         for (Mind.Cache c : p.mind.caches()) {
             int x = p.x + c.x(), y = p.floor + c.y(), z = p.z + c.z();
-            if (x >> 4 == cx && y >> 4 == cy && z >> 4 == cz) blockEntities.add(contents(c, x, y, z));
+            if (x >> 4 == cx && y >> 4 == cy && z >> 4 == cz) blockEntities.add(contents(c, c == p.mind.caches().get(0), x, y, z));
         }
     }
 
@@ -92,7 +92,7 @@ final class DeepMinds implements Built {
         return tag;
     }
 
-    private CompoundTag contents(Mind.Cache c, int x, int y, int z) {
+    private CompoundTag contents(Mind.Cache c, boolean first, int x, int y, int z) {
         CompoundTag tag = new CompoundTag();
         tag.putInt("x", x); tag.putInt("y", y); tag.putInt("z", z);
         if (c.machine()) {
@@ -104,6 +104,14 @@ final class DeepMinds implements Built {
             item.putInt("count", 1);
             ListTag items = new ListTag();
             items.add(item);
+            if (first) {
+                // The one reward of Silver Bullion (prismarine crystals in Matcha), past the Rot Warden and the Longlegs.
+                CompoundTag silver = new CompoundTag();
+                silver.putByte("Slot", (byte) 12);
+                silver.putString("id", "minecraft:prismarine_crystals");
+                silver.putInt("count", 5 + (int) (4 * noise.hash(x, z, 176)));
+                items.add(silver);
+            }
             tag.put("Items", items);
         } else {
             tag.putString("id", "minecraft:chest");

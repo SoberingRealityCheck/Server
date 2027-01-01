@@ -229,7 +229,7 @@ final class GrandHall extends Ruin {
         }
         pile.put(cx, base + 3, cz, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, false));
         double a = r.nextDouble() * 2 * Math.PI;
-        chest(pile, r, cx + (int) Math.round(4.6 * Math.cos(a)), base + 2, cz + (int) Math.round(4.6 * Math.sin(a)), r.nextInt(3) == 0 ? "hoard" : "shrine");
+        chest(pile, r, cx + (int) Math.round(4.6 * Math.cos(a)), base + 2, cz + (int) Math.round(4.6 * Math.sin(a)), r.nextInt(3) == 0 ? hoard(gloom > 0.6) : "shrine");
         if (gloom > 0.6) dead(pile, r, x, base + 1, z, "skeleton");
     }
 }

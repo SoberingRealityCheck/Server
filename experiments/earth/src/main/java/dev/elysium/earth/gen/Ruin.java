@@ -193,6 +193,12 @@ abstract class Ruin {
 
     protected void chest(Masonry pile, RandomSource r, int px, int y, int pz, String table) { store(pile, r, px, y, pz, Blocks.CHEST.defaultBlockState(), "chest", "elysium_atlas:chests/court/" + table); }
 
+    /**
+     * The best chest of a ruin. Silver follows the danger: 2 to 4 bullion where the dead keep the place, one in every other chest where
+     * nobody does. (Silver Bullion is prismarine crystals in Matcha; emeralds are Obols.)
+     */
+    static String hoard(boolean guarded) { return guarded ? "hoard" : "quiet_hoard"; }
+
     /** A chest or barrel with something in it. */
     protected void store(Masonry pile, RandomSource r, int px, int y, int pz, BlockState box, String kind, String table) {
         pile.put(px, y, pz, box);

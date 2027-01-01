@@ -731,7 +731,7 @@ final class Castle extends Ruin {
         }
         BlockState cold = Blocks.CAMPFIRE.defaultBlockState().setValue(net.minecraft.world.level.block.CampfireBlock.LIT, false);
         for (int side = -1; side <= 1; side += 2) pile.put((int) Math.floor(keepX - s * side * hollow * 0.55), base + 1, (int) Math.floor(keepZ + c * side * hollow * 0.55), cold);
-        chest(pile, r, (int) Math.floor(keepX), base - deep + 1, (int) Math.floor(keepZ), "hoard");
+        chest(pile, r, (int) Math.floor(keepX), base - deep + 1, (int) Math.floor(keepZ), hoard(gloom > 0.5));
         chest(pile, r, (int) Math.floor(keepX + 3), base + floors[2] + 1, (int) Math.floor(keepZ), "store");
         // The dead keep the halls where it is dark; a castle that only faded has them in the crypt alone.
         if (gloom > 0.3) dead(pile, r, (int) Math.floor(keepX), base + 1, (int) Math.floor(keepZ), "zombie");

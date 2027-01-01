@@ -429,7 +429,7 @@ final class Overpass extends Perched {
         }
         double[] t = point(ts, tn);
         int px = (int) Math.floor(t[0]), pz = (int) Math.floor(t[1]);
-        if (loss == 0) chest(pile, r, px, top + 1, pz, "hoard");
+        if (loss == 0) chest(pile, r, px, top + 1, pz, hoard(gloom > 0.45));
         if (gloom > 0.45) dead(pile, r, px, foot + 1, pz, r.nextBoolean() ? "skeleton" : "zombie");
     }
 }
