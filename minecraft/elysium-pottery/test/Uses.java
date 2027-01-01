@@ -233,21 +233,49 @@ class Uses {
         });
         b.eye(.5, 65.8, 2.6, .5, 64.4, .5);
         b.then(10, () -> { var m = Minecraft.getInstance(); m.gameMode.useItemOn(m.player, InteractionHand.MAIN_HAND, new BlockHitResult(new Vec3(.5, 64.3, .8), Direction.SOUTH, O, false)); check("painting opens: " + m.gui.screen(), m.gui.screen() instanceof PaintScreen); });
-        int[] picks = {0, 4, 11, 14};
-        for (int k = 0; k < 4; k++) { int c = k; b.then(2, () -> {
-            var s = (PaintScreen) Minecraft.getInstance().gui.screen(); int n = 17, rows = 9, top = s.height / 2 - rows * 8;
-            click(s, 12 + picks[c] % 2 * 16 + 8, top + picks[c] / 2 * 16 + 8);
-            double x0 = s.width / 2. - 60, y = s.height / 2. - 30 + c * 22;
-            s.mouseScrolled(0, 0, 0, c == 1 ? 1 : 0);
-            double[] f = {-1, 0};
-            for (int i = 0; i <= 40; i++) { double x = x0 + i * 3, yy = y + 6 * Math.sin(i * .5); var e = new MouseButtonEvent(x, yy, new MouseButtonInfo(0, 0)); if (i == 8) s.mouseClicked(e, false); if (i > 8 && i < 33) s.mouseDragged(e, 0, 0); if (i == 33) s.mouseReleased(e); }
+        // mixes blue and white in a small well, then paints a few bands with four wells and as many brushes
+        b.then(4, () -> { var s = screen(); drag(s, pal(s, 19, 146), pal(s, 144, 61), 6); drag(s, pal(s, 49, 75), pal(s, 144, 61), 6); drag(s, pal(s, 115, 16), pal(s, 126, 65), 6); });
+        double[][] wells = {{144, 61}, {126, 65}, {24, 173}, {45, 155}};
+        for (int k = 0; k < 4; k++) { int c = k; b.then(3, () -> {
+            var s = screen(); click(s, pal(s, wells[c][0], wells[c][1]));
+            s.mouseScrolled(0, 0, 0, c == 1 || c == 3 ? 1 : -1);
+            double x0 = s.width / 2. - 45, y = s.height / 2. - 40 + c * 22;
+            for (int i = 0; i <= 30; i++) { var e = new MouseButtonEvent(x0 + i * 3, y + 6 * Math.sin(i * .5), new MouseButtonInfo(0, 0)); if (i == 0) s.mouseClicked(e, false); else if (i == 30) s.mouseReleased(e); else s.mouseDragged(e, 0, 0); }
         }); }
+        b.then(12, () -> { var s = screen(); s.mouseMoved(s.width / 2. + 46, s.height / 2. + 22); });
         b.shot("paint");
-        b.then(6, () -> { var s = (PaintScreen) Minecraft.getInstance().gui.screen(); var e = new MouseButtonEvent(s.width - 20, 40, new MouseButtonInfo(0, 0)); s.mouseClicked(e, false); var f = new MouseButtonEvent(s.width - 90, 40, new MouseButtonInfo(0, 0)); s.mouseDragged(f, 0, 0); s.mouseReleased(f); });
+        b.then(6, () -> { var s = screen(); var e = new MouseButtonEvent(s.width - 20, 40, new MouseButtonInfo(0, 0)); s.mouseClicked(e, false); var f = new MouseButtonEvent(s.width - 90, 40, new MouseButtonInfo(0, 0)); s.mouseDragged(f, 0, 0); s.mouseReleased(f); });
         b.shot("paint-turned");
         b.then(15, () -> Minecraft.getInstance().gui.screen().onClose());
         b.server(5, l -> { Pot p = ((PotEntity) l.getBlockEntity(O)).pot(); check("painted texels kept: " + Arrays.stream(p.paint()).filter(i -> i != 0).count(), Arrays.stream(p.paint()).anyMatch(i -> i != 0)); });
         b.eye(.5, 65.4, 2.2, .5, 64.4, .5); b.shot("painted");
     }
-    static void click(PaintScreen s, double x, double y) { var e = new MouseButtonEvent(x, y, new MouseButtonInfo(0, 0)); s.mouseClicked(e, false); s.mouseReleased(e); }
+    /** A canyon on a mug, painted with the mouse, then glazed clear and fired. */
+    void canyon() {
+        b.server(20, l -> { ItemStack mug = pot(5, Vessel.CUP, false); l.setBlockAndUpdate(O, ElysiumPottery.POT_BLOCK.defaultBlockState()); PotEntity e = (PotEntity) l.getBlockEntity(O); e.applyComponentsFromItemStack(mug); e.stand(0, 0, 0);
+            ItemStack pal = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse("xercapaint:item_palette"))); byte[] all = new byte[16]; Arrays.fill(all, (byte) 1);
+            @SuppressWarnings({"unchecked", "rawtypes"}) var x = pal.set((DataComponentType) BuiltInRegistries.DATA_COMPONENT_TYPE.getValue(Identifier.parse("xercapaint:palette_basic_colors")), all); b.me().setItemInHand(InteractionHand.MAIN_HAND, pal); });
+        b.eye(.5, 65.5, 2.4, .5, 64.2, .5);
+        b.then(20, () -> { var m = Minecraft.getInstance(); m.gameMode.useItemOn(m.player, InteractionHand.MAIN_HAND, new BlockHitResult(new Vec3(.5, 64.2, .8), Direction.SOUTH, O, false)); });
+        // the wells: clay red from orange and brown, pale orange, sky
+        b.then(5, () -> { var s = screen(); double[] W = pal(s, 115, 21), O2 = pal(s, 90, 43), Br = pal(s, 16, 91), Y = pal(s, 41, 101), LB = pal(s, 47, 75);
+            drag(s, O2, pal(s, 126, 65), 5); drag(s, Br, pal(s, 126, 65), 5); drag(s, O2, pal(s, 142, 82), 5); drag(s, W, pal(s, 142, 82), 5); drag(s, LB, pal(s, 124, 83), 5); drag(s, W, pal(s, 124, 83), 5); });
+        b.then(5, () -> { var s = screen(); double cx = s.width / 2., cy = s.height / 2.; brush(s, 2);
+            click(s, pal(s, 126, 65)); for (int y = 44; y >= -14; y -= 5) { line(s, cx - 58 - (y + 14) * .22, cx - 22 + (y + 14) * .22, cy + y); line(s, cx + 22 - (y + 14) * .2, cx + 44 + (y + 14) * .3, cy + y + 14); }
+            brush(s, 1); click(s, pal(s, 142, 82)); line(s, cx - 60, cx - 20, cy + 2); line(s, cx - 64, cx - 15, cy + 24); line(s, cx + 18, cx + 50, cy + 22); });
+        b.then(5, () -> { var s = screen(); double cx = s.width / 2., cy = s.height / 2.; brush(s, 2); click(s, pal(s, 41, 101)); for (int y = -12; y <= 12; y += 5) { double w = Math.sqrt(160 - y * y); line(s, cx + 6 - w, cx + 6 + w, cy - 34 + y); }
+            brush(s, 3); click(s, pal(s, 16, 91)); line(s, cx - 78, cx + 74, cy + 56); brush(s, 1); click(s, pal(s, 124, 83)); line(s, cx - 82, cx + 78, cy - 62); });
+        b.then(14, () -> { var s = screen(); click(s, pal(s, 142, 82)); brush(s, 2); s.mouseMoved(s.width / 2. + 50, s.height / 2. + 20); });
+        b.shot("canyon");
+        b.then(15, () -> screen().onClose());
+        b.server(20, l -> { PotEntity e = (PotEntity) l.getBlockEntity(O); ItemStack s = e.asItem(); Pot p = e.pot(); s.set(ElysiumPottery.POT, new Pot(p.radii(), p.handle(), p.clay(), p.seed(), p.paint(), List.of(Sheet.dip("clear", .9, 0, 0, true)), new Firing(.8f, .1f, .05f, .3f))); s.set(DataComponents.CONTAINER, net.minecraft.world.item.component.ItemContainerContents.fromItems(List.of(new ItemStack(Items.HONEY_BOTTLE, 16)))); l.setBlockAndUpdate(O, Blocks.AIR.defaultBlockState()); l.setBlockAndUpdate(O, ElysiumPottery.POT_BLOCK.defaultBlockState()); e = (PotEntity) l.getBlockEntity(O); e.applyComponentsFromItemStack(s); e.stand(0, 0, 0); clear(); });
+        b.eye(.35, 65.15, 1.5, .55, 64.2, .5); b.shot("canyon-fired");
+    }
+    static void brush(PaintScreen s, int i) { for (int k = 0; k < 7; k++) s.mouseScrolled(0, 0, 0, -1); for (int k = 0; k < i; k++) s.mouseScrolled(0, 0, 0, 1); }
+    static void line(PaintScreen s, double x0, double x1, double y) { drag(s, new double[]{x0, y}, new double[]{x1, y}, 12); }
+    static PaintScreen screen() { return (PaintScreen) Minecraft.getInstance().gui.screen(); }
+    /** A place on the palette, which lies in the lower left corner. */
+    static double[] pal(PaintScreen s, double x, double y) { return new double[]{4 + x, Math.max(2, s.height - 199) + y}; }
+    static void drag(PaintScreen s, double[] a, double[] b, int n) { for (int i = 0; i <= n; i++) { var e = new MouseButtonEvent(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n, new MouseButtonInfo(0, 0)); if (i == 0) s.mouseClicked(e, false); else if (i == n) s.mouseReleased(e); else s.mouseDragged(e, 0, 0); } }
+    static void click(PaintScreen s, double[] at) { drag(s, at, at, 1); }
 }

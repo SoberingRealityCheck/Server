@@ -199,6 +199,11 @@ public final class Shape {
     private void texel(int u, int v, Part part, float turn, float y, float r, float slope, int paint) {
         surface.look(part, turn, y, r, slope, paint);
         color[v * size + u] = 0xFF000000 | surface.rgb;
-        gloss[v * size + u] = (byte) Math.round(255 * surface.gloss);
+        float streak = .6f;
+        if (part == Part.OUT || part == Part.IN) {                                 // a stripe of light left of the middle, as on anything round
+            float across = turn * SIDES - (float) Math.floor(turn * SIDES), off = Math.abs(across - .36f);
+            streak = off < .13f ? 1 : off < .25f ? .55f : .22f;
+        }
+        gloss[v * size + u] = (byte) Math.round(255 * surface.gloss * streak);
     }
 }

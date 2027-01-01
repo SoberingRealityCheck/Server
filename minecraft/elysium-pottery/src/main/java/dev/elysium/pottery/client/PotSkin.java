@@ -88,7 +88,7 @@ public final class PotSkin {
         try (NativeImage c = new NativeImage(SLOT, SLOT, false); NativeImage g = new NativeImage(SLOT, SLOT, false)) {
             for (int v = 0; v < SLOT; v++) for (int u = 0; u < SLOT; u++) {
                 c.setPixel(u, v, shape.color[v * SLOT + u]);
-                g.setPixel(u, v, (shape.gloss[v * SLOT + u] & 255) << 24 | 0xFFFFFF);
+                g.setPixel(u, v, glint(shape.color[v * SLOT + u], shape.gloss[v * SLOT + u] & 255));
             }
             var to = RenderSystem.getDevice().createCommandEncoder();
             to.writeToTexture(sheet.color.getTexture(), c.getPixelBytes(), 0, 0, x0, y0, SLOT, SLOT);
@@ -124,16 +124,23 @@ public final class PotSkin {
         Vector3f half = new Vector3f(eye).normalize().add(toLight).normalize();
         to.submitCustomGeometry(pose, sheet.shine, (at, v) -> {
             if (Shadows.drawing()) return;
-            shine(at, v, walls, half, light, 150);
-            if (inside) shine(at, v, hollow, half, light, 80);
+            shine(at, v, walls, half, light, 135);
+            if (inside) shine(at, v, hollow, half, light, 70);
         });
+    }
+
+    /** Glaze shines in its own colour, only paler, and the darker it is the less: white over black would look like grey paint. */
+    private static int glint(int c, int gloss) {
+        int r = c >> 16 & 255, g = c >> 8 & 255, b = c & 255;
+        float bright = (.3f * r + .59f * g + .11f * b) / 255;
+        return (int) (gloss * (.4f + .6f * bright)) << 24 | r + (255 - r) * 5 / 9 << 16 | g + (255 - g) * 5 / 9 << 8 | b + (255 - b) * 5 / 9;
     }
 
     private static boolean faces(float[] p, Vector3f eye) {
         return eye == null || p[0] * (eye.x - p[3]) + p[1] * (eye.y - p[4]) + p[2] * (eye.z - p[5]) > 0;
     }
 
-    /** The glint on glaze: whole panels at a time, brightest where the panel would mirror the light. */
+    /** The glint on glaze, a streak on each panel, brightest where the panel would mirror the light. */
     private static void shine(PoseStack.Pose at, VertexConsumer v, float[][] panels, Vector3f half, int light, int most) {
         for (float[] p : panels) {
             float d = p[0] * half.x + p[1] * half.y + p[2] * half.z;

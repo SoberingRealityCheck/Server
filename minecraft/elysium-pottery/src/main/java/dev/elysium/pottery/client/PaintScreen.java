@@ -6,35 +6,47 @@ import dev.elysium.pottery.PotEntity;
 import dev.elysium.pottery.clay.Pot;
 import dev.elysium.pottery.clay.Shape;
 import java.util.Arrays;
-import java.util.List;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
+import org.lwjgl.glfw.GLFW;
 
-/** Painting on a pot with the palette's colours. Dragging on it paints, dragging beside it turns it, the wheel changes the brush. */
+/**
+ * Painting on a pot at a potter's bench, with Joy of Painting's palette on one side and brushes on the other. Dragging on the
+ * pot paints, dragging beside it turns it, the mouse wheel takes the next brush.
+ */
 public final class PaintScreen extends CloseUp {
-    private static final int SWATCH = 16;
     private final PotEntity entity;
     private final Shape shape;
     /** Where the middle of each texel that can be painted is, x, y, z, in pixels. */
     private final float[] places;
-    private final List<Integer> colors;
+    private final HeldPalette palette;
+    private final Workbench bench;
+    private SoundInstance stroke;
     private final float facing;
     private final int[] before;
     private int[] paint;
-    private int color, brush = 1;
-    private boolean painting, turning, changed, dirty;
+    /** Kept from pot to pot; -1 is the sponge. */
+    private static int brush = 1;
+    private boolean painting, turning, mixing, changed, dirty;
     private double lastX, lastY;
     /** How far the player has turned it, in degrees. */
     public float spin;
 
-    public PaintScreen(PotEntity e, List<Integer> colors, Vec3 from) {
+    public PaintScreen(PotEntity e, HeldPalette palette, Vec3 from) {
         super(Component.translatable("gui.elysium_pottery.paint"), Vec3.atBottomCenterOf(e.getBlockPos()).add(e.x() / 16, 0, e.z() / 16), from, .75f + e.pot().height() / 20f, .3f + e.pot().height() / 24f, e.pot().height() / 32f);
         entity = e;
-        this.colors = colors;
+        this.palette = palette;
+        bench = new Workbench(e.pot().seed());
         shape = new Shape(e.pot(), 2);
         places = shape.places();
         paint = e.pot().paint().length == shape.painted ? e.pot().paint().clone() : new int[shape.painted];
@@ -43,12 +55,15 @@ public final class PaintScreen extends CloseUp {
     }
 
     boolean on(PotEntity e) { return e == entity; }
-    private int columns() { return 2; }
-    /** The swatch under the mouse: a colour, colors.size() for the one that wipes, or -1. */
-    private int swatch(double x, double y) {
-        int n = colors.size() + 1, rows = (n + 1) / columns(), top = height / 2 - rows * SWATCH / 2, c = (int) Math.floor((x - 12) / SWATCH), r = (int) Math.floor((y - top) / SWATCH), i = r * columns() + c;
-        return c < 0 || c >= columns() || r < 0 || i >= n ? -1 : i;
+    @Override protected void init() {
+        palette.lay(width, height, 4, Math.max(2, height - HeldPalette.HEIGHT - 6));
+        bench.place(width, height);
+        cursor(false);
     }
+    /** The brush takes the place of the mouse pointer. */
+    private void cursor(boolean shown) { GLFW.glfwSetInputMode(minecraft.getWindow().handle(), GLFW.GLFW_CURSOR, shown ? GLFW.GLFW_CURSOR_NORMAL : GLFW.GLFW_CURSOR_HIDDEN); }
+    private void sound(String name, float volume) { BuiltInRegistries.SOUND_EVENT.get(Identifier.fromNamespaceAndPath("xercapaint", name)).ifPresent(e -> minecraft.getSoundManager().play(SimpleSoundInstance.forUI(e.value(), .9f + .2f * minecraft.level.getRandom().nextFloat(), volume))); }
+    private void take(int next) { if (next != brush) { brush = next; minecraft.getSoundManager().play(SimpleSoundInstance.forUI(next < 0 ? SoundEvents.SLIME_BLOCK_HIT : SoundEvents.BAMBOO_WOOD_HIT, 1.5f, .25f)); } }
 
     /** The direction in the pot's own turn: the screen looks along yaw, the pot stands turned. */
     private Vector3f local(Vector3f v) { return new Vector3f(v).rotateY(facing - (float) Math.toRadians(spin)); }
@@ -78,8 +93,8 @@ public final class PaintScreen extends CloseUp {
     }
 
     private void dab(float[] at) {
-        int value = color >= colors.size() ? 0 : 0xF0000000 | colors.get(color);
-        float reach = brush == 1 ? 0 : brush * .32f, least = Float.MAX_VALUE;
+        int value = brush < 0 ? 0 : 0xF0000000 | palette.rgb();
+        float reach = brush < 0 ? 1.6f : brush * .36f, least = Float.MAX_VALUE;
         int nearest = -1;
         for (int i = 0; i < paint.length; i++) {
             float dx = places[i * 3] - at[0], dy = places[i * 3 + 1] - at[1], dz = places[i * 3 + 2] - at[2], d = dx * dx + dy * dy + dz * dz;
@@ -96,22 +111,61 @@ public final class PaintScreen extends CloseUp {
 
     @Override public boolean mouseClicked(MouseButtonEvent e, boolean twice) {
         mouseX = lastX = e.x(); mouseY = lastY = e.y();
-        int s = swatch(mouseX, mouseY);
-        if (s >= 0) { color = s; return true; }
-        painting = e.button() == 0 && touch(mouseX, mouseY) != null;
+        painting = turning = mixing = false;
+        int b = bench.brushAt(mouseX, mouseY);
+        if (b >= 0) { take(b); return true; }
+        if (bench.jar(mouseX, mouseY)) { take((brush + 1) % Workbench.BRUSHES); return true; }
+        if (bench.sponge(mouseX, mouseY)) { take(brush < 0 ? 1 : -1); return true; }
+        if (bench.on(mouseX, mouseY)) return true;
+        if (palette.under(mouseX, mouseY)) {
+            mixing = true;
+            palette.press(e, twice);
+            if (brush < 0 && palette.carrying()) brush = 1;
+            return true;
+        }
+        float[] at = touch(mouseX, mouseY);
+        if (at != null && palette.picking()) { palette.picked(seen(at)); sound("color_picker_suck", .7f); return true; }
+        painting = e.button() == 0 && at != null;
         turning = !painting;
-        if (painting) stroke(mouseX, mouseY, mouseX, mouseY);
+        if (painting) {
+            stroke(mouseX, mouseY, mouseX, mouseY);
+            BuiltInRegistries.SOUND_EVENT.get(Identifier.fromNamespaceAndPath("xercapaint", "stroke_loop")).ifPresent(s -> minecraft.getSoundManager().play(stroke = new SimpleSoundInstance(s.value().location(), SoundSource.PLAYERS, .35f, 1,
+                    minecraft.level.getRandom(), true, 0, SoundInstance.Attenuation.NONE, 0, 0, 0, true)));
+        }
         return true;
     }
     @Override public boolean mouseDragged(MouseButtonEvent e, double dx, double dy) {
         mouseX = e.x(); mouseY = e.y();
+        if (mixing) palette.drag(e, dx, dy);
         if (painting) stroke(lastX, lastY, mouseX, mouseY);
         if (turning) spin += (float) (mouseX - lastX) * .9f;
         lastX = mouseX; lastY = mouseY;
         return true;
     }
-    @Override public boolean mouseReleased(MouseButtonEvent e) { painting = turning = false; return true; }
-    @Override public boolean mouseScrolled(double x, double y, double sx, double sy) { brush = Math.clamp(brush + (int) Math.signum(sy), 1, 6); return true; }
+    @Override public boolean mouseReleased(MouseButtonEvent e) {
+        if (mixing) palette.release(e);
+        painting = turning = mixing = false;
+        quiet();
+        return true;
+    }
+    private void quiet() { if (stroke != null) minecraft.getSoundManager().stop(stroke); stroke = null; }
+    @Override public boolean mouseScrolled(double x, double y, double sx, double sy) { take(Math.clamp(brush + (int) Math.signum(sy), 0, Workbench.BRUSHES - 1)); return true; }
+
+    /** The colour of the pot itself at a point, paint or clay. */
+    private int seen(float[] at) {
+        int i = nearest(at);
+        return i >= 0 && paint[i] != 0 ? paint[i] & 0xFFFFFF : clay();
+    }
+    private int clay() { Pot p = entity.pot(); return p.firing() != null && p.firing().smoke() > .5f ? p.clay().smoke : p.clay().air; }
+    private int nearest(float[] at) {
+        int best = -1;
+        float least = Float.MAX_VALUE;
+        for (int i = 0; i < paint.length; i++) {
+            float dx = places[i * 3] - at[0], dy = places[i * 3 + 1] - at[1], dz = places[i * 3 + 2] - at[2], d = dx * dx + dy * dy + dz * dz;
+            if (d < least) { least = d; best = i; }
+        }
+        return best;
+    }
 
     @Override public void tick() {
         if (entity.isRemoved() || entity.pot() == null || minecraft.player == null || minecraft.player.isDeadOrDying()) { changed = false; onClose(); }
@@ -125,20 +179,19 @@ public final class PaintScreen extends CloseUp {
             if (old != null) PotSkin.done(old);
         }
         super.extractRenderState(g, mx, my, partial);
-        int n = colors.size() + 1, rows = (n + 1) / columns(), top = height / 2 - rows * SWATCH / 2;
-        for (int i = 0; i < n; i++) {
-            int x = 12 + i % columns() * SWATCH, y = top + i / columns() * SWATCH;
-            if (i == color) g.fill(x, y, x + SWATCH, y + SWATCH, 0xFFFFFFFF);
-            g.fill(x + 1, y + 1, x + SWATCH - 1, y + SWATCH - 1, 0xFF2A1F18);
-            if (i < colors.size()) g.fill(x + 2, y + 2, x + SWATCH - 2, y + SWATCH - 2, 0xFF000000 | colors.get(i));
-            else for (int k = 3; k < SWATCH - 3; k++) { g.fill(x + k, y + k, x + k + 1, y + k + 1, 0xFFE0D6C4); g.fill(x + SWATCH - 1 - k, y + k, x + SWATCH - k, y + k + 1, 0xFFE0D6C4); }
-        }
-        for (int i = 1; i <= 6; i++) g.fill(12 + i * 4, top + rows * SWATCH + 10 - i / 2, 15 + i * 4, top + rows * SWATCH + 10 + (i + 1) / 2, i <= brush ? 0xFFFFFFFF : 0x60FFFFFF);
-        if (!changed) g.centeredText(font, Component.translatable(colors.isEmpty() ? "gui.elysium_pottery.no_paint" : "gui.elysium_pottery.paint_hint"), width / 2, height - 24, 0xFFFFFFFF);
+        if (!changed) g.centeredText(font, Component.translatable("gui.elysium_pottery.paint_hint"), width / 2, 12, 0xFFFFFFFF);
+        int rgb = palette.rgb();
+        bench.draw(g, brush, rgb, clay(), mouseX, mouseY);
+        palette.draw(g, mx, my, partial);
+        if (palette.picking()) Workbench.dropper(g, mouseX, mouseY);
+        else if (!palette.carrying()) Workbench.hand(g, brush, rgb, mouseX, mouseY);
     }
 
     @Override public void removed() {
         super.removed();
+        cursor(true);
+        quiet();
+        palette.putAway();
         if (changed && !entity.isRemoved() && entity.pot() != null) {                              // someone else may have painted on it meanwhile
             int[] now = entity.pot().paint();
             if (now.length == paint.length) for (int i = 0; i < paint.length; i++) if (paint[i] == before[i]) paint[i] = now[i];

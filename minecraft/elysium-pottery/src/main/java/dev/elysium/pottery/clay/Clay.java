@@ -8,7 +8,7 @@ public enum Clay {
     WHITE(0xD8D5CD, 0xE9E2D3, 0xD9D8D2, .1f, 0f),
     SPECKLED(0xBDB3A2, 0xD3B78F, 0xAE9A80, 2f, .75f);
 
-    final int raw, air, smoke;
+    public final int raw, air, smoke;
     /** Iron that gets into the glaze from below, and how many dark specks show. */
     final float iron, specks;
 
