@@ -8,6 +8,7 @@ name ("Canyon Country raven"), a coat and a Field Guide page that no other regio
 | `species/*.yaml` | real species, one entry each: the creature that stands for it and its coat (`species/README.md`) |
 | `regions/<ecoregion>.yaml` | who lives there, how common each is among those that share a creature, and its text; the region's light and dust (`cast`) |
 | `skins.yaml`, `make_skins.py` | older hand-painted looks with a saved id; `make_skins.py NATURALIST_JAR MINECRAFT_CLIENT_JAR` paints `textures/` |
+| `birds.yaml`, `arrivals.py` | when each bird is in each of its regions; `arrivals.py BIRD ...` prints the dates worked out |
 | `build.py` | checks all of it and writes `../overrides/mods/elysium_fauna.jar` |
 | `tools/check.py` | fails when a region has a gap, or two of its animals look the same; `--written` passes over regions nobody wrote |
 | `tools/sheet.sh` | paints a region's textures, plain and ours side by side, without the game |
@@ -23,10 +24,25 @@ creature or its region once released. The guide carries older records over to th
 
 Sea animals have no regional forms. Regions outside North America aren't written.
 
+## Migration
+
+`birds.yaml` says for every bird whether it lives in a region all year, comes for the summer or the winter, or passes through twice,
+with real dates by region or by latitude. `build.py` stops if a bird or one of its regions is missing there. In the game:
+
+- `Calendar` gives the share of a species that is there today. It changes over three weeks, and each year a species is up to six
+  days early or late. Spawning draws by it, and when most birds of a region are away fewer come in all (`ElysiumFauna.comes`).
+- `Migration` lets birds that are in the world already go when their time is up: they rise and fly off, or are gone when nobody
+  looks. Birds that are named, tamed, led or fed stay, and so do birds under a roof.
+- While species are on the move, flocks of them pass overhead by day, south in autumn and north in spring (`Passage`, one entity
+  that every player's game draws the birds of). Seen through a spyglass they count for the Field Guide. `/migration` sends one.
+- The Field Guide has the dates in words (`Locals.when`).
+
+`experiments/playable/run.py` with `-Dearthtest.birds=NAME,x,z` plays a year of it (`BirdTest`).
+
 ## Add an animal
 
-Add its species if it is new, and its line to the region's file with a text that could only be about this region. Run
-`tools/check.py --written`, then `build.py`.
+Add its species if it is new, and its line to the region's file with a text that could only be about this region. A bird
+also needs its dates in `birds.yaml`. Run `tools/check.py --written`, then `build.py`.
 
 ## Hand-painted looks (`skins.yaml`)
 

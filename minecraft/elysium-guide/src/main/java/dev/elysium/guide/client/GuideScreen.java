@@ -3,6 +3,7 @@ package dev.elysium.guide.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.elysium.guide.ElysiumGuide;
 import dev.elysium.guide.Guide;
+import dev.elysium.guide.Locals;
 import dev.elysium.guide.Progress;
 import dev.elysium.guide.Study;
 import net.minecraft.ChatFormatting;
@@ -442,6 +443,8 @@ final class GuideScreen extends Screen {
         var bio = Component.literal(study.bio(s.text(), p.parts(s.id())));
         if (!study.hint().isEmpty())
             bio.append(Component.literal(" " + study.hint()).withStyle(st -> st.withItalic(true).withColor(SOFT & 0xffffff)));
+        String when = Locals.when(s.id());
+        if (!when.isEmpty()) bio.append(Component.literal(" " + when).withStyle(st -> st.withColor(SOFT & 0xffffff)));
         // The words come first: the photograph takes what they leave, and only where that is too little are they set smaller.
         int from = y + 25, room = bottom() - from - 10, most = Math.min(128, text - 40);
         int size = Math.min(most, room - font.split(bio, text).size() * 9);

@@ -2,7 +2,6 @@ package dev.elysium.fauna;
 
 import com.mojang.serialization.Codec;
 import dev.elysium.atlas.flora.Ground;
-import dev.elysium.guide.Almanac;
 import dev.elysium.guide.Regions;
 import dev.elysium.guide.Spyglass;
 import net.fabricmc.api.ModInitializer;
@@ -11,15 +10,20 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
@@ -54,13 +58,26 @@ public final class ElysiumFauna implements ModInitializer {
     public static final Logger LOG = LoggerFactory.getLogger("elysium_fauna");
     /** The form an animal was given, kept with it and known to every player near it. */
     public static AttachmentType<String> FORM;
+    /** Birds on migration. */
+    public static EntityType<Passage> PASSAGE;
 
     @Override
     public void onInitialize() {
         Forms.load();
         FORM = AttachmentRegistry.create(Identifier.fromNamespaceAndPath("elysium_fauna", "form"),
                 b -> b.persistent(Codec.STRING).syncWith(ByteBufCodecs.STRING_UTF8, AttachmentSyncPredicate.all()));
+        var key = ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("elysium_fauna", "passage"));
+        PASSAGE = Registry.register(BuiltInRegistries.ENTITY_TYPE, key, EntityType.Builder.<Passage>of(Passage::new, MobCategory.MISC).sized(14, 5).eyeHeight(2)
+                .clientTrackingRange(16).updateInterval(4).fireImmune().noSave().build(key));
         ServerEntityEvents.ENTITY_LOAD.register(ElysiumFauna::settle);
+        Migration.set();                                                    // after settle: it asks for the form
+        CommandRegistrationCallback.EVENT.register((dispatcher, ctx, env) -> dispatcher.register(Commands.literal("migration")
+                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(c -> {
+                    Passage flock = Migration.pass(c.getSource().getLevel(), c.getSource().getPosition(), region(c.getSource().getLevel(), c.getSource().getPosition().x, c.getSource().getPosition().z));
+                    if (flock == null) c.getSource().sendFailure(Component.literal("No birds are on the move here today, or some are overhead already"));
+                    else c.getSource().sendSuccess(() -> Component.literal(flock.birds() + " " + form(flock)), true);
+                    return flock == null ? 0 : flock.birds();
+                })));
         Spyglass.forms(ElysiumFauna::form);
         if (FabricLoader.getInstance().isModLoaded("elysium_seasonal_spawns")) HerdRule.set();
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
@@ -70,12 +87,11 @@ public final class ElysiumFauna implements ModInitializer {
         });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             if (server.getTickCount() % 40 != 1) return;
-            int term = Almanac.term(server.overworld());
-            if (term == Calendar.now) return;
-            Calendar.now = term;
+            if (!Calendar.turn(server.overworld())) return;
             LISTS.clear();
+            Migration.turn(server.overworld());
         });
-        ServerLifecycleEvents.SERVER_STOPPED.register(server -> { LISTS.clear(); all = null; Calendar.now = -1; });
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> { LISTS.clear(); PEAKS.clear(); all = null; Calendar.forget(); Migration.clear(); });
     }
 
     private static void settle(Entity e, ServerLevel level) {
@@ -109,7 +125,7 @@ public final class ElysiumFauna implements ModInitializer {
     private static boolean told;
 
     /** The region of a place, or 0 when its land hasn't arrived yet: the animal is then given its form when it loads again. */
-    private static int region(ServerLevel level, double x, double z) {
+    static int region(ServerLevel level, double x, double z) {
         try {
             return Regions.at(level, x, z);
         } catch (RuntimeException e) {
@@ -139,7 +155,29 @@ public final class ElysiumFauna implements ModInitializer {
         int region = region(level, pos.getX(), pos.getZ());
         if (!Forms.written(region)) return list;
         Spot spot = water(biome) ? Spot.WATER : shore(level, pos) ? Spot.SHORE : Spot.LAND;
-        return LISTS.computeIfAbsent(new Key(region, category, spot, biome, list), k -> list(level.getServer(), k));
+        return LISTS.computeIfAbsent(new Key(region, category, spot, biome, list), k -> list(level.getServer(), k, Calendar.now));
+    }
+
+    /** What a list amounts to in the best part of the year, without the herds. */
+    private static final Map<Key, Double> PEAKS = new ConcurrentHashMap<>();
+    private static final int[] TERMS = {1, 5, 9, 13, 17, 21};
+
+    /**
+     * Whether an animal drawn here is to come after all. When most birds of a region have left, the few that stay would else be drawn
+     * in their place, and a winter in the far north would be as full of birds as its summer, all of them ravens.
+     */
+    public static boolean comes(ServerLevel level, MobCategory category, BlockPos pos, SpawnerData drawn) {
+        if (category != MobCategory.CREATURE || Calendar.now < 0 || level.dimension() != Level.OVERWORLD || herds(drawn.type())) return true;
+        int region = region(level, pos.getX(), pos.getZ());
+        if (!Forms.written(region)) return true;
+        Holder<Biome> biome = level.getBiome(pos);
+        Key k = new Key(region, category, water(biome) ? Spot.WATER : shore(level, pos) ? Spot.SHORE : Spot.LAND, biome, biome.value().getMobSettings().getMobs(category));
+        double peak = PEAKS.computeIfAbsent(k, x -> java.util.Arrays.stream(TERMS).mapToDouble(t -> single(list(level.getServer(), x, t))).max().orElse(0));
+        return peak <= 0 || level.getRandom().nextDouble() * peak < single(here(level, category, pos, biome, k.list));
+    }
+
+    private static double single(WeightedList<SpawnerData> list) {
+        return list.unwrap().stream().filter(w -> !herds(w.value().type())).mapToDouble(Weighted::weight).sum();
     }
 
     private static boolean water(Holder<Biome> biome) {
@@ -174,18 +212,18 @@ public final class ElysiumFauna implements ModInitializer {
         return herds(type) && habitats.of.getOrDefault(k.region, Set.of()).stream().noneMatch(h -> habitats.alike.getOrDefault(h, Set.of()).contains(type));
     }
 
-    private static WeightedList<SpawnerData> list(MinecraftServer server, Key k) {
+    private static WeightedList<SpawnerData> list(MinecraftServer server, Key k, int term) {
         Map<String, List<Forms.Form>> forms = Forms.of(k.region);
         Habitats habitats = habitats(server);
         Map<EntityType<?>, SpawnerData> who = new LinkedHashMap<>();
         Map<EntityType<?>, Double> weight = new HashMap<>();
-        for (Weighted<SpawnerData> w : k.list.unwrap()) if (present(forms.get(id(w.value().type()))) > 0) {
+        for (Weighted<SpawnerData> w : k.list.unwrap()) if (present(forms.get(id(w.value().type())), term) > 0) {
             who.putIfAbsent(w.value().type(), w.value());
-            weight.merge(w.value().type(), (double) w.weight(), Double::sum);
+            weight.merge(w.value().type(), w.weight() * Math.min(1, present(forms.get(id(w.value().type())), term)), Double::sum);    // the last few of a kind are rarer
         }
         for (String id : new TreeSet<>(forms.keySet())) {
             EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.parse(id)).orElse(null);
-            if (type != null && type.getCategory() == k.category && present(forms.get(id)) > 0 && fits(habitats, type, k))
+            if (type != null && type.getCategory() == k.category && present(forms.get(id), term) > 0 && fits(habitats, type, k))
                 who.putIfAbsent(type, habitats.groups.getOrDefault(type, new SpawnerData(type, 1, 2)));
         }
         // Herds are drawn apart from the rest.
@@ -193,15 +231,15 @@ public final class ElysiumFauna implements ModInitializer {
         for (boolean herd : new boolean[]{true, false}) {
             List<EntityType<?>> all = who.keySet().stream().filter(t -> herds(t) == herd).toList();
             double[] w = Forms.floor(all.stream().mapToDouble(t -> weight.getOrDefault(t, 0.0)).toArray(),
-                    all.stream().mapToDouble(t -> present(forms.get(id(t)))).toArray());
+                    all.stream().mapToDouble(t -> present(forms.get(id(t)), term)).toArray());
             for (int i = 0; i < w.length; i++) out.add(who.get(all.get(i)), (int) Math.ceil(w[i]));
         }
         return out.build();
     }
 
     /** How many species of a creature are in the region at this time of year. */
-    private static double present(List<Forms.Form> forms) {
-        return forms == null ? 0 : forms.stream().mapToDouble(f -> Calendar.here(f, Calendar.now)).sum();
+    private static double present(List<Forms.Form> forms, int term) {
+        return forms == null ? 0 : forms.stream().mapToDouble(f -> Calendar.here(f, term)).sum();
     }
 
     /**
@@ -246,7 +284,7 @@ public final class ElysiumFauna implements ModInitializer {
     static WeightedList<SpawnerData> herds(ServerLevel level, int x, int z, Holder<Biome> biome, WeightedList<SpawnerData> list) {
         int region = region(level, x, z);
         if (!Forms.written(region)) return list;
-        return LISTS.computeIfAbsent(new Key(region, MobCategory.CREATURE, water(biome) ? Spot.WATER : Spot.LAND, biome, list), k -> list(level.getServer(), k));
+        return LISTS.computeIfAbsent(new Key(region, MobCategory.CREATURE, water(biome) ? Spot.WATER : Spot.LAND, biome, list), k -> list(level.getServer(), k, Calendar.now));
     }
 
     /**
@@ -265,7 +303,7 @@ public final class ElysiumFauna implements ModInitializer {
             Set<String> can = new HashSet<>(Forms.SCENE);
             for (MobCategory c : MobCategory.values()) if (Spawns.ANIMALS.contains(c.getName())) for (Spot spot : Spot.values())
                 for (Holder<Biome> b : spot == Spot.WATER ? rivers : land.getOrDefault(region, List.of()))
-                    for (Weighted<SpawnerData> w : list(server, new Key(region, c, spot, b, b.value().getMobSettings().getMobs(c))).unwrap())
+                    for (Weighted<SpawnerData> w : list(server, new Key(region, c, spot, b, b.value().getMobSettings().getMobs(c)), Calendar.now).unwrap())
                         if (season.applyAsDouble(b, w.value().type()) > 0) can.add(id(w.value().type()));
             Set<String> missing = new TreeSet<>(), found = new HashSet<>();
             for (var e : Forms.of(region).entrySet()) for (Forms.Form f : e.getValue()) (can.contains(e.getKey()) && Calendar.ever(f) ? found : missing).add(f.id());

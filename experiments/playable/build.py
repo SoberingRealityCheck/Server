@@ -57,4 +57,4 @@ earth = jar("elysium_earth", (here / "src/main/java").rglob("*.java"), here / "s
             [engine, land, atlas, ecliptic, here.parents[1] / "minecraft/overrides/mods/elysium_timber.jar"])  # OldLogs talks to it
 jar("earthtest", (here / "test/src/main/java").rglob("*.java"), here / "test/src/main/resources",
     [engine, land, atlas, earth, ecliptic, here.parents[1] / "minecraft/overrides/mods/elysium_map.jar", here.parents[1] / "minecraft/overrides/mods/elysium_timber.jar",
-     *(here.parents[1] / "minecraft/overrides/mods" / m for m in ("elysium-seasonal-spawns.jar", "elysium_fauna.jar"))])  # MapTest, TimberTest and WildTest check these
+     *(here.parents[1] / "minecraft/overrides/mods" / m for m in ("elysium-seasonal-spawns.jar", "elysium_fauna.jar", "elysium_guide.jar"))])  # MapTest, TimberTest, WildTest and BirdTest check these

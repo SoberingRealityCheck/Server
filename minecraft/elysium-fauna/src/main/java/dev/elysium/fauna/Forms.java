@@ -73,6 +73,7 @@ public final class Forms {
                         f.get("weight").getAsInt(), COATS.get(species), cast, f.has("dusty") ? f.get("dusty").getAsFloat() : 1);
                 for (JsonElement entity : f.getAsJsonArray("entities")) here.computeIfAbsent(entity.getAsString(), k -> new ArrayList<>()).add(form);
                 BY_ID.put(form.id(), form);
+                Calendar.read(form.id(), f);
             }
             BY_REGION.put(region, here);
             CASTS.put(region, cast);

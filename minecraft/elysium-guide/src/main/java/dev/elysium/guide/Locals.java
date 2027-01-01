@@ -25,8 +25,8 @@ import java.util.Set;
  * general one and a line about the region: its id is elysium_fauna:stray/(namespace)/(path)/(ecoregion).
  */
 public final class Locals {
-    /** One animal of a region. like is the id of the skin it goes with, whose study it shares, or "". */
-    record Local(Guide.Species page, List<String> entities, String like, int weight) {}
+    /** One animal of a region. like is the id of the skin it goes with, whose study it shares, or "". when: the time of year it is there, in words, or "". */
+    record Local(Guide.Species page, List<String> entities, String like, int weight, String when) {}
 
     private record Region(String place, String stray, String drawn, List<Local> animals) {}
 
@@ -52,7 +52,7 @@ public final class Locals {
                     f.getAsJsonArray("entities").forEach(x -> entities.add(x.getAsString()));
                     Local l = new Local(new Guide.Species(f.get("id").getAsString(), f.get("name").getAsString(), f.get("latin").getAsString(),
                             f.get("text").getAsString(), entities.getFirst(), Set.of(), Set.of(), Set.of(), 0), List.copyOf(entities),
-                            f.has("like") ? "elysium_fauna:" + f.get("like").getAsString() : "", f.get("weight").getAsInt());
+                            f.has("like") ? "elysium_fauna:" + f.get("like").getAsString() : "", f.get("weight").getAsInt(), f.has("when") ? f.get("when").getAsString() : "");
                     animals.add(l);
                     BY_ID.put(l.page().id(), l);
                 }
@@ -83,6 +83,12 @@ public final class Locals {
         String name = plain.name().substring(0, 1).toLowerCase(java.util.Locale.ROOT) + plain.name().substring(1);
         return new Guide.Species(id, r.place + " " + name, plain.latin(), (plain.text() + " " + (drawn(entity) ? r.drawn : r.stray)).strip(),
                 entity, Set.of(), Set.of(), Set.of(), 0);
+    }
+
+    /** When in the year an animal is in its region, in a sentence or two, or "" for one that stays. */
+    public static String when(String id) {
+        Local l = BY_ID.get(id);
+        return l == null ? "" : l.when();
     }
 
     /** What an id was before it had a region: the skin or creature whose study and habits it shares. */
