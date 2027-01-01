@@ -80,6 +80,7 @@ only decides when an entry appears; it can be earned at any time. `build.py` sto
 ## Notes
 
 - Keys in `HIDDEN` stay off the tab until earned (Olympian). Perch is a child of the warp station entry so that it appears only after the ruined city is found: the game shows an entry once one of the two above it is done.
+- The game shuffles the branches from top to bottom at every server start. Only the order inside a chain is ours.
 - The Alps and Japan are written but listed in `UNREACHABLE`, so they are not loaded on the North America map.
 - Matcha Flavoured removes the vanilla advancement tabs, so nothing here can use a vanilla parent.
 - An advancement that needs a mod carries a load condition for it and for its ancestors' mods. Tag entries are all optional. Dropping a mod removes its advancements and leaves the rest, except `elysium_map` and `elysium_guide`: the whole tab hangs from their entries.
