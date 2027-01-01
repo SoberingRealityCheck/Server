@@ -12,9 +12,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class ServerLevelHooksMixin {
     /** After the chunks and entities are written, as NeoForge's LevelEvent.Save. */
     @Inject(method = "save", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/entity/PersistentEntitySectionManager;autoSave()V", shift = At.Shift.AFTER))
-    private void chunks3$savedAuto(CallbackInfo info) { CubicEvents.save((ServerLevel) (Object) this); }
+    private void chunks3$savedAuto(CallbackInfo info) { CubicEvents.save((ServerLevel) (Object) this, false); }
 
     @Inject(method = "save", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/entity/PersistentEntitySectionManager;saveAll()V", shift = At.Shift.AFTER))
-    private void chunks3$savedAll(CallbackInfo info) { CubicEvents.save((ServerLevel) (Object) this); }
+    private void chunks3$savedAll(CallbackInfo info) { CubicEvents.save((ServerLevel) (Object) this, true); }
 
 }

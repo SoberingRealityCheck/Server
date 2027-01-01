@@ -54,7 +54,7 @@ public final class OldLogs {
                         look(server, level, world, gen);
                         // What was read last only counts as idle after a minute.
                         try { Thread.sleep(65_000); } catch (InterruptedException stop) { return; }
-                        if (!stopping) server.execute(world::save);
+                        if (!stopping) server.execute(() -> world.save(false));
                     }, "Old logs");
                 }
             }
@@ -89,7 +89,7 @@ public final class OldLogs {
             for (int at = next.getAndIncrement(); at < columns.size() && !stopping; at = next.getAndIncrement()) {
                 var column = columns.get(at);
                 // Saved regions read here stay in memory until a save lets go of the idle ones, and with nobody online nothing else does.
-                if (at > 0 && at % 1024 == 0) server.execute(world::save);
+                if (at > 0 && at % 1024 == 0) server.execute(() -> world.save(false));
                 try {
                     for (int y : world.savedIn(column.x(), column.z())) {
                         LevelChunkSection saved = world.played(column.x(), y, column.z());

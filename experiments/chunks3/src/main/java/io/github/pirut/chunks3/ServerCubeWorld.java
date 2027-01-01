@@ -335,6 +335,9 @@ public final class ServerCubeWorld extends CubeWorld {
         return saved != null ? codec.read(saved).section() : generator.generate(x, y, z);
     }
 
+    /** Server thread. Whether land near players is still being made, so that other traffic to them can wait. */
+    public boolean landWaiting() { return !pending.isEmpty(); }
+
     /** Any thread; for checks. The land players have been to. */
     public Explored explored() { return explored; }
 
@@ -1323,10 +1326,17 @@ public final class ServerCubeWorld extends CubeWorld {
         catch (IOException failure) { Cubic.LOGGER.error("Could not write cube regions", failure); }
     }
 
-    public void save() {
+    /**
+     * Hands every change over to be written, and with {@code wait} stays until it is on disk. Waiting stood the whole
+     * game still for seconds at each timed save, and riders were thrown back to where they had been before it.
+     */
+    public void save(boolean wait) {
         for (Cube cube : cubes.values()) store(cube);
-        flushExplored(true);
-        flushStorage();
+        // The notes go first: ground saved without one would not be kept to.
+        if (wait) {
+            flushExplored(true);
+            flushStorage();
+        } else storage.flushAfter(() -> flushExplored(true));
         far.flush();
     }
 

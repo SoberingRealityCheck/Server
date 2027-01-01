@@ -42,8 +42,9 @@ public final class CubicEvents {
         });
     }
 
-    public static void save(LevelAccessor levelAccessor) {
-        if (levelAccessor instanceof ServerLevel level && CubicLevel.of(level) instanceof ServerCubeWorld cubes) cubes.save();
+    /** {@code wait} until everything is on disk, as for "save-all flush"; otherwise it is written in the background. */
+    public static void save(LevelAccessor levelAccessor, boolean wait) {
+        if (levelAccessor instanceof ServerLevel level && CubicLevel.of(level) instanceof ServerCubeWorld cubes) cubes.save(wait);
     }
 
     public static void unload(LevelAccessor levelAccessor) {
