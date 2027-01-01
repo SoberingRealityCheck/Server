@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.state.BlockState;
 /** Odd bodies for the solver, each facing south with its soles on y = at.y. Every builder gives back its connector. */
 public final class Zoo {
     static final List<String> ALL = List.of("hopper", "biped", "turret", "insect", "ball", "arm");
-    private final ServerLevel w; private final BlockPos at;
+    private final ServerLevel w; private BlockPos at;
     private Zoo(ServerLevel w, BlockPos at) { this.w = w; this.at = at; }
 
     static BlockState b(String n) { return BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(n)).defaultBlockState(); }
@@ -19,7 +19,7 @@ public final class Zoo {
 
     static BlockPos build(ServerLevel w, BlockPos at, String kind, long seed) {
         Zoo z = new Zoo(w, at);
-        return switch (kind) { case "hopper" -> z.hopper(); case "biped" -> z.biped(); case "turret" -> z.turret(); case "insect" -> z.insect(); case "ball" -> z.ball(seed); default -> z.arm(); };
+        return switch (kind) { case "hopper" -> z.hopper(); case "biped" -> z.biped(0); case "longbiped" -> z.biped(4); case "turret" -> z.turret(); case "insect" -> z.insect(3); case "longinsect" -> z.insect(5); case "ball" -> z.ball(seed); default -> z.arm(); };
     }
 
     private void set(int x, int y, int z, BlockState s) { w.setBlock(at.offset(x, y, z), s, 3); }
@@ -43,14 +43,18 @@ public final class Zoo {
     }
 
     /** Two legs, a round-shouldered body and two arms that hang and swing. */
-    private BlockPos biped() {
+    private BlockPos biped(int more) {
         for (int s = -2; s <= 2; s += 4) {
             foot(s, 0, 2);
-            set(s, 1, 0, LOG); set(s, 2, 0, IRON); set(s, 3, 0, JOINT); set(s, 4, 0, LOG); set(s, 5, 0, IRON); set(s, 6, 0, JOINT);
+            for (int y = 1; y <= more / 2; y++) set(s, y, 0, LOG);
+            at = at.above(more / 2); set(s, 1, 0, LOG); set(s, 2, 0, IRON); set(s, 3, 0, JOINT); for (int y = 4; y < 4 + more / 2; y++) set(s, y, 0, LOG);
+            at = at.above(more / 2); set(s, 4, 0, LOG); set(s, 5, 0, IRON); set(s, 6, 0, JOINT);
             int a = s * 2, shoulder = 9;
             set(s / 2 * 3, shoulder, 0, PLATE);
             set(a, shoulder, 0, JOINT); set(a, shoulder - 1, 0, LOG); set(a, shoulder - 2, 0, IRON); set(a, shoulder - 3, 0, JOINT); set(a, shoulder - 4, 0, LOG); set(a, shoulder - 5, 0, DARK);
+            at = at.below(more / 2 * 2);
         }
+        at = at.above(more / 2 * 2);
         for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) { set(x, 6, z, PLANK); set(x, 7, z, HULL); }
         for (int x = -2; x <= 2; x++) for (int z = -1; z <= 1; z++) if (Math.abs(x) < 2 || z == 0) set(x, 8, z, HULL);
         for (int x = -2; x <= 2; x++) set(x, 9, 0, HULL);
@@ -79,14 +83,14 @@ public final class Zoo {
     }
 
     /** Six legs that go out and up to a high knee, then down. */
-    private BlockPos insect() {
-        for (int z = -5; z <= 4; z++) { double r = z < -1 ? 2.2 - Math.abs(z + 3) * 0.5 : 1.3; for (int x = -2; x <= 2; x++) if (Math.abs(x) <= r) { set(x, 3, z, z < -1 ? PLATE : HULL); if (Math.abs(x) <= r - 0.7) set(x, 4, z, z < -1 ? HULL : PLATE); } }
+    private BlockPos insect(int apart) {
+        for (int z = -2 - apart; z <= 1 + apart; z++) { double r = z < -1 ? 2.2 - Math.abs(z + apart) * 0.5 : 1.3; for (int x = -2; x <= 2; x++) if (Math.abs(x) <= r) { set(x, 3, z, z < -1 ? PLATE : HULL); if (Math.abs(x) <= r - 0.7) set(x, 4, z, z < -1 ? HULL : PLATE); } }
         for (int s = -1; s <= 1; s += 2) for (int i = -1; i <= 1; i++) {
-            int z = i * 3;
+            int z = i * apart;
             BlockState bar = IRON;
-            if (Math.abs(z) == 3) set(s, 3, z, HULL);
-            if (z == -3) { set(s * 2, 3, z, PLATE); }
-            int x0 = z == -3 ? 3 : 2;
+            if (Math.abs(z) == apart) set(s, 3, z, HULL);
+            if (z == -apart) { set(s * 2, 3, z, PLATE); }
+            int x0 = z == -apart ? 3 : 2;
             set(s * x0, 3, z, JOINT);
             set(s * (x0 + 1), 3, z, bar); set(s * (x0 + 1), 4, z, LOG); set(s * (x0 + 1), 5, z, LOG); set(s * (x0 + 2), 5, z, bar);
             set(s * (x0 + 3), 5, z, JOINT);

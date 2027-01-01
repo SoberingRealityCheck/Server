@@ -29,10 +29,11 @@ Every part has its scene in Create's Ponder (hover it and hold the Ponder key), 
 `Blueprint` finds the parts, `ConnectorEntity` joints them, `Gait` walks, `Limb` bends a leg. `Gait.steer` drives from code.
 The body is pushed only as far as the feet that carry it could push it without tipping, plus 30% that no footing gives, so it stays up: with the weight behind
 a foot it slows, past it it runs on. Before a leg lifts, the weight goes over the others; it rises over a standing leg and dips when a foot lands.
+A foot never lands further ahead than the body can roll over at the speed it really has (speed times the square root of height over gravity); further is a brake.
 Legs take turns in 1, 2 or 3 groups. One leg hops. No legs: an arm with an elbow reaches out, grips and drags the body. A walker on its side for a second is raised again.
 `Rig` is the puppet of the Ponder scenes: it reads the build on the stage with `Blueprint` and bends its legs with `Limb`, but without physics.
 The scenes and their words are in `client/ponder`; they load only when Create is there.
-A foot that finds no land in reach on a steep way down goes as far as there is footing. The more legs, the harder the body is held level.
+A foot that finds no land in reach on a steep way down goes as far as there is footing, up to 0.8 of a leg length lower. The more legs, the harder the body is held level.
 
 ## Building and testing
 `build.sh` writes `../create-mods/elysium_walkers.jar` (it needs Sable, so it ships only with Create). `tools/gen_assets.py` draws the art and writes the recipes.
@@ -42,6 +43,7 @@ It compiles against Create Fly too (`CREATE`), for the Ponder scenes. `tools/gen
 - `test/run.py JAR SABLE_JAR`: flat, hills, stairs, cliff, rough land, falls, redstone lines. `SAVE=1` restarts in mid-stride.
 - `TEST=Hands test/run.py ...`: limbs by hand, poses, parking; `SAVE=1` restarts while parked with the arm posed.
 - `TEST=Weight`: rise, sway, starts, stops and foot slide in numbers. `TEST=Menagerie`: the odd bodies of `Zoo.java` (hopper, arms, turret, insect, random balls of legs, one arm).
+- `TEST=Pace`: every body in every gear, walking and sprinting; a higher gear or a sprint must never be slower. `TRIAL=-Dpace.only=longbiped`: 12-block legs close together, which still tilts past 45 degrees in the top gears.
 - `test/film.py OUT JAR SABLE_JAR`: a player drives one in the real client. `FILM=-Dfilm.remote=true`: the remote, limb keys, and leaving the seat.
   `FILM=-Dfilm.stand=true`: a player standing on a walking mech keeps their own legs still (needs the Sable of 31 December or later).
   `FILM=-Dfilm.bot=insect` films one body of the zoo from the side, one picture a tick.

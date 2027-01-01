@@ -109,6 +109,9 @@ public final class Gait {
         return all + String.format(" low=%.2f,%.2f f=%.1f sway=%.2f", lowPitch, lowRoll, forward, sway);
     }
 
+    /** How long its legs are, in blocks; steps, speed and the height it can climb all go by this. */
+    public double size() { return size; }
+
     /** Drives it from code, such as a mob's brain: holds for ten ticks unless repeated. A pilot aboard has the last word. */
     public void steer(Drive order) {
         orders = order;
@@ -249,6 +252,9 @@ public final class Gait {
         double behind = fast < 0.5 ? 0 : Math.min(0, stray.dot(go) / fast);
         if (behind < 0) stray.fma(-0.8 * behind / fast, go);
         if (stray.length() > 0.5 * size / fall) stray.normalize(0.5 * size / fall);
+        // A body rolls over its foot like a pole over its end: a foot further ahead than its real speed carries it over is a brake.
+        double real = fast < 0.1 ? 0 : Math.max(0.3 * fast, (speed.x * go.x + speed.z * go.z) / fast);
+        double roll = fast < 0.1 ? 1 : Math.min(1, fall * real / (beat * HALF * fast));
         boolean stepping = false;
         for (Limb l : legs) stepping |= l.swinging;
         // Legs of one turn leave together; nobody else may until they are down and have taken the weight.
@@ -259,12 +265,19 @@ public final class Gait {
         double under = 0;
         // One leg that has fallen behind takes its whole turn along, and goes before its turn if it is stretched to its end.
         if (!busy) {
+            // Behind is against the way it is told to go: what it is pulled to can turn round from one moment to the next.
+            Vector3d onward = told > 0.15 ? new Vector3d(head).mul(forward).fma(sideways, flank) : go;
             double most = 0;
+            int next = turnOf;
             for (Limb l : legs) if (l.planted && !l.held) {
                 double far = l.at.distance(pose.transformPosition(ConnectorEntity.middle(core).add(l.joint[0]), new Vector3d())) / (l.length + Math.abs(l.foot.y - l.end().y()));
                 Vector3d from = new Vector3d(l.foot).rotateY(yaw).add(base).sub(l.at);
-                if (far > 1.04 && far > most && from.dot(go) >= 0) { most = far; if (l.group != turnOf) { turnOf = l.group; shifting = 0; } }
+                if (far <= 1.04 || from.dot(onward) < 0) continue;
+                // With several stretched, the one that is already shifting its weight goes first, or none ever would.
+                if (l.group == turnOf) { next = turnOf; break; }
+                if (far > most) { most = far; next = l.group; }
             }
+            if (next != turnOf) { turnOf = next; shifting = 0; }
         }
         boolean due = false;
         int staying = 0;
@@ -289,7 +302,7 @@ public final class Gait {
                 l.time += dt / beat;
                 double t = Math.min(1, l.time), s = along(t);
                 // The landing spot follows the body until the foot is on its way down.
-                if (t < 0.7) aim(l, new Vector3d(home).fma(CATCH * fall + beat * (1 - t), stray), will, turning, base, beat * (1 - t) + beat * HALF, level0);
+                if (t < 0.7) aim(l, new Vector3d(home).fma(CATCH * fall + beat * (1 - t), stray), will, turning, base, beat * (1 - t) + beat * HALF * roll, level0);
                 l.at.set(l.from).lerp(l.to, s);
                 l.at.y = rise(l, t) + arc(t) * l.lift;
                 if (t >= 1) land(l);
@@ -305,11 +318,11 @@ public final class Gait {
                 }
                 if (!Double.isNaN(y) && airborne <= 0 && rising <= 0.8) { l.to.set(home.x, y, home.z); if (l.at.y - y < 0.35 * size) { l.at.set(l.to); land(l); } }
                 Vector3d drop = new Vector3d(home.x, Double.isNaN(y) ? home.y : Math.max(home.y, y), home.z);
-                l.at.lerp(drop, Math.min(1, 10 * dt));
+                if (!l.planted) l.at.lerp(drop, Math.min(1, 10 * dt)); // once it stands it stays where it stands
             } else {
                 if (l.locked) { under += l.at.y - l.foot.y; standing++; continue; }
                 l.leaving = leave && l.group == turnOf;
-                if (l.leaving && ready) lift(l, new Vector3d(home).fma(CATCH * fall + beat, stray), will, base, beat, level0);
+                if (l.leaving && ready) lift(l, new Vector3d(home).fma(CATCH * fall + beat, stray), will, base, beat * (0.5 + roll), level0);
             }
             if (l.planted) { standing++; }
             under += (l.swinging ? l.to.y : l.at.y) - l.foot.y;
@@ -551,11 +564,11 @@ public final class Gait {
         for (int i = 0; i < 5; i++) reach(pose, l);
     }
 
-    private void lift(Limb l, Vector3d home, Vector3d go, Vector3d heart, double beat, double level0) {
+    private void lift(Limb l, Vector3d home, Vector3d go, Vector3d heart, double ahead, double level0) {
         l.from.set(l.at);
         l.brief = false;
         l.lift = 0.15 * size + 0.15 + 0.2 * size * Math.max(0, stuck - 0.4);
-        if (!aim(l, home, go, turning, heart, beat * 1.5, level0)) return;
+        if (!aim(l, home, go, turning, heart, ahead, level0)) return;
         if (size > 3) level.playSound(null, l.at.x, l.at.y + 0.5 * size, l.at.z, net.minecraft.sounds.SoundEvents.PISTON_CONTRACT, SoundSource.BLOCKS, 0.25F, 0.5F);
         l.planted = false;
         l.swinging = true;
@@ -587,7 +600,7 @@ public final class Gait {
         double deep = l.swinging ? Double.NaN : top(home.x, home.z, l.at.y, l.at.y - 1.5 * size);
         for (double part = 0.8; deep < l.at.y - 0.3 * size && part > 0.2; part -= 0.2) {
             Vector3d spot = new Vector3d(l.at).lerp(home, part);
-            double y = ground(l, spot.x, spot.z, l.at.y, 0.45 * size, 0.5 * size);
+            double y = ground(l, spot.x, spot.z, l.at.y, 0.45 * size, 0.8 * size);
             if (Double.isNaN(y) || Math.hypot(spot.x - l.at.x, spot.z - l.at.z) < 0.1 * size) continue;
             l.to.set(spot.x, y, spot.z);
             return l.brief = true;
