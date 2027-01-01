@@ -8,13 +8,25 @@ import java.util.Map;
 /** The arithmetic of a coat, on pixels as 0xAARRGGBB. */
 final class Paint {
     /** Where Birds and Flocks' birds keep each part: x, y, width, height on their 64x64 sheet. */
-    private static final Map<String, int[]> BIRD = Map.of(
-            "body", new int[] {0, 0, 24, 14}, "wing", new int[] {24, 0, 24, 10}, "tail", new int[] {24, 10, 12, 8},
-            "face", new int[] {36, 12, 8, 5}, "head", new int[] {0, 16, 24, 12}, "tip", new int[] {24, 20, 16, 9},
-            "breast", new int[] {40, 24, 8, 8}, "bill", new int[] {48, 0, 8, 8}, "legs", new int[] {56, 0, 8, 8});
+    private static final Map<String, int[][]> BIRD = Map.of(
+            "body", new int[][] {{0, 0, 24, 14}}, "wing", new int[][] {{24, 0, 24, 10}}, "tail", new int[][] {{24, 10, 12, 8}},
+            "face", new int[][] {{36, 12, 8, 5}}, "head", new int[][] {{0, 16, 24, 12}}, "tip", new int[][] {{24, 20, 16, 9}},
+            "breast", new int[][] {{40, 24, 8, 8}}, "bill", new int[][] {{48, 0, 8, 8}}, "legs", new int[][] {{56, 0, 8, 8}});
+    /** The same on the 128x128 sheet of the raven that elysium-forage draws in place of theirs (its raven.json). */
+    private static final Map<String, int[][]> RAVEN = Map.of(
+            "body", new int[][] {{0, 0, 30, 15}, {22, 25, 16, 8}, {100, 25, 10, 6}},
+            "wing", new int[][] {{30, 0, 18, 13}, {78, 15, 14, 9}, {0, 15, 36, 10}},
+            "tip", new int[][] {{66, 25, 12, 7}, {92, 15, 28, 9}, {38, 34, 84, 3}, {0, 39, 18, 3}},
+            "tail", new int[][] {{68, 0, 26, 11}, {36, 15, 24, 10}, {0, 25, 20, 8}},
+            "head", new int[][] {{48, 0, 18, 10}, {60, 15, 18, 9}, {12, 34, 12, 4}, {52, 25, 14, 7}, {90, 25, 8, 6}},
+            "breast", new int[][] {{38, 25, 14, 7}},
+            "bill", new int[][] {{78, 25, 12, 5}, {24, 34, 13, 3}, {0, 34, 12, 5}},
+            "legs", new int[][] {{110, 25, 16, 6}, {18, 39, 12, 3}});
 
-    static void coat(int[] px, int w, int h, Forms.Form form, int shade) {
+    static void coat(int[] px, int w, int h, Forms.Form form, int shade, String base) {
         boolean[] done = new boolean[px.length];
+        boolean raven = base.startsWith("elysium_forage:");
+        if (raven) for (int i = 0; i < px.length; i++) done[i] = (px[i] >> 16 & 255) > (px[i] & 255) + 12;      // its brown eyes
         for (int[] s : form.coat().swaps())
             for (int i = 0; i < px.length; i++)
                 if (!done[i] && px[i] >>> 24 != 0 && far(px[i], s[0]) <= s[2]) {
@@ -22,9 +34,10 @@ final class Paint {
                     done[i] = true;
                 }
         for (Map.Entry<String, int[]> p : form.coat().paint().entrySet()) {
-            int[] r = BIRD.get(p.getKey());
-            if (r == null) ramp(px, done, p.getValue());
-            else part(px, done, w, new int[] {r[0] * w / 64, r[1] * h / 64, r[2] * w / 64, r[3] * h / 64}, p.getValue()[0]);
+            int[][] where = (raven ? RAVEN : BIRD).get(p.getKey());
+            int size = raven ? 128 : 64;
+            if (where != null) for (int[] r : where) part(px, done, w, new int[] {r[0] * w / size, r[1] * h / size, r[2] * w / size, r[3] * h / size}, p.getValue()[0]);
+            else if (!BIRD.containsKey(p.getKey())) ramp(px, done, p.getValue());
         }
         cast(px, form, shade);
     }

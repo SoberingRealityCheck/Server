@@ -48,7 +48,7 @@ public final class Sheet {
             int w = from.getWidth(), h = from.getHeight();
             BufferedImage out = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
             int[] px = from.getRGB(0, 0, w, h, null, 0, w);
-            Paint.coat(px, w, h, f, 2);
+            Paint.coat(px, w, h, f, 2, "");
             out.setRGB(0, 0, w, h, px, 0, w);
             cells.add(new Object[] {f.id().substring(14), own == null ? from : own, out});
         }

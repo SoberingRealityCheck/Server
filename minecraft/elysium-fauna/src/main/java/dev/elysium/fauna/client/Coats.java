@@ -100,7 +100,7 @@ public final class Coats {
             }
             NativeImage coat = image;
             int[] pixels = image.getPixels();
-            Paint.coat(pixels, image.getWidth(), image.getHeight(), form, worn.shade);
+            Paint.coat(pixels, image.getWidth(), image.getHeight(), form, worn.shade, source.toString());
             for (int i = 0; i < pixels.length; i++) image.setPixel(i % image.getWidth(), i / image.getWidth(), pixels[i]);
             Identifier id = Identifier.fromNamespaceAndPath("elysium_fauna", "coat/" + next++);
             Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(() -> form.id() + " " + worn.shade, coat));
