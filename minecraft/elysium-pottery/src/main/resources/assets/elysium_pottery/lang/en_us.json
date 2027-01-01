@@ -1,0 +1,11 @@
+{
+  "block.elysium_pottery.pot": "Pot",
+  "block.elysium_pottery.wheel": "Potter's Wheel",
+  "gui.elysium_pottery.throw": "Throwing",
+  "gui.elysium_pottery.again": "Start Over",
+  "gui.elysium_pottery.lift": "Lift Off",
+  "gui.elysium_pottery.handles.0": "No Handle",
+  "gui.elysium_pottery.handles.1": "One Handle",
+  "gui.elysium_pottery.handles.2": "Two Handles",
+  "gui.elysium_pottery.hint": "Drag the rim up, and the sides in or out"
+}
