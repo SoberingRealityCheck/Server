@@ -312,10 +312,44 @@ final class Underground {
     private static final List<Vein> PEAK_SILVER = List.of(new Vein(Blocks.EMERALD_ORE, Blocks.DEEPSLATE_EMERALD_ORE, 2.2, 3, Spread.UNIFORM, 0, 0, Replace.ORE, false));
     private static final int LAYER = 150, LAYER_END = 250;
 
-    /** Tries for {@link #PEAK_SILVER} in a cube with its middle at {@code y}. */
-    private double peakSilver(int x, int z, int y, int ground) {
+    /**
+     * Vanilla's upper iron and coal hang on heights over the lowest ground nearby too, so steep land has far more of them than broad
+     * summits. They stay where they are, as slopes have no other iron, and mountain tops in land nobody had been to are filled up
+     * to these tries a cube, about what a steep peak has. Over the whole map that adds some 6% iron and 9% coal.
+     */
+    private static final List<Vein> PEAK_COMMON = List.of(
+            new Vein(Blocks.COAL_ORE, Blocks.DEEPSLATE_COAL_ORE, 2.4, 17, Spread.UNIFORM, 0, 0, Replace.ORE, false),
+            new Vein(Blocks.IRON_ORE, Blocks.DEEPSLATE_IRON_ORE, 4, 9, Spread.UNIFORM, 0, 0, Replace.ORE, false));
+    /** The veins of {@link #ORE_VEINS} that count toward each of them. */
+    private static final List<List<Vein>> THERE = PEAK_COMMON.stream().map(v -> ORE_VEINS.stream().filter(o -> o.stone == v.stone && o.size == v.size).toList()).toList();
+
+    /** How much of a mountain top's veins a cube with its middle at {@code y} has, 0 to 1. */
+    private double peak(int x, int z, int y, int ground) {
         if (ground - y >= LAYER_END) return 0;
-        return PEAK_SILVER.get(0).perChunk * terrain.peak(x, z, ground) * Mth.smoothstep(Mth.clamp((LAYER_END - ground + y) / (double) (LAYER_END - LAYER), 0, 1));
+        return terrain.peak(x, z, ground) * Mth.smoothstep(Mth.clamp((LAYER_END - ground + y) / (double) (LAYER_END - LAYER), 0, 1));
+    }
+
+    /** What {@link #PEAK_COMMON} adds to a cube past what it has already. */
+    private void peakCommon(LevelChunkSection section, int cx, int cy, int cz) {
+        for (int dy = -1; dy <= 1; dy++) for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) {
+            int nx = cx + dx, ny = cy + dy, nz = cz + dz;
+            int x = (nx << 4) + 8, z = (nz << 4) + 8, ground = terrain.surfaceY(x, z);
+            if ((ny << 4) > ground + 16) continue;
+            double peak = peak(x, z, (ny << 4) + 8, ground);
+            if (peak == 0) continue;
+            int vy = vanillaY((ny << 4) + 8, floor(x, z, ground));
+            RandomSource random = random(seed ^ mix(nx, ny, nz) ^ 0x434F4D4DL);
+            for (int v = 0; v < PEAK_COMMON.size(); v++) {
+                Vein vein = PEAK_COMMON.get(v);
+                double more = peak * vein.perChunk;
+                for (Vein there : THERE.get(v)) more -= there.perChunk * share(there, vy);
+                if (more <= 0) continue;
+                int tries = (int) more;
+                if (random.nextDouble() < more - tries) tries++;
+                for (int t = 0; t < tries; t++) blob(section, cx, cy, cz, vein, random,
+                        (nx << 4) + random.nextInt(16), (ny << 4) + random.nextInt(16), (nz << 4) + random.nextInt(16));
+            }
+        }
     }
 
     /** Vanilla spreads its tries over a 384-block chunk column; this is the share falling in one 16-block layer. */
@@ -348,7 +382,7 @@ final class Underground {
                 boolean mountains = terrain.emeralds(ground);
                 RandomSource random = random(seed ^ mix(nx, ny, nz) ^ (pass == ORE_VEINS ? 0x4F5245L : pass == DEEP_SILVER ? 0x53494C564552L : pass == PEAK_SILVER ? 0x5045414BL : 0x524F434BL));
                 for (Vein vein : pass == DEEP_SILVER && mountains ? DEEP_MOUNTAIN_SILVER : pass) {
-                    double expected = pass == PEAK_SILVER ? peakSilver(x, z, (ny << 4) + 8, ground) : vein.mountains && (peaks || !mountains) ? 0 : vein.perChunk * share(vein, vy);
+                    double expected = pass == PEAK_SILVER ? vein.perChunk * peak(x, z, (ny << 4) + 8, ground) : vein.mountains && (peaks || !mountains) ? 0 : vein.perChunk * share(vein, vy);
                     int tries = (int) expected;
                     if (random.nextDouble() < expected - tries) tries++;
                     for (int t = 0; t < tries; t++) {
@@ -358,6 +392,8 @@ final class Underground {
                 }
             }
         }
+        // Last, so that it takes only what the other ores left.
+        if (!terrain.older("peak iron", (cx << 4) + 8, (cz << 4) + 8, 0)) peakCommon(section, cx, cy, cz);
     }
 
     /**

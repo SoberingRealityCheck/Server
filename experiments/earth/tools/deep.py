@@ -58,6 +58,7 @@ def run(a):
 
 
 def ore(a):
+    (a.out / "ore.txt").unlink(missing_ok=True)
     start(a, f"ore;{a.places.resolve()};{(a.out / 'ore.txt').resolve()};{a.block}", "ore")
     print((a.out / "ore.txt").read_text())
 
@@ -127,7 +128,7 @@ for q in (r, o):
 r.add_argument("--every", type=int, default=40)
 r.set_defaults(do=run)
 o.add_argument("places", type=pathlib.Path, help='lines of "name x z"')
-o.add_argument("block", help="such as emerald_ore")
+o.add_argument("block", help="such as emerald_ore, or several with commas")
 o.set_defaults(do=ore)
 c = sub.add_parser("compare")
 c.add_argument("before", type=pathlib.Path)
