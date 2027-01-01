@@ -74,7 +74,7 @@ final class Helm {
             } else if ((int) to != (int) now()) ((ThrottleLeverBlockEntity) at).setSignal(at.getBlockState().getValue(ThrottleLeverBlock.INVERTED) ? 15 - (int) to : (int) to);
             set = to;
         }
-        /** A wheel on its way: told anew before it is there, its rudder would lose the rest of that turn and point elsewhere from then on. */
+        /** A wheel on its way: it takes no new orders until it is there. */
         boolean turning() { return at instanceof SteeringWheelBlockEntity w && w.getGeneratedSpeed() != 0; }
         /** Somebody has a hand on it. */
         boolean touched() { return at instanceof SteeringWheelBlockEntity w && w.held || Math.abs(now() - set) > 0.01; }
@@ -388,7 +388,8 @@ final class Helm {
         // A clutch is on or off: half a push is a push every other time.
         double ask = push;
         if (Math.abs(push) > 1) push += owed; else owed = 0;
-        double want = lift + carry, rush = Math.clamp(speed / BREEZE, 0, 2);
+        // At a crawl a rudder hardly bites. Counted as if it did a little more, or it would swing from one side to the other all the way.
+        double want = lift + carry, rush = Math.clamp(speed / BREEZE, 0.6, 2);
         double[] at = null;
         double least = Double.MAX_VALUE;
         // From how they stand, from all of them pushing ahead and from none: two screws that only together go straight are never found one by one.

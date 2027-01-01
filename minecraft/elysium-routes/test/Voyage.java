@@ -107,6 +107,7 @@ public final class Voyage implements ModInitializer {
             t.gather(w);
             Piece p = t.pieces().isEmpty() ? null : t.pieces().getFirst();
             if (Boolean.getBoolean("trial.talk") && tick % 40 == 0) say(String.format("%-7s t=%d %s", c.name, tick / 20, p == null ? "gone" : String.format("%s to %d x=%d z=%d y=%d facing %d", p.doing(), p.next(), p.x() - c.x, p.z(), p.y() - TOP, p.turned())));
+            if (Boolean.getBoolean("trial.feel") && tick % 80 == 0) say("    " + Navigator.of(w).report());
             if (p == null) continue;
             int was = passed.getOrDefault(c, p.next());
             passed.put(c, p.next());

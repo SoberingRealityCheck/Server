@@ -1,6 +1,6 @@
-# Elysium Routes: the war table
+# Elysium Routes: the war table and the sky table
 
-Draw a route on the map in red charcoal, and a mech (`../elysium-walkers`) walks it by itself.
+Draw a route on the map in red charcoal, and a mech (`../elysium-walkers`) walks it by itself. On the sky table the route is light, every stop has a height, and an airship flies it.
 
 ## Playing
 
@@ -30,7 +30,35 @@ Orders are saved with the world. A mech on a route keeps its land loaded with no
 
 Limits: it does not push trees over, so dense forest stops it. It plans on the surface only, so it doesn't use caves, bridges under roofs or tunnels.
 
-`Route.Stop` has a height that mechs ignore. It is there for airships.
+`Route.Stop` has a height that mechs ignore.
+
+## The sky table
+
+For Create Aeronautics airships. Without that mod the table has no recipe and lists nothing.
+
+- Craft it from the Atlas, an amethyst shard, a copper ingot and five planks. The Atlas goes into it. It is one block.
+- Over it stands the land in relief, one and a half blocks wide, with the routes above it at their heights and a dart for each ship (`SkyRenderer`).
+- Using it opens the same map, dimmed. The strip along the foot shows the land and the route from the side: drag a stop up or down there, or turn the wheel over it (5 blocks a notch, 1 with Ctrl). Heights are the keel's.
+- A new stop is as high as the one before it, and at least 12 blocks over the land.
+
+### How a ship is flown
+
+It works the ship's own throttle levers and steering wheels, as a pilot would. Nothing else pushes it.
+
+| Part | What it does |
+|---|---|
+| `Helm.learn` | once per ship, 40 to 70 s on the ground: moves each lever and wheel and reads what that changes in propellers, burners and rudders. Saved (`Lessons`). Learned again when the ship is rebuilt, or a rudder no longer stands as its wheel says |
+| `Ship.fly` | height, heading and speed wanted, four times a second. Flies 8 blocks over whatever stands higher than the drawn line, and starts to climb early enough. Uses blocks where loaded, the 1:1 world's map beyond |
+| `Helm.steer` | finds the settings that come nearest to that |
+
+- Full power can lift the nose until the ship stands on its tail (screws far below the balloon). It eases off as the nose rises.
+- Clutches are on or off, so half power is a pulse.
+- A ship with a rudder turns only under way, and passes a stop it can't turn into.
+- A hand on any lever or wheel takes over; the autopilot waits 10 s after the last touch. After the last stop it hovers until somebody takes over.
+- `WheelMidTurnMixin` mends a fault of Aeronautics: a wheel saved in the middle of a turn came back out of step with its rudder, for hands as for the autopilot.
+- Needs a lever or wheel for everything it is to control. A ship that can't be both pushed and turned that way is reported as such.
+
+Limits: it climbs over things and never flies round or under them. It doesn't land, and doesn't see other ships.
 
 ## Building and testing
 
@@ -38,4 +66,6 @@ Limits: it does not push trees over, so dense forest stops it. It plans on the s
 
 - `test/run.py JAR SABLE`: eight courses on a flat server with nobody online (wall, pocket, pond, grove, a stop inside stone, a table aboard), 35 s. `SAVE=1` stops it on the way and starts it again.
 - `test/film.py OUT JAR SABLE`: the real client, drawn on with the mouse, with pictures, 2 min. `FILM=-Dfilm.aboard=true` only looks at a table aboard a mech.
-- `test/earth.sh PACK OUT`: the whole pack on the 1:1 world. The player leaves at once, then the server restarts.
+- `test/earth.sh PACK OUT`: the whole pack on the 1:1 world. The player leaves at once, then the server restarts. `MAIN=EarthVoyage` for the airship.
+- `TEST=Voyage test/run.py JAR AERONAUTICS CREATE_FLY CONFIG_API`: four airships (heights, a 55-block ridge, a rudder, a table aboard); `TRIAL=-Dtrial.only=ridge` picks one, 1 to 2 min. `SAVE=1` as above.
+- `MAIN=SkyFilm test/film.py ...`: the sky table in the real client. Its head says what it needs.
