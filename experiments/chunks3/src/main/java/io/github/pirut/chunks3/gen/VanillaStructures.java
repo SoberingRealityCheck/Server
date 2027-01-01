@@ -17,6 +17,9 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
@@ -302,11 +305,45 @@ final class VanillaStructures {
     }
 
     List<StructureStart> startsAt(int cx, int cz) {
+        // The running game never waits for this: making a start can take the thread that has the lock seconds, as when it is
+        // the first to read an old template after a restart.
+        if (level.getServer().isSameThread() && !ready(cx, cz)) return List.of();
         List<Start> found = known(() -> column(cx, cz), List.of());
         if (found.isEmpty()) return List.of();
         List<StructureStart> real = new ArrayList<>(found.size());
         for (Start start : found) real.add(real(start));
         return real;
+    }
+
+    /** Chunk columns whose starts the game asked for and that are being worked out. */
+    private final Set<Long> asked = ConcurrentHashMap.newKeySet();
+    private final ThreadPoolExecutor asking = asking();
+
+    private static ThreadPoolExecutor asking() {
+        ThreadPoolExecutor one = new ThreadPoolExecutor(1, 1, 10, TimeUnit.SECONDS, new LinkedBlockingQueue<>(), task -> {
+            Thread thread = new Thread(task, "Structure starts");
+            thread.setDaemon(true);
+            return thread;
+        });
+        one.allowCoreThreadTimeOut(true); // none is left over when the world closes
+        return one;
+    }
+
+    /** Whether the starts reaching a chunk column are known. If not, they are worked out on a thread of their own. */
+    boolean ready(int cx, int cz) {
+        long key = ChunkPos.pack(cx, cz);
+        if (columns.containsKey(key)) return true;
+        if (asked.add(key)) asking.execute(() -> {
+            try {
+                column(cx, cz);
+            } catch (RuntimeException e) {
+                // Whoever asked asks again.
+                if (!host.missingData(e)) LOGGER.warn("Cubic world: no structures worked out for chunk column {}, {}", cx, cz, e);
+            } finally {
+                asked.remove(key);
+            }
+        });
+        return false;
     }
 
     /** One structure's start in a chunk at real heights, or null. */
@@ -444,6 +481,9 @@ final class VanillaStructures {
         }
     }
 
+    /** More than eight players see around them, so that what the map goes through for each is not worked out over and over. */
+    private static final int MOST_COLUMNS = 32768;
+
     /** The starts reaching a chunk column, in a fixed order. */
     private List<Start> column(int cx, int cz) {
         long key = ChunkPos.pack(cx, cz);
@@ -471,7 +511,7 @@ final class VanillaStructures {
                 }
         }
         List<Start> made = List.copyOf(found);
-        if (columns.size() > 4096) columns.clear();
+        if (columns.size() > MOST_COLUMNS) columns.clear();
         columns.putIfAbsent(key, made);
         return made;
     }
