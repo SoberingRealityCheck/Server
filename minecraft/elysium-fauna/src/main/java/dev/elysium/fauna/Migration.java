@@ -60,7 +60,9 @@ final class Migration {
         ServerTickEvents.END_LEVEL_TICK.register(level -> {
             if (level.dimension() != Level.OVERWORLD) return;
             if (!LEAVING.isEmpty() && level.getGameTime() % 5 == 0) leave(level);
-            if (level.getGameTime() % 600 == 0) for (ServerPlayer p : level.players()) pass(p);
+            if (level.getGameTime() % 600 != 0) return;
+            level.getEntities(ElysiumFauna.PASSAGE, Passage::over).forEach(Entity::discard);      // any the world stopped around, as their players left
+            for (ServerPlayer p : level.players()) pass(p);
         });
     }
 
@@ -196,7 +198,7 @@ final class Migration {
             }
         }
         double high = top[0] + 10 + r.nextDouble() * (habit.line ? 26 : 14), share = r.nextDouble();        // squared: large flocks are the rarer ones
-        return Passage.over(level, who.form, who.kind, new Vec3(x, high, z), way, top[1] - top[0], top[2] - top[0],
+        return Passage.over(level, who.form, who.kind, new Vec3(x, high, z), near.y, way, top[1] - top[0], top[2] - top[0],
                 habit.few + (int) (share * share * (habit.many - habit.few + 1)), habit.line);
     }
 

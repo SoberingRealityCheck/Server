@@ -78,12 +78,13 @@ public final class Passage extends Entity {
     }
 
     /** A flock that will fly over a place at its height. line: one behind the other in a wedge, as geese do. */
-    static Passage over(ServerLevel level, Forms.Form form, String kind, Vec3 middle, double way, double first, double last, int count, boolean line) {
+    static Passage over(ServerLevel level, Forms.Form form, String kind, Vec3 middle, double near, double way, double first, double last, int count, boolean line) {
         Passage p = make(level, form, kind, middle, way);
         p.entityData.set(COUNT, count);
         p.entityData.set(LINE, line);
         p.entityData.set(FIRST, (float) first);
         p.entityData.set(LAST, (float) last);
+        p.near = near;
         p.follow();
         return level.addFreshEntity(p) ? p : null;
     }
@@ -143,18 +144,25 @@ public final class Passage extends Entity {
         return place().add(along * cos - across * sin, high, along * sin + across * cos);
     }
 
-    /** Keeps the entity where its birds are, but near enough to the middle that the land around it still runs. */
+    /** The height of whoever a flock was sent over. */
+    private double near;
+
+    /** Keeps the entity where its birds are, but near enough to the player, up and sideways, that the world around it still runs. */
     private void follow() {
         Vec3 from = place(), to = at(0, seconds(0)).subtract(from);
         double far = to.horizontalDistance();
-        setPos(from.add(far > 70 ? to.multiply(70 / far, 1, 70 / far) : to));
+        Vec3 at = from.add(far > 70 ? to.multiply(70 / far, 1, 70 / far) : to);
+        setPos(at.x, leaving() ? at.y : Mth.clamp(at.y, near - 60, near + 60), at.z);
     }
+
+    /** Whether the last of it is out of sight. */
+    boolean over() { return seconds(0) > (leaving() ? LEAVES : 2 * REACH / PACE + 4); }
 
     @Override
     public void tick() {
         super.tick();
         if (!(level() instanceof ServerLevel)) return;
-        if (seconds(0) > (leaving() ? LEAVES : 2 * REACH / PACE + 4)) discard();
+        if (over()) discard();
         else follow();
     }
 
