@@ -9,8 +9,9 @@
 # Dates past New Year are a winter visitor's: Nov 12 - Mar 31.
 # "toward: west" turns the way a species flies in autumn, which is south for all others, and back again in spring.
 #
-# Dates and shares come from general knowledge of each species (breeding and wintering range, usual arrival and departure for the
-# latitude). They were not looked up one by one: correct them here.
+# Dates and shares began as general knowledge of each species and were compared with the sightings of GBIF (eBird's among them) of
+# 2005 to 2025, month by month inside each region: tools/sightings.py. Lines that disagreed were corrected. A bird is reported
+# less once it stops singing, so a thin late summer there doesn't mean that it has left.
 
 # The middle latitude of every region.
 latitude: {324: 28, 325: 32, 326: 26, 327: 25, 328: 42, 329: 38, 330: 35, 331: 37, 332: 31, 333: 47, 334: 44, 335: 46, 336: 37,
@@ -51,7 +52,7 @@ stays: >-
   clarks_nutcracker clay_colored_thrush colima_pygmy_owl collared_dove collared_redstart collared_towhee common_chlorospingus
   common_ground_dove common_raven costa_rican_pygmy_owl crested_oropendola crested_owl crimson_backed_tanager
   crimson_collared_grosbeak crimson_collared_tanager crimson_fronted_parakeet cuban_crow cuban_pygmy_owl cuban_tody cuban_trogon
-  curve_billed_thrasher dwarf_jay eastern_bluebird eastern_meadowlark eastern_screech_owl eastern_turkey ferruginous_pygmy_owl
+  curve_billed_thrasher dwarf_jay eastern_bluebird eastern_screech_owl eastern_turkey ferruginous_pygmy_owl
   flame_throated_warbler florida_scrub_jay fork_tailed_flycatcher fulvous_owl fulvous_whistling_duck giant_wren
   golden_collared_manakin golden_crowned_kinglet goulds_turkey graces_warbler gray_barred_wren gray_catbird gray_thrasher
   great_black_backed_gull great_frigatebird great_gray_owl great_horned_owl great_kiskadee great_kiskadee_bird
@@ -64,7 +65,7 @@ stays: >-
   northern_spotted_owl oak_titmouse ocellated_thrasher ocellated_turkey olive_capped_warbler olive_sparrow
   olive_throated_parakeet omao orange_breasted_bunting orange_chinned_parakeet orange_fronted_parakeet orange_oriole
   osceola_turkey pacific_parakeet pacific_screech_owl pacific_wren pale_vented_pigeon palila palmchat passerinis_tanager
-  pearly_eyed_thrasher pine_grosbeak pink_headed_warbler pinyon_jay puerto_rican_bullfinch puerto_rican_owl puerto_rican_tody
+  pearly_eyed_thrasher pink_headed_warbler pinyon_jay puerto_rican_bullfinch puerto_rican_owl puerto_rican_tody
   puerto_rican_woodpecker purple_finch purple_honeycreeper purplish_backed_jay pygmy_nuthatch pyrrhuloxia red_billed_leiothrix
   red_billed_pigeon red_breasted_chat red_breasted_nuthatch red_capped_manakin red_crossbill red_crowned_parrot
   red_legged_honeycreeper red_legged_thrush red_warbler rio_grande_turkey rock_pigeon rose_bellied_bunting rough_winged_swallow
@@ -87,29 +88,36 @@ birds:
   bank_swallow: {rest: {42: Apr 28 - Aug 30, 65: May 20 - Aug 5}}
   barn_swallow:
     564: Mar 20 - May 15, Aug 25 - Oct 31, winters 0.15
-    449: Mar 20 - May 15, Aug 25 - Oct 31
+    449: Mar 20 - May 15, Aug 20 - Nov 10, winters 0.1
     rest: {32: Mar 20 - Oct 10, 40: Apr 18 - Sep 15, 49: May 1 - Sep 5, 55: May 12 - Aug 28}
-  black_swift: {rest: {36: May 28 - Sep 10, 48: May 30 - Sep 8}}
+  black_swift: {425: May 18 - Aug 28, rest: {36: May 28 - Sep 10, 48: May 30 - Sep 8}}
   caribbean_martin: {rest: Jan 20 - Sep 20}
   cave_swallow:
     391 428: Feb 25 - Oct 25, few 0.1
     437: Feb 15 - Nov 5, few 0.3
-    530 459 600: Feb 20 - Sep 15, few 0.1
+    530 459 600: Jan 20 - Sep 15, few 0.35
     rest: all year
   chimney_swift: {rest: {32: Mar 28 - Oct 18, 37: Apr 14 - Oct 5, 42: Apr 28 - Sep 15, 47: May 12 - Aug 28}}
-  cliff_swallow: {rest: {28: Mar 15 - Sep 30, 37: Apr 20 - Sep 10, 45: May 5 - Aug 22, 66: May 25 - Aug 5}}
+  cliff_swallow: {385: Mar 12 - Aug 20, rest: {28: Mar 15 - Sep 30, 37: Apr 20 - Sep 10, 45: May 5 - Aug 22, 66: May 25 - Aug 5}}
   desert_purple_martin: {rest: May 1 - Sep 20}
-  gray_breasted_martin: {541: all year, 573 617: "Jan 20 - Oct 10, few 0.2", rest: Feb 5 - Oct 1}
+  gray_breasted_martin:
+    541 617: all year
+    573: Jan 20 - Oct 10, few 0.2
+    rest: Feb 5 - Oct 1
   purple_martin: {rest: {28: Feb 5 - Aug 5, 31: Feb 18 - Aug 18, 33: Mar 5 - Aug 24, 37: Mar 28 - Aug 28, 42: Apr 18 - Aug 28, 49: May 10 - Aug 25}}
   tree_swallow:
+    347: Mar 18 - Oct 20
     581: Nov 1 - Mar 25
-    393: Sep 20 - Apr 25, few 0.3
-    rest: {40: Mar 28 - Oct 10, 47: Apr 20 - Sep 8, 54: May 8 - Aug 25, 61: May 14 - Aug 15}
+    393: Mar 15 - Nov 5, few 0.15
+    355: Apr 22 - Aug 15
+    rest: {40: Mar 24 - Sep 25, 47: Apr 14 - Aug 25, 54: Apr 30 - Aug 18, 61: May 12 - Aug 10}
   vauxs_swift:
     519 494 564 451 573 506: all year
+    351 354: Apr 24 - Sep 18
     rest: {40: Apr 30 - Sep 20, 50: May 14 - Sep 6, 56: May 20 - Aug 25}
   violet_green_swallow:
     431 556 559: all year
+    357: Mar 15 - Sep 10
     rest: {34: Mar 15 - Sep 28, 38: Apr 1 - Sep 18, 45: Apr 22 - Sep 1, 58: May 8 - Aug 18, 62: May 12 - Aug 10}
   white_throated_swift:
     1367 1396: Apr 25 - Sep 15
@@ -122,52 +130,55 @@ birds:
   band_tailed_pigeon:
     349: Apr 20 - Sep 15
     351 358: Apr 12 - Sep 22
-    352 354: Apr 15 - Sep 25
+    352: Apr 15 - Sep 25
+    354: Apr 5 - Oct 8
     364 403 357: Mar 20 - Oct 10, few 0.2
-    368: May 10 - Sep 20
+    368: Apr 22 - Sep 22
     346: Apr 10 - Oct 12
     366: Mar 25 - Nov 10, few 0.3
     359: Mar 1 - Nov 1, few 0.4
-    423: Oct 1 - Apr 10, few 0.4
     rest: all year
   mourning_dove:
-    353 438: May 1 - Oct 3
+    353 438: Apr 18 - Oct 3, few 0.1
     394: Apr 20 - Sep 20
-    362 386: Apr 24 - Sep 25
+    362: Apr 15 - Sep 25, few 0.3
+    386: Apr 24 - Sep 25
     335 338: Apr 5 - Oct 31, few 0.4
     397 396 2396: Apr 12 - Oct 10, few 0.03
     1367 1396 395 430 356: Apr 1 - Oct 15, few 0.1
     343 348: Mar 28 - Oct 25, few 0.15
     334 342 388 328: Mar 20 - Nov 5, few 0.45
+    392: Mar 10 - Oct 10, few 0.25
     rest: all year
-  white_crowned_pigeon: {552: "May 1 - Oct 10, few 0.25", 612: "Apr 20 - Oct 10, few 0.4", rest: all year}
+  white_crowned_pigeon:
+    552: Apr 5 - Nov 15, few 0.6
+    612: Apr 20 - Oct 10, few 0.4
+    rest: all year
   white_winged_dove:
     435: Apr 10 - Sep 10, few 0.05
-    426 436 324: Apr 1 - Oct 3, few 0.3
+    426 436 324: Mar 10 - Oct 5, few 0.6
     437: Mar 20 - Sep 25, few 0.3
-    391 428 384: Mar 20 - Oct 15, few 0.4
+    428 384: Mar 20 - Oct 15, few 0.4
     rest: all year
 
   # Owls
   burrowing_owl:
     389 402: Mar 25 - Oct 12, few 0.1
     396 1396 434 438 395: {42: Apr 8 - Sep 22, 48: Apr 24 - Sep 5}
-    432: Oct 10 - Mar 25, few 0.4
     rest: all year
   elf_owl: {428 436: Mar 28 - Sep 20, rest: all year}
   flammulated_owl: {326 327: all year, 346: Apr 22 - Oct 5, 362: May 14 - Sep 10, rest: May 11 - Sep 22}
-  long_eared_owl: {386: Apr 5 - Oct 20, 395: "Nov 1 - Apr 1, few 0.4"}
+  long_eared_owl: {386: Apr 5 - Nov 10, 395: "Nov 1 - Apr 1, few 0.4"}
   saw_whet_owl: {333: "Mar 20 - Nov 1, few 0.5", rest: all year}
   short_eared_owl:
     379 369 374 382: {54: May 5 - Oct 5, 62: May 18 - Sep 15}
-    397 335: Apr 10 - Oct 28, few 0.1
     343 334: Nov 8 - Apr 5, few 0.12
     392: Nov 1 - Mar 31, few 0.05
     rest: all year
 
   # Songbirds
   american_pipit: {416: May 12 - Sep 15, 421: May 28 - Sep 18}
-  american_tree_sparrow: {rest: {55: May 18 - Oct 1, 62: May 16 - Sep 20, 69: May 22 - Aug 30}}
+  american_tree_sparrow: {rest: {55: May 3 - Oct 18, 62: May 8 - Oct 5, 69: May 14 - Sep 14}}
   arctic_warbler: {rest: Jun 10 - Aug 20, toward: west}
   bicknells_thrush: {rest: May 25 - Sep 20}
   black_capped_vireo: {rest: Apr 1 - Sep 1}
@@ -175,7 +186,7 @@ birds:
   blackburnian_warbler: {rest: {42: May 8 - Sep 12, 47: May 16 - Aug 28}}
   blackpoll_warbler: {379: May 30 - Aug 30, 373: May 28 - Sep 12}
   blue_jay: {rest: "Apr 25 - Oct 1, few 0.6"}
-  bluethroat: {rest: Jun 1 - Aug 20, toward: west}
+  bluethroat: {rest: May 20 - Aug 22, toward: west}
   bobolink: {rest: {44: May 8 - Aug 25, 49: May 18 - Aug 15}}
   bohemian_waxwing: {rest: "Apr 10 - Oct 5, few 0.3"}
   brewers_sparrow: {rest: Apr 25 - Sep 5}
@@ -184,41 +195,53 @@ birds:
   cerulean_warbler: {rest: Apr 22 - Aug 15}
   chestnut_collared_longspur: {rest: Apr 12 - Sep 28}
   clay_colored_sparrow: {rest: May 10 - Sep 5}
-  common_redpoll: {rest: "Apr 20 - Oct 20, few 0.4"}
+  common_redpoll: {379: all year, rest: "Apr 20 - Oct 20, few 0.4"}
   dark_eyed_junco:
     383: Apr 22 - Sep 28
-    333 344: Apr 3 - Oct 31, few 0.12
-    335: Apr 5 - Nov 1, few 0.3
+    333: Mar 20 - May 1, Sep 28 - Dec 5, winters 0.5, summers 0.25
+    344: Mar 15 - May 1, Sep 25 - Nov 28, winters 0.3, summers 0.2
+    331: Oct 15 - Apr 20, few 0.25
     rest: all year
-  dark_eyed_junco_grove_finch: {355: Apr 12 - Oct 5, 366: "Apr 15 - Nov 1, few 0.5", rest: all year}
-  dickcissel: {rest: {28: Apr 15 - Sep 20, 38: May 1 - Sep 5, 42: May 10 - Aug 28}}
+  dark_eyed_junco_grove_finch:
+    355: Mar 20 - Oct 31, few 0.25
+    366: Apr 15 - Nov 1, few 0.5
+    rest: all year
+  dickcissel: {384: Apr 12 - Oct 5, rest: {28: Apr 15 - Sep 20, 38: May 1 - Sep 5, 42: May 10 - Aug 28}}
+  eastern_meadowlark: {392: "Feb 25 - Nov 5, few 0.2", rest: all year}
   eastern_towhee: {339: "Apr 12 - Oct 20, few 0.15", 347: "Mar 28 - Nov 1, few 0.25", rest: all year}
-  eastern_yellow_wagtail: {rest: Jun 1 - Aug 20, toward: west}
+  eastern_yellow_wagtail: {rest: May 22 - Aug 20, toward: west}
   fox_sparrow: {419: May 12 - Sep 12, 373: Apr 28 - Oct 10, rest: all year}
   golden_cheeked_warbler: {rest: Mar 10 - Jul 25}
   golden_crowned_sparrow: {rest: May 14 - Sep 18}
   grasshopper_sparrow: {rest: Apr 22 - Sep 30}
   gray_cheeked_thrush: {rest: Jun 1 - Sep 8}
   gray_crowned_rosy_finch:
-    406: all year
+    406 420: all year
     411: May 10 - Sep 10
-    405 420: Apr 27 - Sep 30
+    405: Apr 27 - Sep 30
     380: Apr 20 - Oct 1
     358: Apr 5 - Oct 31, few 0.1
-  harriss_sparrow: {413: Jun 1 - Sep 1, 390: Nov 12 - Mar 31}
-  hermit_thrush: {369: May 12 - Sep 12, 365: Apr 22 - Sep 28, 352: May 5 - Oct 1}
+  harriss_sparrow: {413: May 25 - Sep 12, 390: Nov 12 - Apr 20}
+  hermit_thrush:
+    369: May 12 - Sep 12
+    365: Apr 22 - Sep 28
+    352: May 5 - Oct 18, few 0.15
   horned_lark: {414: May 20 - Sep 10, 421: May 5 - Oct 1, rest: all year}
   indigo_bunting: {rest: {33: Apr 15 - Oct 10, 37: Apr 26 - Oct 1, 42: May 8 - Sep 18}}
-  lapland_longspur: {406: May 1 - Sep 20, rest: May 26 - Aug 28}
+  lapland_longspur: {406: Apr 22 - Oct 5, rest: May 14 - Sep 14}
   lark_bunting: {396: May 14 - Aug 28, 1396: May 10 - Sep 1, 402: Apr 28 - Sep 20}
   lazuli_bunting: {rest: May 8 - Aug 28}
-  lesser_goldfinch: {346: "Apr 5 - Oct 20, few 0.15", rest: all year}
+  lesser_goldfinch: {346: "Mar 20 - Oct 20, few 0.5", rest: all year}
   lincolns_sparrow: {rest: May 20 - Sep 8}
   mountain_bluebird: {rest: Mar 25 - Oct 5}
-  northern_wheatear: {417: May 25 - Sep 5, 415: Jun 1 - Sep 1, 410 411: May 25 - Aug 22}
+  northern_wheatear:
+    417: May 8 - Sep 15
+    415: Jun 1 - Sep 1
+    410 411: May 25 - Aug 22
   ovenbird: {376: May 15 - Aug 28, 329: Apr 22 - Sep 25}
   painted_bunting: {389: May 1 - Aug 8, 390: Apr 26 - Aug 12, 332: Apr 20 - Aug 20}
-  phainopepla: {rest: "Oct 10 - May 25, few 0.1"}
+  phainopepla: {435: "Oct 5 - May 25, few 0.35"}
+  pine_grosbeak: {345: "Oct 20 - Apr 5, few 0.1", rest: all year}
   pine_warbler: {347: "Mar 28 - Oct 25, few 0.1", rest: all year}
   prairie_warbler: {347: Apr 30 - Sep 10, rest: Apr 15 - Sep 20}
   prothonotary_warbler: {rest: Apr 2 - Aug 28}
@@ -231,13 +254,13 @@ birds:
   saltmarsh_sparrow: {rest: "Apr 25 - Oct 25, few 0.4"}
   savannah_sparrow: {369: May 12 - Sep 12, 364: "Mar 28 - Oct 5, few 0.1"}
   scarlet_tanager: {rest: May 8 - Sep 20}
-  scissor_tailed_flycatcher: {401: Mar 28 - Oct 18, 384: Mar 20 - Oct 28}
+  scissor_tailed_flycatcher: {401: Mar 28 - Oct 18, 384: Mar 20 - Nov 8}
   scotts_oriole: {433: Mar 30 - Sep 1, rest: all year}
   smiths_longspur: {rest: May 28 - Aug 25}
   snow_bunting:
     412: Apr 25 - Sep 5
     407 415 417: Apr 21 - Sep 20
-    369: Apr 5 - Oct 20, few 0.3
+    369: all year
   summer_tanager: {340: Apr 24 - Sep 20, 332: Apr 5 - Oct 5}
   swamp_sparrow: {rest: May 10 - Sep 25}
   varied_bunting: {rest: "Apr 25 - Sep 30, few 0.3"}
@@ -245,8 +268,7 @@ birds:
     371: Apr 15 - Oct 5
     420 360: Apr 4 - Oct 18, few 0.15
     361: Mar 25 - Oct 10, few 0.1
-    358: Mar 10 - Nov 1, few 0.25
-    359: Oct 15 - Apr 5
+    359: Oct 8 - Apr 12, few 0.35
     rest: all year
   western_meadowlark:
     398 434: Feb 20 - Oct 28, few 0.25
@@ -255,88 +277,112 @@ birds:
     401: Oct 25 - Mar 25
   western_tanager: {366: May 5 - Sep 15, rest: May 10 - Sep 10}
   white_crowned_sparrow: {405: May 16 - Sep 5, 421: May 26 - Sep 20, 380: May 10 - Sep 10, 364: "Mar 28 - Oct 10, few 0.35"}
-  white_throated_sparrow: {370: May 3 - Oct 1, 338: "Apr 20 - Oct 25, few 0.05", rest: Apr 25 - Oct 14}
+  white_throated_sparrow:
+    370: May 3 - Oct 1
+    338: Apr 8 - Nov 20, few 0.45
+    rest: Apr 25 - Oct 14
   wood_thrush: {342: May 5 - Sep 12, 329: Apr 22 - Sep 25}
   yellow_headed_blackbird: {376: May 1 - Aug 28, 2396: Apr 25 - Sep 5}
   yellow_rumped_warbler: {rest: May 10 - Sep 10}
-  yellow_warbler: {335: May 15 - Aug 25, 617: Aug 28 - Apr 25, 449: all year}
+  yellow_warbler: {335: May 15 - Aug 25, 617 449: all year}
 
   # Herons, storks and pelicans. In the tropics they gather where water is left in the dry months and scatter in the rains.
   american_bittern: {rest: {38: Apr 15 - Oct 25, 45: Apr 22 - Oct 10, 54: May 10 - Sep 15}}
   american_white_pelican: {376: Apr 28 - Sep 10, 367: Apr 18 - Sep 25}
   black_crowned_night_heron: {339: "Apr 5 - Oct 25, few 0.1", rest: all year}
   great_blue_heron:
-    361 348 366: Mar 20 - Nov 5, few 0.25
-    352: Apr 1 - Oct 31, few 0.1
+    361: Mar 20 - Nov 5, few 0.25
     333 344 335: Apr 6 - Oct 25
     338 343 334: Mar 25 - Nov 5, few 0.07
     328 342 388: Mar 8 - Nov 12, few 0.25
     rest: all year
-  great_egret:
-    363: Feb 28 - Nov 10, few 0.3
-    449: Oct 15 - Apr 1, few 0.5
-    rest: all year
+  great_egret: {449: "Oct 15 - Apr 1, few 0.5", rest: all year}
   green_heron:
     403: Apr 20 - Sep 25, few 0.05
     339 347 387: Apr 21 - Sep 29
     329 340: Apr 10 - Oct 7
     rest: all year
   little_blue_heron: {363: "Mar 20 - Oct 5, few 0.05", rest: all year}
-  snowy_egret: {384: "Mar 1 - Oct 31, few 0.5", rest: all year}
+  snowy_egret: {rest: all year}
   tricolored_heron: {384: "Mar 5 - Oct 31, few 0.4", rest: all year}
-  wood_stork: {rest: "Nov 10 - Jun 10, few 0.25"}
+  wood_stork: {514: all year, rest: "Nov 10 - Jun 10, few 0.25"}
   jabiru: {rest: "Nov 20 - Jun 5, few 0.25"}
-  roseate_spoonbill: {rest: "Nov 1 - Jun 5, few 0.4"}
+  roseate_spoonbill: {514: all year}
 
   # Ducks, geese and swans
   american_black_duck:
-    377 382: Apr 30 - Oct 22
-    333 344: Apr 8 - Nov 17, few 0.07
-    343 334: Mar 25 - Nov 20, few 0.35
+    377: Apr 18 - Oct 22
+    382: Apr 30 - Oct 22
+    333: Mar 10 - Dec 5, few 0.4
+    344: Oct 10 - Apr 25, few 0.3
+    343: Oct 15 - Apr 12, few 0.1
+    334: Sep 10 - Apr 15, few 0.25
+    342: Oct 18 - Apr 5, few 0.15
+    393: Oct 20 - Apr 10, few 0.35
     rest: all year
   american_black_duck_river_mallard: {370: Apr 18 - Nov 5, rest: all year}
-  american_wigeon: {408: May 22 - Sep 5, 386: Apr 18 - Oct 12}
+  american_wigeon: {408: May 14 - Sep 18, 386: Apr 18 - Oct 12}
   barrows_goldeneye:
     372: May 3 - Oct 5
     405: May 10 - Sep 28
     420 360: Oct 10 - May 2, few 0.2
     380: Apr 28 - Oct 20
-    355: Apr 12 - Nov 5
-    362 352: Apr 5 - Nov 10, few 0.15
+    355: Mar 28 - Nov 5
+    362: Mar 10 - Nov 20, few 0.45
+    371: Apr 5 - Oct 20
     rest: all year
   black_bellied_whistling_duck:
     337: Apr 10 - Oct 20, few 0.15
     384: Mar 25 - Nov 1, few 0.5
-    489 564 573 613 617: Nov 15 - Jun 5, few 0.4
+    489 564 573 613: Jun 10 - Nov 10, few 0.4
+    617: Jun 10 - Nov 10, few 0.3
     rest: all year
   blue_winged_teal:
-    397 343 395 388 392: {38: Apr 5 - Sep 28, 42: Apr 12 - Sep 15, 49: Apr 26 - Sep 5}
+    397 343 395: {38: Apr 5 - Sep 28, 42: Apr 12 - Sep 15, 49: Apr 26 - Sep 5}
+    388: Mar 22 - May 20, Aug 5 - Oct 8, summers 0.2
+    392: Mar 22 - May 18, Aug 10 - Oct 5
     342: Apr 1 - May 10, Aug 25 - Oct 5, summers 0.1
-    336: Mar 20 - Apr 30, Aug 25 - Oct 10
-    401: Mar 10 - May 5, Aug 25 - Oct 20
-    384: Mar 1 - May 5, Aug 20 - Nov 1, winters 0.4
+    336: Mar 20 - May 15, Aug 15 - Oct 18
+    401: Mar 2 - May 10, Aug 25 - Nov 15, winters 0.2, summers 0.1
+    384: Aug 25 - Apr 28
     581: Sep 10 - Apr 10
-    rest: Oct 1 - Apr 5
-  bufflehead: {378: May 5 - Oct 5, 355: Apr 12 - Oct 25, 365 364: Oct 26 - Apr 25, 393: Nov 10 - Apr 1}
+    rest: Sep 12 - Apr 12
+  bufflehead:
+    378: May 5 - Oct 5
+    355: Apr 1 - Nov 5
+    365 364: Oct 26 - Apr 25
+    393: Nov 10 - Apr 1
   canvasback: {rest: Apr 10 - Oct 20}
   cinnamon_teal:
     394: Apr 15 - Sep 12
     403: Mar 28 - Sep 10
-    385 422: Jan 24 - Oct 5, few 0.35
-    346: Mar 5 - Sep 28
+    385: all year
+    422: Aug 20 - Apr 25, few 0.3
+    346: Feb 20 - Sep 28, few 0.2
     435: Feb 1 - Apr 20, Aug 10 - Oct 10, winters 0.4
     427: Sep 15 - Apr 5, few 0.3
-    rest: Sep 18 - Apr 1
-  common_eider: {415: May 20 - Oct 15, 335: "Apr 5 - Dec 1, few 0.3", rest: all year}
+    rest: Sep 18 - Apr 8
+  common_eider:
+    415: May 20 - Oct 15
+    335: Apr 5 - Dec 1, few 0.3
+    382: May 3 - Oct 25
+    rest: all year
   common_goldeneye:
-    383: May 1 - Oct 15
+    383: Apr 18 - Oct 20
     345: Apr 10 - Nov 10, few 0.05
     377: Apr 28 - Oct 25
-    344: Apr 5 - Nov 25, few 0.2
+    344: Oct 25 - Apr 28, few 0.25
+    335: Oct 28 - Apr 28, few 0.15
+    338: Oct 28 - Apr 28, few 0.2
+    333: Oct 20 - May 1, few 0.25
+  common_merganser:
+    350: Apr 15 - Nov 5
+    373: Mar 22 - Nov 10, few 0.45
+    333: Mar 15 - Dec 1, few 0.35
+    429: Nov 5 - May 5, few 0.25
     rest: all year
-  common_merganser: {350: Apr 15 - Nov 5, 373 333: "Apr 14 - Nov 20, few 0.12", rest: all year}
   gadwall: {396: Apr 8 - Oct 20, rest: Oct 18 - Apr 7}
-  greater_scaup: {rest: May 10 - Oct 1}
+  greater_scaup: {369: "Oct 5 - May 25, few 0.25"}
   green_winged_teal:
     381 416 405: May 10 - Sep 19
     350: Apr 25 - Oct 10
@@ -348,7 +394,7 @@ birds:
   harlequin_duck:
     411: May 25 - Aug 30
     419 380: May 11 - Sep 3
-    404 373: May 12 - Oct 5
+    404: May 12 - Oct 5
     421: Jun 1 - Sep 10
     361 358: Apr 24 - Aug 29
     348: Apr 18 - Aug 10
@@ -356,59 +402,74 @@ birds:
     toward: west
   hooded_merganser:
     364: Oct 20 - Apr 5, few 0.35
-    328: Mar 15 - Nov 25, few 0.1
+    328: Oct 25 - Apr 18, few 0.15
     337: Nov 1 - Mar 15, few 0.3
     1399: Nov 10 - Mar 10, few 0.1
-    rest: all year
-  king_eider: {412 414: Jun 2 - Sep 15, 407: May 18 - Sep 25, toward: west}
+    340: Oct 28 - Apr 5, few 0.15
+  king_eider:
+    412: Jun 2 - Sep 15
+    414: May 25 - Oct 5
+    407: May 12 - Nov 20
+    toward: west
   lesser_scaup: {rest: Apr 18 - Oct 25}
-  long_tailed_duck: {412: Jun 5 - Sep 20, 407: May 28 - Sep 28}
+  long_tailed_duck: {412: Jun 5 - Sep 20, 407: May 24 - Nov 15}
   mallard:
     370: Apr 18 - Nov 1
     345: Apr 5 - Nov 5, few 0.05
-    361 358 348 394 1367 1396 396 438: Mar 18 - Nov 15, few 0.3
-    346 356: Mar 20 - Nov 18, few 0.2
-    402 330: Oct 24 - Mar 15, few 0.35
+    394 1396 396 438: Mar 18 - Nov 15, few 0.3
+    356: Mar 20 - Nov 18, few 0.2
     rest: all year
   mallard_duck:
-    381 375 409: May 3 - Oct 4
+    381: May 3 - Oct 4
+    375: Apr 8 - Oct 18, few 0.1
+    409: Apr 8 - Oct 18
     376 382 377: {54: Apr 24 - Oct 25, 55: Apr 12 - Nov 1}
-    355 386: Apr 4 - Nov 6
-    397 2396: Mar 28 - Nov 11
-    333 344: Apr 4 - Nov 18
-    335 338 343: Mar 28 - Nov 25, few 0.2
+    355: Mar 20 - Nov 6, few 0.1
+    386: Apr 4 - Nov 6
+    397 2396: Mar 22 - Nov 11, few 0.2
+    333: Mar 18 - Nov 28, few 0.2
+    344: Mar 18 - Nov 28, few 0.25
+    335 343: Mar 10 - Dec 5, few 0.35
     395 388 334 342: Mar 8 - Nov 28, few 0.5
-    337: Nov 10 - Mar 5, few 0.15
-    384 581: Nov 10 - Mar 5
+    337: Oct 25 - Apr 10, few 0.6
+    384: Nov 5 - Mar 12, few 0.5
     rest: all year
   northern_pintail:
-    413 379: May 22 - Sep 5
+    413: May 10 - Sep 22
+    379: May 22 - Sep 5
     410: May 14 - Sep 12
-    375: May 2 - Sep 15
+    375: Apr 15 - Sep 25
     2396: Mar 30 - Oct 15
     385: Sep 10 - Mar 10, few 0.1
     402: Sep 10 - Mar 31, few 0.05
-  northern_shoveler: {rest: Apr 10 - Oct 10}
-  red_breasted_merganser: {rest: May 25 - Oct 5}
-  redhead: {386: Apr 20 - Oct 5, 2396: Apr 8 - Oct 12, 430: "Mar 10 - Nov 1, few 0.1"}
-  ring_necked_duck: {344: Apr 12 - Oct 31, 334: "Mar 20 - Apr 28, Oct 1 - Nov 25, summers 0.1"}
+  northern_shoveler: {395: "Mar 18 - May 25, Aug 20 - Nov 15, winters 0.15, summers 0.2", rest: Apr 10 - Oct 10}
+  red_breasted_merganser: {374: May 15 - Oct 15}
+  redhead:
+    386: Apr 20 - Oct 5
+    2396: Mar 22 - Nov 8
+    430: Feb 20 - Nov 25, few 0.35
+  ring_necked_duck: {344: Mar 28 - Nov 12, 334: "Mar 20 - Apr 28, Oct 1 - Nov 25, summers 0.1"}
   spectacled_eider: {rest: May 15 - Sep 15, toward: west}
   surf_scoter: {rest: May 22 - Sep 10}
   trumpeter_swan: {371: Apr 12 - Oct 20, rest: all year}
   whistling_duck:
     437 436: Mar 25 - Oct 25, few 0.45
     534 547: Jun 5 - Nov 10, few 0.35
-  white_winged_scoter: {rest: May 22 - Sep 25}
+  white_winged_scoter: {375: May 8 - Oct 12, rest: May 22 - Sep 25}
   wood_duck:
     403 347: Mar 1 - Nov 10, few 0.3
     354: Mar 10 - Oct 31, few 0.15
     343 334 328 342 339 387: Mar 18 - Nov 6, few 0.07
+    329: Feb 28 - Nov 8, few 0.2
+    331: Feb 18 - Nov 12, few 0.25
+    336: Feb 18 - Nov 12, few 0.35
     rest: all year
 
   # Crows and vultures
   american_crow:
     386: Mar 20 - Oct 25, few 0.03
-    397 2396: Mar 12 - Nov 5, few 0.1
+    397: Mar 8 - Oct 31, few 0.45
+    2396: Mar 12 - Nov 5, few 0.1
     396 1396: Mar 10 - Nov 5, few 0.35
     335 1367 395: Mar 10 - Nov 10, few 0.6
     rest: all year
@@ -418,7 +479,7 @@ birds:
     403: Feb 25 - Oct 5, few 0.08
     438: Apr 5 - Sep 28
     392 389 402: Mar 14 - Oct 18
-    433: Mar 1 - Oct 15
+    433: Feb 12 - Sep 28, few 0.1
     435 428: Feb 25 - Oct 25, few 0.12
     rest: all year
   western_turkey_vulture: {rest: Apr 10 - Sep 25}
@@ -432,9 +493,16 @@ birds:
   common_tern: {378: May 22 - Aug 25, rest: May 5 - Sep 3}
   glaucous_gull: {rest: Apr 25 - Oct 15}
   herring_gull: {374: May 10 - Oct 15, 377: Apr 25 - Oct 25, 344: "Mar 25 - Nov 30, few 0.15", rest: all year}
-  laughing_gull: {347: Apr 8 - Oct 31, 612: "Apr 1 - Oct 10, few 0.35", 568: Oct 25 - Apr 15, rest: all year}
-  least_tern: {390: May 8 - Aug 20, 543: Apr 20 - Aug 31}
-  ring_billed_gull: {333: Apr 5 - Oct 31, 334: "Mar 15 - Dec 5, few 0.3", rest: all year}
+  laughing_gull:
+    347: Apr 8 - Oct 31
+    612: all year
+    568: Oct 25 - Apr 15
+    rest: all year
+  least_tern: {390: May 8 - Aug 20, 543: Apr 20 - Sep 20}
+  ring_billed_gull:
+    333: Apr 1 - Nov 18
+    334: Mar 15 - Dec 5, few 0.3
+    rest: all year
   sabines_gull: {rest: May 24 - Aug 20, toward: west}
   short_billed_gull: {rest: "Apr 15 - Oct 1, few 0.1"}
   white_tailed_tropicbird: {325: Mar 5 - Oct 10, 537: "Feb 1 - Aug 10, few 0.1", rest: all year}

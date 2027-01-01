@@ -72,11 +72,11 @@ public final class Locals {
         }
     }
 
-    /** Puts a region's own animals in the place of its chapter's plain ones and skins. */
+    /** A written region's animals are its own list and nothing else, since only those spawn there. */
     static void overlay(int eco, List<Guide.Species> list) {
         Region r = REGIONS.get(eco);
         if (r == null) return;
-        list.removeIf(s -> s.animal() && (s.id().startsWith("elysium_fauna:") || r.animals.stream().anyMatch(l -> l.entities().contains(s.entity()))));
+        list.removeIf(Guide.Species::animal);
         for (Local l : r.animals) list.add(l.page());
     }
 
@@ -178,6 +178,20 @@ public final class Locals {
     }
 
     private static boolean drawn(String entity) { return entity.startsWith("worldalive:"); }
+
+    /** What lives in other worlds or the sea: it belongs to "Elsewhere" unless it was met in a region. */
+    private static final Set<String> FAR = Set.of("minecraft:blaze", "minecraft:ghast", "minecraft:hoglin", "minecraft:zoglin", "minecraft:piglin",
+            "minecraft:piglin_brute", "minecraft:zombified_piglin", "minecraft:magma_cube", "minecraft:wither_skeleton", "minecraft:strider",
+            "minecraft:happy_ghast", "minecraft:shulker", "minecraft:endermite", "minecraft:ender_dragon", "friendsandfoes:wildfire", "wilderwild:scorched",
+            "elysium_atlas:star_bird", "minecraft:guardian", "minecraft:elder_guardian", "minecraft:zombie_nautilus", "sealife:piranha", "friendsandfoes:barnacle");
+
+    /** Whether a record is of a creature of no country, such as a monster: it goes in a chapter of its own, wherever it was first met. */
+    public static boolean everywhere(Guide.Species s, int eco) {
+        String entity = s.entity();
+        if (!s.id().equals(entity) || drawn(entity) || entity.equals("wilderwild:jellyfish") || Guide.listsEntity(entity)) return false;
+        if (FAR.contains(entity) && !Guide.CHAPTERS.containsKey(eco)) return false;
+        return NOBODYS.contains(entity) || BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.parse(entity)).filter(t -> !KINDS.contains(t.getCategory().getName())).isPresent();
+    }
 
     /** The id under which an animal no writer listed is recorded in a region, or null if the region isn't written yet or it is no animal. */
     public static String stray(String entity, int eco) {

@@ -62,6 +62,8 @@ public final class Guide {
 
     /** The chapter for whatever was seen where no other chapter reaches: at sea, or in another dimension. */
     public static final int ELSEWHERE = -2;
+    /** The chapter for creatures of no country, such as monsters. No region lists or counts them. */
+    public static final int EVERYWHERE = -5;
 
     /** A creature's or plant block's own page, or null. A page's id can have a "*" for a whole kind, such as every sapling. */
     static Species general(String id) {

@@ -11,6 +11,7 @@ name ("Canyon Country raven"), a coat and a Field Guide page that no other regio
 | `birds.yaml`, `arrivals.py` | when each bird is in each of its regions; `arrivals.py BIRD ...` prints the dates worked out |
 | `homes.yaml` | the animals of the water's edge, and those that only come in a rare scene |
 | `build.py` | checks all of it and writes `../overrides/mods/elysium_fauna.jar` |
+| `tools/sightings.py` | holds `birds.yaml` against real sightings by month (GBIF) and prints where they contradict |
 | `tools/check.py` | fails when a region has a gap, or two of its animals look the same; `--written` passes over regions nobody wrote |
 | `tools/sheet.sh` | paints a region's textures, plain and ours side by side, without the game |
 
