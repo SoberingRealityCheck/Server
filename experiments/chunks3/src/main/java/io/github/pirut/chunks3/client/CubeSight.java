@@ -16,7 +16,7 @@ import net.minecraft.world.phys.Vec3;
  * as open: nothing is hidden by mistake, only drawn without need.
  */
 final class CubeSight {
-    static final boolean ON = !"false".equals(System.getProperty("chunks3.cubes.sight"));
+    static final boolean ON = Boolean.getBoolean("chunks3.cubes.sight"); // off until it has been timed on a Mac
     static final long OPEN = (1L << 36) - 1;
     /** Frames a cube that let more through than it does now may keep doing so, while land loads. */
     private static final int LAZY = 8;
