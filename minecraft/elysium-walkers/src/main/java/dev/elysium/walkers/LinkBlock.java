@@ -84,7 +84,7 @@ public final class LinkBlock extends BaseEntityBlock {
     /** An empty hand lets the cord out or takes it in. */
     @Override protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!corded || !player.mayBuild() || !(level.getBlockEntity(pos) instanceof LinkEntity e) || !e.joined()) return InteractionResult.PASS;
-        if (!level.isClientSide()) player.sendOverlayMessage(Component.translatable("message.elysium_walkers.slack", e.loosen()));
+        if (!level.isClientSide()) level.playSound(null, pos, net.minecraft.sounds.SoundEvents.LEAD_TIED, net.minecraft.sounds.SoundSource.BLOCKS, 0.7F, 0.7F + 0.15F * e.loosen());
         return InteractionResult.SUCCESS;
     }
 

@@ -45,6 +45,8 @@ public final class ConnectorEntity extends BlockEntity implements BlockEntitySub
     private static final int HIGHEST = 12;
     /** Rapier's motors work on accelerations, so these fit a limb of any weight. */
     private static final double STIFF = 1800, DAMP = 85;
+    /** The hardest they swing a limb, in radians a second each second. Much less, and legs trail behind their steps and whip about; much more, and a knee that meets a hillside shoves the whole walker back. */
+    private static final double MOST = 320;
 
     private List<Limb.Built> built = List.of();
     private List<Limb> limbs;
@@ -57,7 +59,6 @@ public final class ConnectorEntity extends BlockEntity implements BlockEntitySub
 
     private static final Map<Level, Set<ConnectorEntity>> ALL = new java.util.WeakHashMap<>();
     /** What a remote knows this walker by; it stays the same however often it is put together. */
-    private List<GenericConstraintHandle> passing;
     private UUID name = UUID.randomUUID();
     private double hull;
 
@@ -71,7 +72,14 @@ public final class ConnectorEntity extends BlockEntity implements BlockEntitySub
         return null;
     }
 
-    /** The limb positioner's work. Returns what to tell the player. */
+    /** Whether the walker called {@code name} stands within a remote's range of {@code player}. */
+    static boolean hears(net.minecraft.world.entity.player.Player player, UUID name) {
+        for (ConnectorEntity e : ALL.getOrDefault(player.level(), Set.of()))
+            if (e.walking() && !e.isRemoved() && e.name.equals(name) && player.distanceToSqr(Sable.HELPER.projectOutOfSubLevel(player.level(), Vec3.atCenterOf(e.worldPosition))) < RemoteItem.RANGE * RemoteItem.RANGE) return true;
+        return false;
+    }
+
+    /** The limb positioner's work. Returns what came of it. */
     public String position(BlockPos pos, double by) {
         SubLevel at = Sable.HELPER.getContaining(level, pos);
         if (limbs != null) for (Limb l : limbs) {
@@ -97,11 +105,12 @@ public final class ConnectorEntity extends BlockEntity implements BlockEntitySub
 
     // ---- building and taking apart
 
-    public Component putTogether(ServerLevel level) {
-        if (Sable.HELPER.getContaining(level, worldPosition) != null) return Component.translatable("message.elysium_walkers.on_board");
+    /** Returns what came of it: "standing", or what is wrong, which it also shows. */
+    public String putTogether(ServerLevel level) {
+        if (Sable.HELPER.getContaining(level, worldPosition) != null) { Signs.wrong(level, worldPosition); return "on_board"; }
         Blueprint plan;
         try { plan = new Blueprint(level, worldPosition); }
-        catch (Blueprint.Wrong e) { return e.why; }
+        catch (Blueprint.Wrong e) { Signs.wrong(level, e.at == null ? worldPosition : e.at); return e.getMessage(); }
 
         List<Limb.Built> made = new ArrayList<>();
         for (List<Blueprint.Part> limb : plan.limbs)
@@ -114,7 +123,7 @@ public final class ConnectorEntity extends BlockEntity implements BlockEntitySub
             core.setChanged();
         }
         level.playSound(null, was, net.minecraft.sounds.SoundEvents.PISTON_EXTEND, net.minecraft.sounds.SoundSource.BLOCKS, 0.8F, 0.6F);
-        return Component.translatable("message.elysium_walkers.standing", made.stream().filter(b -> !b.foot().isEmpty()).count());
+        return "standing";
     }
 
     private static ServerSubLevel assemble(ServerLevel level, BlockPos anchor, Set<BlockPos> blocks) {
@@ -125,8 +134,8 @@ public final class ConnectorEntity extends BlockEntity implements BlockEntitySub
     }
 
     /** Sets every block back in the world, squared up with the grid, if there is room for all of them. */
-    public Component takeApart(ServerLevel level) {
-        if (!(Sable.HELPER.getContaining(level, worldPosition) instanceof ServerSubLevel body)) return Component.empty();
+    public String takeApart(ServerLevel level) {
+        if (!(Sable.HELPER.getContaining(level, worldPosition) instanceof ServerSubLevel body)) return "";
         Pose3d pose = body.logicalPose();
         Vector3d fore = pose.orientation().transform(new Vector3d(0, 0, 1));
         int quarter = Math.floorMod((int) Math.round(-Math.atan2(fore.x, fore.z) / (Math.PI / 2)), 4);
@@ -160,7 +169,7 @@ public final class ConnectorEntity extends BlockEntity implements BlockEntitySub
                 }
             }
             if (blocked != null) {
-                if (up == HIGHEST) return Component.translatable("message.elysium_walkers.no_room", Blueprint.at(blocked));
+                if (up == HIGHEST) { Signs.wrong(level, blocked); return "no_room"; }
                 continue;
             }
             letGo();
@@ -171,9 +180,9 @@ public final class ConnectorEntity extends BlockEntity implements BlockEntitySub
                 ((ServerLevelPlot) s.getPlot()).kickAllEntities();
                 SubLevelAssemblyHelper.moveBlocks(level, move(level, s, to.above(rise), rotation), blocks.get(s));
             });
-            return Component.translatable("message.elysium_walkers.parked");
+            return "parked";
         }
-        return Component.empty();
+        return "";
     }
 
     private static SubLevelAssemblyHelper.AssemblyTransform move(ServerLevel level, ServerSubLevel part, BlockPos to, Rotation r) {
@@ -223,12 +232,13 @@ public final class ConnectorEntity extends BlockEntity implements BlockEntitySub
         }
         double mass = body.getMassTracker().getMass(), lift = ((Felt) body).elysium_walkers$lift();
         boolean whole = true;
+        int torn = -1, from = 0;
         for (int i = 0; i < held.length; i++) {
             ServerSubLevel before = body;
             Vector3d origin = new Vector3d();
             for (int j = 0; j < held[i].length; j++) {
                 Limb limb = limbs.get(i);
-                if (!(part(server, limb.built.parts().get(j)) instanceof ServerSubLevel part) || part.isRemoved() || part.getMassTracker().isInvalid()) { whole &= limb.foot == null; break; }
+                if (!(part(server, limb.built.parts().get(j)) instanceof ServerSubLevel part) || part.isRemoved() || part.getMassTracker().isInvalid()) { whole &= limb.foot == null; if (held[i][j] != null) { torn = i; from = j; } break; }
                 mass += part.getMassTracker().getMass();
                 lift += ((Felt) part).elysium_walkers$lift();
                 // The same point, as each of the two parts has it.
@@ -238,43 +248,53 @@ public final class ConnectorEntity extends BlockEntity implements BlockEntitySub
                             new GenericConstraintConfiguration(here, middle(part.getPlot().getCenterBlock()), NONE, NONE, EnumSet.of(ConstraintJointAxis.LINEAR_X, ConstraintJointAxis.LINEAR_Y, ConstraintJointAxis.LINEAR_Z)));
                     if (held[i][j] == null) return;
                     held[i][j].setContactsEnabled(false);
-                    motors(held[i][j], limb.firm());
-                } else if (limb.firm() != firm[i]) motors(held[i][j], limb.firm());
+                    motors(held[i][j], limb.firm(), carries(server, limb, j));
+                } else if (limb.firm() != firm[i]) motors(held[i][j], limb.firm(), carries(server, limb, j));
                 if (limb.firm()) held[i][j].setFrame1(here, limb.turn[j]);
                 before = part;
                 origin.set(limb.joint[j]);
             }
         }
         for (int i = 0; i < firm.length; i++) firm[i] = limbs.get(i).firm();
-        if (whole) pass(server, body);
+        gone = torn < 0 ? 0 : gone + dt;
+        if (gone > 0.5) { lose(torn, from); return; }
         gait.step(body, handle, mass, lift, DimensionPhysicsData.getGravity(server), dt, whole);
     }
 
-    /** Legs side by side swing past each other: one that caught on its neighbour would throw the walker off its feet. Joints that hold nothing, only there to say so. */
-    private void pass(ServerLevel server, ServerSubLevel hull) {
-        if (passing != null && passing.stream().allMatch(GenericConstraintHandle::isValid)) return;
-        if (passing != null) passing.forEach(h -> { if (h.isValid()) h.remove(); });
-        passing = new ArrayList<>();
-        List<Limb> legs = limbs.stream().filter(l -> l.foot != null).toList();
-        // Nor may a knee wedge itself under the hull.
-        for (Limb a : legs) for (int j = 1; j < a.built.parts().size(); j++) if (part(server, a.built.parts().get(j)) instanceof ServerSubLevel shin) apart(server, hull, shin);
-        for (Limb a : legs) for (Limb b : legs) {
-            if (legs.indexOf(a) >= legs.indexOf(b) || a.foot.distance(b.foot) > 0.9 * (a.length + b.length)) continue;
-            for (UUID x : a.built.parts()) for (UUID y : b.built.parts()) if (part(server, x) instanceof ServerSubLevel one && part(server, y) instanceof ServerSubLevel two) {
-                apart(server, one, two);
-            }
-        }
-    }
+    /** How long a part that was there has been missing. */
+    private double gone;
 
-    private void apart(ServerLevel server, ServerSubLevel one, ServerSubLevel two) {
-        GenericConstraintHandle h = SubLevelContainer.getContainer(server).physicsSystem().getPipeline().addConstraint(one, two,
-                new GenericConstraintConfiguration(middle(one.getPlot().getCenterBlock()), middle(two.getPlot().getCenterBlock()), NONE, NONE));
-        if (h != null) { h.setContactsEnabled(false); passing.add(h); }
+    /** A limb that has been broken off from its joint {@code from} on: the rest of it only hangs there, and the walker goes on with the legs it has left. */
+    private void lose(int limb, int from) {
+        gone = 0;
+        List<Limb.Built> left = new ArrayList<>(limbs.stream().map(Limb::saved).toList());
+        Limb.Built b = left.remove(limb);
+        if (from > 0) left.add(new Limb.Built(List.copyOf(b.parts().subList(0, from)), List.copyOf(b.joints().subList(0, from)), List.copyOf(b.modes().subList(0, from)), List.of(), b.sole(), b.joints().get(from), false, List.of()));
+        if (left.isEmpty()) return;
+        hull = gait.hull();
+        letGo();
+        built = List.copyOf(left);
+        limbs = null;
+        setChanged();
     }
 
     /** A limb that works is carried by its motors; an arm that hangs only has some friction. */
-    private static void motors(GenericConstraintHandle joint, boolean firm) {
-        for (ConstraintJointAxis axis : ConstraintJointAxis.ANGULAR) joint.setMotor(axis, 0, firm ? STIFF : 4, firm ? DAMP : 3, false, 0);
+    private static void motors(GenericConstraintHandle joint, boolean firm, double[] load) {
+        for (ConstraintJointAxis axis : ConstraintJointAxis.ANGULAR) joint.setMotor(axis, 0, firm ? STIFF * load[0] : 4, firm ? DAMP * load[0] : 3, firm, MOST * load[1]);
+    }
+
+    /** How much harder it is to swing everything that hangs by joint {@code j} about that joint than to spin its first part about its own middle, which is all that Rapier's motors reckon with. */
+    private static double[] carries(ServerLevel server, Limb limb, int j) {
+        double own = 0, all = 0;
+        for (int k = j; k < limb.joint.length; k++) {
+            if (!(part(server, limb.built.parts().get(k)) instanceof ServerSubLevel s) || s.getMassTracker().isInvalid()) return new double[]{1, 1000};
+            Vector3d heart = new Vector3d(s.logicalPose().rotationPoint()).sub(middle(s.getPlot().getCenterBlock())).add(limb.joint[k]).sub(limb.joint[j]);
+            org.joml.Matrix3dc spin = s.getMassTracker().getInertiaTensor();
+            double turns = (spin.m00() + spin.m11() + spin.m22()) / 3;
+            if (k == j) own = turns;
+            all += turns + s.getMassTracker().getMass() * heart.lengthSquared();
+        }
+        return new double[]{Math.clamp(all / own, 1, 100), all};
     }
 
     @Override public void sable$tick(ServerSubLevel body) {
@@ -284,8 +304,6 @@ public final class ConnectorEntity extends BlockEntity implements BlockEntitySub
     private void letGo() {
         if (held != null) for (GenericConstraintHandle[] limb : held) for (GenericConstraintHandle h : limb) if (h != null && h.isValid()) h.remove();
         held = null;
-        if (passing != null) passing.forEach(h -> { if (h.isValid()) h.remove(); });
-        passing = null;
     }
 
     @Override public void setRemoved() {

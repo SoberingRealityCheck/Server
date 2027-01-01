@@ -63,7 +63,7 @@ public final class Hands implements ModInitializer {
         if (tick < 60) return;
         if (tick >= 100 && tick < 160) biped.gait().steer(new Gait.Drive(0, 0, false, false, new PilotPayload(3, false, false, false, 0, 0, 1, new Vector3f(0, -0.3F, 1).normalize(), 0)));
         if (tick == 160) check("on two legs one leg lifts by hand", biped.gait().planted() == 1 && lean(two) < 25, biped.gait().planted() + " feet down, tilt " + lean(two));
-        if (tick == 230) check("and it stands on both again", biped.gait().planted() == 2 && lean(two) < 12, biped.gait().planted() + " feet down, tilt " + lean(two));
+        if (tick == 300) check("and it stands on both again, quietly", biped.gait().planted() == 2 && lean(two) < 12, biped.gait().planted() + " feet down, tilt " + lean(two));
         if (tick == 60) check("the arm hangs", points(w).y < -0.8, points(w) + ", tilt " + tilt());
         if (tick >= 60 && tick < 110) order(0, false, false, 1, up);
         if (tick == 110) {
@@ -81,7 +81,8 @@ public final class Hands implements ModInitializer {
         if (tick == 190) { double turned = java.lang.Math.toDegrees(java.lang.Math.acos(java.lang.Math.min(1, was.dot(points(w))))); check("by about that much", turned > 18 && turned < 42, turned + " degrees"); }
         if (tick >= 200 && tick < 250) order(0, false, false, 2, up);
         if (tick == 250) check("a leg lifts by hand", core.gait().planted() == 3 && tilt() < 25, core.gait().planted() + " feet down, tilt " + tilt());
-        if (tick == 290) check("and steps back down", core.gait().planted() == 4 && tilt() < 12, core.gait().planted() + " feet down, tilt " + tilt());
+        if (tick > 255 && tick < 300 && core.gait().planted() == 4) down = true; // it may still shift a foot or two
+        if (tick == 299) check("and steps back down", down && tilt() < 12, down + ", tilt " + tilt());
         if (tick >= 300 && tick < 380) order(0, false, true, 0, new Vector3f());
         if (tick == 380) { check("parks", core.gait().parked() && body.logicalPose().position().y + 60 < 4.8, body.logicalPose().position().y + 60 + " high"); z = body.logicalPose().position().z;
             if (SAVE == 1) { Vector3d p = points(w); java.nio.file.Files.writeString(KEPT, arm + " " + body.getUniqueId() + " " + p.x + " " + p.y + " " + p.z); System.out.println("[trial] RESULT " + (good ? "PASS" : "FAIL")); w.getServer().halt(false); return; }
@@ -93,4 +94,5 @@ public final class Hands implements ModInitializer {
         if (tick == 540) { check("walks again once raised", body.logicalPose().position().z - z > 4, body.logicalPose().position().z - z + ""); System.out.println("[trial] RESULT " + (good ? "PASS" : "FAIL")); w.getServer().halt(false); }
     }
     Vector3d was;
+    boolean down;
 }

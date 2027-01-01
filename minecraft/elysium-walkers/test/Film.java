@@ -92,6 +92,9 @@ public final class Film implements ClientModInitializer {
         if (t == 115) click(mc, core.offset(0, 0, 2));
         if (t == 125) { check("the remote is paired", RemoteItem.paired(mc.player.getMainHandItem()) != null, mc.player.getMainHandItem()); cmd(server, "tp @a 12 " + G + " -30 120 0"); }
         if (t == 145) { mc.gameMode.useItem(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND); mark = mech(mc); stood = mc.player.position(); mc.options.keyUp.setDown(true); }
+        if (t == 144 || t == 149 || t == 303 || t == 309) mc.gui.hud.toggle(); // the line over the hotbar
+        if (t == 148) shot(mc, "greeting");
+        if (t == 307) shot(mc, "seat");
         if (t == 200) {
             check("the remote walks the mech", mech(mc).distance(mark) > 5, mech(mc).distance(mark)); check("and not the player", mc.player.position().distanceTo(stood) < 0.2, mc.player.position().distanceTo(stood));
             shot(mc, "remote"); mc.options.keyUp.setDown(false);

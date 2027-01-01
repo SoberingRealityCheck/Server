@@ -157,7 +157,7 @@ public final class Trial implements ModInitializer {
         for (LinkEntity e : LinkEntity.all(w)) if (e.joined()) {
             boolean lamp = false;
             for (Direction d : Direction.values()) { BlockState s = w.getBlockState(e.getBlockPos().relative(d)); if (s.is(Blocks.REDSTONE_LAMP) && s.getValue(RedstoneLampBlock.LIT)) lamp = true; }
-            if (lamp != on || e.gives() != (on ? 15 : 0)) say("  end at " + e.getBlockPos() + " gives " + e.gives() + ", lamp " + lamp + ", from " + (e.source() == null ? null : e.source().getBlockPos() + " hears " + w.getBestNeighborSignal(e.source().getBlockPos())) + " " + e.getBlockState());
+            if (lamp != on || e.gives() != (on ? 15 : 0)) say("  same " + (w.getBlockEntity(e.getBlockPos()) == e) + " src same " + (e.source() != null && w.getBlockEntity(e.source().getBlockPos()) == e.source()) + " removed " + e.isRemoved() + " powered " + (e.source() != null ? e.source().getBlockState() : "") + " ticks " + w.shouldTickBlocksAt(e.getBlockPos()) + " end at " + e.getBlockPos() + " gives " + e.gives() + ", lamp " + lamp + ", from " + (e.source() == null ? null : e.source().getBlockPos() + " hears " + w.getBestNeighborSignal(e.source().getBlockPos())) + " " + e.getBlockState());
             if (lamp == on && e.gives() == (on ? 15 : 0)) right++;
         }
         good &= right == 2;
@@ -172,7 +172,7 @@ public final class Trial implements ModInitializer {
         try {
             var m = ConnectorEntity.class.getDeclaredMethod(e.walking() ? "takeApart" : "putTogether", ServerLevel.class);
             m.setAccessible(true);
-            return ((net.minecraft.network.chat.Component) m.invoke(e, w)).toString();
+            return (String) m.invoke(e, w);
         } catch (ReflectiveOperationException x) { throw new RuntimeException(x.getCause() == null ? x : x.getCause()); }
     }
 

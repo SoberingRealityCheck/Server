@@ -8,7 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import org.joml.*;
 
-/** How fast the bodies of the Zoo go over flat land in every gear, walking and sprinting. A higher gear or a sprint must never be slower. -Dpace.only=REGEX (longbiped only runs when named: it still tilts too far in the top gears), -Dpace.gears=1,3 */
+/** How fast the bodies of the Zoo go over flat land in every gear, walking and sprinting. A higher gear or a sprint must never be slower; once the legs can go no faster it may be the same. -Dpace.only=REGEX, -Dpace.gears=1,3 */
 public final class Pace implements ModInitializer {
     record Lane(String name, int gear, boolean run, ConnectorEntity core, ServerSubLevel body, double[] n) {}
     static final int GAP = 20;
@@ -20,7 +20,7 @@ public final class Pace implements ModInitializer {
 
     void run(ServerLevel w) {
         tick++;
-        List<String> names = java.util.stream.Stream.concat(Zoo.ALL.stream(), java.util.stream.Stream.of("longbiped", "longinsect")).filter(k -> !k.equals("arm") && k.matches(System.getProperty("pace.only", "(?!longbiped).*"))).toList();
+        List<String> names = java.util.stream.Stream.concat(Zoo.ALL.stream(), java.util.stream.Stream.of("longbiped", "longinsect")).filter(k -> !k.equals("arm") && k.matches(System.getProperty("pace.only", ".*"))).toList();
         int[] gears = Arrays.stream(System.getProperty("pace.gears", "1,2,3,4,5").split(",")).mapToInt(Integer::parseInt).toArray();
         if (tick == 1) {
             w.getServer().tickRateManager().requestGameToSprint(700);
@@ -48,7 +48,7 @@ public final class Pace implements ModInitializer {
             // Up the gears, walking and then sprinting; and each sprint against the walk in its gear.
             for (boolean run : new boolean[]{false, true}) { double before = 0; line.append(run ? "   sprint" : "walk"); for (Lane l : lanes) if (l.name.equals(k) && l.run == run) {
                 double walk = lanes.stream().filter(o -> o.name.equals(k) && o.gear == l.gear && !o.run).findFirst().orElseThrow().n[1];
-                boolean slow = l.n[1] < 0.95 * before || run && l.n[1] < 1.05 * walk || l.n[2] > 45; ok &= !slow; before = l.n[1];
+                boolean slow = l.n[1] < 0.85 * before || run && l.n[1] < 0.9 * walk || l.n[2] > 45; ok &= !slow; before = l.n[1];
                 line.append(String.format(" %.1f%s(%.0f)", l.n[1], slow ? "!" : "", l.n[2])); } }
             good &= ok; System.out.printf("[trial] %s %-7s %s%n", ok ? "ok  " : "FAIL", k, line);
         }

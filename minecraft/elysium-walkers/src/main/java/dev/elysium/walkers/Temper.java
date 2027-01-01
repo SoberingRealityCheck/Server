@@ -43,7 +43,7 @@ final class Temper {
         rhythm = none ? 1 : 1.05 - 0.09 * lively;
         wait = pause();
         breath = 6 * chance.nextDouble();
-        canPaw = legs >= 4; steady = legs == 1 ? 0.45 : legs == 2 ? 0.8 : 1;
+        canPaw = legs >= 4; steady = legs == 1 ? 0.3 : legs == 2 ? 0.8 : 1;
     }
     private final boolean canPaw;
     private final double steady;
@@ -61,15 +61,17 @@ final class Temper {
      * @param mass in masses of one default block
      * @param slope how far the ground has it leaning, in radians
      * @param watched which way the nearest player is, to its left of straight ahead in radians, or NaN
+     * @param aboard somebody rides on it: it holds still for them, and only breathes
      */
-    void live(double dt, boolean idle, double size, double mass, double slope, double watched) {
+    void live(double dt, boolean idle, double size, double mass, double slope, double watched, boolean aboard) {
         if (none) return;
         // A house on legs must be fit to live on.
         double calm = Mth.clamp(1.2 - mass / 300, 0, 1) * Mth.clamp(1.6 - size / 12, 0.15, 1);
         calm *= Mth.clamp(1.3 - 5 * slope, 0.15, 1); // careful where it leans already
-        still = idle ? still + dt : 0;
+        if (aboard) calm *= 0.4;
+        still = idle && !aboard ? still + dt : 0;
         show = Mth.clamp(show + (idle ? dt / 0.8 : -dt / 0.15), 0, 1); // any order comes first
-        if (!idle) { act = null; wait = Math.max(wait, 1.5 * slow); }
+        if (!idle || aboard) { act = null; wait = Math.max(wait, 1.5 * slow); }
         breath += dt * (1.1 + 0.7 * lively) / slow;
         double u = 0.017 * size * Math.sin(breath), p = 0.006 * Math.sin(breath - 0.9), t = 0, l = 0;
         if (idle && act == null && still > 1 && (wait -= dt) <= 0) begin(watched);
