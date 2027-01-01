@@ -7,12 +7,12 @@ The Field Guide: a book (craft: book + feather) that fills in as you play.
   The server keeps the list with the player (`elysium_guide:welcomed`). Liminalia draws the title: `client/Titles.java` and
   the `Title*Mixin`s replace its own per-biome timing, and our words for the dimensions are in the lang file.
 - **Plants and animals:** hold a spyglass on one for 1.5 seconds to record it. A species recorded once counts in every
-  chapter that lists it. Unrecorded species are never named; each list shows a count such as 2/4.
+  chapter that lists it. Unrecorded species are never named; a list ends with how many of the region's own are still to be found.
 - **Aiming** is forgiving: an animal counts within about 2 degrees of the crosshair beyond its own size, a plant if any
   of a bundle of rays passes through it. Grass, flowers and leaves are looked through; solid blocks hide things.
   Brackets mark what is being observed. A slip off the target, or lowering the glass for a moment, keeps the progress.
 - **Any creature of any mod** can be recorded, monsters too, and so can any plant block that is no region's species: crops,
-  garden flowers, water weeds, corals. They are listed under "Also seen" where they were first observed, or in the chapter
+  garden flowers, water weeds, corals. They are listed with the other plants or animals of the region they were first observed in, or in the chapter
   "Elsewhere" for the sea, the End and other places without one. `unseen` in `text/creatures.yaml` names what is passed over.
 - **World Alive's flat birds**, butterflies, cicadas, moths and geckos are particles that only the player's own game draws.
   `client/Critters.java` finds the one in the glass and tells the server, which checks that it could be there. World Alive
