@@ -76,5 +76,6 @@
   "gui.elysium_pottery.does.manganese": "purple",
   "gui.elysium_pottery.does.craze": "crackles",
   "gui.elysium_pottery.does.less_flux": "stiffens",
-  "gui.elysium_pottery.does.less_craze": "stops crackle"
+  "gui.elysium_pottery.does.less_craze": "stops crackle",
+  "kiln.elysium_pottery.heat.none": "No fuel in it"
 }

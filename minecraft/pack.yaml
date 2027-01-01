@@ -334,6 +334,10 @@ mods:
   # Animals that teach the use of wild plants are our own mod, built by
   # elysium-forage/build.sh and shipped as overrides/mods/elysium_forage.jar. It
   # needs the Field Guide and the atlas mod.
+  #
+  # Elysium Pottery (pots thrown on a wheel, glazed, fired in a kiln and filled
+  # with food or drink), built by elysium-pottery/build.sh and shipped as
+  # overrides/mods/elysium_pottery.jar (both sides).
 
   # Elysium Mounts is NOT listed here either. It is our own mod (a gallop,
   # mounts with a mind of their own, their gear and prayers, an ostler, and elk to

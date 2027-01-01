@@ -39,7 +39,7 @@ final class KilnSlate {
             g.fill(x + 5, y + 41, x + 5 + w, y + 42, 0xFF8A4A2C);
             g.fill(x + 4 + w, y + 40, x + 7 + w, y + 43, mc.level.getGameTime() / 4 % 2 == 0 ? 0xFFFFC864 : 0xFFF08838);
         }
-        Component heat = Component.translatable("kiln.elysium_pottery.heat." + look.heat()), air = Component.translatable("kiln.elysium_pottery.air." + (look.closed() ? 3 - look.smoke() : "open"));
+        Component heat = Component.translatable("kiln.elysium_pottery.heat." + (look.fuel() == 0 ? "none" : look.heat())), air = Component.translatable("kiln.elysium_pottery.air." + (look.closed() ? 3 - look.smoke() : "open"));
         g.fill(x, y + 49, x + 5 + Math.max(mc.font.width(heat), mc.font.width(air)), y + 71, 0xA0181210);
         g.text(mc.font, heat, x + 2, y + 51, 0xFFFFFFFF);
         g.text(mc.font, air, x + 2, y + 61, 0xFFD8D0C4);
