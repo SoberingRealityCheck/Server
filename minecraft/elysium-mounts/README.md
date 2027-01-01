@@ -44,7 +44,9 @@ stays within seven blocks of where its rider got off. Steps up are drawn smoothl
 | Iron horseshoes | five iron ingots | 8% faster. Horses, donkeys and mules |
 | Adamant horseshoes | iron horseshoes and an Adamant alloy | 16% faster, and falls four blocks further unhurt |
 
-Used on the animal by hand; shears take the shoes off. Everything drops if the animal dies.
+Each has a slot in the animal's inventory (ride it and press the inventory key, or sneak and right-click it): horseshoes under the saddle
+and the armor, saddlebags beside what they hold. Bags come off once they are empty. Right-clicking the animal with either still puts it
+on, and shears still take the shoes off. Everything drops if the animal dies.
 
 ## Prayers
 
@@ -92,4 +94,4 @@ there were none in the wild.
 
 `test/*.txt` are directions for `../elysium-moments/test/run.py`, two to four minutes each: `ride`, `edge` (never leaves a
 platform), `elk` (taming, steps, a fence), `trample`, `keep` (bags, shoes, trust, whistle), `mind` (paces, a fence, a monster, a drop) and `prayers`
-(with the ostler and a strider; these four need `--with test/Check.java`), and `pictures` and `pictures2` (with `--shader`). On a slow computer the client ticks slower than the server; `mount` counts client ticks.
+(with the ostler and a strider; these four need `--with test/Check.java`), `slots` (the animal's inventory; `--with test/Slots.java`), and `pictures` and `pictures2` (with `--shader`). On a slow computer the client ticks slower than the server; `mount` counts client ticks.

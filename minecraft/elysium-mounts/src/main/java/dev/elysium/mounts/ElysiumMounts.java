@@ -81,6 +81,11 @@ public final class ElysiumMounts implements ModInitializer {
 
     public static boolean hasBags(AbstractHorse mount) { return BAGS != null && Boolean.TRUE.equals(((AttachmentTarget) mount).getAttached(BAGS)); }
 
+    /** Horses and elk. Donkeys, mules and llamas have their chest, and camels are as the game has them. */
+    public static boolean takesBags(net.minecraft.world.entity.Entity e) {
+        return e instanceof AbstractHorse && !(e instanceof net.minecraft.world.entity.animal.equine.AbstractChestedHorse) && !(e instanceof net.minecraft.world.entity.animal.camel.Camel);
+    }
+
     private static Item item(String name, java.util.function.Function<Item.Properties, Item> make, Item.Properties p) {
         var key = ResourceKey.create(Registries.ITEM, id(name));
         return Registry.register(BuiltInRegistries.ITEM, key, make.apply(p.setId(key)));
