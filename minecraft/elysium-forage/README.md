@@ -71,6 +71,19 @@ content for about a day and leaves Obols alone; other ravens of the flock may st
   `--preview OUT.png` for a sheet of poses. `client/RavenModel.java` moves the parts. Wings fold on the ground and spread in flight.
   The Obol, and later the gift, show in its bill.
 
+## Prickly pears
+
+Wilder Wild's prickly pear stopped whatever touched it dead on every tick, like a cobweb, and hurt it twice a second while it was
+stuck, the rider along with the horse. `Thorns.java` (through `mixin/PricklyPearMixin.java`) replaces that:
+
+- A ridden animal goes through at full speed. Anyone on foot, and animals left alone, are slowed by about a tenth for each plant touched.
+- A scratch is a quarter of a heart, at most one every two seconds and only while moving. The rider is not scratched.
+- Leggings and boots together, or an animal's armor, keep the spines off altogether.
+- Picking the fruit pricks only without a tool, weapon or shears in either hand.
+
+The game's sweet berry bushes still hold and scratch as they always have. Cactus, saguaro and agave hurt but never held anyone.
+`test/pears.txt` measures it (`../elysium-moments/test/run.py LAYOUT pears.txt OUT --with test/Pears.java`).
+
 ## Build
 
 Build with `./build.sh` after the Field Guide. `tools/uses.py` writes the shears' table and `tools/data.py` the recipes, models, names and textures.

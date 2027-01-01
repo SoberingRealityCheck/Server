@@ -322,7 +322,7 @@ public class Stage implements ClientModInitializer {
                 p = p.withSpecies(a[1], eco);
                 Map<String, Integer> parts = new java.util.HashMap<>(p.parts());
                 parts.put(a[1], Integer.parseInt(a[2]));
-                t.setAttached(ElysiumGuide.PROGRESS, new Progress(p.id(), p.species(), p.regions(), parts));
+                t.setAttached(ElysiumGuide.PROGRESS, new Progress(p.id(), p.species(), p.regions(), parts, p.carried()));
             });
             case "book" -> {                                           // book ECO SPECIES | book shut
                 if (rest.equals("shut")) { mc.setScreenAndShow(null); return true; }
