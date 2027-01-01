@@ -166,7 +166,7 @@ public final class SeasonalSpawns implements ModInitializer {
         if (patch != null && patch.quiet() && !sampling) {
             return false;
         }
-        double chance = chanceAt(level, level.getBiome(pos), type) * weightFactorAt(level, pos, type, category);
+        double chance = chanceAt(level, pos, type) * weightFactorAt(level, pos, type, category);
         if (chance >= 1.0) {
             return true;
         }
@@ -303,20 +303,25 @@ public final class SeasonalSpawns implements ModInitializer {
     }
 
     /** 1.0 when no rule applies, or when the dimension has no seasons. */
-    public static double chanceAt(ServerLevel level, Holder<Biome> biome, EntityType<?> type) {
+    public static double chanceAt(ServerLevel level, BlockPos pos, EntityType<?> type) {
+        Holder<Biome> biome = level.getBiome(pos);
+        return chanceAt(level, biome, HerdSpawns.region(level, pos.getX(), pos.getZ(), biome), type);
+    }
+
+    private static double chanceAt(ServerLevel level, Holder<Biome> biome, int region, EntityType<?> type) {
         Rules current = rules;
         String id = idOf(type);
         if (current.sectionOf(id) == null || !Seasons.hasSeasons(level)) {
             return 1.0;
         }
-        boolean tropical = Seasons.usesTropicalSeasons(biome);
-        return current.chance(id, groupsOf(biome), tropical, Seasons.phase(level, tropical));
+        boolean tropical = Seasons.usesTropicalSeasons(biome, region);
+        return current.chance(id, groupsOf(biome), tropical, Seasons.phase(level, tropical, region));
     }
 
     /** The best chance any season gives an animal in a biome: 0 for one that is switched off there. */
-    public static double bestChance(Holder<Biome> biome, EntityType<?> type) {
+    public static double bestChance(Holder<Biome> biome, int region, EntityType<?> type) {
         Rules current = rules;
-        boolean tropical = Seasons.usesTropicalSeasons(biome);
+        boolean tropical = Seasons.usesTropicalSeasons(biome, region);
         double best = 0;
         for (int phase = 0; phase < (tropical ? Rules.TROPICAL_SEASONS : Rules.SEASONS).size(); phase++) {
             best = Math.max(best, current.chance(idOf(type), groupsOf(biome), tropical, phase));
@@ -325,8 +330,8 @@ public final class SeasonalSpawns implements ModInitializer {
     }
 
     /** The weight an animal has in a biome right now: as listed, held to its cap, times its season's chance. */
-    static double weightNow(ServerLevel level, Holder<Biome> biome, EntityType<?> type, int listed) {
-        return listed * rules.weightFactor(idOf(type), listed) * chanceAt(level, biome, type);
+    static double weightNow(ServerLevel level, Holder<Biome> biome, int region, EntityType<?> type, int listed) {
+        return listed * rules.weightFactor(idOf(type), listed) * chanceAt(level, biome, region, type);
     }
 
     static String idOfType(EntityType<?> type) {
@@ -412,8 +417,9 @@ public final class SeasonalSpawns implements ModInitializer {
             return out;
         }
         Holder<Biome> biome = level.getBiome(pos);
-        boolean tropical = Seasons.usesTropicalSeasons(biome);
-        int phase = Seasons.phase(level, tropical);
+        int region = HerdSpawns.region(level, pos.getX(), pos.getZ(), biome);
+        boolean tropical = Seasons.usesTropicalSeasons(biome, region);
+        int phase = Seasons.phase(level, tropical, region);
         String phaseName = tropical ? Rules.TROPICAL_SEASONS.get(phase) : Rules.SEASONS.get(phase);
         out.add((tropical ? "Tropical biome, " : "Standard biome, ") + phaseName + ". Biome: "
                 + biome.unwrapKey().map(k -> k.identifier().toString()).orElse("(unnamed)"));

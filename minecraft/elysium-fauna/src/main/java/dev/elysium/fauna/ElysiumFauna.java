@@ -23,6 +23,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.random.Weighted;
 import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.entity.Entity;
@@ -33,6 +34,7 @@ import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData;
 import org.slf4j.Logger;
@@ -47,7 +49,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.ToDoubleBiFunction;
 
 /** Gives every animal the form of the region it was born in, for life, and keeps animals out of regions where they don't live. */
 public final class ElysiumFauna implements ModInitializer {
@@ -155,6 +156,19 @@ public final class ElysiumFauna implements ModInitializer {
             return false;
         }
     }
+
+    /** Whether a fish of the region's chapter can swim here: open water two blocks deep, within 13 of its top. */
+    public static boolean shallows(EntityType<?> type, ServerLevelAccessor level, BlockPos pos) {
+        if (type.getCategory() != MobCategory.WATER_AMBIENT || !level.getFluidState(pos).is(FluidTags.WATER)) return false;
+        if (!level.getFluidState(pos.below()).is(FluidTags.WATER) && !level.getFluidState(pos.above()).is(FluidTags.WATER)) return false;
+        int region = region(level.getLevel(), pos.getX(), pos.getZ());
+        if (!Forms.written(region) || !Forms.of(region).containsKey(id(type))) return false;
+        for (int up = 1; up <= 13; up++) if (!level.getFluidState(pos.above(up)).is(FluidTags.WATER)) return true;
+        return false;
+    }
+
+    /** Whether any region's chapter has this creature. */
+    public static boolean regional(EntityType<?> type) { return Forms.regions().stream().anyMatch(r -> Forms.of(r).containsKey(id(type))); }
 
     private static String id(EntityType<?> type) { return BuiltInRegistries.ENTITY_TYPE.getKey(type).toString(); }
     private static boolean swims(EntityType<?> type) { return SpawnPlacements.getPlacementType(type) == SpawnPlacementTypes.IN_WATER; }
@@ -266,7 +280,7 @@ public final class ElysiumFauna implements ModInitializer {
             for (MobCategory c : MobCategory.values()) if (Spawns.ANIMALS.contains(c.getName())) for (Spot spot : Spot.values())
                 for (Holder<Biome> b : spot == Spot.WATER ? rivers : land.getOrDefault(region, List.of()))
                     for (Weighted<SpawnerData> w : list(server, new Key(region, c, spot, b, b.value().getMobSettings().getMobs(c))).unwrap())
-                        if (season.applyAsDouble(b, w.value().type()) > 0) can.add(id(w.value().type()));
+                        if (season.best(b, region, w.value().type()) > 0) can.add(id(w.value().type()));
             Set<String> missing = new TreeSet<>(), found = new HashSet<>();
             for (var e : Forms.of(region).entrySet()) for (Forms.Form f : e.getValue()) (can.contains(e.getKey()) && Calendar.ever(f) ? found : missing).add(f.id());
             missing.removeAll(found);
@@ -275,7 +289,8 @@ public final class ElysiumFauna implements ModInitializer {
         return out;
     }
 
-    private static ToDoubleBiFunction<Holder<Biome>, EntityType<?>> season = (biome, type) -> 1;
+    private interface Season { double best(Holder<Biome> biome, int region, EntityType<?> type); }
+    private static Season season = (biome, region, type) -> 1;
 
     /** Herds draw their animal from the biome's list themselves. In a class of its own: that mod is optional. */
     private static final class HerdRule {
@@ -285,6 +300,7 @@ public final class ElysiumFauna implements ModInitializer {
                 @Override public WeightedList<SpawnerData> here(ServerLevel level, int x, int z, Holder<Biome> biome, WeightedList<SpawnerData> list) {
                     return ElysiumFauna.herds(level, x, z, biome, list);
                 }
+                @Override public int region(ServerLevel level, int x, int z) { return ElysiumFauna.region(level, x, z); }
                 @Override public boolean herds(EntityType<?> type) { return !Forms.SHORE.contains(id(type)); }
             });
         }

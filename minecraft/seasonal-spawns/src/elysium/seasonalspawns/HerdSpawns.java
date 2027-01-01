@@ -78,6 +78,9 @@ public final class HerdSpawns {
         /** The land animals of this place, out of those its biome lists and those of the region it leaves out. */
         WeightedList<SpawnerData> here(ServerLevel level, int x, int z, Holder<Biome> biome, WeightedList<SpawnerData> list);
 
+        /** The ecoregion of a place, or 0. */
+        int region(ServerLevel level, int x, int z);
+
         /** Whether this animal comes in herds. Those of the water's edge don't: a herd's spot is seldom there. */
         boolean herds(EntityType<?> type);
     }
@@ -88,6 +91,10 @@ public final class HerdSpawns {
             return list;
         }
 
+        @Override public int region(ServerLevel level, int x, int z) {
+            return 0;
+        }
+
         @Override public boolean herds(EntityType<?> type) {
             return true;
         }
@@ -95,6 +102,12 @@ public final class HerdSpawns {
 
     public static void regional(Regional rule) {
         regional = rule;
+    }
+
+    /** A place's region: its biome's, or for a river, which has one biome everywhere, the land's around it. */
+    static int region(ServerLevel level, int x, int z, Holder<Biome> biome) {
+        int region = Seasons.region(biome);
+        return region != 0 ? region : regional.region(level, x, z);
     }
 
     /** Whether an animal is met as a herd, or by the quiet and lively patches like birds. */
@@ -237,7 +250,7 @@ public final class HerdSpawns {
         for (var entry : here(level, sighting.x(), sighting.z(), biome)) {
             EntityType<?> type = entry.value().type();
             double weight = covers(herds, type)
-                    ? SeasonalSpawns.weightNow(level, biome, type, entry.weight()) : 0;
+                    ? SeasonalSpawns.weightNow(level, biome, region(level, sighting.x(), sighting.z(), biome), type, entry.weight()) : 0;
             if (weight > 0) {
                 animals.add(entry.value());
                 weights.add(weight);
