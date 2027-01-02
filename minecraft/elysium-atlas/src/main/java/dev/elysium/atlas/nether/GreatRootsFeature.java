@@ -48,7 +48,7 @@ public final class GreatRootsFeature extends Feature<NoneFeatureConfiguration> {
                 any = true;
                 if (roots.open(x, z) > 0.4) {
                     ground(level, p, x, z);
-                    ceiling(level, p, (int) roots.roof(x, z), x, z);
+                    ceiling(level, p, HangingRoof.at(x, z), x, z);
                 }
             }
         for (RootSystem roots : GreatRoots.get().reaching(x0 + 8, z0 + 8)) any |= grow(level, p, roots, column, x0, z0);

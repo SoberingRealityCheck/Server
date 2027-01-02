@@ -42,7 +42,7 @@ public final class NetherBiomeSource extends BiomeSource {
     private static final List<net.minecraft.resources.ResourceKey<Biome>> VANILLA = List.of(net.minecraft.world.level.biome.Biomes.NETHER_WASTES,
             net.minecraft.world.level.biome.Biomes.CRIMSON_FOREST, net.minecraft.world.level.biome.Biomes.WARPED_FOREST, net.minecraft.world.level.biome.Biomes.BASALT_DELTAS);
     /** Size of a patch of these in Nether blocks. */
-    private static final double PATCH = 215;
+    private static final double PATCH = 645;
 
     private final BiomeSource delegate;
     private final Holder<Biome> iceLine, hangingCity, starCavern, sporeField, greatRoots, foldedGround, alphaIslands, slag;
@@ -101,8 +101,8 @@ public final class NetherBiomeSource extends BiomeSource {
 
     /** What fills the plain parts of the tangle: patches of the other biomes, as bent and ragged as ours. */
     private Holder<Biome> patch(int x, int z) {
-        double wx = x + 195 * (NetherLand.noise(x / 160.0, z / 160.0, 30) - 0.5) + 62 * (NetherLand.noise(x / 48.0, z / 48.0, 31) - 0.5) + 12 * (NetherLand.noise(x / 11.0, z / 11.0, 32) - 0.5);
-        double wz = z + 195 * (NetherLand.noise(x / 160.0, z / 160.0, 33) - 0.5) + 62 * (NetherLand.noise(x / 48.0, z / 48.0, 34) - 0.5) + 12 * (NetherLand.noise(x / 11.0, z / 11.0, 35) - 0.5);
+        double wx = x + 585 * (NetherLand.noise(x / 480.0, z / 480.0, 30) - 0.5) + 160 * (NetherLand.noise(x / 130.0, z / 130.0, 31) - 0.5) + 36 * (NetherLand.noise(x / 40.0, z / 40.0, 36) - 0.5) + 12 * (NetherLand.noise(x / 11.0, z / 11.0, 32) - 0.5);
+        double wz = z + 585 * (NetherLand.noise(x / 480.0, z / 480.0, 33) - 0.5) + 160 * (NetherLand.noise(x / 130.0, z / 130.0, 34) - 0.5) + 36 * (NetherLand.noise(x / 40.0, z / 40.0, 37) - 0.5) + 12 * (NetherLand.noise(x / 11.0, z / 11.0, 35) - 0.5);
         int gx = (int) Math.floor(wx / PATCH), gz = (int) Math.floor(wz / PATCH);
         double best = Double.MAX_VALUE;
         long pick = 0;

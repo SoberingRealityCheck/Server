@@ -17,7 +17,7 @@ public final class RootSystem {
     public static final byte NONE = 0, BARK = 1, PALE = 2, RESIN = 3, AMBER = 4, SHELF = 5, AIR = 6,
             VINE = 7, VINE_LIT = 8, VINE_TIP = 9, VINE_TIP_LIT = 10, CHEST = 11,
             MOSS = 12, THREAD = 13;
-    public static final int HEIGHT = 127;
+    public static final int HEIGHT = HangingRoof.TOP + 5;
 
     /** What the root stands in. */
     public interface Land {
@@ -25,6 +25,8 @@ public final class RootSystem {
         double ground(int x, int z);
         /** Top of the ground, exclusive; under 32 it is the bed of the lava. */
         double floor(int x, int z);
+        /** First block of the roof. */
+        int roof(int x, int z);
     }
 
     /** Layers, painted in this order: side growth, headroom, the walkable wood, amber, hollows, shelves. */
@@ -68,6 +70,13 @@ public final class RootSystem {
         int bx = (int) Math.floor(px), bz = (int) Math.floor(pz);
         double g = land.ground(bx, bz);
         return g < 0 ? 33 : Math.max(33, land.floor(bx, bz));
+    }
+
+    /** A height well inside the roof over a point and {@code around} it, so what hangs from there never ends in the air. */
+    private int above(double px, double pz, int around) {
+        int most = 0;
+        for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) most = Math.max(most, land.roof((int) px + dx * around, (int) pz + dz * around));
+        return Math.min(HEIGHT - 2, most + 5);
     }
 
     private void add(int layer, double px, double py, double pz, double r, double ry, double along) {
@@ -267,10 +276,12 @@ public final class RootSystem {
     /** A column of root out of the roof with a bulb at the bottom, hollowed into a room if it is the heart. */
     private void trunk(Random r, double cx, int hy, double cz, double top, double waist) {
         double phase = between(r, 0, 6.3);
-        for (double y = HEIGHT + 4; y >= hy + 4; y -= 2) {
-            double t = (y - hy) / (HEIGHT - hy);
+        // wherever the roof is over its foot, and as far into it as the crown spreads
+        int over = above(cx, cz, 16);
+        for (double y = over; y >= hy + 4; y -= 2) {
+            double t = (y - hy) / (double) (over - hy);
             double w = waist + (top - waist) * t * t;
-            add(MAIN, cx + 2.5 * Math.sin(y / 11.0 + phase) * t, y, cz + 2.5 * Math.cos(y / 13.0 + phase) * t, w, w * 0.6, HEIGHT - y);
+            add(MAIN, cx + 2.5 * Math.sin(y / 11.0 + phase) * t, y, cz + 2.5 * Math.cos(y / 13.0 + phase) * t, w, w * 0.6, over - y);
         }
         add(MAIN, cx, hy + 1, cz, waist + 1.5, 11, 0);
         if ((int) cx != heartX || (int) cz != heartZ) sapAt(r, cx, hy - 9, cz, between(r, 3, 4.5));   // a lantern under the lesser crowns
@@ -394,9 +405,11 @@ public final class RootSystem {
     private void highRoots(Random r) {
         for (int i = 0, n = 3 + r.nextInt(4); i < n; i++) {
             double az = between(r, 0, 2 * Math.PI), d = radius * between(r, 0.35, 0.85);
-            double from = between(r, heartY + 14, 108);
+            double bx = x + d * Math.cos(az + between(r, -0.5, 0.5)), bz = z + d * Math.sin(az + between(r, -0.5, 0.5));
+            int over = above(bx, bz, 4);
+            double from = between(r, heartY + 14, Math.max(heartY + 20, Math.min(over, above(heartX, heartZ, 4)) - 14));
             double[] a = {heartX + 9 * Math.cos(az), from, heartZ + 9 * Math.sin(az)};
-            double[] b = {x + d * Math.cos(az + between(r, -0.5, 0.5)), HEIGHT + 4, z + d * Math.sin(az + between(r, -0.5, 0.5))};
+            double[] b = {bx, over, bz};
             chain(SIDE, a, b, between(r, 3.5, 7), between(r, 2, 4), 0.85, between(r, 5, 20), between(r, -30, -10), between(r, 0, 6.3));
         }
     }
@@ -426,9 +439,10 @@ public final class RootSystem {
             double base = surface(px, pz), w = between(r, 1.6, 4.6), phase = between(r, 0, 6.3);
             double lean = between(r, 0, 9), leanAz = between(r, 0, 6.3);
             boolean stair = w > 2.4 && r.nextDouble() < 0.55;
-            double stairTop = between(r, base + 20, 100), angle = phase;
-            for (double y = base - 14; y <= HEIGHT + 3; y += 0.8) {
-                double t = Math.max(0, Math.min(1, (y - base) / (HEIGHT - base)));
+            int over = above(px, pz, 6);
+            double stairTop = between(r, base + 20, Math.max(base + 30, Math.min(130, over - 20))), angle = phase;
+            for (double y = base - 14; y <= over; y += 0.8) {
+                double t = Math.max(0, Math.min(1, (y - base) / (over - base)));
                 double flare = 1 + 1.1 * Math.pow(Math.max(0, 1 - t * 5), 2) + 0.5 * Math.pow(Math.max(0, t * 4 - 3), 2);
                 double sx = px + lean * Math.cos(leanAz) * t + 2.6 * Math.sin(y / 9.0 + phase) * Math.sin(Math.PI * t);
                 double sz = pz + lean * Math.sin(leanAz) * t + 2.6 * Math.cos(y / 12.0 + phase) * Math.sin(Math.PI * t);
@@ -448,8 +462,9 @@ public final class RootSystem {
             double az = between(r, 0, 2 * Math.PI), d = radius * Math.sqrt(r.nextDouble());
             double px = x + d * Math.cos(az), pz = z + d * Math.sin(az);
             double drop = between(r, 12, 30) + (r.nextDouble() < 0.15 ? between(r, 15, 30) : 0);
-            chain(SIDE, new double[] {px, HEIGHT - 6, pz},
-                    new double[] {px + between(r, -7, 7), HEIGHT - 12 - drop, pz + between(r, -7, 7)},
+            int roof = land.roof((int) px, (int) pz);
+            chain(SIDE, new double[] {px, roof + 4, pz},
+                    new double[] {px + between(r, -7, 7), roof + 2 - drop, pz + between(r, -7, 7)},
                     between(r, 1.1, 2.0), 0.6, 1.0, between(r, 0, 3), 0, between(r, 0, 6.3));
         }
     }
@@ -479,11 +494,6 @@ public final class RootSystem {
         double d = Math.sqrt(dx * dx + dz * dz) / (radius * (1 + 0.09 * Math.sin(3 * a + p) + 0.06 * Math.sin(7 * a - p)))
                 + 0.24 * (NetherLand.noise(bx / 27.0, bz / 27.0, 206) - 0.5) + 0.1 * (NetherLand.noise(bx / 8.0, bz / 8.0, 207) - 0.5);
         return d >= 1.08 ? 0 : Math.min(1, (1.08 - d) / 0.22) * NetherLand.get().fade(NetherLand.Kind.ROOTS, bx, bz, 34);
-    }
-
-    /** First block of rock above the open cavern. */
-    public double roof(int bx, int bz) {
-        return 112 + 17 * (NetherLand.noise(bx / 43.0, bz / 43.0, 204) - 0.5) + 6 * (NetherLand.noise(bx / 13.0, bz / 13.0, 205) - 0.5);
     }
 
     /** Fills {@code out} (length HEIGHT) with this column's blocks. NONE leaves what the world has. */

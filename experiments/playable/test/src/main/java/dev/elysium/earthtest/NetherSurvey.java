@@ -20,18 +20,51 @@ import net.minecraft.world.level.chunk.LevelChunk;
  * The log has the time a chunk took and each biome's share.
  */
 public final class NetherSurvey extends SurvivalTest {
-    private static final int MIDDLE = 62, TOP = 122;
+    private static final int MIDDLE = 62, TOP = dev.elysium.atlas.nether.HangingRoof.TOP;
 
     @Override public void onInitialize() {
         if (System.getProperty("earthtest") == null || System.getProperty("earthtest.nether") == null) return;
         start(() -> section("nether", () -> {
-            for (String place : System.getProperty("earthtest.nether").split(";")) survey(place.split(","));
+            if (System.getProperty("earthtest.nether.biomes") != null) for (String place : System.getProperty("earthtest.nether.biomes").split(";")) biomes(place.split(","));
+            for (String place : System.getProperty("earthtest.nether").split(";")) if (!place.equals("none")) survey(place.split(","));
             if (System.getProperty("earthtest.nether.line") != null) line(System.getProperty("earthtest.nether.line").split(","));
             if (Boolean.getBoolean("earthtest.nether.crust")) crust();
             check("block states", true, net.minecraft.world.level.block.Block.BLOCK_STATE_REGISTRY.size());
         }));
     }
     @Override boolean wanted() { return false; }
+
+    /** -Dearthtest.nether.biomes=name,x,z,size,step: a wide map of the biomes alone, without making any land, and how wide their patches are. */
+    private void biomes(String[] p) {
+        int size = Integer.parseInt(p[3]), step = Integer.parseInt(p[4]), n = size / step, x0 = Integer.parseInt(p[1]) - size / 2, z0 = Integer.parseInt(p[2]) - size / 2;
+        BufferedImage image = new BufferedImage(n, n, BufferedImage.TYPE_INT_RGB);
+        Map<String, Integer> share = new TreeMap<>();
+        java.util.List<Integer> runs = new java.util.ArrayList<>();
+        java.util.Set<String> islands = new java.util.TreeSet<>();
+        on(() -> {
+            var chunks = server.getLevel(Level.NETHER).getChunkSource();
+            var source = chunks.getGenerator().getBiomeSource();
+            var sampler = chunks.randomState().sampler();
+            for (int j = 0; j < n; j++) {
+                String last = null;
+                int run = 0;
+                for (int i = 0; i < n; i++) {
+                    String b = source.getNoiseBiome(x0 + i * step >> 2, 20, z0 + j * step >> 2, sampler).unwrapKey().orElseThrow().identifier().toString();
+                    share.merge(b, 1, Integer::sum);
+                    if (b.endsWith("alpha_islands")) islands.add(Math.floorDiv(x0 + i * step, 500) * 500 + " " + Math.floorDiv(z0 + j * step, 500) * 500);
+                    if (b.equals(last)) run++; else { if (last != null) runs.add(run * step); last = b; run = 1; }
+                    image.setRGB(i, j, java.awt.Color.HSBtoRGB((b.hashCode() * 0x9E3779B9 >>> 8) / 16777216f, 0.35f + (b.hashCode() * 0x85EBCA6B >>> 24) / 400f, 0.95f));
+                }
+            }
+            return null;
+        });
+        runs.sort(null);
+        int[] half = {0}, all = {runs.stream().mapToInt(r -> r).sum()};
+        int middle = runs.stream().filter(r -> (half[0] += r) >= all[0] / 2).findFirst().orElse(0);
+        new File("nether").mkdirs();
+        try { ImageIO.write(image, "png", new File("nether/" + p[0] + ".png")); } catch (IOException e) { throw new java.io.UncheckedIOException(e); }
+        check(p[0] + ": biomes", true, "half the land is in stretches over " + middle + " blocks; alpha islands about " + islands + "; " + share);
+    }
 
     /** -Dearthtest.nether.line=x,z near the frozen line: blasts it, and the rock beside it, as a ghast and then a charged creeper would. */
     private void line(String[] at) {
@@ -115,7 +148,7 @@ public final class NetherSurvey extends SurvivalTest {
 
     /** Everything that hangs in the air, joined to neither the floor nor the roof: -Dearthtest.nether.floating=true. Pieces at the edge don't count. */
     private void floating(String name, int x0, int z0, int size) {
-        int high = 128;
+        int high = dev.elysium.atlas.nether.HangingRoof.HEIGHT;
         short[] what = new short[size * size * high];
         java.util.List<String> names = new java.util.ArrayList<>(java.util.List.of(""));
         Map<net.minecraft.world.level.block.Block, Integer> known = new HashMap<>();
@@ -195,7 +228,7 @@ public final class NetherSurvey extends SurvivalTest {
             if (floor.is(Blocks.LAVA)) floorColor = 0xFF6A00;
             double dark = open ? 1 : 0.35;
             image.setRGB(ix + dx, iz + dz, shade(floorColor, dark * (0.55 + 0.45 * Math.clamp((low - 24) / 50.0, 0, 1))));
-            image.setRGB(size + 8 + ix + dx, iz + dz, shade(roofColor, dark * (0.4 + 0.6 * Math.clamp((high - 60) / 60.0, 0, 1))));
+            image.setRGB(size + 8 + ix + dx, iz + dz, shade(roofColor, dark * (0.4 + 0.6 * Math.clamp((high - 60) / (TOP - 62.0), 0, 1))));
             String biome = level.getBiome(at.set(x, 40, z)).unwrapKey().map(k -> k.identifier().toString()).orElse("?");
             biomes.merge(biome, 1, Integer::sum);
             image.setRGB(2 * size + 16 + ix + dx, iz + dz, java.awt.Color.HSBtoRGB((biome.hashCode() * 0x9E3779B9 >>> 8) / (float) (1 << 24), 0.6f, 0.9f) & 0xFFFFFF);

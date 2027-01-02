@@ -11,19 +11,12 @@ public final class StarCaverns {
     /** Surface of the rivers; their beds are four below. */
     public static final int WATER = 36;
     private static final int TOWERS = 540;
-    /** How far in from the edge the sky has risen to its full height. */
-    private static final double RISE = 110;
 
     /** Blocks to the edge, 0 outside. */
     public static double inside(int x, int z) { return NetherLand.get().inside(NetherLand.Kind.STAR, x, z); }
 
-    /** Where the false sky would like to be, given {@link #inside}: high in the middle, sagging to the roof next door. */
-    public static int sky(int x, int z, double inside) {
-        double t = Math.min(1, inside / RISE), swell = NetherLand.noise(x / 130.0, z / 130.0, 101), bump = NetherLand.noise(x / 19.0, z / 19.0, 102);
-        t = t * t * (3 - 2 * t);
-        double low = 70 + 16 * NetherLand.noise(x / 34.0, z / 34.0, 103);
-        return (int) Math.round(Math.min(121, low * (1 - t) + (103 + 15 * swell) * t + 5 * (bump - 0.5)));
-    }
+    /** Where the false sky is: on the bed of the sea above. */
+    public static int sky(int x, int z, double inside) { return HangingRoof.at(x, z); }
 
     private static double course(double x, double z) {
         return NetherLand.noise(x / 330.0, z / 330.0, 104) + 0.32 * NetherLand.noise(x / 95.0, z / 95.0, 105) + 0.07 * NetherLand.noise(x / 31.0, z / 31.0, 106) - 0.695;

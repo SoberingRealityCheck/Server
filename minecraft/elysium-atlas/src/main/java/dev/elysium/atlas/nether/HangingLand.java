@@ -19,22 +19,15 @@ final class HangingLand {
 
     private static final int TREES = 9;
 
-    /** Height the roof is dug out to: broad vaults, with lower country between them. */
-    static int sky(int x, int z) {
-        double broad = NetherLand.noise(x / 150.0, z / 150.0, 150), mid = NetherLand.noise(x / 46.0, z / 46.0, 151), small = NetherLand.noise(x / 13.0, z / 13.0, 152);
-        return (int) Math.round(76 + 36 * broad + 11 * mid + 4 * small);
-    }
-
     /** Dresses one column; {@code roots} is the forest, else the grassland. Near the edge of the land it comes in patches. */
     static void column(WorldGenLevel level, BlockPos.MutableBlockPos p, int x, int z, boolean roots) {
         NetherLand.Kind kind = roots ? NetherLand.Kind.ROOTS : NetherLand.Kind.FOLD;
         double inside = NetherLand.get().inside(kind, x, z);
         if (inside <= 0 || HangingCities.get().at(x, z) != null) return;
         double patch = 0.75 * NetherLand.noise(x / 9.0, z / 9.0, 153) + 0.25 * NetherLand.hash(x, z, 154), here = inside / 55;
-        double t = Math.min(1, inside / 70);
-        int ceil = NetherRoof.open(level, p, x, z, 56, (int) Math.round(66 + (sky(x, z) - 66) * t * t * (3 - 2 * t)));
-        if (patch < here) {
-            double damp = NetherLand.noise(x / 17.0, z / 17.0, 155), r = NetherLand.hash(x, z, 156);
+        int ceil = NetherRoof.open(level, p, x, z, 56, HangingRoof.at(x, z));
+        if (patch < here && !HangingSkin.bare(x, z)) {
+            double damp = blotch(x, z, 17, 155), r = NetherLand.hash(x, z, 156);
             Block skin = roots ? damp > 0.58 ? GreatRootsBlocks.ROOT : damp > 0.3 ? Blocks.ROOTED_DIRT : Blocks.MOSS_BLOCK
                     : damp > 0.66 ? Blocks.ROOTED_DIRT : damp > 0.3 || r < 0.3 ? Blocks.MOSS_BLOCK : Blocks.DIRT;
             NetherRoof.skin(level, p, x, z, ceil, 5, skin.defaultBlockState());
@@ -42,6 +35,12 @@ final class HangingLand {
             tree(level, p, x, z, roots);
         }
         if (!roots && patch < here) turf(level, p, x, z);
+    }
+
+    /** As one noise, but broad drifts bend it, or over wide country its blotches read as a maze. */
+    private static double blotch(int x, int z, double size, int salt) {
+        double v = 0.45 * NetherLand.noise(x / size, z / size, salt) + 0.4 * NetherLand.noise(x / size / 4.6, z / size / 4.6, salt + 400) + 0.15 * NetherLand.noise(x / 4.0, z / 4.0, salt + 500);
+        return 0.5 + 1.55 * (v - 0.5);
     }
 
     private static void hang(WorldGenLevel level, BlockPos.MutableBlockPos p, int x, int z, int ceil, boolean roots, double r) {
@@ -66,7 +65,7 @@ final class HangingLand {
                 double wood = NetherLand.noise(tx / 62.0, tz / 62.0, 163);           // woods, and clearings between them
                 if (NetherLand.hash(i, j, 164) > (roots ? 2.6 * (wood - 0.25) : 2.2 * (wood - 0.55))) continue;
                 if (NetherLand.get().inside(roots ? NetherLand.Kind.ROOTS : NetherLand.Kind.FOLD, tx, tz) < 55 || HangingCities.get().at(tx, tz) != null) continue;
-                int foot = sky(tx, tz) - 1;
+                int foot = HangingRoof.at(tx, tz) - 1;
                 double size = NetherLand.hash(i, j, 165);
                 int tall = roots ? 6 + (int) (11 * size) : 4 + (int) (5 * size);
                 double lx = (NetherLand.hash(i, j, 166) - 0.5) * 0.25 * tall, lz = (NetherLand.hash(i, j, 167) - 0.5) * 0.25 * tall;
@@ -102,7 +101,7 @@ final class HangingLand {
         if (y < NetherMap.LAVA_Y || !level.getBlockState(p.set(x, y + 1, z)).isAir()) return;
         BlockState there = level.getBlockState(p.set(x, y, z));
         if (there.isAir() || NetherRoof.KEEP.contains(there.getBlock()) || !there.getFluidState().isEmpty()) return;
-        double lush = NetherLand.noise(x / 14.0, z / 14.0, 170), r = NetherLand.hash(x, z, 171);
+        double lush = blotch(x, z, 14, 170), r = NetherLand.hash(x, z, 171);
         Block top = lush > 0.68 ? Blocks.MOSS_BLOCK : lush > 0.28 ? Blocks.GRASS_BLOCK : Blocks.COARSE_DIRT;
         level.setBlock(p, top.defaultBlockState(), 2);
         for (int d = 1; d <= 2; d++) NetherRoof.set(level, p.set(x, y - d, z), Blocks.DIRT.defaultBlockState());

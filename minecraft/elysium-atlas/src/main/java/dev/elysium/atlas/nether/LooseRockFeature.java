@@ -32,6 +32,7 @@ public final class LooseRockFeature extends Feature<NoneFeatureConfiguration> {
                 while (floor < roof && !level.getBlockState(p.set(x, floor, z)).isAir()) floor++;
                 for (int y = floor; y < roof; y++)
                     if (!level.getBlockState(p.set(x, y, z)).isAir()) level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+                HangingSkin.column(level, p, x, z);
             }
         return true;
     }

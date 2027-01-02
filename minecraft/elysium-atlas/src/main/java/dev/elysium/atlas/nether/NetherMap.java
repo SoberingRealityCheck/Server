@@ -31,6 +31,11 @@ public final class NetherMap {
         InputStream cities() throws IOException;
         /** What lies above each part of the Nether, as experiments/earth/bake/bake_nether_land.py writes it, or null. */
         default InputStream land() throws IOException { return null; }
+        /**
+         * The land above, by cells of {@link HangingRoof#CELL} Nether blocks: 64..255 how far it hangs, 63..0 how deep the sea is,
+         * as experiments/earth/bake/bake_nether_relief.py writes it, or -1 without one. Called from many threads.
+         */
+        default int relief(int cellX, int cellZ) { return -1; }
     }
 
     private static volatile NetherMap instance;
@@ -49,6 +54,8 @@ public final class NetherMap {
         IceLine.clear();
         NetherLand.clear();
         HangingCities.clear();
+        HangingRoof.clear();
+        HangingRoof.forgetCities();
         for (Runnable forget : java.util.List.<Runnable>of(AlphaIslands.get()::clear, SporeFields.get()::clear,
                 FoldedGrounds.get()::clear, GreatRoots.get()::clear, SlagFields.get()::clear, SlagFeature::clear, SporeFieldFeature::clear)) forget.run();
     }

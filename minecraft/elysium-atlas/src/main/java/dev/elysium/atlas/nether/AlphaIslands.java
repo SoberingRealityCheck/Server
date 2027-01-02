@@ -4,7 +4,7 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Where the fields of alpha islands are: over open lava sea, away from the hanging cities, at most one to a grid
+ * Where the fields of alpha islands are: over open lava sea, away from the hanging cities and our other biomes, at most one to a grid
  * cell. A pure function of position. They are an easter egg, so the cells are huge: ten fields in all under
  * the North America of the 1:1 world. The Nether's size follows the overworld's scale, so set CELL against that.
  */
@@ -13,7 +13,7 @@ public final class AlphaIslands {
     private static final double CHANCE = 0.3;
     /** Farthest a field's outline gets from its centre: the largest radius, 214, times 1.2. */
     private static final int REACH = 257;
-    private static final int ATTEMPTS = 8;
+    private static final int ATTEMPTS = 80;
 
     private static final AlphaIslands INSTANCE = new AlphaIslands();
     private final ConcurrentHashMap<Long, Optional<AlphaTerrain>> cells = new ConcurrentHashMap<>();
@@ -70,7 +70,8 @@ public final class AlphaIslands {
             for (int dx = -reach; dx <= reach; dx += 12) {
                 if (dx * dx + dz * dz > reach * reach) continue;
                 double g = map.ground(x + dx, z + dz);
-                if (g < 0 || HangingCities.get().at(x + dx, z + dz) != null) return false;
+                // nor another of our biomes, which would cut it off: it lies whole among the plainer ones or not at all
+                if (g < 0 || NetherLand.get().at(x + dx, z + dz) != NetherLand.Kind.PLAIN || HangingCities.get().at(x + dx, z + dz) != null) return false;
                 if (g < 0.5) sea++;
                 all++;
             }

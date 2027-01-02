@@ -64,6 +64,7 @@ public final class GreatRoots {
             RootSystem s = new RootSystem(x, z, radius, h, new RootSystem.Land() {
                 @Override public double ground(int bx, int bz) { return map.ground(bx, bz); }
                 @Override public double floor(int bx, int bz) { return map.floor(bx, bz, Math.max(0, map.ground(bx, bz))); }
+                @Override public int roof(int bx, int bz) { return HangingRoof.at(bx, bz); }
             });
             org.slf4j.LoggerFactory.getLogger("elysium_atlas").debug("Great root ({}) at {} {} radius {} heart {} {} {} feet {}", s.plan, x, z, radius, s.heartX, s.heartY, s.heartZ,
                     s.feet.stream().map(java.util.Arrays::toString).toList());
