@@ -29,10 +29,24 @@ Every part has its scene in Create's Ponder (hover it and hold the Ponder key), 
 `Blueprint` finds the parts, `ConnectorEntity` joints them, `Gait` walks, `Limb` bends a leg. `Gait.steer` drives from code.
 The body is pushed only as far as the feet that carry it could push it without tipping, plus 30% that no footing gives, so it stays up: with the weight behind
 a foot it slows, past it it runs on. Before a leg lifts, the weight goes over the others; it rises over a standing leg and dips when a foot lands.
+A foot never lands further ahead than the body can roll over at the speed it really has (speed times the square root of height over gravity); further is a brake.
+The feet know what they carry: `mixin/FeltMixin` reads the lift of balloons, propellers and levitite as Sable applies it. Grip, push and the pace of the steps go by
+the weight that is left; at none the walker floats off. Blocks count live. Chest contents, passengers and pulls through ropes don't (Clay, 1 January 2027, for the first two).
+The feet stand under the middle of the weight if cargo moves it out from well between them.
+Every walker has a temper (`Temper.java`), seeded by its name and shaped by its build: how high it steps, how it rolls and carries itself, and what it does when nobody asks anything of it
+(looks round, at a player if one is near, sniffs the ground, stretches, shakes, rocks, paws). Any order ends that at once, and the heavier it is the stiller it stands.
+Legs are solid to each other. They keep clear by where the feet go: every other foot of a row stands a little wider (`lane`), and none swings far past its neighbour (`PASS`).
+Three rules keep legs from flying about, each found from a fault:
+- A foot stays within the leg's reach: the stride, its pace and the body itself wait for it. It also stays further from the hip than the leg can fold (`Limb.near`), or a low hull slides in over its own feet.
+- Rapier's angular motors reckon with the inertia of the one part they turn. A hip swings the whole leg, up to 67 times that, so `carries` makes up for it. They keep the last force limit they were given, so always pass one.
+- Joints only turn so fast (`NIMBLE`): when the solver finds another way to the same spot, a leg that snaps over to it kicks the whole walker.
+Three legs crawl one by one when slow, and go like somebody on crutches from a walk on. Feet are lifted higher where the land under their way is uneven (`UNEVEN`).
+Told to go straight on, a walker steps back to the line it set out on. It stands and walks on ships and other walkers (`decks`), which feel its weight. A limb that is broken off is dropped, and it goes on with the rest.
+It says as little as it can (Clay, 1 January 2027: "Icons and art should carry the message"). `Signs` has the pictures, a font drawn by `gen_assets.py`, and the smoke and dull clack at the block that is wrong.
 Legs take turns in 1, 2 or 3 groups. One leg hops. No legs: an arm with an elbow reaches out, grips and drags the body. A walker on its side for a second is raised again.
 `Rig` is the puppet of the Ponder scenes: it reads the build on the stage with `Blueprint` and bends its legs with `Limb`, but without physics.
 The scenes and their words are in `client/ponder`; they load only when Create is there.
-A foot that finds no land in reach on a steep way down goes as far as there is footing. The more legs, the harder the body is held level.
+A foot that finds no land in reach on a steep way down goes as far as there is footing, up to 0.8 of a leg length lower. The more legs, the harder the body is held level.
 
 ## Building and testing
 `build.sh` writes `../create-mods/elysium_walkers.jar` (it needs Sable, so it ships only with Create). `tools/gen_assets.py` draws the art and writes the recipes.
@@ -42,8 +56,14 @@ It compiles against Create Fly too (`CREATE`), for the Ponder scenes. `tools/gen
 - `test/run.py JAR SABLE_JAR`: flat, hills, stairs, cliff, rough land, falls, redstone lines. `SAVE=1` restarts in mid-stride.
 - `TEST=Hands test/run.py ...`: limbs by hand, poses, parking; `SAVE=1` restarts while parked with the arm posed.
 - `TEST=Weight`: rise, sway, starts, stops and foot slide in numbers. `TEST=Menagerie`: the odd bodies of `Zoo.java` (hopper, arms, turret, insect, random balls of legs, one arm).
+- `TEST=Load`: a steady pull up, and iron bolted on in mid-walk. `TEST=Balloon test/run.py JAR CREATE_FLY_JAR CREATE_AERONAUTICS_JAR`: real hot air balloons.
+- `TEST=Flail`: every body at every gear; fails if legs are thrown up or stretched. `TEST=Odd`: water, lava, snow, ice, portals, animals, lost legs, ships, unloaded land (`-Dodd.only=REGEX`). `TEST=Crew`: two players on one walker.
+- `TEST=Nature`: tempers side by side, left alone and then told to walk; `-Dnature.low=4` with hulls let down to different heights. `-Delysium_walkers.temper=N` fixes them, `off` turns them off (use that for `Pace`).
+- `film.py` with `FILM=-Dfilm.herd=insect,insect,insect`: a row of them on film.
+- `TEST=Pace`: every body in every gear, walking and sprinting; a higher gear or a sprint must never be slower. `TRIAL=-Dpace.only=longbiped`: 12-block legs close together, which still tilts past 45 degrees in the top gears.
 - `test/film.py OUT JAR SABLE_JAR`: a player drives one in the real client. `FILM=-Dfilm.remote=true`: the remote, limb keys, and leaving the seat.
   `FILM=-Dfilm.stand=true`: a player standing on a walking mech keeps their own legs still (needs the Sable of 31 December or later).
+  `SHADER=ZIP` with the Iris and Sodium jars as more jars turns a shader on.
   `FILM=-Dfilm.bot=insect` films one body of the zoo from the side, one picture a tick.
 - `test/rejoin.py OUT SABLE_JAR JAR`: leaves the game while seated aboard and comes back. Without our jar the player is kicked at every join, on airships too:
   Sable's port keeps the saved seat of a structure that isn't loaded yet. `mixin/RejoinAboardMixin` lets them stand there instead.
@@ -52,4 +72,5 @@ It compiles against Create Fly too (`CREATE`), for the Ponder scenes. `tools/gen
 
 ## Not there yet
 An allay as power (Clay's choice to make), posing legs with the positioner, jet and spiked feet.
-Not tested: several players, a Mac, frame rate, shaders, ankles.
+Four legs still get stuck for a while on ledges two or three blocks high: `quad downs` in the plain run fails about every other time. A hopper went into deep water once in five.
+Not tested: a Mac, frame rate, real second client, ankles.

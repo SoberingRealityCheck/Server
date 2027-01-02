@@ -8,12 +8,14 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.MobCategory;
 
 import java.io.Reader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -25,8 +27,9 @@ import java.util.Set;
  * general one and a line about the region: its id is elysium_fauna:stray/(namespace)/(path)/(ecoregion).
  */
 public final class Locals {
-    /** One animal of a region. like is the id of the skin it goes with, whose study it shares, or "". */
-    record Local(Guide.Species page, List<String> entities, String like, int weight) {}
+    /** One animal of a region. like is the id of the skin it goes with, whose study it shares, or "".
+     *  turns: the days of the year on which its numbers change, and how much of it is there from then on; none if it stays. */
+    record Local(Guide.Species page, List<String> entities, String like, int weight, List<double[]> turns) {}
 
     private record Region(String place, String stray, String drawn, List<Local> animals) {}
 
@@ -40,19 +43,25 @@ public final class Locals {
             "minecraft:skeleton_horse", "minecraft:zombie_horse", "minecraft:sniffer", "friendsandfoes:moobloom", "wilderwild:moobloom", "friendsandfoes:mauler");
 
     static void load() {
+        shapes();
         Path file = FabricLoader.getInstance().getModContainer("elysium_fauna").flatMap(m -> m.findPath("data/elysium_fauna/forms.json")).orElse(null);
         if (file == null) return;
         try (Reader in = Files.newBufferedReader(file)) {
-            for (Map.Entry<String, JsonElement> e : JsonParser.parseReader(in).getAsJsonObject().getAsJsonObject("regions").entrySet()) {
+            JsonObject all = JsonParser.parseReader(in).getAsJsonObject();
+            if (all.has("shore")) all.getAsJsonArray("shore").forEach(x -> SHORE.add(x.getAsString()));
+            if (all.has("scene")) all.getAsJsonArray("scene").forEach(x -> SCENE.add(x.getAsString()));
+            for (Map.Entry<String, JsonElement> e : all.getAsJsonObject("regions").entrySet()) {
                 JsonObject r = e.getValue().getAsJsonObject();
                 List<Local> animals = new ArrayList<>();
                 for (JsonElement el : r.getAsJsonArray("forms")) {
                     JsonObject f = el.getAsJsonObject();
                     List<String> entities = new ArrayList<>();
                     f.getAsJsonArray("entities").forEach(x -> entities.add(x.getAsString()));
+                    List<double[]> turns = new ArrayList<>();
+                    if (f.has("turns")) f.getAsJsonArray("turns").forEach(x -> turns.add(new double[]{x.getAsJsonArray().get(0).getAsDouble(), x.getAsJsonArray().get(1).getAsDouble()}));
                     Local l = new Local(new Guide.Species(f.get("id").getAsString(), f.get("name").getAsString(), f.get("latin").getAsString(),
                             f.get("text").getAsString(), entities.getFirst(), Set.of(), Set.of(), Set.of(), 0), List.copyOf(entities),
-                            f.has("like") ? "elysium_fauna:" + f.get("like").getAsString() : "", f.get("weight").getAsInt());
+                            f.has("like") ? "elysium_fauna:" + f.get("like").getAsString() : "", f.get("weight").getAsInt(), turns);
                     animals.add(l);
                     BY_ID.put(l.page().id(), l);
                 }
@@ -63,11 +72,11 @@ public final class Locals {
         }
     }
 
-    /** Puts a region's own animals in the place of its chapter's plain ones and skins. */
+    /** A written region's animals are its own list and nothing else, since only those spawn there. */
     static void overlay(int eco, List<Guide.Species> list) {
         Region r = REGIONS.get(eco);
         if (r == null) return;
-        list.removeIf(s -> s.animal() && (s.id().startsWith("elysium_fauna:") || r.animals.stream().anyMatch(l -> l.entities().contains(s.entity()))));
+        list.removeIf(Guide.Species::animal);
         for (Local l : r.animals) list.add(l.page());
     }
 
@@ -85,12 +94,75 @@ public final class Locals {
                 entity, Set.of(), Set.of(), Set.of(), 0);
     }
 
+    /**
+     * How much of a species is in its region in each solar term, 0 to 1, from the start of spring on (4 February, as {@link Almanac#term}),
+     * or null for an animal that stays the year round.
+     */
+    public static double[] year(String id) {
+        Local l = BY_ID.get(id);
+        if (l == null || l.turns().isEmpty()) return null;
+        double[] year = new double[24];
+        for (int term = 0; term < 24; term++) {
+            // The middle of the term and some days about it, since the change takes about three weeks.
+            for (int off = -10; off <= 10; off += 5) {
+                double day = (35 + (term + 0.5) * 365 / 24 + off + 365) % 365, here = l.turns().getLast()[1];
+                for (double[] t : l.turns()) if (t[0] <= day) here = t[1];
+                year[term] += here / 5;
+            }
+        }
+        return year;
+    }
+
+    /** Whether an animal has left its region for the season. Always false without a calendar (term -1). */
+    public static boolean away(String id, int term) {
+        double[] year = term < 0 ? null : year(id);
+        return year != null && year[term] <= 0;
+    }
+
     /** What an id was before it had a region: the skin or creature whose study and habits it shares. */
     public static String plain(String id) {
         Local l = BY_ID.get(id);
         if (l != null) return l.like().isEmpty() ? l.page().entity() : l.like();
         String entity = strayed(id);
         return entity == null ? id : entity;
+    }
+
+    /** Animals of the water's edge, and those of a rare scene, as elysium_fauna has them. */
+    private static final Set<String> SHORE = new HashSet<>(), SCENE = new HashSet<>();
+    private static final Set<String> DARK = Set.of("naturalist:firefly", "wilderwild:firefly");
+
+    /** The drawing of each creature's kind (kinds.json); one not in it gets a paw print. */
+    private static final Map<String, String> SHAPES = new HashMap<>();
+
+    private static void shapes() {
+        try (var in = new java.io.InputStreamReader(Locals.class.getResourceAsStream("/elysium_guide/kinds.json"), java.nio.charset.StandardCharsets.UTF_8)) {
+            JsonParser.parseReader(in).getAsJsonObject().asMap().forEach((kind, all) -> {
+                if (!Study.ICONS.contains(kind)) throw new IllegalStateException("no drawing of " + kind);
+                all.getAsJsonArray().forEach(e -> SHAPES.put(e.getAsString(), kind));
+            });
+        } catch (Exception e) {
+            throw new IllegalStateException("elysium_guide: cannot read kinds.json", e);
+        }
+    }
+
+    /** What sort of thing a species is, as one of {@link Study#ICONS}. */
+    public static String shape(Guide.Species s) {
+        if (!s.animal()) return s.wood().isEmpty() ? "spring" : "tree";
+        return SHAPES.getOrDefault(s.entity(), "track");
+    }
+
+    /** Where to look for a chapter's species, as one of {@link Study#ICONS}, or "" for anywhere on dry land. */
+    public static String where(Guide.Species s) {
+        if (!s.animal()) return "";
+        String entity = s.entity();
+        List<String> all = BY_ID.containsKey(s.id()) ? BY_ID.get(s.id()).entities() : List.of(entity);
+        if (SCENE.containsAll(all)) return "herd";
+        if (entity.equals("minecraft:bat")) return "cave";
+        if (DARK.contains(entity)) return "night";
+        if (SHORE.contains(entity)) return "cattail";
+        if (shape(s).equals("fish")) return "water";
+        return BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.parse(entity))
+                .filter(t -> t.getCategory() == MobCategory.WATER_AMBIENT || t.getCategory() == MobCategory.WATER_CREATURE).isPresent() ? "water" : "";
     }
 
     /** The ecoregion at the end of a region's animal's id, or 0. */
@@ -106,6 +178,20 @@ public final class Locals {
     }
 
     private static boolean drawn(String entity) { return entity.startsWith("worldalive:"); }
+
+    /** What lives in other worlds or the sea: it belongs to "Elsewhere" unless it was met in a region. */
+    private static final Set<String> FAR = Set.of("minecraft:blaze", "minecraft:ghast", "minecraft:hoglin", "minecraft:zoglin", "minecraft:piglin",
+            "minecraft:piglin_brute", "minecraft:zombified_piglin", "minecraft:magma_cube", "minecraft:wither_skeleton", "minecraft:strider",
+            "minecraft:happy_ghast", "minecraft:shulker", "minecraft:endermite", "minecraft:ender_dragon", "friendsandfoes:wildfire", "wilderwild:scorched",
+            "elysium_atlas:star_bird", "minecraft:guardian", "minecraft:elder_guardian", "minecraft:zombie_nautilus", "sealife:piranha", "friendsandfoes:barnacle");
+
+    /** Whether a record is of a creature of no country, such as a monster: it goes in a chapter of its own, wherever it was first met. */
+    public static boolean everywhere(Guide.Species s, int eco) {
+        String entity = s.entity();
+        if (!s.id().equals(entity) || drawn(entity) || entity.equals("wilderwild:jellyfish") || Guide.listsEntity(entity)) return false;
+        if (FAR.contains(entity) && !Guide.CHAPTERS.containsKey(eco)) return false;
+        return NOBODYS.contains(entity) || BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.parse(entity)).filter(t -> !KINDS.contains(t.getCategory().getName())).isPresent();
+    }
 
     /** The id under which an animal no writer listed is recorded in a region, or null if the region isn't written yet or it is no animal. */
     public static String stray(String entity, int eco) {

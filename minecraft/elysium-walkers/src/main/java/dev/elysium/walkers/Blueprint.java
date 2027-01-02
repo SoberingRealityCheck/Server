@@ -10,7 +10,6 @@ import java.util.UUID;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -21,8 +20,9 @@ final class Blueprint {
 
     record Part(BlockPos joint, LegJointBlock.Mode mode, Set<BlockPos> blocks) { }
     static final class Wrong extends Exception {
-        final Component why;
-        Wrong(String key, Object... args) { why = Component.translatable("message.elysium_walkers." + key, args); }
+        /** The block that is in the way of it, or null if it is the whole. */
+        final BlockPos at;
+        Wrong(String why, BlockPos at) { super(why); this.at = at; }
     }
 
     final Set<BlockPos> body;
@@ -45,13 +45,13 @@ final class Blueprint {
                 limb.add(new Part(next, level.getBlockState(next).getValue(LegJointBlock.MODE), blocks));
                 further.removeAll(used);
                 further.removeAll(hips);
-                if (further.size() > 1) throw new Wrong("forked", at(next));
+                if (further.size() > 1) throw new Wrong("forked", next);
                 next = further.isEmpty() ? null : further.iterator().next();
             }
             limbs.add(limb);
         }
         // An arm with an elbow can drag a body along by itself.
-        if (limbs.stream().noneMatch(l -> l.size() > 1)) throw new Wrong("no_legs");
+        if (limbs.stream().noneMatch(l -> l.size() > 1)) throw new Wrong("no_legs", null);
     }
 
     List<BlockPos> feet(List<Part> limb) {
@@ -82,8 +82,6 @@ final class Blueprint {
         return Vec3.atLowerCornerOf((far.equals(last.joint()) ? far.below() : far).subtract(core));
     }
 
-    static String at(BlockPos p) { return p.getX() + " " + p.getY() + " " + p.getZ(); }
-
     /** Everything joined face to face with {@code start}. Stops at joints, and never goes down or out from a foot, which is what stands on the land. */
     private Set<BlockPos> flood(BlockPos start, Set<BlockPos> taken, Set<BlockPos> joints) throws Wrong {
         Set<BlockPos> found = new LinkedHashSet<>();
@@ -103,10 +101,10 @@ final class Blueprint {
                 // Grass and flowers around the feet belong to the land.
                 if (state.canBeReplaced()) continue;
                 if (state.getBlock() instanceof LegJointBlock) { joints.add(next); continue; }
-                if (state.getDestroySpeed(level, next) < 0) throw new Wrong("too_big", at(next));
+                if (state.getDestroySpeed(level, next) < 0) throw new Wrong("too_big", next);
                 found.add(next);
                 open.add(next);
-                if (found.size() > MOST) throw new Wrong("too_big", at(next));
+                if (found.size() > MOST) throw new Wrong("too_big", next);
             }
         }
         return found;

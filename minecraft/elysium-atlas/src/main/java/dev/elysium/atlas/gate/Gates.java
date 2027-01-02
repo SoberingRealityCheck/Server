@@ -160,6 +160,18 @@ public final class Gates {
         return true;
     }
 
+    /** A sleeping tear was touched: it stirs, and each hearth still cold smokes and hisses, which shows what it waits for. */
+    static void stir(ServerLevel level, BlockPos at) {
+        level.playSound(null, at, SoundEvents.RESPAWN_ANCHOR_AMBIENT, SoundSource.BLOCKS, 0.8f, 0.6f);
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.REVERSE_PORTAL, at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5, 30, 0.5, 0.5, 0.5, 0.05);
+        BlockPos tear = world == null ? null : sleeper(level, at);
+        if (tear == null) return;
+        for (BlockPos hearth : cold(level, tear)) {
+            level.sendParticles(net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE, hearth.getX() + 0.5, hearth.getY() + 0.6, hearth.getZ() + 0.5, 14, 0.15, 0.3, 0.15, 0.02);
+            level.playSound(null, hearth, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.4f, 0.6f);
+        }
+    }
+
     /** A campfire was kindled: if it was a sleeping gate's last cold hearth, the gate wakes. */
     public static void kindled(ServerLevel level, BlockPos fire) {
         BlockPos tear = world == null ? null : sleeper(level, fire);

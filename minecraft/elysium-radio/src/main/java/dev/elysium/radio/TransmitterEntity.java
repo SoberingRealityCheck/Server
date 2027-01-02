@@ -69,7 +69,8 @@ public final class TransmitterEntity extends KineticBlockEntity {
         String lacks = !state.getValue(Transmitter.TUBES) ? "tubes" : mast == 0 ? "mast" : mast < Signal.SHORTEST ? "short" : isOverStressed() ? "stressed" : getSpeed() == 0 ? "still" : null;
         if (lacks != null) return Component.translatable("block.elysium_radio.transmitter." + lacks);
         int reach = Signal.reach(mast, over());
-        return Component.translatable("block.elysium_radio.transmitter.on", reach < 10_000 ? String.format(java.util.Locale.ROOT, "%.1f", reach / 1000.0) : reach / 1000, (int) Math.max(mast, over()));
+        int bars = reach < 8_000 ? 1 : reach < 16_000 ? 2 : reach < 32_000 ? 3 : reach < 64_000 ? 4 : 5;
+        return Component.literal(String.valueOf((char) ('\uEF33' + bars)));
     }
 
     @Override protected void write(ValueOutput view, boolean client) {

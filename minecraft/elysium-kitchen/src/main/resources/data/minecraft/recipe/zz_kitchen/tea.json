@@ -1,0 +1,13 @@
+{
+  "type": "elysium_kitchen:dish",
+  "method": "tea",
+  "vessel": "minecraft:potion",
+  "shown": [
+    "#elysium_kitchen:kind/herb",
+    "#elysium_kitchen:steep"
+  ],
+  "result": {
+    "id": "elysium_kitchen:tea",
+    "count": 1
+  }
+}

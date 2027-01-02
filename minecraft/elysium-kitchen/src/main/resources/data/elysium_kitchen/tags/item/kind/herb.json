@@ -1,0 +1,16 @@
+{
+  "values": [
+    {
+      "id": "elysium_forage:aromatic_sprig",
+      "required": false
+    },
+    {
+      "id": "elysium_forage:tea_leaves",
+      "required": false
+    },
+    {
+      "id": "elysium_forage:medicine_root",
+      "required": false
+    }
+  ]
+}

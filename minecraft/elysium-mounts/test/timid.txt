@@ -1,0 +1,61 @@
+# A timid horse pulls up at a fence by itself, and takes it when held at it. --with Check.java
+go -548023 434667 1 0 10
+do time set 24000
+do difficulty normal
+do gamerule spawn_mobs false
+do kill @e[type=!player]
+do execute at @p run fill ~-15 ~30 ~-4 ~15 ~30 ~130 minecraft:grass_block
+do execute as @a at @s run tp @s ~ ~31 ~ 0 10
+wait 10
+do execute at @p run summon minecraft:marker ~ ~ ~ {Tags:["start"]}
+do execute at @p run summon minecraft:horse ~ ~ ~1 {UUID:[I;0,1082163208,0,0],NoAI:1b,Rotation:[0f,0f],Tame:1b,equipment:{saddle:{id:"minecraft:saddle"}},attributes:[{id:"minecraft:movement_speed",base:0.225},{id:"minecraft:jump_strength",base:0.7}]}
+do execute at @p run fill ~-15 ~ ~34 ~15 ~ ~34 minecraft:oak_fence
+wait 20
+do data merge entity @e[type=minecraft:horse,limit=1,sort=nearest] {NoAI:0b}
+do ride @p mount @e[type=minecraft:horse,limit=1,sort=nearest]
+wait 40
+turn 0 10
+key key.forward on
+wait 3
+key key.forward off
+wait 5
+key key.sprint on
+wait 3
+key key.sprint off
+wait 10
+key key.sprint on
+wait 3
+key key.sprint off
+wait 20
+call Check state
+wait 20
+call Check state
+wait 20
+call Check state
+wait 20
+call Check state
+wait 20
+call Check state
+wait 20
+call Check state
+wait 20
+call Check state
+wait 20
+call Check state
+wait 20
+call Check state
+wait 20
+call Check state
+key key.forward on
+key key.sprint on
+wait 3
+key key.sprint off
+wait 20
+call Check state
+wait 20
+call Check state
+wait 20
+call Check state
+wait 20
+call Check state
+key key.forward off

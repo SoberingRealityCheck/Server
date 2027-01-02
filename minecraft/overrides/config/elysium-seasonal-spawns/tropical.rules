@@ -214,10 +214,3 @@ why        = Scorpions are night hunters that shelter in burrows by day. Desert
 #                 dry  wet
 desert   = 0.8  1.0
 badlands = 0.8  1.0
-
-[capybara-ambient-creatures]
-animals    = ambient_creatures:capybara
-confidence = reasoned
-why        = Switched off. The pack has two capybaras and keeps the Naturalist one.
-any = 0.0  0.0  0.0  0.0
-any = 0.0  0.0

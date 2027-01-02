@@ -1,8 +1,12 @@
 package dev.elysium.moments;
 
 import dev.elysium.atlas.flora.Ground;
+import dev.elysium.guide.ElysiumGuide;
+import dev.elysium.guide.Progress;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -19,6 +23,12 @@ final class Country {
         } catch (RuntimeException late) {
             return 0;
         }
+    }
+
+    /** Whether a player's Field Guide has this animal in this region's chapter. */
+    static boolean recorded(ServerPlayer player, String animal, int region) {
+        Progress progress = ((AttachmentTarget) player).getAttached(ElysiumGuide.PROGRESS);
+        return progress != null && progress.species().keySet().stream().anyMatch(id -> id.startsWith("elysium_fauna:" + animal + "/") && id.endsWith("/" + region));
     }
 
     /** Dry, walkable ground, no steeper than a slope. */

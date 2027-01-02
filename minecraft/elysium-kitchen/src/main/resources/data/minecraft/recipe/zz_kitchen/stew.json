@@ -1,0 +1,14 @@
+{
+  "type": "elysium_kitchen:dish",
+  "method": "stew",
+  "vessel": "minecraft:bowl",
+  "shown": [
+    "#elysium_kitchen:hearty",
+    "#elysium_kitchen:garden",
+    "#elysium_kitchen:garden"
+  ],
+  "result": {
+    "id": "elysium_kitchen:stew",
+    "count": 1
+  }
+}

@@ -315,7 +315,9 @@ mods:
   # title-screen splash lines (elysium-menu/.../texts/splashes.txt).
   # Also in client-overrides/mods: elysium_grass.jar (elysium-grass/build.sh),
   # waist-high grass on grass blocks, drawn only on the client and swaying with
-  # Living Wind.
+  # Living Wind; and elysium_screens.jar (elysium-screens/build.sh), readable
+  # titles on the brown screens. elysium-screens/make.py paints the screens
+  # Matcha left grey; run it again when a mod with its own screens comes in.
 
   # Elysium Daylight is NOT listed here either. It is our own one-mixin mod that
   # makes Ecliptic Seasons' day lengths follow Matcha's 72000 tick day (without it
@@ -334,6 +336,10 @@ mods:
   # Animals that teach the use of wild plants are our own mod, built by
   # elysium-forage/build.sh and shipped as overrides/mods/elysium_forage.jar. It
   # needs the Field Guide and the atlas mod.
+  #
+  # Elysium Pottery (pots thrown on a wheel, glazed, fired in a kiln and filled
+  # with food or drink), built by elysium-pottery/build.sh and shipped as
+  # overrides/mods/elysium_pottery.jar (both sides).
 
   # Elysium Mounts is NOT listed here either. It is our own mod (a gallop,
   # mounts with a mind of their own, their gear and prayers, an ostler, and elk to
@@ -344,6 +350,11 @@ mods:
   # Elysium Food is NOT listed here either. It is our own mod (other mods' foods
   # heal the way Matcha's do), built by elysium-food/build.sh and shipped as
   # overrides/mods/elysium_food.jar (both sides: item components have to match).
+
+  # Elysium Kitchen is NOT listed here either. It is our own mod (stews, skewers,
+  # flatbreads, cakes, preserves and teas from any ingredients), built by
+  # elysium-kitchen/build.sh and shipped as overrides/mods/elysium_kitchen.jar (both
+  # sides: it adds items). It needs the Field Guide and Elysium Forage.
 
   # Elysium Shapes is NOT listed here either. It is our own mod (stairs, slabs and
   # walls of the rock, earth, slag and wood our mods add), built by

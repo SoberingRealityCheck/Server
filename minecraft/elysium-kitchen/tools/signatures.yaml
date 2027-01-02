@@ -1,0 +1,25 @@
+# Combinations that are a dish of their own: a name, a heart more, and every effect half as long again. Exactly these words, in
+# any amount, plus any sweetener. `needs` is what has to be in the Field Guide before the recipe book shows it: one entry for
+# each thing to record, as a plant's genus or an animal's kind, any of a list. The dish can be cooked all along.
+#
+# A region's three best dishes have `earned` in place of `needs`: {ecoregion: percent of its chapter}, at 50, 75 and 100, the best last.
+
+# ---- Canyon Country
+rimrock_stew:         {name: Rimrock Stew, method: stew, words: [Venison, Juniper, Pinyon], earned: {429: 100}}
+jackrabbit_pottage:   {name: Jackrabbit Pottage, method: stew, words: [Game, Sage, Wild Grain], needs: [[rabbit], [Artemisia], [Achnatherum, Leymus, Sporobolus, Avena, Panicum, Hesperostipa]]}
+bighorn_hotpot:       {name: Bighorn Hotpot, method: stew, words: [Mutton, Mallow, Sage], needs: [[goat], [Sphaeralcea, Yucca], [Artemisia]]}
+rattler_on_a_stick:   {name: Rattler on a Stick, method: skewer, words: [Snake, Prickly Pear], needs: [[snake], [Opuntia]]}
+slickrock_skewer:     {name: Slickrock Skewer, method: skewer, words: [Lizard Tail, Juniper], needs: [[lizard], [Juniperus]]}
+boatmans_flatbread:   {name: Boatman's Flatbread, method: flatbread, words: [Fish, Pinyon, Sage], needs: [[trout, catfish, bass, salmon, cod], [Pinus], [Artemisia]]}
+nopal_breakfast:      {name: Nopal Breakfast, method: flatbread, words: [Nopal, Egg], needs: [[Opuntia], [duck, turkey, chicken]]}
+pinyon_cake:          {name: Pinyon Cake, method: trail_cake, words: [Pinyon, Prickly Pear], earned: {429: 50}}
+desert_bloom:         {name: Desert Bloom Preserve, method: preserve, words: [Prickly Pear, Petal], earned: {429: 75}}
+high_desert_tea:      {name: High Desert Tea, method: tea, words: [Green Leaf, Juniper, Sage], needs: [[Ephedra], [Juniperus], [Artemisia]]}
+
+# ---- anywhere
+hunters_stew:         {name: Hunter's Stew, method: stew, words: [Beef, Mushroom, Potato], needs: [[cow, bison]]}
+fishermans_pot:       {name: Fisherman's Pot, method: stew, words: [Fish, Kelp, Potato], needs: [[trout, catfish, bass, salmon, cod]]}
+poachers_skewer:      {name: Poacher's Skewer, method: skewer, words: [Game, Mushroom], needs: [[rabbit, fox]]}
+ploughmans_flatbread: {name: Ploughman's Flatbread, method: flatbread, words: [Cheese, Apple], needs: [[cow, goat, sheep]]}
+hikers_cake:          {name: Hiker's Cake, method: trail_cake, words: [Grain, Apple], needs: [[horse, donkey, mule]]}
+orchard_preserve:     {name: Orchard Preserve, method: preserve, words: [Apple, Sweet Berry], needs: [[bee, bear, black_bear, fox]]}

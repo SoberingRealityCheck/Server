@@ -8,7 +8,7 @@ do execute at @p run fill ~-15 ~30 ~-4 ~15 ~30 ~130 minecraft:grass_block
 do execute as @a at @s run tp @s ~ ~31 ~ 0 10
 wait 10
 do execute at @p run summon minecraft:marker ~ ~ ~ {Tags:["start"]}
-do execute at @p run summon minecraft:horse ~ ~ ~1 {NoAI:1b,Rotation:[0f,0f],Tame:1b,equipment:{saddle:{id:"minecraft:saddle"}},attributes:[{id:"minecraft:movement_speed",base:0.225},{id:"minecraft:jump_strength",base:0.7}]}
+do execute at @p run summon minecraft:horse ~ ~ ~1 {UUID:[I;0,1082163392,0,0],NoAI:1b,Rotation:[0f,0f],Tame:1b,equipment:{saddle:{id:"minecraft:saddle"}},attributes:[{id:"minecraft:movement_speed",base:0.225},{id:"minecraft:jump_strength",base:0.7}]}
 do execute at @p run fill ~-15 ~ ~34 ~15 ~ ~34 minecraft:oak_fence
 do execute at @p run fill ~ ~ ~62 ~ ~5 ~62 minecraft:oak_log
 wait 20

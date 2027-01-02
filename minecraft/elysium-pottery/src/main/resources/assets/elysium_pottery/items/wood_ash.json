@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "elysium_pottery:item/wood_ash",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 15919578
+      }
+    ]
+  }
+}

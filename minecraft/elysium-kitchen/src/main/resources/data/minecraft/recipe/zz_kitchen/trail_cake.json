@@ -1,0 +1,16 @@
+{
+  "type": "elysium_kitchen:dish",
+  "method": "trail_cake",
+  "vessel": [
+    "minecraft:sugar",
+    "minecraft:honey_bottle"
+  ],
+  "shown": [
+    "#elysium_kitchen:kind/nut",
+    "#elysium_kitchen:kind/fruit"
+  ],
+  "result": {
+    "id": "elysium_kitchen:trail_cake",
+    "count": 3
+  }
+}

@@ -7339,17 +7339,6 @@
      ]
     },
     {
-     "id": "pacific_rhododendron",
-     "name": "Pacific rhododendron",
-     "text": "An evergreen shrub with large pink flower heads in early summer. It is the state flower of Washington.",
-     "latin": "Rhododendron macrophyllum",
-     "abundance": 0,
-     "blocks": [
-      "minecraft:azalea",
-      "minecraft:flowering_azalea"
-     ]
-    },
-    {
      "id": "salal",
      "name": "Salal",
      "text": "A leathery evergreen shrub that can make a chest-high thicket. Its dark berries have long been eaten fresh and dried.",

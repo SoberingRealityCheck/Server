@@ -63,7 +63,7 @@ public final class ElysiumWalkers implements ModInitializer {
                 .sized(0.25F, 0.35F).clientTrackingRange(8).updateInterval(20).noSummon().build(seat));
         PayloadTypeRegistry.serverboundPlay().register(PilotPayload.TYPE, PilotPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(PilotPayload.TYPE, (payload, context) -> {
-            if (payload.remote()) RemoteItem.PRESSED.put(context.player(), payload);
+            if (payload.remote()) RemoteItem.press(context.player(), payload);
             else {
                 RemoteItem.PRESSED.remove(context.player());
                 if (context.player().getVehicle() instanceof PilotSeat chair) chair.keys = payload;

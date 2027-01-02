@@ -15,13 +15,15 @@ for anyone who guesses them.
 | Aspen (birch) bark | elk | a log and a water bottle: bark tea, 3 hearts over 15 seconds |
 
 | The parts that shears cut | see below | teas |
+| Juniper berries, wild grain | | cooking: [Elysium Kitchen](../elysium-kitchen/README.md); 3 grain: flour |
 
 With Create, washing an acorn in a fan's stream gives flour half the time.
 
 - **Feeding.** About every 45 seconds in the plant's season, and every four minutes otherwise, an animal within 12 blocks
   of its plant walks over and feeds for 4 to 11 seconds. The plant is not used up. Two seconds of watching are enough.
-- **Drops.** Oak leaves drop acorns and pinyon needles drop cones, 5% each. Pinyon shares its leaves with other conifers, so
-  it only counts in its own ecoregions and, at 1:1, between 1,300 and 2,600 m.
+- **Drops.** Oak leaves drop acorns, pinyon needles cones and juniper leaves berries, 5% each; seed-bearing grasses drop grain, 12%.
+  Species share blocks, so one with `species` in `plants.json` only counts where the Field Guide's chapter lists that species
+  for that block. Pinyon also keeps to 1,300 to 2,600 m at 1:1.
 - **Data.** `plants.json` has the plants, seasons, regions, drops and recipes. Which animal teaches which plant is the
   `doing` word in the Field Guide's `studies.json`, or a word of its `also`: other plants it feeds on, a bonus on its page.
 - **Hidden recipes.** They sit in the `minecraft` namespace under an advancement nobody can earn. The atlas mod gives away
@@ -45,6 +47,7 @@ With Create, washing an acorn in a fan's stream gives flour half the time.
 | Cooling pulp | agave, yucca, aloe, mallow | 2: Cooling Draught, Fire Resistance 1:30 | javelina, hog, goat |
 | Fern spores | ferns | 2: Fernseed Tea, Invisibility 1:00 | turkey |
 | Hollow reed | reeds, and canes near water | breathed through: Water Breathing 0:45 | nobody: it is used as it is |
+| Wild petals | paintbrush, dahlia, cornflower | cooking | nobody |
 | Plant down | milkweed, dandelion clocks | blown: Slow Falling 0:08; 4: white wool | nobody |
 
 - **Rules, not plants.** `tools/uses.yaml` gives each part a list of genera. `tools/uses.py` runs it over the plant database and
@@ -70,6 +73,24 @@ content for about a day and leaves Obols alone; other ravens of the flock may st
 - **Its look** is ours, not Birds and Flocks'. `tools/raven.py` holds the shape and paints the texture; run it after a change, with
   `--preview OUT.png` for a sheet of poses. `client/RavenModel.java` moves the parts. Wings fold on the ground and spread in flight.
   The Obol, and later the gift, show in its bill.
+
+## Prickly pears and sweet berry bushes
+
+Wilder Wild's prickly pear and the game's sweet berry bush stopped whatever touched them dead on every tick, like a cobweb, and
+hurt it twice a second while it was stuck. `Thorns.java` (through a mixin for each) replaces that:
+
+- A ridden animal goes through at full speed. Anyone on foot, and animals left alone, are slowed by about a tenth for each plant touched, and
+  not in the air.
+- A scratch is a quarter of a heart, at most one every two seconds and only while moving. The rider is not scratched. It neither
+  makes a horse rear nor sends the player's game the server's idea of the speed: both stopped a horse short among the plants.
+- Leggings and boots together, or an animal's armor, keep the spines off altogether. Elk, donkeys and mules wear none.
+- Brushing through rustles and throws up a few bits of the plant, armor or not.
+- Foxes and bees pass berry bushes untouched and a seedling has no thorns, as before.
+- Picking a prickly pear pricks only without a tool, weapon or shears in either hand.
+
+Because mobs are no longer held either, a berry bush makes no trap. Cactus, saguaro and agave hurt but never held anyone.
+`test/pears.txt` and `test/berries.txt` measure it in one player's game (`../elysium-moments/test/run.py LAYOUT pears.txt OUT --with test/Pears.java`),
+`test/server/server.py` with a real client on a dedicated server: every kind of mount, a passenger, animals by themselves.
 
 ## Build
 
