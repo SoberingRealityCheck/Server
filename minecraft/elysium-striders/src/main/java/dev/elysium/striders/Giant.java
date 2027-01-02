@@ -16,8 +16,8 @@ public interface Giant {
     float WIDTH = 1.8f;
     /** To the top of the saddle, standing and folded right down. */
     float STAND = 6.5f, LOW = 2.6f;
-    /** Its steps clear this. */
-    float STEP = 2.1f;
+    /** Its steps clear this: a bank 3 blocks above the lava it wades in. */
+    float STEP = 3.6f;
     float BUILD_MIN = 0.92f, BUILD_MAX = 1.08f, CALF = 0.42f;
     /** How much room a rider needs over the saddle. */
     float RIDER = 1.3f;
@@ -75,6 +75,7 @@ public interface Giant {
     }
 
     private static float column(Level level, double x, double y, double z, float half, float most) {
+        half -= 0.02f;      // a wall it leans on is beside it, not over it
         int x0 = Mth.floor(x - half), x1 = Mth.floor(x + half), z0 = Mth.floor(z - half), z1 = Mth.floor(z + half);
         double floor = y;
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
