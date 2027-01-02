@@ -1,0 +1,16 @@
+{
+  "entity.elysium_netherlife.toad": "Lantern Toad",
+  "entity.elysium_netherlife.moth": "Glowsilk Moth",
+  "entity.elysium_netherlife.dropbear": "Dropbear",
+  "entity.elysium_netherlife.mosquito": "Crimson Mosquito",
+  "subtitles.elysium_netherlife.toad.idle": "Toad croaks",
+  "subtitles.elysium_netherlife.toad.hurt": "Toad hurts",
+  "subtitles.elysium_netherlife.dropbear.idle": "Dropbear growls",
+  "subtitles.elysium_netherlife.dropbear.hurt": "Dropbear hurts",
+  "subtitles.elysium_netherlife.mosquito.loop": "Mosquito whines",
+  "subtitles.elysium_netherlife.mosquito.hurt": "Mosquito hurts",
+  "subtitles.elysium_netherlife.mosquito.die": "Mosquito dies",
+  "subtitles.elysium_netherlife.moth.ambient": "Moth flutters",
+  "subtitles.elysium_netherlife.moth.hurt": "Moth hurts",
+  "subtitles.elysium_netherlife.moth.death": "Moth dies"
+}
