@@ -101,8 +101,9 @@ final class Migration {
             own.setAttached(SINCE, now);
             return;
         }
-        // Some time in the next hours, one shortly after the other. Those that should have been gone long ago go at once.
-        LEAVING.put(m, level.getGameTime() + (late ? 1 : (long) (Calendar.unit(flock, 7) * 9000) + level.getRandom().nextInt(160)));
+        // Some time in the next hours, one shortly after the other. Those that should have been gone long ago go at once,
+        // or once a ship they live on has had the time to load.
+        LEAVING.put(m, level.getGameTime() + (late ? 60 : (long) (Calendar.unit(flock, 7) * 9000) + level.getRandom().nextInt(160)));
     }
 
     /** Someone's own, or not free to go. */
@@ -124,7 +125,7 @@ final class Migration {
             }
             double way = Calendar.way(BIRDS.get(m), m.getX(), m.getZ());
             boolean seen = level.hasNearbyAlivePlayer(m.getX(), m.getY(), m.getZ(), SIGHT);
-            if (covered(level, m) || seen && !(flies(Forms.type(m)) && open(level, m, way))) e.setValue(time + 100);      // later, or when nobody looks
+            if (busy(m) || covered(level, m) || seen && !(flies(Forms.type(m)) && open(level, m, way))) e.setValue(time + 100);      // later, or when nobody looks
             else if (!seen || Passage.leave(level, BIRDS.get(m), m, way + level.getRandom().nextDouble() * 0.5 - 0.25)) gone.add(m);
         }
         gone.forEach(Entity::discard);
@@ -132,9 +133,12 @@ final class Migration {
 
     private static boolean flies(String kind) { return kind.startsWith("birdsandflocks:"); }
 
-    /** Under a roof, such as a coop's. Leaves don't count. */
+    /** Has something in its bill, as a crow that took a coin and still owes a gift for it. It goes once it has paid. */
+    private static boolean busy(Mob m) { return !m.getMainHandItem().isEmpty(); }
+
+    /** Under a roof, such as a coop's, or aboard a ship. Leaves don't count. */
     private static boolean covered(ServerLevel level, Mob m) {
-        return level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, m.getBlockX(), m.getBlockZ()) > m.getBlockY() + 2;
+        return level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, m.getBlockX(), m.getBlockZ()) > m.getBlockY() + 2 || Ships.aboard(level, m);
     }
 
     /** Whether a bird can rise from here in the way it wants to go without flying through a tree. */

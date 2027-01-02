@@ -102,7 +102,7 @@ def rabbit_rules(files, entries, biomes):
 def build(skins, biomes):
     """{path in the jar: json or bytes}. biomes: ids of every regional variant biome."""
     files = {"fabric.mod.json": {
-        "schemaVersion": 1, "id": NS, "version": "0.7.1", "name": "Elysium Fauna",
+        "schemaVersion": 1, "id": NS, "version": "0.7.2", "name": "Elysium Fauna",
         "description": "Every region's own animals: looks, coats and who lives where.", "environment": "*",
         "entrypoints": {"main": ["dev.elysium.fauna.ElysiumFauna"], "client": ["dev.elysium.fauna.client.ElysiumFaunaClient"]},
         "mixins": ["elysium_fauna.mixins.json"],
