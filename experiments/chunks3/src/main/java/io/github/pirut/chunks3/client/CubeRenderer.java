@@ -97,6 +97,7 @@ public final class CubeRenderer {
     private final Long2IntOpenHashMap retireBy = new Long2IntOpenHashMap();
     private static final int RETIRE_TICKS = 100;
     private final List<Mesh> visible = new ArrayList<>();
+    private final CubePages pages = new CubePages();
     private final CubeSight sight = new CubeSight();
     private final CubeSight.Walk seen = sight.new Walk(), lit = sight.new Walk();
     private int inFrustum, castersInFrustum, casterCount;
@@ -424,8 +425,8 @@ public final class CubeRenderer {
             boolean[] present = new boolean[mesh.buffers.length];
             for (CubeMesher.Layer layer : result.layers()) {
                 CubeBuffer buffer = mesh.buffers[layer.index()];
-                if (buffer == null) buffer = mesh.buffers[layer.index()] = new CubeBuffer();
-                buffer.upload(layer.mesh(), layer.extended());
+                if (buffer == null) buffer = mesh.buffers[layer.index()] = new CubeBuffer(CubePages.ON && CubeMesher.LAYERS.get(layer.index()) != ChunkSectionLayer.TRANSLUCENT ? pages : null);
+                buffer.upload(layer.mesh(), layer.extended(), mesh.x, mesh.y, mesh.z);
                 buffer.casting = layer.casting();
                 buffer.groups = layer.groups();
                 layer.memory().close();
@@ -566,6 +567,7 @@ public final class CubeRenderer {
 
     public void beginFrame() {
         frame++;
+        pages.frame();
         sight.frame();
         long now = System.nanoTime();
         frameNanos = Math.min(now - frameStart, 1_000_000_000L);
@@ -660,6 +662,7 @@ public final class CubeRenderer {
         List<DynamicUniforms.ChunkSectionInfo> infos = new ArrayList<>();
         List<DynamicUniforms.Transform> transforms = new ArrayList<>();
         List<RenderPass.Draw<GpuBufferSlice[]>> draws = new ArrayList<>();
+        List<CubePages.Batch> batches = new ArrayList<>();
         int[] sequential = {0};
         int lit = shadow ? FaceGroups.lit(modelView) : 0;
         for (int n = 0; n < from.size(); n++) {
@@ -668,6 +671,12 @@ public final class CubeRenderer {
             if (!drawable(buffer, pack, shadow)) continue;
             int count = shadow ? buffer.casting : buffer.indexCount;
             FaceGroups groups = buffer.groups;
+            if (buffer.room != null) {
+                FaceGroups.Range add = (first, quads) -> { sequential[0] = Math.max(sequential[0], quads * 6); CubePages.add(batches, buffer.room, first, quads); };
+                if (groups == null) add.draw(0, count / 6);
+                else groups.ranges(shadow ? lit : groups.seenFrom(camera.x - mesh.x, camera.y - mesh.y, camera.z - mesh.z), shadow, add);
+                continue;
+            }
             int slot = pack ? transforms.size() : infos.size(), before = draws.size();
             if (groups == null) {
                 if (buffer.indices == null) sequential[0] = Math.max(sequential[0], count);
@@ -683,15 +692,14 @@ public final class CubeRenderer {
                 });
             }
             if (draws.size() == before) continue;
-            if (pack) {
-                transforms.add(new DynamicUniforms.Transform(new Matrix4f(modelView), new Vector4f(1, 1, 1, 1),
-                        new Vector3f((float) (mesh.x - camera.x), (float) (mesh.y - camera.y), (float) (mesh.z - camera.z)),
-                        new Matrix4f()));
-            } else {
-                infos.add(new DynamicUniforms.ChunkSectionInfo(modelView, mesh.x, mesh.y, mesh.z, 1.0F, width, height));
-            }
+            if (pack) transforms.add(placed(modelView, mesh.x, mesh.y, mesh.z, camera));
+            else infos.add(new DynamicUniforms.ChunkSectionInfo(modelView, mesh.x, mesh.y, mesh.z, 1.0F, width, height));
         }
-        if (draws.isEmpty()) return;
+        for (CubePages.Batch batch : batches) {
+            if (pack) transforms.add(placed(modelView, batch.x, batch.y, batch.z, camera));
+            else infos.add(new DynamicUniforms.ChunkSectionInfo(modelView, batch.x, batch.y, batch.z, 1.0F, width, height));
+        }
+        if (draws.isEmpty() && batches.isEmpty()) return;
         GpuBufferSlice[] slices = pack
                 ? RenderSystem.getDynamicUniforms().writeTransforms(transforms.toArray(new DynamicUniforms.Transform[0]))
                 : RenderSystem.getDynamicUniforms().writeChunkSections(infos.toArray(new DynamicUniforms.ChunkSectionInfo[0]));
@@ -707,13 +715,26 @@ public final class CubeRenderer {
             pass.setPipeline(pipeline);
             // The sampler the game drew its own sections of this group with.
             pass.bindTexture("Sampler0", atlas, CubicClient.LevelFrame.sampler);
-            pass.drawMultipleIndexed(draws, quadIndices, sequential[0] == 0 ? null : quads.type(), List.of(uniform), slices);
+            if (!draws.isEmpty()) pass.drawMultipleIndexed(draws, quadIndices, sequential[0] == 0 ? null : quads.type(), List.of(uniform), slices);
+            if (!batches.isEmpty()) pass.setIndexBuffer(quadIndices, quads.type());
+            for (int i = 0; i < batches.size(); i++) {
+                pass.setUniform(uniform, slices[slices.length - batches.size() + i]);
+                batches.get(i).draw(pass);
+            }
+            calls[shadow ? 1 : 0] += draws.size() + batches.size();
         }
+    }
+
+    /** For the performance log: draw calls since it last looked, in the view and in the shadow map. */
+    static final int[] calls = new int[2];
+
+    private static DynamicUniforms.Transform placed(Matrix4f modelView, int x, int y, int z, Vec3 camera) {
+        return new DynamicUniforms.Transform(new Matrix4f(modelView), new Vector4f(1, 1, 1, 1), new Vector3f((float) (x - camera.x), (float) (y - camera.y), (float) (z - camera.z)), new Matrix4f());
     }
 
     /** A buffer made for the other vertex format waits for its cube to be meshed again. */
     private static boolean drawable(CubeBuffer buffer, boolean pack, boolean shadow) {
-        return buffer != null && buffer.vertices != null && (shadow ? buffer.casting : buffer.indexCount) > 0 && buffer.extended == pack;
+        return buffer != null && (buffer.vertices != null || buffer.room != null) && (shadow ? buffer.casting : buffer.indexCount) > 0 && buffer.extended == pack;
     }
 
     /**
@@ -759,6 +780,7 @@ public final class CubeRenderer {
         meshes.clear();
         for (Mesh mesh : retiring.values()) mesh.close();
         retiring.clear();
+        pages.close();
         retireBy.clear();
         light.clear();
         compiled.clear();

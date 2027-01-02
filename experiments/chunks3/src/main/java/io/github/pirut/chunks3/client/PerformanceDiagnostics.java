@@ -59,7 +59,7 @@ public final class PerformanceDiagnostics {
             ClientCubeWorld world=ClientCubeWorld.current();record.addProperty("cubic_world_loaded",world!=null);
             if(world!=null) {
                 record.add("far",gson.toJsonTree(world.far().perfState()));
-                JsonObject cubes=new JsonObject();cubes.addProperty("loaded",world.loadedCubes());cubes.addProperty("meshes",world.renderer().meshCount());cubes.addProperty("pending_meshes",world.renderer().pendingCount());cubes.addProperty("far_water_pieces",FarWaterBuffers.pieces);cubes.addProperty("far_water_calls",FarWaterBuffers.passes);record.add("cubes",cubes);
+                JsonObject cubes=new JsonObject();cubes.addProperty("loaded",world.loadedCubes());cubes.addProperty("meshes",world.renderer().meshCount());cubes.addProperty("pending_meshes",world.renderer().pendingCount());cubes.addProperty("calls_view",CubeRenderer.calls[0]);cubes.addProperty("calls_shadow",CubeRenderer.calls[1]);java.util.Arrays.fill(CubeRenderer.calls,0);cubes.addProperty("far_water_pieces",FarWaterBuffers.pieces);cubes.addProperty("far_water_calls",FarWaterBuffers.passes);record.add("cubes",cubes);
             }
             record.add("run_mesher",gson.toJsonTree(FarMesher.runStats()));
             JsonObject stages=new JsonObject();

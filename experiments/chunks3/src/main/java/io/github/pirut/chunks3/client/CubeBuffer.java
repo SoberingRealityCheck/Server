@@ -31,6 +31,9 @@ final class CubeBuffer implements AutoCloseable {
     // pipelines. Opaque layers use the game's shared quad indices.
     @Nullable GpuBuffer vertices, indices;
     @Nullable IndexType indexType;
+    /** Where an opaque layer's vertices are instead, when it has no buffer of its own. */
+    @Nullable CubePages.Room room;
+    @Nullable private final CubePages pages;
     int indexCount;
     /** How many of the indices, from the first, cast shadows. Only counted for a shader pack. */
     int casting;
@@ -39,12 +42,14 @@ final class CubeBuffer implements AutoCloseable {
     /** Whether the vertices are in a shader pack's wider format. */
     boolean extended;
 
-    CubeBuffer() {
+    /** @param pages where to keep the vertices, or null for a buffer of its own */
+    CubeBuffer(@Nullable CubePages pages) {
+        this.pages = pages;
         RenderSystem.assertOnRenderThread();
     }
 
-    /** Uploads a mesh (and closes it). */
-    void upload(MeshData mesh, @Nullable ByteBuffer wide) {
+    /** Uploads the mesh of a cube with its corner there (and closes it). */
+    void upload(MeshData mesh, @Nullable ByteBuffer wide, int x, int y, int z) {
         try (mesh) {
             RenderSystem.assertOnRenderThread();
             MeshData.DrawState state = mesh.drawState();
@@ -52,6 +57,14 @@ final class CubeBuffer implements AutoCloseable {
             CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
             extended = wide != null;
             ByteBuffer vertexData = extended ? wide : mesh.vertexBuffer();
+            if (pages != null) {
+                if (mesh.indexBuffer() != null) throw new IllegalArgumentException("Shared cube buffers hold no sorted quads");
+                pages.free(room);
+                room = null;
+                indexCount = state.indexCount();
+                if (state.vertexCount() > 0) room = pages.put(vertexData, state.vertexCount(), x, y, z);
+                return;
+            }
             if (vertices == null || vertices.isClosed() || vertices.size() < vertexData.remaining()) {
                 if (vertices != null) vertices.close();
                 vertices = RenderSystem.getDevice().createBuffer(() -> "Chunks3 cube vertices", GpuBuffer.USAGE_VERTEX | GpuBuffer.USAGE_COPY_DST, vertexData);
@@ -78,6 +91,8 @@ final class CubeBuffer implements AutoCloseable {
 
     @Override
     public void close() {
+        if (pages != null) pages.free(room);
+        room = null;
         if (vertices != null) vertices.close();
         if (indices != null) indices.close();
         vertices = indices = null;
