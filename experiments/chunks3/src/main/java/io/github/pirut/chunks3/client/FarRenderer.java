@@ -1461,10 +1461,10 @@ public final class FarRenderer {
                 column.faces = gpu.upload(result.quads(), result.counts(), result.grid());
                 column.blocks = result.blocks();
                 column.meshedCubes = column.buildingCubes;
-                column.water = waterBuffers.upload(column.water, result.water());
+                column.water = waterBuffers.upload(column.water, result.water(), column.level, column.x0, column.baseY(), column.z0);
                 column.wallSides = 0;
                 for (int side = 0; side < 4; side++) {
-                    column.waterWalls[side] = waterBuffers.upload(column.waterWalls[side], result.waterWalls()[side]);
+                    column.waterWalls[side] = waterBuffers.upload(column.waterWalls[side], result.waterWalls()[side], column.level, column.x0, column.baseY(), column.z0);
                     if (column.waterWalls[side] != null) column.wallSides |= 1 << side;
                 }
                 column.freeOldSlots(gpu);
@@ -1595,6 +1595,8 @@ public final class FarRenderer {
             }
         }
         if (shown == 0) return;
+        boolean enclosed = world.renderer().enclosed();
+        if (enclosed && !CHECK_ENCLOSED) return;
         // The game's GPU device sets its GL state for each draw: the far terrain sets what it needs itself.
         GlStateManager._disableBlend(0);
         GlStateManager._enableDepthTest();
@@ -1625,6 +1627,7 @@ public final class FarRenderer {
                 ranges = gpu.ranges;
             }
         }
+        if (enclosed) GL15C.glBeginQuery(GL15C.GL_SAMPLES_PASSED, enclosedQuery == 0 ? enclosedQuery = GL15C.glGenQueries() : enclosedQuery);
         if (gpu.begin(modelView, projection, position, shade, false)) {
             long timer = FarGpuTimers.begin("far opaque");
             boolean again = REUSE_DRAWS && farDraws.holds(viewSerial, setting);
@@ -1634,9 +1637,17 @@ public final class FarRenderer {
             drawCount.submitted(ranges + gpu.ranges);
             if (CHECK_HORIZON) checkHidden(gpu, modelView, projection, position, shade);
         }
+        if (enclosed) {
+            GL15C.glEndQuery(GL15C.GL_SAMPLES_PASSED);
+            Cubic.LOGGER.info("enclosed: {} pixels of far terrain would show", GL15C.glGetQueryObjecti(enclosedQuery, GL15C.GL_QUERY_RESULT));
+        }
         if (patch != null) FarLod.endDraw();
         Gl.invalidate();
     }
+
+    /** For tests (-Dchunks3.far.checkEnclosed=true): far terrain is drawn all the same where it should not show, and its pixels are logged. */
+    private static final boolean CHECK_ENCLOSED = Boolean.getBoolean("chunks3.far.checkEnclosed");
+    private int enclosedQuery;
 
     /** How far out from the camera, in blocks, the game's blocks reach before far terrain takes over. */
     private static float nearReach() {
@@ -2681,6 +2692,7 @@ public final class FarRenderer {
     public void drawWater(Camera camera, Matrix4f modelView, Matrix4f projection) {
         if (closed || waterPass == LevelPasses.current() || camera.getFluidInCamera() != net.minecraft.world.level.material.FogType.NONE) return;
         waterPass = LevelPasses.current();
+        if (world.renderer().enclosed() && !CHECK_ENCLOSED) return;
         boolean any = FAST_WATER && !waterVisible.isEmpty();
         if (!FAST_WATER)
             for (int i = 0; i < shown && !any; i++) {
@@ -2706,24 +2718,24 @@ public final class FarRenderer {
         Matrix4f nearer = new Matrix4f();
         // The section's place is its offset from the camera's block, so this shrinks it toward the camera.
         Matrix4f view = nearer.set(modelView).scale(1.0F - WATER_LIFT);
-        waterBuffers.begin();
+        waterBuffers.begin(view);
         for (int pass = 0; pass < 2; pass++) {
             IntArrayList water = pass == 0 ? waterSurfaces : waterEdges;
             for (int i = (FAST_WATER ? water.size() : shown) - 1; i >= 0; i--) {
                 int at = FAST_WATER ? water.getInt(i) : i;
                 Column column = shownColumn(at);
                 if (!FAST_WATER && (column.fade == FarGpu.FADE_IN || (pass == 0 ? column.water == null : !column.hasWaterWalls()))) continue;
-                int x = column.x0, y = column.baseY(), z = column.z0;
                 if (pass == 0) {
-                    waterBuffers.draw(column.water, x, y, z, view);
+                    waterBuffers.draw(column.water);
                     continue;
                 }
                 for (int side = 0; side < 4; side++) {
                     FarWaterBuffers.Mesh wall = column.waterWalls[side];
                     if (FAST_WATER ? (waterSides(at) & 1 << side) == 0 : wall == null || waterDrawn(beside(column, side))) continue;
-                    waterBuffers.draw(wall, x, y, z, view);
+                    waterBuffers.draw(wall);
                 }
             }
+            waterBuffers.flush();
         }
         waterBuffers.end();
         FarGpuTimers.end(colourTimer);

@@ -62,9 +62,9 @@ public final class Towns implements Built {
     final Noise noise;
     private final long seed;
     private final TileCache<TownFiles.Block> blocks = new TileCache<>(24);
-    private final TileCache<TownFiles.Far> fars = new TileCache<>(80);
-    private final TileCache<Fates> fates = new TileCache<>(24);
-    private final TileCache<Tile> tiles = new TileCache<>(72);
+    private final TileCache<TownFiles.Far> fars = new TileCache<>(80, (level, cx, cz) -> files(cx, cz));
+    private final TileCache<Fates> fates = new TileCache<>(24, this::fatesOf);
+    private final TileCache<Tile> tiles = new TileCache<>(72, (level, tx, tz) -> make(level, tx * (SIZE << 2 * level), tz * (SIZE << 2 * level)));
     private final Ruins ruins;
     private final Held held;
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
@@ -93,7 +93,7 @@ public final class Towns implements Built {
 
     private TownFiles.Far far(int x, int z) {
         int cx = Math.floorDiv(x, TownFiles.CELL), cz = Math.floorDiv(z, TownFiles.CELL);
-        return fars.get(0, cx, cz, () -> files.far(cx, cz));
+        return fars.get(0, cx, cz);
     }
 
     private static int farAt(int x, int z) { return Math.floorMod(z, TownFiles.CELL) / TownFiles.FAR * TownFiles.FAR_SIZE + Math.floorMod(x, TownFiles.CELL) / TownFiles.FAR; }
@@ -120,7 +120,7 @@ public final class Towns implements Built {
     /** The tile of a level (0 = 1 m, 1 = 4 m, 2 = 16 m and tall buildings only) at a place. */
     Tile tile(int level, int x, int z) {
         int width = SIZE << 2 * level, tx = Math.floorDiv(x, width), tz = Math.floorDiv(z, width);
-        return tiles.get(level, tx, tz, () -> make(level, tx * width, tz * width));
+        return tiles.get(level, tx, tz);
     }
 
     private Tile make(int level, int x0, int z0) {
@@ -214,30 +214,34 @@ public final class Towns implements Built {
     /** The failed towers of a map cell, and those the after age held. They are found from the cell's tall buildings alone, so every tile agrees on them. */
     private Fates fates(int x, int z) {
         int cx = Math.floorDiv(x, TownFiles.CELL), cz = Math.floorDiv(z, TownFiles.CELL);
-        return fates.get(0, cx, cz, () -> {
-            TownFiles.Far far = far(cx * TownFiles.CELL, cz * TownFiles.CELL);
-            List<Wreck> found = new ArrayList<>();
-            if (far == null) return new Fates(found, List.of());
-            Outlines o = far.tall();
-            for (int i = 0; i < o.count; i++) {
-                if (o.part[i] != 0 || i + 1 < o.count && o.part[i + 1] != 0 || o.height[i] < 450) continue;
-                Building b = build(o, i, null);
-                if (crushed(b, o, o.start[i], o.start[i + 1])) continue;
-                settle(null, b, o, o.start[i], o.start[i + 1]);
-                int self = i;
-                int[][] near = new int[1][];
-                Wreck w = Wreck.of(b, b.decay.toll(), land, (px, pz) -> tallest(o, near[0] != null ? near[0] : (near[0] = around(o, self, b.cx, b.cz)), px, pz));
-                // One that would reach another cell stands: its tiles would not know of it.
-                if (w == null || !within(w, cx, cz) || tallest(o, near[0] != null ? near[0] : around(o, self, b.cx, b.cz), b.cx, b.cz) > 0) continue;
-                w.upright = build(o, i, b);
-                w.upright.like(b);
-                if (w.how == Wreck.How.SLUMPED) b.slumped = true; else b.stump = Math.max(1, w.stump);
-                found.add(w);
-            }
-            List<Building> holds = holds(o, found);
-            found.removeIf(w -> holds.stream().anyMatch(w::is));
-            return new Fates(found, holds);
-        });
+        return fates.get(0, cx, cz);
+    }
+
+    private TownFiles.Far files(int cx, int cz) { return files.far(cx, cz); }
+
+    private Fates fatesOf(int level, int cx, int cz) {
+        TownFiles.Far far = far(cx * TownFiles.CELL, cz * TownFiles.CELL);
+        List<Wreck> found = new ArrayList<>();
+        if (far == null) return new Fates(found, List.of());
+        Outlines o = far.tall();
+        for (int i = 0; i < o.count; i++) {
+            if (o.part[i] != 0 || i + 1 < o.count && o.part[i + 1] != 0 || o.height[i] < 450) continue;
+            Building b = build(o, i, null);
+            if (crushed(b, o, o.start[i], o.start[i + 1])) continue;
+            settle(null, b, o, o.start[i], o.start[i + 1]);
+            int self = i;
+            int[][] near = new int[1][];
+            Wreck w = Wreck.of(b, b.decay.toll(), land, (px, pz) -> tallest(o, near[0] != null ? near[0] : (near[0] = around(o, self, b.cx, b.cz)), px, pz));
+            // One that would reach another cell stands: its tiles would not know of it.
+            if (w == null || !within(w, cx, cz) || tallest(o, near[0] != null ? near[0] : around(o, self, b.cx, b.cz), b.cx, b.cz) > 0) continue;
+            w.upright = build(o, i, b);
+            w.upright.like(b);
+            if (w.how == Wreck.How.SLUMPED) b.slumped = true; else b.stump = Math.max(1, w.stump);
+            found.add(w);
+        }
+        List<Building> holds = holds(o, found);
+        found.removeIf(w -> holds.stream().anyMatch(w::is));
+        return new Fates(found, holds);
     }
 
     /**
@@ -861,7 +865,13 @@ public final class Towns implements Built {
                 if (half || !held.spares(wild, x0 + lx, y0 + ly, z0 + lz)) column[ly] = AIR;
             }
             int water = land.waterY(x0 + lx, z0 + lz);
-            if (water >= y0) soak(column, y0, water, Math.max(land.surfaceY(x0 + lx, z0 + lz), subways.dry(x0 + lx, z0 + lz)));
+            if (water >= y0) {
+                int ground = land.surfaceY(x0 + lx, z0 + lz), dry = subways.dry(x0 + lx, z0 + lz);
+                // The turf of a drowned street is long dead; left green it would die block by block for minutes, each redrawn.
+                int at = ground - y0;
+                if (at >= 0 && at < 16 && ground < water && dry < ground && column[at] != null && column[at].is(Blocks.GRASS_BLOCK) && !land.older("drowned turf", x0 + lx, z0 + lz, 0)) column[at] = Blocks.DIRT.defaultBlockState();
+                soak(column, y0, water, Math.max(ground, dry));
+            }
             for (int ly = 0; ly < 16; ly++) if (column[ly] != null) section.setBlockState(lx, ly, lz, column[ly], false);
         }
         subways.tagged(cx, cy, cz, (at, tag) -> {

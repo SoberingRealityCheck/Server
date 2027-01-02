@@ -168,7 +168,7 @@ public final class FarSurfacePacket {
     }
     public BlockState block(int x, int row, int z) {
         int key = index(x, row, z);
-        BlockState edit = edits.get(key);
+        BlockState edit = edits.isEmpty() ? null : edits.get(key);
         return edit == null ? base(z * 16 + x, row) : edit;
     }
 

@@ -1,6 +1,7 @@
 package dev.elysium.earth.gen;
 
 import dev.elysium.earth.EarthTile;
+import dev.elysium.earth.Patches;
 import java.io.IOException;
 import java.util.Arrays;
 
@@ -38,15 +39,15 @@ public final class Land {
     private static final class Prepared {
         final EarthTile tile;
         /** Pixels to the edge, in quarters: positive on land, negative on water; null where no water is near. */
-        final byte[] bank;
+        final byte[][] bank;
         /** The nearest water's surface, as the tile stores it; null with {@code bank}. */
-        final short[] near;
-        Prepared(EarthTile tile, byte[] bank, short[] near) { this.tile = tile; this.bank = bank; this.near = near; }
+        final short[][] near;
+        Prepared(EarthTile tile, byte[][] bank, short[][] near) { this.tile = tile; this.bank = bank; this.near = near; }
     }
 
     private final TileSource source;
-    private final TileCache<EarthTile> tiles = new TileCache<>(KEPT * 2);
-    private final TileCache<Prepared> prepared = new TileCache<>(KEPT);
+    private final TileCache<EarthTile> tiles = new TileCache<>(KEPT * 2, this::read);
+    private final TileCache<Prepared> prepared = new TileCache<>(KEPT, this::prepare);
 
     /** The sea's height in whole metres above today's. */
     public final int sea;
@@ -85,10 +86,10 @@ public final class Land {
         out.nearest = Double.NaN;
         out.bank = REACH * spacing;
         if (here.bank != null) {
-            out.bank = here.bank[row * SIZE + col] / 4.0 * spacing * (REACH / 31.0);
-            short near = here.near[row * SIZE + col];
+            out.bank = Patches.at(here.bank, col, row) / 4.0 * spacing * (REACH / 31.0);
+            short near = Patches.at(here.near, col, row);
             if (near != EarthTile.DRY) out.nearest = near * (double) here.tile.scale + here.tile.offset;
-            if (level > 0 && here.tile.water != null) smoothBank(level, tx, tz, px, pz, here, out, spacing);
+            if (level > 0 && here.tile.hasWater()) smoothBank(level, tx, tz, px, pz, here, out, spacing);
             if (out.bank < 0) out.water = out.nearest;
         }
         out.ground = ground(level, tx, tz, px, pz, level > 0);
@@ -149,7 +150,7 @@ public final class Land {
     private double bankAt(int level, int col, int row) {
         Prepared p = prepared(level, Math.floorDiv(col, SIZE), Math.floorDiv(row, SIZE));
         if (p == null || p.bank == null) return REACH;
-        return p.bank[Math.floorMod(row, SIZE) * SIZE + Math.floorMod(col, SIZE)] / 4.0 * (REACH / 31.0);
+        return Patches.at(p.bank, Math.floorMod(col, SIZE), Math.floorMod(row, SIZE)) / 4.0 * (REACH / 31.0);
     }
 
     private double ground(int level, int tx, int tz, double px, double pz, boolean cubic) {
@@ -230,23 +231,22 @@ public final class Land {
         for (int tz = Math.floorDiv(z0, width); tz <= Math.floorDiv(z1, width); tz++) for (int tx = Math.floorDiv(x0, width); tx <= Math.floorDiv(x1, width); tx++) prepared(level, tx, tz);
     }
 
-    EarthTile tile(int level, int tx, int tz) {
-        return tiles.get(level, tx, tz, () -> {
-            byte[] file;
-            try {
-                file = source.read(level, tx, tz);
-                return file == null ? null : EarthTile.read(file, sea);
-            } catch (IOException failure) {
-                throw new TileSource.Missing("elevation tile " + level + "/" + tx + "_" + tz, failure);
-            }
-        });
+    EarthTile tile(int level, int tx, int tz) { return tiles.get(level, tx, tz); }
+
+    private EarthTile read(int level, int tx, int tz) {
+        try {
+            byte[] file = source.read(level, tx, tz);
+            return file == null ? null : EarthTile.read(file, sea);
+        } catch (IOException failure) {
+            throw new TileSource.Missing("elevation tile " + level + "/" + tx + "_" + tz, failure);
+        }
     }
 
-    private Prepared prepared(int level, int tx, int tz) {
-        return prepared.get(level, tx, tz, () -> {
-            EarthTile tile = tile(level, tx, tz);
-            return tile == null ? null : prepare(tile);
-        });
+    private Prepared prepared(int level, int tx, int tz) { return prepared.get(level, tx, tz); }
+
+    private Prepared prepare(int level, int tx, int tz) {
+        EarthTile tile = tile(level, tx, tz);
+        return tile == null ? null : prepare(tile);
     }
 
     /** Measures the distance to the water's edge over the tile and a margin of its neighbours, so that tiles agree. */
@@ -255,7 +255,7 @@ public final class Land {
         boolean wet = false;
         for (int n = 0; n < 9; n++) {
             around[n] = n == 4 ? tile : tile(tile.level, tile.tx + n % 3 - 1, tile.tz + n / 3 - 1);
-            wet |= around[n] != null && (around[n].water != null || around[n].wetAtTimes());
+            wet |= around[n] != null && (around[n].hasWater() || around[n].wetAtTimes());
         }
         if (!wet) return new Prepared(tile, null, null);
         int m = REACH + 2, w = SIZE + 2 * m;
@@ -293,7 +293,7 @@ public final class Land {
             bank[row * SIZE + col] = (byte) Math.clamp(stored, -127, 127);
             nearest[row * SIZE + col] = near[at];
         }
-        return new Prepared(tile, bank, nearest);
+        return new Prepared(tile, Patches.of(bank), Patches.of(nearest));
     }
 
     /** Two-pass distance transform; {@code carry} takes along the value of the nearest source. */

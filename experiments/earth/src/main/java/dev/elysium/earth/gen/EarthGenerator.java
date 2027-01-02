@@ -378,8 +378,9 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
 
     private static final int PLACE = 64;
     /** What changes slowly, worked out at the corners of 64-block squares. */
-    private record Corner(double lon, double lat, double north, int relief, Decay decay) {}
-    private final ConcurrentHashMap<Long, Corner> corners = new ConcurrentHashMap<>();
+    private record Corner(int i, int j, double lon, double lat, double north, int relief, Decay decay) {}
+    /** Kept by a hash of their place, a new one over an old one: they are asked for with every column. */
+    private final Corner[] corners = new Corner[1 << 16];
 
     /** The biome the country has at a height, without asking what is built there. */
     private net.minecraft.world.level.biome.Biome wild(int x, int z, double height) {
@@ -389,9 +390,9 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     }
 
     private Corner corner(int i, int j) {
-        long key = HashCommon.mix((long) i << 32 | j & 0xFFFFFFFFL);
-        Corner known = corners.get(key);
-        if (known != null) return known;
+        int slot = (int) HashCommon.mix((long) i << 32 | j & 0xFFFFFFFFL) & corners.length - 1;
+        Corner known = corners[slot];
+        if (known != null && known.i == i && known.j == j) return known;
         double x = i * (double) PLACE, z = j * (double) PLACE;
         double[] at = WorldFrame.toLonLat(x, z);
         // Relief over about 3 km, in the classes the biome table was made for.
@@ -402,9 +403,8 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
             low = Math.min(low, s.ground); high = Math.max(high, s.ground);
         }
         double relief = high - low;
-        Corner made = new Corner(at[0], at[1], WorldFrame.trueNorth(x, z), relief < 155 ? 0 : relief < 775 ? 1 : 2, Decay.at(at[0], at[1]));
-        if (corners.size() > 65536) corners.clear();
-        corners.put(key, made);
+        Corner made = new Corner(i, j, at[0], at[1], WorldFrame.trueNorth(x, z), relief < 155 ? 0 : relief < 775 ? 1 : 2, Decay.at(at[0], at[1]));
+        corners[slot] = made;
         return made;
     }
 

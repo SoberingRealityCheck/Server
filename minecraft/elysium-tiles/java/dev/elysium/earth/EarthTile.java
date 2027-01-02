@@ -23,16 +23,22 @@ public final class EarthTile {
     /** Ground surface. Under water: the bed where it is known, else the same as the water. */
     public final short[] ground = new short[SIZE * SIZE];
     /** Water surface, or DRY. Null when the whole tile is dry. */
-    public final short[] water;
+    private short[][] waters;
+    /** {@link #waters} and {@link #wets} as they are read; null once the tile is made. */
+    private short[] water;
+    private byte[] wetness;
     /** One bit per pixel: a stream bed that is dry, at least part of the year. Null when the tile has none. */
     private final byte[] washes;
     /** One bit per pixel: land today, under a raised sea. Null when the tile has none. */
     private byte[] drowned;
     /** What is wet only at times, one byte per pixel: the class in the low two bits, a number above. Null when nothing is. */
-    private byte[] wetness;
+    private byte[][] wets;
+
+    /** Whether there is water on the tile. */
+    public boolean hasWater() { return waters != null; }
 
     /** Whether the tile says where it is wet only at times. */
-    public boolean wetAtTimes() { return wetness != null; }
+    public boolean wetAtTimes() { return wets != null; }
 
     /** Classes of {@link #wetAt}. */
     public static final int POND = 1, MARSH = 2, PONDS_LIKELY = 3;
@@ -57,8 +63,9 @@ public final class EarthTile {
 
     /** Water surface in metres, or NaN where dry. */
     public double waterAt(int col, int row) {
-        if (water == null || water[row * SIZE + col] == DRY) return Double.NaN;
-        return water[row * SIZE + col] * (double) scale + offset;
+        if (waters == null) return Double.NaN;
+        short stored = Patches.at(waters, col, row);
+        return stored == DRY ? Double.NaN : stored * (double) scale + offset;
     }
 
     /** Is this a dry stream bed: a desert wash, or a creek that only runs after rain or in spring? */
@@ -78,7 +85,7 @@ public final class EarthTile {
      * ponds belong around here that no map shows. Never where there is water already.
      */
     public int wetAt(int col, int row) {
-        return wetness == null ? 0 : wetness[row * SIZE + col] & 3;
+        return wets == null ? 0 : Patches.at(wets, col, row) & 3;
     }
 
     /**
@@ -88,12 +95,12 @@ public final class EarthTile {
     public double fullAt(int col, int row) {
         int kind = wetAt(col, row);
         if (kind != POND && kind != MARSH) return Double.NaN;
-        return groundAt(col, row) + ((wetness[row * SIZE + col] & 255) >> 2) * (double) scale;
+        return groundAt(col, row) + ((Patches.at(wets, col, row) & 255) >> 2) * (double) scale;
     }
 
     /** Where PONDS_LIKELY: the share of the ground that such ponds cover, 0 to 0.63. Else 0. */
     public double pondShareAt(int col, int row) {
-        return wetAt(col, row) != PONDS_LIKELY ? 0 : ((wetness[row * SIZE + col] & 255) >> 2) / 100.0;
+        return wetAt(col, row) != PONDS_LIKELY ? 0 : ((Patches.at(wets, col, row) & 255) >> 2) / 100.0;
     }
 
     /** The tile with the sea where it is today. */
@@ -142,6 +149,10 @@ public final class EarthTile {
         }
         if (sea > 0 && tile.water != null) tile.raiseSea(sea, rise ? raw : null, washes);
         if (tile.drowned != null && tile.wetness != null) tile.keepFromSea();
+        if (tile.water != null) tile.waters = Patches.of(tile.water);
+        if (tile.wetness != null) tile.wets = Patches.of(tile.wetness);
+        tile.water = null;
+        tile.wetness = null;
         return tile;
     }
 

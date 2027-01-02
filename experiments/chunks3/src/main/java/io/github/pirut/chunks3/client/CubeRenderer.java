@@ -97,6 +97,8 @@ public final class CubeRenderer {
     private final Long2IntOpenHashMap retireBy = new Long2IntOpenHashMap();
     private static final int RETIRE_TICKS = 100;
     private final List<Mesh> visible = new ArrayList<>();
+    private final CubePages pages = new CubePages();
+    private final TrackMeshes tracks = new TrackMeshes(pages);
     private final CubeSight sight = new CubeSight();
     private final CubeSight.Walk seen = sight.new Walk(), lit = sight.new Walk();
     private int inFrustum, castersInFrustum, casterCount;
@@ -107,7 +109,7 @@ public final class CubeRenderer {
     private long frameStart = System.nanoTime(), frameNanos = 16_000_000L;
     private boolean closed;
 
-    private static final class Mesh {
+    static final class Mesh {
         final long key;
         final int x, y, z;
         final AABB box;
@@ -119,6 +121,9 @@ public final class CubeRenderer {
             this.key = key; x = CubeKey.x(key) << 4; y = CubeKey.y(key) << 4; z = CubeKey.z(key) << 4;
             box = new AABB(x, y, z, x + 16, y + 16, z + 16);
         }
+        /** Something else drawn with the cubes, its vertices counting from a block: see {@link TrackMeshes}. */
+        Mesh(BlockPos from, AABB box) { key = 0; x = from.getX(); y = from.getY(); z = from.getZ(); this.box = box; loose = true; }
+        boolean loose;
         void close() { for (int i = 0; i < buffers.length; i++) if (buffers[i] != null) { buffers[i].close(); buffers[i] = null; } }
         boolean empty() { for (CubeBuffer buffer : buffers) if (buffer != null) return false; return true; }
     }
@@ -424,8 +429,8 @@ public final class CubeRenderer {
             boolean[] present = new boolean[mesh.buffers.length];
             for (CubeMesher.Layer layer : result.layers()) {
                 CubeBuffer buffer = mesh.buffers[layer.index()];
-                if (buffer == null) buffer = mesh.buffers[layer.index()] = new CubeBuffer();
-                buffer.upload(layer.mesh(), layer.extended());
+                if (buffer == null) buffer = mesh.buffers[layer.index()] = new CubeBuffer(CubePages.ON && CubeMesher.LAYERS.get(layer.index()) != ChunkSectionLayer.TRANSLUCENT ? pages : null);
+                buffer.upload(layer.mesh(), layer.extended(), mesh.x, mesh.y, mesh.z);
                 buffer.casting = layer.casting();
                 buffer.groups = layer.groups();
                 layer.memory().close();
@@ -464,12 +469,25 @@ public final class CubeRenderer {
         // From inside a block, as a spectator can be, everything shows.
         if (!Minecraft.getInstance().smartCull || world.getBlockState(BlockPos.containing(position)).isSolidRender()) seen.everything();
         else seen.fromCamera(position, this::bounds);
+        enclosed = ENCLOSED && Minecraft.getInstance().smartCull && light(BlockPos.containing(position), LightLayer.SKY) <= 0
+                && !world.getBlockState(BlockPos.containing(position)).isSolidRender() && sight.enclosed(position, frustum, compiled);
         for (Mesh mesh : meshes.values()) see(mesh, frustum, position);
         for (Mesh mesh : retiring.values()) see(mesh, frustum, position);
+        for (Mesh mesh : tracks.meshes()) see(mesh, frustum, position);
         visible.sort(Comparator.comparingDouble(mesh -> mesh.distance));
         for (Mesh mesh : visible) MovingTextures.show(mesh.moving);
         MovingTextures.show(MovingTextures.of(FAR_WATER)); // far terrain draws it whether or not a cube does
     }
+
+    /**
+     * Far terrain is left out where none of it can show, in caves and stations ({@code -Dchunks3.far.enclosed=false} draws it):
+     * it costs the graphics chip as much there as in the open.
+     */
+    private static final boolean ENCLOSED = !"false".equals(System.getProperty("chunks3.far.enclosed"));
+    private boolean enclosed;
+
+    /** Whether the walls around the camera hide all far terrain in this pass. */
+    boolean enclosed() { return enclosed; }
 
     private static final List<BlockState> FAR_WATER = List.of(Blocks.WATER.defaultBlockState());
 
@@ -502,6 +520,7 @@ public final class CubeRenderer {
         unlit.clear();
         for (Mesh mesh : meshes.values()) cast(casters, mesh, frustum);
         for (Mesh mesh : retiring.values()) cast(casters, mesh, frustum);
+        for (Mesh mesh : tracks.meshes()) cast(casters, mesh, frustum);
         casterCount = casters.size();
         for (int i = 0; i < CubeMesher.LAYERS.size(); i++) {
             if ((CubeMesher.LAYERS.get(i) == ChunkSectionLayer.TRANSLUCENT) != opaque) draw(casters, i, position, modelView, false, true);
@@ -513,7 +532,7 @@ public final class CubeRenderer {
     private void cast(List<Mesh> casters, Mesh mesh, Frustum frustum) {
         if (!frustum.isVisible(mesh.box)) return;
         castersInFrustum++;
-        if (lit.found(mesh.x >> 4, mesh.y >> 4, mesh.z >> 4)) casters.add(mesh);
+        if (mesh.loose || lit.found(mesh.x >> 4, mesh.y >> 4, mesh.z >> 4)) casters.add(mesh);
         else if (CHECK_SIGHT) unlit.add(mesh);
     }
 
@@ -536,11 +555,12 @@ public final class CubeRenderer {
     private void see(Mesh mesh, Frustum frustum, Vec3 position) {
         if (!frustum.isVisible(mesh.box)) return;
         inFrustum++;
-        if (!seen.found(mesh.x >> 4, mesh.y >> 4, mesh.z >> 4)) {
+        if (!mesh.loose && !seen.found(mesh.x >> 4, mesh.y >> 4, mesh.z >> 4)) {
             if (CHECK_SIGHT) hidden.add(mesh);
             return;
         }
-        double dx = mesh.x + 8 - position.x, dy = mesh.y + 8 - position.y, dz = mesh.z + 8 - position.z;
+        Vec3 middle = mesh.box.getCenter();
+        double dx = middle.x - position.x, dy = middle.y - position.y, dz = middle.z - position.z;
         mesh.distance = dx * dx + dy * dy + dz * dz;
         visible.add(mesh);
     }
@@ -554,6 +574,7 @@ public final class CubeRenderer {
 
     public void beginFrame() {
         frame++;
+        pages.frame();
         sight.frame();
         long now = System.nanoTime();
         frameNanos = Math.min(now - frameStart, 1_000_000_000L);
@@ -648,6 +669,7 @@ public final class CubeRenderer {
         List<DynamicUniforms.ChunkSectionInfo> infos = new ArrayList<>();
         List<DynamicUniforms.Transform> transforms = new ArrayList<>();
         List<RenderPass.Draw<GpuBufferSlice[]>> draws = new ArrayList<>();
+        List<CubePages.Batch> batches = new ArrayList<>();
         int[] sequential = {0};
         int lit = shadow ? FaceGroups.lit(modelView) : 0;
         for (int n = 0; n < from.size(); n++) {
@@ -656,6 +678,12 @@ public final class CubeRenderer {
             if (!drawable(buffer, pack, shadow)) continue;
             int count = shadow ? buffer.casting : buffer.indexCount;
             FaceGroups groups = buffer.groups;
+            if (buffer.room != null) {
+                FaceGroups.Range add = (first, quads) -> { sequential[0] = Math.max(sequential[0], quads * 6); CubePages.add(batches, buffer.room, first, quads); };
+                if (groups == null) add.draw(0, count / 6);
+                else groups.ranges(shadow ? lit : groups.seenFrom(camera.x - mesh.x, camera.y - mesh.y, camera.z - mesh.z), shadow, add);
+                continue;
+            }
             int slot = pack ? transforms.size() : infos.size(), before = draws.size();
             if (groups == null) {
                 if (buffer.indices == null) sequential[0] = Math.max(sequential[0], count);
@@ -671,15 +699,14 @@ public final class CubeRenderer {
                 });
             }
             if (draws.size() == before) continue;
-            if (pack) {
-                transforms.add(new DynamicUniforms.Transform(new Matrix4f(modelView), new Vector4f(1, 1, 1, 1),
-                        new Vector3f((float) (mesh.x - camera.x), (float) (mesh.y - camera.y), (float) (mesh.z - camera.z)),
-                        new Matrix4f()));
-            } else {
-                infos.add(new DynamicUniforms.ChunkSectionInfo(modelView, mesh.x, mesh.y, mesh.z, 1.0F, width, height));
-            }
+            if (pack) transforms.add(placed(modelView, mesh.x, mesh.y, mesh.z, camera));
+            else infos.add(new DynamicUniforms.ChunkSectionInfo(modelView, mesh.x, mesh.y, mesh.z, 1.0F, width, height));
         }
-        if (draws.isEmpty()) return;
+        for (CubePages.Batch batch : batches) {
+            if (pack) transforms.add(placed(modelView, batch.x, batch.y, batch.z, camera));
+            else infos.add(new DynamicUniforms.ChunkSectionInfo(modelView, batch.x, batch.y, batch.z, 1.0F, width, height));
+        }
+        if (draws.isEmpty() && batches.isEmpty()) return;
         GpuBufferSlice[] slices = pack
                 ? RenderSystem.getDynamicUniforms().writeTransforms(transforms.toArray(new DynamicUniforms.Transform[0]))
                 : RenderSystem.getDynamicUniforms().writeChunkSections(infos.toArray(new DynamicUniforms.ChunkSectionInfo[0]));
@@ -695,13 +722,26 @@ public final class CubeRenderer {
             pass.setPipeline(pipeline);
             // The sampler the game drew its own sections of this group with.
             pass.bindTexture("Sampler0", atlas, CubicClient.LevelFrame.sampler);
-            pass.drawMultipleIndexed(draws, quadIndices, sequential[0] == 0 ? null : quads.type(), List.of(uniform), slices);
+            if (!draws.isEmpty()) pass.drawMultipleIndexed(draws, quadIndices, sequential[0] == 0 ? null : quads.type(), List.of(uniform), slices);
+            if (!batches.isEmpty()) pass.setIndexBuffer(quadIndices, quads.type());
+            for (int i = 0; i < batches.size(); i++) {
+                pass.setUniform(uniform, slices[slices.length - batches.size() + i]);
+                batches.get(i).draw(pass);
+            }
+            calls[shadow ? 1 : 0] += draws.size() + batches.size();
         }
+    }
+
+    /** For the performance log: draw calls since it last looked, in the view and in the shadow map. */
+    static final int[] calls = new int[2];
+
+    private static DynamicUniforms.Transform placed(Matrix4f modelView, int x, int y, int z, Vec3 camera) {
+        return new DynamicUniforms.Transform(new Matrix4f(modelView), new Vector4f(1, 1, 1, 1), new Vector3f((float) (x - camera.x), (float) (y - camera.y), (float) (z - camera.z)), new Matrix4f());
     }
 
     /** A buffer made for the other vertex format waits for its cube to be meshed again. */
     private static boolean drawable(CubeBuffer buffer, boolean pack, boolean shadow) {
-        return buffer != null && buffer.vertices != null && (shadow ? buffer.casting : buffer.indexCount) > 0 && buffer.extended == pack;
+        return buffer != null && (buffer.vertices != null || buffer.room != null) && (shadow ? buffer.casting : buffer.indexCount) > 0 && buffer.extended == pack;
     }
 
     /**
@@ -712,6 +752,7 @@ public final class CubeRenderer {
         BlockEntityRenderDispatcher dispatcher = Minecraft.getInstance().getBlockEntityRenderDispatcher();
         Frustum frustum = camera.getCullFrustum();
         Vec3 eye = camera.position();
+        tracks.begin();
         for (Cube cube : world.cubes()) {
             if (cube.blockEntities().isEmpty()) continue;
             for (BlockEntity entity : cube.blockEntities().values()) {
@@ -720,10 +761,13 @@ public final class CubeRenderer {
                 boolean offScreen = renderer.shouldRenderOffScreen();
                 BlockPos pos = entity.getBlockPos();
                 if (!offScreen && !frustum.isVisible(new AABB(pos).inflate(1.0))) continue;
+                if (offScreen && tracks.holds(entity, renderer, partialTick, ticks, shaderIds)) continue;
+                if (offScreen && LongTracks.unseen(entity, pos, frustum, this)) continue;
                 BlockEntityRenderState state = dispatcher.tryExtractRenderState(entity, partialTick, crumbling(pos, eye), offScreen);
                 if (state != null) into.add(state);
             }
         }
+        tracks.end();
     }
 
     /** The crack overlay of a block being broken, as vanilla makes it for its own block entities. */
@@ -746,6 +790,8 @@ public final class CubeRenderer {
         meshes.clear();
         for (Mesh mesh : retiring.values()) mesh.close();
         retiring.clear();
+        tracks.close();
+        pages.close();
         retireBy.clear();
         light.clear();
         compiled.clear();

@@ -1,9 +1,13 @@
 package dev.elysium.atlas;
 
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.google.gson.JsonPrimitive;
 import java.io.Reader;
+import java.util.IdentityHashMap;
+import java.util.Map;
 
 /** What lies on real ground in one ecoregion, for the 1:1 world. Format and units: ground/README.md. */
 public final class GroundRules {
@@ -17,9 +21,11 @@ public final class GroundRules {
     private final String[] rockBlocks;
     private final String[] screeBlocks;
     private final long seed;
+    /** The lists of names in the rules, read once; only filled while this is made. */
+    private final Map<JsonArray, String[]> lists = new IdentityHashMap<>();
 
     public GroundRules(Reader json, long seed) {
-        rules = JsonParser.parseReader(json).getAsJsonObject();
+        rules = readied(JsonParser.parseReader(json)).getAsJsonObject();
         rocks = rules.getAsJsonObject("rocks");
         rockBlocks = strings(rocks, "blocks");
         screeBlocks = strings(rules, "scree_blocks");
@@ -267,12 +273,16 @@ public final class GroundRules {
         return o.get(key).getAsDouble();
     }
 
-    private static String[] strings(JsonObject o, String key) {
-        JsonArray a = o.getAsJsonArray(key);
-        String[] out = new String[a.size()];
-        for (int i = 0; i < out.length; i++) {
-            out[i] = a.get(i).getAsString();
+    private String[] strings(JsonObject o, String key) { return lists.get(o.getAsJsonArray(key)); }
+
+    /** The same with its numbers as doubles: as Gson reads them they are text, parsed anew each time one is asked for. */
+    private JsonElement readied(JsonElement e) {
+        if (e instanceof JsonPrimitive p) return p.isNumber() ? new JsonPrimitive(p.getAsDouble()) : p;
+        if (e instanceof JsonObject o) o.entrySet().forEach(entry -> entry.setValue(readied(entry.getValue())));
+        if (e instanceof JsonArray a) {
+            for (int i = 0; i < a.size(); i++) a.set(i, readied(a.get(i)));
+            if (a.asList().stream().allMatch(x -> x instanceof JsonPrimitive p && p.isString())) lists.put(a, a.asList().stream().map(JsonElement::getAsString).toArray(String[]::new));
         }
-        return out;
+        return e;
     }
 }

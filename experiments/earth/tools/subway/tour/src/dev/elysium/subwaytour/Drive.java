@@ -94,10 +94,10 @@ final class Drive {
         if (be.getStation() == null) { wrong = "the station found no track"; return; }
         be.enterAssemblyMode(null);
         Tour.log("assembling: direction " + be.getAssemblyDirection());
-        int had = Create.RAILWAYS.trains.size();
+        Set<Train> had = new HashSet<>(Create.RAILWAYS.trains.values()); // parked ones from earlier rides
         be.assemble(UUID.randomUUID());
-        if (Create.RAILWAYS.trains.size() == had) { wrong = "no train was made: " + field(be, "lastException"); return; }
-        train = Create.RAILWAYS.trains.values().iterator().next();
+        train = Create.RAILWAYS.trains.values().stream().filter(t -> !had.contains(t)).findFirst().orElse(null);
+        if (train == null) { wrong = "no train was made: " + field(be, "lastException"); return; }
         be.exitAssemblyMode();
         Tour.log("train made with " + train.carriages.size() + " carriage");
     }
@@ -108,7 +108,11 @@ final class Drive {
 
     private void go(net.minecraft.server.MinecraftServer server) {
         ServerLevel level = server.overworld();
-        if (train.graph == null) { wrong = "the train lost its track"; return; }
+        if (train.derailed || train.graph == null) {
+            Create.RAILWAYS.trains.values().forEach(t -> Tour.log("train " + t.id + (t == train ? " (ours)" : "") + ", derailed " + t.derailed + ", has track " + (t.graph != null)));
+            wrong = train.derailed ? "the train crashed or left the rails" : "the train lost its track";
+            return;
+        }
         if (train.getCurrentStation() != null) train.leaveStation();
         train.manualTick = true;
         train.targetSpeed = Math.min(0.5, train.maxSpeed()); // at a pace the land can be made at

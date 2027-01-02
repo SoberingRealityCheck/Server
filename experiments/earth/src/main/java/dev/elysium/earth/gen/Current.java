@@ -22,7 +22,7 @@ final class Current {
     private static final int FAR = Integer.MAX_VALUE;
 
     private final Land land;
-    private final TileCache<short[]> headings = new TileCache<>(96);
+    private final TileCache<short[]> headings = new TileCache<>(96, this::work);
 
     Current(Land land) { this.land = land; }
 
@@ -33,7 +33,7 @@ final class Current {
             int tx = Math.floorDiv(px, SIZE), tz = Math.floorDiv(pz, SIZE);
             short[] tile;
             try {
-                tile = headings.get(level, tx, tz, () -> work(level, tx, tz));
+                tile = headings.get(level, tx, tz);
             } catch (TileSource.Missing later) {
                 return STILL;   // asked again next time; land must not wait for it
             }
@@ -50,7 +50,7 @@ final class Current {
         boolean wet = false;
         for (int n = 0; n < 9; n++) {
             around[n] = land.tile(index, tx + n % 3 - 1, tz + n / 3 - 1);
-            if (n == 4 && (around[4] == null || around[4].water == null)) return null;
+            if (n == 4 && (around[4] == null || !around[4].hasWater())) return null;
         }
         // Water levels in steps of an eighth of a metre; sea and dry pixels are left out.
         int[] step = new int[WIDTH * WIDTH];
