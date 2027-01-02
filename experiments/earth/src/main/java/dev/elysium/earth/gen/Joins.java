@@ -39,6 +39,7 @@ final class Joins {
 
     private static void one(MinecraftServer server, String set) throws IOException {
         String[] parts = set.split(";");
+        if (parts[0].equals("nether")) { nether(server, Integer.parseInt(parts[1]), Integer.parseInt(parts[2]), Integer.parseInt(parts[3]), Path.of(parts[4])); return; }
         for (ServerLevel level : server.getAllLevels()) {
             if (!(CubicLevel.of(level) instanceof ServerCubeWorld world) || !(world.generator() instanceof EarthGenerator gen)) continue;
             if (parts[0].equals("whole")) { whole(gen, Path.of(parts[1]), Path.of(parts[2])); continue; }
@@ -47,7 +48,8 @@ final class Joins {
             if (parts[0].equals("made")) { made(gen, Path.of(parts[1]), Path.of(parts[2])); continue; }
             if (parts[0].equals("ruins")) { ruins(world, gen, Path.of(parts[1]), Integer.parseInt(parts[2])); continue; }
             if (parts[0].equals("haunts")) { haunts(world, gen, Path.of(parts[1]), Integer.parseInt(parts[2])); continue; }
-            if (parts[0].equals("audit")) { audit(world, gen, Path.of(parts[1])); continue; }
+            if (parts[0].equals("audit")) { audit(world, gen, Path.of(parts[1]), parts.length > 2 ? Path.of(parts[2]) : null); continue; }
+            if (parts[0].equals("around")) { around(gen, world.explored().visited(), Path.of(parts[1])); continue; }
             if (parts[0].equals("deep")) { Deep.run(world, gen, Path.of(parts[1]), Integer.parseInt(parts[2])); continue; }
             if (parts[0].equals("ore")) { for (String ore : parts[3].split(",")) Deep.ore(gen, Path.of(parts[1]), Path.of(parts[2]), ore); continue; }
             for (String place : parts[1].split("/")) {
@@ -77,14 +79,42 @@ final class Joins {
     }
 
     /**
+     * nether;X;Z;CHUNKS;FILE: makes the Nether within so many chunks of a place, as visits would, and writes all its blocks:
+     * the side and the height, the block names on a line, then a number for each, upwards layer by layer. tools/nether_joins.py compares such files.
+     */
+    private static void nether(MinecraftServer server, int cx, int cz, int reach, Path out) throws IOException {
+        ServerLevel level = server.getLevel(net.minecraft.world.level.Level.NETHER);
+        int wide = 32 * reach, tall = dev.elysium.atlas.nether.HangingRoof.HEIGHT, x0 = (cx >> 4) - reach, z0 = (cz >> 4) - reach;
+        java.nio.ByteBuffer blocks = java.nio.ByteBuffer.allocate(wide * wide * tall * 2);
+        var names = new java.util.LinkedHashMap<String, Integer>();
+        var at = new net.minecraft.core.BlockPos.MutableBlockPos();
+        long start = System.nanoTime();
+        for (int j = 0; j < 2 * reach; j++) for (int i = 0; i < 2 * reach; i++) {
+            var chunk = level.getChunk(x0 + i, z0 + j);
+            for (int y = 0; y < tall; y++) for (int z = 0; z < 16; z++) for (int x = 0; x < 16; x++) {
+                String name = BuiltInRegistries.BLOCK.getKey(chunk.getBlockState(at.set((x0 + i << 4) + x, y, (z0 + j << 4) + z)).getBlock()).toString();
+                blocks.putShort(2 * ((y * wide + (j << 4) + z) * wide + (i << 4) + x), (short) (int) names.computeIfAbsent(name, k -> names.size()));
+            }
+        }
+        try (DataOutputStream file = new DataOutputStream(new java.io.BufferedOutputStream(Files.newOutputStream(out)))) {
+            file.write((wide + " " + tall + " " + String.join(" ", names.keySet()) + "\n").getBytes());
+            file.write(blocks.array());
+        }
+        System.out.printf("[earth] joins: nether, %d chunks in %.1f s%n", 4 * reach * reach, (System.nanoTime() - start) / 1e9);
+        server.managedBlock(() -> server.getPendingTasksCount() == 0);
+    }
+
+    /**
      * A line for each visited cube column: x, z, edition; the most its ground, water and sky top would move; its saved cubes, those changed
      * by play, those that would come out differently and by how many blocks; then the cubes over its ground that would hold something and are
-     * not in the save, and how many blocks they hold.
+     * not in the save, and how many blocks they hold. With a file of columns only those are audited, and the land beside them is left to "around":
+     * saved regions stay in memory, so a big world goes in parts.
      */
-    private static void audit(ServerCubeWorld world, EarthGenerator gen, Path out) throws IOException {
+    private static void audit(ServerCubeWorld world, EarthGenerator gen, Path out, Path only) throws IOException {
         var visited = world.explored().visited();
-        around(gen, visited, out.resolveSibling("around.txt"));
+        if (only == null) around(gen, visited, out.resolveSibling("around.txt"));
         kept(gen, visited);
+        if (only != null) { var some = new java.util.HashSet<>(Files.readAllLines(only)); visited.removeIf(v -> !some.contains(v.x() + " " + v.z())); }
         gen.remember(null);
         var done = new java.util.concurrent.atomic.AtomicInteger();
         long start = System.nanoTime();

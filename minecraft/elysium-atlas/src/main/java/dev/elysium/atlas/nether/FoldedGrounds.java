@@ -43,6 +43,8 @@ public final class FoldedGrounds {
     }
 
     private static FoldShape find(int i, int j) {
+        long[] old = NetherMap.settled("fold", i, j);
+        if (old != null) return fold((int) old[0], (int) old[1], (int) old[3], old[4]);
         long h = StarCaverns.mix(i * 0x9E3779B97F4A7C15L ^ j * 0xC2B2AE3D27D4EB4FL ^ 0xF01DL);
         if ((h & 0xffff) / 65536.0 >= CHANCE) return null;
         NetherMap map = NetherMap.get();
@@ -51,13 +53,21 @@ public final class FoldedGrounds {
             int radius = 135 + (int) ((h >>> 40 & 0xffff) % 100);
             int x = i * CELL + (int) (CELL * (0.1 + 0.8 * (h & 0xffff) / 65536.0));
             int z = j * CELL + (int) (CELL * (0.1 + 0.8 * (h >>> 16 & 0xffff) / 65536.0));
-            if (!clear(map, x, z, radius)) continue;
-            FoldShape s = new FoldShape(x, z, radius, h, (bx, bz) -> (int) Math.ceil(map.floor(bx, bz, Math.max(0, map.ground(bx, bz)))), HangingRoof::at,
-                    (bx, bz) -> 1.08 - NetherLand.get().inside(NetherLand.Kind.FOLD, bx, bz) / 42);
-            org.slf4j.LoggerFactory.getLogger("elysium_atlas").debug("Folded ground at {}, {} radius {} seed {}", x, z, radius, h);
-            return s;
+            int reach = (int) (radius * FoldShape.SPREAD);
+            if (NetherMap.old(x, z, reach) || !clear(map, x, z, radius)) continue;
+            NetherMap.lay("fold", i, j, x, z, reach, radius, h);
+            return fold(x, z, radius, h);
         }
+        NetherMap.lay("fold", i, j);
         return null;
+    }
+
+    private static FoldShape fold(int x, int z, int radius, long seed) {
+        NetherMap map = NetherMap.get();
+        FoldShape s = new FoldShape(x, z, radius, seed, (bx, bz) -> (int) Math.ceil(map.floor(bx, bz, Math.max(0, map.ground(bx, bz)))), HangingRoof::at,
+                (bx, bz) -> 1.08 - NetherLand.get().inside(NetherLand.Kind.FOLD, bx, bz) / 42);
+        org.slf4j.LoggerFactory.getLogger("elysium_atlas").debug("Folded ground at {}, {} radius {} seed {}", x, z, radius, seed);
+        return s;
     }
 
     /** Under grassland, and nothing of the frozen line, a city or a neighbour's patch in reach. */

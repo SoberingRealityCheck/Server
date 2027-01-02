@@ -45,6 +45,9 @@ public final class Explored {
         int sea();
     }
 
+    /** Any other height players have seen, one number to a block column, for {@link #keep}. */
+    public interface Plain { int at(int x, int z); }
+
     /** What is known of a cube column: ground, water and sky top by {@code z * 16 + x}. */
     record Note(int edition, int[] ground, int[] water, int[] sky) {}
 
@@ -231,6 +234,45 @@ public final class Explored {
         else if (out[1] == DRY) out[0] = out[0] >= sea ? Math.max(out[0] + shift, sea) : out[0] + shift;
         else { out[0] += shift; out[1] += shift; }
         if (level == 0 && away <= BANK) bank(x, z, out);
+    }
+
+    /**
+     * {@link #shape} for a dimension with heights of its own, each kept in a folder of its own: what {@code plain} is in this
+     * world at a block column. Added with {@link #add(int, int, int[])}.
+     */
+    public int keep(Plain plain, int x, int z) {
+        if (!others) return plain.at(x, z);
+        int[] out = {plain.at(x, z), DRY};
+        shape(new Land() {
+            @Override public void at(int level, int x, int z, int[] out) { out[0] = plain.at(x, z); out[1] = DRY; }
+            @Override public int sea() { return DRY + 1; }
+        }, 0, x, z, out);
+        return out[0];
+    }
+
+    /** Whether any other edition made part of this dimension; until then {@link #keep} changes nothing. */
+    public boolean mixed() { return others; }
+
+    /** What another edition made at a block column, or {@code none} where none did. */
+    public int old(int x, int z, int none) {
+        return foreign(x >> 4, z >> 4) ? note(x >> 4, z >> 4).ground[(z & 15) << 4 | x & 15] : none;
+    }
+
+    /** Whether another edition made any cube column within so many blocks of a place. */
+    public boolean oldWithin(int x, int z, int reach) {
+        if (!others) return false;
+        for (int cz = z - reach >> 4; cz <= z + reach >> 4; cz++) for (int cx = x - reach >> 4; cx <= x + reach >> 4; cx++) {
+            double dx = Math.max(0, Math.abs((cx << 4) + 8 - x) - 8), dz = Math.max(0, Math.abs((cz << 4) + 8 - z) - 8);
+            if (dx * dx + dz * dz <= (double) reach * reach && foreign(cx, cz)) return true;
+        }
+        return false;
+    }
+
+    /** Notes the heights of a chunk as this edition made them; false if it was noted before, which stands. */
+    public boolean add(int cx, int cz, int[] heights) {
+        int[] dry = new int[256];
+        Arrays.fill(dry, DRY);
+        return add(cx, cz, heights, dry, heights);
     }
 
     /** Beside old land: a bank along its water, and none of ours standing over its dry ground. */

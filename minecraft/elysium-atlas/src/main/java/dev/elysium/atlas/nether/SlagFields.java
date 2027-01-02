@@ -13,6 +13,9 @@ public final class SlagFields {
 
     /** radius is the mean outline radius; phase turns the outline; sea is the bearing of the most lava. */
     public record Field(int x, int z, int radius, double phase, double sea) {
+        /** Blocks to the farthest the outline gets. */
+        int reach() { return (int) (radius * 1.7); }
+
         /** Distance from the centre, 1 at the ragged outline. */
         public double depth(double bx, double bz) {
             double d = Math.hypot(bx - x, bz - z) / radius;
@@ -50,6 +53,9 @@ public final class SlagFields {
         if (f == null) {
             f = Optional.ofNullable(keep(i, j));
             cells.put(key, f);
+            Field made = f.orElse(null);
+            if (made == null) NetherMap.lay("slag", i, j);
+            else NetherMap.lay("slag", i, j, made.x, made.z, made.reach(), made.radius, Double.doubleToLongBits(made.phase), Double.doubleToLongBits(made.sea));
         }
         return f.orElse(null);
     }
@@ -57,11 +63,11 @@ public final class SlagFields {
     /** Two works never share ground: of two outlines that would touch, the one with the lower draw goes. */
     private Field keep(int i, int j) {
         Field f = candidate(i, j);
-        if (f == null) return null;
+        if (f == null || NetherMap.old(f.x, f.z, f.reach())) return f;       // one in old land stays
         for (int b = j - 1; b <= j + 1; b++)
             for (int a = i - 1; a <= i + 1; a++) {
                 Field o = a == i && b == j ? null : candidate(a, b);
-                if (o != null && Math.hypot(f.x - o.x, f.z - o.z) < (f.radius + o.radius) * 1.05 && o.phase > f.phase) return null;
+                if (o != null && Math.hypot(f.x - o.x, f.z - o.z) < (f.radius + o.radius) * 1.05 && (o.phase > f.phase || NetherMap.old(o.x, o.z, o.reach()))) return null;
             }
         return f;
     }
@@ -71,6 +77,8 @@ public final class SlagFields {
     }
 
     private static Field find(int i, int j) {
+        long[] old = NetherMap.settled("slag", i, j);
+        if (old != null) return new Field((int) old[0], (int) old[1], (int) old[3], Double.longBitsToDouble(old[4]), Double.longBitsToDouble(old[5]));
         long h = StarCaverns.mix(i * 0x9E3779B97F4A7C15L ^ j * 0xC2B2AE3D27D4EB4FL ^ 0x51A6L);
         if ((h & 0xffff) / 65536.0 >= CHANCE) return null;
         NetherMap map = NetherMap.get();
@@ -82,6 +90,7 @@ public final class SlagFields {
             double sea = shore(map, x, z, radius);
             if (Double.isNaN(sea)) continue;
             Field f = new Field(x, z, radius, (h >>> 48) / 65536.0 * 2 * Math.PI, sea);
+            if (NetherMap.old(x, z, f.reach())) continue;
             org.slf4j.LoggerFactory.getLogger("elysium_atlas").debug("Slag field {}", f);
             return f;
         }

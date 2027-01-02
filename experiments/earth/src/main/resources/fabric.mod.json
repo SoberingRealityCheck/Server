@@ -15,7 +15,8 @@
   "entrypoints": {
     "main": [
       "dev.elysium.earth.gen.Probe",
-      "dev.elysium.earth.gen.WaterColors"
+      "dev.elysium.earth.gen.WaterColors",
+      "dev.elysium.earth.gen.EarthNether::register"
     ]
   }
 }

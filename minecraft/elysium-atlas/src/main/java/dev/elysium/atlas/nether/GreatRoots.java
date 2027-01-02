@@ -52,6 +52,8 @@ public final class GreatRoots {
     }
 
     private static RootSystem find(int i, int j) {
+        long[] old = NetherMap.settled("root", i, j);
+        if (old != null) return root((int) old[0], (int) old[1], (int) old[3], old[4]);
         long h = StarCaverns.mix(i * 0x9E3779B97F4A7C15L ^ j * 0xC2B2AE3D27D4EB4FL ^ 0x2007L);
         if ((h & 0xffff) / 65536.0 >= CHANCE) return null;
         NetherMap map = NetherMap.get();
@@ -60,17 +62,25 @@ public final class GreatRoots {
             int radius = 165 + (int) ((h >>> 40 & 0xffff) % 75);
             int x = i * CELL + (int) (CELL * (0.1 + 0.8 * (h & 0xffff) / 65536.0));
             int z = j * CELL + (int) (CELL * (0.1 + 0.8 * (h >>> 16 & 0xffff) / 65536.0));
-            if (!fits(map, x, z, radius)) continue;
-            RootSystem s = new RootSystem(x, z, radius, h, new RootSystem.Land() {
-                @Override public double ground(int bx, int bz) { return map.ground(bx, bz); }
-                @Override public double floor(int bx, int bz) { return map.floor(bx, bz, Math.max(0, map.ground(bx, bz))); }
-                @Override public int roof(int bx, int bz) { return HangingRoof.at(bx, bz); }
-            });
-            org.slf4j.LoggerFactory.getLogger("elysium_atlas").debug("Great root ({}) at {} {} radius {} heart {} {} {} feet {}", s.plan, x, z, radius, s.heartX, s.heartY, s.heartZ,
-                    s.feet.stream().map(java.util.Arrays::toString).toList());
-            return s;
+            int reach = (int) (radius * 1.5);
+            if (NetherMap.old(x, z, reach) || !fits(map, x, z, radius)) continue;
+            NetherMap.lay("root", i, j, x, z, reach, radius, h);
+            return root(x, z, radius, h);
         }
+        NetherMap.lay("root", i, j);
         return null;
+    }
+
+    private static RootSystem root(int x, int z, int radius, long seed) {
+        NetherMap map = NetherMap.get();
+        RootSystem s = new RootSystem(x, z, radius, seed, new RootSystem.Land() {
+            @Override public double ground(int bx, int bz) { return map.ground(bx, bz); }
+            @Override public double floor(int bx, int bz) { return map.floor(bx, bz, Math.max(0, map.ground(bx, bz))); }
+            @Override public int roof(int bx, int bz) { return HangingRoof.at(bx, bz); }
+        });
+        org.slf4j.LoggerFactory.getLogger("elysium_atlas").debug("Great root ({}) at {} {} radius {} heart {} {} {} feet {}", s.plan, x, z, radius, s.heartX, s.heartY, s.heartZ,
+                s.feet.stream().map(java.util.Arrays::toString).toList());
+        return s;
     }
 
     private static boolean fits(NetherMap map, int x, int z, int radius) {
