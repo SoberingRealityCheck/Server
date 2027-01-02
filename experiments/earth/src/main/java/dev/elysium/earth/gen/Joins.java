@@ -34,7 +34,12 @@ final class Joins {
 
     /** Several jobs may follow each other, with | between them; those that forget the visited land (audit, whole, changes without "kept") go last. */
     static void run(MinecraftServer server, String jobs) throws IOException {
-        for (String set : jobs.split("\\|")) one(server, set);
+        // A job runs in a tick, which as a rule never waits for the map; here nobody plays.
+        Patience.during(false, () -> {
+            try { for (String set : jobs.split("\\|")) one(server, set); }
+            catch (IOException failure) { throw new java.io.UncheckedIOException(failure); }
+            return null;
+        });
     }
 
     private static void one(MinecraftServer server, String set) throws IOException {
@@ -68,8 +73,27 @@ final class Joins {
                     });
                 } else if (parts[0].equals("visit")) {
                     int side = 2 * reach;
-                    IntStream.range(0, side * side).parallel().forEach(i -> world.pregenerate(cx - reach + i % side, cz - reach + i / side));
-                    IntStream.range(0, 4).parallel().forEach(i -> world.finishAll());
+                    IntStream.range(0, side * side).parallel().forEach(i -> {
+                        for (int tries = 0; ; tries++) {
+                            try { world.pregenerate(cx - reach + i % side, cz - reach + i / side); return; }
+                            catch (RuntimeException failure) {
+                                if (!gen.missingData(failure) || tries > 200) throw failure;
+                                try { Thread.sleep(1000); } catch (InterruptedException stop) { return; }
+                            }
+                        }
+                    });
+                    // The map data for what reaches out of it, which finishing would not wait for.
+                    for (int pass = 0; pass < 2; pass++) IntStream.range(0, side * side).parallel().forEach(i -> {
+                        for (int tries = 0; ; tries++) {
+                            try { for (var whole : gen.wholes(cx - reach + i % side, cz - reach + i / side)) for (long c : whole.columns()) gen.surfaceY((io.github.pirut.chunks3.CubeKey.columnX(c) << 4) + 8, (io.github.pirut.chunks3.CubeKey.columnZ(c) << 4) + 8); return; }
+                            catch (RuntimeException failure) {
+                                if (!gen.missingData(failure) || tries > 200) throw failure;
+                                try { Thread.sleep(1000); } catch (InterruptedException stop) { return; }
+                            }
+                        }
+                    });
+                    for (int tries = 0; ; tries++) try { IntStream.range(0, 4).parallel().forEach(i -> world.finishAll()); break; }
+                    catch (RuntimeException failure) { if (!gen.missingData(failure) || tries > 300) throw failure; System.out.println("[earth] joins: a column left unfinished for want of map data"); try { Thread.sleep(1000); } catch (InterruptedException stop) { return; } }
                 } else look(world, gen, cx, cz, reach, Path.of(parts[2]).resolve(p[0] + ".bin"));
                 System.out.printf("[earth] joins: %s %s in %.1f s%n", parts[0], p[0], (System.nanoTime() - start) / 1e9);
             }
