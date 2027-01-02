@@ -58,7 +58,8 @@ abstract class StriderMixin extends Animal implements Giant {
     /** Ticks it takes to cool, and to climb from the foot of the chains. */
     @Unique private static final int elysium$COOLING = 50, elysium$CLIMB = 32;
     /** Ticks left; the side of the animal the rider came up, 1 for its left. */
-    @Unique private int elysium$cooling, elysium$climbing, elysium$side = 1, elysium$was = -1;
+    @Unique private int elysium$cooling, elysium$climbing, elysium$side = 1, elysium$was = -1, elysium$settled = 30;
+    @Unique private float elysium$from;
     @Unique private Finery elysium$finery;
     @Unique private String elysium$fineryText;
 
@@ -169,6 +170,21 @@ abstract class StriderMixin extends Animal implements Giant {
         elysium$climbing = Math.round(elysium$CLIMB * elysium$height(1) / STAND);
     }
 
+    /** It stands as it stood while somebody is on the chains, then comes round to where they look instead of whipping there. */
+    @Inject(method = "tickRidden", at = @At("HEAD"), cancellable = true)
+    private void elysium$hold(Player rider, Vec3 input, CallbackInfo ci) {
+        if (elysium$climbing > 0) { elysium$settled = 0; ci.cancel(); return; }
+        elysium$from = getYRot();
+    }
+
+    @Inject(method = "tickRidden", at = @At("TAIL"))
+    private void elysium$comeRound(Player rider, Vec3 input, CallbackInfo ci) {
+        if (elysium$settled >= 30) return;
+        float yaw = Mth.approachDegrees(elysium$from, rider.getYRot(), 3 + elysium$settled++ * 0.8f);
+        setYRot(yaw);
+        yRotO = yBodyRot = yHeadRot = yaw;
+    }
+
     /** It waits while somebody is on the chains. */
     @Inject(method = "getRiddenInput", at = @At("HEAD"), cancellable = true)
     private void elysium$wait(Player rider, Vec3 input, CallbackInfoReturnable<Vec3> cir) { if (elysium$climbing > 0) cir.setReturnValue(Vec3.ZERO); }
@@ -217,8 +233,10 @@ abstract class StriderMixin extends Animal implements Giant {
         if (elysium$climbing > 0) {
             // Up the chains hand over hand, then over the edge into the saddle.
             float build = Giant.build(this, isBaby()), t = elysium$climbed(0), up = Math.min(1, t / 0.8f), over = Math.max(0, (t - 0.8f) / 0.2f);
-            double hand = Math.floor(up * 5) / 5 + Math.pow(up * 5 % 1, 0.6) / 5, foot = 0.5 * build, top = seat.y - 0.9 * build;
-            Vec3 chain = new Vec3(elysium$side * 1.35 * build, Mth.lerp(up >= 1 ? 1 : hand, Math.min(foot, top), top), 0.1 * build).yRot(-yBodyRot * Mth.DEG_TO_RAD);
+            double hand = Math.floor(up * 5) / 5 + Math.pow(up * 5 % 1, 0.6) / 5;
+            // The climber's feet hang below this point: they start clear of the lava the animal wades in.
+            double foot = Math.max(0.5 * build, getFluidHeight(FluidTags.LAVA) + passenger.getVehicleAttachmentPoint(this).y + 0.4), top = Math.max(seat.y - 0.9 * build, foot);
+            Vec3 chain = new Vec3(elysium$side * 1.35 * build, Mth.lerp(up >= 1 ? 1 : hand, foot, top), 0.1 * build).yRot(-yBodyRot * Mth.DEG_TO_RAD);
             over = over * over * (3 - 2 * over);
             seat = chain.lerp(seat, over).add(0, Math.sin(over * Math.PI) * 0.5, 0);
         }

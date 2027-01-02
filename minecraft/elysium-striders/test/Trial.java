@@ -29,7 +29,7 @@ import java.util.Locale;
  *   shot NAME           a picture                        film NAME FRAMES [EVERY]
  *   view first|back|front                                face YAW PITCH
  *   key forward|sneak on|off                             use   right-click the nearest strider, as the server sees it
- *   tell WORDS          where the nearest strider is     check ridden|afoot|low|tall|over X|height Y|state N|saddled B|hung N|near D
+ *   tell WORDS          where the nearest strider is     check ridden|afoot|low|tall|unburnt|over X|height Y|state N|saddled B|hung N|near D
  *   seek N                in our Nether: goes to the Nth best place for causeways within 1500 blocks, by the map the land is made from
  *   causeway N            finds the Nth narrow strip of land in the lava nearby, rides a strider along it, then over it
  *   give ITEM|nothing    into the hand
@@ -266,6 +266,7 @@ public class Trial implements ClientModInitializer {
             case "saddled" -> s.isSaddled() == Boolean.parseBoolean(want[1]);
             case "hung" -> ((Giant) s).elysium$finery().items().size() == Integer.parseInt(want[1]);
             case "near" -> s.distanceTo(p) < Double.parseDouble(want[1]);
+            case "unburnt" -> p.getRemainingFireTicks() <= 0 && p.getHealth() >= 20;
             case "height" -> Math.abs(at.y - Double.parseDouble(want[1])) < 0.3;
             default -> throw new IllegalStateException(rest);
         };
