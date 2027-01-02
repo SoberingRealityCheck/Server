@@ -369,7 +369,9 @@ final class Turbine {
             double u = dx * Math.cos(fall) + dz * Math.sin(fall), v = (dz * Math.cos(fall) - dx * Math.sin(fall)) / squash, d = Math.hypot(u, v) / wide * (1 + 0.5 * noise.at(px, pz, 7, 554));
             if (d >= 1) continue;
             int g = (int) Math.round(ground.at(px, pz)), top = (int) Math.round(base + high * (1 - d * d * (3 - 2 * d)) + 0.7 * noise.at(px, pz, 3, 555));
-            for (int y = g + 1; y <= top; y++) pile.put(px, y, pz, y == top && y > water ? noise.even(px, pz, 4, 556) < 0.25 + 0.6 * lush ? Overgrown.TURF : Overgrown.SAND : y == top && y > water - 1 || noise.even(px, pz + 3 * y, 5, 557) < 0.5 ? Overgrown.SAND : Overgrown.MUD);
+            // About the tower water may come under it, where sand would fall.
+            BlockState sand = Math.hypot(px - x, pz - z) < foot + 2 ? Overgrown.MUD : Overgrown.SAND;
+            for (int y = g + 1; y <= top; y++) pile.put(px, y, pz, y == top && y > water ? noise.even(px, pz, 4, 556) < 0.25 + 0.6 * lush ? Overgrown.TURF : sand : y == top && y > water - 1 || noise.even(px, pz + 3 * y, 5, 557) < 0.5 ? sand : Overgrown.MUD);
         }
     }
 

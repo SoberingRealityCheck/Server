@@ -132,7 +132,7 @@ public final class DustStorm {
 
     public static Vector4f uniform() {
         ClientLevel level = Minecraft.getInstance().level;
-        if (level == null || level.dimension() != net.minecraft.world.level.Level.OVERWORLD) return new Vector4f();
+        if (level == null || level.dimension() != net.minecraft.world.level.Level.OVERWORLD) return new Vector4f(0, 0, 0, 0); // JOML's empty one has w = 1, which is full strength
         float thick = Mth.lerp(partial(), before, dust) * Math.min(1, ((RegionRain.WorldWeather) level).elysium$rain());
         return new Vector4f(color[0], color[1], color[2], thick);
     }
