@@ -26,6 +26,7 @@ public final class NetherSurvey extends SurvivalTest {
         if (System.getProperty("earthtest") == null || System.getProperty("earthtest.nether") == null) return;
         start(() -> section("nether", () -> {
             if (System.getProperty("earthtest.nether.biomes") != null) for (String place : System.getProperty("earthtest.nether.biomes").split(";")) biomes(place.split(","));
+            if (System.getProperty("earthtest.nether.dump") != null) for (String place : System.getProperty("earthtest.nether.dump").split(";")) dump(place.split(","));
             for (String place : System.getProperty("earthtest.nether").split(";")) if (!place.equals("none")) survey(place.split(","));
             if (System.getProperty("earthtest.nether.line") != null) line(System.getProperty("earthtest.nether.line").split(","));
             if (Boolean.getBoolean("earthtest.nether.crust")) crust();
@@ -33,6 +34,38 @@ public final class NetherSurvey extends SurvivalTest {
         }));
     }
     @Override boolean wanted() { return false; }
+
+    /**
+     * -Dearthtest.nether.dump=name,x0,z0,across,down,step;...: what the generator says of each point, without making any land, as
+     * nether/name.bin: the biome names on one line, then for each point a byte each for the biome, the roof's height and the floor's
+     * (0 off the map, {@code LAVA_Y} and below is lava).
+     */
+    private void dump(String[] p) {
+        int x0 = Integer.parseInt(p[1]), z0 = Integer.parseInt(p[2]), step = Integer.parseInt(p[5]), w = Integer.parseInt(p[3]) / step, h = Integer.parseInt(p[4]) / step;
+        byte[] out = new byte[w * h * 3];
+        var chunks = server.getLevel(Level.NETHER).getChunkSource();
+        var source = chunks.getGenerator().getBiomeSource();
+        var sampler = chunks.randomState().sampler();
+        java.util.List<String> names = new java.util.concurrent.CopyOnWriteArrayList<>();
+        var known = new java.util.concurrent.ConcurrentHashMap<String, Integer>();
+        var map = dev.elysium.atlas.nether.NetherMap.get();
+        java.util.stream.IntStream.range(0, h).parallel().forEach(j -> {
+            for (int i = 0; i < w; i++) {
+                int x = x0 + i * step, z = z0 + j * step, at = (j * w + i) * 3;
+                double g = map.ground(x, z);
+                String b = source.getNoiseBiome(x >> 2, 10, z >> 2, sampler).unwrapKey().orElseThrow().identifier().toString();
+                out[at] = (byte) (int) known.computeIfAbsent(b, k -> { synchronized (names) { names.add(k); return names.size() - 1; } });
+                out[at + 1] = (byte) dev.elysium.atlas.nether.HangingRoof.at(x, z);
+                out[at + 2] = g < 0 ? 0 : (byte) Math.ceil(map.floor(x, z, g));
+            }
+        });
+        new File("nether").mkdirs();
+        try (var file = new java.io.FileOutputStream("nether/" + p[0] + ".bin")) {
+            file.write((String.join(",", names) + "," + w + "," + h + "\n").getBytes());
+            file.write(out);
+        } catch (IOException e) { throw new java.io.UncheckedIOException(e); }
+        check(p[0] + ": dumped", true, w + " by " + h);
+    }
 
     /** -Dearthtest.nether.biomes=name,x,z,size,step: a wide map of the biomes alone, without making any land, and how wide their patches are. */
     private void biomes(String[] p) {
