@@ -25,17 +25,18 @@ final class Overland {
     private Overland() { }
 
     /** Points to pass on the way, the last of them the goal itself. Only the 1:1 world knows its land ahead of time; elsewhere it is the straight line. */
-    static CompletableFuture<List<double[]>> plan(ServerLevel level, double x0, double z0, double x1, double z1, double size) {
+    static CompletableFuture<List<double[]>> plan(ServerLevel level, double x0, double z0, double x1, double z1, double size, double wide) {
         List<double[]> straight = List.of(new double[]{x1, z1});
         Land land = CUBES ? FarLand.of(level) : null;
         if (land == null || Math.hypot(x1 - x0, z1 - z0) < 2 * Trail.REACH) return CompletableFuture.completedFuture(straight);
         return CompletableFuture.supplyAsync(() -> {
-            List<double[]> way = search(land, x0, z0, x1, z1, size);
+            List<double[]> way = search(land, x0, z0, x1, z1, size, wide);
             return way == null ? straight : way;
         }, Util.backgroundExecutor());
     }
 
-    static List<double[]> search(Land land, double x0, double z0, double x1, double z1, double size) {
+    /** @param wide the whole width of the hull */
+    static List<double[]> search(Land land, double x0, double z0, double x1, double z1, double size, double wide) {
         double far = Math.hypot(x1 - x0, z1 - z0);
         int cell = 32;
         while (cell < 256 && far / cell > 120) cell *= 2;
@@ -47,8 +48,8 @@ final class Overland {
         java.util.HashMap<Long, Lie> seen = new java.util.HashMap<>();
         it.unimi.dsi.fastutil.longs.LongOpenHashSet done = new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
         record Open(float guess, int i, int j) { }
-        // Long legs step over much of what stops short ones between the trunks.
-        float thick = (float) Math.clamp(4 * (24 / size) * (24 / size), 1, 20);
+        // A narrow mech walks between the trunks at half its pace; from about 13 blocks wide it hardly gets through, however long its legs.
+        float thick = (float) Math.clamp(1 + 0.9 * (wide - 5), 1, 9);
         // Where all the land is hard going it must not look everywhere for better, or it would look at too many places and give up.
         float toll = 0;
         for (int k = 1; k < 16; k++) { Lie l = land.at((int) (x0 + (x1 - x0) * k / 16), (int) (z0 + (z1 - z0) * k / 16)); toll += (l == null ? 0 : thick * woods(l)) / 15; }

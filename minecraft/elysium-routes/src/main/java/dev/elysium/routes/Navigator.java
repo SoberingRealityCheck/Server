@@ -39,7 +39,7 @@ public final class Navigator {
     static final SubLevelLoadingTicketType<Unit> TICKET = SubLevelLoadingTicketType.create(ElysiumRoutes.id("route"), Unit.CODEC);
     private static final int LOOK = 20, REPLAN = 50;
     /** Ticks without a step before it counts as caught, and how long it then backs away. */
-    private static final int CAUGHT = 90, BACK = 45;
+    private static final int CAUGHT = 90, BACK = 45, ASTRAY = 400;
     /** After so many tries it gives up, and tries again only now and then. */
     private static final int TRIES = 6, REST = 600;
     /** How many may walk with nobody within sight: each keeps land loaded for itself. */
@@ -85,7 +85,7 @@ public final class Navigator {
         CompletableFuture<Trail.Way> wayAsk;
         double fromX, fromZ;
         long planned, seen, still, backing, resting, good, saved, stood;
-        int tries, along;
+        int tries, along, astray;
         boolean ticket;
         record Passing(Trail.Snag snag, long until) { }
         final List<Passing> snags = new ArrayList<>();
@@ -247,7 +247,7 @@ public final class Navigator {
 
         // ---- the long way round
         if (mind.far == null) {
-            if (mind.farAsk == null) mind.farAsk = Overland.plan(level, at.x, at.z, stop.x() + 0.5, stop.z() + 0.5, mind.size);
+            if (mind.farAsk == null) mind.farAsk = Overland.plan(level, at.x, at.z, stop.x() + 0.5, stop.z() + 0.5, mind.size, 2 * (mind.wide - 1.5));
             march.state = March.State.SEARCHING;
             if (!mind.farAsk.isDone()) return save;
             mind.far = new ArrayList<>(mind.farAsk.exceptionally(t -> { ElysiumRoutes.LOG.warn("Could not plan a route", t); return List.of(new double[]{stop.x() + 0.5, stop.z() + 0.5}); }).join());
@@ -281,7 +281,7 @@ public final class Navigator {
     /** Too high for its legs, for longer than any jump takes. */
     private static boolean off(Mind mind, long now) { return mind.stood > 0 && now - mind.stood > 40; }
 
-    private static void fresh(Mind mind, Vector3d at, long now) { mind.x = at.x; mind.z = at.z; mind.still = now; }
+    private static void fresh(Mind mind, Vector3d at, long now) { mind.x = at.x; mind.z = at.z; mind.still = now; mind.astray = 0; }
 
     /** How long its legs are, near enough: how high the connector stands over the ground. */
     private void measure(Mech mech, Mind mind, Vector3d at, long now) {
@@ -354,6 +354,8 @@ public final class Navigator {
         // Never onto land that isn't there yet.
         if (!level.isLoaded(BlockPos.containing(way.x()[aim], at.y, way.z()[aim]))) { fresh(mind, at, now); mech.core.gait().steer(Gait.Drive.STILL); return false; }
 
+        // While it finds its own way round something it is left alone, but not for longer than it takes to try everything once.
+        if (mind.astray < ASTRAY && Walk.astray(mech.core.gait())) mind.astray++;
         Vector3d f = mech.heading();
         double turn = Math.atan2(dx * f.z - dz * f.x, dx * f.x + dz * f.z);
         mech.core.gait().steer(order(march, Math.abs(turn) > 1 ? 0 : Math.cos(turn), Math.clamp(1.6 * turn, -1, 1)));
@@ -363,7 +365,7 @@ public final class Navigator {
             fresh(mind, at, now);
             mind.turned = turn;
             if (now - mind.good > 300) mind.tries = 0;
-        } else if (now - mind.still > CAUGHT) {
+        } else if (now - mind.still - mind.astray > CAUGHT) {
             mind.turned = turn;
             caught(mind, at, f.x, f.z, Math.max(1.5, 0.4 * mind.size), now);
         }

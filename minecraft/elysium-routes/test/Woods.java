@@ -25,13 +25,14 @@ public final class Woods {
             double straight = under(land, List.of(new double[]{bx, bz}), ax, az)[1];
             if (straight < 0.35) continue;
             found++;
-            for (double size : new double[]{6, 12, 24, 36}) {
+            for (double wide : new double[]{5, 9, 13, 25}) {
                 long t = System.nanoTime();
-                List<double[]> way = Overland.search(land, ax, az, bx, bz, size);
-                if (way == null) { say.accept("FAIL gave up, legs " + size); good = false; continue; }
+                List<double[]> way = Overland.search(land, ax, az, bx, bz, 12, wide);
+                if (way == null) { say.accept("FAIL gave up, wide " + wide); good = false; continue; }
                 double[] is = under(land, way, ax, az);
-                say.accept(String.format("legs %.0f: %.0f blocks for %.0f, woods %.0f%% for %.0f%%, %d corners, %.0f ms", size, is[0], far, 100 * is[1], 100 * straight, way.size(), (System.nanoTime() - t) / 1e6));
-                good &= is[0] * is[1] <= far * straight * 1.02;
+                say.accept(String.format("wide %.0f: %.0f blocks for %.0f, woods %.0f%% for %.0f%%, %d corners, %.0f ms", wide, is[0], far, 100 * is[1], 100 * straight, way.size(), (System.nanoTime() - t) / 1e6));
+                // Narrow mechs lose little in woods, so for them gentler slopes may be worth more.
+                if (wide >= 13) good &= is[0] * is[1] <= far * straight * 1.02;
             }
         }
         return good && found > 0;
