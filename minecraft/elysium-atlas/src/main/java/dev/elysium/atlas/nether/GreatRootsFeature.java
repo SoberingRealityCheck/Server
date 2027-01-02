@@ -90,7 +90,7 @@ public final class GreatRootsFeature extends Feature<NoneFeatureConfiguration> {
             case RootSystem.PALE -> GreatRootsBlocks.HEART.defaultBlockState();
             case RootSystem.RESIN -> Blocks.RESIN_BLOCK.defaultBlockState();
             case RootSystem.AMBER -> Blocks.SHROOMLIGHT.defaultBlockState();
-            case RootSystem.MOSS -> Blocks.MOSS_BLOCK.defaultBlockState();
+            case RootSystem.MOSS -> Blocks.NETHER_WART_BLOCK.defaultBlockState();
             case RootSystem.SHELF -> Blocks.BROWN_MUSHROOM_BLOCK.defaultBlockState();
             default -> Blocks.AIR.defaultBlockState();
         };
@@ -115,15 +115,18 @@ public final class GreatRootsFeature extends Feature<NoneFeatureConfiguration> {
         if (there.isAir() || KEEP.contains(there.getBlock()) || !there.getFluidState().isEmpty()) return;
         double r = hash(x, z, 1);
         double patch = NetherLand.patch(x, z, 26, 200) + (r - 0.5) * 0.8;
-        Block top = patch > 1.1 ? Blocks.MOSS_BLOCK : patch > 0.2 ? Blocks.ROOTED_DIRT
-                : patch > -0.8 ? Blocks.COARSE_DIRT : patch > -1.5 ? Blocks.MUD : Blocks.SOUL_SOIL;
+        boolean warped = HangingLand.warped(x, z, r, true);          // the kind of wood that hangs over it
+        Block top = patch > 0.2 ? warped ? Blocks.WARPED_NYLIUM : Blocks.CRIMSON_NYLIUM
+                : patch > -0.5 ? Blocks.NETHERRACK : patch > -0.9 ? GreatRootsBlocks.ROOT : Blocks.SOUL_SOIL;
         level.setBlock(p, top.defaultBlockState(), 2);
         for (int d = 1; d <= 2; d++)
-            if (!KEEP.contains(level.getBlockState(p.set(x, y - d, z)).getBlock())) level.setBlock(p, Blocks.DIRT.defaultBlockState(), 2);
+            if (!KEEP.contains(level.getBlockState(p.set(x, y - d, z)).getBlock())) level.setBlock(p, Blocks.NETHERRACK.defaultBlockState(), 2);
         double plant = hash(x, z, 2);
         p.set(x, y + 1, z);
-        if (top == Blocks.MOSS_BLOCK && plant < 0.25) level.setBlock(p, Blocks.MOSS_CARPET.defaultBlockState(), 2);
-        else if (top != Blocks.SOUL_SOIL && top != Blocks.MUD && plant < 0.015) level.setBlock(p, Blocks.BROWN_MUSHROOM.defaultBlockState(), 2);
+        if (patch <= 0.2) return;
+        if (plant < 0.012) level.setBlock(p, (warped ? Blocks.WARPED_FUNGUS : Blocks.CRIMSON_FUNGUS).defaultBlockState(), 2);
+        else if (plant < 0.14) level.setBlock(p, (warped ? Blocks.WARPED_ROOTS : Blocks.CRIMSON_ROOTS).defaultBlockState(), 2);
+        else if (warped && plant < 0.2) level.setBlock(p, Blocks.NETHER_SPROUTS.defaultBlockState(), 2);
     }
 
     /** The rock overhead is bound with roots: mould, hanging threads and clusters of glowing fungus. */

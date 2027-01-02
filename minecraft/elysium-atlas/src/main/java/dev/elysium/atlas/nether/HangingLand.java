@@ -50,6 +50,11 @@ final class HangingLand {
         } else if (r > (roots ? 0.7 : 0.88) && r <= 0.9985) level.setBlock(p.set(x, ceil - 1, z), vine(true), 2);
     }
 
+    /** Whole woods of one kind, strays only along the border; {@code r} is the stray's own chance. */
+    static boolean warped(int x, int z, double r, boolean roots) {
+        return NetherLand.noise(x / 170.0, z / 170.0, 168) + 0.06 * (r - 0.5) > (roots ? 0.6 : 0.4);
+    }
+
     /** Weeping vine, grown: it stays this long. */
     static BlockState vine(boolean tip) {
         return tip ? Blocks.WEEPING_VINES.defaultBlockState().setValue(GrowingPlantHeadBlock.AGE, 25) : Blocks.WEEPING_VINES_PLANT.defaultBlockState();
@@ -68,8 +73,7 @@ final class HangingLand {
                 double size = NetherLand.hash(i, j, 165);
                 int tall = roots ? 8 + (int) (13 * size) : 5 + (int) (6 * size);
                 double lx = (NetherLand.hash(i, j, 166) - 0.5) * 0.25 * tall, lz = (NetherLand.hash(i, j, 167) - 0.5) * 0.25 * tall;
-                boolean warped = // whole woods of one kind, strays only along the border
-                        NetherLand.noise(tx / 170.0, tz / 170.0, 168) + 0.06 * (NetherLand.hash(i, j, 168) - 0.5) > (roots ? 0.6 : 0.4);
+                boolean warped = warped(tx, tz, NetherLand.hash(i, j, 168), roots);
                 BlockState log = roots ? GreatRootsBlocks.ROOT.defaultBlockState()
                         : (warped ? Blocks.WARPED_STEM : Blocks.CRIMSON_STEM).defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.Y);
                 BlockState leaf = (warped ? Blocks.WARPED_WART_BLOCK : Blocks.NETHER_WART_BLOCK).defaultBlockState();
