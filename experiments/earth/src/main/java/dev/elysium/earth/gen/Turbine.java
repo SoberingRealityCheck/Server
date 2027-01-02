@@ -379,7 +379,7 @@ final class Turbine {
 
     /** Creepers up the foot of the tower, as far as the climate lets them. */
     private void vines(int base) {
-        double share = Math.clamp(Math.max(decay.climbers() + 0.3 * decay.green() - 0.6 * decay.dust(), grown ? 0.75 * lush : 0), 0, 1);
+        double share = Math.clamp(Math.max(decay.climbers() + 0.3 * decay.green() - 0.6 * decay.dust(), grown ? 0.6 * lush : 0), 0, grown ? 0.62 : 1);
         int from = grown && !Double.isNaN(water) ? (int) Math.round(water) : base;
         if (share < 0.15) return;
         java.util.List<int[]> on = new java.util.ArrayList<>();

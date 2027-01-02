@@ -35,7 +35,7 @@ final class Causeway {
         key = (long) Math.floor(x) * 31 + (long) Math.floor(z);
         // The same all along a viaduct, and it climbs and sinks over some hundreds of blocks.
         double climb = noise.even(x, z, 1500, 701);
-        low = (int) Math.round(water + 9 + 4 * climb); high = (int) Math.round(water + 25 + 9 * climb);
+        low = (int) Math.round(water + 13 + 5 * climb); high = (int) Math.round(water + 32 + 12 * climb);
         double r = 0.55 * ruin + 0.45 * roll(1);
         left = r < 0.56 ? 1 : r < 0.84 ? 0.45 + 0.5 * roll(2) : 0.06 + 0.3 * roll(3);
         cut = 1 - ruin;
