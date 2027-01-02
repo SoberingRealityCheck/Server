@@ -15,10 +15,11 @@
       },
       "minecraft:lore": [
         {
-          "translate": "enchantment.elysium_gear.emp.lore",
-          "color": "gray",
+          "translate": "enchantment.elysium_gear.emp.icons",
+          "color": "white",
           "italic": false
-        }
+        },
+        ""
       ]
     }
   }

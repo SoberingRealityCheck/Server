@@ -2,6 +2,7 @@ package dev.elysium.earth.gen;
 
 import dev.elysium.earth.town.Decay;
 import io.github.pirut.chunks3.gen.Built;
+import io.github.pirut.chunks3.gen.Slim;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.io.DataInputStream;
 import java.io.IOException;
@@ -40,11 +41,14 @@ public final class EarthPower implements Built {
         boolean free(int x, int z);
         boolean clear(int x, int z);
         boolean older(int x, int z, int reach);
+        /** Whether players knew the turbines there before anything grew on them. */
+        boolean bare(int x, int z, int reach);
         /** Whether nothing of the after age stands there. */
         boolean unbuilt(int x, int z);
     }
 
-    private static final int CELL = 1024, FARTHEST = 3, REACH = 260;
+    /** Turbines are drawn as voxels to one far level, and as slim shapes from the next to the last. */
+    private static final int CELL = 1024, FARTHEST = 3, SLIM_FROM = 3, SLIM_TO = 5, REACH = 260;
     /** A solar farm's rings, x and z in turn. */
     private record Farm(int[][] rings, int x0, int z0, int x1, int z1) {
         /** Where a line along x crosses its edges, sorted. */
@@ -115,18 +119,21 @@ public final class EarthPower implements Built {
         Masonry near() {
             Masonry made = near;
             if (made != null) return made;
-            made = clear() ? what.build((x, z) -> world.surface((int) Math.floor(x), (int) Math.floor(z)), water, true) : new Masonry(base).sorted();
+            made = clear() ? what.build((x, z) -> world.surface((int) Math.floor(x), (int) Math.floor(z)), true) : new Masonry(base).sorted();
             return near = made;
         }
         private synchronized boolean clear() { return clear != null ? clear : (clear = world.clear(what.x, what.z)); }
         Masonry far() {
             Masonry made = far;
-            return made != null ? made : (far = what.build((x, z) -> world.land(1, x, z), water, false));
+            return made != null ? made : (far = what.build((x, z) -> world.land(1, x, z), false));
         }
     }
-    private final ConcurrentHashMap<Long, List<Standing>> cells = new ConcurrentHashMap<>();
+    /** By 1 km squares: as the fine map has the land, and as a coarse one does, for the far view alone. */
+    private final ConcurrentHashMap<Long, List<Standing>> cells = new ConcurrentHashMap<>(), distant = new ConcurrentHashMap<>();
 
-    private List<Standing> cell(int i, int j) {
+    private List<Standing> cell(int i, int j) { return cell(cells, 1, i, j); }
+
+    private List<Standing> cell(ConcurrentHashMap<Long, List<Standing>> cells, int tiles, int i, int j) {
         int[] in = TURBINES_IN.get(key(i, j));
         if (in == null) return List.of();
         if (cells.size() > 600) cells.clear();
@@ -135,9 +142,9 @@ public final class EarthPower implements Built {
             for (int n : in) {
                 int x = X[n], z = Z[n];
                 if (world.older(x, z, 400) || !world.free(x, z)) continue;
-                double wind = 1.4 * noise.at(x, z, 60_000, 522) + 0.35 * noise.at(x, z, 5000, 523) + Math.PI, water = world.water(1, x, z), land = world.land(1, x, z);
+                double wind = 1.4 * noise.at(x, z, 60_000, 522) + 0.35 * noise.at(x, z, 5000, 523) + Math.PI, water = world.water(tiles, x, z), land = world.land(tiles, x, z);
                 if (water - land > 60) continue;
-                made.add(new Standing(new Turbine(x, z, HUB[n] & 255, ROTOR[n] & 255, worn(x, z), wind, noise, world.decay(x, z)), (int) Math.round(Double.isNaN(water) ? land : water), water));
+                made.add(new Standing(new Turbine(x, z, HUB[n] & 255, ROTOR[n] & 255, worn(x, z), wind, noise, world.decay(x, z), water, !world.bare(x, z, 400)), (int) Math.round(Double.isNaN(water) ? land : water), water));
             }
             return List.copyOf(made);
         });
@@ -373,8 +380,20 @@ public final class EarthPower implements Built {
 
     @Override public int farthest() { return FARTHEST; }
 
+    @Override public void slim(int level, int x0, int z0, int x1, int z1, Slim.Out out) {
+        if (level < SLIM_FROM || level > SLIM_TO) return;
+        boolean coarse = level > FARTHEST;
+        Slim.Out here = s -> { if (s.x() >= x0 && s.x() <= x1 && s.z() >= z0 && s.z() <= z1) out.add(s); };
+        // One that leans may stand in the next square.
+        int over = 64;
+        for (int j = Math.floorDiv(z0 - over, CELL); j <= Math.floorDiv(z1 + over, CELL); j++) for (int i = Math.floorDiv(x0 - over, CELL); i <= Math.floorDiv(x1 + over, CELL); i++)
+            for (Standing s : cell(coarse ? distant : cells, coarse ? 2 : 1, i, j))
+                if (s.what.x >= x0 - over && s.what.x <= x1 + over && s.what.z >= z0 - over && s.what.z <= z1 + over) s.what.slim(s.base, 1 << level, here);
+    }
+
     @Override public void far(int level, int x0, int y0, int z0, int height, Voxels out) {
         int wide = 16 << level;
-        for (Standing s : over(x0, z0, x0 + wide - 1, z0 + wide - 1)) s.far().far(level, x0, y0, z0, height, out);
+        // Where both are drawn, voxels are for those that lie on the ground.
+        for (Standing s : over(x0, z0, x0 + wide - 1, z0 + wide - 1)) if (level < SLIM_FROM || !s.what.stands()) s.far().far(level, x0, y0, z0, height, out);
     }
 }

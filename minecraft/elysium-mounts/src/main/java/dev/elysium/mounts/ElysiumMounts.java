@@ -75,9 +75,25 @@ public final class ElysiumMounts implements ModInitializer {
         @Override public Type<Act> type() { return TYPE; }
     }
 
+    /** To the rider: the pat was felt, and whether it added to trust or came too soon after the last that did. */
+    public record Patted(boolean counted) implements CustomPacketPayload {
+        public static final Type<Patted> TYPE = new Type<>(id("patted"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Patted> CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, Patted::counted, Patted::new);
+        @Override public Type<Patted> type() { return TYPE; }
+    }
+
     public static float trust(AbstractHorse mount) { Float t = ((AttachmentTarget) mount).getAttached(TRUST); return t == null ? 0 : t; }
 
     public static Identifier id(String path) { return Identifier.fromNamespaceAndPath(ID, path); }
+
+    /** Stands on something that is no part of the world's own blocks: a ship or a walker (Create Aeronautics), which has its blocks elsewhere. */
+    public static boolean aboard(net.minecraft.world.entity.Entity e) {
+        if (!e.onGround()) return false;
+        var box = e.getBoundingBox();
+        for (var at : net.minecraft.core.BlockPos.betweenClosed(net.minecraft.core.BlockPos.containing(box.minX, box.minY - 1.1, box.minZ), net.minecraft.core.BlockPos.containing(box.maxX, box.minY + 0.1, box.maxZ)))
+            if (!e.level().getFluidState(at).isEmpty() || !e.level().getBlockState(at).getCollisionShape(e.level(), at).isEmpty()) return false;
+        return true;
+    }
 
     public static boolean hasBags(AbstractHorse mount) { return BAGS != null && Boolean.TRUE.equals(((AttachmentTarget) mount).getAttached(BAGS)); }
 
@@ -123,9 +139,16 @@ public final class ElysiumMounts implements ModInitializer {
         ServerPlayNetworking.registerGlobalReceiver(Whistle.TYPE, (w, ctx) -> Company.whistle(ctx.player()));
         PayloadTypeRegistry.serverboundPlay().register(Act.TYPE, Act.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(Act.TYPE, (a, ctx) -> Company.act(ctx.player(), a.what()));
+        PayloadTypeRegistry.clientboundPlay().register(Patted.TYPE, Patted.CODEC);
         ServerTickEvents.END_SERVER_TICK.register(Company::tick);
+        ServerTickEvents.END_SERVER_TICK.register(Afar::tick);
+        ServerLifecycleEvents.BEFORE_SAVE.register((s, flush, force) -> Afar.saving(s));
+        ServerLifecycleEvents.AFTER_SAVE.register((s, flush, force) -> Afar.saved());
+        ServerEntityEvents.ENTITY_LOAD.register(Afar::seen);
+        ServerEntityEvents.ENTITY_UNLOAD.register(Afar::seen);
         ServerLifecycleEvents.SERVER_STOPPED.register(s -> Company.clear());
         // Elk that were made before this mod, or by another one, are Naturalist's deer painted as elk.
         ServerEntityEvents.ENTITY_LOAD.register(Elk::replace);
+        ServerEntityEvents.ENTITY_LOAD.register(Prayers::reprice);
     }
 }

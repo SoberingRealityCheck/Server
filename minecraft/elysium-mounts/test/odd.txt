@@ -1,0 +1,137 @@
+# Odd places and other mods: a donkey, a camel, a spyglass, a glider and the atlas in hand, a portal. --with Check.java
+hud on
+go -548023 434667 1 0 10
+do time set 24000
+do weather clear
+do gamerule spawn_mobs false
+do kill @e[type=!player]
+do execute at @p positioned ~ ~31 ~ run summon minecraft:marker ~ ~ ~ {Tags:["home"]}
+wait 5
+wait 10
+do execute at @e[tag=home] run fill ~-5 ~-1 ~-4 ~5 ~-1 ~150 minecraft:grass_block
+do execute as @a at @e[tag=home] run tp @s ~ ~0.2 ~ 0 10
+wait 20
+call Check note DONKEY
+do execute at @p run summon minecraft:donkey ~ ~ ~1 {NoAI:1b,Rotation:[0f,0f],Tame:1b,equipment:{saddle:{id:"minecraft:saddle"}},attributes:[{id:"minecraft:movement_speed",base:0.225},{id:"minecraft:jump_strength",base:0.7}]}
+wait 20
+do data merge entity @e[type=minecraft:donkey,limit=1,sort=nearest] {NoAI:0b}
+do ride @p mount @e[type=minecraft:donkey,limit=1,sort=nearest]
+wait 30
+turn 0 12
+mode survival
+key key.forward on
+key key.sprint on
+wait 3
+key key.sprint off
+wait 40
+mount donkey
+wait 30
+mount donkey
+call Check state
+shot donkey
+key key.forward off
+key key.back on
+wait 30
+key key.back off
+wait 10
+do ride @p dismount
+do kill @e[type=minecraft:donkey]
+wait 10
+call Check note CAMEL
+do execute as @a at @e[tag=home] run tp @s ~ ~0.2 ~ 0 10
+wait 10
+do execute at @p run summon minecraft:camel ~ ~ ~1 {NoAI:1b,Rotation:[0f,0f],Tame:1b,equipment:{saddle:{id:"minecraft:saddle"}},attributes:[{id:"minecraft:movement_speed",base:0.225},{id:"minecraft:jump_strength",base:0.7}]}
+wait 20
+do data merge entity @e[type=minecraft:camel,limit=1,sort=nearest] {NoAI:0b}
+do ride @p mount @e[type=minecraft:camel,limit=1,sort=nearest]
+wait 30
+turn 0 12
+key key.forward on
+key key.sprint on
+wait 3
+key key.sprint off
+wait 40
+mount camel
+wait 30
+mount camel
+call Check state
+shot camel
+key key.forward off
+key key.back on
+wait 30
+key key.back off
+wait 10
+do ride @p dismount
+do kill @e[type=minecraft:camel]
+wait 10
+call Check note HANDS
+do execute as @a at @e[tag=home] run tp @s ~ ~0.2 ~ 0 10
+wait 10
+do item replace entity @p hotbar.0 with minecraft:spyglass
+do item replace entity @p hotbar.1 with reliable_gliders:glider
+slot 0
+do execute at @p run summon minecraft:horse ~ ~ ~1 {NoAI:1b,Rotation:[0f,0f],Tame:1b,equipment:{saddle:{id:"minecraft:saddle"}},attributes:[{id:"minecraft:movement_speed",base:0.225},{id:"minecraft:jump_strength",base:0.7}]}
+wait 20
+do data merge entity @e[type=minecraft:horse,limit=1,sort=nearest] {NoAI:0b}
+do ride @p mount @e[type=minecraft:horse,limit=1,sort=nearest]
+wait 30
+turn 0 12
+key key.forward on
+key key.sprint on
+wait 3
+key key.sprint off
+wait 40
+scope on
+wait 15
+shot scope
+scope off
+slot 1
+view back
+wait 20
+mount glider
+call Check state
+shot glider
+right
+wait 10
+shot glider-used
+do give @p elysium_map:atlas
+wait 30
+key key.antique_atlas.open tap
+wait 25
+call Check state
+shot atlas
+shut
+view first
+key key.forward off
+key key.back on
+wait 30
+key key.back off
+wait 10
+do ride @p dismount
+do kill @e[type=minecraft:horse]
+wait 10
+call Check note PORTAL
+do execute as @a at @e[tag=home] run tp @s ~ ~0.2 ~ 0 10
+wait 10
+do execute at @e[tag=home] run fill ~-3 ~-1 ~40 ~3 ~5 ~40 minecraft:obsidian
+do execute at @e[tag=home] run fill ~-2 ~ ~40 ~2 ~4 ~40 minecraft:nether_portal[axis=x]
+do gamerule players_nether_portal_default_delay 1
+do execute at @p run summon minecraft:horse ~ ~ ~1 {NoAI:1b,Rotation:[0f,0f],Tame:1b,equipment:{saddle:{id:"minecraft:saddle"}},attributes:[{id:"minecraft:movement_speed",base:0.225},{id:"minecraft:jump_strength",base:0.7}]}
+wait 20
+do data merge entity @e[type=minecraft:horse,limit=1,sort=nearest] {NoAI:0b}
+do ride @p mount @e[type=minecraft:horse,limit=1,sort=nearest]
+wait 30
+turn 0 12
+key key.forward on
+key key.sprint on
+wait 3
+key key.sprint off
+wait 120
+call Check state
+call Check where
+shot portal
+wait 100
+call Check state
+call Check where
+shot portal-later
+key key.forward off

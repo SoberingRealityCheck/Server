@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CBC",
+    "PPP",
+    "P P"
+  ],
+  "key": {
+    "C": "minecraft:clay_ball",
+    "B": "minecraft:bowl",
+    "P": "#minecraft:planks"
+  },
+  "result": {
+    "id": "elysium_pottery:glazing_bench"
+  }
+}

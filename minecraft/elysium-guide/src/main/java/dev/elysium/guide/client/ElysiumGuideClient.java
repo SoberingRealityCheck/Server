@@ -30,7 +30,7 @@ public final class ElysiumGuideClient implements ClientModInitializer {
     /** Takes a picture through the spyglass. Not a mouse button: a trackpad cannot press both at once. */
     static final KeyMapping PHOTO = new KeyMapping("key.elysium_guide.photo", InputConstants.Type.KEYSYM, InputConstants.KEY_RETURN,
             KeyMapping.Category.register(ElysiumGuide.id("guide")));
-    private static final int SHOW_DONE = 60, REGION_WAIT = 100;
+    private static final int SHOW_DONE = 60;
 
     private static Net.Focus focus = Net.Focus.NONE;
     private static String doneName = "";
@@ -47,8 +47,7 @@ public final class ElysiumGuideClient implements ClientModInitializer {
     private static final int FLASH = 6;
     private static int flash;
 
-    private static int here, waited;
-    private static boolean hidden;
+    private static int here;
     private static long mark;
 
     /** The ecoregion the player stands in, 0 for none. */
@@ -85,11 +84,11 @@ public final class ElysiumGuideClient implements ClientModInitializer {
             doneFor = SHOW_DONE;
             ctx.player().playSound(SoundEvents.SPYGLASS_STOP_USING, 1, 1.6f);
         });
-        ClientPlayNetworking.registerGlobalReceiver(Net.Here.TYPE, (p, ctx) -> { here = p.eco(); waited = 0; });
+        ClientPlayNetworking.registerGlobalReceiver(Net.Here.TYPE, (p, ctx) -> { here = p.eco(); });
         ClientPlayNetworking.registerGlobalReceiver(Net.Welcome.TYPE, (p, ctx) -> Titles.arrived(p.place()));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             release(); here = 0; Titles.forget(); WorkshopSpread.forget();
-            if (hidden) { client.gui.hud.toggle(); hidden = false; } doneFor = 0;
+            doneFor = 0;
             focus = Net.Focus.NONE;
         });
         ClientTickEvents.START_CLIENT_TICK.register(ElysiumGuideClient::snap);
@@ -109,7 +108,7 @@ public final class ElysiumGuideClient implements ClientModInitializer {
         while (PHOTO.consumeClick()) pressed = true;              // emptied at all times, or an old press would go off when the glass is raised
         if (mc.player == null || mc.gui.screen() != null || !mc.player.isScoping()) return;
         if (PHOTO.same(mc.options.keyAttack)) mc.options.keyAttack.setDown(false);
-        if (!pressed || shoot >= 0 || hidden || focus.species().isEmpty() || progress() == null) return;
+        if (!pressed || shoot >= 0 || focus.species().isEmpty() || progress() == null) return;
         shootKey = focus.species();
         shootEntity = focus.entity();
         shootPoint = focus.point();
@@ -191,32 +190,6 @@ public final class ElysiumGuideClient implements ClientModInitializer {
             photograph(progress);
             release();
         }
-
-        if (shoot < 0) regionPhoto(mc, progress);
-    }
-
-    /** Once in a new region, wait for a quiet moment in daylight under open sky, then photograph the view. */
-    private static void regionPhoto(Minecraft mc, Progress progress) {
-        if (hidden) {                                             // the HUD is off for this shot
-            if (Shutter.frames >= mark + FRAMES) {
-                Photos.take(progress.id(), "region_" + here, 0.9, 0, 0.48, 288, 144);
-                hidden = false;
-                mc.gui.hud.toggle();
-            }
-            return;
-        }
-        if (here == 0 || !progress.regions().contains(here) || Photos.get(progress.id(), "region_" + here) != null) return;
-        var player = mc.player;
-        boolean good = mc.gui.screen() == null && !player.isScoping() && !player.isUnderWater()
-                && player.level().getSkyDarken() < 4 && player.level().canSeeSky(player.blockPosition())
-                && Math.abs(player.getXRot()) < 25 && !mc.gui.hud.isHidden();
-        waited = good ? waited + 1 : 0;
-        if (waited >= REGION_WAIT) {
-            waited = 0;
-            mc.gui.hud.toggle();
-            hidden = true;
-            mark = Shutter.frames;
-        }
     }
 
     private static void hud(GuiGraphicsExtractor g, float partial) {
@@ -227,13 +200,10 @@ public final class ElysiumGuideClient implements ClientModInitializer {
         boolean scoping = mc.player.isScoping(), done = focus.ticks() >= focus.need();
         if (scoping && !focus.species().isEmpty()) marker(g, partial, done ? 0xffffe29a : 0xd0ffffff);
         if (doneFor > 0 && !doneName.isEmpty()) {
-            String key = newRecord ? "elysium_guide.recorded" : "elysium_guide.known";
-            g.centeredText(mc.font, Component.translatable(key, name(doneName)), cx, y, newRecord ? 0xffffe29a : 0xffd8d8d8);
+            g.centeredText(mc.font, name(doneName), cx, y, newRecord ? 0xffffe29a : 0xffd8d8d8);
             for (int i = 0; i < earned.size(); i++) GuideScreen.hint(g, earned.get(i), cx - earned.size() * 9 + i * 18 + 1, y - 19, 16, 0xffffe29a);
         } else if (scoping && !focus.species().isEmpty()) {
-            Component label = focus.known() ? name(focus.species())
-                    : Component.translatable(focus.animal() ? "elysium_guide.observing.animal" : "elysium_guide.observing.plant");
-            g.centeredText(mc.font, label, cx, y - 2, 0xffffffff);
+            if (focus.known()) g.centeredText(mc.font, name(focus.species()), cx, y - 2, 0xffffffff);
             if (focus.animal() && done && Photos.get(progress().id(), focus.species()) == null)
                 g.centeredText(mc.font, Component.translatable("elysium_guide.snap", PHOTO.getTranslatedKeyMessage()), cx, y + 9, 0xffb8b8b8);
             if (done) return;

@@ -1,0 +1,27 @@
+{
+  "type": "elysium_kitchen:dish",
+  "method": "flatbread",
+  "vessel": "minecraft:bread",
+  "shown": [
+    "#elysium_kitchen:word/fish",
+    "#elysium_kitchen:word/pinyon",
+    "#elysium_kitchen:word/sage"
+  ],
+  "signature": "boatmans_flatbread",
+  "result": {
+    "id": "elysium_kitchen:flatbread",
+    "count": 1,
+    "components": {
+      "minecraft:item_name": {
+        "text": "Boatman's Flatbread"
+      },
+      "minecraft:custom_model_data": {
+        "colors": [
+          14791546,
+          13215101,
+          10664362
+        ]
+      }
+    }
+  }
+}

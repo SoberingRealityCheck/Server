@@ -1,6 +1,7 @@
 package dev.elysium.mounts.client;
 
 import dev.elysium.mounts.Elk;
+import dev.elysium.mounts.Deck;
 import dev.elysium.mounts.ElysiumMounts;
 import dev.elysium.mounts.ElysiumMounts.Act;
 import dev.elysium.mounts.Prayers;
@@ -30,15 +31,17 @@ import java.util.Map;
  */
 public final class Rider implements Reins {
     static final Rider ME = new Rider();
-    private static final int HALT = 0, WALK = 1, TROT = 2, CANTER = 3, GALLOP = 4;
+    static final int HALT = 0, WALK = 1, TROT = 2, CANTER = 3, GALLOP = 4;
     /** Each pace as a part of the animal's own speed, and the fastest any goes: about 20 blocks a second. */
     private static final float[] PACES = {0, 0.3f, 0.62f, 1, 1.55f};
-    private static final float FASTEST = 0.46f;
+    static final float FASTEST = 0.46f;
+    /** The wind it needs back, once spent, before it gallops again. */
+    static final float RESTED = 0.3f;
 
     private AbstractHorse mount;
     private Mind mind;
     /** What the rider has asked for, how fast it is going (as in PACES), and how much wind it has, 0 to 1. */
-    private int pace;
+    private int pace, took;
     private float go, wind = 1;
     private boolean spent, sprintWas, forward, forwardWas, sprung;
     /** For how long forward and back have been held, and how long until it answers. */
@@ -48,21 +51,35 @@ public final class Rider implements Reins {
     private Pilot.Way way;
     /** Ticks it has stood at a drop, ticks it does as told whatever is ahead, and ticks it backs away. */
     private int balked, forced, backing;
-    private int tick, still, leapt, calmed;
+    private int tick, still, leapt, calmed, patted;
 
     /** How far a step up still has to be shown: the picture climbs over a few ticks what the animal climbs in one. */
     private double lift, liftWas;
     private boolean grounded;
+    /** Whether it stood on the ground a tick ago, and for how many ticks since it has been going over an edge. */
+    private boolean onFoot;
+    private int over, held;
+    /** For how long yet it counts as on a ship. */
+    private int aboard;
 
     boolean riding() { return mount != null; }
     AbstractHorse mount() { return mount; }
+    float going() { return go; }
     float wind() { return wind; }
+    /** The pace asked for, and the one it takes. */
+    int pace() { return pace; }
+    int took() { return took; }
+    boolean spent() { return spent; }
+    public static boolean rides(net.minecraft.world.entity.Entity e) { return ME.mount != null && e == ME.mount; }
 
     /** For the tests. */
     public static String state() {
-        return ME.mount == null ? "not riding" : String.format("pace %d going %.2f want %.0f aim %.0f facing %.0f balked %d forced %d fear %.2f trust %.3f wind %.2f leaps %d | %s", ME.pace, ME.go, Mth.wrapDegrees(ME.want),
+        return ME.mount == null ? "not riding" : Gauge.state() + " " + String.format("pace %d took %d quick %.2f clear %.0f rough %d going %.2f want %.0f aim %.0f facing %.0f balked %d forced %d fear %.2f trust %.3f wind %.2f leaps %d | %s", ME.pace, ME.took, Gait.quick(), ME.way == null ? -1 : ME.way.clear(), ME.way == null ? -1 : ME.way.rough(), ME.go, Mth.wrapDegrees(ME.want),
                 Mth.wrapDegrees(ME.aim), Mth.wrapDegrees(ME.mount.getYRot()), ME.balked, ME.forced, ME.mind.fear, ElysiumMounts.trust(ME.mount), ME.wind, ME.mind.leaps, ME.mind);
     }
+
+    /** For the tests: almost out of wind. */
+    public static String tire() { ME.wind = 0.04f; return "tired"; }
 
     @Override
     public boolean holds(AbstractHorse m, Player rider) { return rider instanceof LocalPlayer && !(m instanceof Camel) && m.isSaddled(); }
@@ -71,8 +88,10 @@ public final class Rider implements Reins {
 
     /** The whistle key, in the saddle: a pat settles it. */
     void pat() {
-        if (mount == null || calmed > 0) return;
+        if (mount == null || patted > 0) return;
+        patted = 8;
         calmed = 30;
+        Minecraft.getInstance().player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
         mind.fear = 0;
         mind.bolt = 0;
         balked = 0;
@@ -112,8 +131,15 @@ public final class Rider implements Reins {
         if (tick % 5 == 0) feel(m, rider, nerve);
         if (usual.equals(Vec3.ZERO) && m.isStanding()) { go *= 0.6f; return usual; }                      // rearing, as the game has it
 
-        steer(m, rider, nerve);
+        // A ship's deck it sees as it does the land (Deck). On anything else that the world knows nothing of, it goes where it is told, as in the game.
+        if (ElysiumMounts.aboard(m)) aboard = 20; else if (aboard > 0) aboard = m.onGround() ? 0 : aboard - 1;
+        if (aboard > 0 && Deck.on(m) == null) { way = null; balked = 0; if (forward || turning(rider)) aim = want = rider.getYRot() + (turning(rider) ? rider.xxa > 0 ? -40 : 40 : 0); }
+        else steer(m, rider, nerve);
         if (backing > 0) { backing--; go = 0; return new Vec3(0, 0, -0.35); }
+
+        // Run up against something and left to itself, it gives up. Held forward it pushes on, as in the game.
+        held = !forward && go > 0.5f && m.getDeltaMovement().horizontalDistance() < 0.05 ? held + 1 : 0;
+        if (held > 12) { pace = HALT; held = 0; }
 
         // The pace it takes: what was asked, less what the ground, its wind and its nerves take off.
         int can = pace;
@@ -122,21 +148,48 @@ public final class Rider implements Reins {
         if (m.isInWater() && !Prayers.has(m, Prayers.WAVE_RIDER)) can = Math.min(can, CANTER);
         if (pace > HALT && m.getFluidHeight(net.minecraft.tags.FluidTags.WATER) >= 0.3 && Prayers.has(m, Prayers.WAVE_RIDER)) m.setDeltaMovement(m.getDeltaMovement().with(net.minecraft.core.Direction.Axis.Y, 0.25));
         if (way != null && forced == 0 && pace > HALT) {
-            if (way.clear() < 7 || way.rough() > 6) can = Math.min(can, forward ? CANTER : TROT);
+            // Ordinary hills are no reason to slow down, least of all when it is sent at them.
+            boolean tight = way.clear() < 7;
+            can = Math.min(can, forward ? tight || way.rough() > 14 ? CANTER : GALLOP : tight || way.rough() > 12 ? TROT : way.rough() > 8 ? CANTER : GALLOP);
             if (stopping()) can = HALT;
         }
         if (can == GALLOP && spent) can = CANTER;
         wind(m, can);
+        took = can;
         float to = PACES[can], change = to - go;
         go += Mth.clamp(change, forward || pace > HALT && !stopping() ? -0.09f : -0.14f, 0.05f + 0.035f * mind.eager);
         if (Math.abs(to - go) < 0.01f) go = to;
 
         if (go < 0.02f && rider.zza < 0 && pulled > 8) return new Vec3(0, 0, usual.z);                     // backs up, as the game has it
         leap(m, nerve);
+        descend(m);
         if (go > 0.02f) { if (still > 0) act(Act.LOOK_UP); still = 0; return new Vec3(0, 0, 1); }
         if (++still % 240 == 160) act(Act.GRAZE);
         return Vec3.ZERO;
     }
+
+    /**
+     * The game lets a mount fall off every step down and lose half its speed in the air, so on a hillside a gallop was no faster than a
+     * canter. Here it keeps its speed over an edge, and its feet on the ground where that is no more than two blocks down.
+     */
+    private void descend(AbstractHorse m) {
+        Vec3 d = m.getDeltaMovement();
+        boolean ground = m.onGround();
+        if (aboard > 0) { onFoot = false; over = 0; return; }
+        double v = 2.2 * speed(m, null, (float) m.getAttributeValue(Attributes.MOVEMENT_SPEED)), dx = -Mth.sin(m.getYRot() * Mth.DEG_TO_RAD), dz = Mth.cos(m.getYRot() * Mth.DEG_TO_RAD);
+        if (ground || go < 0.5f || m.isInWater() || leapt > 10) {
+            if (ground && over > 0 && d.horizontalDistance() > v * 0.55) m.setDeltaMovement(dx * v * 0.546, d.y, dz * v * 0.546);      // what it would have had on the flat
+            over = 0;
+        } else if (onFoot && d.y <= 0 || over > 0 && over < 8) {
+            over++;
+            double down = d.y;
+            if (over == 1) for (double far = 2.1; far > 1; far--) if (!m.level().noCollision(m, m.getBoundingBox().move(0, -far, 0))) down = -far;
+            m.setDeltaMovement(dx * v * 0.94, down, dz * v * 0.94);
+        }
+        onFoot = ground;
+    }
+
+    private static boolean turning(Player rider) { return rider.xxa != 0; }
 
     private static int nearest(float go) { int p = 0; while (p < GALLOP && PACES[p] < go - 0.05f) p++; return p; }
 
@@ -179,12 +232,12 @@ public final class Rider implements Reins {
     private void wind(AbstractHorse m, int can) {
         if (go > 1.1f) {
             wind -= (Pilot.onRoad(m) ? 0.3f : 1) * (Prayers.has(m, Prayers.LONG_WIND) ? 0.5f : 1) / (mind.seconds * 20);
-            if (wind <= 0) { wind = 0; spent = true; }
+            if (wind <= 0 && !spent) { wind = 0; spent = true; mind.snorted = -1000; snort(); }
         } else {
             wind = Math.min(1, wind + 1f / (20 * (go > 0.1f ? 24 : 10)));
-            if (wind > 0.3f) spent = false;
+            if (wind > RESTED) spent = false;
         }
-        if (spent && pace == GALLOP) pace = CANTER;
+        if (spent && pace == GALLOP) { pace = CANTER; Gauge.refuse(); snort(); }
     }
 
     /** Room to stop in: what it slides once it pulls up, and the two ticks until the next look. */
@@ -225,18 +278,9 @@ public final class Rider implements Reins {
         }
         if (!forward && balked > 8) { pace = HALT; balked = 0; }
         else if (way.drop() && forward) {
-            if (balked == 6) told();
             // Still holding the key from before is not insisting: it has to be pressed again.
             if (urged && pressed > Mth.lerp(nerve, 22, 6)) { forced = 30; balked = 0; }
         }
-    }
-
-    /** Once a session: how to make it go all the same. */
-    private void told() {
-        Minecraft mc = Minecraft.getInstance();
-        if (toldOnce || mc.player == null) return;
-        toldOnce = true;
-        mc.player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("elysium_mounts.balk", mc.options.keyUp.getTranslatedKeyMessage()));
     }
 
     private static boolean clearBehind(AbstractHorse m) {
@@ -278,11 +322,12 @@ public final class Rider implements Reins {
     /** At a canter or faster it takes a fence in its stride, as long as it can jump that high and has the nerve. */
     private void leap(AbstractHorse m, float nerve) {
         leapt--;
-        if (leapt > 0 || go < 0.85f || !m.onGround() || m.maxUpStep() > 1.4f || nerve < 0.08f && !forward) return;
+        if (leapt > 0 || aboard > 0 || go < 0.85f || !m.onGround() || m.maxUpStep() > 1.4f) return;
         double strength = m.getAttributeValue(Attributes.JUMP_STRENGTH), v = m.getDeltaMovement().horizontalDistance() / 0.546;
         if (strength < 0.52 || !(Minecraft.getInstance().player instanceof LocalPlayer p)) return;
         double at = Pilot.hurdle(m, 1 + v * 5);
         if (at < 0 || at - m.getBbWidth() / 2 > v * 4.4 + 0.15) return;
+        if (nerve < 0.08f && !forward) { pace = HALT; snort(); return; }                                   // it pulls up in front of it
         int power = Mth.clamp((int) ((0.57 / strength - 0.4) / 0.4 * 90), 1, 90);
         m.onPlayerJump(power);
         p.connection.send(new ServerboundPlayerCommandPacket(p, ServerboundPlayerCommandPacket.Action.START_RIDING_JUMP, power));
@@ -309,17 +354,37 @@ public final class Rider implements Reins {
     @Override
     public float speed(AbstractHorse m, Player rider, float usual) { return backing > 0 || go < 0.02f ? usual : Math.min(Math.max(usual, FASTEST), usual * go); }
 
-    private boolean urged, toldOnce;
+    private boolean urged;
     private int refused, askedAt;
+    /** The mount last got off, and what wind it had then. */
+    private java.util.UUID lastOf;
+    private float lastWind;
+    private long lastAt;
+    private boolean lastSpent;
+
+    private void leave() {
+        if (mount == null) return;
+        lastOf = mount.getUUID();
+        lastWind = wind;
+        lastAt = mount.level().getGameTime();
+        lastSpent = spent;
+        mount = null;
+        pace = HALT;
+        go = 0;
+        lift = liftWas = 0;
+    }
 
     private void take(AbstractHorse m) {
+        leave();
         mount = m;
         mind = new Mind(m);
         pace = HALT;
         go = 0;
-        spent = forward = forwardWas = urged = false;
-        wind = 1;
-        pressed = pulled = answer = asked = balked = forced = backing = still = leapt = calmed = tick = 0;
+        forward = forwardWas = urged = false;
+        // Getting off and straight back on gives it no more breath than standing would.
+        wind = m.getUUID().equals(lastOf) ? Math.min(1, lastWind + Math.max(0, m.level().getGameTime() - lastAt) / 200f) : 1;
+        spent = wind < RESTED && lastSpent;
+        pressed = pulled = answer = asked = balked = forced = over = held = aboard = backing = still = leapt = calmed = patted = took = tick = 0;
         mind.snorted = mind.reared = refused = askedAt = -1000;
         way = null;
         lift = liftWas = 0;
@@ -330,22 +395,31 @@ public final class Rider implements Reins {
 
     /** After every tick. */
     void tick(Minecraft mc) {
-        if (mount != null && (mc.player == null || mc.player.getVehicle() != mount)) { mount = null; pace = HALT; go = 0; lift = liftWas = 0; }
+        if (mount != null && (mc.player == null || mc.player.getVehicle() != mount || !mount.isSaddled())) leave();
         if (mount == null) return;
         if (calmed > 0) calmed--;
+        if (patted > 0) patted--;
         liftWas = lift;
         double rose = mount.getY() - mount.yo;
         boolean ground = mount.onGround();
         if (ground && grounded && rose > 0.3 && rose < 2.3) lift = Math.max(-2.3, lift - rose);
+        if (ground && rose < -0.3 && rose > -2.3 && go > 0.5f) lift = Math.min(2.3, lift - rose);
         lift *= 0.68;
-        if (lift > -0.005) lift = 0;
+        if (Math.abs(lift) < 0.005) lift = 0;
         grounded = ground;
     }
 
     /** How far below its place the mount and its rider are drawn just now. */
     public static double drop(net.minecraft.world.entity.Entity e, float partial) {
         Rider r = ME;
-        if (r.mount == null || r.lift == 0 && r.liftWas == 0 || e != r.mount && e.getVehicle() != r.mount) return 0;
-        return Mth.lerp(partial, r.liftWas, r.lift);
+        if (r.mount == null || e != r.mount && e.getVehicle() != r.mount) return 0;
+        return Mth.lerp(partial, r.liftWas, r.lift) + Gait.sway(partial);
+    }
+
+    /** The same for the view. Seen from outside it stays level, and so it does with the game's view bobbing off. */
+    public static double view(net.minecraft.world.entity.Entity e, float partial) {
+        if (ME.mount == null) return 0;
+        var options = Minecraft.getInstance().options;
+        return drop(e, partial) - (options.getCameraType().isFirstPerson() && options.bobView().get() ? 0 : Gait.sway(partial));
     }
 }

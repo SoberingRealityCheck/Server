@@ -16,6 +16,7 @@ public final class Check {
         var level = p.level();
         var near = p.getBoundingBox().inflate(80);
         AbstractHorse h = level.getEntitiesOfClass(AbstractHorse.class, near, AbstractHorse::isTamed).stream().min(java.util.Comparator.comparingDouble(p::distanceToSqr)).orElse(null);
+        if (what.startsWith("note ")) return "== " + what.substring(5);
         switch (what) {
             case "monsters": return level.getEntitiesOfClass(LivingEntity.class, near, e -> e instanceof net.minecraft.world.entity.monster.zombie.Husk).stream().map(e -> e.getType() + " " + e.getHealth() + String.format(" at %.1f %.1f, rider at %.1f %.1f", e.getX(), e.getZ(), p.getX(), p.getZ())).toList().toString();
             case "far": return h == null ? "no mount" : String.format("%.1f blocks away", h.distanceTo(p));
@@ -31,9 +32,49 @@ public final class Check {
                 return "trust " + dev.elysium.mounts.ElysiumMounts.trust(two) + ", read back " + two.getSlot(500 + 8).get() + ", speed " + h.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED) + ", wearing " + two.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.FEET);
             }
             case "state": return dev.elysium.mounts.client.Rider.state() + String.format(" | at %.1f %.1f %.1f", p.getX(), p.getY(), p.getZ());
+            case "dust": { var u = level.getBlockState(net.minecraft.core.BlockPos.containing(h.getX(), h.getY() - 0.2, h.getZ())); return u + " shovel " + u.is(net.minecraft.tags.BlockTags.MINEABLE_WITH_SHOVEL) + " raining here " + level.isRainingAt(h.blockPosition()) + " client " + net.minecraft.client.Minecraft.getInstance().level.isRainingAt(h.blockPosition()) + " colour " + Integer.toHexString(u.getMapColor(level, h.blockPosition()).col) + " particles " + net.minecraft.client.Minecraft.getInstance().particleEngine.countParticles(); }
+            case "tie": {                                // to a fence beside it
+                var at = h.blockPosition().east(2);
+                level.setBlockAndUpdate(at, net.minecraft.world.level.block.Blocks.OAK_FENCE.defaultBlockState());
+                h.setLeashedTo(net.minecraft.world.entity.decoration.LeashFenceKnotEntity.getOrCreateKnot(level, at), true);
+                return "leashed " + h.isLeashed();
+            }
+            case "untie": h.dropLeash(); return "leashed " + h.isLeashed();
+            case "lesson": {                             // what hours of riding teach a horse, without and with pats
+                var out = new StringBuilder();
+                var t = (net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) h;
+                float was = dev.elysium.mounts.ElysiumMounts.trust(h);
+                for (int minutes : new int[]{5, 15, 30, 60, 120, 180, 240, 270}) for (int pats : new int[]{0, minutes / 5}) {
+                    t.setAttached(dev.elysium.mounts.ElysiumMounts.TRUST, 0f);
+                    out.append(dev.elysium.mounts.Company.lesson(h, minutes * 60, pats)).append("; ");
+                }
+                for (int radius : new int[]{10, 50, 150, 230, 400, 1000000}) {
+                    t.setAttached(dev.elysium.mounts.ElysiumMounts.TRUST, 0f);
+                    out.append(dev.elysium.mounts.Company.laps(h, radius, 14400)).append("; ");
+                }
+                t.setAttached(dev.elysium.mounts.ElysiumMounts.TRUST, was);
+                return out.toString();
+            }
+            case "own": h.setOwner(p); return "owned by " + p.getPlainTextName();
+            case "fresh": ((net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) h).setAttached(dev.elysium.mounts.ElysiumMounts.TRUST, 0f); return "trust 0";
+            case "exact": return String.format("trust %.5f", dev.elysium.mounts.ElysiumMounts.trust(h));
+            case "herd": {                               // every horse the server has loaded, and what the player is being told
+                var all = new java.util.ArrayList<String>();
+                for (var l : level.getServer().getAllLevels()) for (var e : l.getAllEntities()) if (e instanceof AbstractHorse m && m.isTamed())
+                    all.add(String.format("%s %s in %s at %.0f %.0f %.0f, %.0f away, trust %.2f", m.getType().toShortString(), m.getUUID().toString().substring(0, 4), l.dimension().identifier().getPath(), m.getX(), m.getY(), m.getZ(), l == level ? Math.sqrt(m.distanceToSqr(p)) : -1, dev.elysium.mounts.ElysiumMounts.trust(m)));
+                var mc = net.minecraft.client.Minecraft.getInstance(); String told = "";
+                try { for (var f : net.minecraft.client.gui.Hud.class.getDeclaredFields()) if (f.getType() == net.minecraft.network.chat.Component.class && f.getName().startsWith("overlay")) { f.setAccessible(true); var c = (net.minecraft.network.chat.Component) f.get(mc.gui.hud); if (c != null) told = c.getString(); } } catch (Exception e) { told = "? " + e; }
+                return String.format("player at %.0f %.0f %.0f, told \"%s\", horses %s", p.getX(), p.getY(), p.getZ(), told, all);
+            }
+            case "where": return level.dimension().identifier() + " " + p.blockPosition().toShortString() + " riding " + p.getVehicle();
+            case "floor": return "on " + level.getBlockState(net.minecraft.core.BlockPos.containing(h.getX(), h.getY() - 0.2, h.getZ())).getBlock() + String.format(" took %s", dev.elysium.mounts.client.Rider.state().replaceAll(".*(took .).*(clear \\S+ rough \\S+).*", "$1 $2"));
+            case "riders": return p.level().players().stream().map(o -> o.getPlainTextName() + " on " + (o.getVehicle() == null ? "nothing" : o.getVehicle().getType().toShortString() + String.format(" trust %.3f at %.1f %.1f", dev.elysium.mounts.ElysiumMounts.trust((net.minecraft.world.entity.animal.equine.AbstractHorse) o.getVehicle()), o.getX(), o.getZ()))).toList().toString();
             case "strider": return p.level().getEntitiesOfClass(net.minecraft.world.entity.monster.Strider.class, p.getBoundingBox().inflate(40)).stream().map(e -> String.format("strider y %.3f on lava %b", e.getY(), e.onGround())).toList().toString();
             case "prayers": return prayers(p);
+            case "tire": return dev.elysium.mounts.client.Rider.tire();
+            case "trust": ((net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) h).setAttached(dev.elysium.mounts.ElysiumMounts.TRUST, 0.55f); return "trust 0.55";
             case "ostler": return ostler(p);
+            case "offers": return offers(p);
             case "hurt": { float was = h.getHealth(); h.invulnerableTime = 0; h.hurtServer(level, level.damageSources().generic(), 10); return "10 harm took " + (was - h.getHealth()); }
             case "kill": h.kill(level); return "killed";
             case "dropped": return level.getEntitiesOfClass(ItemEntity.class, near).stream().map(e -> e.getItem().toString()).toList().toString();
@@ -66,6 +107,21 @@ public final class Check {
             out.append("\n  ");
         }
         p.getAbilities().instabuild = free;
+        return out.toString();
+    }
+
+    /** Every villager's offers as saved, and what a Hero of the Village gives for them at most. */
+    private static String offers(ServerPlayer p) {
+        var out = new StringBuilder();
+        for (var v : p.level().getEntitiesOfClass(net.minecraft.world.entity.npc.villager.Villager.class, p.getBoundingBox().inflate(40))) {
+            var kept = ((dev.elysium.mounts.mixin.VillagerOffersAccessor) v).elysium_mounts$offers();
+            out.append("\n  ").append(v.getName().getString()).append(" ").append(v.getVillagerData().profession().getRegisteredName()).append(" level ").append(v.getVillagerData().level()).append(" xp ").append(v.getVillagerXp());
+            if (kept == null) { out.append(": none yet"); continue; }
+            for (var o : kept) {
+                int full = o.getCostA().getCount(), least = full - Math.max((int) Math.floor((0.3 + 0.0625 * 4) * full), 1);
+                out.append("\n    ").append(o.getCostA()).append(" (hero ").append(Math.max(least, 1)).append(") + ").append(o.getCostB()).append(" -> ").append(o.getResult()).append(" used ").append(o.getUses()).append("/").append(o.getMaxUses());
+            }
+        }
         return out.toString();
     }
 

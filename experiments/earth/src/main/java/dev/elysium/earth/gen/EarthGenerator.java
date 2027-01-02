@@ -131,6 +131,8 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     private final EarthPower power;
     private final EarthDams dams;
     private final EarthCrossings crossings;
+    private final EarthDishes dishes;
+    private final EarthCauseways causeways;
     private final Haunts haunts;
     private final DeepCities deepCities;
     private final Towns towns;
@@ -188,6 +190,10 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         add(dams);
         crossings = new EarthCrossings(new PowerLand("crossings"), noise, this::knownBeforeDigs, seed);
         add(crossings);
+        dishes = new EarthDishes(new PowerLand("dishes"), noise);
+        add(dishes);
+        causeways = new EarthCauseways(new PowerLand("causeways"), roads, noise, land.sea);
+        add(causeways);
         haunts = new Haunts(new HauntLand(), masts, crossings, noise, arrival());
     }
 
@@ -229,6 +235,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         }
         @Override public boolean unbuilt(int x, int z) { return !gates.dug(x, z) && !courts.within(x, z, 10) && !workshops.within(x, z, 30) && !castles.within(x, z, 14) && !capitals.within(x, z, 14) && !masts.within(x, z, 14) && !tether.within(x, z, 20); }
         @Override public boolean older(int x, int z, int reach) { return EarthGenerator.this.older(kind, x, z, reach); }
+        @Override public boolean bare(int x, int z, int reach) { return EarthGenerator.this.older("grown turbines", x, z, reach); }
     }
 
     /** The old world's wind and solar farms. */
@@ -237,6 +244,10 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     public EarthDams dams() { return dams; }
     /** Where old highways went over each other, and who held the bridges. */
     public EarthCrossings crossings() { return crossings; }
+    /** The old world's great radio dishes. */
+    public EarthDishes dishes() { return dishes; }
+    /** Where the old world lifted its highways over the rising sea. */
+    public EarthCauseways causeways() { return causeways; }
 
     /** Whether no town, highway, gate or site has a claim on the ground within so many blocks: what a sunken court asks. */
     private boolean free(int x, int z, int reach) {
@@ -761,6 +772,10 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
             trees *= masts.trees(x, z);
             if (yard == null) yard = masts.ground(x, z);
         }
+        if (voxel <= 8) {
+            trees *= dishes.trees(x, z);
+            if (yard == null && town == null && road == null) yard = dishes.cover(voxel, x, z);
+        }
         if (yard != null) top = yard;
         BlockState keep = EarthCastles.shows(scale(voxel)) ? castles.ground(EarthCastles.close(scale(voxel)), x, z) : null;
         if (keep == null && EarthCastles.shows(scale(voxel))) keep = capitals.ground(EarthCastles.close(scale(voxel)), x, z);
@@ -1178,6 +1193,9 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     @Override public double slope(int x, int z) { return broad.slope(x, z); }
     @Override public double latitude(int x, int z) { return broad.latitude(x, z); }
     @Override public double shelter(int x, int z) { return broad.shelter(x, z); }
+    @Override public double woods(int x, int z) { return covers.trees(CoverTiles.FINEST, x, z); }
+    @Override public int cover(int x, int z) { return covers.kind(CoverTiles.FINEST, x, z); }
+    @Override public double bank(int x, int z) { return sample(BROAD, x, z).bank; }
 
     /** By the map's own border, without the ragged edge the plants have, so that a stray patch is not another region. */
     @Override public int ecoregion(int x, int z) {

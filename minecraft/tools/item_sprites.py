@@ -120,6 +120,25 @@ SPRITES = {
 ................
 ................
 """),
+    # four wings, in the elytra's own shades, on a carbon mount with the thinking machine's ring
+    "elysium_wings/hover_elytra": ({"a": "2b333c", "b": "46515d", "c": "5f6f80", "d": "7f8f9f", "e": "9fadba", "k": "131418", "l": "3d424b", "1": "2f8fa0", "2": "7fe3ea"}, """
+................
+.aaa........aaa.
+aeddba....abcdba
+adcdcba..abcdcca
+.abdccbaabccdba.
+.aaccdbklbdcba..
+...abbckkcbba...
+....aak12kaa....
+...aabk21kbaa...
+.abcccakkacccba.
+aedccbaklabccdba
+adccbaakkaabccca
+.abba..kk..abba.
+..aa....k...aa..
+................
+................
+"""),
     # back items hang as the elytra does: lopsided like the worn cloth, few folds, one dark edge. The weave of each dye is
     # laid over them by weaves(). A wound scarf and a torn length blown to one side
     "elysium_cloaks/cape": ({"a": "4a4a4a", "b": "6e6e6e", "c": "959595", "d": "bcbcbc", "e": "dedede", "f": "ffffff"}, """
@@ -442,6 +461,31 @@ def bone(lit):
     return colour
 
 
+def away(img):
+    """The pet drone while it is out flying: only its outline is left in the slot, and a shade of the rest."""
+    whole = img.copy()
+
+    def colour(x, y, p):
+        edge = any(not (0 <= x + i < 16 and 0 <= y + j < 16) or not whole.getpixel((x + i, y + j))[3] for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+        return rgb("8df1f4") + (210,) if edge else ramp(["10282c", "2a5258"], level(p))
+    return repaint(img, colour)
+
+
+# where the shell is split, and where wire shows through
+SPLIT = [(8, 2), (7, 3), (8, 4), (7, 5), (6, 5), (9, 4), (10, 5), (8, 10), (9, 11), (7, 10)]
+
+
+def broken(img):
+    """The pet drone knocked out: lights dead, shell scorched and split."""
+    def colour(x, y, p):
+        if (x, y) in SPLIT:
+            return rgb("14110f") + (255,)
+        if p[2] > p[0] + 20:
+            return rgb("3a1512") + (255,)          # its eyes
+        return tuple(round(c * 0.55) for c in p[:3]) + (255,)
+    return repaint(img, colour)
+
+
 # --- the back items' weaves: one icon for each of the sixteen dyes and for undyed cloth, from the mod's own patterns ---
 
 # the cloth's rows the weave covers on each icon, and how strongly its threads show
@@ -513,6 +557,9 @@ def main():
             continue        # part of every weave
         folder(mod).mkdir(parents=True, exist_ok=True)
         draw(colours, rows).save(folder(mod) / f"{item}.png")
+    drone = draw(*SPRITES["elysium_sentry/pet_drone"])
+    away(drone.copy()).save(folder("elysium_sentry") / "pet_drone_out.png")
+    broken(drone.copy()).save(folder("elysium_sentry") / "pet_drone_broken.png")
     weaves()
 
     client, gliders, matcha = (zipfile.ZipFile(path) for path in sys.argv[1:4])

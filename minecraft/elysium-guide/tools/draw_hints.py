@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the small margin drawings of a study page: textures/gui/hints.png, one row of 64 px cells in Study.ICONS order.
+"""Draws the small margin drawings of a study page and of what a chapter still misses: textures/gui/hints.png, one row of 64 px cells in Study.ICONS order.
 
 White with alpha, so the page tints them: faint pencil while a part is missing, ink once it is earned.
 """
@@ -9,7 +9,8 @@ from PIL import Image, ImageDraw, ImageFilter
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../src/main/resources/assets/elysium_guide/textures/gui/hints.png")
 ORDER = ["woods", "edge", "open", "water", "rock", "ridge", "dry", "snow", "dawn", "day", "dusk", "night",
          "spring", "summer", "autumn", "winter", "acorn", "cone", "pear", "cattail", "bark", "coin",
-         "tea", "berry", "sage", "root", "agave", "spores", "track"]
+         "tea", "berry", "sage", "root", "agave", "spores", "track",
+         "cave", "herd", "tree", "bird", "duck", "bat", "hoof", "fish", "snake", "lizard", "frog", "butterfly", "beetle", "shell"]
 CELL, K = 64, 6
 
 
@@ -53,6 +54,7 @@ class Pen:
 def draw(name):
     p = Pen(name)
     ground = lambda y=26, a=4, b=28: p.line([(a, y), ((a + b) / 2, y - 0.6), (b, y)], 1.3)
+    solid = lambda pts: (p.d.polygon([(x * CELL * K / 32, y * CELL * K / 32) for x, y in pts], fill=255), p.line([*pts, pts[0]], 1.2))
     if name == "woods":
         for x, f, t in ((9, 25, 15), (17, 28, 21), (25, 25, 14)): p.tree(x, f, t)
     elif name == "edge":
@@ -164,6 +166,52 @@ def draw(name):
             t = i / 7; x, y, w = 11 + 13 * t, 25 - 20 * t, 8.5 * (1 - t) + 1.5
             p.line([(x, y), (x - w * 0.8, y - w * 0.55)], 1.5); p.line([(x, y), (x + w * 0.85, y + w * 0.35)], 1.5)
         for x, y in ((22, 25), (25, 21), (27, 27), (18, 29)): p.arc(x, y, 0.5, 0, 360, 1.1)
+    elif name == "cave":
+        p.line([(3, 27), (6, 13), (13, 6), (21, 6), (27, 13), (29, 27)], 1.8); p.line([(10, 27), (11, 18), (16, 13.5), (21, 18), (22, 27)], 1.6)
+        for i in range(7): p.line([(11.8 + i * 1.5, 26.5), (12 + i * 1.5, 18.5 - 3.4 * math.sin(math.pi * (i + 0.5) / 7))], 1.2)
+        ground(27.5, 2, 30)
+    elif name == "herd":
+        ground(25, 2, 30); p.line([(2, 15), (9, 10), (15, 13), (23, 7), (30, 14)], 1)
+        for x, y, k in ((9, 24, 1), (18, 25.5, 1.15), (26, 23, 0.8)):
+            p.line([(x - 3 * k, y - 4.4 * k), (x + 2.4 * k, y - 4.4 * k), (x + 4 * k, y - 7.4 * k)], 2.6 * k)
+            for dx in (-2.6, 2): p.line([(x + dx * k, y - 4 * k), (x + dx * k, y)], 1.2 * k)
+    elif name == "tree":
+        p.line([(16, 29), (16, 15)], 2); p.line([(16, 21), (11, 15)], 1.3); p.line([(16, 19), (21, 13)], 1.3)
+        p.line([(16 + (11 + 1.3 * math.cos(a * 7)) * math.cos(a), 12.5 + (8.3 + 1.1 * math.cos(a * 7)) * math.sin(a)) for a in (i * math.tau / 60 for i in range(61))], 1.6)
+    elif name == "bird":
+        solid([(3, 12), (7.5, 9.5), (11.5, 8), (15, 10.5), (21, 15), (30, 22.5), (28.5, 24.5), (21, 21.5), (16, 22.5), (10.5, 19.5), (8, 14)])
+        p.line([(15, 22), (14.5, 28), (17, 28)], 1.3); p.line([(18, 22), (18, 28), (20.5, 28)], 1.3)
+    elif name == "duck":
+        solid([(3, 10.5), (7, 8.5), (10, 6.5), (13, 8.5), (13, 13), (15, 16), (22, 15.5), (29, 12.5), (26.5, 20), (21, 23), (13, 23), (9, 19.5), (9.5, 13)])
+        p.line([(3 + i, 26.5 + math.sin(i * 1.2)) for i in range(27)], 1.3)
+    elif name == "bat":
+        side = [(16, 12), (17.5, 9), (18, 13), (23, 9), (30, 12), (28, 20), (24.5, 17.5), (21.5, 21), (18.5, 18.5), (16, 23)]
+        solid(side + [(32 - x, y) for x, y in side[::-1]])
+    elif name == "hoof":
+        for k in (-1, 1): solid([(16 + k * 1.2, 7), (16 + k * 4.5, 8.5), (16 + k * 8, 15), (16 + k * 8, 21), (16 + k * 4.5, 24.5), (16 + k * 1.6, 22), (16 + k * 2.6, 15)])
+    elif name == "fish":
+        solid([(3, 16.5), (8, 12), (14, 10), (20, 12), (24, 15), (29.5, 10), (28, 16), (29.5, 22), (24, 18), (19, 21), (12, 22), (7, 20)]); p.line([(13, 10.5), (17, 7), (19, 11.5)], 1.4)
+    elif name == "snake":
+        p.line([(28, 27), (20, 27.5), (7, 26), (6, 21.5), (14, 20), (24, 18.5), (25, 13.5), (17, 12.5), (10, 11), (10, 6.5), (15, 5)], 3); solid([(13, 3), (18, 2.5), (21, 5), (18, 7.2), (13, 7)]); p.line([(21, 5), (24, 5.4)], 0.9)
+    elif name == "lizard":
+        p.line([(8, 7), (13, 13), (18, 18), (20, 24), (27, 28)], 3.2); solid([(4, 4.5), (8, 3.5), (11, 7), (10.5, 10), (7, 9.5)])
+        for a, b, c in (((11, 11), (6, 14), (5, 18)), ((13, 12), (17, 8), (22, 9)), ((17, 18), (12, 21), (12, 26)), ((19, 17), (24, 15), (28, 18))): p.line([a, b, c], 1.5)
+    elif name == "frog":
+        # From above, legs folded.
+        solid([(16, 6), (20, 8), (21, 13), (19.5, 20), (16, 23.5), (12.5, 20), (11, 13), (12, 8)])
+        for k in (-1, 1):
+            p.arc(16 + k * 3.6, 7.2, 1.3, 0, 360, 2); p.line([(16 + k * 4, 12), (16 + k * 9, 14), (16 + k * 9.5, 8.5), (16 + k * 12, 6)], 1.8)
+            p.line([(16 + k * 2.5, 21), (16 + k * 9.5, 17.5), (16 + k * 6, 25), (16 + k * 11, 28.5)], 2.3)
+    elif name == "butterfly":
+        for k in (-1, 1):
+            solid([(16 + k * x, y) for x, y in ((1, 14), (6, 7), (13, 5.5), (12.5, 13), (7, 17), (11, 21), (8, 27), (4, 24), (1, 18))]); p.line([(16, 11), (16 + k * 3, 4)], 1)
+    elif name == "beetle":
+        solid([(16 + 6.5 * math.cos(a), 18.5 + 8.5 * math.sin(a)) for a in (i * math.tau / 20 for i in range(20))]); p.arc(16, 8.5, 2.6, 0, 360, 2.4)
+        for y, dy in ((14, -4), (19, 0), (23, 4)):
+            for k in (-1, 1): p.line([(16 + k * 6, y), (16 + k * 10, y + dy * 0.5), (16 + k * 12, y + dy)], 1.3)
+    elif name == "shell":
+        p.arc(17, 14.5, 8.5, 0, 360, 1.8); p.line([(17 + r * math.cos(t), 14.5 + r * math.sin(t)) for t, r in ((i * 0.3, 7 - i * 0.24) for i in range(28))], 1.5)
+        p.line([(25, 18), (26, 25), (14, 25.5), (5, 25), (3, 19), (2.5, 16)], 2); p.line([(5, 21), (7, 16)], 1.2)
     return p.im.filter(ImageFilter.GaussianBlur(1.6)).resize((CELL, CELL), Image.LANCZOS)
 
 

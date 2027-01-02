@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_dye",
+  "dye": "#minecraft:dyes",
+  "group": "dyed_ribbon",
+  "target": "elysium_striders:ribbon",
+  "result": {
+    "id": "elysium_striders:ribbon"
+  }
+}

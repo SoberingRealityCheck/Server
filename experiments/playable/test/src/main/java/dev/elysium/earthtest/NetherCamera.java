@@ -53,7 +53,9 @@ public final class NetherCamera {
         near = false;
         spot = server.submit(() -> {
             ServerLevel level = server.getLevel(Level.NETHER);
-            double[] s = find(level, Integer.parseInt(p[1]), Integer.parseInt(p[2]), p.length > 3 ? Double.valueOf(p[3]) : null);
+            // name,x,z,yaw,pitch,y is that very spot; with fewer numbers it looks for a good one nearby
+            double[] s = p.length > 5 ? new double[]{Double.parseDouble(p[1]), Double.parseDouble(p[5]), Double.parseDouble(p[2]), Double.parseDouble(p[3]), 0, Double.parseDouble(p[4])}
+                    : find(level, Integer.parseInt(p[1]), Integer.parseInt(p[2]), p.length > 3 ? Double.valueOf(p[3]) : null);
             command(server, String.format("execute in minecraft:the_nether run tp @a %.1f %.1f %.1f %.1f %.1f", s[0], s[1], s[2], s[3], s[5]));
             return s;
         });

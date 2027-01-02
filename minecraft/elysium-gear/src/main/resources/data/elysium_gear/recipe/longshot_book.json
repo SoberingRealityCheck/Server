@@ -16,10 +16,11 @@
       },
       "minecraft:lore": [
         {
-          "translate": "enchantment.elysium_gear.longshot.lore",
-          "color": "gray",
+          "translate": "enchantment.elysium_gear.longshot.icons",
+          "color": "white",
           "italic": false
-        }
+        },
+        ""
       ]
     }
   }

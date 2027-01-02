@@ -985,9 +985,9 @@
   text: "It has three hearts and blue blood, and thinks partly with its arms."
 "minecraft:strider":
   name: "Strider"
-  text: "It walks on lava as if on a road. Away from the heat it turns purple and shivers."
-  hint: "It will go anywhere for the blue fungus of the hot place."
-  item: [warped_fungus]
+  text: "It wades the burning seas on legs as tall as trees. The heat of them boils under its shell, and it has never hurt anyone."
+  hint: "Blue stone set in silver would still the fire in it. After that it will carry you anywhere for a warped fungus."
+  item: [lapis_lazuli, prismarine_crystals, warped_fungus]
 "minecraft:tropical_fish":
   name: "Tropical fish"
   text: "Reef fish of more patterns than anyone has counted."

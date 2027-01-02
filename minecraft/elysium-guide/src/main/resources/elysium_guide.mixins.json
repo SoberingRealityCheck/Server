@@ -10,6 +10,7 @@
     "ControlsMixin",
     "FovMixin",
     "FrameMixin",
+    "RimMixin",
     "ScopeMouseMixin",
     "TitlePlaceMixin",
     "TitleTextMixin",

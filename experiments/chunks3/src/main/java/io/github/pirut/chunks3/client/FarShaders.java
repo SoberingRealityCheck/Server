@@ -130,7 +130,8 @@ final class FarShaders {
                 float x = float(q.x & 31u), z = float((q.x >> 5) & 31u), y = float(int(q.y)) / 16.0;
                 uint extent = q.z & 0xFFFFFu;
                 vec3 origin = vec3(column.xyz - earth_CameraBlock) - earth_CameraFraction;
-                vec3 local;
+                vec3 local, middle = vec3(0.0);
+                bool slim = face < 6u && ((q.w >> 20) & 63u) == 0u && (q.w >> 26) != 0u;
                 earth_smooth = 0.0;
                 earth_vcolour = vec3(1.0);
                 earth_vnormal = vec3(0.0, 1.0, 0.0);
@@ -156,6 +157,25 @@ final class FarShaders {
                     earth_vnormal = face == 6u ? earth_decodeNormal(point.z)
                             : vec3(side == 2u ? -1.0 : side == 3u ? 1.0 : 0.0, 0.0, side == 0u ? -1.0 : side == 1u ? 1.0 : 0.0);
                     face = shown;
+                } else if (slim) {
+                    // Too thin for voxels (see Slim): at its true width, and never under a pixel.
+                    vec3 at = vec3((vec2(x, z) * 4.0 + vec2(float((q.x >> 13) & 3u), float((q.x >> 15) & 3u)) + 0.5) * v / 8.0, y).xzy;
+                    float pixel = earth_Grow * length(origin + at);
+                    uint code = q.w >> 26;
+                    if (code == 63u) {
+                        float yaw = float(extent & 63u) * 6.2831853 / 64.0, turn = float((extent >> 6) & 127u) * 6.2831853 / 128.0;
+                        vec3 level = vec3(-sin(yaw), 0.0, cos(yaw)), up = vec3(0.0, 1.0, 0.0);
+                        // Root, root, tip, tip; narrower towards the tip.
+                        bool tip = corner >= 2;
+                        float across = max(tip ? 0.7 : 1.7, pixel) * (corner == 1 || corner == 2 ? 1.0 : -1.0);
+                        local = at + (tip ? float(extent >> 13) : 0.0) * (cos(turn) * level + sin(turn) * up) + across * (cos(turn) * up - sin(turn) * level);
+                    } else {
+                        float thick = max(float(code) / 8.0, pixel);
+                        vec2 ab = vec2(CORNERS[int(face) * 4 + corner]);
+                        float side = (ab.x * 2.0 - 1.0) * thick, out_ = (face & 1u) == 1u ? thick : -thick;
+                        local = at + vec3(face < 4u ? side : out_, ab.y * float(extent) / 16.0, face < 4u ? out_ : side);
+                    }
+                    middle = at;
                 } else {
                     vec2 ab = vec2(CORNERS[int(face) * 4 + corner]);
                     local = earth_local(face, ab, x, y, z, width, extent, v);
@@ -170,7 +190,7 @@ final class FarShaders {
                 vec3 position = origin + local;
                 earth_position = position;
                 earth_where = local;
-                earth_anchor = earth_smooth > 0.5 ? position : origin + earth_local(face, vec2(0.5), x, y, z, width, extent, v);
+                earth_anchor = earth_smooth > 0.5 ? position : slim ? origin + middle : origin + earth_local(face, vec2(0.5), x, y, z, width, extent, v);
                 earth_reach = 16.0 * v;
             #ifdef EARTH_FADE
                 // Where this point is among the coarser level's columns, from the middle of the one under the
@@ -205,7 +225,7 @@ final class FarShaders {
                 earth_tile /= max(1.0, v * 0.5);
 
                 uint look = q.w & 0xFFFFFu;
-                earth_normal = earth_smooth > 0.5 ? 0u : q.w >> 20;
+                earth_normal = earth_smooth > 0.5 || slim ? 0u : q.w >> 20;
                 earth_face = face;
                 earth_light = (q.x >> 17) & 255u;
                 earth_look = look;

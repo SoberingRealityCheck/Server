@@ -1,0 +1,58 @@
+{
+  "variants": {
+    "girth=1": [
+      {
+        "model": "elysium_netherlife:block/reaching_root_1",
+        "y": 0
+      },
+      {
+        "model": "elysium_netherlife:block/reaching_root_1",
+        "y": 90
+      },
+      {
+        "model": "elysium_netherlife:block/reaching_root_1",
+        "y": 180
+      },
+      {
+        "model": "elysium_netherlife:block/reaching_root_1",
+        "y": 270
+      }
+    ],
+    "girth=2": [
+      {
+        "model": "elysium_netherlife:block/reaching_root_2",
+        "y": 0
+      },
+      {
+        "model": "elysium_netherlife:block/reaching_root_2",
+        "y": 90
+      },
+      {
+        "model": "elysium_netherlife:block/reaching_root_2",
+        "y": 180
+      },
+      {
+        "model": "elysium_netherlife:block/reaching_root_2",
+        "y": 270
+      }
+    ],
+    "girth=3": [
+      {
+        "model": "elysium_netherlife:block/reaching_root_3",
+        "y": 0
+      },
+      {
+        "model": "elysium_netherlife:block/reaching_root_3",
+        "y": 90
+      },
+      {
+        "model": "elysium_netherlife:block/reaching_root_3",
+        "y": 180
+      },
+      {
+        "model": "elysium_netherlife:block/reaching_root_3",
+        "y": 270
+      }
+    ]
+  }
+}

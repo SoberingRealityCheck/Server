@@ -1,0 +1,83 @@
+# The whistle where the mount is tied, penned in, in use or dead, over water; trust by the way gone and not by laps. --with Check.java
+hud on
+go -548023 434667 1 90 10
+do time set 24000
+do weather clear
+do gamerule spawn_mobs false
+do kill @e[type=!player]
+do execute at @p run summon minecraft:horse ~ ~ ~1 {NoAI:1b,Rotation:[0f,0f],Tame:1b,equipment:{saddle:{id:"minecraft:saddle",components:{"minecraft:enchantments":{"elysium_mounts:kinship":1}}}},attributes:[{id:"minecraft:movement_speed",base:0.225},{id:"minecraft:jump_strength",base:0.7}]}
+wait 20
+do data merge entity @e[type=minecraft:horse,limit=1,sort=nearest] {NoAI:0b}
+do ride @p mount @e[type=minecraft:horse,limit=1,sort=nearest]
+wait 20
+call Check lesson
+call Check fresh
+turn 90 8
+key key.forward on
+wait 600
+key key.forward off
+call Check where
+call Check exact
+call Check note LAPS
+call Check fresh
+key key.forward on
+key key.left on
+wait 600
+call Check where
+call Check exact
+key key.left off
+key key.forward off
+key key.back on
+wait 30
+key key.back off
+do ride @p dismount
+wait 20
+call Check note TIED
+call Check tie
+key key.elysium_mounts.whistle tap
+wait 15
+call Check herd
+go -546023 434667 1 0 10
+wait 300
+key key.elysium_mounts.whistle tap
+wait 60
+call Check herd
+go -548123 434667 1 0 10
+wait 60
+do execute as @a at @e[type=minecraft:horse,limit=1] run tp @s ~ ~ ~4
+wait 20
+call Check untie
+call Check note PENNED IN
+do execute at @e[type=minecraft:horse,limit=1] run fill ~-2 ~ ~-2 ~2 ~4 ~2 minecraft:glass outline
+do execute as @a at @e[type=minecraft:horse,limit=1] run tp @s ~ ~ ~20
+wait 20
+key key.elysium_mounts.whistle tap
+wait 250
+call Check herd
+wait 200
+call Check herd
+call Check note IN USE
+do execute at @e[type=minecraft:horse,limit=1] run summon minecraft:armor_stand ~ ~ ~ {Tags:["other"]}
+do ride @e[tag=other,limit=1] mount @e[type=minecraft:horse,limit=1]
+wait 10
+key key.elysium_mounts.whistle tap
+wait 15
+call Check herd
+do kill @e[tag=other]
+wait 30
+call Check note IN A LAKE
+go -546023 434667 1 0 10
+do execute at @p run fill ~-20 ~-3 ~-20 ~20 ~-1 ~20 minecraft:water
+do execute at @p run fill ~-20 ~ ~-20 ~20 ~4 ~20 minecraft:air
+wait 300
+key key.elysium_mounts.whistle tap
+wait 60
+call Check herd
+wait 200
+call Check herd
+call Check note DEAD
+do kill @e[type=minecraft:horse]
+wait 40
+key key.elysium_mounts.whistle tap
+wait 15
+call Check herd

@@ -5,25 +5,58 @@ region:
 species:
   engelmann_spruce:
     title: Engelmann spruce
-    text: A high-mountain spruce with sharp needles and cones with thin, papery scales.
+    text: With subalpine fir it makes up much of the high forest of Rocky Mountain National Park, from about 9,000 to 11,500 feet (2,700 to 3,450 m). Trunks stand straight and up to 100 feet tall lower down. At treeline, wind and cold press it into low, twisted mats, some over 1,000 years old. These snowy, moist woods burn rarely, about every 300 years. Spruce beetles, though, have killed trees across 1.7 million acres of Colorado by a 2017 survey.
   rocky_subalpine_fir:
     title: Subalpine fir
-    text: A very narrow spire of a tree, common up to the treeline.
+    text: The only true fir in Rocky Mountain National Park, it grows from about 9,000 to 12,000 feet (2,700 to 3,600 m), usually beside Engelmann spruce. Squirrels and other animals there rely on its seeds. Its purplish cones shed their scales while still on the branches, leaving bare upright stalks through winter. Near treeline, where cold dry winds kill exposed growth, it creeps sideways behind rocks, roots where branches touch soil, and shelters under the snow.
   yellowstone_lodgepole:
     title: Lodgepole pine
-    text: Many trees hold cones sealed for years, until the heat of a fire opens them.
+    text: Dense, even stands cover slopes in Rocky Mountain National Park, mostly in the upper montane and subalpine belts, between about 7,800 and 11,500 feet (2,340 to 3,450 m). Hot crown fires sweep these forests roughly once a century, and seedlings rise thickly in the cleared, sunlit ground. Without fire, shade tolerant spruce, fir or Douglas fir gradually take over. Mountain pine beetles have also killed great numbers of lodgepoles across Colorado, leaving many dead trunks standing.
   quaking_aspen:
     title: Quaking aspen
-    text: Groves often sprout from one shared root system, so many trunks are one plant.
+    text: Groves fill the moister ground of Rocky Mountain National Park's mountainsides, turning gold from early September in the subalpine and by the middle of the month lower down. The short growing season often keeps seeds from sprouting, so new trunks rise mostly from roots, and they come back after fire or avalanche. In winter elk eat the bark. Woodpeckers dig holes in the trunks that later house sapsuckers, bluebirds and swallows.
   ponderosa_pine:
     title: Ponderosa pine
-    text: The furrows of its orange bark can smell of vanilla or butterscotch.
+    text: Open stands with grass and wildflowers between the trunks cover dry, south facing slopes of the foothills and lower mountains, from about 5,600 to 9,500 feet (1,680 to 2,850 m) in Rocky Mountain National Park. Abert's squirrels there depend on it almost entirely. At Great Sand Dunes, a grove holds 72 pines peeled by Ute, Apache and other peoples, mostly between 1815 and 1846, who took inner bark for food and outer bark for trays and baskets.
   douglas_fir:
     title: Rocky Mountain Douglas fir
-    text: Each cone has three-pointed bracts sticking out between its scales.
-  "naturalist:deer":
+    text: Shade and moisture decide much of where it grows. In Rocky Mountain National Park it forms dark, dense forest on north facing montane slopes, yet higher up, in the subalpine, it takes the warmer south facing ones, reaching as far as 11,500 feet (3,450 m). The north wall of the Black Canyon of the Gunnison is thick with it. At Bandelier, in the Jemez Mountains, it joins white fir and spruce in the cooler, wetter high country.
+  naturalist:deer:
     title: Mule deer and elk
     text: Mule deer have very large ears. Elk are much bigger, with a pale rump.
-  "naturalist:black_bear":
+  naturalist:black_bear:
     title: American black bear
     text: Its coat is not always black. Many bears in the West are brown or cinnamon.
+  thurber_fescue:
+    title: Thurber fescue
+    text: This grass belongs to the high, cool country of Colorado, New Mexico and southern Wyoming, and is often the leading grass at great heights. Some meadows are mostly this one fescue.
+  blue_grama:
+    title: Blue grama
+    text: Colorado and New Mexico both name it their state grass. In Rocky Mountain National Park it is one of the grasses of the montane zone, about 5,600 to 9,500 feet, where meadows open among ponderosa pine, lodgepole and Douglas fir and elk come to graze. Farther south it is a key grass at Great Sand Dunes, in south central Colorado, growing in the high, closed San Luis Valley along with Indian ricegrass and needle and thread.
+  common_juniper:
+    title: Common juniper
+    text: Dry, rocky, open ground suits it in Rocky Mountain National Park, from the montane slopes up into the subalpine, where it spreads along the ground and rises no higher than about 3 feet. In the montane zone, roughly 5,600 to 9,500 feet, its shrubby neighbors include big sage, antelope bitterbrush, kinnikinnick, wax currant and Rocky Mountain juniper. It is also among the shrubs of the mountain forests that reach south into the Jemez Mountains of northern New Mexico.
+  gambel_oak:
+    title: Gambel oak
+    text: Along the rim of the Black Canyon of the Gunnison it grows densely, with serviceberry and mountain mahogany, and its thickets give cover to animals and their young. Mule deer and black bears forage there, and the acorns rank high on the wildlife menu. At Curecanti it is a shrubland of the foothills, around 6,000 to 8,000 feet. In Bandelier, New Mexico, clumps of it once dotted grassy, open ponderosa forest, and the oak remains abundant and well adapted to fire.
+  mountain_muhly:
+    title: Mountain muhly
+    text: 'In Rocky Mountain National Park this bunchgrass is part of the montane zone, roughly 5,600 to 9,500 feet, a mix of meadows and of forests of ponderosa pine, lodgepole and Douglas fir. Blue grama, June grass and needle and thread are among the other grasses there. One small butterfly leans on it completely: the caterpillar of Snow''s skipper, known from the park, eats no other plant, so the insect''s fortunes there are bound to those of the grass.'
+  pinyon_pine:
+    title: Two-needle pinyon
+    text: With juniper it forms a low forest, sometimes called pygmy forest, on the rims of the Black Canyon. At Great Sand Dunes the woodland takes over from grassland where there is moisture enough for trees. The pinyon usually grows between about 4,900 and 6,900 feet (1,500 to 2,100 m), yet it reaches about 8,900 feet (2,700 m) east of Monarch Pass. Severe drought in the early 2000s caused great die offs across the Pajarito Plateau of New Mexico, where the nuts had fed Ancestral Pueblo households.
+  big_sagebrush:
+    title: Big sagebrush
+    text: The Gunnison Basin holds one of the largest sagebrush ecosystems left in the country. At Curecanti, shrubland of Wyoming big sagebrush covers around 22% of the mapped land. The threatened Gunnison sage grouse, fewer than 5,000 birds in all, depends on sagebrush for food, cover and mating grounds. Cheatgrass is a danger, since it returns faster than sage after fire. In Rocky Mountain National Park, the mountain form of big sagebrush keeps to dry montane ground.
+  black_eyed_susan:
+    title: Black-eyed Susan
+    text: At Bandelier, in the Jemez Mountains of northern New Mexico, this flower keeps to moist canyons or higher ground and blooms in the middle of summer. Upper Crossing in Frijoles Canyon is one of the places where it grows. The kind of black eyed Susan widespread across most of North America ranges south as far as New Mexico, and farther north the species is counted among the wildflowers of Rocky Mountain National Park.
+  lupine:
+    title: Lupine
+    text: Several lupines share these mountains. Silvery lupine grows in dry montane to subalpine country in Rocky Mountain National Park, 1 to 3 feet (40 to 100 cm) tall, in shades from creamy white to blue. The Black Canyon of the Gunnison has it too, along with spurred and big leaved lupines, flowering in early and middle summer. Great Sand Dunes has a small annual, low lupine. In New Mexico, lupines bloom in profusion on the summit of Cerro Grande in late summer.
+  indian_paintbrush_west:
+    title: Wyoming paintbrush
+    text: Colorado's share of this paintbrush lies in the western half of the state, where it turns up throughout, while the counties of the shortgrass prairie to the east have none. Its settings range from sagebrush steppe and grassland to woodland of pinyon and juniper. It often takes hold on dry, rocky slopes, and also on the jumbled fallen rock that collects at the foot of cliffs.
+  shrubby_cinquefoil:
+    title: Shrubby cinquefoil
+    text: Rocky Mountain National Park has it on ground from dry to wet, in rocky places and open meadows, where it can stand 3 to 4 feet tall. It has also served in repair work there, as one of the shrubs planted to revegetate ground at Beaver Meadows in 2003. At Great Sand Dunes it ranges from grassland up to the subalpine, opening yellow blooms in mid June, and many animals browse it in winter.

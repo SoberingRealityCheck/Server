@@ -77,3 +77,8 @@ hollow_reed:
   genera: [Phragmites]
   blocks:
     biomesoplenty:reed: [Hollow Reed, Phragmites australis]
+
+wild_petals:                    # flowers that are eaten themselves; paintbrush was, in small amounts, all over the West
+  part: Petals
+  amount: [1, 2]
+  genera: [Castilleja, Cosmos, Dahlia, Hemerocallis, Begonia, Primula, Dianthus, Centaurea]

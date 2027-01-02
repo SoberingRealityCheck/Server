@@ -16,7 +16,8 @@ The Field Guide: a book (craft: book + feather) that fills in as you play.
   Brackets mark what is being observed. A slip off the target, or lowering the glass for a moment, keeps the progress.
 - **Any creature of any mod** can be recorded, monsters too, and so can any plant block that is no region's species: crops,
   garden flowers, water weeds, corals. They are listed with the other plants or animals of the region they were first observed in, or in the chapter
-  "Elsewhere" for the sea, the End and other places without one. `unseen` in `text/creatures.yaml` names what is passed over.
+  "Everywhere" for monsters and others of no country (`Locals.everywhere`), which no region lists or counts, or "Elsewhere" for the
+  sea, the End and other places without one. `unseen` in `text/creatures.yaml` names what is passed over.
 - **World Alive's flat birds**, butterflies, cicadas, moths and geckos are particles that only the player's own game draws.
   `client/Critters.java` finds the one in the glass and tells the server, which checks that it could be there. World Alive
   has no interface for this, so it is read by name; if that fails, one warning is logged and the birds are passed over.
@@ -27,6 +28,8 @@ The Field Guide: a book (craft: book + feather) that fills in as you play.
   whole, if it is too near to fit), a plant framed whole. A new picture replaces the old one, and an animal's page keeps an empty frame until the first. A
   plant is also photographed by itself when first recorded. Pictures are saved on the player's own computer in
   `<game dir>/elysium-guide/`; on another one the records are there but the frames are empty.
+- **Region pictures** are the guide's own, the same for everybody: `assets/elysium_guide/regions/<ecoregion id>.jpg`, taken in the 1:1 world
+  with the whole pack. The viewpoints and how to replace one are in `tools/region_pictures`. A chapter without one has no frame.
 - **An animal's bio** starts with one line and grows as the player keeps watching: where it lives once seen in such a
   place, when it is about once seen at that hour and season. `studies.json` has the conditions and the sentences. Small
   drawings beside the photograph are faint for what is still missing. The last part is watching the
@@ -47,8 +50,23 @@ to the window as the map is. Everything drawn on the paper besides text is penci
 - **All records** lists every species recorded anywhere. Typing narrows it, there and in the workshop; typing on the contents starts it.
 - **A red dot** marks a species recorded since its page was last looked at (`client/Unread.java`, kept beside the pictures). The dots
   behind an animal's name are the parts of its bio, dark once learned.
+- **What is missing:** under a chapter's list, one faint mark for each species still to find: the shape of its kind
+  (`kinds.json`), after a darker drawing of where to look (cattails for the water's edge, waves, a cave, the moon, or a far herd
+  for a rare scene; trees, grass, a cactus or rocks for an animal of one kind of ground; none for other dry land). No words, on purpose.
 - **The line under a heading or chapter** is dark as far as that part of the guide is filled in.
-- Text that does not fit is set one size smaller; a species' photograph gives way to its words.
+- **A chapter's percentage** (`Guide.Chapter.percent`) is the share of its entries recorded. 100% is all of them.
+- **Rewards:** other mods add what a chapter gives at a percentage with `Guide.reward`, and hand it out themselves.
+  It hangs on the chapter's line at that point, an outline until the line is dark that far.
+- **A species** takes both pages. Left: the photograph, the drawings of its bio, and under them the ring of the year and the items the
+  animal is drawn to (`item` in `text/creatures.yaml`), without a word on what they mean. Right: its article and
+  what is true of it in this region. The page scrolls in a small window.
+- **Articles** are the facts a species shares everywhere: `articles/animals` and `articles/plants`, one paragraph to a line, written
+  from its Wikipedia page. `python3 tools/gen_articles.py` packs them. The regional part is `text` in `../elysium-fauna/regions/<eco>.yaml`
+  for animals and in `text/<eco>.yaml` for plants. Only Canyon Country (429) and the Southern Rockies (353) have both so far; other species show the regional text alone.
+- **The ring of the year** (`client/Wheel`): midwinter at the top, midsummer at the foot, a stroke in the color of the season for each
+  solar term, as long as the animal is common then, a dot for today. Nothing says so in words. Animals that stay have one where the
+  region has four seasons, from the rows of `../seasonal-spawns`. In a chapter's list of what is missing, an animal that is away is drawn fainter.
+- Text that does not fit is set one size smaller.
 
 ## The workshop chapter
 

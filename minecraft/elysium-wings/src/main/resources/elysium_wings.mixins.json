@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "package": "dev.elysium.wings.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": ["PlayerMixin"],
+  "client": ["HoverBodyMixin", "HoverPoseMixin"],
+  "injectors": {"defaultRequire": 1}
+}

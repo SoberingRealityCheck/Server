@@ -124,8 +124,11 @@ final class Masonry {
         for (GateHall.Block b : cubes.getOrDefault(cube, List.of())) section.setBlockState(b.x() & 15, b.y() & 15, b.z() & 15, b.state(), false);
     }
 
-    void far(int level, int x0, int y0, int z0, int height, Built.Voxels out) {
-        int v = 1 << level, need = Math.max(1, v * v * v / 24), wide = 16 << level;
+    void far(int level, int x0, int y0, int z0, int height, Built.Voxels out) { far(level, x0, y0, z0, height, out, Math.max(1, (1 << 3 * level) / 24)); }
+
+    /** @param need how many of its blocks it takes to show a voxel */
+    void far(int level, int x0, int y0, int z0, int height, Built.Voxels out, int need) {
+        int v = 1 << level, wide = 16 << level;
         Map<Integer, int[]> full = new HashMap<>();
         Map<Integer, BlockState> seen = new HashMap<>();
         for (var cube : cubes.entrySet()) {

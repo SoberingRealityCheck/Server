@@ -450,6 +450,12 @@ Spear jabs worth using, halberds that sweep all round, pole vaulting, and melee 
 
 - Rules, numbers and the build: `elysium-combat/README.md`. Writes `overrides/mods/elysium_combat.jar`.
 
+### elysium-striders/
+
+Striders as tall, calm beasts of burden that wade the lava, cooled with a charm of silver and lapis. Client + server.
+
+- Rules, model, sounds and the build: `elysium-striders/README.md`. Writes `overrides/mods/elysium_striders.jar`.
+
 ### elysium-armor/
 
 Our own shapes for Matcha's armor sets, with cloth that takes dye like leather. Client + server.
@@ -519,6 +525,11 @@ go in `custom.glsl`; the author's `star_maker.html` in the same folder
 is an editor for them. `STAR_SEED` in `config.glsl` sets everyone's sky.
 
 `server-overrides/` works the same way but only the server gets it.
+
+**elysium-glyphs** (`client-overrides/global_packs/required_resources/`)
+Icons as characters of the game's font, so tooltips and messages of any mod of
+ours can show a picture instead of a sentence. Drawn and listed by
+`tools/glyphs.py`.
 
 **elysium-river-birds** (`client-overrides/global_packs/required_resources/`)
 replaces two of World Alive's bird files and the volume of Naturalist's duck.

@@ -151,6 +151,33 @@ final class OldRoads {
     /** How many straight pieces of highway the tile about a place holds: many near cities, none in the wild. */
     int pieces(int x, int z) { return tile(Math.floorDiv(x, TILE), Math.floorDiv(z, TILE)).pieces.length / PIECE; }
 
+    /**
+     * A point every so many blocks along a great highway.
+     * @param next the one after it on the same line, or null
+     */
+    record Post(double x, double z, double dx, double dz, int kind, long line, int n, Post[] next) {}
+
+    /** The motorways and trunk roads of the tile a place is in, as posts {@code apart} blocks from each other. */
+    java.util.List<Post> posts(int tx, int tz, double apart) {
+        int[] p = tile(tx, tz).pieces;
+        java.util.List<Post> out = new java.util.ArrayList<>();
+        Post last = null;
+        for (int k = 0; k < p.length; k += PIECE) {
+            if (p[k + 4] > 1) continue;
+            double dx = p[k + 2] - p[k], dz = p[k + 3] - p[k + 1], len = Math.hypot(dx, dz);
+            if (len < 1e-6) continue;
+            for (int n = (int) Math.ceil(p[k + 5] / apart); n * apart < p[k + 5] + len; n++) {
+                double t = (n * apart - p[k + 5]) / len;
+                if (last != null && last.line == p[k + 6] && last.n >= n) continue;
+                Post made = new Post((double) tx * TILE + p[k] + t * dx, (double) tz * TILE + p[k + 1] + t * dz, dx / len, dz / len, p[k + 4], p[k + 6], n, new Post[1]);
+                if (last != null && last.line == made.line && last.n == n - 1) last.next[0] = made;
+                out.add(last = made);
+            }
+        }
+        return out;
+    }
+    static final int POST_TILE = TILE;
+
     /** A place on some highway in a square and which way it runs there, as x z dx dz, or null if a few tries find none. */
     int[] pick(int x0, int z0, int size, net.minecraft.util.RandomSource r) {
         for (int n = 0; n < 12; n++) {

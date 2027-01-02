@@ -1,0 +1,21 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#minecraft:wool_carpets"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "elysium_striders:ribbon",
+      "elysium_striders:ribbon_dyed"
+    ]
+  }
+}

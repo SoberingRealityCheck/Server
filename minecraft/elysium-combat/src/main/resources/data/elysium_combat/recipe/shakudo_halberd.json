@@ -79,7 +79,8 @@
         "version": 1
       },
       "minecraft:stored_enchantments": {
-        "matcha:shakudo_weapon": 1
+        "matcha:shakudo_weapon": 1,
+        "elysium_combat:reaping": 1
       }
     }
   }

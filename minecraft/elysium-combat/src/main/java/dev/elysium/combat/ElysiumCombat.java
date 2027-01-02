@@ -20,6 +20,7 @@ public final class ElysiumCombat implements ModInitializer {
     @Override
     public void onInitialize() {
         Jab.register();
+        Intrinsic.register();
 
         PayloadTypeRegistry.serverboundPlay().register(VaultPayload.TYPE, VaultPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(SweepSeenPayload.TYPE, SweepSeenPayload.CODEC);

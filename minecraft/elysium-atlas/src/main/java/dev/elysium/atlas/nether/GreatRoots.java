@@ -64,6 +64,7 @@ public final class GreatRoots {
             RootSystem s = new RootSystem(x, z, radius, h, new RootSystem.Land() {
                 @Override public double ground(int bx, int bz) { return map.ground(bx, bz); }
                 @Override public double floor(int bx, int bz) { return map.floor(bx, bz, Math.max(0, map.ground(bx, bz))); }
+                @Override public int roof(int bx, int bz) { return HangingRoof.at(bx, bz); }
             });
             org.slf4j.LoggerFactory.getLogger("elysium_atlas").debug("Great root ({}) at {} {} radius {} heart {} {} {} feet {}", s.plan, x, z, radius, s.heartX, s.heartY, s.heartZ,
                     s.feet.stream().map(java.util.Arrays::toString).toList());
@@ -76,15 +77,18 @@ public final class GreatRoots {
         if (NetherLand.get().inside(NetherLand.Kind.ROOTS, x, z) < 50) return false;
         // a margin, so nothing built by another biome reaches into the cavern
         int reach = radius, out = 0, all = 0;
+        double hidden = 0;
         for (int dz = -reach; dz <= reach; dz += 16)
             for (int dx = -reach; dx <= reach; dx += 16) {
                 if (dx * dx + dz * dz > reach * reach) continue;
                 int px = x + dx, pz = z + dz;
                 if (map.ground(px, pz) < 0 || HangingCities.get().at(px, pz) != null || IceLine.get().nearest(px, pz) != null) return false;
                 all++;
+                hidden += HangingRoof.bare(px, pz);
                 NetherLand.Kind kind = NetherLand.get().at(px, pz);
                 if (kind != NetherLand.Kind.ROOTS) out++;
             }
-        return out < all * 0.8;
+        // they stand before whatever is behind them, so not where the land itself is worth seeing
+        return out < all * 0.8 && hidden < all * 0.16;
     }
 }

@@ -1,0 +1,53 @@
+# Two players gallop side by side: what the first sees and hears of the second. Run with --guest test/two-guest.txt --with Check.java
+hud on
+go -548023 434667 1 0 10
+do time set 24000
+do weather clear
+do gamerule spawn_mobs false
+do kill @e[type=!player]
+lan 25599
+do execute at Stage run fill ~-8 ~30 ~-4 ~8 ~30 ~110 minecraft:grass_block
+do execute at Stage run fill ~-8 ~30 ~111 ~8 ~30 ~300 minecraft:sand
+do execute as Stage at @s run tp @s ~ ~31 ~ 0 10
+wait 10
+do execute at Stage run tp Guest ~4 ~ ~ 0 10
+do execute at Stage run summon minecraft:horse ~ ~ ~1 {NoAI:1b,Rotation:[0f,0f],Tame:1b,Variant:3,equipment:{saddle:{id:"minecraft:saddle"}},attributes:[{id:"minecraft:movement_speed",base:0.225},{id:"minecraft:jump_strength",base:0.7}]}
+do execute at Guest run summon minecraft:horse ~ ~ ~1 {NoAI:1b,Rotation:[0f,0f],Tame:1b,Variant:0,equipment:{saddle:{id:"minecraft:saddle"}},attributes:[{id:"minecraft:movement_speed",base:0.225},{id:"minecraft:jump_strength",base:0.7}]}
+wait 200
+do execute as @e[type=minecraft:horse] run data merge entity @s {NoAI:0b}
+do execute at Stage run ride Stage mount @e[type=minecraft:horse,limit=1,sort=nearest]
+do execute at Guest run ride Guest mount @e[type=minecraft:horse,limit=1,sort=nearest]
+do gamemode survival @a
+wait 60
+turn -60 10
+film two
+wait 2
+film off
+wait 60
+call Check state
+call Check riders
+shot guest-pats
+wait 40
+turn -40 12
+wait 80
+call Check riders
+shot guest-rides
+wait 10
+turn 0 10
+key key.forward on
+key key.sprint on
+wait 3
+key key.sprint off
+wait 100
+mount host
+wait 40
+mount host
+call Check riders
+turn -40 10
+wait 3
+shot both
+view back
+wait 10
+shot both-back
+wait 700
+call Check riders

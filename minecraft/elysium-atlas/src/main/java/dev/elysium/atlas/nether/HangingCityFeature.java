@@ -37,8 +37,8 @@ import java.util.Set;
 public final class HangingCityFeature extends Feature<NoneFeatureConfiguration> {
     public HangingCityFeature(Codec<NoneFeatureConfiguration> codec) { super(codec); }
 
-    /** Underside of the plate; everything between OPEN_FROM and here is cleared. */
-    private static final int PLATE = 104, PLATE_TOP = 111, OPEN_FROM = 46, LANDING = NetherMap.LAVA_Y + 1;
+    /** Everything from OPEN_FROM up to the city's plate is cleared. */
+    private static final int THICK = 7, OPEN_FROM = 46, LANDING = NetherMap.LAVA_Y + 1;
     private static final int LOT = 22, STREET = 5, STOREY = 6;
     private static final ResourceKey<net.minecraft.world.level.storage.loot.LootTable> LOOT =
             ResourceKey.create(Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath("elysium_atlas", "chests/hanging_city"));
@@ -72,7 +72,8 @@ public final class HangingCityFeature extends Feature<NoneFeatureConfiguration> 
     }
 
     private void plate(WorldGenLevel level, BlockPos.MutableBlockPos p, HangingCities.City c, int x, int z) {
-        for (int y = OPEN_FROM; y < PLATE; y++) {
+        final int plate = HangingRoof.plate(c);
+        for (int y = OPEN_FROM; y < plate; y++) {
             p.set(x, y, z);
             if (!level.getBlockState(p).isAir()) set(level, p, Blocks.AIR.defaultBlockState());
         }
@@ -84,16 +85,16 @@ public final class HangingCityFeature extends Feature<NoneFeatureConfiguration> 
                 ? (r < 0.15 ? Blocks.BLACKSTONE : Blocks.POLISHED_BLACKSTONE).defaultBlockState()
                 : (r < 0.25 ? Blocks.CRACKED_DEEPSLATE_TILES : r < 0.3 ? Blocks.SMOOTH_BASALT : Blocks.DEEPSLATE_TILES).defaultBlockState();
         boolean lamp = street && (u == 2 && v % 7 == 5 || v == 2 && u % 7 == 5);
-        set(level, p.set(x, PLATE, z), lamp ? Blocks.SHROOMLIGHT.defaultBlockState() : under);
-        for (int y = PLATE + 1; y <= PLATE_TOP; y++)
+        set(level, p.set(x, plate, z), lamp ? Blocks.SHROOMLIGHT.defaultBlockState() : under);
+        for (int y = plate + 1; y <= plate + THICK; y++)
             set(level, p.set(x, y, z), Blocks.BLACKSTONE.defaultBlockState());
         double hang = hash(x, z, 2);
         if (hang < 0.012) {                                       // loose chains, some still carrying a lamp
             int length = 4 + (int) (hash(x, z, 3) * 34);
-            for (int y = PLATE - 1; y > PLATE - length; y--)
+            for (int y = plate - 1; y > plate - length; y--)
                 set(level, p.set(x, y, z), Blocks.IRON_CHAIN.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.Y));
             if (hang < 0.005)
-                set(level, p.set(x, PLATE - length, z), Blocks.SOUL_LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true));
+                set(level, p.set(x, plate - length, z), Blocks.SOUL_LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true));
         }
     }
 
@@ -120,6 +121,7 @@ public final class HangingCityFeature extends Feature<NoneFeatureConfiguration> 
     }
 
     private void tower(WorldGenLevel level, BlockPos.MutableBlockPos p, HangingCities.City c, int x, int z) {
+        final int plate = HangingRoof.plate(c);
         int gx = x - c.x() + 2, gz = z - c.z() + 2;
         int lx = Math.floorDiv(gx, LOT), lz = Math.floorDiv(gz, LOT), u = Math.floorMod(gx, LOT) - STREET, v = Math.floorMod(gz, LOT) - STREET;
         if (u < 0 || v < 0) return;
@@ -132,8 +134,10 @@ public final class HangingCityFeature extends Feature<NoneFeatureConfiguration> 
         if (u < 0 || v < 0 || u >= w || v >= d) return;
         double centre = Math.hypot(lx * LOT + 13.5, lz * LOT + 13.5) / c.radius();
         double tall = Math.max(0.25, 1 - 0.65 * centre);
-        int max = PLATE - LANDING - 7;
-        int height = (int) Math.min(max, 14 + hash(sx, sz, 23) * 30 + tall * 32);
+        int max = plate - LANDING - 7;
+        // with more room under it a city has a taller skyline
+        double room = Math.clamp((plate - LANDING) / 71.0, 1, 1.7);
+        int height = (int) Math.min(max, (14 + hash(sx, sz, 23) * 30 + tall * 32) * room);
         // five kinds of building, so no two neighbours hang alike
         double pick = hash(sx, sz, 34);
         Kind kind = pick < 0.34 ? Kind.FRAME : pick < 0.52 ? Kind.STEPPED : pick < 0.70 ? Kind.ROUND : pick < 0.90 ? Kind.MASONRY : Kind.SPIRE;
@@ -149,7 +153,7 @@ public final class HangingCityFeature extends Feature<NoneFeatureConfiguration> 
         double cu = u - (w - 1) / 2.0, cv = v - (d - 1) / 2.0;
         int lowest = 0;
         for (int k = 1; k <= length; k++) {
-            int y = PLATE - k, floor = k / STOREY;
+            int y = plate - k, floor = k / STOREY;
             boolean ledge = k % STOREY == 0;
             // a floor in twelve still has its lights on
             boolean lit = hash(sx + floor * 101, sz, 36) < 0.085;
@@ -202,7 +206,7 @@ public final class HangingCityFeature extends Feature<NoneFeatureConfiguration> 
         // strands of growth from the broken ends
         if (lowest == 0) return;
         if (hash(x, z, 31) < 0.02) {
-            int y = PLATE - lowest - 1;
+            int y = plate - lowest - 1;
             if (!level.getBlockState(p.set(x, y + 1, z)).isAir()) {
                 int strand = 2 + (int) (hash(x, z, 32) * 9);
                 for (int i = 0; i < strand && y - i > LANDING + 3; i++)
@@ -210,11 +214,12 @@ public final class HangingCityFeature extends Feature<NoneFeatureConfiguration> 
             }
         }
         else if (hash(x, z, 33) < 0.012)
-            set(level, p.set(x, PLATE - lowest - 1, z), Blocks.SOUL_LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true));
+            set(level, p.set(x, plate - lowest - 1, z), Blocks.SOUL_LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true));
     }
 
     /** A ladder up a basalt mast from a landing above the lava to a lookout under the plate. */
     private void mast(WorldGenLevel level, BlockPos.MutableBlockPos p, HangingCities.City c, int x0, int z0) {
+        final int plate = HangingRoof.plate(c);
         int mx = c.x(), mz = c.z();                               // the crossing of the two main streets
         if (Math.abs(mx - (x0 + 8)) > 16 || Math.abs(mz - (z0 + 8)) > 16) return;
         // the landing sits on the lava, or on the ground where the city stands over overworld water
@@ -228,15 +233,15 @@ public final class HangingCityFeature extends Feature<NoneFeatureConfiguration> 
                 for (int y = LANDING - 4; y <= deck; y++) set(level, p.set(x, y, z), Blocks.BLACKSTONE.defaultBlockState());
                 for (int y = deck + 1; y < deck + 7; y++) set(level, p.set(x, y, z), Blocks.AIR.defaultBlockState());
                 if (ring == 3 && (x + z & 1) == 0) set(level, p.set(x, deck + 1, z), Blocks.POLISHED_BLACKSTONE_WALL.defaultBlockState());
-                for (int y = PLATE - 6; y < PLATE - 3; y++) set(level, p.set(x, y, z), Blocks.AIR.defaultBlockState());
-                set(level, p.set(x, PLATE - 7, z), Blocks.DEEPSLATE_TILES.defaultBlockState());   // lookout; the ladder pierces it
+                for (int y = plate - 6; y < plate - 3; y++) set(level, p.set(x, y, z), Blocks.AIR.defaultBlockState());
+                set(level, p.set(x, plate - 7, z), Blocks.DEEPSLATE_TILES.defaultBlockState());   // lookout; the ladder pierces it
             }
-        for (int y = deck + 1; y < PLATE; y++) {
+        for (int y = deck + 1; y < plate; y++) {
             at(level, p, x0, z0, mx, y, mz, Blocks.POLISHED_BASALT.defaultBlockState());
             at(level, p, x0, z0, mx, y, mz + 1, Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.SOUTH));
             if (y % 16 == 0) at(level, p, x0, z0, mx + 1, y, mz, Blocks.SHROOMLIGHT.defaultBlockState());
         }
-        BlockPos chest = new BlockPos(mx - 2, PLATE - 6, mz);
+        BlockPos chest = new BlockPos(mx - 2, plate - 6, mz);
         if (chest.getX() >= x0 && chest.getX() <= x0 + 15 && chest.getZ() >= z0 && chest.getZ() <= z0 + 15) {
             level.setBlock(chest, Blocks.CHEST.defaultBlockState(), 2);
             RandomizableContainer.setBlockEntityLootTable(level, RandomSource.create(chest.asLong()), chest, LOOT);

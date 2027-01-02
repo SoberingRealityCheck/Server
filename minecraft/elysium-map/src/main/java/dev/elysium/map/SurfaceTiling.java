@@ -68,7 +68,7 @@ public final class SurfaceTiling {
 	private static final Set<String> DRY = Set.of("plains", "sunflower_plains", "meadow", "savanna", "desert", "badlands");
 
 	/** What one chunk holds. water has a bit per column (z * 16 + x) and is null without water. */
-	private record Chunk(Identifier look, boolean land, short low, short high, short middle, int waterCount, boolean waterWins, boolean icy, long @Nullable [] water, short @Nullable [] roofs, boolean guess, @Nullable Identifier biome, short @Nullable [] cells, float trees, long @Nullable [] built, int roof) {
+	private record Chunk(Identifier look, boolean land, short low, short high, short middle, int waterCount, boolean waterWins, boolean icy, long @Nullable [] water, short @Nullable [] roofs, boolean guess, @Nullable Identifier biome, short @Nullable [] cells, float trees, long @Nullable [] built, int roof, int made) {
 	}
 
 	/** Blocks above the streets at which a column counts as a building. */
@@ -124,6 +124,9 @@ public final class SurfaceTiling {
 			patches.put(key(pos.x(), pos.z()), new SketchPainter.Patch(chunk.cells, chunk.water, chunk.trees, MapArt.growth(chunk.look, chunk.biome), chunk.roofs != null, chunk.built, chunk.roof));
 			change(pos.x(), pos.z());
 		}
+		int columns = 0;
+		if (chunk.built != null) for (long bits : chunk.built) columns += Long.bitCount(bits);
+		far.buildings().put(pos.x(), pos.z(), columns, chunk.made, chunk.roof - chunk.middle);
 		if (chunk.roofs == null ? city.remove(key(pos.x(), pos.z())) : city.add(key(pos.x(), pos.z()))) {
 			cityCounts.addTo(key(pos.x() >> REGION_SHIFT, pos.z() >> REGION_SHIFT), chunk.roofs == null ? -1 : 1);
 		}
@@ -449,7 +452,7 @@ public final class SurfaceTiling {
 	}
 
 	private static Chunk read(LayerSummary.@Nullable Raw surface, RegistryPalette<Biome>.ValueView biomes, RegistryPalette<Block>.ValueView blocks, boolean guess) {
-		if (surface == null) return new Chunk(FeatureTiles.EMPTY, false, Short.MAX_VALUE, Short.MIN_VALUE, (short) SEA_LEVEL, 0, false, false, null, null, guess, null, null, -1, null, 0);
+		if (surface == null) return new Chunk(FeatureTiles.EMPTY, false, Short.MAX_VALUE, Short.MIN_VALUE, (short) SEA_LEVEL, 0, false, false, null, null, guess, null, null, -1, null, 0, 0);
 		Registry<Biome> registry = biomes.registry();
 		int[] biomeWeight = new int[biomes.size()];
 		int empty = 0, ravine = 0, lava = 0, swampWater = 0, water = 0, ice = 0, groundCount = 0;
@@ -460,7 +463,7 @@ public final class SurfaceTiling {
 		int treeColumns = 0;
 		// At true height the recorder marks the columns inside buildings (CubicSurvey.markBuildings).
 		long[] built = new long[4];
-		int builtColumns = 0, roof = Integer.MIN_VALUE;
+		int builtColumns = 0, madeColumns = 0, roof = Integer.MIN_VALUE;
 
 		for (int i = 0; i < 256; i++) { // x * 16 + z
 			if (!surface.exists().get(i)) {
@@ -487,6 +490,7 @@ public final class SurfaceTiling {
 				int bit = (i & 15) * 16 + (i >> 4); // z * 16 + x
 				built[bit >> 6] |= 1L << (bit & 63);
 				builtColumns++;
+				if (registry.getKey(biome).getPath().equals(CubicSurvey.MADE)) madeColumns++;
 				roof = Math.max(roof, height);
 				lowest = Math.min(lowest, height);
 				continue; // a roof is neither ground nor what grows here
@@ -551,6 +555,6 @@ public final class SurfaceTiling {
 			cells[i] = cellCount[i] < 4 ? SketchPainter.NO_GROUND : (short) Math.round((float) cellSum[i] / cellCount[i]);
 		}
 		return new Chunk(look, land, (short) ground[groundCount / 20], (short) ground[groundCount - 1 - groundCount / 20], (short) ground[groundCount / 2],
-			water, water * TerrainTiling.WATER_PRIORITY > weight, ice * 2 > water, water == 0 ? null : mask, roofs, guess, biomeId, cells, guess ? -1 : treeColumns / 256f, builtColumns == 0 ? null : built, roof);
+			water, water * TerrainTiling.WATER_PRIORITY > weight, ice * 2 > water, water == 0 ? null : mask, roofs, guess, biomeId, cells, guess ? -1 : treeColumns / 256f, builtColumns == 0 ? null : built, roof, madeColumns);
 	}
 }

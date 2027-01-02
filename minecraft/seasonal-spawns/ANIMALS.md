@@ -288,8 +288,8 @@ the continent. They crowd the waterholes.
 
 ### Capybara (`naturalist:capybara`)
 
-The Ambient Creatures capybara (`ambient_creatures:capybara`), which the lines below
-describe, is switched off.
+The lines below describe the Ambient Creatures capybara (`ambient_creatures:capybara`). In North America it
+spawns only in the regions whose Field Guide chapter has it, by the water.
 
 - **In the pack.** Swamp, mangrove swamp, jungle, sparse jungle, bamboo
   jungle, river and savanna. Savanna has the heaviest weight (30).

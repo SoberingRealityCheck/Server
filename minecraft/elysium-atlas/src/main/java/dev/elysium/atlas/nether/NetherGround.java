@@ -6,13 +6,11 @@ import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.world.level.levelgen.DensityFunction;
 
 /**
- * elysium_atlas:nether_ground, wrapped around the Nether's final density. Bottom to top: ground or lava bed
- * from the map, open air to Y 56, a blend, then vanilla's own caverns and roof from Y 80. Off the map is solid
- * rock. On worlds without the atlas it returns the wrapped function unchanged.
+ * elysium_atlas:nether_ground, wrapped around the Nether's final density. Bottom to top: ground or lava bed from the map, open
+ * air, and the land above hanging upside down ({@link HangingRoof}). Off the map is solid rock. On worlds without a map it
+ * returns the wrapped function unchanged.
  */
 public record NetherGround(DensityFunction fallback) implements DensityFunction {
-    private static final int OPEN_TOP = 56, VANILLA_FROM = 80;
-
     public static final MapCodec<NetherGround> MAP_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             DensityFunction.CODEC.fieldOf("fallback").forGetter(NetherGround::fallback)
     ).apply(i, NetherGround::new));
@@ -22,24 +20,9 @@ public record NetherGround(DensityFunction fallback) implements DensityFunction 
     public double compute(FunctionContext ctx) {
         if (!NetherMap.active()) return fallback.compute(ctx);
         int x = ctx.blockX(), y = ctx.blockY(), z = ctx.blockZ();
-        // under the great roots the cavern stays open nearly to the roof
-        RootSystem roots = y >= OPEN_TOP ? GreatRoots.get().at(x, z) : null;
-        if (roots != null && y < roots.roof(x, z)) {
-            double open = roots.open(x, z);
-            return usual(x, y, z, ctx) * (1 - open) - open;
-        }
-        return usual(x, y, z, ctx);
-    }
-
-    private double usual(int x, int y, int z, FunctionContext ctx) {
-        if (y >= VANILLA_FROM) return fallback.compute(ctx);
         NetherMap map = NetherMap.get();
         double g = map.ground(x, z);
-        if (g < 0) return 1.0;
-        if (y < map.floor(x, z, g)) return 1.0;
-        if (y < OPEN_TOP) return -1.0;
-        double t = (y - OPEN_TOP) / (double) (VANILLA_FROM - OPEN_TOP);
-        return -0.5 * (1 - t) + fallback.compute(ctx) * t;
+        return g < 0 || y < map.floor(x, z, g) || y >= HangingRoof.at(x, z) ? 1.0 : -1.0;
     }
 
     @Override
@@ -50,7 +33,8 @@ public record NetherGround(DensityFunction fallback) implements DensityFunction 
 
     @Override
     public DensityFunction mapChildren(Visitor visitor) {
-        return new NetherGround(visitor.apply(fallback));
+        // vanilla's caverns are not used where there is a map, so the game need not work them out
+        return NetherMap.active() ? this : new NetherGround(visitor.apply(fallback));
     }
 
     @Override public double minValue() { return Math.min(-1.0, fallback.minValue()); }

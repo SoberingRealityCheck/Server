@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SSS",
+    "/O/",
+    "/O/"
+  ],
+  "key": {
+    "S": "#minecraft:wooden_slabs",
+    "/": "minecraft:stick",
+    "O": "minecraft:smooth_stone_slab"
+  },
+  "result": {
+    "id": "elysium_pottery:wheel"
+  }
+}

@@ -14,7 +14,7 @@ import java.util.function.IntBinaryOperator;
  * so where the curve turns over, the turf faces the floor.
  */
 public final class FoldShape {
-    public static final int Y0 = 26, Y1 = 126;
+    public static final int Y0 = 26, Y1 = HangingRoof.TOP;
     private static final int H = Y1 - Y0 + 1;
 
     // materials

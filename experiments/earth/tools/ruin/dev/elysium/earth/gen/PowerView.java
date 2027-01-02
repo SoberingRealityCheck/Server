@@ -29,6 +29,8 @@ final class PowerView {
             power(noise, decay, (x, z) -> 100).turbines(Integer.parseInt(a[6]), Integer.parseInt(a[7]), Integer.parseInt(a[8]), Integer.parseInt(a[9])).forEach(System.out::println);
             System.exit(0);
         }
+        // -Dwater=N stands them in water, N blocks over the middle of the ground.
+        double sea = Integer.getInteger("water") == null ? Double.NaN : 100 + Integer.getInteger("water");
         boolean solar = a[5].equals("solar");
         int count = (solar ? 1 : a.length - 5) * views.length;
         BufferedImage sheet = new BufferedImage(RuinView.W * columns, RuinView.H * ((count + columns - 1) / columns), BufferedImage.TYPE_INT_RGB);
@@ -40,15 +42,17 @@ final class PowerView {
             Masonry made;
             if (solar) made = field(noise, decay, land, ox, oz);
             else {
-                Turbine t = new Turbine(ox, oz, Integer.parseInt(at[2]), Integer.parseInt(at[3]), Double.parseDouble(at[4]), Math.PI, noise, decay);
+                Turbine t = new Turbine(ox, oz, Integer.parseInt(at[2]), Integer.parseInt(at[3]), Double.parseDouble(at[4]), Math.PI, noise, decay, sea, true);
                 long start = System.nanoTime();
-                made = t.build(land::applyAsDouble, Double.NaN, true);
+                made = t.build(land::applyAsDouble, true);
                 System.out.println(t.plan() + ", " + made.cubes().values().stream().mapToInt(List::size).sum() + " blocks in " + (System.nanoTime() - start) / 1_000_000 + " ms");
             }
             int base = (int) Math.round(land.applyAsDouble(ox, oz));
             int[] cells = new int[4 * reach * reach * (RuinView.DEEP + RuinView.TALL)];
             for (int z = -reach; z < reach; z++) for (int x = -reach; x < reach; x++) for (int y = -RuinView.DEEP, h = (int) Math.round(land.applyAsDouble(ox + x, oz + z)) - base; y <= h && y < RuinView.TALL; y++)
                 cells[RuinView.at(x, y, z)] = RuinView.colour((decay.dust() > 0.45 ? Blocks.SAND : Blocks.GRASS_BLOCK).defaultBlockState());
+            if (!Double.isNaN(sea)) for (int z = -reach; z < reach; z++) for (int x = -reach; x < reach; x++) for (int y = (int) Math.round(land.applyAsDouble(ox + x, oz + z)) - base + 1; y <= (int) sea - base; y++)
+                cells[RuinView.at(x, y, z)] = RuinView.colour(Blocks.WATER.defaultBlockState());
             for (var cube : made.cubes().values()) for (var b : cube) if (RuinView.inside(b.x() - ox, b.y() - base, b.z() - oz)) cells[RuinView.at(b.x() - ox, b.y() - base, b.z() - oz)] = b.state().isAir() ? 0 : RuinView.colour(b.state());
             for (String view : views) {
                 g.drawImage(RuinView.view(cells, 0, java.util.Arrays.stream(view.split(",")).mapToDouble(Double::parseDouble).toArray()), RuinView.W * (n % columns), RuinView.H * (n / columns), null);
@@ -87,6 +91,7 @@ final class PowerView {
             @Override public boolean free(int x, int z) { return true; }
             @Override public boolean clear(int x, int z) { return true; }
             @Override public boolean older(int x, int z, int reach) { return false; }
+            @Override public boolean bare(int x, int z, int reach) { return Boolean.getBoolean("bare"); }
                 @Override public double dark(int x, int z) { return Double.parseDouble(System.getProperty("dark", "0")); }
             @Override public boolean unbuilt(int x, int z) { return true; }
         }, noise);

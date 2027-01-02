@@ -1,0 +1,15 @@
+{
+  "block.elysium_pottery.pot": "Pot",
+  "block.elysium_pottery.wheel": "Potter's Wheel",
+  "item.elysium_pottery.ornament": "Pot",
+  "item.elysium_pottery.cup": "Cup",
+  "item.elysium_pottery.bowl": "Bowl",
+  "block.elysium_pottery.firebox": "Kiln Firebox",
+  "item.elysium_pottery.wood_ash": "Wood Ash",
+  "item.elysium_pottery.glaze": "Glaze",
+  "block.elysium_pottery.glazing_bench": "Glazing Bench",
+  "gui.elysium_pottery.paint": "Painting",
+  "block.elysium_pottery.spy_hole": "Spy Hole",
+  "block.elysium_pottery.damper": "Damper",
+  "block.elysium_pottery.cones": "Firing Cones"
+}
