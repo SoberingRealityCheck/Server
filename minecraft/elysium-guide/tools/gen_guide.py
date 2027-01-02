@@ -13,7 +13,7 @@ plant needs an entry in the atlas plant database, an animal is an entity id.
   text/creatures.yaml     every creature: text, study, and a hint at an item it takes an interest in
   text/animal_skins.yaml  regional skins
 
-It stops if a plant that grows in North America has no text, or a region no chapter. tools/check_creatures.py does
+It stops if a plant that grows in North America has no text, a region no chapter, or a chapter a plant its region doesn't grow. tools/check_creatures.py does
 the same for creatures, from the pack's mods.
 
 Plants are recognised by blocks, so this derives each species' blocks from the same sources worldgen uses:
@@ -258,6 +258,8 @@ def main():
                 for key in ("wood", "leaves", "blocks"):
                     if key in more: same[key] = sorted(set(same.get(key, [])) | set(more[key]))
                 same["abundance"] = same.get("abundance", 0) + more["abundance"]
+        barren = [s["id"] for s in species if s.get("abundance", 1) <= 0]
+        if barren: raise SystemExit(f"{eco}: the chapter has plants the region doesn't grow: {', '.join(barren)}")
         if species:
             regions[str(eco)] = {"title": page["region"]["title"], "text": flat(page["region"]["text"]), "species": species}
     nameless = sorted(set(built) - set(pages))
@@ -266,7 +268,7 @@ def main():
     creatures = text_file("creatures.yaml")
     unseen = creatures.pop("unseen", [])
     for c in creatures.values():
-        c.pop("item", None)  # for tools/check_creatures.py --names
+        if "item" in c: c["item"] = [i if ":" in i else "minecraft:" + i for i in c["item"]]
         for key, v in c.items():
             if isinstance(v, str): c[key] = flat(v)
     blocks = {k: {"name": v["name"], "latin": v.get("latin", ""), "text": flat(v["text"])} for k, v in words.items() if isinstance(v, dict)}

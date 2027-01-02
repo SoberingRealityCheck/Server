@@ -200,13 +200,10 @@ public final class ElysiumGuideClient implements ClientModInitializer {
         boolean scoping = mc.player.isScoping(), done = focus.ticks() >= focus.need();
         if (scoping && !focus.species().isEmpty()) marker(g, partial, done ? 0xffffe29a : 0xd0ffffff);
         if (doneFor > 0 && !doneName.isEmpty()) {
-            String key = newRecord ? "elysium_guide.recorded" : "elysium_guide.known";
-            g.centeredText(mc.font, Component.translatable(key, name(doneName)), cx, y, newRecord ? 0xffffe29a : 0xffd8d8d8);
+            g.centeredText(mc.font, name(doneName), cx, y, newRecord ? 0xffffe29a : 0xffd8d8d8);
             for (int i = 0; i < earned.size(); i++) GuideScreen.hint(g, earned.get(i), cx - earned.size() * 9 + i * 18 + 1, y - 19, 16, 0xffffe29a);
         } else if (scoping && !focus.species().isEmpty()) {
-            Component label = focus.known() ? name(focus.species())
-                    : Component.translatable(focus.animal() ? "elysium_guide.observing.animal" : "elysium_guide.observing.plant");
-            g.centeredText(mc.font, label, cx, y - 2, 0xffffffff);
+            if (focus.known()) g.centeredText(mc.font, name(focus.species()), cx, y - 2, 0xffffffff);
             if (focus.animal() && done && Photos.get(progress().id(), focus.species()) == null)
                 g.centeredText(mc.font, Component.translatable("elysium_guide.snap", PHOTO.getTranslatedKeyMessage()), cx, y + 9, 0xffb8b8b8);
             if (done) return;

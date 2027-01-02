@@ -12,6 +12,11 @@
     "C C"
   ],
   "result": {
-    "id": "elysium_cloaks:cape"
+    "id": "elysium_cloaks:cape",
+    "components": {
+      "minecraft:enchantments": {
+        "elysium_cloaks:tailwind": 1
+      }
+    }
   }
 }

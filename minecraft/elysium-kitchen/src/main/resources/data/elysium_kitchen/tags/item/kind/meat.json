@@ -1,0 +1,29 @@
+{
+  "values": [
+    {
+      "id": "naturalist:cooked_venison",
+      "required": false
+    },
+    {
+      "id": "naturalist:cooked_lizard_tail",
+      "required": false
+    },
+    {
+      "id": "elysium_kitchen:cooked_snake_meat",
+      "required": false
+    },
+    {
+      "id": "naturalist:cooked_duck",
+      "required": false
+    },
+    {
+      "id": "naturalist:cooked_drumstick",
+      "required": false
+    },
+    "minecraft:cooked_mutton",
+    "minecraft:cooked_beef",
+    "minecraft:cooked_porkchop",
+    "minecraft:cooked_chicken",
+    "minecraft:cooked_rabbit"
+  ]
+}

@@ -45,6 +45,8 @@ public final class ConnectorEntity extends BlockEntity implements BlockEntitySub
     private static final int HIGHEST = 12;
     /** Rapier's motors work on accelerations, so these fit a limb of any weight. */
     private static final double STIFF = 1800, DAMP = 85;
+    /** The hardest they swing a limb, in radians a second each second. Much less, and legs trail behind their steps and whip about; much more, and a knee that meets a hillside shoves the whole walker back. */
+    private static final double MOST = 320;
 
     private List<Limb.Built> built = List.of();
     private List<Limb> limbs;
@@ -70,7 +72,14 @@ public final class ConnectorEntity extends BlockEntity implements BlockEntitySub
         return null;
     }
 
-    /** The limb positioner's work. Returns what to tell the player. */
+    /** Whether the walker called {@code name} stands within a remote's range of {@code player}. */
+    static boolean hears(net.minecraft.world.entity.player.Player player, UUID name) {
+        for (ConnectorEntity e : ALL.getOrDefault(player.level(), Set.of()))
+            if (e.walking() && !e.isRemoved() && e.name.equals(name) && player.distanceToSqr(Sable.HELPER.projectOutOfSubLevel(player.level(), Vec3.atCenterOf(e.worldPosition))) < RemoteItem.RANGE * RemoteItem.RANGE) return true;
+        return false;
+    }
+
+    /** The limb positioner's work. Returns what came of it. */
     public String position(BlockPos pos, double by) {
         SubLevel at = Sable.HELPER.getContaining(level, pos);
         if (limbs != null) for (Limb l : limbs) {
@@ -96,11 +105,12 @@ public final class ConnectorEntity extends BlockEntity implements BlockEntitySub
 
     // ---- building and taking apart
 
-    public Component putTogether(ServerLevel level) {
-        if (Sable.HELPER.getContaining(level, worldPosition) != null) return Component.translatable("message.elysium_walkers.on_board");
+    /** Returns what came of it: "standing", or what is wrong, which it also shows. */
+    public String putTogether(ServerLevel level) {
+        if (Sable.HELPER.getContaining(level, worldPosition) != null) { Signs.wrong(level, worldPosition); return "on_board"; }
         Blueprint plan;
         try { plan = new Blueprint(level, worldPosition); }
-        catch (Blueprint.Wrong e) { return e.why; }
+        catch (Blueprint.Wrong e) { Signs.wrong(level, e.at == null ? worldPosition : e.at); return e.getMessage(); }
 
         List<Limb.Built> made = new ArrayList<>();
         for (List<Blueprint.Part> limb : plan.limbs)
@@ -113,7 +123,7 @@ public final class ConnectorEntity extends BlockEntity implements BlockEntitySub
             core.setChanged();
         }
         level.playSound(null, was, net.minecraft.sounds.SoundEvents.PISTON_EXTEND, net.minecraft.sounds.SoundSource.BLOCKS, 0.8F, 0.6F);
-        return Component.translatable("message.elysium_walkers.standing", made.stream().filter(b -> !b.foot().isEmpty()).count());
+        return "standing";
     }
 
     private static ServerSubLevel assemble(ServerLevel level, BlockPos anchor, Set<BlockPos> blocks) {
@@ -124,8 +134,8 @@ public final class ConnectorEntity extends BlockEntity implements BlockEntitySub
     }
 
     /** Sets every block back in the world, squared up with the grid, if there is room for all of them. */
-    public Component takeApart(ServerLevel level) {
-        if (!(Sable.HELPER.getContaining(level, worldPosition) instanceof ServerSubLevel body)) return Component.empty();
+    public String takeApart(ServerLevel level) {
+        if (!(Sable.HELPER.getContaining(level, worldPosition) instanceof ServerSubLevel body)) return "";
         Pose3d pose = body.logicalPose();
         Vector3d fore = pose.orientation().transform(new Vector3d(0, 0, 1));
         int quarter = Math.floorMod((int) Math.round(-Math.atan2(fore.x, fore.z) / (Math.PI / 2)), 4);
@@ -159,7 +169,7 @@ public final class ConnectorEntity extends BlockEntity implements BlockEntitySub
                 }
             }
             if (blocked != null) {
-                if (up == HIGHEST) return Component.translatable("message.elysium_walkers.no_room", Blueprint.at(blocked));
+                if (up == HIGHEST) { Signs.wrong(level, blocked); return "no_room"; }
                 continue;
             }
             letGo();
@@ -170,9 +180,9 @@ public final class ConnectorEntity extends BlockEntity implements BlockEntitySub
                 ((ServerLevelPlot) s.getPlot()).kickAllEntities();
                 SubLevelAssemblyHelper.moveBlocks(level, move(level, s, to.above(rise), rotation), blocks.get(s));
             });
-            return Component.translatable("message.elysium_walkers.parked");
+            return "parked";
         }
-        return Component.empty();
+        return "";
     }
 
     private static SubLevelAssemblyHelper.AssemblyTransform move(ServerLevel level, ServerSubLevel part, BlockPos to, Rotation r) {
@@ -220,15 +230,17 @@ public final class ConnectorEntity extends BlockEntity implements BlockEntitySub
                     gait.begin(body.logicalPose(), limb, end.logicalPose().transformPosition(middle(end.getPlot().getCenterBlock()).add(limb.foot).sub(limb.joint[last]), new Vector3d()));
             }
         }
-        double mass = body.getMassTracker().getMass();
+        double mass = body.getMassTracker().getMass(), lift = ((Felt) body).elysium_walkers$lift();
         boolean whole = true;
+        int torn = -1, from = 0;
         for (int i = 0; i < held.length; i++) {
             ServerSubLevel before = body;
             Vector3d origin = new Vector3d();
             for (int j = 0; j < held[i].length; j++) {
                 Limb limb = limbs.get(i);
-                if (!(part(server, limb.built.parts().get(j)) instanceof ServerSubLevel part) || part.isRemoved() || part.getMassTracker().isInvalid()) { whole &= limb.foot == null; break; }
+                if (!(part(server, limb.built.parts().get(j)) instanceof ServerSubLevel part) || part.isRemoved() || part.getMassTracker().isInvalid()) { whole &= limb.foot == null; if (held[i][j] != null) { torn = i; from = j; } break; }
                 mass += part.getMassTracker().getMass();
+                lift += ((Felt) part).elysium_walkers$lift();
                 // The same point, as each of the two parts has it.
                 Vector3d here = middle(before.getPlot().getCenterBlock()).add(limb.joint[j]).sub(origin);
                 if (held[i][j] == null || !held[i][j].isValid()) {
@@ -236,24 +248,80 @@ public final class ConnectorEntity extends BlockEntity implements BlockEntitySub
                             new GenericConstraintConfiguration(here, middle(part.getPlot().getCenterBlock()), NONE, NONE, EnumSet.of(ConstraintJointAxis.LINEAR_X, ConstraintJointAxis.LINEAR_Y, ConstraintJointAxis.LINEAR_Z)));
                     if (held[i][j] == null) return;
                     held[i][j].setContactsEnabled(false);
-                    motors(held[i][j], limb.firm());
-                } else if (limb.firm() != firm[i]) motors(held[i][j], limb.firm());
+                    motors(held[i][j], limb.firm(), carries(server, limb, j));
+                } else if (limb.firm() != firm[i]) motors(held[i][j], limb.firm(), carries(server, limb, j));
                 if (limb.firm()) held[i][j].setFrame1(here, limb.turn[j]);
                 before = part;
                 origin.set(limb.joint[j]);
             }
         }
         for (int i = 0; i < firm.length; i++) firm[i] = limbs.get(i).firm();
-        gait.step(body, handle, mass, DimensionPhysicsData.getGravity(server), dt, whole);
+        gone = torn < 0 ? 0 : gone + dt;
+        if (gone > 0.5) { lose(torn, from); return; }
+        gait.step(body, handle, mass, lift, DimensionPhysicsData.getGravity(server), dt, whole);
+    }
+
+    /** How long a part that was there has been missing. */
+    private double gone;
+
+    /** A limb that has been broken off from its joint {@code from} on: the rest of it only hangs there, and the walker goes on with the legs it has left. */
+    private void lose(int limb, int from) {
+        gone = 0;
+        List<Limb.Built> left = new ArrayList<>(limbs.stream().map(Limb::saved).toList());
+        Limb.Built b = left.remove(limb);
+        if (from > 0) left.add(new Limb.Built(List.copyOf(b.parts().subList(0, from)), List.copyOf(b.joints().subList(0, from)), List.copyOf(b.modes().subList(0, from)), List.of(), b.sole(), b.joints().get(from), false, List.of()));
+        if (left.isEmpty()) return;
+        hull = gait.hull();
+        letGo();
+        built = List.copyOf(left);
+        limbs = null;
+        setChanged();
     }
 
     /** A limb that works is carried by its motors; an arm that hangs only has some friction. */
-    private static void motors(GenericConstraintHandle joint, boolean firm) {
-        for (ConstraintJointAxis axis : ConstraintJointAxis.ANGULAR) joint.setMotor(axis, 0, firm ? STIFF : 4, firm ? DAMP : 3, false, 0);
+    private static void motors(GenericConstraintHandle joint, boolean firm, double[] load) {
+        for (ConstraintJointAxis axis : ConstraintJointAxis.ANGULAR) joint.setMotor(axis, 0, firm ? STIFF * load[0] : 4, firm ? DAMP * load[0] : 3, firm, MOST * load[1]);
+    }
+
+    /** How much harder it is to swing everything that hangs by joint {@code j} about that joint than to spin its first part about its own middle, which is all that Rapier's motors reckon with. */
+    private static double[] carries(ServerLevel server, Limb limb, int j) {
+        double own = 0, all = 0;
+        for (int k = j; k < limb.joint.length; k++) {
+            if (!(part(server, limb.built.parts().get(k)) instanceof ServerSubLevel s) || s.getMassTracker().isInvalid()) return new double[]{1, 1000};
+            Vector3d heart = new Vector3d(s.logicalPose().rotationPoint()).sub(middle(s.getPlot().getCenterBlock())).add(limb.joint[k]).sub(limb.joint[j]);
+            org.joml.Matrix3dc spin = s.getMassTracker().getInertiaTensor();
+            double turns = (spin.m00() + spin.m11() + spin.m22()) / 3;
+            if (k == j) own = turns;
+            all += turns + s.getMassTracker().getMass() * heart.lengthSquared();
+        }
+        return new double[]{Math.clamp(all / own, 1, 100), all};
+    }
+
+    private int let, measured, blocks;
+    /** The middles of the blocks that the hull, its arms and the upper half of its legs are made of, from the connector's, as they were built. */
+    private List<Vector3d> outline(ServerLevel server, ServerSubLevel body) {
+        List<Vector3d> all = new ArrayList<>();
+        Vector3d here = middle(worldPosition);
+        for (BlockPos p : blocks(server, body)) if (!server.getBlockState(p).getCollisionShape(server, p).isEmpty()) all.add(middle(p).sub(here));
+        blocks = all.size();
+        for (Limb l : limbs) for (int j = 0; j < l.joint.length; j++) {
+            if (!(part(server, l.built.parts().get(j)) instanceof ServerSubLevel s)) break;
+            Vector3d from = middle(s.getPlot().getCenterBlock());
+            for (BlockPos p : blocks(server, s)) { Vector3d b = middle(p).sub(from).add(l.joint[j]); if (l.foot == null || b.y > 0.5 * (l.joint[0].y + l.foot.y)) all.add(b); }
+        }
+        return all;
     }
 
     @Override public void sable$tick(ServerSubLevel body) {
         if (gait != null && gait.look(body)) setChanged();
+        if (limbs == null || !(level instanceof ServerLevel server)) return;
+        int now = server.getServer().getTickCount();
+        if (now >= let) {
+            let = now + 40;
+            if (now >= measured) { measured = now + 200; List<Vector3d> own = outline(server, body); gait.measure(own, blocks); }
+            Soft.let(server, body, now);
+            for (Limb l : limbs) for (UUID id : l.built.parts()) if (part(server, id) instanceof ServerSubLevel s) Soft.let(server, s, now);
+        }
     }
 
     private void letGo() {

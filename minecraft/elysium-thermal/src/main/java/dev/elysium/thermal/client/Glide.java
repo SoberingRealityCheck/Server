@@ -54,7 +54,6 @@ public final class Glide {
         /** How much of the speed above top speed drains each tick, on top of ordinary drag. */
         public double overDrag = 0.025;
         /** How many more glides start with the how-to line above the hotbar. */
-        public int hintsLeft = 3;
     }
 
     private static Settings settings = new Settings();
@@ -191,11 +190,6 @@ public final class Glide {
             bumped = false;
             caught = false;
             leftRising = v.y;
-            if (settings.hintsLeft > 0) {
-                settings.hintsLeft--;
-                save();
-                p.sendOverlayMessage(Component.translatable("hint.elysium_thermal.glide"));
-            }
         }
         // anything that moved us faster than we left ourselves (grapple, blast, knock) is kept, not overwritten
         double flat = v.horizontalDistance();

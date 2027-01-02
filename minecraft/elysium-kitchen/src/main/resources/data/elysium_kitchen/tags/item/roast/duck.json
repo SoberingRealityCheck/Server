@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "naturalist:duck",
+      "required": false
+    },
+    {
+      "id": "naturalist:cooked_duck",
+      "required": false
+    }
+  ]
+}

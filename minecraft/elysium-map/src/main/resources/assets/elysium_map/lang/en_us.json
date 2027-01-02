@@ -3,7 +3,7 @@
 	"gui.elysium_map.kilometres": "%s km",
 	"gui.elysium_map.blocks": "%s blocks",
 	"item.elysium_map.atlas": "Atlas",
-	"message.elysium_map.no_atlas": "You need an atlas to open the map",
+	"message.elysium_map.no_atlas": "\u00a7f\uEF28",
 	"map.elysium_map.castle": "Fallen castle",
 	"map.elysium_map.village": "Walled village",
 	"map.elysium_map.hall": "Great hall",

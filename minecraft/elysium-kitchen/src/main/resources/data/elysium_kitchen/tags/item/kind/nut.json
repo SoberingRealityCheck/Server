@@ -1,0 +1,13 @@
+{
+  "values": [
+    {
+      "id": "elysium_forage:roasted_pinyon_nuts",
+      "required": false
+    },
+    {
+      "id": "elysium_forage:wild_grain",
+      "required": false
+    },
+    "minecraft:wheat_seeds"
+  ]
+}

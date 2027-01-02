@@ -1,0 +1,201 @@
+{
+  "minecraft:zz_kitchen/stew": [
+    [
+      "*"
+    ]
+  ],
+  "minecraft:zz_kitchen/skewer": [
+    [
+      "deer",
+      "elk",
+      "pronghorn",
+      "rabbit",
+      "goat",
+      "snake",
+      "lizard",
+      "duck",
+      "turkey",
+      "cow",
+      "pig",
+      "boar",
+      "chicken",
+      "sheep",
+      "trout",
+      "catfish",
+      "bass",
+      "salmon",
+      "cod"
+    ]
+  ],
+  "minecraft:zz_kitchen/flatbread": [
+    [
+      "*"
+    ]
+  ],
+  "minecraft:zz_kitchen/trail_cake": [
+    [
+      "Pinus",
+      "Quercus",
+      "Achnatherum",
+      "Leymus",
+      "Sporobolus",
+      "Avena",
+      "Panicum",
+      "Hesperostipa"
+    ]
+  ],
+  "minecraft:zz_kitchen/preserve": [
+    [
+      "Opuntia",
+      "Juniperus",
+      "Vaccinium",
+      "Rubus",
+      "Gaylussacia",
+      "Berberis"
+    ]
+  ],
+  "minecraft:zz_kitchen/tea": [
+    [
+      "Artemisia",
+      "Ephedra",
+      "Juniperus",
+      "Salvia",
+      "Monarda",
+      "Echinacea",
+      "Chamerion"
+    ]
+  ],
+  "minecraft:zz_kitchen/dish/jackrabbit_pottage": [
+    [
+      "rabbit"
+    ],
+    [
+      "Artemisia"
+    ],
+    [
+      "Achnatherum",
+      "Leymus",
+      "Sporobolus",
+      "Avena",
+      "Panicum",
+      "Hesperostipa"
+    ]
+  ],
+  "minecraft:zz_kitchen/dish/bighorn_hotpot": [
+    [
+      "goat"
+    ],
+    [
+      "Sphaeralcea",
+      "Yucca"
+    ],
+    [
+      "Artemisia"
+    ]
+  ],
+  "minecraft:zz_kitchen/dish/rattler_on_a_stick": [
+    [
+      "snake"
+    ],
+    [
+      "Opuntia"
+    ]
+  ],
+  "minecraft:zz_kitchen/dish/slickrock_skewer": [
+    [
+      "lizard"
+    ],
+    [
+      "Juniperus"
+    ]
+  ],
+  "minecraft:zz_kitchen/dish/boatmans_flatbread": [
+    [
+      "trout",
+      "catfish",
+      "bass",
+      "salmon",
+      "cod"
+    ],
+    [
+      "Pinus"
+    ],
+    [
+      "Artemisia"
+    ]
+  ],
+  "minecraft:zz_kitchen/dish/nopal_breakfast": [
+    [
+      "Opuntia"
+    ],
+    [
+      "duck",
+      "turkey",
+      "chicken"
+    ]
+  ],
+  "minecraft:zz_kitchen/dish/high_desert_tea": [
+    [
+      "Ephedra"
+    ],
+    [
+      "Juniperus"
+    ],
+    [
+      "Artemisia"
+    ]
+  ],
+  "minecraft:zz_kitchen/dish/hunters_stew": [
+    [
+      "cow",
+      "bison"
+    ]
+  ],
+  "minecraft:zz_kitchen/dish/fishermans_pot": [
+    [
+      "trout",
+      "catfish",
+      "bass",
+      "salmon",
+      "cod"
+    ]
+  ],
+  "minecraft:zz_kitchen/dish/poachers_skewer": [
+    [
+      "rabbit",
+      "fox"
+    ]
+  ],
+  "minecraft:zz_kitchen/dish/ploughmans_flatbread": [
+    [
+      "cow",
+      "goat",
+      "sheep"
+    ]
+  ],
+  "minecraft:zz_kitchen/dish/hikers_cake": [
+    [
+      "horse",
+      "donkey",
+      "mule"
+    ]
+  ],
+  "minecraft:zz_kitchen/dish/orchard_preserve": [
+    [
+      "bee",
+      "bear",
+      "black_bear",
+      "fox"
+    ]
+  ],
+  "minecraft:flour_from_wild_grain": [
+    [
+      "Achnatherum",
+      "Leymus",
+      "Sporobolus",
+      "Avena",
+      "Panicum",
+      "Hesperostipa"
+    ]
+  ]
+}

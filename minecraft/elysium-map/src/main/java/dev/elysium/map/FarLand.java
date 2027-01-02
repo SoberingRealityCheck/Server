@@ -13,6 +13,13 @@ public final class FarLand implements SketchPainter.Far {
 	/** Halvings of a square's 32 cells kept: the widest cell is 2048 blocks. */
 	private static final int LEVELS = 5;
 
+	/** Counted from the chunks themselves, as they come in. */
+	private final Buildings buildings = new Buildings();
+
+	@Override public Buildings buildings() {
+		return buildings;
+	}
+
 	private static final class Square {
 		final Vista vista;
 		final String[] names;

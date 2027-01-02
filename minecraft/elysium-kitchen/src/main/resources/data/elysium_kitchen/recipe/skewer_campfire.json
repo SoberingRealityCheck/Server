@@ -1,0 +1,10 @@
+{
+  "type": "elysium_kitchen:roast_campfire",
+  "category": "food",
+  "cookingtime": 300,
+  "experience": 0.35,
+  "ingredient": "elysium_kitchen:raw_skewer",
+  "result": {
+    "id": "elysium_kitchen:skewer"
+  }
+}

@@ -41,6 +41,7 @@ public final class ElysiumWalkers implements ModInitializer {
     public static Identifier id(String path) { return Identifier.fromNamespaceAndPath(ID, path); }
 
     @Override public void onInitialize() {
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(s -> Soft.rustle(s.getTickCount()));
         CONNECTOR = block("connector_block", ConnectorBlock::new);
         JOINT = block("leg_joint", LegJointBlock::new);
         CONTROLS = block("pilot_controls", PilotControlsBlock::new);
@@ -63,7 +64,7 @@ public final class ElysiumWalkers implements ModInitializer {
                 .sized(0.25F, 0.35F).clientTrackingRange(8).updateInterval(20).noSummon().build(seat));
         PayloadTypeRegistry.serverboundPlay().register(PilotPayload.TYPE, PilotPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(PilotPayload.TYPE, (payload, context) -> {
-            if (payload.remote()) RemoteItem.PRESSED.put(context.player(), payload);
+            if (payload.remote()) RemoteItem.press(context.player(), payload);
             else {
                 RemoteItem.PRESSED.remove(context.player());
                 if (context.player().getVehicle() instanceof PilotSeat chair) chair.keys = payload;

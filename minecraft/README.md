@@ -520,6 +520,11 @@ is an editor for them. `STAR_SEED` in `config.glsl` sets everyone's sky.
 
 `server-overrides/` works the same way but only the server gets it.
 
+**elysium-glyphs** (`client-overrides/global_packs/required_resources/`)
+Icons as characters of the game's font, so tooltips and messages of any mod of
+ours can show a picture instead of a sentence. Drawn and listed by
+`tools/glyphs.py`.
+
 **elysium-river-birds** (`client-overrides/global_packs/required_resources/`)
 replaces two of World Alive's bird files and the volume of Naturalist's duck.
 World Alive draws its birds on the player's side, about 50 at once

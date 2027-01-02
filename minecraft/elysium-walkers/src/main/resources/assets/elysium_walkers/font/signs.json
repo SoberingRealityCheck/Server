@@ -1,0 +1,13 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "elysium_walkers:font/signs.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": [
+        "12345cthlgwxb\u0000\u0000\u0000"
+      ]
+    }
+  ]
+}

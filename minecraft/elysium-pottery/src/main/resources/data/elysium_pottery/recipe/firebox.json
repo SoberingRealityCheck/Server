@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BBB",
+    "BCB",
+    "BBB"
+  ],
+  "key": {
+    "B": "minecraft:brick",
+    "C": "#minecraft:coals"
+  },
+  "result": {
+    "id": "elysium_pottery:firebox"
+  }
+}

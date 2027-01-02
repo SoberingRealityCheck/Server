@@ -117,8 +117,7 @@ public final class EndFall implements ModInitializer {
             player.resetFallDistance();
             // Slow falling drops about 10 blocks a second; 45 seconds covers the whole way down with room to spare.
             player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 45 * 20, 0, false, false, true));
-            player.sendSystemMessage(Component.literal(mapped ? "You fell to " + where
-                    : "Nothing is mapped under " + where + " yet. You drift back to spawn."));
+            if (!mapped) player.sendSystemMessage(Component.literal("Nothing is mapped under " + where + " yet. You drift back to spawn."));
             Atlas.LOG.info("End fall: {} over {} -> {} {} {}{}", player.getName().getString(), where, x,
                     ground + DROP_HEIGHT, z, mapped ? "" : " (unmapped, spawn)");
         }));

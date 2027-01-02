@@ -169,6 +169,8 @@ LANG = {
     f"key.{ID}.whistle": "Whistle for your mount, or pat it",
     f"{ID}.keys": "%s: faster    %s: slower, hold to stop    %s: pat",
     f"{ID}.bags_full": "Empty them to take them off",
+    f"{ID}.trust": "Trust: it answers sooner and frightens less. Ride it, and pat it now and then.",
+    f"{ID}.balk": "It will not go over. Let go and press %s again to insist",
     f"{ID}.no_answer": "Nothing answers",
     f"{ID}.cannot_come": "It cannot find a way to you",
     f"death.attack.{ID}.trample": "%1$s was trampled by %2$s",
@@ -209,7 +211,7 @@ def book(cover, band, clasp, emblem=()):
 
 W, F = (244, 244, 238), (206, 212, 220)
 PRAYERS = {     # name: figure, who is prayed to, what it may go on, slot, effects, recipe, book
-    "long_wind": ("pegasus", "Prayer of Pegasus", "Long Wind", "horseshoes", "feet", ["FCF", "SBS", "F F"],
+    "long_wind": ("pegasus", "Prayer of Pegasus", "Stamina", "horseshoes", "feet", ["FCF", "SBS", "F F"],
                   {"F": "minecraft:feather", "C": "minecraft:golden_carrot", "S": "minecraft:sugar"},
                   book(((52, 70, 104), (82, 106, 148), (112, 140, 184)), ((150, 152, 160), (208, 210, 216), (244, 244, 248)), (222, 178, 74),
                        {(11, 1): W, (12, 1): W, (13, 1): F, (10, 2): W, (11, 2): W, (12, 2): F, (13, 2): W, (10, 3): F, (11, 3): W, (12, 3): W, (11, 4): F})),
@@ -273,8 +275,10 @@ def ostler():
     good = lambda name, n=1: {"id": name if ":" in name else f"{ID}:{name}", "count": n}
     heart = lambda n: {"id": "minecraft:poisonous_potato", "count": n, "components": {"minecraft:item_model": "matcha:heart_container",
         "minecraft:item_name": {"translate": "item.kleispack.crystal_heart"}, "minecraft:rarity": "rare", "minecraft:enchantment_glint_override": True}}
+    # An obol must never buy more of a thing than the ostler, or anyone, pays an obol for: ../tools/trade_check.py looks for that. A Hero of
+    # the Village sells at up to 55% off, so six bales can become three.
     trades = [
-        [("buys_hay", good("minecraft:hay_block", 6), None, obol(1), 16, 5), ("hay", obol(1), None, good("minecraft:hay_block", 8), 999, 10), ("lead", obol(1), None, good("minecraft:lead", 2), 999, 10)],
+        [("buys_hay", good("minecraft:hay_block", 6), None, obol(1), 16, 5), ("hay", obol(1), None, good("minecraft:hay_block", 3), 999, 10), ("lead", obol(1), None, good("minecraft:lead", 2), 999, 10)],
         [("saddle", obol(3), None, good("minecraft:saddle"), 999, 30), ("saddlebags", obol(2), None, good("saddlebags"), 999, 30)],
         [("golden_carrot", obol(2), None, good("minecraft:golden_carrot", 3), 999, 30), ("iron_horseshoes", obol(4), None, good("iron_horseshoes"), 999, 30)],
         [(n, obol(8), heart(1), blessing(n, "matcha:ofuda"), 999, 60) for n in ("kinship", "long_wind")],
@@ -315,6 +319,27 @@ def shaped(name, pattern, key):
     put(DATA / ID / f"recipe/{name}.json", {"type": "minecraft:crafting_shaped", "category": "equipment", "key": key, "pattern": pattern, "result": {"id": f"{ID}:{name}"}})
 
 
+def pace_mark():
+    """A horseshoe seven wide, pale so that the game can tint it, with its own dark edge."""
+    rows = ["eWeeeWe", "WWe.eWW", "WWe.eWW", "WWe.eWW", "WWWeWWW", "eWWWWWe", ".eeeee."]
+    img = Image.new("RGBA", (7, 7))
+    for y, row in enumerate(rows):
+        for x, c in enumerate(row):
+            if c != ".": img.putpixel((x, y), (255, 255, 255, 255) if c == "W" else (40, 34, 30, 200))
+    to = ART / "textures/gui/sprites/hud/pace.png"
+    to.parent.mkdir(parents=True, exist_ok=True)
+    img.save(to)
+    # Trust: hearts with a pale edge, so that they show on a dark horse as well as on a light menu.
+    rows = [".ee...ee.", "eppeeeppe", "epwpppppe", "epppppppe", ".epppppe.", "..epppe..", "...epe...", "....e...."]
+    for name, fill in (("trust", {"e": (92, 24, 30, 255), "p": (226, 66, 74, 255), "w": (255, 190, 186, 255)}),
+                       ("trust_empty", {"e": (196, 176, 160, 230), "p": (48, 34, 34, 190), "w": (48, 34, 34, 190)})):
+        img = Image.new("RGBA", (9, 8))
+        for y, row in enumerate(rows):
+            for x, c in enumerate(row):
+                if c != ".": img.putpixel((x, y), fill[c])
+        img.save(to.with_name(name + ".png"))
+
+
 def tag(path, values, optional=()):
     put(DATA / path, {"values": list(values) + [{"id": o, "required": False} for o in optional]})
 
@@ -351,6 +376,7 @@ if __name__ == "__main__":
     outline("horseshoes", SHOE_SLOT); outline("saddlebags", BAG_SLOT)
     icons = [item("saddlebags", POUCHES, LEATHER, "Saddlebags"), item("iron_horseshoes", SHOE, IRON, "Iron Horseshoes"),
              item("adamant_horseshoes", SHOE, adamant(), "Adamant Horseshoes")]
+    pace_mark()
     data()
     icons += prayers()
     ostler()

@@ -1,0 +1,14 @@
+{
+  "values": [
+    {
+      "id": "elysium_forage:cooling_pulp",
+      "required": false
+    },
+    "minecraft:green_dye",
+    "minecraft:carrot",
+    "minecraft:beetroot",
+    "minecraft:dried_kelp",
+    "minecraft:breeze_rod",
+    "minecraft:golden_carrot"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "elysium_kitchen:snake_meat",
+      "required": false
+    },
+    {
+      "id": "elysium_kitchen:cooked_snake_meat",
+      "required": false
+    }
+  ]
+}
