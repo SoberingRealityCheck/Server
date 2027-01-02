@@ -150,6 +150,7 @@ public final class Guide {
                 SKIN_PAGES.put(e.getKey(), new Species(e.getKey(), str(s, "name"), str(s, "latin"), str(skinText, e.getKey()), str(s, "entity"), Set.of(), Set.of(), Set.of(), 0));
             }
             Locals.load();
+            Articles.load();
             for (Map.Entry<String, JsonElement> e : creatures.entrySet()) {
                 JsonObject s = e.getValue().getAsJsonObject();
                 GENERAL.put(e.getKey(), new Species(e.getKey(), str(s, "name"), str(s, "latin"), str(s, "text"), e.getKey(), Set.of(), Set.of(), Set.of(), 0));

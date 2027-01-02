@@ -3,6 +3,7 @@ package dev.elysium.guide.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.elysium.guide.Almanac;
 import dev.elysium.guide.ElysiumGuide;
+import dev.elysium.guide.Articles;
 import dev.elysium.guide.Guide;
 import dev.elysium.guide.Locals;
 import dev.elysium.guide.Progress;
@@ -59,7 +60,7 @@ final class GuideScreen extends Screen {
     private static int chapter;           // 0 = contents, WORKSHOP, RECORDS, or an ecoregion
     private static String species;
     private static boolean fromRecords;   // the open species was picked from the spread of all records
-    private static int scroll, listScroll, plantScroll, animalScroll;
+    private static int scroll, textScroll, listScroll, plantScroll, animalScroll;
     private static String find = "";
     private static boolean animals;       // which half of a chapter's list is shown
 
@@ -343,10 +344,20 @@ final class GuideScreen extends Screen {
         if (animals != s.animal()) listScroll = 0;
         animals = s.animal();            // so the way back leads to the list it is in
         species = s.id();
+        textScroll = 0;
         Unread.read(s.id());
     }
 
     private void spread(GuiGraphicsExtractor g, Progress p, Guide.Chapter c, int left, int right, int top, int mx, int my) {
+        List<Guide.Species> all = listed(p, c);
+        Guide.Species shown = all.stream().filter(s -> s.id().equals(species)).findFirst().orElse(null);
+        if (shown != null) {
+            page(g, p, shown, left, right, top, mx, my);
+            int at = all.indexOf(shown);
+            turns(at == 0 ? null : () -> open(all.get(at - 1)), at == all.size() - 1 ? null : () -> open(all.get(at + 1)));
+            back(g, Component.translatable(fromRecords ? "elysium_guide.records" : "elysium_guide.list"), left, mx, my, () -> { species = null; if (fromRecords) chapter = RECORDS; });
+            return;
+        }
         heading(g, c.title(), "", 0, 0, left, top);
         int y = top + 20;
         Component words = Component.literal(c.text());
@@ -358,15 +369,6 @@ final class GuideScreen extends Screen {
         }
         wrapped(g, words, left, y, INK, (bottom() - 2 - y) / 9);
 
-        List<Guide.Species> all = listed(p, c);
-        Guide.Species shown = all.stream().filter(s -> s.id().equals(species)).findFirst().orElse(null);
-        if (shown != null) {
-            page(g, p, shown, right, top, mx, my);
-            int at = all.indexOf(shown);
-            turns(at == 0 ? null : () -> open(all.get(at - 1)), at == all.size() - 1 ? null : () -> open(all.get(at + 1)));
-            back(g, Component.translatable(fromRecords ? "elysium_guide.records" : "elysium_guide.list"), right, mx, my, () -> { species = null; if (fromRecords) chapter = RECORDS; });
-            return;
-        }
         index(g, p, c, right, top, mx, my);
         List<Guide.Chapter> open = chapters(p);
         int at = open.stream().map(Guide.Chapter::eco).toList().indexOf(c.eco());
@@ -473,22 +475,52 @@ final class GuideScreen extends Screen {
 
     private static final int PRINT = 0xfffff4e0;      // the warmth of the paper, laid over a photograph
 
-    private void page(GuiGraphicsExtractor g, Progress p, Guide.Species s, int x, int y, int mx, int my) {
+    /** A species over both pages: on the left what the player has of it, on the right what is known of it. */
+    private void page(GuiGraphicsExtractor g, Progress p, Guide.Species s, int x, int right, int y, int mx, int my) {
         fitted(g, s.name(), x, y, text, INK);
         fitted(g, Component.literal(s.latin()).withStyle(ChatFormatting.ITALIC), x, y + 10, text, SOFT);
         Study study = Study.of(s);
-        var bio = Component.literal(study.bio(s.text(), p.parts(s.id())));
+        String article = Articles.of(s);
+        var notes = Component.literal(study.bio(s.text(), p.parts(s.id())));
         if (!study.hint().isEmpty())
-            bio.append(Component.literal(" " + study.hint()).withStyle(st -> st.withItalic(true).withColor(SOFT & 0xffffff)));
+            notes.append(Component.literal(" " + study.hint()).withStyle(st -> st.withItalic(true).withColor(SOFT & 0xffffff)));
+        boolean two = !article.isEmpty();
         // The words come first: the photograph takes what they leave, and only where that is too little are they set smaller.
-        int from = y + 25, room = bottom() - from - 10, most = Math.min(128, text - 40);
-        int size = Math.min(most, room - font.split(bio, text).size() * 9);
-        if (size < 64) size = Math.max(40, Math.min(most, room - (int) Math.ceil(font.split(bio, (int) (text / small())).size() * 9 * small())));
+        int from = y + 25, room = bottom() - from - 10, most = Math.min(two ? 144 : 160, text - 40), size = Math.min(most, room);
+        if (two) {
+            size = Math.min(most, room - font.split(notes, text).size() * 9);
+            if (size < 64) size = Math.max(40, Math.min(most, room - (int) Math.ceil(font.split(notes, (int) (text / small())).size() * 9 * small())));
+        }
         photo(g, s.id(), Photos.get(p.id(), s.id()), x + (text - size) / 2, from, size, size, 192, 192, s.id().hashCode());
         if (s.animal()) hints(g, p, s, x, from - 2, size + 8, mx, my);
         double[] year = Locals.year(s.id());
         if (year != null) Wheel.draw(g, year, Almanac.term(minecraft.level), x + 7, from + size - 7, 11);
-        wrapped(g, bio, x, from + size + 9, INK, Math.max(1, (bottom() + 2 - from - size - 9) / 9));
+        if (two) wrapped(g, notes, x, from + size + 9, INK, Math.max(1, (bottom() + 2 - from - size - 9) / 9));
+        article(g, two ? Component.literal(article.replace("\n", "\n\n")) : notes, right, y);
+    }
+
+    /** Paragraphs down a whole page: in the smaller size if they need it, with the lines set wider where there is room, and scrolled where there is none. */
+    private void article(GuiGraphicsExtractor g, Component words, int x, int y) {
+        int room = by + bh - 16 - y, step = 9;
+        List<FormattedCharSequence> lines = font.split(words, text);
+        float k = 1;
+        if (lines.size() * step > room) {
+            k = small();
+            lines = font.split(words, (int) (text / k));
+            if (lines.size() * step * k > room) {
+                room = bottom() - y;      // a page that scrolls ends above the corner arrow
+                lines = font.split(words, (int) ((text - 7) / k));
+            }
+            step = Math.max(9, Math.min(12, (int) (room / k / lines.size())));
+        }
+        int fit = (int) (room / (step * k));
+        textScroll = Math.max(0, Math.min(textScroll, lines.size() - fit));
+        bar(g, x + text - 1, y, room - 2, lines.size(), fit, textScroll, at -> textScroll = at);
+        g.pose().pushMatrix();
+        g.pose().translate(x, y);
+        g.pose().scale(k, k);
+        for (int i = 0; i < fit && i + textScroll < lines.size(); i++) g.text(font, lines.get(i + textScroll), 0, i * step, INK, false);
+        g.pose().popMatrix();
     }
 
     /** Small drawings beside the photograph: faint for a part of the bio still to be found out, dark for one already there. */
@@ -639,6 +671,7 @@ final class GuideScreen extends Screen {
     private void scrolled(int by, boolean leftPage) {
         if (chapter == WORKSHOP) workshop.scrolled(by);
         else if (chapter == 0) scroll += by;
+        else if (species != null) textScroll += by * 3;
         else if (chapter != RECORDS) listScroll += by * 2;
         else if (leftPage) plantScroll += by * 2;
         else animalScroll += by * 2;
