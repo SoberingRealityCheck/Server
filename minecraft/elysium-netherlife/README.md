@@ -7,7 +7,7 @@ while the jar is built and never committed; behavior is ours.
 |---|---|---|---|
 | Great roots | Lantern toad | eats mosquitoes, moths and the smallest magma cubes with its tongue | magma cream befriends it; then it keeps mosquitoes off you. A cube it eats comes back as a shroomlight |
 | | Glowsilk moth | goes to light: glowing blocks, lit bark, a light in a hand | a brush takes 1 or 2 glowstone dust, every 5 to 10 minutes |
-| | Dropbear | creeps along the roof till it is over you, growls for a second, drops | bits fall first; step aside and it lies stunned. Stamp on a root below and it twitches |
+| | Dropbear | creeps along the roof till it is over you, growls for a second, drops | bits fall first; step aside and it lies stunned. It leaves striders and their riders alone. Stamp on a root below and it twitches |
 | | Crimson mosquito | lands on you, takes four sips, makes off slowly | swat it while it is full and you get the blood back; over a root, the root drinks it |
 | | Rootling | a lump of root until somebody stops beside it | bone meal: it leads you to the nearest amber or shroomlight |
 | | Root guard | sleeps as a knot with a flower; wakes when root near it is cut or a rootling is hurt | lifts both fists long before they fall; sleeps again once it is calm |

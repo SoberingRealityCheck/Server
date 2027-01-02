@@ -206,6 +206,22 @@ public class Regions implements ModInitializer {
                     n -> { if (n == 5) { give(m[0], d[0], Items.LEAD); saw.put("left", d[0].getMainHandItem().getCount()); saw.put("from", m[0].position()); d[0].setYHeadRot(-90); } if (n == 12) { saw.put("tow", d[0].getVehicle() == m[0]); } if (n == 40) { saw.put("flew", m[0].position().distanceTo((Vec3) saw.get("from"))); d[0].stopRiding(); saw.put("back", d[0].getMainHandItem().getCount() + count(q(20), Items.LEAD)); } },
                     () -> "towed " + saw.get("tow") + ", went " + saw.get("flew") + ", leads " + saw.get("left") + " then " + saw.get("back"), () -> Boolean.TRUE.equals(saw.get("tow")) && (double) saw.get("flew") > 3 && (int) saw.get("left") == 15 && (int) saw.get("back") == 16);
         }
+        {
+            // a strider with its rider comes into the path of a serpent already in the air
+            Foe[] m = new Foe[1]; Dummy[] d = new Dummy[2]; Mob[] s = new Mob[1];
+            pen("serpent in the air spares a strider and its rider", q -> { fill(-26, 93, q.z - 26, 26, 99, q.z + 26, Blocks.STONE.defaultBlockState()); fill(-25, 94, q.z - 25, 25, 99, q.z + 25, Blocks.LAVA.defaultBlockState()); fill(0, 94, q.z, 0, 99, q.z, Blocks.STONE.defaultBlockState());
+                        m[0] = put("serpent", 12, 97, q.z); d[0] = player(0.5, q.z); d[1] = player(20, q.z + 20); d[1].setGameMode(GameType.CREATIVE); },
+                    n -> { if (s[0] == null && m[0].doing() == 2) { s[0] = EntityTypes.STRIDER.create(level, EntitySpawnReason.COMMAND); s[0].snapTo(0.5, 100, q(21) + 0.5, 0, 0); s[0].setNoAi(true); level.addFreshEntity(s[0]); d[1].setGameMode(GameType.SURVIVAL); saw.put("rides", d[1].startRiding(s[0], true, true)); saw.put("air", n); d[0].discard(); }
+                        if (s[0] != null) saw.merge("close", (double) m[0].distanceTo(s[0]), (x, y) -> Math.min((double) x, (double) y)); },
+                    () -> "rides " + saw.get("rides") + ", passed within " + saw.get("close") + ", rider " + d[1].least + ", strider " + s[0].getHealth() + " of " + s[0].getMaxHealth(), () -> Boolean.TRUE.equals(saw.get("rides")) && (double) saw.get("close") < 2 && d[1].least == 20 && s[0].getHealth() == s[0].getMaxHealth());
+        }
+        {
+            DropBear[] m = new DropBear[1]; Dummy[] d = new Dummy[1]; Mob[] s = new Mob[1];
+            pen("dropbear leaves a strider's rider be, then falls on one who got off", q -> { fill(-14, 112, q.z - 14, 14, 112, q.z + 14, Blocks.NETHERRACK.defaultBlockState()); m[0] = new DropBear(Netherlife.DROPBEAR, level); m[0].snapTo(3, 112 - 1.31, q.z + 0.5, 0, 0); m[0].setPersistenceRequired(); level.addFreshEntity(m[0]); m[0].finalizeSpawn(level, level.getCurrentDifficultyAt(m[0].blockPosition()), EntitySpawnReason.COMMAND, null);
+                        s[0] = EntityTypes.STRIDER.create(level, EntitySpawnReason.COMMAND); s[0].snapTo(0.5, 100, q.z + 0.5, 0, 0); s[0].setNoAi(true); level.addFreshEntity(s[0]); d[0] = player(0.5, q.z); d[0].startRiding(s[0], true, true); },
+                    n -> { if (n == 500) { saw.put("up", m[0].doing() == DropBear.HANG); saw.put("rider", d[0].least); d[0].stopRiding(); d[0].setPos(1.5, 100, q(22) + 0.5); } },
+                    () -> "still up " + saw.get("up") + ", rider " + saw.get("rider") + ", on foot " + d[0].least + ", strider " + s[0].getHealth() + " of " + s[0].getMaxHealth(), () -> Boolean.TRUE.equals(saw.get("up")) && (float) saw.get("rider") == 20 && d[0].least < 20 && s[0].getHealth() == s[0].getMaxHealth());
+        }
     }
     protected int end() { return END; }
     protected static int q(int pen) { return pen * 64; }
