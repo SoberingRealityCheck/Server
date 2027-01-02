@@ -1,0 +1,31 @@
+place: Sierra Madre Occidental
+cast: {dust: "#b0846e", strength: 0.28, dark: 0.10, saturation: 0.93}   # pink and tan volcanic tuff
+stray: It has climbed into the high pines, and pink dust from the old ash cliffs has tinged its coat.
+drawn: Here it lives in the pines and oaks on the mesas, and drops into the deep barrancas when it turns cold.
+animals:
+  thick_billed_parrot: {weight: 1, text: "Flocks shriek over the mesas, prying seeds from pine cones, and nest in old woodpecker holes in tall dead trees."}
+  mexican_wolf: {weight: 1, text: "Smaller than its northern kin, it travels the pine ridges in family packs after deer and javelina."}
+  black_bear: {weight: 5, text: "It climbs oaks and breaks limbs to get at acorns, then sleeps off the cool months in a tuff cave."}
+  cinnamon_bear: {weight: 5, latin: "Ursus americanus", text: "A rusty brown black bear that raids manzanita and juniper berries along the canyon rims."}
+  coues_deer: {weight: 6, text: "It flags a broad white tail as it bounds off through oak scrub on the barranca slopes."}
+  mule_deer: {weight: 4, text: "It keeps to the drier, more open country along the eastern foot of the range."}
+  goulds_turkey: {weight: 1, text: "Taller than other wild turkeys, with white tail tips, it walks the pine meadows and roosts above streams."}
+  raccoon: {weight: 1, text: "It fishes the clear pools in the canyon bottoms, where the air is warm enough for figs."}
+  white_throated_swift: {weight: 1, text: "Flocks race along the tuff cliffs and pour into vertical cracks as the light goes."}
+  band_tailed_pigeon: {weight: 1, text: "Large flocks wander the range following the acorn crop from one canyon to the next."}
+  mexican_spotted_owl: {weight: 1, text: "It roosts in cool side canyons under layered cliffs and hunts woodrats on the slopes above."}
+  flammulated_owl: {weight: 1, text: "A very small dark eyed owl that hoots low from the tall pines and catches moths among the needles."}
+  yellow_eyed_junco: {weight: 2, text: "Bright orange eyes and a rusty back. It shuffles slowly through fallen needles under the pines."}
+  common_raven: {weight: 1, text: "It tumbles in the updrafts that rise out of the barrancas and barks from the rim rock."}
+  mexican_duck: {weight: 1, text: "Brown pairs sit on highland lakes and slow meadow streams among the pines the year round."}
+  apache_spiketail: {weight: 1, text: "Black with yellow rings, it cruises low and straight up the small shaded streams of the mountains."}
+  convergent_lady_beetle: {weight: 1, text: "Masses of them settle on high ridges and wait out the dry season among the grass bases."}
+  neotropical_otter: {weight: 1, text: "Deep in the barrancas it dives for fish in green pools walled in by rock."}
+  arizona_walkingstick: {weight: 1, text: "It sways like a twig in a breeze on oak brush and grass along the rims."}
+  acorn_weevil: {weight: 1, text: "The many oaks of this range give it no shortage of acorns to bore for its eggs."}
+  allens_bat: {weight: 1, text: "Two flaps on its forehead set off its long ears. It hunts among pines near cliffs where it roosts."}
+  arizona_sister: {weight: 1, text: "It glides down oak lined canyons, orange wingtips flashing, and stops to sip at wet sand."}
+  two_tailed_swallowtail: {weight: 1, text: "Large yellow wings drift over canyon streams, where males gather on damp banks to drink."}
+  mexican_golden_trout: {weight: 1, text: "Golden yellow with dark oval marks, it lives in cold headwaters cut deep into the sierra."}
+  mexican_stoneroller: {weight: 1, text: "It scrapes algae from rocks with a hard lower lip in the riffles of mountain rivers."}
+  twin_spotted_rattlesnake: {weight: 1, text: "A small grey snake of high rock slides, with a rattle so faint it sounds like an insect."}

@@ -39,6 +39,12 @@ SLOT = """
 ................
 """
 
+# the hood button: an arrow the way the hood will go
+# undyed first, then one for each dye, as in Pattern.java
+WEAVES = ["undyed", "white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray", "light_gray", "cyan", "purple", "blue",
+          "brown", "green", "red", "black"]
+HOOD = {"raise": ["..o..", ".o.o.", "o...o"], "lower": ["o...o", ".o.o.", "..o.."]}
+
 
 def write(path, data):
     path = RES / path
@@ -57,10 +63,19 @@ def main():
         item = f"{ID}:{p}"
         lang[f"item.{ID}.{p}"] = d["name"]
         lang[f"item.{ID}.{p}.lore"] = d["lore"]
-        write(f"assets/{ID}/items/{p}.json", {"model": {"type": "minecraft:model", "model": f"{ID}:item/{p}",
-              "tints": [{"type": "minecraft:dye", "default": d["undyed"] - (1 << 24)}]}})
-        write(f"assets/{ID}/models/item/{p}.json", {"parent": "minecraft:item/generated",
-              "textures": {"layer0": f"{ID}:item/{p}", "layer1": f"{ID}:item/{p}_overlay"}})
+        looks = [p, f"{p}_down"] if p == "cloak" else [p]
+        models = []
+        for look in looks:
+            cases = []
+            for weave in WEAVES:
+                write(f"assets/{ID}/models/item/{look}_{weave}.json", {"parent": "minecraft:item/generated",
+                      "textures": {"layer0": f"{ID}:item/{look}", "layer1": f"{ID}:item/{look}_{weave}"}})
+                cases.append({"when": weave, "model": {"type": "minecraft:model", "model": f"{ID}:item/{look}_{weave}",
+                              "tints": [{"type": f"{ID}:cloth"}]}})
+            models.append({"type": "minecraft:select", "property": f"{ID}:weave", "cases": cases[1:], "fallback": cases[0]["model"]})
+        write(f"assets/{ID}/items/{p}.json", {"model": models[0] if len(models) == 1 else {
+              "type": "minecraft:condition", "property": "minecraft:has_component", "component": f"{ID}:hood_down",
+              "on_true": models[1], "on_false": models[0]}})
         used = sorted(set("".join(d["rows"])) - {" "})
         only = {"fabric:load_conditions": [{"condition": "fabric:all_mods_loaded", "values": [d["mod"]]}]} if "mod" in d else {}
         write(f"data/{ID}/recipe/{p}.json", only | {"type": "minecraft:crafting_shaped", "category": "equipment",
@@ -75,20 +90,36 @@ def main():
                     "has_the_recipe": {"trigger": "minecraft:recipe_unlocked", "conditions": {"recipe": f"{ID}:{recipe}"}}},
                 "requirements": [["has_the_recipe", "has_it"]],
                 "rewards": {"recipes": [f"{ID}:{recipe}"]}})
+    lang[f"gui.{ID}.hood_lower"] = "Lower hood"
+    lang[f"gui.{ID}.hood_raise"] = "Raise hood"
     write(f"assets/{ID}/lang/en_us.json", lang)
     tag(ID, "back", ours + ["minecraft:elytra", {"id": "reliable_gliders:glider", "required": False}])
     tag(ID, "cloak_leather", ["minecraft:leather", "minecraft:rabbit_hide"])
-    tag("minecraft", "cauldron_can_remove_dye", ours)
+    # the glider mod has a recipe to dye it but none to wash it
+    tag("minecraft", "cauldron_can_remove_dye", ours + [{"id": "reliable_gliders:glider", "required": False}])
     tag("minecraft", "freeze_immune_wearables", [f"{ID}:serape"])
 
+    # only its outline, like the shield's beside it, and see-through black, so that it suits light and dark inventories
     icon = Image.new("RGBA", (16, 16))
-    for y, row in enumerate(SLOT.split()):
+    rows = SLOT.split()
+    for y, row in enumerate(rows):
         for x, dot in enumerate(row):
-            if dot == "b":
-                icon.putpixel((x, y), (0x55, 0x55, 0x55, 255))
+            if dot == "b" and any(rows[y + j][x + i] != "b" for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                icon.putpixel((x, y), (0, 0, 0, 140))
     out = RES / f"assets/{ID}/textures/gui/sprites/container/slot/back.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     icon.save(out)
+
+    for name, art in HOOD.items():
+        for lit in (False, True):
+            # a thin arrow and its faint shadow, so that it reads on light and dark cloth
+            b = Image.new("RGBA", (8, 8))
+            for down, colour in ((1, (0, 0, 0, 200 if lit else 120)), (0, (255, 255, 255, 255 if lit else 165))):
+                for y, row in enumerate(art):
+                    for x, dot in enumerate(row):
+                        if dot == "o":
+                            b.putpixel((x + 3, y + down), colour)
+            b.save(RES / f"assets/{ID}/textures/gui/sprites/hood_{name}{'_lit' if lit else ''}.png")
 
 
 if __name__ == "__main__":

@@ -27,7 +27,9 @@ Quick loop: `-Dchunks3test.watch=FILE` keeps the test game open after its shots;
 Runs on an Apple M4 Pro without shaders (about 190 fps at 2560x1440). Left out: most hooks into other mods.
 
 Sable and Create Aeronautics (airships) work in cubic levels (`compat/SableCompat`, `mixin/compat/Sable*` and
-`Simulated*`). While Sable is installed a cubic level reports Y -64 to 319, the room its ship plots need. Air pressure
+`Simulated*`). While Sable is installed a cubic level reports Y -64 to 319, the room its ship plots need. Create asks the level
+for that range before it takes a block up, so `compat/CreateAssemblyMixin` answers with the cubes' own: without it no train,
+piston or bearing could be assembled above 319. Air pressure
 falls by the real atmosphere's scale height, 8.4 km (`dimension_physics` data).
 
 ## Changing the generator or the map under a world
@@ -48,6 +50,10 @@ Before a release that changes the generator, plants, structures or the map, run 
 the live save, once with the live build and once with the new one (`--before`). It takes about eight minutes a run and says what
 would come out differently inside visited land (which stays as saved) and up to 192 blocks beside it. "Not kept as noted" must be 0,
 "tops not in the save" near 0. In a cloud thread, `cloudflare/earth/nearby.py` stands in for the tile service.
+
+The audit looks only at saved cubes. The rock further down is made again at each visit, so a change to ores, caves or rock also needs
+`experiments/earth/tools/deep.py`: `run` with the live build's `chunks3.jar` (`--engine`) and with the new one, then `compare`. Under
+visited land no block may differ.
 
 When trees change their wood, those cut by the edge of visited land would come out in two woods. `retree.py` in the same folder
 gives the trees of visited land the new wood too, block for block, on a stopped world's files: run `audit.py --changes` on one copy of

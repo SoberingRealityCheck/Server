@@ -1,0 +1,22 @@
+place: Bahama Pinelands
+cast: {dust: "#b3a68a", strength: 0.28, dark: -0.1, saturation: 0.9}
+stray: "It has found its way onto the bare pitted limestone and steps with care around the holes."
+drawn: "Here it lives under open Caribbean pine, among palmetto and poisonwood on flat white rock."
+animals:
+  cuban_amazon: {weight: 1, text: "On Abaco these parrots nest underground, in cavities in the limestone where pine fires pass over their heads.", latin: "Amazona leucocephala bahamensis"}
+  olive_capped_warbler: {weight: 2, text: "Its buzzy song comes from the crowns of Caribbean pine on the northern islands, where it picks insects from the cones."}
+  bahama_mockingbird: {weight: 1, text: "Bigger and browner than a common mocker, streaked on the flanks, it sings from the thicket under the pines."}
+  western_spindalis: {weight: 1, text: "The black and white striped head and burnt orange breast of the male stand out on a poisonwood in fruit."}
+  bahama_swallow: {weight: 2, text: "Deeply forked tail and white belly, it nests in old woodpecker holes in pine snags and nowhere outside these islands."}
+  bahama_woodstar: {weight: 1, text: "A tiny hummingbird with a purple throat that buzzes between the flowers of the palmetto glades."}
+  andros_iguana: {weight: 1, text: "Heavy and dark with an orange-tinged crest, it lays its eggs in termite mounds among the Andros pines."}
+  northern_curly_tailed_lizard: {weight: 3, text: "It rules the rocky clearings, curling its tail as it runs, and will eat a smaller anole."}
+  brown_anole: {weight: 2, text: "Sprigs of palmetto and fallen fronds are its lookouts, and it bobs there with its throat spread."}
+  abaco_boa: {weight: 1, text: "It threads the solution holes of the pine rock by night, following the lizards that sleep there."}
+  white_crowned_pigeon: {weight: 1, text: "Flocks come off the keys to strip the poisonwood berries and carry the seeds back across the water."}
+  zenaida_dove: {weight: 1, text: "It feeds where fire has cleared the ground and drinks from the banana holes after rain."}
+  buffy_flower_bat: {weight: 1, text: "A limestone cave shelters the colony by day. At night they visit flowers and fruit through the coppice."}
+  bahamian_mosquitofish: {weight: 1, text: "Flooded sinkholes and blue holes in the limestone keep it alive far from any river."}
+  gulf_fritillary: {weight: 1, text: "It skims the palmetto tops in bright sun, searching for wild passion vine to lay on."}
+  blue_green_citrus_weevil: {weight: 1, text: "Slow and dusted with blue scales, it clings to shrub leaves along the old logging tracks."}
+  spotless_lady_beetle: {weight: 1, text: "It roams the young pine growth after a fire and cleans off scale and aphids."}

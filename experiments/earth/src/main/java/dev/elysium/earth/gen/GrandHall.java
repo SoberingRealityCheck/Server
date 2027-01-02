@@ -100,6 +100,18 @@ final class GrandHall extends Ruin {
 
     private static double arch(double off, double half, double rise) { return off >= half ? -1e9 : rise * Math.pow(1 - off / half, 0.55); }
 
+    /** Under the turf of the nave: what a feast or a last night left on the floor. */
+    @Override protected java.util.List<Buried> buried() {
+        RandomSource r = RandomSource.create(seed ^ 0x46494E44L);
+        java.util.List<Buried> all = new java.util.ArrayList<>();
+        for (int want = 2 + r.nextInt(2), tries = 0; all.size() < want && tries < 30; tries++) {
+            int u = r.nextInt(2 * length - 12) - length + 4, w = r.nextInt(2 * nave - 3) - nave + 2;
+            int[] p = place(u, 0, w);
+            if (rubble(p[0], p[2], u, w) < 0.5 && all.stream().noneMatch(b -> Math.hypot(b.x() - p[0], b.z() - p[2]) < 6)) all.add(find(p[0], p[2], "castle/" + fate() + "/hall"));
+        }
+        return all;
+    }
+
     @Override protected Masonry build() {
         RandomSource r = RandomSource.create(seed ^ 0x4E415645L);
         Masonry pile = new Masonry(base);
@@ -217,7 +229,7 @@ final class GrandHall extends Ruin {
         }
         pile.put(cx, base + 3, cz, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, false));
         double a = r.nextDouble() * 2 * Math.PI;
-        chest(pile, r, cx + (int) Math.round(4.6 * Math.cos(a)), base + 2, cz + (int) Math.round(4.6 * Math.sin(a)), r.nextInt(3) == 0 ? "hoard" : "shrine");
+        chest(pile, r, cx + (int) Math.round(4.6 * Math.cos(a)), base + 2, cz + (int) Math.round(4.6 * Math.sin(a)), r.nextInt(3) == 0 ? hoard(gloom > 0.6) : "shrine");
         if (gloom > 0.6) dead(pile, r, x, base + 1, z, "skeleton");
     }
 }

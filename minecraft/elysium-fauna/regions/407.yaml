@@ -1,0 +1,23 @@
+place: North Slope
+cast: {dust: "#8c8a72", strength: 0.30, dark: -0.06, saturation: 0.82}   # pale peat and river gravel
+stray: "It has come down to the Arctic shore, and pale gravel dust and sea haze have faded its coat."
+drawn: "Here they nest on the ground among the sedge and polygon ponds, and drift along the beaches of the frozen sea."
+animals:
+  barren_ground_caribou: {weight: 1, text: "Cows crowd onto the coastal plain to calve, then stand on sea beaches and gravel bars to escape the mosquitoes."}
+  muskox: {weight: 1, text: "A small herd stands shoulder to shoulder on a windswept river delta, where the snow is too thin to bury the sedge."}
+  arctic_fox: {weight: 1, text: "It trails polar bears onto the sea ice in winter and raids goose nests on the coast in June."}
+  polar_bear: {weight: 1, text: "Females dig snow dens in drifted river bluffs near the shore. Others prowl the beaches waiting for the ice to return."}
+  arctic_hare: {weight: 1, text: "A rare large hare toward the eastern end of the coast, resting against a frost heaved mound with its ears laid flat."}
+  rocky_grey_wolf: {weight: 1, text: "A few pale wolves come down the rivers from the mountains, following the caribou out to the calving grounds."}
+  grizzly_bear: {weight: 1, text: "Smaller and blonder than southern bears, it digs ground squirrels out of the sandy bluffs along the rivers."}
+  woolly_mammoth: {weight: 1, text: "Seen from far off across the flat polygons, it walks the gravel bars and sweeps snow from the grass with its curved tusks."}
+  lapland_longspur: {weight: 1, text: "The commonest voice over the wet tundra, a jingling song delivered while parachuting down onto a tussock."}
+  snow_bunting: {weight: 1, text: "It nests in driftwood piles, old fuel drums and cracks in abandoned buildings along the shore."}
+  common_raven: {weight: 1, text: "Through the winter dark it stays on around ruined settlements and drilling pads, one of very few birds that do."}
+  long_tailed_duck: {weight: 1, text: "Flocks yodel from the leads in the sea ice, and pairs move to tundra ponds as the shores thaw."}
+  king_eider: {weight: 1, text: "Drakes with orange bill shields stream past the coast in spring, and hens nest beside grassy pools inland."}
+  broad_whitefish: {weight: 1, text: "It fattens in the shallow coastal lagoons and moves up the big slow rivers to winter under thick ice."}
+  least_cisco: {weight: 1, text: "Silvery schools drift between the brackish bays and the delta lakes, food for loons and seals."}
+  ninespine_stickleback: {weight: 1, text: "The polygon ponds that freeze nearly to the bottom still hold it in the deeper troughs."}
+  chum_salmon: {weight: 1, text: "Only a scattering reach these cold rivers from the sea, spawning where springs keep the gravel from freezing."}
+  dolly_varden: {weight: 1, text: "Sea run char feed along the coast for a few weeks, then winter in the spring fed reaches of mountain rivers."}

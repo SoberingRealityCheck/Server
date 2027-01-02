@@ -1,0 +1,45 @@
+place: Tallgrass Prairie
+cast: {dust: "#a89264", strength: 0.30, dark: 0.02, saturation: 0.92}   # buff loess blown from the river bluffs
+stray: It has come in off the grass sea from somewhere else, and the loess dust has settled all through its coat.
+drawn: Here it nests down among the bluestem roots, and moves to the bur oaks and willows when fire or snow takes the grass.
+animals:
+  red_fox: {weight: 1, text: "It hunts voles along the crests of the loess bluffs, leaping high over the big bluestem to come down on a sound it cannot see."}
+  plains_leopard_frog: {weight: 3, text: "It breeds in sloughs and old stock ponds below the bluffs, and gives a dry chuckling call on warm spring nights."}
+  blanchards_cricket_frog: {weight: 2, text: "Hardly longer than a thumbnail, it sits on muddy creek edges and clicks like two pebbles knocked together."}
+  virginia_whitetail: {weight: 7, text: "It beds in the tall grass of a draw, where only the ears show, and drifts out to the prairie at dusk."}
+  northern_whitetail: {weight: 3, text: "Larger and greyer in its winter coat, it yards in the willow thickets along the big river when the drifts get deep."}
+  mallard_duck: {weight: 1, text: "It nests in the dry grass well back from any slough, then walks its new ducklings through the bluestem to water."}
+  eastern_turkey: {weight: 1, text: "It roosts in bur oaks along the draws and spreads over the prairie by day after grasshoppers and fallen acorns."}
+  eastern_cottontail: {weight: 8, text: "It keeps to plum thickets and grown-over fence rows, and freezes until a hawk shadow has passed over the grass."}
+  jackrabbit: {weight: 2, text: "Near the northeast edge of its range, it holds to the driest ridges, where the grass is short enough to see over."}
+  dickcissel: {weight: 3, text: "It clings to a swaying compass plant and repeats its own name all through the heat of a summer afternoon."}
+  northern_cardinal: {weight: 1, text: "It stays through the winter in the dogwood and plum brush of the ravines, and whistles there before the snow has gone."}
+  barn_swallow: {weight: 2, text: "It skims the bluestem heads for flies and plasters a cup of loess mud inside any barn or culvert still standing."}
+  purple_martin: {weight: 1, text: "Out here it nests in hollow gourds and old boxes that people once put up, and gathers in noisy flocks before leaving."}
+  mourning_dove: {weight: 1, text: "It picks foxtail and other seeds from bare washouts in the loess, and lays two eggs on a very thin platform."}
+  eastern_screech_owl: {weight: 1, text: "It sits in a cottonwood hollow by the creek, grey or rufous, and gives a falling whinny after dark."}
+  great_horned_owl: {weight: 1, text: "It takes over an old hawk nest in a lone cottonwood and is sitting on eggs while snow still covers the prairie."}
+  american_crow: {weight: 1, text: "It walks the black ground behind a grass fire, picking up roasted insects, and calls its family in to share."}
+  great_blue_heron: {weight: 1, text: "It stands motionless in a prairie slough waiting for frogs, and nests in crowded colonies high in river cottonwoods."}
+  black_tern: {weight: 1, text: "It dips over the cattail marshes to snatch dragonflies and builds its nest on a floating mat of dead stems."}
+  blue_winged_teal: {weight: 1, text: "It feeds in water only a few inches deep, and is among the first ducks to leave the prairie sloughs in autumn."}
+  raccoon: {weight: 1, text: "It dens in hollow cottonwoods by the river and works the slough edges at night for frogs, mussels and duck eggs."}
+  river_otter: {weight: 1, text: "It follows the muddy creeks far from the big rivers and slides down steep clay banks into the water."}
+  big_brown_bat: {weight: 1, text: "It crunches beetles over the creek bottoms and can pass the winter in the attic of an empty farmhouse."}
+  halloween_pennant: {weight: 2, text: "It perches at the very tip of a grass stem above a pond, banded orange wings tilted like a weathervane."}
+  common_green_darner: {weight: 2, text: "It arrives from the south in spring, lays eggs in the sloughs, and its young fly back down the river in autumn."}
+  monarch: {weight: 2, text: "Caterpillars eat the milkweed that stands among the bluestem, and late in summer the butterflies gather in the oaks to roost."}
+  regal_fritillary_butterfly: {weight: 1, text: "A large orange butterfly with dark hind wings, found only where old unplowed prairie still grows the violets its caterpillars need."}
+  big_dipper_firefly: {weight: 1, text: "The male dips and rises as he flashes, drawing a yellow hook of light over the grass in the draws."}
+  parenthesis_lady_beetle: {weight: 1, text: "Two curved black marks at the tip of its back give its name. It hunts aphids on prairie clover and goldenrod."}
+  woodlouse: {weight: 1, text: "It gathers under fallen cottonwood limbs on the river bottom, where the soil stays damp through a dry August."}
+  whitelip_snail: {weight: 1, text: "It grazes in the leaf litter of the oak ravines and pulls into its pale rimmed shell when the loess dries out."}
+  smooth_green_snake: {weight: 1, text: "Bright as a new grass blade, it hunts crickets and spiders through the prairie and seems to vanish when it stops moving."}
+  reddish_brown_stag_beetle: {weight: 1, text: "Its grubs feed in rotting oak stumps in the ravines, and the glossy adults fly to light on June nights."}
+  northern_walkingstick: {weight: 1, text: "It feeds on oak and hazel leaves at the prairie edge and sways with the wind like one more twig."}
+  head_clipping_weevil: {weight: 1, text: "It chews a ring of holes beneath a wild sunflower head until the flower tips over, then lays eggs inside."}
+  channel_catfish: {weight: 1, text: "It lies under drift logs in the brown current and feels along the bottom at night with its whiskers."}
+  flathead_catfish_large: {weight: 1, text: "A wide, flat head and a jutting lower jaw mark this hunter, which waits in a root snag for live fish."}
+  largemouth_bass: {weight: 1, text: "It lurks at the weedy edge of an oxbow lake, left behind when the river cut itself a straighter course."}
+  common_carp: {weight: 1, text: "Brought from Europe long ago, it roots in the slough mud until the water turns as brown as the loess."}
+  topeka_shiner: {weight: 1, text: "A small silver fish with orange fins that survives in a few clear prairie creeks and the quiet pools beside them."}

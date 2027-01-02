@@ -1,0 +1,238 @@
+alaska_blackfish: {entity: 'sealife:pickerel', name: Alaska blackfish, latin: Dallia pectoralis, ramp: ['#191c14', '#363a27', '#6a5f3e', '#9d8f66']}
+amargosa_pupfish: {entity: 'sealife:pupfish', name: Amargosa pupfish, short: pupfish, latin: Cyprinodon nevadensis, ramp: ['#2e4260', '#4f74a0', '#8a9aa4', '#c6c6b4']}
+american_brook_lamprey: {entity: 'sealife:lamprey', name: American brook lamprey, short: brook lamprey, latin: Lethenteron appendix, ramp: ['#2c2a22', '#585240', '#8a8266', '#c6bea4']}
+american_shad: {entity: 'minecraft:salmon', name: American shad, latin: Alosa sapidissima, ramp: ['#2c4250', '#5e7a86', '#a8b4b4', '#e0e2dc']}
+arctic_grayling: {entity: 'sealife:trout', name: Arctic grayling, short: grayling, latin: Thymallus arcticus, ramp: ['#35343f', '#6a6c7a', '#9a94a0', '#d4d2cc']}
+arctic_lamprey: {entity: 'sealife:lamprey', name: Arctic lamprey, latin: Lethenteron camtschaticum, ramp: ['#23261f', '#45463a', '#746f59', '#b0a88e']}
+arroyo_chub: {entity: 'sealife:chub', name: arroyo chub, latin: Gila orcuttii, ramp: ['#414530', '#747650', '#a8a680', '#d6d2ba']}
+atlantic_salmon: {entity: 'minecraft:salmon', name: Atlantic salmon, latin: Salmo salar, ramp: ['#2c3c46', '#5c6e78', '#a2a8a6', '#dcdcd4']}
+banded_killifish: {entity: 'sealife:minnow', name: banded killifish, latin: Fundulus diaphanus, ramp: ['#3c4230', '#787a58', '#a8a882', '#dcd8b4']}
+bigmouth_buffalo: {entity: 'sealife:carp', name: bigmouth buffalo, latin: Ictiobus cyprinellus, ramp: ['#343428', '#5e5a40', '#8a8058', '#bcb490']}
+black_bullhead: {entity: 'sealife:catfish', name: black bullhead, latin: Ameiurus melas, ramp: ['#1f211a', '#3e4030', '#b0a478']}
+black_bullhead_catfish: {entity: 'naturalist:catfish', name: black bullhead, latin: Ameiurus melas, short: bullhead, ramp: ['#1b1c17', '#39392b', '#6d6538', '#bfb07a']}
+blackbanded_sunfish: {entity: 'sealife:perch', name: blackbanded sunfish, latin: Enneacanthus chaetodon, ramp: ['#1e1e18', '#55503a', '#9c927a', '#d8d0b8']}
+blacknose_dace: {entity: 'sealife:minnow', name: eastern blacknose dace, short: blacknose dace, latin: Rhinichthys atratulus, ramp: ['#3a2e1c', '#6a5232', '#2c241c', '#d8ccb0']}
+blacktail_shiner: {entity: 'sealife:minnow', name: blacktail shiner, latin: Cyprinella venusta, ramp: ['#4d5846', '#a3aa9c', '#e0e1d6']}
+bluegill: {entity: 'sealife:perch', name: bluegill, latin: Lepomis macrochirus, ramp: ['#242c30', '#47565a', '#8a7c52', '#c99a5a']}
+bluehead_chub: {entity: 'sealife:chub', name: bluehead chub, latin: Nocomis leptocephalus, ramp: ['#32404c', '#5e6058', '#a07c58', '#d8c0a0']}
+bonneville_cutthroat: {entity: 'sealife:trout', name: Bonneville cutthroat trout, short: cutthroat trout, latin: Oncorhynchus virginalis utah, ramp: ['#44472c', '#7f7c4e', '#a8784e', '#d6c49c']}
+bowfin: {entity: 'sealife:bowfin', name: bowfin, latin: Amia calva, ramp: ['#242c1c', '#4a542c', '#7c7c48', '#bcb886']}
+brassy_minnow: {entity: 'sealife:minnow', name: brassy minnow, latin: Hybognathus hankinsoni, ramp: ['#3f3a1e', '#7a6a33', '#a9924e', '#d6ca9a']}
+bridgelip_sucker: {entity: 'sealife:carp', name: bridgelip sucker, latin: Pantosteus columbianus, ramp: ['#2b2a20', '#524c36', '#8a6446', '#c8ba98']}
+brook_lamprey: {entity: 'sealife:lamprey', name: western brook lamprey, short: brook lamprey, latin: Lampetra richardsoni, ramp: ['#3a3422', '#66593a', '#8c7c54', '#bfb086']}
+brook_trout: {entity: 'sealife:trout', name: brook trout, latin: Salvelinus fontinalis, ramp: ['#283322', '#4e5632', '#a8603a', '#d8a478']}
+brown_bullhead: {entity: 'sealife:catfish', name: brown bullhead, latin: Ameiurus nebulosus, ramp: ['#241c14', '#4c3a24', '#7c643e', '#c8b48a']}
+brown_bullhead_whiskered: {entity: 'naturalist:catfish', name: brown bullhead, short: bullhead, latin: Ameiurus nebulosus, ramp: ['#241c14', '#4c3a24', '#7c643e', '#c8b48a']}
+brown_trout: {entity: 'sealife:trout', name: brown trout, latin: Salmo trutta, ramp: ['#37301a', '#715b2c', '#a6843c', '#d8c387']}
+bull_trout: {entity: 'sealife:trout', name: bull trout, latin: Salvelinus confluentus, ramp: ['#2f3a2a', '#5e6a48', '#a8995e', '#d8d0b4']}
+burbot: {entity: 'sealife:catfish', name: burbot, latin: Lota lota, ramp: ['#2e2a1c', '#5c5030', '#8a7844', '#c8bc90']}
+california_roach: {entity: 'sealife:minnow', name: California roach, latin: Hesperoleucus symmetricus, ramp: ['#39382a', '#6e6848', '#a09470', '#d6ccb0']}
+chain_pickerel: {entity: 'sealife:pickerel', name: chain pickerel, short: pickerel, latin: Esox niger, ramp: ['#2a3320', '#586230', '#9a9448', '#ded6a4']}
+channel_cat: {entity: 'naturalist:catfish', name: channel catfish, latin: Ictalurus punctatus, ramp: ['#3f4646', '#6d7674', '#a5a99f', '#dcdbcf']}
+chestnut_lamprey: {entity: 'sealife:lamprey', name: chestnut lamprey, latin: Ichthyomyzon castaneus, ramp: ['#3a2c1c', '#765a36', '#b69a6a']}
+chinook_salmon: {entity: 'minecraft:salmon', name: chinook salmon, short: chinook, latin: Oncorhynchus tshawytscha, ramp: ['#33382c', '#5e5f4a', '#8c8a74', '#c4c0ae']}
+chiselmouth: {entity: 'sealife:chub', name: chiselmouth, latin: Acrocheilus alutaceus, ramp: ['#44443a', '#74746a', '#a09e92', '#d0ccbc']}
+chum_salmon: {entity: 'minecraft:salmon', name: chum salmon, latin: Oncorhynchus keta, ramp: ['#2e3a2c', '#5f6b45', '#8d5560', '#c7bfa8']}
+coastal_cutthroat: {entity: 'sealife:trout', name: coastal cutthroat trout, short: cutthroat trout, latin: Oncorhynchus clarkii, ramp: ['#2f3a26', '#66693f', '#a58c52', '#d6c69e']}
+coho_salmon: {entity: 'minecraft:salmon', name: coho salmon, short: coho, latin: Oncorhynchus kisutch, ramp: ['#2a3a38', '#6a4a44', '#9a3a34', '#b8b0a6']}
+common_carp: {entity: 'sealife:carp', name: common carp, latin: Cyprinus carpio, short: carp, ramp: ['#38301c', '#6f5c2c', '#a1853f', '#d0b774']}
+creek_chub: {entity: 'sealife:chub', name: creek chub, latin: Semotilus atromaculatus, ramp: ['#353a28', '#6a6c48', '#9c9474', '#dcd6c0']}
+creek_chubsucker: {entity: 'sealife:carp', name: creek chubsucker, short: chubsucker, latin: Erimyzon oblongus, ramp: ['#332e1c', '#685a30', '#98844c', '#d0c092']}
+desert_pupfish: {entity: 'sealife:pupfish', name: desert pupfish, short: pupfish, latin: Cyprinodon macularius, ramp: ['#36465c', '#5a7898', '#b08a48', '#d4c6a0']}
+dolly_varden: {entity: 'sealife:trout', name: Dolly Varden, latin: Salvelinus malma, ramp: ['#2a3b34', '#5a6f5c', '#b5675a', '#d3c9b4']}
+duskystripe_shiner: {entity: 'sealife:minnow', name: duskystripe shiner, latin: Luxilus pilsbryi, ramp: ['#3c4434', '#9c4a36', '#d8d4c2']}
+eastern_mudminnow: {entity: 'sealife:minnow', name: eastern mudminnow, latin: Umbra pygmaea, ramp: ['#22190e', '#46321c', '#6e5430', '#b89c68']}
+emerald_shiner: {entity: 'sealife:minnow', name: emerald shiner, latin: Notropis atherinoides, ramp: ['#3f5a48', '#9fb2a4', '#e2e4da']}
+eulachon: {entity: 'sealife:minnow', name: eulachon, latin: Thaleichthys pacificus, ramp: ['#33424a', '#72868c', '#b4bfbf', '#e1e3dd']}
+fallfish: {entity: 'sealife:chub', name: fallfish, latin: Semotilus corporalis, ramp: ['#424a4a', '#848c88', '#b8bcb4', '#e2e2da']}
+fathead_minnow: {entity: 'sealife:minnow', name: fathead minnow, latin: Pimephales promelas, ramp: ['#33321f', '#676142', '#98906b', '#d2ccb0']}
+flannelmouth_sucker: {entity: 'sealife:carp', name: flannelmouth sucker, latin: Catostomus latipinnis, ramp: ['#3a3a26', '#6a6438', '#a88440', '#d8bc74']}
+flathead_catfish_large: {entity: 'naturalist:catfish', name: flathead catfish, short: big flathead, latin: Pylodictis olivaris}
+flathead_catfish_sealife: {entity: 'sealife:catfish', name: flathead catfish, latin: Pylodictis olivaris, ramp: ['#332a1c', '#66532e', '#94804e', '#cbbb8c']}
+florida_flagfish: {entity: 'sealife:pupfish', name: Florida flagfish, short: flagfish, latin: Jordanella floridae, ramp: ['#33442c', '#7c8a58', '#b8583a']}
+golden_redhorse: {entity: 'sealife:carp', name: golden redhorse, latin: Moxostoma erythrurum, ramp: ['#484026', '#86743a', '#b49c4e', '#ded0a0']}
+golden_trout: {entity: 'sealife:trout', name: California golden trout, short: golden trout, latin: Oncorhynchus aguabonita, ramp: ['#4a5230', '#b08a28', '#b4452c', '#d9a93e']}
+grass_pickerel: {entity: 'sealife:pickerel', name: grass pickerel, latin: Esox americanus vermiculatus, ramp: ['#333920', '#646c3a', '#949058', '#d8d2a6']}
+gray_redhorse: {entity: 'sealife:carp', name: gray redhorse, latin: Moxostoma congestum, ramp: ['#454634', '#7c7a58', '#aaa380', '#d9d4ba']}
+green_sunfish: {entity: 'sealife:perch', name: green sunfish, latin: Lepomis cyanellus, ramp: ['#2a3626', '#586a46', '#bda844']}
+guadalupe_bass: {entity: 'sealife:bass', name: Guadalupe bass, latin: Micropterus treculii, ramp: ['#2b3620', '#5f7040', '#99a06d', '#d6d6b4']}
+hitch: {entity: 'sealife:chub', name: hitch, latin: Lavinia exilicauda, ramp: ['#3c4238', '#7c8474', '#b0b4a6', '#dcded2']}
+hornyhead_chub: {entity: 'sealife:chub', name: hornyhead chub, latin: Nocomis biguttatus, ramp: ['#353c26', '#707040', '#a69866', '#ded2a8']}
+klamath_smallscale_sucker: {entity: 'sealife:carp', name: Klamath smallscale sucker, short: smallscale sucker, latin: Catostomus rimiculus, ramp: ['#2a2d24', '#515441', '#7f7653', '#bfb58f']}
+lake_chub: {entity: 'sealife:chub', name: lake chub, latin: Couesius plumbeus, ramp: ['#363a2e', '#6c6c58', '#9a9a88', '#d6d6ca']}
+lake_chubsucker: {entity: 'sealife:carp', name: lake chubsucker, short: chubsucker, latin: Erimyzon sucetta, ramp: ['#3a3a20', '#7a733a', '#c9bd84']}
+lake_sturgeon: {entity: 'sealife:carp', name: lake sturgeon, short: sturgeon, latin: Acipenser fulvescens, ramp: ['#33352f', '#63655a', '#c0bca6']}
+lake_trout: {entity: 'sealife:trout', name: lake trout, latin: Salvelinus namaycush, ramp: ['#2f3a38', '#5c6a64', '#a9ada0', '#dcdacd']}
+largescale_sucker: {entity: 'sealife:carp', name: largescale sucker, latin: Catostomus macrocheilus, ramp: ['#343424', '#66623e', '#92864e', '#d6c894']}
+least_brook_lamprey: {entity: 'sealife:lamprey', name: least brook lamprey, short: brook lamprey, latin: Lampetra aepyptera, ramp: ['#33281c', '#5e4c30', '#8e7650', '#c8b68e']}
+longear_sunfish: {entity: 'sealife:perch', name: longear sunfish, latin: Lepomis megalotis, ramp: ['#26403e', '#3e6a6c', '#b5642c', '#d6924a']}
+longfin_dace: {entity: 'sealife:minnow', name: longfin dace, latin: Agosia chrysogaster, ramp: ['#4a4632', '#8c8260', '#b8a880', '#ded4b8']}
+longnose_gar: {entity: 'sealife:pickerel', name: longnose gar, latin: Lepisosteus osseus, ramp: ['#39372a', '#6d6747', '#a19b78', '#ddd8c0']}
+longnose_sucker: {entity: 'sealife:carp', name: longnose sucker, latin: Catostomus catostomus, ramp: ['#2a2a24', '#4e4a3a', '#8c4438', '#d2c8b0']}
+mexican_golden_trout: {entity: 'sealife:trout', name: Mexican golden trout, short: golden trout, latin: Oncorhynchus chrysogaster, ramp: ['#4a4724', '#98802c', '#c07a28', '#d8ab4a']}
+mexican_stoneroller: {entity: 'sealife:minnow', name: Mexican stoneroller, short: stoneroller, latin: Campostoma ornatum, ramp: ['#35301f', '#6a5c3a', '#947c50', '#cdbc98']}
+mexican_tetra: {entity: 'sealife:minnow', name: Mexican tetra, latin: Astyanax mexicanus, ramp: ['#4c5138', '#99a08c', '#c3c6ba', '#e6e4d6']}
+mosquitofish: {entity: 'sealife:minnow', name: eastern mosquitofish, short: mosquitofish, latin: Gambusia holbrooki, ramp: ['#45483a', '#8a8b72', '#d4d2c0']}
+mountain_sucker: {entity: 'sealife:carp', name: mountain sucker, latin: Pantosteus jordani, ramp: ['#27291d', '#51542f', '#87764a', '#d3c9a6']}
+mountain_whitefish: {entity: 'sealife:trout', name: mountain whitefish, short: whitefish, latin: Prosopium williamsoni, ramp: ['#5c624e', '#98988a', '#c0c0b4', '#e4e2d8']}
+mummichog: {entity: 'sealife:minnow', name: mummichog, latin: Fundulus heteroclitus, ramp: ['#2a3122', '#515a3a', '#8a8450', '#cfc27a']}
+ninespine_stickleback: {entity: 'sealife:minnow', name: ninespine stickleback, latin: Pungitius pungitius, ramp: ['#27301f', '#59603c', '#8f8a58', '#c4bf9c']}
+northern_hog_sucker: {entity: 'sealife:carp', name: northern hog sucker, short: hog sucker, latin: Hypentelium nigricans, ramp: ['#302418', '#604a2a', '#94743e', '#d4c498']}
+northern_pike: {entity: 'sealife:northern_pike', name: northern pike, short: pike, latin: Esox lucius, ramp: ['#25351f', '#4c6234', '#8a9460', '#dcdab8']}
+northern_pikeminnow: {entity: 'sealife:northern_pike', name: northern pikeminnow, short: pikeminnow, latin: Ptychocheilus oregonensis, ramp: ['#3c4630', '#6e7650', '#a8a888', '#dcd8c0']}
+olympic_mudminnow: {entity: 'sealife:minnow', name: Olympic mudminnow, latin: Novumbra hubbsi, ramp: ['#1d1911', '#3f3523', '#6b5a38', '#a38a58']}
+orangespotted_sunfish: {entity: 'sealife:perch', name: orangespotted sunfish, latin: Lepomis humilis, ramp: ['#3a4038', '#83887a', '#c0663a']}
+orangethroat_darter: {entity: 'sealife:perch', name: orangethroat darter, short: orangethroat darter, latin: Etheostoma spectabile, ramp: ['#3c3820', '#6a6038', '#b8622c']}
+oregon_chub: {entity: 'sealife:chub', name: Oregon chub, latin: Oregonichthys crameri, ramp: ['#43401f', '#7d7440', '#aa9c68', '#dcd3b0']}
+pacific_lamprey: {entity: 'sealife:lamprey', name: Pacific lamprey, short: lamprey, latin: Entosphenus tridentatus, ramp: ['#23262a', '#454a4e', '#6e6e6a', '#a29c90']}
+peamouth: {entity: 'sealife:chub', name: peamouth, latin: Mylocheilus caurinus, ramp: ['#33382a', '#6c6e4c', '#9a6a4e', '#d3cfba']}
+pink_salmon: {entity: 'minecraft:salmon', name: pink salmon, latin: Oncorhynchus gorbuscha, ramp: ['#2f3f3c', '#66745f', '#a8848a', '#d8d3c6']}
+pumpkinseed: {entity: 'sealife:perch', name: pumpkinseed sunfish, short: pumpkinseed, latin: Lepomis gibbosus, ramp: ['#33442f', '#5f7a62', '#b98a34', '#dda850']}
+rainbow_trout: {entity: 'sealife:trout', name: rainbow trout, latin: Oncorhynchus mykiss, ramp: ['#3b4a34', '#8c8f72', '#b06468', '#dcd8c8']}
+red_shiner: {entity: 'sealife:minnow', name: red shiner, latin: Cyprinella lutrensis, ramp: ['#3e4a54', '#8796a0', '#c08a78']}
+redband_trout: {entity: 'sealife:trout', name: redband trout, latin: Oncorhynchus mykiss gairdneri, ramp: ['#3a4430', '#8a8458', '#a84a42', '#ddd0b4']}
+redbelly_dace: {entity: 'sealife:minnow', name: northern redbelly dace, short: redbelly dace, latin: Chrosomus eos, ramp: ['#353620', '#6c6430', '#a83c26', '#d8c464']}
+redbreast_sunfish: {entity: 'sealife:perch', name: redbreast sunfish, latin: Lepomis auritus, ramp: ['#36432e', '#647054', '#b06030', '#d88a44']}
+redear_sunfish: {entity: 'sealife:perch', name: redear sunfish, latin: Lepomis microlophus, ramp: ['#37381f', '#76743e', '#c9b560']}
+redfin_pickerel: {entity: 'sealife:pickerel', name: redfin pickerel, latin: Esox americanus americanus, ramp: ['#2a2c1c', '#55512c', '#8a6a3a', '#d0b488']}
+redside_dace: {entity: 'sealife:minnow', name: redside dace, latin: Clinostomus elongatus, ramp: ['#2c3c34', '#506c58', '#a8382c', '#dcd8c4']}
+redside_shiner: {entity: 'sealife:minnow', name: redside shiner, latin: Richardsonius balteatus, ramp: ['#3e4430', '#7c7a4c', '#ae4a3a', '#d8ceae']}
+rio_grande_cichlid: {entity: 'sealife:perch', name: Rio Grande cichlid, latin: Herichthys cyanoguttatus, ramp: ['#33392f', '#5d685a', '#8e9d94', '#c7d0c4']}
+river_chub: {entity: 'sealife:chub', name: river chub, latin: Nocomis micropogon, ramp: ['#33361f', '#6c6434', '#a08c5a', '#d8c8a0']}
+rock_bass: {entity: 'sealife:bass', name: rock bass, latin: Ambloplites rupestris, ramp: ['#332a16', '#766032', '#bda874']}
+rock_bass_perch: {entity: 'sealife:perch', name: rock bass, latin: Ambloplites rupestris, ramp: ['#34301e', '#6a5a34', '#94824e', '#c8b88c']}
+rosyside_dace: {entity: 'sealife:minnow', name: rosyside dace, latin: Clinostomus funduloides, ramp: ['#3a4030', '#6a704c', '#b0563c', '#dcd2bc']}
+sacramento_perch: {entity: 'sealife:perch', name: Sacramento perch, latin: Archoplites interruptus, ramp: ['#232a20', '#4e5238', '#807a56', '#c4bc98']}
+sacramento_pikeminnow: {entity: 'sealife:northern_pike', name: Sacramento pikeminnow, short: pikeminnow, latin: Ptychocheilus grandis, ramp: ['#3b3c22', '#72703e', '#a99a58', '#ded6ae']}
+sacramento_splittail: {entity: 'sealife:minnow', name: Sacramento splittail, short: splittail, latin: Pogonichthys macrolepidotus, ramp: ['#54563c', '#9a9c88', '#c2c2b0', '#e6e4d6']}
+sacramento_sucker: {entity: 'sealife:carp', name: Sacramento sucker, latin: Catostomus occidentalis, ramp: ['#37381f', '#676238', '#a88d46', '#d9c68e']}
+sailfin_shiner: {entity: 'sealife:minnow', name: sailfin shiner, latin: Pteronotropis hypselopterus, ramp: ['#33351f', '#8a4a30', '#d2c7a2']}
+sand_roller: {entity: 'sealife:perch', name: sand roller, latin: Percopsis transmontana, ramp: ['#3f3b24', '#746c45', '#a89c70', '#d8d0b0']}
+santa_ana_sucker: {entity: 'sealife:carp', name: Santa Ana sucker, latin: Pantosteus santaanae, ramp: ['#2e3028', '#585848', '#8a866e', '#cac4ac']}
+sauger: {entity: 'sealife:walleye', name: sauger, latin: Sander canadensis, ramp: ['#332c1e', '#66543a', '#9a8458', '#d4ccb2']}
+sea_lamprey: {entity: 'sealife:lamprey', name: sea lamprey, latin: Petromyzon marinus, ramp: ['#29261c', '#55492c', '#847250', '#bcae88']}
+sheepshead_minnow: {entity: 'sealife:pupfish', name: sheepshead minnow, latin: Cyprinodon variegatus, ramp: ['#2f4658', '#5a7684', '#b07a48', '#d8c8a4']}
+silver_lamprey: {entity: 'sealife:lamprey', name: silver lamprey, latin: Ichthyomyzon unicuspis, ramp: ['#2f3235', '#5d6164', '#8d8f8c', '#c3c2b8']}
+slender_madtom: {entity: 'sealife:catfish', name: slender madtom, short: madtom, latin: Noturus exilis, ramp: ['#332b1a', '#6c5a34', '#c5b586']}
+smallmouth_bass: {entity: 'sealife:bass', name: smallmouth bass, latin: Micropterus dolomieu, ramp: ['#3a3a22', '#6b6134', '#9a8650', '#d2c59a']}
+southern_brook_lamprey: {entity: 'sealife:lamprey', name: southern brook lamprey, short: brook lamprey, latin: Ichthyomyzon gagei, ramp: ['#3b3626', '#776c48', '#bcb08a']}
+southern_redbelly_dace: {entity: 'sealife:minnow', name: southern redbelly dace, short: redbelly dace, latin: Chrosomus erythrogaster, ramp: ['#39331c', '#72602c', '#b23424', '#dcba40']}
+spottail_shiner: {entity: 'sealife:minnow', name: spottail shiner, latin: Notropis hudsonius, ramp: ['#484c3c', '#949a8a', '#c0c4ba', '#e4e6de']}
+spotted_bass: {entity: 'sealife:bass', name: spotted bass, latin: Micropterus punctulatus, ramp: ['#2f3a22', '#6a7340', '#cfcdb0']}
+spotted_gar: {entity: 'sealife:pickerel', name: spotted gar, latin: Lepisosteus oculatus, ramp: ['#29251a', '#584d30', '#8f805a', '#d0c6a4']}
+spotted_sucker: {entity: 'sealife:carp', name: spotted sucker, latin: Minytrema melanops, ramp: ['#3c3a24', '#83764a', '#d2c9a6']}
+spotted_sunfish: {entity: 'sealife:perch', name: spotted sunfish, latin: Lepomis punctatus, ramp: ['#2a2c20', '#56543a', '#a07a48']}
+striped_bass: {entity: 'sealife:bass', name: striped bass, latin: Morone saxatilis, ramp: ['#35403c', '#6a756e', '#a9b0a8', '#dee0d8']}
+tennessee_shiner: {entity: 'sealife:minnow', name: Tennessee shiner, latin: Notropis leuciodus, ramp: ['#43432c', '#86784a', '#ac5e4c', '#dcceb4']}
+texas_shiner: {entity: 'sealife:minnow', name: Texas shiner, latin: Notropis amabilis, ramp: ['#5a6248', '#a0a888', '#c9ccbc', '#e9eadf']}
+threespine_stickleback: {entity: 'sealife:minnow', name: threespine stickleback, latin: Gasterosteus aculeatus, ramp: ['#2d3a33', '#66786a', '#a4503a', '#c9ccbd']}
+topeka_shiner: {entity: 'sealife:minnow', name: Topeka shiner, latin: Notropis topeka, ramp: ['#5a5636', '#a9a070', '#d9b47e']}
+tule_perch: {entity: 'sealife:perch', name: tule perch, latin: Hysterocarpus traskii, ramp: ['#243040', '#4d5c66', '#8c7d8a', '#c9c4b8']}
+utah_chub: {entity: 'sealife:chub', name: Utah chub, latin: Gila atraria, ramp: ['#39402c', '#6c6c42', '#a89c62', '#d6ccaa']}
+utah_sucker: {entity: 'sealife:carp', name: Utah sucker, latin: Catostomus ardens, ramp: ['#302c22', '#565038', '#8a5040', '#ccbc96']}
+walleye: {entity: 'sealife:walleye', name: walleye, latin: Sander vitreus, ramp: ['#36381f', '#72662e', '#a69250', '#dcd6b8']}
+warmouth: {entity: 'sealife:perch', name: warmouth, latin: Lepomis gulosus, ramp: ['#2c2416', '#6a5230', '#ac8e58']}
+western_mosquitofish: {entity: 'sealife:minnow', name: western mosquitofish, short: mosquitofish, latin: Gambusia affinis, ramp: ['#4a4a3a', '#908c70', '#d8d5c4']}
+westslope_cutthroat: {entity: 'sealife:trout', name: westslope cutthroat trout, short: cutthroat trout, latin: Oncorhynchus lewisi, ramp: ['#41462c', '#8e8250', '#b8643a', '#d8c6a0']}
+white_bass: {entity: 'sealife:bass', name: white bass, latin: Morone chrysops, ramp: ['#4a555a', '#a6adaa', '#e0e0d6']}
+white_catfish: {entity: 'sealife:catfish', name: white catfish, latin: Ameiurus catus, ramp: ['#2e3844', '#55636e', '#8e989c', '#dcdcd4']}
+white_perch: {entity: 'sealife:perch', name: white perch, latin: Morone americana, ramp: ['#3a4038', '#72786a', '#a8aa9c', '#dcdcd0']}
+white_sturgeon: {entity: 'sealife:catfish', name: white sturgeon, latin: Acipenser transmontanus, ramp: ['#353a3c', '#656b6a', '#9a9b92', '#d6d4c8']}
+white_sucker: {entity: 'sealife:carp', name: white sucker, latin: Catostomus commersonii, ramp: ['#34342a', '#66634a', '#9a9270', '#dad5c0']}
+yaqui_catfish: {entity: 'sealife:catfish', name: Yaqui catfish, latin: Ictalurus pricei, ramp: ['#26282a', '#47484a', '#75736c', '#c6c2b4']}
+yaqui_sucker: {entity: 'sealife:carp', name: Yaqui sucker, latin: Catostomus bernardini, ramp: ['#2f2c20', '#5c5436', '#8c7e50', '#d0bd80']}
+yellow_bullhead: {entity: 'sealife:catfish', name: yellow bullhead, latin: Ameiurus natalis, ramp: ['#2e2a16', '#5e5226', '#94803a', '#d4c078']}
+yellow_perch: {entity: 'sealife:perch', name: yellow perch, latin: Perca flavescens, ramp: ['#39431f', '#8a8030', '#bfa33c', '#e4d9a8']}
+yellowfin_shiner: {entity: 'sealife:minnow', name: yellowfin shiner, latin: Notropis lutipinnis, ramp: ['#3a3a34', '#766a52', '#ae4a34', '#d8b860']}
+yellowstone_cutthroat: {entity: 'sealife:trout', name: Yellowstone cutthroat trout, short: cutthroat trout, latin: Oncorhynchus virginalis bouvieri, ramp: ['#4a4a28', '#a08a40', '#c2904a', '#ddc47c']}
+steelhead: {entity: sealife:trout, name: steelhead, latin: Oncorhynchus mykiss, ramp: ["#2d3e40", "#6a7d7c", "#a8797a", "#d9dad2"]}
+sockeye_salmon: {entity: minecraft:salmon, name: sockeye salmon, short: sockeye, latin: Oncorhynchus nerka, ramp: ["#3e4a34", "#8a2c24", "#a8382c", "#c8b8a4"]}
+arctic_char: {entity: ['minecraft:salmon', 'sealife:trout'], name: Arctic char, latin: Salvelinus alpinus, short: char, ramp: ['#1f3030', '#4a605a', '#a8563c', '#c9bfa8']}
+bahamian_mosquitofish: {entity: 'sealife:minnow', name: Bahamian mosquitofish, short: mosquitofish, latin: Gambusia hubbsi, ramp: ['#3e4034', '#84866c', '#b47c4a']}
+balsas_catfish: {entity: 'sealife:catfish', name: Balsas catfish, latin: Ictalurus balsanus, ramp: ['#201e1a', '#464238', '#726c5e', '#b4ac9a']}
+balsas_shiner: {entity: 'sealife:minnow', name: Balsas shiner, latin: Notropis boucardi, ramp: ['#423e28', '#847c54', '#b8b08a', '#e0dac0']}
+balsas_splitfin: {entity: 'sealife:minnow', name: Balsas splitfin, short: splitfin, latin: Ilyodon whitei, ramp: ['#2e2e22', '#62604a', '#98926c', '#ccc29c']}
+banded_tetra: {entity: 'sealife:minnow', name: banded tetra, short: tetra, latin: Astyanax aeneus, ramp: ['#444a34', '#8a9278', '#bcc0ac', '#e6e2cc']}
+bay_snook: {entity: 'naturalist:bass', name: bay snook, latin: Petenia splendida, ramp: ['#32341c', '#7a7438', '#b4a868', '#dcd4ac']}
+bay_snook_sealife: {entity: 'sealife:bass', name: bay snook, latin: Petenia splendida, ramp: ['#22261c', '#58603c', '#a4a478', '#d4d0ac']}
+bermuda_killifish: {entity: 'sealife:minnow', name: Bermuda killifish, short: killifish, latin: Fundulus bermudae, ramp: ['#38362a', '#7c7654', '#cab86a']}
+bigmouth_sleeper: {entity: 'sealife:chub', name: bigmouth sleeper, latin: Gobiomorus dormitor, ramp: ['#231e14', '#4c4228', '#7a6c46', '#bcae84']}
+black_belt_cichlid: {entity: 'sealife:perch', name: black belt cichlid, short: cichlid, latin: Vieja maculicauda, ramp: ['#22241e', '#4a5048', '#8a5c4c', '#c8c0ac']}
+black_snook: {entity: 'sealife:bass', name: black snook, short: snook, latin: Centropomus nigrescens, ramp: ['#222a28', '#4c5a54', '#989c90', '#d4d2c4']}
+blackfin_goodea: {entity: 'sealife:perch', name: blackfin goodea, short: goodea, latin: Goodea atripinnis, ramp: ['#2e2c1c', '#66603a', '#94904e', '#c4b868']}
+blue_acara: {entity: 'sealife:perch', name: Andean blue acara, latin: Andinoacara coeruleopunctatus, short: acara, ramp: ['#222820', '#47584c', '#64847c', '#b4b890']}
+blue_sea_catfish: {entity: 'sealife:catfish', name: blue sea catfish, short: sea catfish, latin: Ariopsis guatemalensis, ramp: ['#222c34', '#40586a', '#8a969a', '#d0d0c6']}
+bobo_mullet: {entity: 'minecraft:salmon', name: bobo mullet, short: bobo, latin: Joturus pichardi, ramp: ['#2a2e26', '#58604c', '#8a8e78', '#c8c4ac']}
+broad_whitefish: {entity: 'sealife:carp', name: broad whitefish, latin: Coregonus nasus, ramp: ['#2f3832', '#70796f', '#a9ada2', '#d6d5ca']}
+catemaco_cichlid: {entity: 'sealife:perch', name: Catemaco cichlid, short: cichlid, latin: Vieja fenestrata, ramp: ['#24261c', '#55583c', '#94884c', '#c8bc90']}
+catemaco_livebearer: {entity: 'sealife:minnow', name: Catemaco livebearer, latin: Poeciliopsis catemaco, ramp: ['#34301e', '#6c6440', '#a49a70', '#d0c8a4']}
+checkered_pupfish: {entity: 'sealife:pupfish', name: checkered pupfish, short: pupfish, latin: Cualac tessellatus, ramp: ['#2c3026', '#5c6450', '#949a7c', '#ccc8a8']}
+chiapas_cichlid: {entity: 'sealife:perch', name: Grijalva cichlid, short: cichlid, latin: Vieja grammodes, ramp: ['#2c2c24', '#62685a', '#969474', '#c8c2a4']}
+chulin_catfish: {entity: 'sealife:catfish', name: Guatemalan catfish, short: catfish, latin: Rhamdia guatemalensis, ramp: ['#1c1a14', '#423a2a', '#6a5e46', '#ac9c7c']}
+cisco: {entity: 'sealife:minnow', name: cisco, latin: Coregonus artedi, ramp: ['#30464a', '#93a2a4', '#d2d4cc']}
+common_snook: {entity: 'sealife:bass', name: common snook, short: snook, latin: Centropomus undecimalis, ramp: ['#3a4638', '#7c8a78', '#c0c0b0', '#e0ded0']}
+convict_cichlid: {entity: 'sealife:perch', name: Nicaraguan convict cichlid, latin: Amatitlania siquia, short: convict cichlid, ramp: ['#17181a', '#3a3e44', '#7c828a', '#b8bcc0']}
+cuban_cichlid: {entity: 'sealife:perch', name: Cuban cichlid, short: biajaca, latin: Nandopsis tetracanthus, ramp: ['#24281e', '#60664c', '#c2bc9c']}
+cuban_gar: {entity: 'sealife:northern_pike', name: Cuban gar, short: gar, latin: Atractosteus tristoechus, ramp: ['#2c3020', '#606044', '#c4bc98']}
+darkedged_splitfin: {entity: 'sealife:minnow', name: darkedged splitfin, short: splitfin, latin: Girardinichthys multiradiatus, ramp: ['#2c2a1a', '#625a30', '#98883c', '#cbb45c']}
+fat_snook: {entity: 'sealife:bass', name: fat snook, latin: Centropomus parallelus, short: snook, ramp: ['#343a30', '#6a7260', '#b4b8ac', '#e0ded0']}
+firemouth_cichlid: {entity: 'sealife:perch', name: firemouth cichlid, short: firemouth, latin: Thorichthys meeki, ramp: ['#3a4044', '#7a8084', '#b0523a', '#d0b496']}
+gills_molly: {entity: 'sealife:minnow', name: olomina, latin: Poecilia gillii, ramp: ['#383a26', '#70704a', '#a8a478', '#d0b860']}
+goldbreast_splitfin: {entity: 'sealife:minnow', name: goldbreast splitfin, short: splitfin, latin: Ilyodon furcidens, ramp: ['#30301e', '#666238', '#9a9050', '#d0b860']}
+goldeye: {entity: 'sealife:chub', name: goldeye, latin: Hiodon alosoides, ramp: ['#3c4650', '#a4a898', '#d2cdb0']}
+green_swordtail: {entity: 'sealife:minnow', name: green swordtail, short: swordtail, latin: Xiphophorus hellerii, ramp: ['#243420', '#486634', '#748c48', '#c0b468']}
+guppy: {entity: 'sealife:minnow', name: guppy, latin: Poecilia reticulata, ramp: ['#3e402c', '#848a68', '#c07c3a']}
+headwater_catfish: {entity: 'sealife:catfish', name: headwater catfish, latin: Ictalurus lupus, ramp: ['#262824', '#545850', '#848878', '#c4c2b2']}
+hispaniola_pupfish: {entity: 'sealife:pupfish', name: Hispaniolan pupfish, short: pupfish, latin: Cyprinodon bondi, ramp: ['#4a4c32', '#8a8c68', '#d0c8a4']}
+inconnu: {entity: 'sealife:northern_pike', name: inconnu, latin: Stenodus nelma, ramp: ['#3a4a46', '#99a29e', '#d6d6cc']}
+istlan_cichlid: {entity: 'sealife:perch', name: Istlan cichlid, latin: Herichthys istlanus, ramp: ['#2a2c22', '#545a44', '#848668', '#bcb896']}
+jaguar_guapote: {entity: 'sealife:bass', name: jaguar guapote, latin: Parachromis managuensis, ramp: ['#23241a', '#55502e', '#a49c74', '#d8d2b4']}
+jeweled_splitfin: {entity: 'sealife:minnow', name: jeweled splitfin, short: splitfin, latin: Xenotoca variata, ramp: ['#2a2c24', '#5c5a44', '#948858', '#c8a860']}
+lake_whitefish: {entity: 'sealife:trout', name: lake whitefish, short: whitefish, latin: Coregonus clupeaformis, ramp: ['#4c5446', '#a3a89e', '#d4d4c8']}
+least_cisco: {entity: 'sealife:minnow', name: least cisco, latin: Coregonus sardinella, ramp: ['#27332f', '#5e706a', '#a4aca8', '#d4d5cd']}
+lerma_catfish: {entity: 'sealife:catfish', name: Lerma catfish, latin: Ictalurus dugesii, ramp: ['#222420', '#4c5046', '#7c8070', '#bcbcaa']}
+machaca: {entity: 'minecraft:salmon', name: machaca, latin: Brycon guatemalensis, ramp: ['#2c3a38', '#76867c', '#b4b8a8', '#d8d4c0']}
+machaca_chub: {entity: 'sealife:chub', name: machaca, latin: Brycon guatemalensis, ramp: ['#2a3a34', '#607468', '#b0b4a4', '#c89c60']}
+maya_rivulus: {entity: 'sealife:minnow', name: mangrove rivulus, short: rivulus, latin: Kryptolebias marmoratus, ramp: ['#24201a', '#4e4434', '#7c6c50', '#b8a888']}
+maya_sea_catfish: {entity: 'sealife:catfish', name: Maya sea catfish, short: sea catfish, latin: Ariopsis assimilis, ramp: ['#2c3438', '#586468', '#969c98', '#d4d2c4']}
+mayan_cichlid: {entity: 'sealife:perch', name: Mayan cichlid, short: cichlid, latin: Mayaheros urophthalmus, ramp: ['#38341c', '#8a6c2c', '#b88a3a', '#d4bc84']}
+media_luna_cichlid: {entity: 'sealife:perch', name: Media Luna cichlid, latin: Herichthys bartoni, ramp: ['#222420', '#52564a', '#949684', '#d0ccb8']}
+mesa_silverside: {entity: 'sealife:minnow', name: mesa silverside, short: silverside, latin: Chirostoma jordani, ramp: ['#4c5436', '#92a07c', '#c0c8b0', '#e8eadc']}
+mexican_redhorse: {entity: 'sealife:carp', name: Mexican redhorse, short: redhorse, latin: Moxostoma austrinum, ramp: ['#3a3420', '#786838', '#a89260', '#d6c8a4']}
+monterrey_platyfish: {entity: 'sealife:minnow', name: Monterrey platyfish, short: platyfish, latin: Xiphophorus couchianus, ramp: ['#36382a', '#6e7052', '#a0a07c', '#d0ccac']}
+mountain_mullet: {entity: 'sealife:trout', name: mountain mullet, latin: Dajaus monticola, ramp: ['#3a3a26', '#767452', '#a6a482', '#dcd6bc']}
+mountain_mullet_chub: {entity: 'sealife:chub', name: mountain mullet, latin: Dajaus monticola, ramp: ['#3e4430', '#7c8468', '#ccccc0']}
+mountain_mullet_salmon: {entity: 'minecraft:salmon', name: mountain mullet, latin: Dajaus monticola, ramp: ['#2c3428', '#62705a', '#a8ac98', '#dcdaca']}
+nazas_chub: {entity: 'sealife:chub', name: Nazas chub, latin: Gila conspersa, ramp: ['#33362a', '#6c7056', '#a8a888', '#d6d2bc']}
+nazas_shiner: {entity: 'sealife:minnow', name: Nazas shiner, short: shiner, latin: Notropis nazas, ramp: ['#4a4a34', '#8c8a66', '#bcba9c', '#e2dec8']}
+nazas_sucker: {entity: 'sealife:carp', name: Nazas sucker, short: sucker, latin: Catostomus nebuliferus, ramp: ['#343024', '#6a6044', '#968a66', '#c8bc9c']}
+oaxaca_killifish: {entity: 'sealife:minnow', name: Oaxaca killifish, short: killifish, latin: Profundulus oaxacae, ramp: ['#2a2c20', '#565a3c', '#848458', '#bcb488']}
+oopu_nakea: {entity: 'sealife:chub', name: oopu nakea, latin: Awaous stamineus, ramp: ['#24221a', '#55503a', '#a89c78']}
+pacific_fat_sleeper: {entity: 'sealife:catfish', name: Pacific fat sleeper, short: sleeper, latin: Dormitator latifrons, ramp: ['#1c1e22', '#3c4448', '#666c66', '#a8a490']}
+pacific_fat_sleeper_bass: {entity: 'naturalist:bass', name: Pacific fat sleeper, short: sleeper, latin: Dormitator latifrons, ramp: ['#24241c', '#48483a', '#76705a', '#b0a684']}
+pacific_fat_sleeper_chub: {entity: 'sealife:chub', name: Pacific fat sleeper, latin: Dormitator latifrons, short: fat sleeper, ramp: ['#17150f', '#363020', '#5c5034', '#988660']}
+patzcuaro_silverside: {entity: 'sealife:perch', name: pez blanco, latin: Chirostoma estor, ramp: ['#58604c', '#a4ac94', '#ccd0bc', '#eeeee0']}
+pike_killifish: {entity: 'sealife:minnow', name: pike killifish, latin: Belonesox belizanus, ramp: ['#2e3220', '#5e6438', '#929060', '#ccc6a0']}
+porthole_livebearer: {entity: 'sealife:minnow', name: porthole livebearer, short: livebearer, latin: Poeciliopsis gracilis, ramp: ['#3a3c2a', '#747852', '#a4a680', '#d4d0b4']}
+rainbow_guapote: {entity: 'naturalist:bass', name: wolf cichlid, latin: Parachromis dovii, short: guapote, ramp: ['#1c2420', '#4a5c40', '#a49c4c', '#d4cc94']}
+rainbow_smelt: {entity: 'sealife:minnow', name: rainbow smelt, short: smelt, latin: Osmerus mordax, ramp: ['#46543c', '#9c9aa4', '#d6d6cc']}
+redhead_cichlid: {entity: 'sealife:perch', name: redhead cichlid, short: cichlid, latin: Vieja melanurus, ramp: ['#2e2a22', '#6a6a50', '#a8524a', '#ccb8a0']}
+round_whitefish: {entity: 'sealife:trout', name: round whitefish, latin: Prosopium cylindraceum, ramp: ['#46402c', '#8c8a72', '#cdc9b4']}
+roundnose_minnow_panuco: {entity: 'sealife:minnow', name: Panuco minnow, latin: Dionda ipni, ramp: ['#3c3824', '#7c7450', '#b0a880', '#dcd6bc']}
+sabalo_pipon: {entity: 'sealife:chub', name: sabalo pipon, latin: Brycon behreae, ramp: ['#2c3a3a', '#647678', '#b4b8b0', '#b0683c']}
+shortfin_molly: {entity: 'sealife:minnow', name: shortfin molly, short: molly, latin: Poecilia sphenops, ramp: ['#2a3030', '#546260', '#849088', '#c0bca4']}
+sinaloa_livebearer: {entity: 'sealife:minnow', name: lowland livebearer, short: topminnow, latin: Poeciliopsis latidens, ramp: ['#44422c', '#88825a', '#b8b084', '#e0d8b8']}
+sinaloan_cichlid: {entity: 'sealife:perch', name: Sinaloan cichlid, latin: Mayaheros beani, ramp: ['#232a1c', '#4c5a34', '#7c844a', '#b4a868']}
+sirajo_goby: {entity: 'sealife:minnow', name: sirajo goby, latin: Sicydium plumieri, ramp: ['#22261e', '#4a503c', '#9a9678']}
+slimy_sculpin: {entity: 'sealife:minnow', name: slimy sculpin, short: sculpin, latin: Cottus cognatus, ramp: ['#241f17', '#5c5038', '#aa9e80']}
+spotted_killifish_pacific: {entity: 'sealife:minnow', name: brown-spotted killifish, short: killifish, latin: Profundulus punctatus, ramp: ['#2c281c', '#5e5236', '#8c7a52', '#bcaa84']}
+tailbar_cichlid: {entity: 'sealife:perch', name: tailbar cichlid, short: cichlid, latin: Vieja hartwegi, ramp: ['#262a1e', '#505c40', '#8a8a5a', '#c4bc94']}
+threespot_cichlid: {entity: 'sealife:perch', name: three-spot cichlid, latin: Amphilophus trimaculatus, ramp: ['#2c301e', '#5c6434', '#8e8e46', '#c0a850']}
+tropical_gar: {entity: 'sealife:pickerel', name: tropical gar, short: gar, latin: Atractosteus tropicus, ramp: ['#252215', '#524a2a', '#857848', '#c6bc94']}
+trout_perch: {entity: 'sealife:perch', name: trout-perch, latin: Percopsis omiscomaycus, ramp: ['#5a5238', '#a69a74', '#cfc9b2']}
+two_spot_livebearer: {entity: 'sealife:minnow', name: twospot livebearer, short: livebearer, latin: Pseudoxiphophorus bimaculatus, ramp: ['#34321e', '#6c663a', '#9c9260', '#ccc090']}
+usumacinta_buffalo: {entity: 'sealife:carp', name: Usumacinta buffalo, short: buffalo, latin: Ictiobus meridionalis, ramp: ['#34362a', '#66664a', '#9a9470', '#d0cab0']}
+yellow_chub_lerma: {entity: 'sealife:chub', name: spottail chub, latin: Algansea tincella, ramp: ['#38341f', '#70683e', '#a09664', '#d4caa0']}
+yucatan_gambusia: {entity: 'sealife:minnow', name: Yucatan gambusia, short: gambusia, latin: Gambusia yucatana, ramp: ['#3a3a28', '#74724e', '#a8a482', '#d6d0b4']}
+yucatan_molly: {entity: 'sealife:minnow', name: sailfin molly, short: molly, latin: Poecilia velifera, ramp: ['#2e3830', '#5a7470', '#a09a70', '#d4c898']}
+yucatan_pupfish: {entity: 'sealife:pupfish', name: Yucatan pupfish, short: pupfish, latin: Cyprinodon artifrons, ramp: ['#3c443c', '#747c66', '#b8a868', '#d8d0b0']}

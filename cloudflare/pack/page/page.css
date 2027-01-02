@@ -19,7 +19,8 @@ button, .button { padding: 12px 20px; font: inherit; font-weight: 700; color: #1
 button:hover, .button:hover { background: #ec9a64; }
 button:disabled { opacity: .6; cursor: default; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
-section + section { margin-top: 16px; }
+section + section, #door + section { margin-top: 16px; }
+.update .button { margin-top: 16px; font-size: 17px; }
 section input { display: block; width: 100%; margin-bottom: 16px; }
 section form .small { margin: -8px 0 16px; }
 .button { display: block; text-align: center; font-size: 19px; }
@@ -30,7 +31,7 @@ p { margin: 12px 0 0; }
 #about { text-align: center; }
 ol { margin: 20px 0 0; padding-left: 22px; }
 li + li { margin-top: 10px; }
-li a { color: #f0a878; }
+li a, .guide p a { color: #f0a878; }
 .person { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 14px 0; border-top: 2px solid var(--edge); }
 .person div { flex: 1 1 160px; min-width: 0; overflow-wrap: anywhere; }
 .person strong, .person span { display: block; }

@@ -1,0 +1,41 @@
+place: Post Oak Savanna
+cast: {dust: "#b08f6e", strength: 0.30, dark: 0.0, saturation: 0.88}   # sandy loam and oak bark
+stray: It has come in among the post oaks, where blowing sand has dulled its coat.
+drawn: Here it lives in the crooked oaks and the yaupon tangles, and by the stock ponds left in the grass.
+animals:
+  nine_banded_armadillo: {weight: 1, text: "It digs cone-shaped holes all over the loose sand, grunting as it noses for beetle grubs."}
+  feral_hog: {weight: 1, text: "It shelters in yaupon too thick to walk through and comes out at night to tear up the grassy openings."}
+  eastern_whitetail: {weight: 1, text: "It browses greenbrier and yaupon leaves, and bucks rub their antlers on the oak saplings in autumn."}
+  eastern_turkey: {weight: 1, text: "Flocks pass from one oak mott to the next, crossing the open grass in single file."}
+  raccoon: {weight: 1, text: "It dens in a hollow post oak and visits the creeks for crawfish after dark."}
+  purple_martin: {weight: 1, text: "It comes early in spring and circles high over the grass gaps, chattering above the oak crowns."}
+  mourning_dove: {weight: 1, text: "Pairs coo from the crooked limbs, and feed on croton seed in the sandy patches."}
+  eastern_screech_owl: {weight: 1, text: "It whinnies from inside the oak thicket and dozes by day in an old woodpecker hole."}
+  painted_bunting: {weight: 2, text: "The male is blue, green and red, and sings from the top of a yaupon while the female stays hidden."}
+  summer_tanager: {weight: 1, text: "A rose-red bird that snatches wasps from the air and rubs off the sting on a branch."}
+  tufted_titmouse: {weight: 3, text: "It whistles over and over from the oaks, and holds an acorn in its feet to hammer it open."}
+  eastern_bluebird: {weight: 2, text: "It perches low on dead oak limbs and drops to the grass after grasshoppers in the sandy openings."}
+  american_crow: {weight: 1, text: "Small parties post a lookout in the tallest oak while the others walk the ground below."}
+  wood_duck: {weight: 1, text: "It nests in tree hollows near creek pools and feeds on acorns that fall in the water."}
+  common_whitetail: {weight: 1, text: "The male flashes a chalk-white tail at rivals over the muddy stock ponds in the grass."}
+  convergent_lady_beetle: {weight: 1, text: "It works over the oak leaves in spring, eating aphids by the hundred on the new growth."}
+  river_otter: {weight: 1, text: "It follows the creek bottoms across the sandhills and rests in brush piles beside the water."}
+  pillbug: {weight: 1, text: "It hides under the leaf mats below the yaupon, where the sand stays damp even in late summer."}
+  striped_whitelip: {weight: 1, text: "Brown bands wind round its shell. It climbs tree trunks in wet weather after the oaks drip."}
+  antelope_beetle: {weight: 1, text: "A small dark stag beetle that lives its young life inside rotting oak wood under the post oaks."}
+  northern_walkingstick: {weight: 1, text: "In autumn its eggs patter down from the oaks onto the dry leaves all afternoon."}
+  pecan_weevil: {weight: 1, text: "It attacks the nuts of the pecans along the creek bottoms, boring in with a snout longer than its body."}
+  evening_bat: {weight: 1, text: "It leaves a hollow oak early, while there is still light, and flies slow and steady."}
+  american_alligator: {weight: 1, text: "Scarce this far from the coast. One may settle in a river bottom pond and stay for years."}
+  largemouth_bass: {weight: 1, text: "It lives on in the old farm ponds, grown large among drowned fence posts and fallen limbs."}
+  goatweed_leafwing: {weight: 1, text: "With wings folded it is a dead oak leaf. Opened, they are burnt orange like a coal in the grass."}
+  winter_firefly: {weight: 1, text: "It gives no light. On warm winter days it sits on the sunny side of an oak trunk."}
+  whitewashed_rabdotus: {weight: 1, text: "Its chalky shell hangs on grass stems through the dry summer, sealed against the heat."}
+  eastern_hognose: {weight: 1, text: "It burrows after toads in the sand. If cornered it spreads its neck, hisses, then flips over and plays dead."}
+  woodland_copperhead: {weight: 1, text: "It lies in the leaf litter under the oaks and waits for mice to pass close by."}
+  bowfin: {weight: 1, text: "A long green fish of the quiet river sloughs that snaps up crawfish in the shallows."}
+  river_carpsucker: {weight: 1, text: "It drifts in the silty river pools of the savanna and sucks food from the sand."}
+  black_bullhead: {weight: 1, text: "It survives in the muddiest ponds, stirring the bottom with its dark whiskers in the worst of summer."}
+  red_shiner: {weight: 1, text: "Breeding males turn steel blue with red fins in the shallow sandy creeks after spring rains."}
+  green_sunfish: {weight: 1, text: "A bold big-mouthed sunfish that is often the first to colonize a new pool left by a flood."}
+  grass_pickerel: {weight: 1, text: "It hangs among exposed roots along the sandy creek, banded and very hard to see."}

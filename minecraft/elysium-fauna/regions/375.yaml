@@ -1,0 +1,36 @@
+place: Interior Alaska
+cast: {dust: "#a08f70", strength: 0.28, dark: -0.02, saturation: 0.86}   # tan loess and birch leaf litter
+stray: It has come into the great river flats, and the fine tan silt has settled into its coat.
+drawn: Here it lives in the birch and spruce of the south slopes and the willow islands of the braided rivers.
+animals:
+  rocky_grey_wolf: {weight: 1, text: "It travels the frozen Yukon and Tanana like highways and howls across the flats in the deep cold."}
+  rocky_black_wolf: {weight: 1, text: "Black and grey pups are born to the same den, dug into a sandy river bluff among aspens."}
+  black_bear: {weight: 1, text: "It feeds on blueberries and cranberries under the birches and sleeps through more than half the year."}
+  grizzly_bear: {weight: 1, text: "It comes late to the side streams to catch chum salmon from water that stays open into winter."}
+  barren_ground_caribou: {weight: 1, text: "Herds from the uplands pour across the big rivers in autumn, riding high in the water on hollow hair."}
+  alaska_moose: {weight: 1, text: "The largest deer anywhere, it follows the willows that spring up where the river has shifted its bed."}
+  snowshoe_hare: {weight: 1, text: "Its numbers build until the willow flats swarm with hares, then collapse, and owls and lynx go hungry."}
+  red_fox: {weight: 1, text: "Thick furred against the fierce interior cold, it tilts its head to place voles moving under dry powdery snow."}
+  mallard_duck: {weight: 1, text: "It nests on the countless shallow lakes of the flats and raises ducklings fast under the midnight sun."}
+  northern_pintail: {weight: 1, text: "Long necked and slim tailed, it arrives early and feeds where meltwater floods the meadows beside the big rivers."}
+  common_raven: {weight: 1, text: "It stays when other birds leave, and roosts fluffed against cold that freezes breath into frost."}
+  black_capped_chickadee: {weight: 1, text: "It survives the long Yukon nights by shivering itself warm and eating seeds hidden in birch bark."}
+  bohemian_waxwing: {weight: 1, text: "Crested flocks strip frozen rose hips and highbush cranberries from one thicket, then move on together to the next."}
+  boreal_owl: {weight: 1, text: "Its rapid low hoots sound from the white spruce on March nights while it is still far below freezing."}
+  great_gray_owl: {weight: 1, text: "Looking far bigger than it weighs, it watches a wet meadow through the light summer night."}
+  bank_swallow: {weight: 1, text: "Crowded colonies riddle the tops of the river bluffs, and collapses of thawing soil carry burrows away."}
+  bonapartes_gull: {weight: 1, text: "A small black headed gull that nests up in spruce trees beside the pothole lakes."}
+  white_winged_scoter: {weight: 1, text: "It nests very late in the brush of the lake country and dives deep for snails."}
+  four_spotted_skimmer: {weight: 1, text: "It guards a sedge stem on a warm shallow lake and chases off every rival."}
+  old_world_swallowtail: {weight: 1, text: "It sails along dry south facing bluffs above the rivers, where its caterpillars eat wild wormwood."}
+  transverse_lady_beetle: {weight: 1, text: "Marked with a black band behind the head, it hunts aphids on the willows and winters under leaf litter."}
+  great_pond_snail: {weight: 1, text: "A tall pointed shell in the warm weedy lakes, often gliding upside down just beneath the surface."}
+  ambersnail: {weight: 1, text: "It grazes the slime on fallen birch leaves at lake edges and lives only a few short summers."}
+  chum_salmon: {weight: 4, text: "It swims far up the Yukon without eating, barred purple and green, with teeth like a dog's."}
+  chinook_salmon: {weight: 2, text: "It carries rich fat for one of the longest river journeys any salmon makes, deep into the interior."}
+  coho_salmon: {weight: 1, text: "It arrives last of all and spawns in spring-fed channels of the Tanana while ice drifts past."}
+  alaska_blackfish: {weight: 1, text: "It can gulp air at the surface, which keeps it alive in stagnant peat ponds."}
+  northern_pike: {weight: 1, text: "It moves onto drowned grass to spawn as the ice leaves the sloughs, then lurks there among the stems."}
+  inconnu: {weight: 1, text: "A long silver whitefish with a jutting lower jaw that hunts smaller fish in the big muddy river."}
+  arctic_grayling: {weight: 1, text: "It leaves clear tributaries for deep water before freeze-up and returns with the spring flood."}
+  burbot: {weight: 1, text: "It spawns under thick river ice in the darkest months, when many fish twist together into a ball."}

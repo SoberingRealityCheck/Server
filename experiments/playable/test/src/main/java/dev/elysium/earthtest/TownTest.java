@@ -55,6 +55,11 @@ public final class TownTest extends SurvivalTest {
         return on(() -> level().getEntities((Entity) null, around, e -> BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getNamespace().equals("elysium_sentry")));
     }
 
+    private List<Entity> machines(int[] tower) {
+        AABB around = new AABB(new BlockPos(tower[0], tower[1], tower[2])).inflate(tower[3] + 45, 60, tower[3] + 45);
+        return on(() -> level().getEntities((Entity) null, around, e -> BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getNamespace().equals("elysium_robots")));
+    }
+
     /** The nearest of what the generator lists within some distance; its lists fill in the background. */
     private <T> List<T> listed(java.util.function.BiFunction<Integer, Integer, List<T>> ask) {
         List<T> all = new ArrayList<>();
@@ -182,6 +187,33 @@ public final class TownTest extends SurvivalTest {
             check("none is stuck in a wall", on(() -> guards.stream().noneMatch(Entity::isInWall)), guards.size());
             notes.add("tower " + t[0] + " " + t[1] + " " + t[2] + " " + t[3] + " " + t[4] + " " + guards.size());
         });
+        section("ground machines", () -> {
+            List<int[]> towers = listed((a, b) -> land().towns().guarded(a, b));
+            towers.sort(java.util.Comparator.comparingDouble(t -> far(t[0], t[2], x, z)));
+            int all = 0, stuck = 0, lost = 0;
+            for (int[] t : towers.subList(0, Math.min(6, towers.size()))) {
+                visit(new BlockPos(t[0], t[1] + 12, t[2]));
+                ticks(120);
+                List<Entity> here = machines(t);
+                all += here.size();
+                stuck += on(() -> (int) here.stream().filter(Entity::isInWall).count());
+                lost += on(() -> (int) here.stream().filter(e -> !level().canSeeSky(e.blockPosition().above(2))).count());
+                java.util.TreeMap<String, Integer> kinds = new java.util.TreeMap<>();
+                for (Entity e : here) kinds.merge(BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath(), 1, Integer::sum);
+                log("   at " + t[0] + " " + t[1] + " " + t[2] + ", radius " + t[3] + ", height " + t[4] + ": " + kinds
+                        + on(() -> { StringBuilder b = new StringBuilder(); for (Entity e : here) if (!e.getType().toString().contains("mite")) b.append(" | ").append(e.blockPosition().toShortString()).append(" on ").append(name(level().getBlockState(e.getOnPos()))); return b.toString(); }));
+            }
+            for (int[] t : towers.subList(0, Math.min(6, towers.size()))) {
+                visit(new BlockPos(t[0], t[1] + 12, t[2]));
+                ticks(60);
+                if (machines(t).isEmpty()) continue;
+                notes.add("machines " + t[0] + " " + t[1] + " " + t[2] + " " + t[3] + " " + machines(t).size());
+                break;
+            }
+            check("machines stand round the towers", all > 0, all + " round " + Math.min(6, towers.size()));
+            check("none is stuck in a wall", stuck == 0, stuck);
+            log("   " + lost + " under a roof");
+        });
         section("nothing floats", () -> {
             BlockPos middle = on(() -> new BlockPos(x, cubes().generator().surfaceY(x, z) + 2, z));
             visit(middle);
@@ -244,6 +276,14 @@ public final class TownTest extends SurvivalTest {
                         ticks(200);
                         int now = drones(t).size(), was = Integer.parseInt(w[6]);
                         check("the guards are neither gone nor doubled", now > 0 && now <= was + 1, now + ", were " + was);
+                    }
+                    case "machines" -> {
+                        int[] t = new int[4];
+                        for (int i = 0; i < 4; i++) t[i] = Integer.parseInt(w[i + 1]);
+                        visit(new BlockPos(t[0], t[1] + 12, t[2]));
+                        ticks(200);
+                        int now = machines(t).size(), was = Integer.parseInt(w[5]);
+                        check("the ground machines are neither gone nor doubled", now == was, now + ", were " + was);
                     }
                     default -> {
                         BlockPos m = BlockPos.of(Long.parseLong(w[1]));

@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw, ImageFilter
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../src/main/resources/assets/elysium_guide/textures/gui/hints.png")
 ORDER = ["woods", "edge", "open", "water", "rock", "ridge", "dry", "snow", "dawn", "day", "dusk", "night",
          "spring", "summer", "autumn", "winter", "acorn", "cone", "pear", "cattail", "bark", "coin",
-         "tea", "berry", "sage", "root", "agave", "spores"]
+         "tea", "berry", "sage", "root", "agave", "spores", "track"]
 CELL, K = 64, 6
 
 
@@ -144,6 +144,11 @@ def draw(name):
                 w = 4 + (y - 6) * 0.28
                 p.line([(16, y), (16 + k * w * 0.6, y - 4.6), (16 + k * w, y - 5)], 2)
         p.line([(16, 7), (16, 3)], 2.2)
+    elif name == "track":
+        # A canid's: four toes and a pad, the claws just marked.
+        p.line([(10.5, 24), (12.5, 19), (16, 17), (19.5, 19), (21.5, 24), (19, 26.5), (16, 25), (13, 26.5), (10.5, 24)], 1.8)
+        for x, y in ((8, 16), (12.6, 9.5), (19.4, 9.5), (24, 16)):
+            p.arc(x, y, 2.3, 0, 360, 1.7, 3.4); p.line([(x, y - 5.2), (x + (x - 16) * 0.05, y - 6.8)], 1.1)
     elif name == "root":
         for k in (-1, 1): p.line([(16, 9), (16 + k * 4.5, 13), (16 + k * 3.4, 20), (16 + k * 1.2, 26), (16.5, 30)], 1.6)
         for x, y, dx in ((12.3, 17, -5), (19.6, 19, 5), (13.5, 23, -4)): p.line([(x, y), (x + dx, y + 3)], 1.1)

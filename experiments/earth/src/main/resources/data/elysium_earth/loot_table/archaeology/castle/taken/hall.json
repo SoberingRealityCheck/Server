@@ -1,0 +1,50 @@
+{
+ "type": "minecraft:archaeology",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:candle",
+     "weight": 4
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:stick",
+     "weight": 3
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:iron_nugget",
+     "weight": 3
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:arrow",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:shield",
+     "weight": 1,
+     "functions": [
+      {
+       "function": "minecraft:set_damage",
+       "damage": {
+        "type": "minecraft:uniform",
+        "min": 0.1,
+        "max": 0.5
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:paper",
+     "weight": 1
+    }
+   ]
+  }
+ ]
+}

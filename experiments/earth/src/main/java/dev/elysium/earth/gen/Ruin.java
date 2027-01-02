@@ -95,6 +95,50 @@ abstract class Ruin {
         };
     }
 
+    /** What lies in the ground here to be brushed out: a few finds, drawn apart so that nothing else is reshuffled. */
+    protected List<Buried> buried() { return List.of(); }
+    private volatile List<Buried> finds;
+    /** The same, or nothing in a place people knew before there was any of it. */
+    final List<Buried> finds(EarthCastles.Free known) {
+        List<Buried> all = finds;
+        if (all != null) return all;
+        all = buried();
+        return finds = all.isEmpty() || known.at(x, z, wide) ? List.of() : List.copyOf(all);
+    }
+    /** Those that can be got at: in the ground or a floor, with nothing over them. */
+    final List<Buried> uncovered(EarthCastles.Free known) {
+        List<Buried> all = finds(known);
+        return all.isEmpty() ? all : all.stream().filter(b -> {
+            BlockState in = blocks().get(b.x(), b.y(), b.z()), over = blocks().get(b.x(), b.y() + 1, b.z());
+            return (in == null || in.isSolidRender()) && (over == null || over.isAir());
+        }).toList();
+    }
+    private volatile List<Buried> shown;
+    /** Those that lie in the turf, where a patch of gravel gives them away. */
+    final List<Buried> shown(EarthCastles.Free known) {
+        List<Buried> all = shown;
+        return all != null ? all : (shown = finds(known).stream().filter(b -> b.y() == dug(b.x(), b.z())).toList());
+    }
+    private volatile List<Buried> floors;
+    /** Those in a floor or deeper down. */
+    final List<Buried> floors(EarthCastles.Free known) {
+        List<Buried> all = floors;
+        return all != null ? all : (floors = uncovered(known).stream().filter(b -> b.y() != dug(b.x(), b.z())).toList());
+    }
+    /** A shaft or pit that finds lie in, dug and filled again; null where there is none. */
+    protected Masonry fill() { return null; }
+    private volatile java.util.Optional<Masonry> filled;
+    /** The same, left out where there are no finds either. */
+    final Masonry filled(EarthCastles.Free known) {
+        var made = filled;
+        if (made == null) filled = made = finds(known).isEmpty() ? java.util.Optional.empty() : java.util.Optional.ofNullable(fill());
+        return made.orElse(null);
+    }
+    /** How a place ended, by what its finds say: taken by the dark, or left. */
+    protected String fate() { return gloom > 0.5 ? "taken" : "left"; }
+    /** A find in the ground as dug. */
+    protected Buried find(double px, double pz, String table) { int bx = (int) Math.floor(px), bz = (int) Math.floor(pz); return new Buried(bx, dug(bx, bz), bz, table); }
+
     Masonry blocks() {
         Masonry known = made;
         if (known != null) return known;
@@ -148,6 +192,12 @@ abstract class Ruin {
     }
 
     protected void chest(Masonry pile, RandomSource r, int px, int y, int pz, String table) { store(pile, r, px, y, pz, Blocks.CHEST.defaultBlockState(), "chest", "elysium_atlas:chests/court/" + table); }
+
+    /**
+     * The best chest of a ruin. Silver follows the danger: 2 to 4 bullion where the dead keep the place, none where nobody
+     * does. (Silver Bullion is prismarine crystals in Matcha; emeralds are Obols.)
+     */
+    static String hoard(boolean guarded) { return guarded ? "hoard" : "treasure"; }
 
     /** A chest or barrel with something in it. */
     protected void store(Masonry pile, RandomSource r, int px, int y, int pz, BlockState box, String kind, String table) {

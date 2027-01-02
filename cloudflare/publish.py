@@ -1,27 +1,31 @@
 #!/usr/bin/env -S uv run --script
 # /// script
 # requires-python = ">=3.11"
+# dependencies = ["cryptography"]
 # ///
 """Deploy the pack download page and publish client packs on it.
 
-    uv run publish.py pack PACK.mrpack --version V   make this the pack friends download
+    uv run publish.py pack PACK.mrpack --version V --signature list.sig   make this the pack friends download
     uv run publish.py status                         current pack, downloads and wrong passwords today
     uv run publish.py withdraw                       take the packs off the page
     uv run publish.py deploy                         deploy the page
     uv run publish.py password                       set a new friends' password (it asks for it)
     uv run publish.py owner-password                 set the one that opens /requests
+    uv run publish.py drop-old-update-keys           end the update keys of earlier packs now, not after some weeks
     uv run publish.py allow                          put all approved players on the server's allowlist again
     uv run publish.py address NAME                   serve the page at this hostname
 
 "pack" refuses unless the game server is running the world named by --version, so
-the page always matches the server. A pack signed for updates (friend_pack.py --sign) also
-puts its files there one by one, for installed packs to update from; only new ones are sent. --world NAME checks for another world name, and
+the page always matches the server. A pack that can update (friend_pack.py --updates) also
+puts its files there one by one, for installed packs to update from; only new ones are sent.
+It needs the signature Clay made of its list (minecraft/elysium-update/sign.py). --world NAME checks for another world name, and
 --any-world skips the check. A new password also ends every link already given out.
 Uses the same key as job.py.
 """
-import argparse, base64, getpass, gzip, hashlib, json, os, re, secrets, subprocess, sys, time, urllib.parse, urllib.request, uuid, zipfile
+import argparse, getpass, gzip, hashlib, json, os, re, secrets, subprocess, sys, time, urllib.parse, urllib.request, uuid, zipfile
 from pathlib import Path
 
+sys.path.insert(1, str(Path(__file__).resolve().parents[1] / "minecraft/elysium-update"))
 from game import call as game
 from job import API, ENDED, HERE, TOKEN, account, api
 
@@ -70,14 +74,17 @@ def stored(acct: str) -> set[str]:
         cursor = "&cursor=" + urllib.parse.quote(info["cursor"])
 
 
-def update(acct: str, path: Path) -> dict | None:
-    """Puts the pack's own files up one by one. None for a pack without a signed list."""
+def update(acct: str, path: Path, signature: str | None) -> dict | None:
+    """Puts the pack's own files up one by one. None for a pack without a list."""
     lists = "overrides/config/elysium-update/"
     with zipfile.ZipFile(path) as z:
         if lists + "list.json" not in z.namelist():
-            print("This pack has no signed list, so installed packs can't update to it", file=sys.stderr)
+            print("This pack has no list of its files, so installed packs can't update to it", file=sys.stderr)
             return None
         body = z.read(lists + "list.json")
+        from signature import fits
+        if not signature or not fits(body, signature):
+            raise SystemExit("Installed packs would refuse this one: " + ("its signature doesn't fit its list or the mod's keys" if signature else "it needs --signature"))
         made = json.loads(body)
         packed = gzip.compress(body, 9, mtime=0)
         name = hashlib.sha256(packed).hexdigest()
@@ -97,19 +104,19 @@ def update(acct: str, path: Path) -> dict | None:
             put(acct, f"files/{f['sha256']}", data)
             there.add(f["sha256"])
             sent += len(data)
-        secret(acct, "UPDATE_KEY", json.loads(z.read(lists + "page.json"))["key"])
+        key = json.loads(z.read(lists + "page.json"))["key"]
         print(f"{len(files)} files for updates, {sent / 1e6:.0f} MB of them new", file=sys.stderr)
-        return {"serial": made["serial"], "list": name, "signature": base64.b64encode(z.read(lists + "list.sig")).decode(), "files": files}
+        return {"serial": made["serial"], "list": name, "signature": signature, "key": hashlib.sha256(key.encode()).hexdigest(), "files": files}
 
 
-def publish(acct: str, path: Path, version: str, world: str | None) -> dict:
+def publish(acct: str, path: Path, version: str, world: str | None, signature: str | None = None, hold: Path | None = None) -> dict:
     if not re.fullmatch(r"[A-Za-z0-9._-]{1,40}", version):
         raise SystemExit("A version is letters, digits, dots, dashes and underscores")
     if world:
         live = game(acct, "status", []).get("world")
         if live != world:
             raise SystemExit(f"The server runs {live}, not {world}. Deploy the server first, or see --help.")
-    files = update(acct, path)
+    files = update(acct, path, signature)
     upload, whole, size, pieces = uuid.uuid4().hex[:12], hashlib.sha256(), 0, 0
     with path.open("rb") as f:
         while data := f.read(PIECE):
@@ -118,6 +125,10 @@ def publish(acct: str, path: Path, version: str, world: str | None) -> dict:
             put(acct, f"upload/{upload}/{pieces}", data)
             pieces += 1
             print(f"{size / 1e6:.0f} MB sent", file=sys.stderr, flush=True)
+    if hold:
+        print("uploaded; waiting for the server", file=sys.stderr, flush=True)
+        while not hold.exists():
+            time.sleep(1)
     return admin(acct, {"op": "publish", "upload": upload, "pieces": pieces, "version": version, "world": world or "",
                         "file": f"elysium-{version}.mrpack", "size": size, "sha256": whole.hexdigest(),
                         **({"update": files} if files else {})})
@@ -141,14 +152,16 @@ def deploy(acct: str) -> int:
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="op", required=True)
-    for op in ("status", "withdraw", "deploy", "password", "owner-password", "allow"):
+    for op in ("status", "withdraw", "deploy", "password", "owner-password", "allow", "drop-old-update-keys"):
         sub.add_parser(op)
     sub.add_parser("address").add_argument("name")
     one = sub.add_parser("pack")
     one.add_argument("file", type=Path)
     one.add_argument("--version", required=True)
+    one.add_argument("--signature", type=Path)
     one.add_argument("--world")
     one.add_argument("--any-world", action="store_true")
+    one.add_argument("--hold", type=Path, help="upload now, but show the pack only once this file exists")
     a = p.parse_args()
     acct = account()
     if a.op == "deploy":
@@ -169,7 +182,7 @@ def main() -> int:
         print(f"https://{a.name}")
         return 0
     if a.op == "pack":
-        out = publish(acct, a.file, a.version, None if a.any_world else a.world or a.version)
+        out = publish(acct, a.file, a.version, None if a.any_world else a.world or a.version, a.signature.read_text().strip() if a.signature else None, a.hold)
     else:
         out = admin(acct, {"op": a.op})
     print(json.dumps(out, indent=2))

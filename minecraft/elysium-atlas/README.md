@@ -541,7 +541,8 @@ Rebake the mask (`src/main/resources/data/elysium_atlas/nether/mask.bin.gz`) wit
 Creek water is ordinary source blocks. `CreekFlowMixin` answers `FlowingFluid.getFlow` with the downstream direction
 of the creek segment over that column (`CreekFlow`, worked out once per chunk from the creek tiles), so the surface
 draws as flowing water and entities are pushed. `CreekBoatMixin` pushes boats and `CreekItemMixin` caps dropped items
-at 1.5 blocks/s. Nothing is added to world generation. Rivers, lakes and vanilla water are unchanged.
+at 1.5 blocks/s. A boat rowed upstream loses half as much speed to the current as it otherwise would (`AGAINST`).
+Nothing is added to world generation. Rivers, lakes and vanilla water are unchanged.
 
 On a dedicated server the directions are sent per chunk (`CreekSendMixin`, 256 bytes before compression, only for chunks
 with creeks), so the client needs this jar too but no bake.
@@ -589,6 +590,9 @@ open ocean on the overworld), at most one per 640-block cell. Near Austin the cl
   ruins, fallen stars (froglights to mine), shrine chests, and one spiral-stair tower that reaches the low stars.
   The sky comes down to the floor all round, with four gates through it.
 - A few endermen spawn on the cavern floor (the biome's spawn list, capped by spawn cost); they shy from the Lethe.
+- Glow squids live in the Lethe, 6 to 8 round a player (`GlowSquidMixin` lifts vanilla's plain-water, depth and darkness rules
+  there). Illuminate 0.8.4 lets their glow through the ink. Count them: `experiments/playable/run.py` with
+  `EARTH_JVM=-Dearthtest.lethe=-12500,0`; picture them: `look.py` with `-Dearthtest.nethercam.mob=glow_squid`.
 - `nether/StarBird`, `StarBirds`: glowing birds in flocks, at most 18 near a player, only inside a cavern. No goals,
   pathfinding or collision, never saved, no cost elsewhere.
 - Illuminate 0.5.3 or later is needed for the sky to stay black and the Lethe to be drawn as water.

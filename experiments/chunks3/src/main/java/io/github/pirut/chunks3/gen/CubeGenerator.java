@@ -23,6 +23,11 @@ public interface CubeGenerator {
     /** The nearest generated structure of a kind (a structure id) within {@code radius} chunks, or null. Slow; call off-thread. */
     default @javax.annotation.Nullable net.minecraft.core.BlockPos locate(java.util.function.Predicate<net.minecraft.world.level.levelgen.structure.Structure> structure, int x, int z, int radius) { return null; }
     /** Starts of this world's structures reaching a chunk column, at real heights. */
+    /**
+     * Whether {@link #structureStarts} has its answer for a chunk column at hand. If not, it is being worked out from now on.
+     * On the server's own thread {@code structureStarts} is empty until then.
+     */
+    default boolean structuresKnown(int chunkX, int chunkZ) { return true; }
     default List<net.minecraft.world.level.levelgen.structure.StructureStart> structureStarts(int chunkX, int chunkZ) { return List.of(); }
     /** One structure's start in a chunk at real heights, or null. */
     default @javax.annotation.Nullable net.minecraft.world.level.levelgen.structure.StructureStart structureStart(net.minecraft.world.level.levelgen.structure.Structure structure, int chunkX, int chunkZ) { return null; }

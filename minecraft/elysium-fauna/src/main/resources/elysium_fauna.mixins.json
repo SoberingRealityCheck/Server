@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "package": "dev.elysium.fauna.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": ["NaturalSpawnerMixin", "AnimalMixin"],
+  "client": ["client.EntityRendererMixin", "client.LivingEntityRendererMixin", "client.GeoEntityRendererMixin", "client.FireflyGlowLayerMixin"],
+  "injectors": {"defaultRequire": 1}
+}

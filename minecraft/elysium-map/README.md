@@ -13,6 +13,12 @@ Stages 1 to 5 of the plan are done, minus names and ruin tiles. In the pack as `
 
 - The atlas is an item: book + compass. Use it, or press M while it is in the inventory.
 - All its keys are in Controls, under "Atlas": opening it, and moving, zooming and changing dimension while it is open.
+  Also A add, D delete, E edit the marker under the cursor (or the next one clicked), S measure, H hide markers, C center on
+  the player, R reset the zoom. Buttons name the key that does the same. While a marker is being named, Enter keeps it and
+  Esc drops it.
+- The ruler (`MapRuler`): S or its button, then drag; or hold Shift and drag at any time. Metres and kilometres in a world one
+  block to the metre, blocks elsewhere. It measures along the ground plane, without climbs.
+- Death markers name who died, from the saved death message, so markers made before this show a name too.
 - Zoom with the scroll wheel or +/-, out to 4096 chunks per tile (`widestTile`). A world one block to the metre
   opens at 32, about 15 km across the page, and keeps its zoom until you leave. A trackpad swipe is rate-limited (`ScrollSteps`).
 - Ruined cities (atlas biomes `ruined_city`, `drowned_city`): up to 16 chunks per tile, building footprints of generated
@@ -25,11 +31,11 @@ What `dev/elysium/map` adds:
   slower. A chunk that loads later replaces its survey. A survey is only a guess at natural ground, so it never draws
   buildings, the server sends the real record to players who got the guess, and a joining client asks for its guesses
   again. About 190 KB of storage per full circle.
-- `NetherSurvey`: in an atlas world the Nether is the overworld inverted at 200:1. Each chunk is recorded as lava or
-  ground straight from elysium_atlas's Nether map, so the roof and caverns don't show. Ground of a named biome takes that
-  biome's drawing (`atlas/biome/*.json`), and the Ice Line and hanging cities are drawn over lava too. Lava is drawn with the
-  overworld's water linework over a rust wash, ground as bare stipple. `FarSurvey` reveals `netherRevealRadius` (default
-  16 chunks, about 770 km of overworld). Chunks are ground from 5 of 16 samples, so river causeways survive.
+- `NetherSurvey`: the Nether is the overworld inverted at 200:1. Every column is recorded as lava or ground straight from
+  elysium_atlas's Nether map, so the roof and caverns don't show, with the biome of every 4 x 4 columns. `FarSurvey` reveals
+  `netherRevealRadius` (default 16 chunks, about 50 km of overworld). On a 1:1 server the server alone records it.
+- `NetherPage`: those records on the client, and their averages over squares up to 4096 blocks wide, so that coasts and
+  rivers keep their shape at every zoom.
 - `PlaceNames`, `PlaceLabels`: the ecoregion (or Nether biome) under the cursor heads the page, and from 4 chunks per
   tile the names are written on the map. Names are read from the biomes' translations.
 - `FarSurvey` samples ground and water every 4 blocks, so rivers show on land nobody has loaded.
@@ -45,7 +51,7 @@ What `dev/elysium/map` adds:
   `SurfaceTiling.signOf` and a name in `lang/en_us.json`; without them it is drawn as a ruin.
 - Marks from `elysium_atlas` (`MapMarks` there): woken gates, their halts in the Nether and warp towers, each once somebody
   has loaded it. From then on everyone's map has it. The sketch draws them itself (`SketchPainter`, `GATE` and
-  `TOWER`); the Nether uses that mod's textures, made from the same strokes by `tools/Marks.java`.
+  `TOWER`); maps that are not sketched use that mod's textures, made from the same strokes by `tools/Marks.java`.
 - `BiomeLooks`: a regional biome draws like its parent (`assets/elysium_map/biome_looks.json`). The parents come from
   `elysium_atlas`; the map works without it.
 - `SurfaceTiling`: hills from the relief of each 4 x 4 chunk cell. Mountain drawings only on ridges and summits.
@@ -77,6 +83,8 @@ Chunks3 keeps a tall world's blocks in 16-block cubes, so its chunks look empty 
   players, saved under `vista/`, about 2 KB per 4 km square, sent as `VistaPacket`.
 - `FarLand` is the client's side: averaged as the map zooms out, rivers joined where the samples miss them.
 - Far out, summits standing clear of their surroundings get a peak drawing (`SketchPainter.peak`).
+- The Nether's map: `look.py new` with `-Dearthtest.netherMap=STEPS.json -Dearthtest.views=map` in EARTH_JVM travels and
+  photographs it (`NetherMapCamera.java`), and `look.py --join` does so on a server where the player `Camera` is an operator.
 - The Nether is matched at 200:1 when changing dimension on the map.
 
 Test: `EARTH_JVM=-Dearthtest.map=true python3 experiments/playable/run.py` with this jar in `--mods` (`MapTest`).
@@ -114,8 +122,19 @@ contours with shaded slopes, inked water, a ragged explored edge, and small draw
 - Structures are marked from their starting chunk by name (ruin, houses, tent, ship, temple, station). Ink under a mark is
   rubbed out along its strokes, so it has no box. Marks shrink to half size as the map zooms out.
   Underground ones are left out.
+- Height: a sepia wash, bare paper at the lowest land on the page and darkest at the highest (`SketchPainter.relief`), and
+  heights written on some contours, which are on round numbers. One fit serves the whole page, so one height is one shade on
+  it. A square keeps its wash apart from its drawing (`SketchPainter.Sketch`), so when the fit changes (`SketchRenderer.fit`)
+  every square on the page is shaded anew in the same frame and nothing is drawn again. The height under the cursor heads the page, after the place's name.
 - Squares of 256 x 256 screen pixels are painted on a background thread and kept as textures.
-- The Nether still uses tiles. `sketchMap = false` in the Antique Atlas config brings the old tiles back.
+- The Nether is sketched too (`SketchPainter.Page.NETHER`): red chalk for lava, pencil dust for ground, and the overworld's
+  own ink line between them. Its coasts are the overworld's, and somebody who has explored enough should see that for
+  themselves, so nothing on the page is louder than a coast and **no text says it**: far out the banks of rivers are drawn
+  thinly, biomes are small pale drawings, and names head the page but are not written across it. Whatever one
+  can stand on above the lava (folded ground, slag, wrecks) is read from chunks that have been loaded
+  (`NetherSurvey.risen`) and left pale, without a coast. Hanging cities, fortresses and bastions
+  appear once visited. The frozen line is blue.
+- `sketchMap = false` in the Antique Atlas config brings the old tiles back.
 
 Pictures: [mountains](pictures/mountains-before-after.jpg), [village](pictures/village.jpg),
 [structure marks](pictures/structure-marks.png), [plains](pictures/plains-before-after.jpg),

@@ -135,6 +135,23 @@ final class Overpass extends Perched {
         }
     }
 
+    /** Below the houses, on the ground beside the bridge: what was thrown over the rail. */
+    @Override protected List<Buried> buried() {
+        if (!held || main == null) return List.of();
+        RandomSource r = RandomSource.create(seed ^ 0x46494E44L);
+        List<Buried> all = new ArrayList<>();
+        for (int want = 2 + r.nextInt(2), tries = 0; all.size() < want && tries < 60; tries++) {
+            // On the side away from the tower's.
+            double s = main.s0 + (main.s1 - main.s0) * r.nextDouble(), n = hand < 0 ? n1 + 3 + 4 * r.nextDouble() : n0 - 3 - 4 * r.nextDouble();
+            boolean road = false;
+            for (Under u : unders) road |= Math.abs(s - u.q - n * skew) < u.half + 2;
+            double[] p = point(s, n);
+            Buried b = find(p[0], p[1], "heap/kitchen");
+            if (!road && b.y() < main.y(s) - 4 && all.stream().noneMatch(o -> Math.abs(o.x() - b.x()) + Math.abs(o.z() - b.z()) < 3)) all.add(b);
+        }
+        return all;
+    }
+
     static boolean beside(Deck a, Deck b) { return b.n - b.half - a.n - a.half < 4 && Math.abs(a.y0 - b.y0) < 1.6 && Math.abs(a.y1 - b.y1) < 1.6; }
 
     /** Rows of columns stand along the roads below: on their far shoulders, where the bank is not close by, and in between. */
@@ -184,6 +201,20 @@ final class Overpass extends Perched {
     }
     private String where(double s, double n) { double[] p = point(s, n); return (int) Math.floor(p[0]) + " " + (int) Math.floor(p[1]); }
     private int[] spot(double s, double n, int y) { double[] p = point(s, n); return new int[]{(int) Math.floor(p[0]) - x, y, (int) Math.floor(p[1]) - z}; }
+    /** A spot on the ground below, between two rows of columns that still carry their span, with the most room and at least so much; or null. */
+    int[] shelter(double least) {
+        int[] best = null;
+        for (int i = 0; i < decks.size(); i++) for (int k = 0; k + 1 < stands[i].length; k++) {
+            Deck d = decks.get(i);
+            if (k == fallen[i] || stands[i][k + 1] - stands[i][k] < 10) continue;
+            double[] p = point((stands[i][k] + stands[i][k + 1]) / 2 + d.n * skew, d.n);
+            double ground = land.applyAsDouble(p[0], p[1]), room = d.y((stands[i][k] + stands[i][k + 1]) / 2 + d.n * skew) - ground;
+            if (room < least) continue;
+            least = room;
+            best = new int[]{(int) Math.floor(p[0]), (int) Math.floor(ground), (int) Math.floor(p[1])};
+        }
+        return best;
+    }
     @Override int[] approach() { int[] p = main == null ? spot(decks.getFirst().s0 - 6, decks.getFirst().n, 0) : spot(from - 3, road, 0); return new int[]{p[0], p[2]}; }
     @Override Map<String, int[]> landmarks() {
         Map<String, int[]> found = new LinkedHashMap<>();
@@ -398,7 +429,7 @@ final class Overpass extends Perched {
         }
         double[] t = point(ts, tn);
         int px = (int) Math.floor(t[0]), pz = (int) Math.floor(t[1]);
-        if (loss == 0) chest(pile, r, px, top + 1, pz, "hoard");
+        if (loss == 0) chest(pile, r, px, top + 1, pz, hoard(gloom > 0.45));
         if (gloom > 0.45) dead(pile, r, px, foot + 1, pz, r.nextBoolean() ? "skeleton" : "zombie");
     }
 }

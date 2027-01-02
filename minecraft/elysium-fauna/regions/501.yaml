@@ -1,0 +1,43 @@
+place: Tuxtla Mountains
+cast: {dust: "#3f4a3c", strength: 0.25, dark: 0.16, saturation: 0.96}
+stray: "It has reached the old volcanoes by the Gulf, and black basalt soil has stained it."
+drawn: "Here it lives in drenched forest on the volcano slopes, around crater lakes and above the great lake of Catemaco."
+animals:
+  central_american_whitetail: {weight: 1, text: "It comes out on the shores of the lake to drink and slips back uphill among the strangler figs."}
+  central_american_red_brocket: {weight: 3, text: "The usual deer of the steep forest here, small enough to pass under the fallen trunks."}
+  javelina: {weight: 1, text: "It is scarce on these isolated mountains, and what bands remain stay high and quiet."}
+  boa_constrictor: {weight: 3, text: "It hunts opossums among the basalt boulders along the shore. The warm black rock holds it into the night."}
+  terciopelo: {weight: 3, text: "Heavy rain brings it onto the higher ground between the streams, where it lies quite still."}
+  variable_coral_snake: {weight: 1, text: "Red and black rings show briefly as it burrows through the litter after other snakes."}
+  eyelash_viper: {weight: 1, text: "A mossy green or yellow one sits coiled at head height beside a trail. It may wait there for days."}
+  tuxtla_toad: {weight: 2, text: "A toad with deep crests on its head, found on these mountains and few places around them."}
+  red_eyed_treefrog: {weight: 3, text: "Its jelly eggs tremble on leaves over crater ponds until a hard rain shakes the hatchlings free."}
+  vaillants_frog: {weight: 2, text: "It floats among the weeds of the lake margins with only its green snout showing."}
+  red_lored_parrot: {weight: 3, text: "Pairs fly from the slopes to roost on the wooded islands in the lake. Their yelps cross the water at dusk."}
+  white_crowned_parrot: {weight: 2, text: "It feeds without a sound until a hawk passes, then the whole flock erupts. The flock circles and settles again."}
+  olive_throated_parakeet: {weight: 1, text: "It keeps to the lower flanks, where old pasture meets the forest. Termite mounds there hold its nests."}
+  tuxtla_quail_dove: {weight: 2, text: "A grey and rufous walker of the dim forest that is found only in these mountains."}
+  montezuma_oropendola: {weight: 2, text: "The males gurgle and swing upside down beneath clusters of hanging nests. Their liquid calls carry down the slope."}
+  red_capped_manakin: {weight: 3, text: "Its wing snaps crackle like twigs breaking in the understory. The male's red head glows in the shade."}
+  masked_tityra: {weight: 2, text: "A white bird with red around the eyes that grunts like a little pig from bare treetops."}
+  crimson_collared_tanager: {weight: 2, text: "Red and black flickers through the shrubs on the landslips. It moves in small noisy parties."}
+  common_chlorospingus: {weight: 3, text: "Flocks of them live on the misty summits, cut off from their kin on other ranges."}
+  black_and_white_owl: {weight: 1, text: "It hawks large beetles at the edge of clearings beside the lake. Big bats are taken on the wing too."}
+  mottled_owl: {weight: 2, text: "Its repeated whoop carries between the crater walls. Rain does not seem to silence it."}
+  white_collared_swift: {weight: 2, text: "It circles the cone of San Martin when clouds lift. The flock screams as it wheels."}
+  mangrove_swallow: {weight: 2, text: "It skims Catemaco lake and perches on half sunken posts. It nests in hollow stumps along the shore."}
+  boat_billed_heron: {weight: 1, text: "Large dark eyes watch the water from a roost in the shoreline trees. After dark it scoops up frogs and shrimp."}
+  little_blue_heron: {weight: 2, text: "Slate colored adults wade the shallows slowly along the lake edge. The young ones are pure white."}
+  muscovy_duck: {weight: 1, text: "It dabbles in sheltered coves and flies to a tree when disturbed. It nests high in hollow trunks."}
+  white_nosed_coati: {weight: 3, text: "Lone males patrol the shore and crack snails with their paws. Their claws scratch apart rotten stumps."}
+  kinkajou: {weight: 2, text: "It feeds all night in fruiting figs alongside owls and bats. Its prehensile tail holds it over thin twigs."}
+  central_american_agouti: {weight: 1, text: "It gnaws hard seeds in the shade between the boulders. Forgotten stores grow into new trees."}
+  jamaican_fruit_bat: {weight: 4, text: "It fills the forest night with the thud of dropped figs. Seeds take root among the boulders."}
+  spectral_bat: {weight: 1, text: "Wings wider than an arm's reach pass through the dark between trunks. It carries birds home to its hollow tree."}
+  neotropical_otter: {weight: 2, text: "It hunts snails and fish along the rocky shore of Catemaco. Piles of broken shells show where it fed."}
+  morelets_crocodile: {weight: 1, text: "A few lurk in the quiet swampy arms of the lake. They lie still among the fallen branches."}
+  catemaco_cichlid: {weight: 2, text: "A large cichlid of Catemaco that grazes and hunts over the stony bottom. Pairs guard their fry near the rocks."}
+  catemaco_livebearer: {weight: 3, text: "A small fish found in this lake basin and hardly anywhere else. Shoals of them flicker along the margins."}
+  banded_tetra: {weight: 2, text: "Herons pick it off where streams pour into the lake. The shoal closes again within moments."}
+  maya_apple_snail: {weight: 3, text: "Round dark snails crawl the lake bed in great numbers and feed many animals here."}
+  giant_damselfly: {weight: 1, text: "It searches the spider webs strung across gaps above the forest streams. The wings beat slowly, like drifting scraps."}

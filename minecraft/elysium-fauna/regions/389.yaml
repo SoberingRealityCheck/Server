@@ -1,0 +1,45 @@
+place: Rolling Plains
+cast: {dust: "#9e6049", strength: 0.36, dark: 0.0, saturation: 0.92}   # red Permian earth
+stray: It has come in from other country, and the red dirt of the breaks has already stained it.
+drawn: Here it hides in the shinnery and juniper draws and crowds the cottonwoods wherever water stands.
+animals:
+  texas_whitetail: {weight: 7, text: "It slips up a juniper draw at sunrise and lies the day out in the shade below a red bank."}
+  mule_deer: {weight: 3, text: "It keeps to the roughest breaks under the caprock, where the gullies are too steep for easy following."}
+  pronghorn: {weight: 1, text: "It stands on the mesquite flats between the breaks, facing the wind, and moves off before anything gets close."}
+  rio_grande_turkey: {weight: 1, text: "Large flocks walk the red creek bottoms by day and crowd into the tallest cottonwoods each night."}
+  jackrabbit: {weight: 10, text: "It rests beneath a mesquite and twitches its ears at every sound before loping off over red ground."}
+  desert_cottontail: {weight: 4, text: "It takes over prairie dog holes on the open flats and sits at the entrance in the early sun."}
+  western_diamondback: {weight: 7, text: "It coils in a prickly pear clump and buzzes long before anything has come close."}
+  prairie_rattlesnake: {weight: 3, text: "Smaller and greener than the diamondback, it keeps to the short grass on the higher ground."}
+  bullsnake: {weight: 5, text: "It crosses the red flats in the morning hunting rats, and climbs into mesquite after nests."}
+  turkey_vulture: {weight: 9, text: "Great roosts of them spread their wings to the sun in dead cottonwoods before taking to the sky."}
+  black_vulture: {weight: 1, text: "Heavier and shorter tailed than its red headed neighbor, it flaps hard and squabbles over a carcass."}
+  cassins_sparrow: {weight: 3, text: "After rain the male springs from a shrub and floats down singing a sweet falling trill."}
+  painted_bunting: {weight: 2, text: "The male, blue headed and red below with a green back, sings half hidden in a plum thicket."}
+  northern_cardinal: {weight: 1, text: "It nests in hackberry thickets along the draws and drinks at seeps under the gypsum ledges."}
+  cliff_swallow: {weight: 1, text: "It daubs red mud into nests under rock ledges and old bridges, whole colonies side by side."}
+  mourning_dove: {weight: 3, text: "It whistles in to stock tanks at sundown, and builds in mesquite with only a few sticks."}
+  collared_dove: {weight: 1, text: "A newcomer from the Old World, it coos three notes over and over from empty farm buildings."}
+  great_horned_owl: {weight: 1, text: "It nests in a hollow of a gypsum bluff and hunts skunks and rabbits in the bottom below."}
+  burrowing_owl: {weight: 1, text: "It stares from a mound in a prairie dog town and flies low to another when pressed."}
+  chihuahuan_raven: {weight: 1, text: "It nests on a lone mesquite or a leaning power pole and soars in groups on windy days."}
+  american_crow: {weight: 1, text: "In winter huge roosts gather in the river timber and stream out at dawn over the fields gone to weeds."}
+  great_blue_heron: {weight: 1, text: "It waits at a shrinking red pool, spearing fish that have nowhere left to go."}
+  green_winged_teal: {weight: 1, text: "It winters on shallow playa lakes and creek pools, moving on to the next whenever one of them dries."}
+  raccoon: {weight: 1, text: "It follows cottonwood creeks far into dry country and feels for crayfish in the red mud."}
+  pallid_bat: {weight: 2, text: "It drops right down to the red ground to seize scorpions and crickets among the mesquite."}
+  free_tailed_bat: {weight: 3, text: "Clouds of them stream out of the gypsum caves on summer evenings to hunt moths high up."}
+  red_saddlebags: {weight: 1, text: "A red dragonfly with dark patches at the base of the hind wings, gliding over stock tanks on hot afternoons."}
+  southern_dogface: {weight: 1, text: "Yellow wings edged in black show the outline of a dog head, and it breeds on dalea in the pastures."}
+  queen: {weight: 1, text: "A chestnut butterfly dotted with white that gathers at milkweed along the draws in late summer."}
+  big_dipper_firefly: {weight: 1, text: "It lights only where a creek bottom stays moist, a scatter of yellow sparks under the cottonwoods."}
+  convergent_lady_beetle: {weight: 1, text: "Two slanting white lines mark its thorax. It swarms onto aphids in the weeds of old wheat fields."}
+  pillbug: {weight: 1, text: "It shelters under slabs of gypsum rock and comes out to chew dead leaves after a shower."}
+  texas_liptooth: {weight: 1, text: "A flat coiled snail with a toothed mouth, tucked under juniper litter in the draws."}
+  whitewashed_rabdotus: {weight: 1, text: "It glues itself up on a mesquite twig above the baking red ground and sleeps until rain."}
+  giant_walkingstick: {weight: 1, text: "Among the largest insects here, it clings to mesquite and grasses and looks like a dead branch."}
+  yucca_weevil: {weight: 1, text: "It chews into the stout flower spikes of soapweed on the sandy ridges and lays its eggs there."}
+  red_river_pupfish: {weight: 1, text: "It flourishes in salty headwater creeks crusted white, where almost no other fish can stay."}
+  arkansas_shiner: {weight: 1, text: "A small pale fish that holds behind sand ridges in wide shallow rivers and spawns on sudden floods."}
+  channel_catfish: {weight: 1, text: "It lies in the red, roiled water under an undercut bank and feeds freely after a rise."}
+  longnose_gar: {weight: 1, text: "Long and armoured with a needle snout, it basks near the surface of warm river pools and gulps air."}

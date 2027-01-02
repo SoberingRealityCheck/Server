@@ -13,7 +13,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** What a pilot sits on: unseen, and gone as soon as they stand up. */
 public final class PilotSeat extends Entity {
-    PilotPayload keys = PilotPayload.NONE;
+    public PilotPayload keys = PilotPayload.NONE;
 
     public PilotSeat(EntityType<? extends PilotSeat> type, Level level) {
         super(type, level);

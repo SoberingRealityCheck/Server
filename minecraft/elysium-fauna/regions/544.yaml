@@ -1,0 +1,30 @@
+place: Laguna Dry Forest
+cast: {dust: "#a39478", strength: 0.29, dark: -0.02, saturation: 0.9}   # pale granite grit and dry leaf
+stray: "It has come onto the Cape foothills, and granite grit and dry leaf dust have muted its coat."
+drawn: "Here it lives in the mauto and copal woods on the granite slopes, below the oaks and above the desert."
+animals:
+  mule_deer: {weight: 1, latin: "Odocoileus hemionus peninsulae", text: "A small pale deer of the peninsula that picks its way up granite gullies and eats fallen wild plums."}
+  red_diamond_rattlesnake: {weight: 1, text: "Reddish tan with faint diamonds, it coils beside granite boulders where wood rats run. It is venomous."}
+  baja_california_rattlesnake: {weight: 1, text: "A slim rattlesnake with large eye scales that climbs into low shrubs on mild nights."}
+  cape_gopher_snake: {weight: 1, text: "It noses into burrows on the foothill slopes and puffs up loudly when disturbed by something larger."}
+  cape_giant_whiptail: {weight: 2, text: "Much longer than the other whiptails of the Cape, it stalks noisily through dead leaves after beetles."}
+  cape_spiny_lizard: {weight: 3, text: "Found only at this end of the peninsula, it clings to boulders and tree trunks and watches for ants."}
+  california_scrub_jay: {weight: 1, text: "A long-tailed blue jay that buries acorns and seeds on the slopes and forgets some of them."}
+  northern_cardinal: {weight: 1, text: "The red male whistles from a wild fig beside a granite spring on the Cape foothills."}
+  pyrrhuloxia: {weight: 1, text: "Grey with a red face and a stubby yellow bill, it cracks seeds in the thorn brush."}
+  gray_thrasher: {weight: 1, text: "It rakes the dry litter under copal trees with a curved bill looking for beetles and seeds."}
+  san_lucas_robin: {weight: 1, text: "In the dry months it comes down the canyons to eat wild figs beside the last water."}
+  white_winged_dove: {weight: 1, text: "Flocks fly at morning to the rock tanks and line the branches around them after the summer rains."}
+  elf_owl: {weight: 1, text: "It peers from an old woodpecker hole in a cardon at the foot of the mountains."}
+  western_screech_owl: {weight: 1, text: "Its hoots quicken like a dropped ball from the oaks along the arroyos on the Cape."}
+  white_throated_swift: {weight: 1, text: "It drinks on the wing from granite pools and climbs away toward the peaks of the Laguna range."}
+  common_raven: {weight: 1, text: "It follows the vultures to a carcass and struts at the edge until they give room."}
+  cinnamon_teal: {weight: 1, text: "In winter small parties rest on the reed-fringed pools low in the arroyos below the granite hills."}
+  raccoon: {weight: 1, text: "It climbs into fan palms after fruit and leaves seedy droppings on the rocks below the palms."}
+  lesser_long_nosed_bat: {weight: 1, text: "It feeds from cardon flowers along the foothills and returns to caves before dawn of the Cape."}
+  california_leaf_nosed_bat: {weight: 1, text: "Large ears and broad wings let it hover and pluck insects off leaves in the dry woods."}
+  neon_skimmer: {weight: 1, text: "It sits like a red flag on a twig over a granite basin where a little water remains."}
+  flame_skimmer: {weight: 1, text: "Males fight over short lengths of the spring fed streams that run below the Laguna peaks."}
+  rabdotus_snail: {weight: 1, text: "Sealed shells rest under loose bark and stones through the long drought on these Cape hillsides."}
+  mountain_mullet: {weight: 1, text: "One of very few fish native to the Cape, it lives in the spring fed streams that reach the sea."}
+  pacific_fat_sleeper: {weight: 1, text: "It idles among the reeds in the lagoon where the arroyo meets the beach at the Cape."}

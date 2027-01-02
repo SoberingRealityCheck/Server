@@ -1,0 +1,22 @@
+place: Northern Range
+cast: {dust: "#4c3f2c", strength: 0.35, dark: 0.15, saturation: 1.0}
+stray: "Someone from far off has turned up under the cocoa shade, and the parrots are shrieking about it."
+drawn: "Here it lives in the tall forest of the schist ridges and the swamps and clay woods below them, on Trinidad and Tobago."
+animals:
+  red_brocket: {weight: 2, text: "A small reddish deer with short spike antlers that slips through the undergrowth and freezes at any sound."}
+  javelina: {weight: 2, text: "The quenk of Trinidad moves in small bands and clacks its teeth when crowded. A strong musk lingers where it passed.", name: "Northern Range quenk"}
+  boa_constrictor: {weight: 1, text: "The macajuel of local speech lies along a fallen cocoa branch and seizes birds and rats.", latin: "Boa constrictor"}
+  nine_banded_armadillo: {weight: 1, text: "It digs for beetle grubs in the leaf mold and bolts to its burrow when startled."}
+  rusty_tree_frog: {weight: 1, text: "Males fight for gravel nest basins at stream edges, slashing with a spine on each thumb."}
+  trinidad_stream_frog: {weight: 1, text: "The father carries tadpoles on his back to a quiet pool. It lives only in Trinidad."}
+  orange_winged_amazon: {weight: 2, text: "Flocks stream to palm roosts at evening, showing orange patches in the wing and yelling all the way."}
+  crested_oropendola: {weight: 1, text: "Long pouch nests swing from a lone tall tree, and the males gurgle while hanging almost upside down."}
+  purple_honeycreeper: {weight: 1, text: "A purple blue male with yellow legs probes flowers and pierces ripe cocoa pods left on the tree."}
+  white_bearded_manakin: {weight: 1, text: "Males gather to leap between saplings over cleared patches, snapping their wings like cracking twigs."}
+  blue_gray_tanager: {weight: 1, text: "Pale blue pairs squeak to each other and visit every fruiting tree along the old estate tracks."}
+  spectacled_owl: {weight: 1, text: "White spectacles ring its yellow eyes, and its call sounds like a sheet of tin being shaken."}
+  scarlet_ibis: {weight: 1, text: "At dusk they fly in to the mangroves of the western swamp and cover the trees in red."}
+  common_vampire_bat: {weight: 1, text: "It crawls nimbly up to a sleeping animal at night and laps from a small cut."}
+  neotropical_otter: {weight: 1, text: "It fishes the clear northern rivers and leaves scales and crab shell on the boulders."}
+  crab_eating_raccoon: {weight: 1, text: "Short furred and long legged, it feels for crabs along the swamp creeks after dark."}
+  guppy: {weight: 2, text: "Males in orange and blue court drab females in the hill streams, brighter where fewer big fish hunt them."}

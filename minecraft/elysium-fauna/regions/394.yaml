@@ -1,0 +1,38 @@
+place: Montana Valleys          # intermountain grass valleys of western Montana
+cast: {dust: "#a89060", strength: 0.30, dark: -0.04, saturation: 0.88}   # cured bunchgrass
+stray: It has come down into the open valley, and tawny grass seed and dust are caught in its coat.
+drawn: Here it lives in the cottonwoods and willows along the rivers and the brush on the old fence lines.
+animals:
+  black_billed_magpie: {weight: 1, text: "It builds a domed stick nest in riverside brush, and walks the backs of grazing animals picking off ticks."}
+  great_horned_owl: {weight: 1, text: "Its deep hoots come from the cottonwood galleries on winter nights, when pairs are already courting in the snow."}
+  western_meadowlark: {weight: 1, text: "It sings a rich flute song from a rotting fence post and hides its domed grass nest on the ground."}
+  mourning_dove: {weight: 1, text: "Small flocks pick seeds off bare ground in the overgrown hay fields and leave in late summer."}
+  bank_swallow: {weight: 1, text: "Colonies dig rows of burrows into cut banks where the river is eating its way across the valley."}
+  sandhill_crane: {weight: 1, text: "Its rattling call rolls over the flooded meadows in April. The rusty young walk beside their parents all summer."}
+  mallard: {weight: 1, text: "It dabbles in old irrigation ditches and oxbows and gathers in hundreds on open water before the ice."}
+  cinnamon_teal: {weight: 1, text: "Pairs sieve the warm shallow sloughs with broad bills. The drake is a deep rust red with a red eye."}
+  northern_whitetail: {weight: 5, text: "It beds in willow tangles through the day and steps out onto the old alfalfa fields at dusk, tail flagging when it runs."}
+  mule_deer: {weight: 3, text: "Winter brings it down from the ranges to the open benches, where wind keeps the grass bare. It bounds with all four feet at once."}
+  elk: {weight: 1, text: "Herds descend to the foothill grass when the passes fill with snow and climb back as it melts."}
+  bison: {weight: 1, text: "It rolls in dry hollows until it is coated with dust, and a herd wears the same wallows deeper year after year."}
+  pronghorn: {weight: 1, text: "It crawls under old wire fences instead of jumping them, and flares its white rump patch as a warning to the others."}
+  mustang: {weight: 1, dusty: 1.1, text: "Horses from abandoned ranches have formed bands that winter on the south-facing benches, pawing snow off the bunchgrass."}
+  red_fox: {weight: 1, text: "It hunts meadow voles in the river bottoms, cocking its head to listen before it leaps. Dens open in the sandy banks."}
+  mountain_cottontail: {weight: 1, text: "It stays in the sagebrush and rose thickets at the valley edge, and freezes flat before it bolts."}
+  big_brown_bat: {weight: 1, text: "It winters in old barns and rock cracks and crunches hard beetles over the cottonwoods in summer."}
+  raccoon: {weight: 1, text: "It follows the rivers up the valleys and raids magpie nests and the shallows at night."}
+  river_otter: {weight: 1, text: "Family groups hunt suckers and whitefish in the braided channels and rest in logjams."}
+  prairie_rattlesnake: {weight: 6, text: "It dens in south-facing rock outcrops above the valley floor and moves down into the grass after mice once the days warm."}
+  bullsnake: {weight: 6, text: "Its loud hiss and blotched back get it mistaken for a rattler in the dry fields, where it hunts ground squirrels."}
+  garter_snake: {weight: 2, text: "Red bars show between its stripes. It swims the sloughs after frogs and small fish."}
+  blue_eyed_darner: {weight: 1, text: "Males with bright blue eyes hunt back and forth over valley ponds from early summer."}
+  mourning_cloak: {weight: 1, text: "It sleeps through winter as an adult behind cottonwood bark and flies on the first warm days, with snow still on the ground."}
+  orange_sulphur: {weight: 1, text: "Yellow-orange butterflies rise in clouds from the alfalfa that reseeds itself in the deserted fields."}
+  firefly: {weight: 1, text: "A few wet meadows light up on still nights around midsummer, the females answering from the grass."}
+  ambersnail: {weight: 1, text: "It crawls up cattail stems at the edges of sloughs and rides out dry spells sealed against a leaf."}
+  largescale_sucker: {weight: 1, text: "It browses the river bottom with thick lips and rushes up side channels in spring to spawn."}
+  northern_pikeminnow: {weight: 1, text: "It lurks in the deep slack water under cut banks and snaps up smaller fish and fallen insects."}
+  westslope_cutthroat: {weight: 1, text: "A red slash under the jaw marks it. In late summer it rises to grasshoppers blown onto the river from the banks."}
+  mountain_whitefish: {weight: 1, text: "It winters in deep pools beneath the ice and keeps feeding on nymphs while other fish slow down."}
+  brown_trout: {weight: 1, text: "Stocked from Europe long ago, it hides under undercut banks and feeds hardest at dusk."}
+  yellow_perch: {weight: 1, text: "Yellow with dark bars, it schools among the weeds of valley lakes and reservoirs where people once released it."}

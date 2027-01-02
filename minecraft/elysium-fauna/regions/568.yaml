@@ -1,0 +1,14 @@
+place: Clipperton Atoll
+cast: {dust: "#cbbfa0", strength: 0.27, dark: -0.12, saturation: 0.74}
+stray: "There is nowhere else it could have come from but the open ocean, and nowhere on this ring to go."
+drawn: "Here it lives on a thin ring of coral rubble between the Pacific and a closed lagoon."
+animals:
+  clipperton_crab: {weight: 6, text: "Orange and purple land crabs cover the rubble by thousands and eat seedlings, eggs and anything that falls."}
+  masked_booby: {weight: 4, text: "White with black wing tips and a dark face, it lays on the bare ground in huge crowds and hisses at passing crabs."}
+  brown_booby: {weight: 2, text: "It dives at a slant for flying fish and returns to a nest scrape ringed with bits of coral."}
+  great_frigatebird: {weight: 1, text: "Hanging on long forked wings, it harries boobies until they give up their catch. The male has a red throat pouch."}
+  brown_noddy: {weight: 2, text: "Pairs bow to each other on the beach rubble and pile a ragged nest of weed."}
+  sooty_tern: {weight: 2, text: "Black above and white below, it wheels over the atoll calling by day and by night."}
+  white_tern: {weight: 1, text: "Pure white with a black eye, it hovers close to inspect any visitor and balances its single egg on a bare perch."}
+  laughing_gull: {weight: 1, text: "A few wanderers from the mainland patrol the tide line for scraps and unguarded eggs."}
+  american_coot: {weight: 1, text: "It paddles on the fresh top water of the sealed lagoon and dives for weed."}

@@ -50,6 +50,9 @@ final class EarthCourts implements Built {
     private final Noise noise;
     private final BiFunction<Integer, Integer, Decay> climate;
     private final Free free;
+    /** Whether people knew a place before anything lay buried in it. */
+    private final Free known;
+    private final ConcurrentHashMap<SunkenCourt, List<Buried>> finds = new ConcurrentHashMap<>();
     private final long seed;
     private final List<SunkenCourt> asked = new ArrayList<>();
     private final List<long[]> wanted = new ArrayList<>();
@@ -60,8 +63,8 @@ final class EarthCourts implements Built {
     private static final int REGION = 512;
     private volatile boolean dugAsked;
 
-    EarthCourts(Land land, Noise noise, BiFunction<Integer, Integer, Decay> climate, Free free, long seed) {
-        this.land = land; this.noise = noise; this.climate = climate; this.free = free; this.seed = seed;
+    EarthCourts(Land land, Noise noise, BiFunction<Integer, Integer, Decay> climate, Free free, Free known, long seed) {
+        this.land = land; this.noise = noise; this.climate = climate; this.free = free; this.known = known; this.seed = seed;
         for (String one : System.getProperty("elysium.earth.courts", "").split(";")) {
             if (one.isBlank()) continue;
             String[] p = one.trim().split(",");
@@ -132,6 +135,11 @@ final class EarthCourts implements Built {
         return found == null ? List.of() : found;
     }
 
+    private List<Buried> finds(SunkenCourt court) { return finds.computeIfAbsent(court, c -> known.at(c.x, c.z, SunkenCourt.WIDE) ? List.of() : c.buried()); }
+
+    /** Everything to be brushed out in the courts within so many blocks, for tests. */
+    List<Buried> finds(int x, int z, int reach) { return near(x - reach, z - reach, x + reach, z + reach).stream().flatMap(c -> finds(c).stream()).toList(); }
+
     /** Middles of the courts within so many blocks, for checks. */
     List<int[]> about(int x, int z, int reach) { return near(x - reach, z - reach, x + reach, z + reach).stream().map(c -> new int[]{c.x, c.z}).toList(); }
 
@@ -171,7 +179,8 @@ final class EarthCourts implements Built {
 
     BlockState ground(int x, int z, BlockState natural) {
         for (SunkenCourt c : over(x, z, x, z)) {
-            BlockState state = c.cover(x, z, natural);
+            BlockState state = Buried.patch(finds(c), noise, x, z);
+            if (state == null) state = c.cover(x, z, natural);
             if (state != null) return state;
         }
         return null;
@@ -199,7 +208,10 @@ final class EarthCourts implements Built {
     @Override public boolean covers(int x, int z) { return dug(x, z); }
 
     @Override public void place(LevelChunkSection section, int cx, int cy, int cz, List<CompoundTag> blockEntities, List<CompoundTag> entities) {
-        for (SunkenCourt c : over(cx << 4, cz << 4, (cx << 4) + 15, (cz << 4) + 15)) c.place(section, cx, cy, cz, blockEntities);
+        for (SunkenCourt c : over(cx << 4, cz << 4, (cx << 4) + 15, (cz << 4) + 15)) {
+            c.place(section, cx, cy, cz, blockEntities);
+            Buried.lay(finds(c), noise, section, cx, cy, cz, blockEntities);
+        }
     }
 
     @Override public int farthest() { return FARTHEST; }

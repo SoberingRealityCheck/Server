@@ -1,0 +1,104 @@
+alaska_hare: {entity: 'minecraft:rabbit', name: Alaska hare, latin: Lepus othus, old: rabbit/arctic_hare, texture: 'elysium_fauna:textures/entity/skins/rabbit_arctic.png', winter: 'elysium_fauna:textures/entity/skins/rabbit_arctic_winter.png'}
+alaska_moose: {entity: 'elysium_north:moose', name: Alaska moose, short: moose, latin: Alces alces gigas}
+barren_ground_caribou: {entity: 'elysium_north:caribou', name: barren-ground caribou, short: caribou, latin: Rangifer tarandus granti}
+big_brown_bat: {entity: 'minecraft:bat', name: big brown bat, latin: Eptesicus fuscus, ramp: ['#1a1210', '#4d3322', '#8a623c']}
+bison: {entity: 'minecraft:cow', name: American bison, short: bison, latin: Bison bison}
+blacktail_deer: {entity: 'naturalist:deer', name: black-tailed deer, latin: Odocoileus hemionus columbianus, skin: deer/blacktail}
+brush_rabbit: {entity: 'minecraft:rabbit', name: brush rabbit, latin: Sylvilagus bachmani, texture: 'elysium_fauna:textures/entity/skins/rabbit_cottontail.png', ramp: ['#2a1f18', '#5c4432', '#86684a', '#c4ad8c']}
+california_leaf_nosed_bat: {entity: 'minecraft:bat', name: California leaf-nosed bat, short: leaf-nosed bat, latin: Macrotus californicus, ramp: ['#2c241f', '#685a4e', '#a89a8a']}
+california_mule_deer: {entity: 'naturalist:deer', name: California mule deer, short: mule deer, latin: Odocoileus hemionus californicus, ramp: ['#3a2c1f', '#7a5c3e', '#a6845c', '#d8c8a8']}
+california_myotis: {entity: 'minecraft:bat', name: California myotis, latin: Myotis californicus, ramp: ['#17100d', '#6a4a2e', '#a88457']}
+cascade_red_fox: {entity: 'minecraft:fox', name: Cascade red fox, short: red fox, latin: Vulpes vulpes cascadensis}
+coastal_brown_bear: {entity: 'naturalist:bear', name: brown bear, latin: Ursus arctos}
+common_vampire_bat: {entity: 'minecraft:bat', name: common vampire bat, short: vampire bat, latin: Desmodus rotundus, ramp: ['#211a18', '#4e3e36', '#88756a']}
+eastern_cottontail: {entity: 'minecraft:rabbit', name: eastern cottontail, short: cottontail, latin: Sylvilagus floridanus, old: rabbit/eastern_cottontail, texture: 'elysium_fauna:textures/entity/skins/rabbit_cottontail_eastern.png'}
+eastern_moose: {entity: 'elysium_north:moose', name: eastern moose, short: moose, latin: Alces alces americana}
+eastern_red_bat: {entity: 'minecraft:bat', name: eastern red bat, latin: Lasiurus borealis, ramp: ['#2a1a14', '#9a4c28', '#d08a58']}
+eastern_whitetail: {entity: 'naturalist:deer', name: white-tailed deer, latin: Odocoileus virginianus, skin: deer/whitetail_eastern}
+eastern_wolf: {entity: 'minecraft:wolf', name: eastern wolf, latin: Canis lycaon, skin: wolf/rocky_grey, ramp: ['#2a2019', '#63503d', '#93806a', '#cdbfa6']}
+evening_bat: {entity: 'minecraft:bat', name: evening bat, latin: Nycticeius humeralis, ramp: ['#1e1612', '#473427', '#75583f']}
+feral_hog: {entity: 'naturalist:boar', name: feral hog, latin: Sus scrofa, skin: boar/feral_hog}
+fish_eating_bat: {entity: 'minecraft:bat', name: fish-eating bat, latin: Myotis vivesi, ramp: ['#35291f', '#8a6e50', '#d2c2a2']}
+florida_bonneted_bat: {entity: 'minecraft:bat', name: Florida bonneted bat, short: bonneted bat, latin: Eumops floridanus, ramp: ['#15100e', '#3a2c24', '#6b5749']}
+florida_whitetail: {entity: 'naturalist:deer', name: Florida white-tailed deer, short: white-tailed deer, latin: Odocoileus virginianus seminolus, skin: deer/whitetail_eastern}
+fringed_myotis: {entity: 'minecraft:bat', name: fringed myotis, latin: Myotis thysanodes, ramp: ['#231a14', '#664b34', '#a58a66']}
+ghost_faced_bat: {entity: 'minecraft:bat', name: ghost-faced bat, latin: Mormoops megalophylla, ramp: ['#241713', '#6d412a', '#a66e47']}
+glacier_bear: {entity: 'naturalist:black_bear', name: glacier bear, latin: Ursus americanus emmonsii, skin: black_bear/glacier}
+gray_bat: {entity: 'minecraft:bat', name: gray bat, latin: Myotis grisescens, ramp: ['#1c1919', '#4e4743', '#7d736a']}
+gray_fox: {entity: 'minecraft:fox', name: gray fox, latin: Urocyon cinereoargenteus, ramp: ['#1c1a19', '#5b5853', '#9a6438', '#cfc8ba']}
+gray_wolf: {entity: 'minecraft:wolf', name: gray wolf, short: wolf, latin: Canis lupus, skin: wolf/rocky_grey}
+great_lakes_wolf: {entity: 'minecraft:wolf', name: Great Lakes wolf, short: wolf, latin: Canis lupus nubilus, skin: wolf/rocky_grey}
+grizzly_bear: {entity: 'naturalist:bear', name: grizzly bear, short: grizzly, latin: Ursus arctos horribilis}
+keens_myotis: {entity: 'minecraft:bat', name: Keen's myotis, latin: Myotis keenii, ramp: ['#100c0a', '#3c281b', '#6e4d33']}
+lesser_long_nosed_bat: {entity: 'minecraft:bat', name: lesser long-nosed bat, short: long-nosed bat, latin: Leptonycteris yerbabuenae, ramp: ['#2e211a', '#70533c', '#ac8c6c']}
+long_eared_myotis: {entity: 'minecraft:bat', name: long-eared myotis, latin: Myotis evotis, ramp: ['#141010', '#5a4630', '#a98e64']}
+long_legged_myotis: {entity: 'minecraft:bat', name: long-legged myotis, latin: Myotis volans, ramp: ['#1c130e', '#4e3626', '#7c5a3e']}
+mexican_wolf: {entity: 'minecraft:wolf', name: Mexican wolf, latin: Canis lupus baileyi, skin: wolf/rocky_grey, ramp: ['#2a221c', '#6a503a', '#98795a', '#c8b699']}
+neotropical_otter: {entity: 'crittersandcompanions:otter', name: Neotropical river otter, latin: Lontra longicaudis, short: river otter, ramp: ['#2a1f18', '#57412f', '#79604a', '#bfae92']}
+nine_banded_armadillo: {entity: 'minecraft:armadillo', name: nine-banded armadillo, short: armadillo, latin: Dasypus novemcinctus, ramp: ['#332c26', '#625649', '#8b7d6b', '#b4a38c']}
+northern_long_eared_bat: {entity: 'minecraft:bat', name: northern long-eared bat, latin: Myotis septentrionalis, ramp: ['#181210', '#473224', '#83654a']}
+plains_bison: {entity: 'minecraft:cow', name: plains bison, latin: Bison bison bison, short: bison}
+rafinesques_bat: {entity: 'minecraft:bat', name: Rafinesque's big-eared bat, short: big-eared bat, latin: Corynorhinus rafinesquii, ramp: ['#1e1815', '#514238', '#a99d90']}
+red_fox: {entity: 'minecraft:fox', name: red fox, latin: Vulpes vulpes}
+rocky_black_wolf: {entity: 'minecraft:wolf', name: black Rocky Mountain wolf, short: black wolf, latin: Canis lupus occidentalis, skin: wolf/rocky_black}
+rocky_grey_wolf: {entity: 'minecraft:wolf', name: Northern Rocky Mountain wolf, short: grey wolf, latin: Canis lupus occidentalis, skin: wolf/rocky_grey}
+rocky_mountain_bighorn: {entity: 'minecraft:goat', name: Rocky Mountain bighorn sheep, latin: Ovis canadensis canadensis, short: bighorn, ramp: ['#332a20', '#705a43', '#8f7a5e', '#c2b59c']}
+roosevelt_elk: {entity: ['elysium_mounts:elk', 'elysium_moments:elk'], name: Roosevelt elk, latin: Cervus canadensis roosevelti, old: deer/elk}
+seminole_bat: {entity: 'minecraft:bat', name: Seminole bat, latin: Lasiurus seminolus, ramp: ['#2a140f', '#6e2f1e', '#a55a3a']}
+sierra_nevada_red_fox: {entity: 'minecraft:fox', name: Sierra Nevada red fox, short: red fox, latin: Vulpes vulpes necator}
+silver_haired_bat: {entity: 'minecraft:bat', name: silver-haired bat, latin: Lasionycteris noctivagans, ramp: ['#131112', '#2d2a2c', '#9a9794']}
+sitka_black_tailed_deer: {entity: 'naturalist:deer', name: Sitka black-tailed deer, short: black-tailed deer, latin: Odocoileus hemionus sitkensis, skin: deer/blacktail}
+small_footed_myotis: {entity: 'minecraft:bat', name: western small-footed myotis, latin: Myotis ciliolabrum, short: small-footed bat, ramp: ['#1b1512', '#8a6c45', '#c4a876']}
+southeastern_myotis: {entity: 'minecraft:bat', name: southeastern myotis, latin: Myotis austroriparius, ramp: ['#25201c', '#6a5a4a', '#a2917d']}
+southern_sea_otter: {entity: 'crittersandcompanions:otter', name: southern sea otter, short: sea otter, latin: Enhydra lutris nereis, ramp: ['#1c1410', '#3d2c20', '#5e4634', '#c4b39a']}
+southern_yellow_bat: {entity: 'minecraft:bat', name: southern yellow bat, latin: Dasypterus ega, short: yellow bat, ramp: ['#4a3b22', '#a5873f', '#cdb573']}
+spirit_bear: {entity: 'naturalist:black_bear', name: Kermode bear, short: spirit bear, latin: Ursus americanus kermodei, skin: black_bear/spirit}
+spotted_bat: {entity: 'minecraft:bat', name: spotted bat, latin: Euderma maculatum, ramp: ['#121011', '#2a2424', '#e2ded6']}
+texas_whitetail: {entity: 'naturalist:deer', name: Texas white-tailed deer, short: Texas whitetail, latin: Odocoileus virginianus texanus, skin: deer/whitetail_texas}
+townsends_bat: {entity: 'minecraft:bat', name: Townsend's big-eared bat, latin: Corynorhinus townsendii, ramp: ['#221a16', '#645042', '#9c8770']}
+tricolored_bat: {entity: 'minecraft:bat', name: tricolored bat, latin: Perimyotis subflavus, ramp: ['#2b1e18', '#8a6038', '#c79a62']}
+virginia_whitetail: {entity: 'naturalist:deer', name: Virginia white-tailed deer, latin: Odocoileus virginianus virginianus, skin: deer/whitetail_eastern}
+western_mastiff_bat: {entity: 'minecraft:bat', name: western mastiff bat, short: mastiff bat, latin: Eumops perotis, ramp: ['#1f1a18', '#463c36', '#746860']}
+western_moose: {entity: 'elysium_north:moose', name: northwestern moose, short: moose, latin: Alces alces andersoni}
+woodland_caribou: {entity: 'elysium_north:caribou', name: woodland caribou, short: caribou, latin: Rangifer tarandus caribou}
+yuma_myotis: {entity: 'minecraft:bat', name: Yuma myotis, latin: Myotis yumanensis, ramp: ['#2a1e17', '#6e563e', '#a8916f']}
+banker_horse: {entity: minecraft:horse, name: barrier island horse, short: wild horse, latin: Equus caballus, ramp: ["#2e1a12", "#6b3a22", "#96572f", "#c08a58"]}
+arctic_fox: {entity: 'minecraft:fox', name: arctic fox, latin: Vulpes lagopus, texture: 'minecraft:textures/entity/fox/fox_snow.png'}
+arctic_hare: {entity: 'minecraft:rabbit', name: Arctic hare, latin: Lepus arcticus, old: rabbit/arctic_hare, texture: 'elysium_fauna:textures/entity/skins/rabbit_arctic.png', winter: 'elysium_fauna:textures/entity/skins/rabbit_arctic_winter.png'}
+arctic_wolf: {entity: 'minecraft:wolf', name: Arctic wolf, latin: Canis lupus arctos, skin: wolf/arctic}
+axis_deer: {entity: 'naturalist:deer', name: axis deer, latin: Axis axis, skin: deer/axis}
+buffy_flower_bat: {entity: 'minecraft:bat', name: buffy flower bat, short: flower bat, latin: Erophylla sezekorni, ramp: ['#33261c', '#745c42', '#b8a07a']}
+central_american_agouti: {entity: 'ambient_creatures:capybara', name: Central American agouti, short: agouti, latin: Dasyprocta punctata, ramp: ['#2a1a10', '#6a4220', '#96602c', '#c09a62']}
+central_american_red_brocket: {entity: 'naturalist:deer', name: Central American red brocket, short: red brocket, latin: Mazama temama, texture: 'elysium_fauna:textures/entity/skins/deer_coues.png', ramp: ['#24140e', '#6e3319', '#99502a', '#c9a585']}
+central_american_whitetail: {entity: 'naturalist:deer', name: Central American white-tailed deer, short: whitetail, latin: Odocoileus virginianus truei, skin: deer/whitetail_tropical}
+crab_eating_raccoon: {entity: 'ambient_creatures:raccoon', name: crab-eating raccoon, latin: Procyon cancrivorus, ramp: ['#1c1510', '#4e3f30', '#766450', '#b4a48a']}
+cuban_flower_bat: {entity: 'minecraft:bat', name: Cuban flower bat, short: flower bat, latin: Phyllonycteris poeyi, ramp: ['#3a3028', '#776652', '#b4a48a']}
+dall_sheep: {entity: 'minecraft:goat', name: Dall's sheep, latin: Ovis dalli dalli, ramp: ['#3a332a', '#b0a999', '#d6d0c2', '#e8e4d8']}
+dices_cottontail: {entity: 'minecraft:rabbit', name: Dice's cottontail, latin: Sylvilagus dicei, short: cottontail, texture: 'elysium_fauna:textures/entity/skins/rabbit_cottontail.png', ramp: ['#17110e', '#33251c', '#55402e', '#8c7660']}
+feral_goat: {entity: 'minecraft:goat', name: feral goat, latin: Capra hircus, ramp: ['#1c1612', '#4a382a', '#7e6850', '#c4b49a']}
+greater_fishing_bat: {entity: 'minecraft:bat', name: greater fishing bat, latin: Noctilio leporinus, short: fishing bat, ramp: ['#3a1d10', '#8a461f', '#bd6e34']}
+greater_sac_winged_bat: {entity: 'minecraft:bat', name: greater sac-winged bat, latin: Saccopteryx bilineata, short: sac-winged bat, ramp: ['#0f0d0c', '#2a221e', '#aaa190']}
+high_arctic_hare: {entity: 'minecraft:rabbit', name: Arctic hare, latin: Lepus arcticus monstrabilis, old: rabbit/arctic_hare, texture: 'elysium_fauna:textures/entity/skins/rabbit_arctic_winter.png'}
+honduran_white_bat: {entity: 'minecraft:bat', name: Honduran white bat, latin: Ectophylla alba, short: white bat, ramp: ['#8a6a34', '#c9c5b8', '#e6e3da']}
+jamaican_fruit_bat: {entity: 'minecraft:bat', name: Jamaican fruit bat, short: fruit bat, latin: Artibeus jamaicensis, ramp: ['#1e1a18', '#463c36', '#74685e']}
+kinkajou: {entity: 'ambient_creatures:raccoon', name: kinkajou, latin: Potos flavus, ramp: ['#30200f', '#6e4e26', '#95713c', '#c0a26a']}
+lesser_capybara: {entity: 'ambient_creatures:capybara', name: lesser capybara, latin: Hydrochoerus isthmius, short: capybara, ramp: ['#2a1d13', '#55392a', '#745038', '#9c785a']}
+long_tongued_bat: {entity: 'minecraft:bat', name: Leach's single-leaf bat, short: long-tongued bat, latin: Monophyllus redmani, ramp: ['#281c16', '#5a4234', '#8a6e5a']}
+lowland_paca: {entity: 'ambient_creatures:capybara', name: lowland paca, short: paca, latin: Cuniculus paca, ramp: ['#241710', '#59371f', '#80532f', '#d2c4a8']}
+mexican_cacomistle: {entity: 'ambient_creatures:raccoon', name: cacomistle, latin: Bassariscus sumichrasti, ramp: ['#17120f', '#453526', '#7c6347', '#c8b998']}
+mexican_long_tongued_bat: {entity: 'minecraft:bat', name: Mexican long-tongued bat, short: long-tongued bat, latin: Choeronycteris mexicana, ramp: ['#2a2420', '#5a5048', '#8a7e72']}
+muskox: {entity: 'elysium_north:musk_ox', name: muskox, latin: Ovibos moschatus}
+northern_naked_tailed_armadillo: {entity: 'minecraft:armadillo', name: northern naked-tailed armadillo, latin: Cabassous centralis, short: naked-tailed armadillo, ramp: ['#221e1a', '#474038', '#665c50', '#998c7a']}
+pallas_long_tongued_bat: {entity: 'minecraft:bat', name: Pallas's long-tongued bat, short: nectar bat, latin: Glossophaga soricina, ramp: ['#241a14', '#54402e', '#86705a']}
+peary_caribou: {entity: 'elysium_north:caribou', name: Peary caribou, latin: Rangifer tarandus pearyi, short: caribou, ramp: ['#4c443a', '#8f877a', '#bdb7a8', '#dcd8cc']}
+polar_bear: {entity: 'minecraft:polar_bear', name: polar bear, latin: Ursus maritimus}
+red_brocket: {entity: 'naturalist:deer', name: Trinidad red brocket, short: red brocket, latin: Mazama americana trinitatis, skin: deer/whitetail_tropical, ramp: ['#2a150c', '#6a2e14', '#9a4a22', '#c89870']}
+sea_otter: {entity: 'crittersandcompanions:otter', name: sea otter, latin: Enhydra lutris, ramp: ['#17110d', '#35271d', '#5a4533', '#b3a690']}
+spectral_bat: {entity: 'minecraft:bat', name: spectral bat, latin: Vampyrum spectrum, ramp: ['#1e100a', '#502a18', '#744020', '#b08058']}
+stone_sheep: {entity: 'minecraft:goat', name: Stone's sheep, latin: Ovis dalli stonei, ramp: ['#1e1c1c', '#45403d', '#6e6760', '#bdb7aa']}
+tent_making_bat: {entity: 'minecraft:bat', name: tent-making bat, latin: Uroderma bilobatum, ramp: ['#231d19', '#5c5048', '#d2cabb']}
+volcano_rabbit: {entity: 'minecraft:rabbit', name: volcano rabbit, latin: Romerolagus diazi, old: rabbit/eastern_cottontail, texture: 'elysium_fauna:textures/entity/skins/rabbit_cottontail.png', ramp: ['#231b14', '#4e3e2c', '#75603f', '#a8926c']}
+white_lipped_peccary: {entity: 'naturalist:boar', name: white-lipped peccary, latin: Tayassu pecari, texture: 'elysium_fauna:textures/entity/skins/boar_javelina.png', ramp: ['#0f0e0d', '#262220', '#413a34', '#c9c2b2']}
+white_nosed_coati: {entity: 'ambient_creatures:raccoon', name: white-nosed coati, short: coati, latin: Nasua narica, ramp: ['#1c1410', '#523828', '#7e5c40', '#c8b8a0']}
+woolly_mammoth: {entity: 'naturalist:mammoth', name: woolly mammoth, latin: Mammuthus primigenius, short: mammoth}
+blue_arctic_fox: {entity: 'minecraft:fox', name: blue fox, latin: Vulpes lagopus, texture: 'minecraft:textures/entity/fox/fox_snow.png', ramp: ['#17181c', '#34373f', '#50535b', '#80828a']}

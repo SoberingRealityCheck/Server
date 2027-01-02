@@ -280,7 +280,7 @@ final class DamKeep extends Perched {
         for (int n = 0, kept = 0; n < 60 && kept < 2; n++) {
             double[] p = line.point(ts + (r.nextDouble() - 0.5) * 1.3 * a, tn + (r.nextDouble() - 0.5) * 1.2 * b);
             int px = (int) Math.floor(p[0]), pz = (int) Math.floor(p[1]), y = foot + storey * (kept == 0 ? 3 : 1) + 1;
-            if (pile.get(px, y, pz) != null && pile.get(px, y, pz).isAir() && pile.solid(px, y - 1, pz)) { chest(pile, r, px, y, pz, kept == 0 ? "hoard" : "store"); kept++; }
+            if (pile.get(px, y, pz) != null && pile.get(px, y, pz).isAir() && pile.solid(px, y - 1, pz)) { chest(pile, r, px, y, pz, kept == 0 ? hoard(gloom > 0.45) : "store"); kept++; }
         }
         if (gloom > 0.45) for (int n = 0, kept = 0; n < 60 && kept < 1 + (int) (2 * gloom); n++) {
             double[] p = line.point(ts + (r.nextDouble() - 0.5) * a, tn + 1 + (r.nextDouble() - 0.3) * 0.6 * b);

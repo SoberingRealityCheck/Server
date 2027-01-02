@@ -218,6 +218,9 @@ public abstract class SurfaceGenerator implements CubeGenerator {
     /** Whether a cube column whose highest ground is {@code maxGround} is mountainous enough for emeralds. */
     protected abstract boolean emeralds(int maxGround);
 
+    /** How much a column with its ground at {@code ground} belongs to the top of a mountain: 0 for plains, valleys and lower slopes, up to 1. */
+    protected double peak(int x, int z, int ground) { return emeralds(ground) ? 1 : 0; }
+
     /** Whether giant sequoia groves may be near a column; their trees stand far taller than any other. */
     protected boolean giants(int x, int z) { return false; }
 
@@ -772,6 +775,11 @@ public abstract class SurfaceGenerator implements CubeGenerator {
     @Override public List<net.minecraft.world.level.levelgen.structure.StructureStart> structureStarts(int chunkX, int chunkZ) {
         VanillaStructures structures = vanilla;
         return structures == null ? List.of() : structures.startsAt(chunkX, chunkZ);
+    }
+
+    @Override public boolean structuresKnown(int chunkX, int chunkZ) {
+        VanillaStructures structures = vanilla;
+        return structures == null || structures.ready(chunkX, chunkZ);
     }
 
     @Override public @Nullable net.minecraft.world.level.levelgen.structure.StructureStart structureStart(net.minecraft.world.level.levelgen.structure.Structure structure, int chunkX, int chunkZ) {

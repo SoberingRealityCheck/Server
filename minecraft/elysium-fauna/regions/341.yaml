@@ -1,0 +1,44 @@
+place: Ozark Mountains
+cast: {dust: "#7a6248", strength: 0.30, dark: 0.10, saturation: 0.90}   # brown sandstone and pine bark
+stray: It has come over the sandstone ridges, and wears some of their brown.
+drawn: Here it lives on the pine ridges and in the deep hardwood hollows between them.
+animals:
+  elk: {weight: 1, text: "Elk were brought back to the valley of the Buffalo River, where bulls now bugle over abandoned hayfields on autumn mornings."}
+  black_bear: {weight: 1, text: "It feeds on huckleberries along the sandstone rims and dens in the rock crevices below."}
+  feral_hog: {weight: 1, text: "It ploughs up the damp hollows for acorns and salamanders, leaving muddy pits by the creeks."}
+  eastern_whitetail: {weight: 1, text: "It slips along the benches below the bluffs and comes down to the old valley fields at dusk."}
+  eastern_turkey: {weight: 1, text: "Gobbling carries from one long ridge to the next across the valleys on spring mornings."}
+  turkey_vulture: {weight: 1, text: "It rocks on long wings along the crest of an east to west ridge, riding the wind that strikes its flank."}
+  black_vulture: {weight: 1, text: "Groups soar high with quick flaps and white wingtips, and roost on dead pines above the valleys."}
+  raccoon: {weight: 1, text: "It comes down the hollows at night to wash through the pools for crawfish and turns the stones."}
+  chimney_swift: {weight: 1, text: "It skims the treetops of the valleys and sleeps in hollow trees and old flues."}
+  mourning_dove: {weight: 1, text: "It calls from the shortleaf pines and gleans seed on the gravel of creek beds."}
+  great_horned_owl: {weight: 1, text: "It sits on a bluff ledge at dusk, and its deep hoots echo down the valley."}
+  carolina_chickadee: {weight: 3, text: "It calls its quick name in the pines and hangs upside down to search a cone."}
+  carolina_wren: {weight: 2, text: "A loud rolling song comes out of the brush below the ledges, even in winter."}
+  northern_cardinal: {weight: 2, text: "It comes to the creek bottoms in small groups when the ridges are iced and feeds under the cane."}
+  fish_crow: {weight: 1, text: "It follows the big valley rivers inland and gives a short nasal call unlike that of the American crow."}
+  american_crow: {weight: 3, text: "It flies ridge to ridge cawing, and drops to the valley fields to feed between the ridges."}
+  wood_duck: {weight: 1, text: "It slips along the shaded bluff pools and nests in hollow beeches and gums above the water."}
+  dragonhunter: {weight: 1, text: "A huge clubtail that patrols the rocky rivers and catches other dragonflies on the wing."}
+  spotted_pink_lady_beetle: {weight: 1, text: "Pinkish with black spots, it feeds on aphids and pollen in the overgrown fields below the ridges."}
+  river_otter: {weight: 1, text: "It works the deep holes of the mountain rivers and rolls in the sand after."}
+  woodlouse: {weight: 1, text: "It clings under the loose bark of fallen pines on the damp north faces of the ridges."}
+  striped_whitelip: {weight: 1, text: "It shelters among mossy sandstone blocks at the foot of the bluffs until rain comes."}
+  reddish_brown_stag_beetle: {weight: 1, text: "It blunders to any light on warm nights and breeds in the decaying wood of hardwood stumps."}
+  giant_walkingstick: {weight: 1, text: "It rocks gently on grapevines in the hollows, as a twig does in a breeze."}
+  pecan_weevil: {weight: 1, text: "It infests the hickory nuts, leaving a neat round hole when the grub gets out."}
+  tricolored_bat: {weight: 2, text: "It roosts among clusters of dead leaves in the oaks and flutters weakly like a big moth."}
+  big_brown_bat: {weight: 1, text: "It hunts beetles over the clearings and can pass the winter in cracks of the sandstone."}
+  largemouth_bass: {weight: 1, text: "It stays in the still backwaters of the valley rivers, under leaning willows waiting for frogs."}
+  diana_fritillary: {weight: 1, text: "The male is black and orange and the female black and blue. Both visit milkweed in the moist mountain woods."}
+  ozark_blue_ghost: {weight: 1, text: "The male glows a steady pale blue and drifts low over the forest floor for a few weeks in spring."}
+  flamed_tigersnail: {weight: 1, text: "It seals itself to the underside of a sandstone slab until the rains return return to the ridge."}
+  woodland_copperhead: {weight: 1, text: "It waits by a fallen log for a mouse to run along it, its head the color of a dead leaf."}
+  rough_green_snake: {weight: 1, text: "Bright green and slim as a vine, it hunts caterpillars in the shrubs over the creeks."}
+  spotted_bass: {weight: 1, text: "It favors the long gravel pools of the mountain streams, between the riffles and the deep water."}
+  spotted_sucker: {weight: 1, text: "It moves in small groups over the sandy runs of the mountain rivers, nose down."}
+  flathead_catfish_sealife: {weight: 1, text: "It grows heavy in the deep holes under the bluffs and feeds after dark on smaller fish."}
+  blacktail_shiner: {weight: 1, text: "It darts over bedrock shoals and shows a steel sheen along the side as it turns."}
+  green_sunfish: {weight: 1, text: "It holds out in the last pools when the creeks nearly dry in late summer."}
+  grass_pickerel: {weight: 1, text: "It lurks among drowned leaves along the edges of the slower creeks in the valleys."}

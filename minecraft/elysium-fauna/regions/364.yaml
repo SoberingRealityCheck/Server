@@ -1,0 +1,41 @@
+place: Puget Lowland
+cast: {dust: "#7e8074", strength: 0.28, dark: 0.09, saturation: 0.86}   # grey glacial gravel under cloud
+stray: It has drifted down into the lowland, and the grey drizzle has taken the shine from its coat.
+drawn: Here it lives along the prairie edges, in Oregon grape and snowberry, and in the overgrown gardens of the old towns.
+animals:
+  blacktail_deer: {weight: 1, text: "It grazes the camas prairies in spring and wanders empty streets to crop roses gone wild."}
+  black_bear: {weight: 1, text: "Blackberry canes that swallowed the old lots give it weeks of feasting each August before the rains."}
+  snowshoe_hare: {weight: 1, text: "Here it mostly keeps its brown coat through the wet mild winter, hiding in dense salal under the firs."}
+  mallard_duck: {weight: 1, text: "It dabbles in kettle ponds left by the ice sheet and walks its ducklings through flooded pastures."}
+  river_otter: {weight: 1, text: "Fallen docks and jetties on the sound make good dens. It eats shore crabs on the rotting planks."}
+  raccoon: {weight: 1, text: "Collapsed garages and attics shelter whole families, which go out at night to dig clams on the mudflats."}
+  townsends_bat: {weight: 1, text: "Long ears curl back like ram's horns when it rests. It roosts in the dark of abandoned buildings."}
+  yuma_myotis: {weight: 1, text: "It flies so close over still water that it seems to touch, taking midges as they hatch."}
+  american_crow: {weight: 1, text: "Flocks stream to shared roosts at dusk. At low tide it drops clams on old pavement to crack them."}
+  barred_owl: {weight: 1, text: "Wild cackling duets break out in the maple woods that have grown over the neighborhoods."}
+  band_tailed_pigeon: {weight: 1, text: "It picks cherries and madrone berries, and walks the shore flats to drink salt water."}
+  great_blue_heron: {weight: 1, text: "Herons nest together in tall alders near the sound and fish the eelgrass when the tide falls."}
+  hooded_merganser: {weight: 1, text: "The male raises a black and white fan from his head. It fishes wooded ponds and nests in tree holes."}
+  bufflehead: {weight: 1, text: "Little black and white ducks that crowd the sheltered bays in winter, popping up like corks after each dive."}
+  purple_martin: {weight: 1, text: "Colonies nest in holes of old pilings standing in salt water, safe from most raiders."}
+  barn_swallow: {weight: 1, text: "Mud cups line the rafters of sagging barns. It loops low over the wet fields on long forked wings."}
+  white_crowned_sparrow: {weight: 1, text: "It sings from the top of a broom bush, even in the middle of the night in spring."}
+  song_sparrow: {weight: 1, text: "Dark and heavily streaked in this rainy country. It pumps its tail as it flits between cattail and bramble."}
+  savannah_sparrow: {weight: 1, text: "A streaked bird of the gravel prairies that runs through the grass like a mouse and buzzes from a tuft."}
+  eight_spotted_skimmer: {weight: 1, text: "Two dark patches and white ones mark each wing. It loops over lily ponds all summer."}
+  seven_spotted_lady_beetle: {weight: 1, text: "A European settler now common in weedy lots, climbing thistles after aphids on warm spring days."}
+  pillbug: {weight: 1, text: "Broken concrete and mossy bricks harbor it by the hundred in the old gardens of the towns."}
+  oregon_stag_beetle: {weight: 1, text: "It may be found under bark of fallen bigleaf maple, steely blue when the light catches it."}
+  black_vine_weevil: {weight: 1, text: "It escaped long ago into rhododendrons around ruined houses and scallops their leaf edges after dark."}
+  oregon_forestsnail: {weight: 1, text: "A pale lipped snail of stinging nettle patches beneath bigleaf maple on damp river bottoms."}
+  puget_oregonian: {weight: 1, text: "A small flat snail of old bigleaf maple logs, hiding among the sword ferns and coming out in wet weather."}
+  northwestern_garter_snake: {weight: 1, text: "Rock piles and old foundations along the prairies give it places to coil and soak up thin sun."}
+  taylors_checkerspot: {weight: 1, text: "Black, brick and cream checks. It flies only on a few open prairies, laying eggs on low plantain and paintbrush."}
+  chum_salmon: {weight: 2, text: "Late autumn fills the lowland creeks with it, even ditches behind empty houses, long after other salmon have finished."}
+  coho_salmon: {weight: 1, text: "It slips up narrow wooded streams when November rain raises them and leaps old culvert lips."}
+  coastal_cutthroat: {weight: 1, text: "Along the gravel beaches of the sound it hunts small fish, returning to its creek to spawn in winter."}
+  olympic_mudminnow: {weight: 1, text: "A dark little fish of tea colored bogs, lying among the weeds. It lives nowhere outside this corner of the continent."}
+  peamouth: {weight: 1, text: "Schools crowd lake creeks at night in spring, the males striped along the side in dusky and red."}
+  brook_lamprey: {weight: 1, text: "In April small adults cluster on a patch of creek gravel, moving pebbles with their mouths to build a nest."}
+  western_tiger_swallowtail: {weight: 1, text: "Yellow with black stripes, it floats down the old avenues under the maples and drinks at muddy puddles."}
+  american_emerald: {weight: 1, text: "Bright green eyes and a dark metallic body. It flies early in the year along the margins of boggy lakes."}

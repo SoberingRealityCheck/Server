@@ -1,0 +1,46 @@
+place: Orizaba Slopes
+cast: {dust: "#716a66", strength: 0.30, dark: 0.08, saturation: 0.86}
+stray: "It has wandered up the eastern mountain face, and fine volcanic ash has greyed it."
+drawn: "Here it follows the fog belt of sweetgum, oak and tree fern, and the limestone gorges that cut down from the high volcanoes."
+animals:
+  central_american_whitetail: {weight: 1, text: "It slips down to the old terraced fields when the fog is thick and returns to the ravines by day."}
+  nine_banded_armadillo: {weight: 1, text: "It tunnels into the soft ashy soil beneath oaks and leaves spoil heaps by its door."}
+  gray_fox: {weight: 1, text: "Grizzled with rusty sides, it hunts mice along stone field walls and can climb a trunk to escape."}
+  boa_constrictor: {weight: 2, text: "It lives only on the warm lower slopes, coiled in figs that overhang the gorges."}
+  terciopelo: {weight: 1, text: "It ranges up from the plain into the humid barrancas and hides by fallen trunks."}
+  jumping_pitviper: {weight: 2, text: "It lies flat among sweetgum leaves and is easy to step beside without seeing. Brown saddles break up its stout outline."}
+  central_american_rattlesnake: {weight: 1, text: "It keeps to the drier rocky shoulders where the sun gets through. The buzz of its tail carries over the gorge."}
+  small_eared_treefrog: {weight: 4, text: "It calls from streamside plants in the cool gorges, even on misty afternoons. Its tadpoles grow in the slow pools below."}
+  morelets_leaf_frog: {weight: 1, text: "A slow climber of shaded pools that walks hand over hand instead of leaping. Orange toes grip the wet stems."}
+  rio_grande_leopard_frog: {weight: 2, text: "It sits at the edges of ponds on abandoned farms and leaps in with a splash."}
+  green_parakeet: {weight: 3, text: "Flocks circle the gorge walls and vanish into holes in the limestone. Their shrieks bounce from wall to wall."}
+  sumichrasts_wren: {weight: 1, text: "A dark wren with a long bill that creeps through jagged limestone and lives almost nowhere else."}
+  band_backed_wren: {weight: 2, text: "Families barred like a ladder clamber over the bromeliads and chatter harshly. They sleep together in a domed nest."}
+  common_chlorospingus: {weight: 4, text: "Small olive birds twitter in the fog as they glean the undersides of leaves. Other birds follow their chipping calls."}
+  slate_colored_solitaire: {weight: 2, text: "Its clear jangling phrases come from the steepest parts of the barrancas. The grey bird itself stays hidden."}
+  crimson_collared_tanager: {weight: 2, text: "It snaps berries at the edge of the old coffee plots. Its pale bill shows against the black."}
+  unicolored_jay_grove_finch: {weight: 2, text: "An all blue troop keeps in touch with ringing calls in the cloud. Moss and bark are torn apart in the search."}
+  band_tailed_pigeon: {weight: 2, text: "A white half collar shows on the nape as it feeds among acorns. Flocks shift with the ripening fruit."}
+  mottled_owl: {weight: 2, text: "It sits close against a trunk by day and hoots from the gullies at night."}
+  vermiculated_screech_owl: {weight: 1, text: "Its soft trill rises from the tree ferns after the rain stops. By day it sleeps pressed against a trunk."}
+  white_collared_swift: {weight: 2, text: "It nests in the spray behind cascades that drop into the gorges. Flocks circle high above the ravines by day."}
+  white_nosed_coati: {weight: 2, text: "Coatis shuffle through the oak leaves and upend stones with their claws. Their ringed tails wave above the ferns."}
+  mexican_cacomistle: {weight: 1, text: "It raids bird nests in the mossy canopy and sleeps in a hollow limb. Its high yaps carry through the fog."}
+  common_vampire_bat: {weight: 1, text: "It roosts in the wet caves at the foot of the limestone cliffs. It hunts deer that bed on the terraces."}
+  jamaican_fruit_bat: {weight: 3, text: "It carries wild figs off to eat beneath a dripping ledge. The seeds sprout in the cracks below."}
+  neotropical_otter: {weight: 1, text: "It fishes the cold clear rivers that rush off the snow peaks. It dries itself on mossy boulders."}
+  banded_tetra: {weight: 2, text: "It stays in the lower valleys where the rivers run warmer and slower. Waterfalls stop it from climbing higher."}
+  bobo_mullet: {weight: 1, text: "It grazes algae from boulders in fast water with thick fleshy lips. In autumn the adults head down toward the sea."}
+  dyson_operculate_snail: {weight: 2, text: "Brown coiled shells dot the roadside cuts of roads no longer used. A lid seals each one against drying."}
+  spotless_lady_beetle: {weight: 1, text: "It gathers on weeds in the fallow fields to feed on aphids. Its plain red back is easy to spot."}
+  venezillo_pillbug: {weight: 1, text: "It hides under loose lava stones where moisture stays. It curls up tight when uncovered."}
+  veracruz_hercules_beetle: {weight: 1, text: "The male carries long horns and comes to broken bark to drink sap. Rivals are levered off the branch."}
+  bess_beetle: {weight: 3, text: "Flat black beetles live as families in the heart of rotting sweetgum. Grubs and adults squeak to each other."}
+  green_walkingstick: {weight: 1, text: "It hangs from a fern by one leg and rocks with the breeze. Birds pass it by for a twig."}
+  palm_weevil: {weight: 1, text: "It seeks injured palms on the lowest slopes by their smell. Its fat grubs hollow out the crown."}
+  cocuyo_click_beetle: {weight: 1, text: "It shines two green points as it crawls up a wet trunk. Turned on its back, it clicks into the air."}
+  glasswing_butterfly: {weight: 2, text: "It sips at white flowers in the gorge shade. Only the dark veins and edges show."}
+  band_winged_dragonlet: {weight: 1, text: "It hunts midges over the ponds of the middle slopes. It perches low on the reeds between flights."}
+  lowland_paca: {weight: 1, text: "It hides in a burrow among the roots on the floor of the barrancas and comes out only after dark."}
+  blue_winged_teal: {weight: 1, text: "It passes the northern winter on the small ponds of the middle slopes, showing pale blue wing patches in flight."}
+  firemouth_cichlid: {weight: 1, text: "It lives in the warm lower rivers at the foot of the slopes, guarding its young over clean gravel."}

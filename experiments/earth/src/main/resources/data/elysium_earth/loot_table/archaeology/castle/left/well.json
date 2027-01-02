@@ -1,0 +1,35 @@
+{
+ "type": "minecraft:archaeology",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:flower_pot",
+     "weight": 3
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:tripwire_hook",
+     "weight": 3
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:bucket",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:painting",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:clay_ball",
+     "weight": 2
+    }
+   ]
+  }
+ ]
+}

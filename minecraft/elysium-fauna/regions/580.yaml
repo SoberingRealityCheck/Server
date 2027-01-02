@@ -1,0 +1,21 @@
+place: Enriquillo Basin
+cast: {dust: "#a8a49a", strength: 0.3, dark: -0.06, saturation: 0.78}
+stray: "It has come down into the sunken basin and licks at a lake too salty to drink."
+drawn: "Here it lives on salt crust, gray marl and old coral around a lake that lies below the sea."
+animals:
+  american_crocodile: {weight: 3, text: "The salt lake holds many of them. They rest along the fresh springs at its edge and nest in the sandy banks of its islands."}
+  black_bellied_whistling_duck: {weight: 1, text: "A few drop in at the spring mouths with high whistles, showing broad white wing patches."}
+  west_indian_whistling_duck: {weight: 1, text: "It dozes in the cattails by the springs and flies out to graze after nightfall."}
+  white_cheeked_pintail: {weight: 2, text: "Unbothered by salt, it upends in the gray shallows near the crusted shore of the lake."}
+  caribbean_flamingo: {weight: 2, text: "Flocks stand on one leg far out in the brine and honk like geese when they rise."}
+  rhinoceros_iguana: {weight: 2, text: "It lumbers over the fossil coral of the lake islands with the horns on its snout lifted to the wind."}
+  ricords_iguana: {weight: 1, text: "Red eyed and banded with pale chevrons. It digs in the deep soil of the basin floor and lives only on this island."}
+  large_headed_anole: {weight: 2, text: "On the shaded side of a thorn trunk it waits for the flies that rise off the shore."}
+  hispaniolan_curlytail: {weight: 1, text: "It dashes over the salt crust to the coral rubble with its tail rolled like a watch spring."}
+  palmchat: {weight: 1, text: "Noisy colonies stack their sticks in the palms that drink from the fresh springs below."}
+  white_necked_crow: {weight: 1, text: "It gurgles and croaks from the dead trees that the slowly rising lake has drowned."}
+  burrowing_owl: {weight: 1, text: "It bobs on a mound of marl and hunts beetles across the flats at dusk."}
+  hispaniola_pupfish: {weight: 2, text: "The males flash blue in the warm spring pools and chase each other off patches of algae."}
+  hispaniolan_laughing_treefrog: {weight: 1, text: "Only near fresh water does its cackling start, loud among the reeds at the spring mouths."}
+  great_egret: {weight: 1, text: "It walks the spring outflows where small fish gather in sweeter water away from the salt."}
+  wandering_glider: {weight: 1, text: "Swarms hawk midges back and forth over the salt shore in the last light of evening."}

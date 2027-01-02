@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "E": "minecraft:elytra",
+    "M": "elysium_gear:thinking_machine",
+    "C": "elysium_gear:carbon_fiber"
+  },
+  "pattern": [
+    "CCC",
+    "EME",
+    "C C"
+  ],
+  "result": {
+    "id": "elysium_wings:hover_elytra"
+  }
+}

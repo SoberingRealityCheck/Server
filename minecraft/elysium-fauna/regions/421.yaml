@@ -1,0 +1,21 @@
+place: Torngat Mountains
+cast: {dust: "#504a4e", strength: 0.36, dark: 0.08, saturation: 0.84}   # very old dark gneiss
+stray: "It has come north into the Torngats, and dark dust from very old rock has settled in its coat."
+drawn: "Here they nest on the tundra floors of deep valleys, under sharp peaks and beside the Labrador Sea."
+animals:
+  woodland_caribou: {weight: 1, text: "The little mountain herd of this peninsula stays among the peaks and coast all year, apart from the huge herds inland."}
+  black_bear: {weight: 1, text: "With no grizzly left to chase it, it lives far out on the open tundra, eating berries and denning among boulders."}
+  polar_bear: {weight: 1, text: "It walks south with the drifting ice and summers on this coast, where it swims into the fiords after seals."}
+  gray_wolf: {weight: 1, text: "It follows valleys cut by old glaciers, searching for caribou calves and denning in gravel terraces."}
+  arctic_fox: {weight: 1, text: "It comes and goes with the lemmings, and in lean winters follows bears out on the sea ice."}
+  red_fox: {weight: 2, text: "It holds the greener valleys of these mountains, hunting voles among the willow and fishing tide pools."}
+  snowshoe_hare: {weight: 2, text: "The willow thickets of the southern valleys are as far north as it finds cover."}
+  arctic_hare: {weight: 1, text: "On the high rocky shoulders it nibbles willow bark and shelters from the wind behind split boulders."}
+  horned_lark: {weight: 1, text: "The northern birds nest on dry mountain gravel and give thin tinkling songs in the wind."}
+  american_pipit: {weight: 1, text: "It darts after insects on snow patches in the cirques and nests under a lip of turf."}
+  white_crowned_sparrow: {weight: 1, text: "A clear whistle followed by buzzy notes carries from the dwarf birch at the valley mouths."}
+  common_raven: {weight: 1, text: "Nests hang on sheer fiord cliffs, and the young leave them while ice is still in the bays."}
+  harlequin_duck: {weight: 1, text: "This eastern population is small, and it seeks the rushing rivers that come off the mountains."}
+  arctic_char: {weight: 3, text: "Sea run fish fatten off the coast and return to the fiord rivers before winter."}
+  atlantic_salmon: {weight: 1, text: "Only the southern rivers see it, leaping small falls on the way up from the cold sea."}
+  brook_trout: {weight: 1, text: "It is near its northern limit, red spotted and dark in the sheltered pools of southern valleys."}

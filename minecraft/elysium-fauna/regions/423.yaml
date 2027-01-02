@@ -1,0 +1,39 @@
+place: California Oak Woodland
+cast: {dust: "#b09a5c", strength: 0.32, dark: -0.02, saturation: 0.90}   # cured wild oats
+stray: It has wandered in among the oaks, and the gold dust of dry grass clings to its coat.
+drawn: Here it lives in the oaks and the buckbrush, and comes to whatever creek still holds water.
+animals:
+  jackrabbit: {weight: 5, text: "It rests in a scrape under a lone oak through the heat and feeds out on the dry slopes when the shadows get long."}
+  desert_cottontail: {weight: 5, text: "It slips between poison oak and buckbrush and seldom goes far from them, nibbling what stays green under the oaks."}
+  feral_hog: {weight: 1, text: "Acorn time brings it under the oaks, where it turns over whole hillsides with its snout and leaves the sod in heaps."}
+  mule_deer: {weight: 1, text: "Blue oak leaves are browsed as high as this deer can reach, so many trees here look trimmed level underneath."}
+  rio_grande_turkey: {weight: 1, text: "People released it in these hills. Flocks scratch through oak litter for acorns and roost in the tall gray pines."}
+  turkey_vulture: {weight: 1, text: "Rocking on tilted wings, it rides low over the yellow slopes once the warm air begins to rise in late morning."}
+  raccoon: {weight: 1, text: "It sleeps in the hollow of a valley oak and goes down at night to hunt the shrinking summer pools."}
+  violet_green_swallow: {weight: 1, text: "Pairs nest in old woodpecker holes in the oaks and skim the grass between the trees for midges."}
+  band_tailed_pigeon: {weight: 1, text: "Flocks move through the hills wherever the acorns are thick, swallowing them whole and clattering off when disturbed."}
+  western_screech_owl: {weight: 1, text: "Its soft hoots speed up like a dropped ball on spring nights. It nests in hollow oak limbs near creeks."}
+  oak_titmouse: {weight: 2, text: "A plain brown bird with a pointed crest that scolds from the oaks. Pairs hold the same patch all year."}
+  california_towhee: {weight: 2, text: "It hops backward with both feet to rake up seeds at the edge of the brush, and gives sharp metallic chips."}
+  yellow_billed_magpie: {weight: 1, text: "It lives only in California. Noisy bands walk the grass under the big oaks and build domed stick nests high in them."}
+  wood_duck: {weight: 1, text: "It nests in oak cavities above the foothill creeks, and the ducklings jump to the ground soon after hatching."}
+  flame_skimmer: {weight: 1, text: "Orange wings flash over stock ponds gone half to mud. The male takes the same dead stem again and again."}
+  convergent_lady_beetle: {weight: 1, text: "It eats aphids on spring wildflowers, then leaves when the hills brown and flies up to the mountains to sleep."}
+  river_otter: {weight: 1, text: "Red bits of crayfish shell on the flat rocks of a foothill river show where it has been feeding."}
+  pillbug: {weight: 1, text: "Under fallen oak limbs it waits out the dry summer, curled tight, and comes out with the first autumn rain."}
+  shoulderband_snail: {weight: 1, text: "A dark band circles its brown shell. Through summer it seals itself under rocks and oak bark until the rains."}
+  rugose_stag_beetle: {weight: 1, text: "A small, rough black beetle of rotting oak wood. The male carries a single short horn on his head."}
+  california_timema: {weight: 1, text: "A stubby green walkingstick that rides on chaparral leaves and is nearly impossible to pick out until it moves."}
+  acorn_weevil: {weight: 1, text: "The female drills into a green acorn with a snout as long as her body and lays her eggs inside."}
+  pallid_bat: {weight: 1, text: "Scorpions and Jerusalem crickets are seized right off the ground in the open oak woods, then carried to a night roost."}
+  chinook_salmon: {weight: 1, text: "It comes up from the sea through the Delta and spawns in the gravel of the foothill rivers, then dies there."}
+  sacramento_perch: {weight: 1, text: "The only sunfish native west of the Rockies. It has grown scarce in its own rivers since other sunfish were put in."}
+  hitch: {weight: 1, text: "A silvery fish of warm slow creeks. In spring it crowds up small streams from larger water to spawn."}
+  sacramento_sucker: {weight: 1, text: "It grazes algae off foothill stream beds and can last out summer in a deep pool under the alders."}
+  rainbow_trout: {weight: 1, text: "It holds in the cooler, shaded runs of foothill creeks and rises to insects falling from the willows."}
+  california_roach: {weight: 1, text: "A small fish that survives in warm pools left when the creek stops running, in water other fish cannot bear."}
+  largemouth_bass: {weight: 1, text: "It was brought from the East and now lies under the drowned oaks in the foothill reservoirs."}
+  california_sister: {weight: 1, text: "Black wings with a white band and orange tips glide around the live oaks, where its caterpillars feed."}
+  mallard: {weight: 1, text: "It dabbles in cattle ponds left from the old ranches and hides its nest in the tall dry grass."}
+  pink_glowworm: {weight: 1, text: "The wingless female glows from the hillside grass on early summer nights, and the winged male finds her by the light."}
+  northern_pacific_rattlesnake: {weight: 1, text: "It suns on rock outcrops among the gray pines and hunts ground squirrels at their burrows."}

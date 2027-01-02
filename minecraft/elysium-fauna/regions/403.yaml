@@ -1,0 +1,40 @@
+place: Willamette Valley
+cast: {dust: "#9a835a", strength: 0.28, dark: -0.02, saturation: 0.94}   # flood loam and dry oat grass
+stray: It has come out of the hills onto the valley floor, and tan field dust has settled in its coat.
+drawn: Here it flits between the lone white oaks, the old hedgerows and the ash swamps along the river.
+animals:
+  blacktail_deer: {weight: 1, text: "It beds in tall grass grown over abandoned seed fields and slips into the oak groves to eat acorns."}
+  jackrabbit: {weight: 1, text: "It holds to the open dry fields, crouching flat with ears down until the last moment."}
+  rio_grande_turkey: {weight: 1, text: "Descended from birds that people released, flocks scratch for acorns under the spreading oaks and roost in firs."}
+  turkey_vulture: {weight: 1, text: "It rocks on raised wings above the old farms, and spreads them to dry on leaning barn roofs after foggy nights."}
+  raccoon: {weight: 1, text: "Hollow ash and cottonwood along the river give it dens. It gorges on filberts in orchards gone wild."}
+  river_otter: {weight: 1, text: "Flooded side channels and sloughs of the big river are its ground, with trails worn over the muddy banks."}
+  little_brown_bat: {weight: 1, text: "Nursery colonies crowd under loose boards of old barns and hunt the river backwaters after dusk."}
+  hoary_bat: {weight: 1, text: "Frosted fur and a furry tail membrane keep it warm as it hangs alone in the leaves of an oak."}
+  american_crow: {weight: 1, text: "It gleans the turned soil where gophers dig and mobs any owl found dozing in the ash woods."}
+  great_horned_owl: {weight: 1, text: "It takes over a hawk's old nest in a lone oak and watches the grass for jackrabbits."}
+  mourning_dove: {weight: 1, text: "Its soft cooing comes from hedgerows in spring, and it pecks weed seed from bare ground."}
+  band_tailed_pigeon: {weight: 1, text: "It crosses from the fir hills to pluck cherries and cascara along the fence lines."}
+  white_breasted_nuthatch: {weight: 1, text: "This western race clings to big old oaks, walking headfirst down the furrowed bark and calling nasally."}
+  western_bluebird: {weight: 1, text: "Deep blue with a chestnut breast. It drops from an oak limb or fence post onto crickets in the short grass."}
+  lesser_goldfinch: {weight: 1, text: "Small flocks pull seeds from tarweed and thistle, chattering with thin falling notes as they feed."}
+  green_heron: {weight: 1, text: "Hunched on a low branch over a slough, it sometimes drops a feather or insect on the water as bait."}
+  wood_duck: {weight: 2, text: "It nests in cavities of streamside trees and also eats acorns fallen under the oaks."}
+  mallard: {weight: 2, text: "Winter floods spread across the fields, and it follows the shallow water to feed on drowned grain and seed."}
+  cinnamon_teal: {weight: 1, text: "The male is a deep rusty red. Pairs sweep their broad bills through the weedy shallows of spring ponds."}
+  cliff_swallow: {weight: 1, text: "Rows of mud jugs hang under crumbling bridges, and the owners gather pellets from puddles."}
+  four_spotted_skimmer: {weight: 1, text: "A dark spot sits midway along each wing. It fights for perches on cattails around old farm ponds."}
+  seven_spotted_lady_beetle: {weight: 1, text: "It overwinters in grass clumps and climbs wild wheat stalks when the aphids return in spring."}
+  woodlouse: {weight: 1, text: "Rotting rails and fallen oak bark give it damp cover through the dry valley summer."}
+  oregon_stag_beetle: {weight: 1, text: "Dead oak branches lying in the grass feed its grubs, and adults take wing on warm May days."}
+  filbert_weevil: {weight: 1, text: "Many white oak acorns under these trees carry the round exit hole its grub chewed."}
+  oregon_forestsnail: {weight: 1, text: "Flood plain thickets of nettle and ash keep it moist. It lays its eggs in loose soil in spring."}
+  northwestern_garter_snake: {weight: 1, text: "It threads through prairie grass after slugs and earthworms, often with a bright stripe down its back."}
+  fenders_blue: {weight: 1, text: "A small blue butterfly found only in this valley, bound to the lupines of the few remaining native prairies."}
+  sara_orangetip: {weight: 1, text: "White wings with bright orange corners flicker along the oak edges in the first warm days of spring."}
+  chinook_salmon: {weight: 1, text: "Spring run fish climb the great falls to reach cold tributaries coming down from the mountains."}
+  oregon_chub: {weight: 1, text: "A small speckled fish of weedy backwaters that lives only in this valley and was once nearly lost."}
+  sand_roller: {weight: 1, text: "A pale spotted little fish that hides under undercut banks by day and feeds on sandy shallows at night."}
+  northern_pikeminnow: {weight: 1, text: "It lurks in the slow deep river and rushes out at young salmon passing on their way to sea."}
+  largescale_sucker: {weight: 1, text: "Large heavy ones roll at the surface of the quiet river on warm spring evenings."}
+  brook_lamprey: {weight: 1, text: "Its worm like young filter food from the silt of small valley creeks for years before changing."}

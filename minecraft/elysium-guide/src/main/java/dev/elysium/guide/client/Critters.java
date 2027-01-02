@@ -1,6 +1,7 @@
 package dev.elysium.guide.client;
 
 import dev.elysium.guide.Guide;
+import dev.elysium.guide.Locals;
 import dev.elysium.guide.Net;
 import dev.elysium.guide.Spyglass;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -49,7 +50,7 @@ final class Critters {
 
     /** Where the critter of this species seen last is now, or null if it is gone. */
     static Vec3 at(String species) {
-        return last != null && last.isAlive() && lastId.equals(species) ? middle(last) : null;
+        return last != null && last.isAlive() && lastId.equals(Locals.plain(species)) ? middle(last) : null;
     }
 
     private static void find(Minecraft mc) throws ReflectiveOperationException {

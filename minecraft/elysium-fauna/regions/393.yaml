@@ -1,0 +1,45 @@
+place: Mid-Atlantic Coastal Savanna          # salt marsh, barrier sand and pine islands
+cast: {dust: "#9c9870", strength: 0.30, dark: -0.08, saturation: 0.86}   # dry cordgrass and salt
+stray: It has strayed out among the marshes, and salt and cordgrass chaff have dulled its coat.
+drawn: Here it lives on the pine islands and dune thickets, and ranges out over the salt marsh when the tide allows.
+animals:
+  banker_horse: {weight: 1, text: "It wades into the marsh to graze cordgrass and paws in the barrier sand to reach fresh water."}
+  virginia_whitetail: {weight: 1, text: "It swims the tidal creeks between pine islands and browses greenbrier behind the dunes. Its back is often all that shows above the rushes."}
+  eastern_turkey: {weight: 1, text: "Flocks pick through the open pine savanna for seeds and insects and roost above the wet ground."}
+  black_rat_snake: {weight: 1, text: "It swims readily from hummock to hummock and climbs pines to take eggs from nests."}
+  american_black_duck: {weight: 5, text: "It feeds on snails and eelgrass in the salt creeks and nests on the higher marsh."}
+  mallard_duck: {weight: 5, text: "It keeps mostly to the brackish impoundments behind broken dikes. Hens lead their broods into the reeds when harriers pass."}
+  raccoon: {weight: 1, text: "It hunts fiddler crabs on the mud at low tide and digs turtle eggs from the beach."}
+  river_otter: {weight: 1, text: "It passes between salt and fresh water and dens in the banks of old mosquito ditches."}
+  eastern_screech_owl: {weight: 1, text: "It trills from the wax myrtle and loblolly on the back side of the barrier."}
+  great_horned_owl: {weight: 1, text: "It nests in a wind-flattened pine and hunts marsh rice rats at night. Its hoots carry far over the flat ground at night."}
+  mourning_dove: {weight: 1, text: "It gleans seed from the sandy flats behind the dunes and drinks at rain pools."}
+  chimney_swift: {weight: 1, text: "It passes along the coast in chattering flocks, snatching insects over the marsh. It drinks from freshwater ponds without landing."}
+  tree_swallow: {weight: 1, text: "Autumn clouds of them settle on the wax myrtle to eat its grey berries. Few other birds can digest the waxy fruit so well."}
+  purple_martin: {weight: 1, text: "Great roosts gather over the sounds in late summer, thick as smoke at dusk. They settle on the reeds and bridges until dark."}
+  wood_duck: {weight: 1, text: "It keeps to the freshwater gum ponds hidden inside the larger pine islands. Hollow cypress and gum trunks hold its nests."}
+  bufflehead: {weight: 1, text: "Winter brings small parties that dive in the tidal guts and take off low over the water."}
+  saltmarsh_sparrow: {weight: 1, text: "Orange faced, it runs like a mouse through the cordgrass and must time its nest between spring tides."}
+  marsh_wren: {weight: 1, text: "It weaves a ball of grass on stems above the tide line and rattles day and night."}
+  red_winged_blackbird: {weight: 1, text: "It nests in the marsh elder and reeds and flocks over the flats in winter."}
+  pine_warbler: {weight: 1, text: "It creeps along pine limbs in the savanna and stays through the mild winters. In winter it also takes the berries of wax myrtle."}
+  prairie_warbler: {weight: 1, text: "It sings its rising buzz from the salt-pruned shrubs behind the beach. A low shrubby island suits it better than tall woods."}
+  seaside_dragonlet: {weight: 1, text: "The only dragonfly here that can breed in salt water, small and nearly black, clinging to glasswort."}
+  common_green_darner: {weight: 1, text: "Southbound swarms pile up on the dune line when a north wind blows. They hunt the marsh mosquitoes while waiting."}
+  monarch: {weight: 1, text: "Seaside goldenrod feeds thousands of them resting on the barrier on their way south. They cross the wide bays only when the wind is kind."}
+  eastern_tiger_swallowtail: {weight: 1, text: "It sails among the pine islands and drinks from marsh mallow flowers. Sweetbay and wild cherry leaves feed its caterpillars."}
+  marsh_periwinkle: {weight: 1, text: "It climbs the cordgrass stems ahead of the rising tide, out of reach of blue crabs."}
+  big_dipper_firefly: {weight: 1, text: "Flashes show over the damp grassy openings between the pines after hot days. The salt marsh beyond stays mostly dark."}
+  eastern_red_bat: {weight: 1, text: "It flies the edge of the pine woods and may follow the shore south in autumn."}
+  largemouth_bass: {weight: 1, text: "It holds in the fresh ponds dug behind the dunes, where salt seldom reaches. It cannot follow the tide far out into salt water."}
+  striped_bass: {weight: 1, text: "It hunts menhaden in the inlets and rides the tide up into the marsh creeks."}
+  american_shad: {weight: 1, text: "Silver fish crowd the inlets in early spring, bound for the rivers of their birth."}
+  white_perch: {weight: 1, text: "It swarms in brackish sounds and tidal rivers among sunken pine stumps. In spring the schools push up into fresher water to spawn."}
+  yellow_perch: {weight: 1, text: "A coastal stock lives in the slightly salty upper creeks and runs upstream in late winter."}
+  white_catfish: {weight: 1, text: "Well suited to brackish water, it feeds along the channels where rivers meet the sound."}
+  bowfin: {weight: 1, text: "It lurks in black freshwater swamps just inland of the marsh. Gulping air lets it outlast the summer heat."}
+  chain_pickerel: {weight: 1, text: "It stalks the vegetation of coastal millponds and dark creeks. Killifish that stray up from the marsh become its food."}
+  creek_chubsucker: {weight: 1, text: "It grazes in the sluggish fresh branches that drain the pine flats. High tides seldom reach far enough to trouble it."}
+  mummichog: {weight: 1, text: "It packs into marsh creeks and survives in tiny pools left by the ebb. Herons and egrets feast on the trapped fish."}
+  sheepshead_minnow: {weight: 1, text: "A stubby pupfish of the shallow salt pannes, where males turn blue along the back and chase all comers."}
+  sea_lamprey: {weight: 1, text: "It slips through the inlets in spring on the way to gravel far up the rivers."}

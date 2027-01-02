@@ -93,6 +93,7 @@ public final class SurfaceTiling {
 	/** When each square of 16 x 16 chunks last changed, counted in chunks read, and the same of squares 16 and 256 times as wide. */
 	private final Long2LongOpenHashMap[] changed = {new Long2LongOpenHashMap(), new Long2LongOpenHashMap(), new Long2LongOpenHashMap()};
 	private final FarLand far = new FarLand();
+	private @Nullable NetherPage nether;
 	/** Marks other mods put on the map for everyone, drawn in the sketch's own hand. */
 	private final Map<Identifier, SketchPainter.Mark> signs = new ConcurrentHashMap<>();
 	private long stamp;
@@ -165,6 +166,26 @@ public final class SurfaceTiling {
 		}
 	}
 
+	/** Reads a chunk of the Nether where it mirrors the overworld. Returns false for any other. */
+	public boolean addNether(WorldSummary summary, ChunkPos pos) {
+		if (nether == null) nether = new NetherPage();
+		NetherPage.Read read = nether.add(summary, pos);
+		if (read == null) return false;
+		places.set(pos, read.biome());
+		patches.put(key(pos.x(), pos.z()), read.patch());
+		change(pos.x(), pos.z());
+		return true;
+	}
+
+	/** Whether this is such a Nether, and some of it is known. */
+	public boolean isMirror() {
+		return nether != null && !nether.isEmpty();
+	}
+
+	public SketchPainter.Page page() {
+		return isMirror() ? SketchPainter.Page.NETHER : TALL ? SketchPainter.Page.TALL : SketchPainter.Page.LAND;
+	}
+
 	public SketchPainter.Patch patch(int x, int z) {
 		return patches.get(key(x, z));
 	}
@@ -191,14 +212,19 @@ public final class SurfaceTiling {
 		for (int x = -16; x <= chunks; x += 16) for (int z = -16; z <= chunks; z += 16) change(vista.x * chunks + x, vista.z * chunks + z);
 	}
 
-	public FarLand far() {
-		return far;
+	public SketchPainter.Far far() {
+		return isMirror() ? nether : far;
 	}
 
 	/** The name of the place at a block. */
 	public PlaceNames.@Nullable Place placeAt(int x, int z) {
 		PlaceNames.Place near = places.at(x >> 4, z >> 4);
 		return near != null ? near : places.named(far.nameAt(x, z));
+	}
+
+	/** The height of the land or water at a block, or NaN where nobody has looked. */
+	public float heightAt(int x, int z) {
+		return isMirror() ? Float.NaN : SketchPainter.groundAt(this::patch, far, x, z, 1);
 	}
 
 	/** What the sketch draws for a landmark, or null for one that keeps its own texture. */
@@ -228,6 +254,8 @@ public final class SurfaceTiling {
 	}
 
 	private static SketchPainter.@Nullable Sign sign(String name) {
+		if (name.equals("fortress")) return SketchPainter.Sign.FORTRESS;
+		if (name.equals("bastion_remnant")) return SketchPainter.Sign.BASTION;
 		if (name.matches(".*(mineshaft|stronghold|buried|ancient_city|trial_chamber|dungeon|fossil|geode|underground|ruined_portal|nether|bastion|fortress|end_city).*")) return null;
 		if (name.matches(".*(station|warp|elevator).*")) return SketchPainter.Sign.STATION;
 		if (name.matches(".*(shipwreck|ship|boat|wreck).*")) return SketchPainter.Sign.SHIP;

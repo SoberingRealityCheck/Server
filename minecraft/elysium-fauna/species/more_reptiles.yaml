@@ -1,0 +1,201 @@
+american_alligator: {entity: 'naturalist:alligator', name: American alligator, short: alligator, latin: Alligator mississippiensis}
+baja_california_rattlesnake: {entity: 'naturalist:snake', name: Baja California rattlesnake, short: rattlesnake, latin: Crotalus enyo, ramp: ['#2f241c', '#6b5640', '#98836a', '#cdbfa4']}
+black_rat_snake: {entity: 'naturalist:snake', name: black rat snake, latin: Pantherophis obsoletus, skin: snake/black_rat_snake}
+blanchards_cricket_frog: {entity: 'minecraft:frog', name: Blanchard's cricket frog, latin: Acris blanchardi, short: cricket frog, ramp: ['#2e2a1c', '#66603d', '#948760', '#c9bd93']}
+boa_constrictor: {entity: 'naturalist:snake', name: boa constrictor, short: boa, latin: Boa imperator, skin: snake/boa}
+boreal_chorus_frog: {entity: 'minecraft:frog', name: boreal chorus frog, latin: Pseudacris maculata, short: chorus frog, ramp: ['#262318', '#58563a', '#8a8157', '#c4ba8e']}
+california_mountain_kingsnake: {entity: 'naturalist:snake', name: California mountain kingsnake, short: mountain kingsnake, latin: Lampropeltis zonata, ramp: ['#161414', '#8e2f24', '#b4462f', '#e0d9c8']}
+cape_gopher_snake: {entity: 'naturalist:snake', name: Cape gopher snake, latin: Pituophis vertebralis, ramp: ['#2a1a14', '#8a4a2a', '#b98a4a', '#e0cc94']}
+clarks_spiny_lizard: {entity: 'naturalist:lizard', name: Clark's spiny lizard, short: spiny lizard, latin: Sceloporus clarkii, skin: lizard/spiny_lizard}
+coachwhip: {entity: 'naturalist:snake', name: western coachwhip, short: coachwhip, latin: Masticophis flagellum testaceus, texture: 'elysium_fauna:textures/entity/skins/snake_prairie.png', ramp: ['#3c2a1c', '#77553a', '#a8805a', '#c8a884']}
+cottonmouth: {entity: 'naturalist:snake', name: northern cottonmouth, short: cottonmouth, latin: Agkistrodon piscivorus, texture: 'elysium_fauna:textures/entity/skins/snake_black_rat.png', ramp: ['#17140f', '#332c20', '#544a36', '#8a7e60']}
+eastern_coral_snake: {entity: 'naturalist:snake', name: eastern coral snake, short: coral snake, latin: Micrurus fulvius, skin: snake/texas_coral_snake}
+eastern_diamondback: {entity: 'naturalist:snake', name: eastern diamond-backed rattlesnake, short: diamondback, latin: Crotalus adamanteus, skin: snake/timber_rattlesnake, ramp: ['#241c14', '#52432c', '#8a774f', '#c3b28a']}
+eastern_fence_lizard: {entity: 'naturalist:lizard', name: eastern fence lizard, short: fence lizard, latin: Sceloporus undulatus, skin: lizard/fence_lizard}
+eastern_garter_snake: {entity: 'naturalist:snake', name: eastern gartersnake, short: gartersnake, latin: Thamnophis sirtalis sirtalis, texture: 'elysium_fauna:textures/entity/skins/snake_garter.png', ramp: ['#17180f', '#35381f', '#8a8a46', '#c6c48c']}
+eastern_hognose: {entity: 'naturalist:snake', name: eastern hog-nosed snake, short: hognose, latin: Heterodon platirhinos, texture: 'elysium_fauna:textures/entity/skins/snake_pine.png', ramp: ['#231b12', '#52422a', '#8c7040', '#bca46a']}
+florida_pine_snake: {entity: 'naturalist:snake', name: Florida pine snake, short: pine snake, latin: Pituophis melanoleucus mugitus, skin: snake/northern_pine_snake, ramp: ['#2e241c', '#5f4a38', '#8e765a', '#bfae90']}
+florida_scrub_lizard: {entity: 'naturalist:lizard', name: Florida scrub lizard, short: scrub lizard, latin: Sceloporus woodi, skin: lizard/fence_lizard, ramp: ['#2f251d', '#675240', '#95795b', '#c2ab8c']}
+gopher_snake: {entity: 'naturalist:snake', name: gopher snake, latin: Pituophis catenifer, skin: snake/bullsnake}
+gray_rat_snake: {entity: 'naturalist:snake', name: gray rat snake, latin: Pantherophis spiloides, skin: snake/black_rat_snake, ramp: ['#2c2a28', '#55514b', '#807a70', '#b6afa0']}
+gray_treefrog: {entity: 'minecraft:frog', name: gray treefrog, latin: Hyla versicolor, ramp: ['#33352e', '#676b59', '#95987f', '#c2c1a6']}
+great_basin_rattlesnake: {entity: 'naturalist:snake', name: Great Basin rattlesnake, latin: Crotalus oreganus lutosus, ramp: ['#3c342a', '#78684e', '#a8987a', '#d2c6a6']}
+green_anole: {entity: 'naturalist:lizard', name: green anole, latin: Anolis carolinensis, skin: lizard/anole}
+green_frog: {entity: 'minecraft:frog', name: green frog, latin: Lithobates clamitans, ramp: ['#27301c', '#4f5c2e', '#7b8445', '#b7b884']}
+massasauga: {entity: 'naturalist:snake', name: western massasauga, short: massasauga, latin: Sistrurus tergeminus, skin: snake/prairie_rattlesnake, ramp: ['#2b2119', '#5b4b3a', '#8c806c', '#bab09c']}
+northern_leopard_frog: {entity: 'minecraft:frog', name: northern leopard frog, latin: Lithobates pipiens, short: leopard frog, ramp: ['#1f2416', '#566b2e', '#849048', '#cfc99c']}
+northern_pacific_rattlesnake: {entity: 'naturalist:snake', name: northern Pacific rattlesnake, short: rattlesnake, latin: Crotalus oreganus, texture: 'elysium_fauna:textures/entity/skins/snake_prairie.png', ramp: ['#1e1a14', '#4b4231', '#7c6d4e', '#b3a480']}
+northern_pine_snake: {entity: 'naturalist:snake', name: northern pine snake, short: pine snake, latin: Pituophis melanoleucus, skin: snake/northern_pine_snake}
+northwestern_garter_snake: {entity: 'naturalist:snake', name: northwestern garter snake, latin: Thamnophis ordinoides, texture: 'elysium_fauna:textures/entity/skins/snake_garter.png', ramp: ['#17140f', '#3a3527', '#6d5b39', '#b4733a']}
+pacific_gopher_snake: {entity: 'naturalist:snake', name: Pacific gopher snake, short: gopher snake, latin: Pituophis catenifer catenifer, skin: snake/bullsnake}
+pacific_tree_frog: {entity: 'minecraft:frog', name: Pacific tree frog, short: tree frog, latin: Pseudacris regilla, texture: 'minecraft:textures/entity/frog/frog_temperate.png', ramp: ['#1f1c14', '#4d6130', '#7d8f48', '#c3bd8c']}
+plains_garter_snake: {entity: 'naturalist:snake', name: plains garter snake, latin: Thamnophis radix, texture: 'elysium_fauna:textures/entity/skins/snake_garter.png'}
+plains_leopard_frog: {entity: 'minecraft:frog', name: plains leopard frog, latin: Lithobates blairi, ramp: ['#2f2a1a', '#6f6038', '#a28f5b', '#d6c89c']}
+prairie_kingsnake: {entity: 'naturalist:snake', name: prairie kingsnake, latin: Lampropeltis calligaster, texture: 'elysium_fauna:textures/entity/skins/snake_prairie.png', ramp: ['#2c2016', '#5c4128', '#8c7c60', '#bbac8c']}
+prairie_lizard: {entity: 'naturalist:lizard', name: prairie lizard, latin: Sceloporus consobrinus, skin: lizard/fence_lizard}
+red_diamond_rattlesnake: {entity: 'naturalist:snake', name: red diamond rattlesnake, latin: Crotalus ruber, skin: snake/western_diamondback, ramp: ['#3a2119', '#7e4434', '#a86650', '#d0ab90']}
+redbellied_snake: {entity: 'naturalist:snake', name: red-bellied snake, latin: Storeria occipitomaculata, texture: 'elysium_fauna:textures/entity/skins/snake_black_rat.png', ramp: ['#2a1d16', '#55402e', '#7c6248', '#a8482e']}
+rough_green_snake: {entity: 'naturalist:snake', name: rough greensnake, short: greensnake, latin: Opheodrys aestivus, texture: 'elysium_fauna:textures/entity/skins/snake_garter.png', ramp: ['#33461f', '#5c7a32', '#85a045', '#cfcf8c']}
+rubber_boa: {entity: 'naturalist:snake', name: rubber boa, latin: Charina bottae, ramp: ['#2f251a', '#5c4a32', '#7c6844', '#b09a62']}
+smooth_green_snake: {entity: 'naturalist:snake', name: smooth green snake, short: green snake, latin: Opheodrys vernalis}
+speckled_kingsnake: {entity: 'naturalist:snake', name: speckled kingsnake, latin: Lampropeltis holbrooki, texture: 'elysium_fauna:textures/entity/skins/snake_black_rat.png', ramp: ['#0f0f0d', '#201f19', '#3c3a28', '#b9ac58']}
+terrestrial_garter_snake: {entity: 'naturalist:snake', name: terrestrial garter snake, latin: Thamnophis elegans, ramp: ['#26241c', '#55503c', '#8a805c', '#c9bc82']}
+texas_coral_snake: {entity: 'naturalist:snake', name: Texas coral snake, latin: Micrurus tener, short: coral snake, skin: snake/texas_coral_snake}
+timber_rattlesnake: {entity: 'naturalist:snake', name: timber rattlesnake, latin: Crotalus horridus, skin: snake/timber_rattlesnake}
+twin_spotted_rattlesnake: {entity: 'naturalist:snake', name: twin-spotted rattlesnake, latin: Crotalus pricei, ramp: ['#2e2a28', '#5c524c', '#8a8078', '#bdb2a6']}
+western_rattlesnake: {entity: 'naturalist:snake', name: northern Pacific rattlesnake, short: rattlesnake, latin: Crotalus oreganus oreganus, ramp: ['#2a261c', '#55503a', '#857a58', '#b8ac86']}
+wood_frog: {entity: 'minecraft:frog', name: wood frog, latin: Lithobates sylvaticus, ramp: ['#2b1c14', '#6b4630', '#97694a', '#c6a583']}
+woodland_copperhead: {entity: 'naturalist:snake', name: eastern copperhead, short: copperhead, latin: Agkistrodon contortrix, texture: 'elysium_fauna:textures/entity/skins/snake_timber.png', ramp: ['#3a1f14', '#6e3d24', '#a4714c', '#c9a784']}
+yellow_bellied_racer: {entity: 'naturalist:snake', name: western yellow-bellied racer, short: racer, latin: Coluber constrictor mormon, ramp: ['#33361f', '#5c6038', '#85864e', '#c8b856']}
+yellow_rat_snake: {entity: 'naturalist:snake', name: yellow rat snake, latin: Pantherophis alleghaniensis, skin: snake/black_rat_snake, ramp: ['#2d2614', '#77611f', '#a88c33', '#cdb863']}
+abaco_boa: {entity: 'naturalist:snake', name: Abaco Island boa, short: boa, latin: Chilabothrus exsul, skin: snake/west_indian_boa, ramp: ['#1c1a18', '#45423e', '#7a746a', '#b6afa0']}
+american_crocodile: {entity: 'naturalist:alligator', name: American crocodile, short: crocodile, latin: Crocodylus acutus, ramp: ['#22241a', '#4c503a', '#747658', '#b0aa88']}
+andros_iguana: {entity: 'naturalist:lizard', name: Andros iguana, short: iguana, latin: Cyclura cychlura cychlura, ramp: ['#17150f', '#342f22', '#5c5234', '#b27c34']}
+aruba_island_rattlesnake: {entity: 'naturalist:snake', name: Aruba Island rattlesnake, short: rattlesnake, latin: Crotalus unicolor, ramp: ['#4a3a30', '#7e6a5a', '#a8968a', '#c8bcae']}
+aruba_whiptail: {entity: 'naturalist:lizard', name: Aruban whiptail, short: whiptail, latin: Cnemidophorus arubensis, ramp: ['#1e241e', '#38503e', '#587c78', '#b8a870']}
+bahamian_boa: {entity: 'naturalist:snake', name: Bahamian boa, short: boa, latin: Chilabothrus strigilatus, skin: snake/west_indian_boa, ramp: ['#201812', '#55402c', '#8f7656', '#c9b690']}
+barbados_anole: {entity: 'naturalist:lizard', name: Barbados anole, short: anole, latin: Anolis extremus, skin: lizard/brown_anole, ramp: ['#232b22', '#47603c', '#7c8a58', '#c6bc7e']}
+bermuda_skink: {entity: 'naturalist:lizard', name: Bermuda skink, short: skink, latin: Plestiodon longirostris, ramp: ['#18120e', '#352a20', '#5c4c3a', '#a8906c']}
+black_headed_bushmaster: {entity: 'naturalist:snake', name: black-headed bushmaster, latin: Lachesis melanocephala, short: bushmaster, texture: 'elysium_fauna:textures/entity/skins/snake_timber.png', ramp: ['#0c0b0a', '#1c1712', '#a87a3a', '#c4a468']}
+black_iguana_pacific: {entity: 'naturalist:lizard', name: western spiny-tailed iguana, short: spiny-tailed iguana, latin: Ctenosaura pectinata, skin: lizard/spiny_lizard, ramp: ['#181615', '#3e3830', '#6e6250', '#ac9c7c']}
+black_nosed_lizard: {entity: 'naturalist:lizard', name: black-nosed lizard, latin: Sceloporus melanorhinus, skin: lizard/spiny_lizard}
+black_speckled_palm_pitviper: {entity: 'naturalist:snake', name: black-speckled palm pitviper, latin: Bothriechis nigroviridis, short: palm pitviper, texture: 'elysium_fauna:textures/entity/skins/snake_black_rat.png', ramp: ['#111610', '#2a3c22', '#55702e', '#a8a04c']}
+black_spiny_tailed_iguana: {entity: 'naturalist:lizard', name: black spiny-tailed iguana, short: spiny-tailed iguana, latin: Ctenosaura similis, texture: 'elysium_fauna:textures/entity/skins/lizard_collared.png', ramp: ['#141413', '#34342f', '#6a675a', '#aaa48c']}
+brahminy_blindsnake: {entity: 'naturalist:snake', name: brahminy blindsnake, short: blindsnake, latin: Indotyphlops braminus, ramp: ['#17110e', '#2c211b', '#45342a', '#6a5442']}
+bronze_anole: {entity: 'naturalist:lizard', name: bronze anole, short: anole, latin: Anolis aeneus, skin: lizard/brown_anole, ramp: ['#2a241a', '#54482e', '#7f6c44', '#b7a678']}
+brown_anole: {entity: 'naturalist:lizard', name: brown anole, latin: Anolis sagrei, skin: lizard/brown_anole, ramp: ['#241c14', '#554331', '#7a634a', '#b09a7a']}
+brown_basilisk: {entity: 'naturalist:lizard', name: brown basilisk, short: basilisk, latin: Basiliscus vittatus, texture: 'elysium_fauna:textures/entity/skins/lizard_whiptail.png', ramp: ['#211a10', '#4f3f25', '#75603a', '#c4b280']}
+brown_vine_snake: {entity: 'naturalist:snake', name: brown vine snake, latin: Oxybelis aeneus, short: vine snake, texture: 'elysium_fauna:textures/entity/skins/snake_garter.png', ramp: ['#342a20', '#64533f', '#8c785a', '#bfae8a']}
+browns_leopard_frog: {entity: 'minecraft:frog', name: Brown's leopard frog, short: leopard frog, latin: Lithobates brownorum, ramp: ['#1f2614', '#4a5a2a', '#82804a', '#c4bc8c']}
+cane_toad: {entity: 'minecraft:frog', name: cane toad, latin: Rhinella marina, ramp: ['#241e14', '#4a3e28', '#74623e', '#ac9a6c']}
+cantil: {entity: 'naturalist:snake', name: cantil, latin: Agkistrodon bilineatus, texture: 'elysium_fauna:textures/entity/skins/snake_prairie.png', ramp: ['#0f0d0c', '#2c201a', '#523a2a', '#c8bca8']}
+cape_giant_whiptail: {entity: 'naturalist:lizard', name: Cape giant whiptail, short: giant whiptail, latin: Aspidoscelis maximus, skin: lizard/tiger_whiptail, ramp: ['#221c16', '#50402e', '#7c6644', '#baa478']}
+cape_spiny_lizard: {entity: 'naturalist:lizard', name: Cape spiny lizard, short: spiny lizard, latin: Sceloporus licki, skin: lizard/spiny_lizard, ramp: ['#201c1a', '#4c4240', '#786860', '#aa9a8c']}
+central_american_ameiva: {entity: 'naturalist:lizard', name: Central American whiptail, latin: Holcosus festivus, short: ameiva, texture: 'elysium_fauna:textures/entity/skins/lizard_whiptail.png', ramp: ['#15110e', '#35291c', '#5e4a2e', '#9ab0a8']}
+central_american_bushmaster: {entity: 'naturalist:snake', name: Central American bushmaster, latin: Lachesis stenophrys, short: bushmaster, texture: 'elysium_fauna:textures/entity/skins/snake_timber.png', ramp: ['#17110e', '#2e211a', '#a0663a', '#c8a674']}
+central_american_coral_snake: {entity: 'naturalist:snake', name: Central American coral snake, latin: Micrurus nigrocinctus, short: coral snake, texture: 'naturalist:textures/entity/snake/coral_snake.png'}
+central_american_indigo_snake: {entity: 'naturalist:snake', name: Central American indigo snake, short: indigo snake, latin: Drymarchon melanurus, texture: 'elysium_fauna:textures/entity/skins/snake_black_rat.png', ramp: ['#0f0f12', '#22222a', '#4a3c32', '#8a6a52']}
+central_american_rattlesnake: {entity: 'naturalist:snake', name: Central American rattlesnake, short: rattlesnake, latin: Crotalus simus, texture: 'elysium_fauna:textures/entity/skins/snake_diamondback.png', ramp: ['#1e1812', '#4e3e2c', '#806a4a', '#bcaa84']}
+clarion_racer: {entity: 'naturalist:snake', name: Clarion racer, latin: Masticophis anthonyi, texture: 'elysium_fauna:textures/entity/skins/snake_prairie.png', ramp: ['#1e1a16', '#4c4030', '#746450', '#b4a68c']}
+clouded_anole: {entity: 'naturalist:lizard', name: clouded anole, short: anole, latin: Anolis nebulosus, skin: lizard/brown_anole, ramp: ['#241e17', '#544634', '#7e6c52', '#b0a084']}
+common_basilisk: {entity: 'naturalist:lizard', name: common basilisk, latin: Basiliscus basiliscus, short: basilisk, ramp: ['#1c1810', '#433822', '#6c5a34', '#c0b47c']}
+common_coqui: {entity: 'minecraft:frog', name: common coqui, short: coqui, latin: Eleutherodactylus coqui, ramp: ['#261c14', '#4e3a26', '#7a5c3c', '#b49668']}
+crab_cay_anole: {entity: 'naturalist:lizard', name: Crab Cay anole, latin: Anolis pinchoti, skin: lizard/brown_anole, ramp: ['#2a2418', '#564a30', '#80704a', '#b2a478']}
+crested_anole: {entity: 'naturalist:lizard', name: Puerto Rican crested anole, short: anole, latin: Anolis cristatellus, skin: lizard/brown_anole, ramp: ['#241f16', '#4a4028', '#716240', '#c09a4a']}
+crevice_spiny_lizard: {entity: 'naturalist:lizard', name: crevice spiny lizard, latin: Sceloporus poinsettii, skin: lizard/spiny_lizard, ramp: ['#1e1a18', '#5a4a3e', '#8c7460', '#bcaa92']}
+cuban_boa: {entity: 'naturalist:snake', name: Cuban boa, short: boa, latin: Chilabothrus angulifer, skin: snake/west_indian_boa, ramp: ['#1c140e', '#46301c', '#7a5a34', '#b89c68']}
+cuban_boa_snake: {entity: 'naturalist:snake', name: Cuban boa, short: boa, latin: Chilabothrus angulifer, ramp: ['#1c140e', '#46301c', '#7a5a34', '#b89c68']}
+cuban_crocodile: {entity: 'naturalist:alligator', name: Cuban crocodile, short: Cuban crocodile, latin: Crocodylus rhombifer, ramp: ['#14140c', '#36341a', '#6e6226', '#b49a48']}
+cuban_green_anole: {entity: 'naturalist:lizard', name: Cuban green anole, short: anole, latin: Anolis porcatus, skin: lizard/brown_anole, ramp: ['#1f3018', '#486b2a', '#76994a', '#bcc892']}
+cuban_knight_anole: {entity: 'naturalist:lizard', name: Cuban knight anole, short: anole, latin: Anolis equestris, skin: lizard/brown_anole, ramp: ['#1e2a16', '#3f6128', '#6e8f3a', '#c9cf9a']}
+cuban_rock_iguana: {entity: 'naturalist:lizard', name: Cuban rock iguana, short: iguana, latin: Cyclura nubila, ramp: ['#232420', '#45483c', '#6e7260', '#a8a48a']}
+cuban_toad: {entity: 'minecraft:frog', name: Cuban toad, short: toad, latin: Peltophryne empusa, ramp: ['#241c12', '#4c3a24', '#7a6040', '#b49a70']}
+cuban_treefrog: {entity: 'minecraft:frog', name: Cuban treefrog, short: treefrog, latin: Osteopilus septentrionalis, ramp: ['#2a2c20', '#53583e', '#808460', '#bab692']}
+dominican_anole: {entity: 'naturalist:lizard', name: Dominican anole, short: anole, latin: Anolis oculatus, skin: lizard/brown_anole, ramp: ['#20261a', '#434f30', '#6c7650', '#b4ab78']}
+dominican_clouded_boa: {entity: 'naturalist:snake', name: Dominican clouded boa, short: clouded boa, latin: Boa nebulosa, skin: snake/west_indian_boa, ramp: ['#17120e', '#392c20', '#695442', '#a48e70']}
+dry_forest_anole: {entity: 'naturalist:lizard', name: dry forest anole, latin: Anolis cupreus, skin: lizard/brown_anole, ramp: ['#2c2016', '#5e462e', '#8a6a44', '#b9a078']}
+eastern_spiny_lizard: {entity: 'naturalist:lizard', name: eastern spiny lizard, short: spiny lizard, latin: Sceloporus spinosus, skin: lizard/spiny_lizard, ramp: ['#28221a', '#5c5040', '#887860', '#b8a888']}
+emerald_anole: {entity: 'naturalist:lizard', name: emerald anole, short: anole, latin: Anolis evermanni, skin: lizard/brown_anole, ramp: ['#14301a', '#246030', '#47913e', '#c7c25a']}
+emerald_glass_frog: {entity: 'minecraft:frog', name: Fleischmann's glass frog, latin: Hyalinobatrachium fleischmanni, short: glass frog, ramp: ['#34521e', '#5c8834', '#86aa4c', '#c8ca8a']}
+emerald_spiny_lizard: {entity: 'naturalist:lizard', name: emerald spiny lizard, latin: Sceloporus malachiticus, short: spiny lizard, skin: lizard/spiny_lizard, ramp: ['#14261a', '#27502e', '#3c7a48', '#7aa880']}
+emerald_swift: {entity: 'naturalist:lizard', name: green spiny lizard, latin: Sceloporus formosus, skin: lizard/spiny_lizard, ramp: ['#1e2a1c', '#3e5a34', '#627c44', '#9ca070']}
+eyelash_viper: {entity: 'naturalist:snake', name: eyelash viper, latin: Bothriechis schlegelii, texture: 'elysium_fauna:textures/entity/skins/snake_garter.png', ramp: ['#26220f', '#6a5a1e', '#9a862c', '#c4b45e']}
+gadows_spiny_lizard: {entity: 'naturalist:lizard', name: Gadow's spiny lizard, latin: Sceloporus gadoviae, skin: lizard/spiny_lizard, ramp: ['#221e1c', '#544a44', '#807468', '#b2a898']}
+giant_toad: {entity: 'minecraft:frog', name: giant toad, latin: Rhinella horribilis, ramp: ['#2a2112', '#58462a', '#85704a', '#b8a678']}
+godmans_pitviper: {entity: 'naturalist:snake', name: Godman's montane pitviper, latin: Cerrophidion godmani, short: mountain pitviper, texture: 'elysium_fauna:textures/entity/skins/snake_timber.png', ramp: ['#17120f', '#3e3026', '#66523c', '#94805e']}
+golden_poison_frog: {entity: 'minecraft:frog', name: golden poison frog, latin: Phyllobates terribilis, ramp: ['#7a5c10', '#b08a1c', '#c8a428', '#dcc050']}
+golfo_dulce_anole: {entity: 'naturalist:lizard', name: Golfo Dulce anole, latin: Anolis polylepis, short: anole, skin: lizard/brown_anole, ramp: ['#231a11', '#4e3b26', '#765b3a', '#b8884c']}
+grahams_anole: {entity: 'naturalist:lizard', name: Graham's anole, short: anole, latin: Anolis grahami, skin: lizard/brown_anole, ramp: ['#122a28', '#1f5a52', '#3f8a5c', '#c2b25a']}
+grahams_anole_lizard: {entity: 'naturalist:lizard', name: Graham's anole, short: anole, latin: Anolis grahami, ramp: ['#122a28', '#1f5a52', '#3f8a5c', '#c2b25a']}
+grass_anole: {entity: 'naturalist:lizard', name: grass anole, latin: Anolis auratus, skin: lizard/brown_anole, ramp: ['#3a2e1a', '#6e5a30', '#9c8448', '#cdbc82']}
+green_and_black_poison_frog: {entity: 'minecraft:frog', name: green and black poison frog, latin: Dendrobates auratus, short: poison frog, ramp: ['#0d100d', '#17201a', '#3e7c50', '#70ac7a']}
+green_eyed_frog: {entity: 'minecraft:frog', name: green-eyed frog, latin: Lithobates vibicarius, ramp: ['#1a2614', '#345426', '#527a36', '#b0884c']}
+green_iguana: {entity: 'naturalist:lizard', name: green iguana, short: iguana, latin: Iguana iguana, texture: 'elysium_fauna:textures/entity/skins/lizard_collared.png', ramp: ['#1e2617', '#45572f', '#6b8046', '#a6a878']}
+green_sea_turtle: {entity: 'minecraft:turtle', name: green turtle, latin: Chelonia mydas, ramp: ['#231c12', '#4a3e24', '#6e6038', '#b4aa80']}
+green_vine_snake: {entity: 'naturalist:snake', name: green vine snake, latin: Oxybelis fulgidus, short: vine snake, texture: 'elysium_fauna:textures/entity/skins/snake_garter.png', ramp: ['#2a4418', '#477526', '#659a36', '#c4c45e']}
+guadeloupe_anole: {entity: 'naturalist:lizard', name: Guadeloupean anole, short: anole, latin: Anolis marmoratus, skin: lizard/brown_anole, ramp: ['#1c2c1c', '#3c6438', '#6b8c42', '#c99a48']}
+guatemalan_beaded_lizard: {entity: 'naturalist:lizard', name: Guatemalan beaded lizard, latin: Heloderma charlesbogerti, short: beaded lizard, ramp: ['#0f0d0c', '#201a17', '#40342a', '#b8a46a']}
+guatemalan_spikethumb_frog: {entity: 'minecraft:frog', name: Guatemalan spikethumb frog, short: spikethumb frog, latin: Plectrohyla guatemalensis, ramp: ['#18200f', '#364222', '#5a6234', '#8e8a5c']}
+guatemalan_spiny_tailed_iguana: {entity: 'naturalist:lizard', name: Guatemalan spiny-tailed iguana, latin: Ctenosaura palearis, short: spiny-tailed iguana, ramp: ['#1c1a17', '#45423a', '#706a5a', '#a8a088']}
+gulf_coast_toad: {entity: 'minecraft:frog', name: Gulf Coast toad, short: toad, latin: Incilius valliceps, ramp: ['#211a12', '#4c3c28', '#776246', '#bca882']}
+hawksbill_turtle: {entity: 'minecraft:turtle', name: hawksbill turtle, latin: Eretmochelys imbricata, short: hawksbill, ramp: ['#1c100a', '#532c14', '#8c5a22', '#c4a462']}
+highland_spotted_frog: {entity: 'minecraft:frog', name: highland frog, latin: Lithobates maculatus, ramp: ['#22180f', '#4a3822', '#76603a', '#b4a070']}
+hispaniolan_boa: {entity: 'naturalist:snake', name: Hispaniolan boa, short: boa, latin: Chilabothrus striatus, skin: snake/west_indian_boa, ramp: ['#1e1a16', '#4a3e32', '#807260', '#c0b49c']}
+hispaniolan_boa_snake: {entity: 'naturalist:snake', name: Hispaniolan boa, short: boa, latin: Chilabothrus striatus, ramp: ['#1e1a16', '#4a3e32', '#807260', '#c0b49c']}
+hispaniolan_curlytail: {entity: 'naturalist:lizard', name: Hispaniolan masked curly-tail, short: curly-tail, latin: Leiocephalus personatus, ramp: ['#1c1812', '#44382a', '#776044', '#b87c4a']}
+hispaniolan_giant_treefrog: {entity: 'minecraft:frog', name: Hispaniolan giant treefrog, short: giant treefrog, latin: Osteopilus vastus, ramp: ['#1c2418', '#38492c', '#5c7044', '#9aa478']}
+hispaniolan_green_anole: {entity: 'naturalist:lizard', name: Hispaniolan green anole, short: anole, latin: Anolis chlorocyanus, skin: lizard/brown_anole, ramp: ['#18301c', '#2f6636', '#5b9352', '#7fa6b4']}
+hispaniolan_laughing_treefrog: {entity: 'minecraft:frog', name: Hispaniolan laughing treefrog, short: treefrog, latin: Osteopilus dominicensis, ramp: ['#282416', '#524a2c', '#807648', '#bcb082']}
+horrible_spiny_lizard: {entity: 'naturalist:lizard', name: rough-scaled spiny lizard, short: spiny lizard, latin: Sceloporus horridus, skin: lizard/spiny_lizard, ramp: ['#261f18', '#564636', '#847058', '#b4a084']}
+jamaican_boa: {entity: 'naturalist:snake', name: Jamaican boa, short: boa, latin: Chilabothrus subflavus, skin: snake/west_indian_boa, ramp: ['#14120c', '#3a3016', '#8a6e24', '#c4a84a']}
+jamaican_brown_anole: {entity: 'naturalist:lizard', name: Jamaican brown anole, short: anole, latin: Anolis lineatopus, skin: lizard/brown_anole, ramp: ['#241c14', '#4c3d2a', '#75634a', '#c0b193']}
+jamaican_iguana: {entity: 'naturalist:lizard', name: Jamaican iguana, short: iguana, latin: Cyclura collei, ramp: ['#1c241e', '#3a4c3e', '#5e7662', '#98a68c']}
+jamaican_laughing_frog: {entity: 'minecraft:frog', name: Jamaican laughing treefrog, short: treefrog, latin: Osteopilus ocellatus, ramp: ['#2a2216', '#56442a', '#86693e', '#c0a266']}
+jamaican_snoring_frog: {entity: 'minecraft:frog', name: Jamaican snoring frog, short: snoring frog, latin: Osteopilus crucialis, ramp: ['#16180f', '#30361e', '#55562e', '#8e8450']}
+johnstones_whistling_frog: {entity: 'minecraft:frog', name: Johnstone's whistling frog, short: whistling frog, latin: Eleutherodactylus johnstonei, ramp: ['#2c2014', '#5a4028', '#8a6a42', '#c0a474']}
+jumping_pitviper: {entity: 'naturalist:snake', name: Mexican jumping pit viper, short: jumping viper, latin: Metlapilcoatlus nummifer, texture: 'elysium_fauna:textures/entity/skins/snake_prairie.png', ramp: ['#1b1714', '#423a32', '#7c6e5c', '#b2a48c']}
+large_headed_anole: {entity: 'naturalist:lizard', name: large-headed anole, short: anole, latin: Anolis cybotes, skin: lizard/brown_anole, ramp: ['#2c241a', '#5a4a32', '#8a7552', '#bfae86']}
+lesser_antillean_iguana: {entity: 'naturalist:lizard', name: Lesser Antillean iguana, short: iguana, latin: Iguana delicatissima, ramp: ['#222824', '#45564a', '#6d8270', '#bcc0ae']}
+masked_treefrog: {entity: 'minecraft:frog', name: masked treefrog, latin: Smilisca phaeota, ramp: ['#1c150f', '#4e4628', '#7a6e40', '#bcc08c']}
+meadow_treefrog: {entity: 'minecraft:frog', name: meadow treefrog, latin: Isthmohyla pseudopuma, ramp: ['#33240f', '#6a4c20', '#9a7830', '#c8ac5c']}
+mexican_black_tailed_rattlesnake: {entity: 'naturalist:snake', name: Mexican black-tailed rattlesnake, short: black-tailed rattlesnake, latin: Crotalus molossus nigrescens, skin: snake/western_diamondback, ramp: ['#161412', '#463c2c', '#766840', '#b0a474']}
+mexican_burrowing_toad: {entity: 'minecraft:frog', name: Mexican burrowing toad, short: burrowing toad, latin: Rhinophrynus dorsalis, ramp: ['#17120f', '#362a24', '#a8542a', '#7a6a62']}
+mexican_dusky_rattlesnake: {entity: 'naturalist:snake', name: Mexican dusky rattlesnake, short: dusky rattlesnake, latin: Crotalus triseriatus, texture: 'elysium_fauna:textures/entity/skins/snake_prairie.png', ramp: ['#1a1512', '#443428', '#6e5a44', '#a48e72']}
+mexican_horned_pitviper: {entity: 'naturalist:snake', name: Mexican horned pitviper, short: horned pitviper, latin: Ophryacus undulatus, texture: 'elysium_fauna:textures/entity/skins/snake_prairie.png', ramp: ['#18150f', '#40382a', '#6a5c40', '#a0906a']}
+mexican_pine_snake: {entity: 'naturalist:snake', name: Mexican pine snake, short: pine snake, latin: Pituophis deppei, skin: snake/bullsnake, ramp: ['#1c1712', '#5a422a', '#a08450', '#cab884']}
+mexican_plateau_horned_lizard: {entity: 'naturalist:lizard', name: Mexican plateau horned lizard, short: horned lizard, latin: Phrynosoma orbiculare, skin: lizard/horned_lizard, ramp: ['#2a2018', '#5e4834', '#8c7050', '#bca484']}
+mexican_treefrog: {entity: 'minecraft:frog', name: Mexican treefrog, short: treefrog, latin: Smilisca baudinii, ramp: ['#262116', '#55502f', '#857c4e', '#c2b890']}
+mexican_west_coast_rattlesnake: {entity: 'naturalist:snake', name: Mexican west coast rattlesnake, short: coast rattlesnake, latin: Crotalus basiliscus, skin: snake/western_diamondback, ramp: ['#1e1a14', '#50462e', '#80724a', '#beb084']}
+montserrat_anole: {entity: 'naturalist:lizard', name: Montserrat anole, short: anole, latin: Anolis lividus, skin: lizard/brown_anole, ramp: ['#1d2a20', '#39543a', '#5f7a4e', '#a9a87c']}
+morelets_crocodile: {entity: 'naturalist:alligator', name: Morelet's crocodile, short: crocodile, latin: Crocodylus moreletii, ramp: ['#161a12', '#31382a', '#55573c', '#a09a6e']}
+morelets_leaf_frog: {entity: 'minecraft:frog', name: Morelet's treefrog, short: leaf frog, latin: Agalychnis moreletii, ramp: ['#1c3018', '#355a28', '#528034', '#c89440']}
+motagua_whiptail: {entity: 'naturalist:lizard', name: giant whiptail, latin: Aspidoscelis motaguae, skin: lizard/whiptail, ramp: ['#241e12', '#51422a', '#806838', '#bca870']}
+mountain_chicken: {entity: 'minecraft:frog', name: mountain chicken, latin: Leptodactylus fallax, ramp: ['#24170c', '#502f16', '#86531f', '#bc8c48']}
+mussurana: {entity: 'naturalist:snake', name: mussurana, latin: Clelia clelia, texture: 'elysium_fauna:textures/entity/skins/snake_black_rat.png', ramp: ['#15161a', '#262a31', '#3c424b', '#c6c0ac']}
+northern_curly_tailed_lizard: {entity: 'naturalist:lizard', name: northern curly-tailed lizard, short: curly-tail, latin: Leiocephalus carinatus, ramp: ['#251f17', '#4e4330', '#7c6c4c', '#b4a47c']}
+oaxaca_cloud_treefrog: {entity: 'minecraft:frog', name: Oaxacan cloud forest treefrog, short: cloud treefrog, latin: Charadrahyla nephila, ramp: ['#2a2418', '#545038', '#7e7650', '#b4ac88']}
+puerto_rican_boa: {entity: 'naturalist:snake', name: Puerto Rican boa, short: boa, latin: Chilabothrus inornatus, skin: snake/west_indian_boa, ramp: ['#16110c', '#33261a', '#5a4630', '#8e7a58']}
+puerto_rican_crested_toad: {entity: 'minecraft:frog', name: Puerto Rican crested toad, short: crested toad, latin: Peltophryne lemur, ramp: ['#262218', '#4e4830', '#7a704a', '#aea272']}
+puerto_rican_ground_lizard: {entity: 'naturalist:lizard', name: Puerto Rican ground lizard, short: ground lizard, latin: Pholidoscelis exsul, ramp: ['#1a1c1c', '#363e40', '#5e6a66', '#a8b4ae']}
+red_eyed_treefrog: {entity: 'minecraft:frog', name: red-eyed treefrog, short: treefrog, latin: Agalychnis callidryas, ramp: ['#7a2c1c', '#2f6a30', '#5a9440', '#d0a860']}
+red_footed_tortoise: {entity: 'naturalist:tortoise', name: red-footed tortoise, short: tortoise, latin: Chelonoidis carbonarius, ramp: ['#171412', '#2e2824', '#8a3a24', '#b49650']}
+red_sided_garter_snake: {entity: 'naturalist:snake', name: red-sided gartersnake, short: gartersnake, latin: Thamnophis sirtalis parietalis, texture: 'elysium_fauna:textures/entity/skins/snake_garter.png', ramp: ['#17150f', '#3a2f22', '#8a3f28', '#c2b680']}
+rhinoceros_iguana: {entity: 'naturalist:lizard', name: rhinoceros iguana, short: rhinoceros iguana, latin: Cyclura cornuta, ramp: ['#1e1c19', '#3e3a34', '#625c52', '#948a78']}
+ricords_iguana: {entity: 'naturalist:lizard', name: Ricord's iguana, latin: Cyclura ricordii, ramp: ['#26231e', '#524a3c', '#83785e', '#bfae88']}
+rio_grande_leopard_frog: {entity: 'minecraft:frog', name: Rio Grande leopard frog, short: leopard frog, latin: Lithobates berlandieri, ramp: ['#2a2a1a', '#5c5a38', '#8a845a', '#c6be94']}
+rock_rattlesnake: {entity: 'naturalist:snake', name: rock rattlesnake, latin: Crotalus lepidus, texture: 'elysium_fauna:textures/entity/skins/snake_prairie.png', ramp: ['#262626', '#5c5c58', '#8a8a82', '#bcbab0']}
+rose_bellied_lizard: {entity: 'naturalist:lizard', name: rose-bellied lizard, latin: Sceloporus variabilis, skin: lizard/spiny_lizard}
+rusty_tree_frog: {entity: 'minecraft:frog', name: rusty tree frog, short: tree frog, latin: Boana boans, ramp: ['#2e1e12', '#5e3a1e', '#8e5c30', '#c09462']}
+sacks_whiptail: {entity: 'naturalist:lizard', name: Sack's spotted whiptail, short: whiptail, latin: Aspidoscelis sackii, skin: lizard/whiptail, ramp: ['#261f17', '#5a4830', '#86704a', '#c0aa80']}
+san_andres_anole: {entity: 'naturalist:lizard', name: San Andres anole, latin: Anolis concolor, skin: lizard/brown_anole, ramp: ['#222a16', '#465428', '#6c7c3a', '#aaae70']}
+serranos_anole: {entity: 'naturalist:lizard', name: Serrano's anole, short: anole, latin: Anolis serranoi, skin: lizard/brown_anole, ramp: ['#232014', '#4e4a2c', '#76704a', '#aaa076']}
+side_striped_palm_pitviper: {entity: 'naturalist:snake', name: side-striped palm pitviper, latin: Bothriechis lateralis, short: palm pitviper, texture: 'elysium_fauna:textures/entity/skins/snake_garter.png', ramp: ['#1c3020', '#2f5c34', '#47854a', '#c6c470']}
+sierra_juarez_brook_frog: {entity: 'minecraft:frog', name: Sierra Juarez brook frog, short: brook frog, latin: Duellmanohyla ignicolor, ramp: ['#18281a', '#36582c', '#5c8238', '#a4403a']}
+sierra_madre_leopard_frog: {entity: 'minecraft:frog', name: Sierra Madre frog, short: frog, latin: Lithobates sierramadrensis, ramp: ['#262c1a', '#4e5630', '#7c7a48', '#b8ae7c']}
+small_eared_treefrog: {entity: 'minecraft:frog', name: small-eared treefrog, short: treefrog, latin: Rheohyla miotympanum, ramp: ['#24301a', '#4c6230', '#7a8e48', '#bcc088']}
+small_headed_rattlesnake: {entity: 'naturalist:snake', name: Mexican small-headed rattlesnake, short: small-headed rattlesnake, latin: Crotalus intermedius, texture: 'elysium_fauna:textures/entity/skins/snake_prairie.png', ramp: ['#1e1a18', '#504642', '#7c7068', '#ada296']}
+smoky_jungle_frog: {entity: 'minecraft:frog', name: smoky jungle frog, latin: Leptodactylus savagei, ramp: ['#1e120e', '#482a1e', '#724230', '#a8745a']}
+socorro_lizard: {entity: 'naturalist:lizard', name: Socorro Island lizard, short: island lizard, latin: Urosaurus auriculatus, skin: lizard/tiger_whiptail, ramp: ['#1e2226', '#40505a', '#6a6e66', '#a4a08c']}
+spectacled_caiman: {entity: 'naturalist:alligator', name: spectacled caiman, short: caiman, latin: Caiman crocodilus, ramp: ['#1c1e12', '#3f4626', '#66683a', '#aca66c']}
+st_george_gecko: {entity: 'naturalist:lizard', name: St George Island gecko, latin: Aristelliger georgeensis, short: gecko, ramp: ['#2e261e', '#5c4e3c', '#88765c', '#b8a888']}
+st_lucia_anole: {entity: 'naturalist:lizard', name: St Lucia anole, short: anole, latin: Anolis luciae, skin: lizard/brown_anole, ramp: ['#232a24', '#4a584a', '#788470', '#bfc0a0']}
+st_lucia_boa: {entity: 'naturalist:snake', name: St Lucia boa, short: boa, latin: Boa orophias, skin: snake/west_indian_boa, ramp: ['#1a130d', '#40301e', '#6e5636', '#aa9064']}
+strawberry_poison_frog: {entity: 'minecraft:frog', name: strawberry poison frog, latin: Oophaga pumilio, ramp: ['#1c2440', '#7c241c', '#ac342a', '#c8603c']}
+stream_anole: {entity: 'naturalist:lizard', name: stream anole, latin: Anolis aquaticus, skin: lizard/brown_anole, ramp: ['#17140d', '#383020', '#5e5233', '#b4ac86']}
+striped_anole: {entity: 'naturalist:lizard', name: striped anole, short: anole, latin: Anolis lineatus, skin: lizard/brown_anole, ramp: ['#2b2418', '#5b4c30', '#8a7646', '#d2b452']}
+terciopelo: {entity: 'naturalist:snake', name: terciopelo, latin: Bothrops asper, texture: 'elysium_fauna:textures/entity/skins/snake_timber.png', ramp: ['#1a140f', '#453423', '#77603f', '#c2aa72']}
+texas_spotted_whiptail: {entity: 'naturalist:lizard', name: Texas spotted whiptail, short: spotted whiptail, latin: Aspidoscelis gularis, skin: lizard/whiptail, ramp: ['#23241a', '#4e5234', '#807a52', '#c0ac84']}
+toad_mountain_harlequin_frog: {entity: 'minecraft:frog', name: Toad Mountain harlequin frog, latin: Atelopus certus, short: harlequin frog, ramp: ['#120f0c', '#7e4814', '#b06a1e', '#cc9a3a']}
+torquate_lizard: {entity: 'naturalist:lizard', name: central plateau torquate lizard, short: collared spiny lizard, latin: Sceloporus torquatus, skin: lizard/spiny_lizard, ramp: ['#17191c', '#3c4a4c', '#6a7870', '#a4a894']}
+trinidad_stream_frog: {entity: 'minecraft:frog', name: Trinidad stream frog, short: stream frog, latin: Mannophryne trinitatis, ramp: ['#14120f', '#2e2820', '#54483a', '#a89452']}
+tropical_rat_snake: {entity: 'naturalist:snake', name: tropical rat snake, latin: Spilotes pullatus, texture: 'elysium_fauna:textures/entity/skins/snake_black_rat.png', ramp: ['#0f0e0b', '#24211a', '#8a7a2c', '#c2b060']}
+tungara_frog: {entity: 'minecraft:frog', name: tungara frog, latin: Engystomops pustulosus, short: tungara, ramp: ['#1d1912', '#403728', '#665a40', '#9a8c68']}
+tuxtla_toad: {entity: 'minecraft:frog', name: Tuxtla cavern-browed toad, short: toad, latin: Incilius cavifrons, ramp: ['#1e1812', '#44342a', '#70584a', '#a89078']}
+vaillants_frog: {entity: 'minecraft:frog', name: Vaillant's frog, latin: Lithobates vaillanti, ramp: ['#242818', '#4c5a28', '#716c40', '#b0a878']}
+variable_coral_snake: {entity: 'naturalist:snake', name: variable coral snake, short: coral snake, latin: Micrurus diastema, texture: 'naturalist:textures/entity/snake/coral_snake.png'}
+western_mexican_whiptail: {entity: 'naturalist:lizard', name: western Mexico whiptail, short: whiptail, latin: Aspidoscelis costatus, skin: lizard/whiptail, ramp: ['#1e1c16', '#484434', '#767058', '#b8ae90']}
+yellow_headed_gecko: {entity: 'naturalist:lizard', name: yellow-headed gecko, latin: Gonatodes albogularis, short: gecko, ramp: ['#17181f', '#2e3444', '#5a5a58', '#c49a3c']}
+yellow_spotted_spiny_lizard: {entity: 'naturalist:lizard', name: yellow-spotted spiny lizard, short: spiny lizard, latin: Sceloporus chrysostictus, skin: lizard/spiny_lizard}
+yellow_toad: {entity: 'minecraft:frog', name: Luetken's toad, latin: Incilius luetkenii, ramp: ['#3a3016', '#776228', '#a88e34', '#c9b65c']}
+yucatan_rattlesnake: {entity: 'naturalist:snake', name: Yucatan rattlesnake, short: rattlesnake, latin: Crotalus tzabcan, texture: 'elysium_fauna:textures/entity/skins/snake_diamondback.png', ramp: ['#1c170f', '#51472a', '#857546', '#bfae78']}
+yucatan_spiny_tailed_iguana: {entity: 'naturalist:lizard', name: Yucatan spiny-tailed iguana, short: dwarf iguana, latin: Ctenosaura defensor, texture: 'elysium_fauna:textures/entity/skins/lizard_collared.png', ramp: ['#17130f', '#4a2c1c', '#8c4524', '#a8a08c']}

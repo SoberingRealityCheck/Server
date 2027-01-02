@@ -1,0 +1,35 @@
+{
+ "type": "minecraft:archaeology",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:charcoal",
+     "weight": 5
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:bowl",
+     "weight": 3
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:brick",
+     "weight": 3
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:candle",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:iron_nugget",
+     "weight": 2
+    }
+   ]
+  }
+ ]
+}

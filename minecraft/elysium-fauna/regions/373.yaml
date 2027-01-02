@@ -1,0 +1,32 @@
+place: North Shore
+cast: {dust: "#5f6d68", strength: 0.32, dark: 0.15, saturation: 0.86}   # wet fir and grey anorthosite in sea mist
+stray: It has come down to the cold gulf coast, and the damp has darkened its coat.
+drawn: Here it lives in the balsam fir and spruce and crowds the river mouths when spring is late.
+animals:
+  gray_wolf: {weight: 1, text: "It comes down the deep river valleys in winter, trotting the ice between walls of rock and fir."}
+  black_bear: {weight: 1, text: "It walks the shore in spring looking for dead seals and fish thrown up by the gulf."}
+  eastern_moose: {weight: 1, text: "It browses young balsam fir where storms and budworm have laid the old forest flat."}
+  woodland_caribou: {weight: 1, text: "It climbs to windswept rocky tops where the snow blows thin and the ground lichen can be reached."}
+  snowshoe_hare: {weight: 1, text: "Young fir grows so tight after a blowdown that it hides there from everything but marten."}
+  red_fox: {weight: 1, text: "Many here are dark or crossed with black over the shoulders. It searches the beach ice for stranded food."}
+  wood_frog: {weight: 1, text: "Brown with a black mask, it hurries to breed in mossy pools while ice still rims them."}
+  river_otter: {weight: 1, text: "It fishes the gulf estuaries and hauls sea sculpins up onto the weedy rocks to eat them."}
+  raccoon: {weight: 1, text: "Rare this far along the gulf, it sticks to sheltered valley bottoms near old villages."}
+  canada_jay: {weight: 1, text: "It follows anything walking through the fir, hopping from branch to branch, and takes food from an open hand."}
+  boreal_chickadee: {weight: 1, text: "It tucks seeds and caterpillars among fir needles in summer and finds them again under the winter snow."}
+  blackpoll_warbler: {weight: 1, text: "Its very high ticking song comes from stunted spruce, and in autumn it sets out over the open ocean."}
+  fox_sparrow: {weight: 1, text: "Big and rusty, it scratches with both feet at once under the fir and sings rich whistles."}
+  boreal_owl: {weight: 1, text: "It lives in the dense old fir, and the female takes a woodpecker hole to raise owlets in while snow remains."}
+  tree_swallow: {weight: 1, text: "It arrives while nights still freeze and feeds low over river mouths where the first insects hatch."}
+  american_black_duck_river_mallard: {weight: 1, text: "It winters on the ice edge of the gulf, eating snails and eelgrass, and nests in the bogs behind."}
+  harlequin_duck: {weight: 1, text: "It swims the white water of steep rivers flowing to the gulf and walks the bottom after blackfly larvae."}
+  common_merganser: {weight: 1, text: "Red headed mothers lead strings of ducklings up through the rapids of the salmon rivers that drop to the gulf."}
+  mountain_emerald: {weight: 1, text: "Green eyed and dark, it patrols small boggy streams among the fir on the few warm days."}
+  forest_disc: {weight: 1, text: "A flat ribbed shell under fallen birch bark in the damper valley woods, out only when the ground is wet."}
+  eastern_garter_snake: {weight: 1, text: "It keeps to sunny beach ridges in the southern valleys and has its young alive, not in eggs."}
+  atlantic_salmon: {weight: 1, text: "It leaps the ledges of clear North Shore rivers and, unlike the Pacific kinds, may return to spawn again."}
+  brook_trout: {weight: 1, text: "Some drop to the salt water to feed and come back silver into rivers that run tea brown."}
+  lake_trout: {weight: 1, text: "It keeps to the deep cold lakes in the rock troughs of the plateau and grows slowly there."}
+  white_sucker: {weight: 1, text: "It browses the sandy bottoms of the slow stretches above the falls, where salmon cannot easily follow."}
+  lake_chub: {weight: 1, text: "A plain silver minnow of stony lake shores that crowds up into small brooks in spring to spawn."}
+  rainbow_smelt: {weight: 1, text: "It runs into brooks at night just after the ice goes, so thick that they can be dipped by hand."}

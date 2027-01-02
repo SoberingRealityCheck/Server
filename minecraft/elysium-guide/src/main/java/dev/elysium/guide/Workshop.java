@@ -11,6 +11,8 @@ import dev.elysium.guide.WorkshopPage.Card;
 import dev.elysium.guide.WorkshopPage.Out;
 import dev.elysium.guide.WorkshopPage.Slot;
 import dev.elysium.guide.WorkshopPage.Step;
+import dev.elysium.crafting.Engineering;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -46,7 +48,8 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * The recipes the vanilla recipe book cannot show: Create's machines and the smithing table. They are read from the
+ * The recipes the vanilla recipe book cannot show, those of Create's machines, the smithing table and the mail, and those
+ * of our own three stations, so that a player can read them without standing at one. They are read from the
  * running server's recipe files, so whatever the pack's datapacks changed is what the book says. workshop.json names
  * the machines; what a player gets to see of them is worked out here from what they have held and seen.
  *
@@ -56,12 +59,25 @@ final class Workshop {
     /** Longest list of alternatives sent for one ingredient. */
     private static final int OPTIONS = 12;
     private static final String TEMPLATE = "template/";
+    private static final boolean STATIONS = FabricLoader.getInstance().isModLoaded("elysium_crafting");
+
+    /** The crafting recipes made at our own tables. Kept apart, so that the book also works without that mod. */
+    private static final class Stations {
+        /** A page of a station's recipe book, as elysium_crafting:machines, or nothing for the crafting table. */
+        static String kind(RecipeHolder<?> recipe) { return Engineering.only(recipe) ? "elysium_crafting:" + Engineering.page(recipe) : ""; }
+
+        /** Colours and ages of one thing share a name, as they share a button in the station's own book. */
+        static String family(Identifier recipe, JsonObject r) {
+            String own = Engineering.group(recipe, r.has("group") ? r.get("group").getAsString() : "");
+            return own.isEmpty() ? recipe.toString() : own;
+        }
+    }
 
     /** What a player has to have held: one of these keys, see {@link #keys}. For a fluid, a container of it. */
     private record Need(Map<String, ItemStack> options, int count, boolean kept, int fluid, Set<String> fluids) {}
 
     private record Entry(String id, String type, String heat, List<Need> in, List<Out> out, Set<String> makes, int width,
-                         List<Integer> grid, List<Step> steps, int loops, Set<String> templates, Recipe<?> trim) {}
+                         List<Integer> grid, List<Step> steps, int loops, Set<String> templates, Recipe<?> trim, String family) {}
 
     private record Machine(String id, Block block, List<String> types) {}
 
@@ -90,12 +106,13 @@ final class Workshop {
         for (RecipeHolder<?> holder : server.getRecipeManager().getRecipes()) {
             Identifier id = holder.id().identifier();
             String kind = BuiltInRegistries.RECIPE_TYPE.getKey(holder.value().getType()).toString();
+            if (kind.equals("minecraft:crafting") && STATIONS) kind = Stations.kind(holder);
             boolean wanted = kind.equals("minecraft:smithing") || kind.equals("create:sequenced_assembly") || PAGE_OF_TYPE.containsKey(kind);
             if (!wanted || id.getNamespace().equals("debug")) continue;     // Matcha's debug recipes are not for players
             var file = server.getResourceManager().getResource(id.withPath(p -> "recipe/" + p + ".json"));
             if (file.isEmpty()) continue;                                   // made up by code, such as brewing in a basin
             try (Reader in = new InputStreamReader(file.get().open(), StandardCharsets.UTF_8)) {
-                Entry e = entry(id.toString(), JsonParser.parseReader(in).getAsJsonObject(), holder.value(), ops);
+                Entry e = entry(id, kind, JsonParser.parseReader(in).getAsJsonObject(), holder.value(), ops);
                 if (e == null) continue;
                 read.add(e);
                 found.addAll(e.templates);
@@ -106,7 +123,7 @@ final class Workshop {
         // Rarely used tools first: a copper block for every axe or honeycomb would bury the rest of the deployer's page.
         Map<String, Integer> uses = new HashMap<>();
         for (Entry e : read) uses.merge(common(e), 1, Integer::sum);
-        read.sort(Comparator.<Entry>comparingInt(e -> uses.get(common(e))).thenComparing(Entry::id));
+        read.sort(Comparator.<Entry>comparingInt(e -> uses.get(common(e))).thenComparing(e -> e.family == null ? e.id : e.id.substring(e.id.lastIndexOf('/') + 1)));
         entries = List.copyOf(read);
         templates = Set.copyOf(found);
         edition++;
@@ -115,7 +132,7 @@ final class Workshop {
     }
 
     private static String common(Entry e) {
-        return e.type + (e.in.size() < 2 ? "" : e.in.get(e.in.size() - 1).options.keySet());
+        return e.type + (e.in.size() < 2 || e.family != null ? "" : e.in.get(e.in.size() - 1).options.keySet());
     }
 
     private static void machines() {
@@ -147,8 +164,15 @@ final class Workshop {
 
     // ---- reading recipe files
 
-    private static Entry entry(String id, JsonObject r, Recipe<?> recipe, DynamicOps<JsonElement> ops) {
-        String type = Identifier.parse(r.get("type").getAsString()).toString();
+    private static Entry entry(Identifier id, String kind, JsonObject r, Recipe<?> recipe, DynamicOps<JsonElement> ops) {
+        String type = Identifier.parse(r.get("type").getAsString()).toString(), family = null;
+        if (kind.startsWith("elysium_crafting:")) {
+            family = Stations.family(id, r);
+            type = kind;
+        } else if (r.has("address")) {
+            type = r.get("address").getAsString();                           // the mail: who it goes to decides what comes back
+            if (!PAGE_OF_TYPE.containsKey(type)) return null;
+        }
         List<Need> in = new ArrayList<>();
         List<Out> out = new ArrayList<>();
         Set<String> makes = new HashSet<>(), forms = new LinkedHashSet<>();
@@ -219,9 +243,10 @@ final class Workshop {
                 out.add(new Out(shown, 1, f.get("amount").getAsInt()));
             }
         }
-        if (in.isEmpty()) return null;                                       // Create's copying and dyeing, done by code
+        // Create's copying and dyeing, or the post's copying of letters: done by code.
+        if (in.isEmpty() || out.isEmpty() && !(recipe instanceof SmithingTrimRecipe)) return null;
         String heat = r.has("heat_requirement") ? r.get("heat_requirement").getAsString() : "none";
-        return new Entry(id, type, heat, in, out, makes, width, grid, steps, loops, forms, recipe instanceof SmithingTrimRecipe ? recipe : null);
+        return new Entry(id.toString(), type, heat, in, out, makes, width, grid, steps, loops, forms, recipe instanceof SmithingTrimRecipe ? recipe : null, family);
     }
 
     private static boolean keeps(JsonObject r) { return r.has("keep_held_item") && r.get("keep_held_item").getAsBoolean(); }
@@ -349,14 +374,17 @@ final class Workshop {
         List<WorkshopPage> out = new ArrayList<>();
         for (Machine m : MACHINES) {
             List<Card> cards = new ArrayList<>();
+            Set<String> families = new HashSet<>();
             for (String type : m.types)
-                for (Entry e : known) if (e.templates.isEmpty() && e.type.equals(type)) cards.add(card(e, held));
+                for (Entry e : known)
+                    if (e.templates.isEmpty() && e.type.equals(type) && (e.family == null || families.add(e.family))) cards.add(card(e, held));
             for (Entry e : known) if (e.steps.stream().anyMatch(s -> s.page().equals(m.id))) cards.add(card(e, held));
             if (m.block == null ? !cards.isEmpty() : pages.contains(m.id))
                 out.add(new WorkshopPage(m.id, m.block == null ? ItemStack.EMPTY : new ItemStack(m.block), cards));
         }
         for (String t : templates.stream().sorted().toList()) {
             if (!held.contains(t)) continue;
+            if (entries.stream().noneMatch(e -> e.templates.contains(t) && e.trim == null)) continue;      // one that only trims armor has no work to list
             List<Card> cards = known.stream().filter(e -> e.templates.contains(t)).map(e -> card(e, held)).toList();
             out.add(new WorkshopPage(TEMPLATE + t, new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(t))), cards));
         }

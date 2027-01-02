@@ -1,0 +1,32 @@
+place: Watson Highlands
+cast: {dust: "#8c6e56", strength: 0.32, dark: 0.05, saturation: 0.86}   # rusty rock, sandy glacial gravel and autumn birch
+stray: It has wandered up into the highlands, and rusty gravel dust has settled on its coat.
+drawn: Here it lives in the lodgepole and spruce of the valleys and the dwarf birch of the rolling uplands.
+animals:
+  rocky_grey_wolf: {weight: 1, text: "It moves between the upland birch flats and the Liard valley with the seasons, following hoofed prey."}
+  black_bear: {weight: 1, text: "It prowls the lodgepole burns for ants and fireweed and hauls itself up a trunk when startled."}
+  grizzly_bear: {weight: 1, text: "It digs sweet vetch roots from river gravel in spring, leaving the bars pocked with holes."}
+  woodland_caribou: {weight: 1, text: "Northern mountain bands here winter in low pine forest on lichen and climb to high plateaus to calve."}
+  western_moose: {weight: 1, text: "It browses the red-stemmed willows of the upland fens and beds where it can watch downhill."}
+  mountain_goat: {weight: 1, text: "It keeps to steep broken rock in the southern ranges, shedding its wool in ragged patches by July."}
+  stone_sheep: {weight: 2, text: "Rams with grey brown coats bed on ledges above the Yukon and Liard headwaters and watch for wolves."}
+  dall_sheep: {weight: 1, text: "Pale ewes and lambs graze the windswept shoulders of the mountains, where snow cannot settle on the grass."}
+  snowshoe_hare: {weight: 1, text: "Thickets of young lodgepole hide it well, but great horned owls sit waiting along the edges."}
+  river_otter: {weight: 1, text: "It crosses low divides from lake to lake, leaving a long trough through the snow."}
+  canada_jay: {weight: 1, text: "It swoops in to look over any stranger in the valley and carries off whatever is loose."}
+  white_winged_crossbill: {weight: 1, text: "Rose red males sing in display flights above the spruce when the cone crop is heavy."}
+  ruby_crowned_kinglet: {weight: 1, text: "A tiny olive bird that sends a surprisingly loud rolling song down from the tops of the spruce."}
+  dark_eyed_junco: {weight: 1, text: "It nests in a hollow under upturned roots and flicks white outer tail feathers as it flees."}
+  northern_hawk_owl: {weight: 1, text: "It sits boldly on a burnt snag in the valley and watches the fireweed for voles."}
+  tree_swallow: {weight: 1, text: "It lines its cavity with white feathers and feeds over the upland lakes until frost."}
+  common_goldeneye: {weight: 1, text: "Ducklings drop from a high tree hole soon after hatching and follow their mother to the upland lake."}
+  cherry_faced_meadowhawk: {weight: 1, text: "A small red dragonfly that perches low on the marsh grass around upland ponds in late August."}
+  forest_disc: {weight: 1, text: "The leaf mats under aspen and birch in the warmer valleys hold this little ribbed coiled shell."}
+  chinook_salmon: {weight: 2, text: "It ends a journey of many weeks up the Yukon in these headwater gravels, battered and red."}
+  chum_salmon: {weight: 1, text: "It gathers where groundwater wells up through river gravel and keeps its eggs from freezing."}
+  arctic_grayling: {weight: 1, text: "Dark sided, with purple glints on its sail, it feeds in the pools below beaver dams."}
+  lake_trout: {weight: 1, text: "It follows schools of small fish through the cold highland lakes and spawns on rocky shoals in autumn."}
+  northern_pike: {weight: 1, text: "It haunts the lily beds of shallow valley lakes and seizes frogs and fish alike."}
+  burbot: {weight: 1, text: "It rests beneath cut banks by day and comes out after dark to feed on sculpins."}
+  lake_chub: {weight: 1, text: "It tolerates icy streams and warm springs alike, and is common in the Liard country."}
+  slimy_sculpin: {weight: 1, text: "In spring the male guards eggs glued to the underside of a flat stone in a cold creek."}

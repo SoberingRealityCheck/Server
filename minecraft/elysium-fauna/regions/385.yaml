@@ -1,0 +1,34 @@
+place: Central Valley
+cast: {dust: "#c2a868", strength: 0.36, dark: -0.06, saturation: 0.88}   # pale gold straw and river silt
+stray: It has come out onto the valley floor, and chaff and fine silt have paled its coat.
+drawn: Here it lives in the tules and the cottonwoods along the water, with open grass on every side.
+animals:
+  jackrabbit: {weight: 6, text: "Across the flat old fields it zigzags at speed, then stands upright to see over the summer grass."}
+  desert_cottontail: {weight: 4, text: "It shelters in blackberry tangles along the levees and comes out to graze where the ground is still green."}
+  california_mule_deer: {weight: 1, text: "It keeps to the willow and oak strips along the rivers and crosses the open grass mostly at night."}
+  turkey_vulture: {weight: 1, text: "It waits on dead cottonwood limbs until the valley heats, then sails low over the fields after the smell of carrion."}
+  gopher_snake: {weight: 1, latin: "Pituophis catenifer catenifer", text: "Old orchard rows and levee banks are full of voles, and it hunts them through their runways and burrows."}
+  mallard_duck: {weight: 1, text: "It nests in the dry grass well back from water and walks its ducklings to a slough or flooded field."}
+  raccoon: {weight: 1, text: "It fishes the irrigation ditches that still carry water and sleeps in the crotch of a big cottonwood."}
+  cliff_swallow: {weight: 1, text: "Colonies crowd mud nests under the old bridges across the Sacramento and San Joaquin and hunt over the water."}
+  mourning_dove: {weight: 1, text: "It gleans waste grain and weed seed from fields gone wild and roosts in the lone oaks."}
+  burrowing_owl: {weight: 1, text: "It stands in daylight on the mound by its hole, and hisses like a rattlesnake from inside when disturbed."}
+  tricolored_blackbird: {weight: 2, text: "Enormous colonies nest packed together in the tules. The male shows a red shoulder edged with white."}
+  horned_lark: {weight: 2, text: "It runs on the barest ground of the valley floor, showing two tiny black horns, and sings high overhead."}
+  house_finch: {weight: 2, text: "Flocks feed on thistle and mustard seed in the weedy orchards and nest about the empty farmhouses."}
+  yellow_billed_magpie: {weight: 1, text: "It walks the pastures in loose bands and gathers to shriek when one of its own lies dead."}
+  cinnamon_teal: {weight: 1, text: "Shallow valley marshes suit it in spring, where pairs swim in circles straining food from the surface."}
+  northern_pintail: {weight: 2, text: "Great winter flocks settle on the flooded fields, long tails pointed up as they tip to feed."}
+  widow_skimmer: {weight: 1, text: "Broad dark patches at the base of its wings show clearly as it hunts over still ditches and ponds."}
+  convergent_lady_beetle: {weight: 1, text: "Spring mustard and vetch swarm with it. By early summer most have left the baking valley for the Sierra."}
+  river_otter: {weight: 1, text: "Families travel the sloughs of the Delta, crossing levees on worn muddy paths from one channel to the next."}
+  pillbug: {weight: 1, text: "It packs under rotting fence posts through the long dry summer and feeds when winter fog soaks the ground."}
+  ambersnail: {weight: 1, text: "A thin amber shell, almost too small for its body. It lives on wet stems at the edge of the tules."}
+  free_tailed_bat: {weight: 1, text: "Streams of them leave the undersides of bridges at dusk and eat moths over the old crop lands."}
+  chinook_salmon: {weight: 1, text: "Passing up the long valley rivers from the Golden Gate, it does not feed on the way to its spawning gravel."}
+  largemouth_bass: {weight: 1, text: "Introduced long ago, it ambushes smaller fish among the water weeds choking the Delta sloughs."}
+  sacramento_perch: {weight: 1, text: "Once common in the valley's floodplain lakes, this dark barred sunfish copes with warm, cloudy, alkaline water."}
+  sacramento_sucker: {weight: 1, text: "Big ones vacuum the silty bottoms of the main rivers and run into side creeks to spawn."}
+  hitch: {weight: 1, text: "Schools hang in the slow backwaters, where their eggs sink into the gravel of spring floods."}
+  sacramento_splittail: {weight: 1, text: "The upper lobe of its tail is longer than the lower. It spawns on flooded grass when the rivers top their banks."}
+  painted_lady: {weight: 1, text: "In wet springs, wave after wave crosses the valley northward, stopping to feed on fiddlenecks."}

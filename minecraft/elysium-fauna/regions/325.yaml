@@ -1,0 +1,23 @@
+place: Bermuda Cedarwoods
+cast: {dust: "#a8806a", strength: 0.28, dark: -0.05, saturation: 0.92}
+stray: "It has landed very far from any other shore and looks around at cedar, pink rock and sea."
+drawn: "Here it lives in the dark cedars and palmettos on hills of wind-laid shell limestone far out in the ocean."
+animals:
+  bermuda_skink: {weight: 2, text: "Dusky with a long snout, found nowhere else. It hides under slabs near the shore and young ones carry a blue tail."}
+  grahams_anole_lizard: {weight: 3, text: "Brought from Jamaica, it has taken over the cedar trunks and shows off a yellow fan with an orange center."}
+  cane_toad: {weight: 1, text: "Let loose long ago to eat garden pests, it still hops across the overgrown lanes on damp nights."}
+  johnstones_whistling_frog: {weight: 2, text: "Its peeping chorus from hedges and old rock cuts fills the warm, damp Bermuda nights."}
+  great_kiskadee_bird: {weight: 2, text: "Released to hunt lizards, it preferred fruit and fish, and now yells from every cedar."}
+  gray_catbird: {weight: 1, text: "A sooty bird with a rusty patch under the tail that mews from the allspice thickets."}
+  eastern_bluebird: {weight: 1, text: "It nests in cavities in dead cedar and drops to the grass of the old golf links for crickets."}
+  northern_cardinal: {weight: 1, text: "Brought to the island as a cage bird, it whistles from the oleander gone wild."}
+  common_ground_dove: {weight: 1, text: "Called the ground dove here too, it walks the sandy paths and coos from a low wall."}
+  white_tailed_tropicbird: {weight: 2, text: "Bermudians call it the longtail. Each spring it returns to holes in the shore cliffs."}
+  bermuda_petrel: {weight: 1, text: "The cahow comes ashore only at night to burrows on small islets, and it was long thought lost."}
+  green_heron: {weight: 1, text: "It haunts the brackish inland ponds and spears killifish from its perch on a mangrove root."}
+  bermuda_killifish: {weight: 1, text: "Found only in the salty ponds of these islands, it noses through the algae for snails and shrimp."}
+  bermuda_land_snail: {weight: 1, text: "A small banded dome of a shell under palmetto litter, brought back from the edge of extinction."}
+  rosy_wolfsnail: {weight: 1, text: "Fast for a snail, it follows slime trails and eats the snails that made them."}
+  pillbug: {weight: 1, text: "It curls into a bead under fallen cedar bark and loose blocks of soft limestone."}
+  common_green_darner: {weight: 1, text: "Migrants blown over the ocean settle at the marsh ponds and hunt along the reeds."}
+  monarch: {weight: 1, text: "Some stay all year on these islands, laying on the milkweed that springs up on waste ground."}

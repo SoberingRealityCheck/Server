@@ -62,6 +62,27 @@ final class MapArt {
 		return KNOWN.computeIfAbsent(look + " " + biome, key -> read(look.getPath(), biome == null ? "" : biome.getPath()));
 	}
 
+	/** What a biome of the Nether is scribbled with: one or two drawings of its own, few enough that the coasts stay the loudest. */
+	static SketchPainter.Growth nether(@Nullable Identifier biome) {
+		return KNOWN.computeIfAbsent("nether " + biome, key -> {
+			SketchPainter.Ground dots = SketchPainter.Ground.DOTS;
+			return switch (biome == null ? "" : biome.getPath()) {
+				case "crimson_forest", "warped_forest" -> new SketchPainter.Growth(0.5f, only(SketchPainter.Glyph.FUNGUS), null, dots);
+				case "spore_field" -> new SketchPainter.Growth(0.42f, only(SketchPainter.Glyph.MUSHROOM), null, dots);
+				case "great_roots" -> new SketchPainter.Growth(0.45f, only(SketchPainter.Glyph.ROOT), null, SketchPainter.Ground.TUFTS);
+				case "undergrowth" -> new SketchPainter.Growth(0.45f, only(SketchPainter.Glyph.SHRUB), null, SketchPainter.Ground.TUFTS);
+				case "star_cavern" -> new SketchPainter.Growth(0.5f, only(SketchPainter.Glyph.STAR), null, dots);
+				case "folded_ground" -> new SketchPainter.Growth(0.35f, only(SketchPainter.Glyph.FOLD), null, SketchPainter.Ground.TUFTS);
+				case "slag_terraces" -> new SketchPainter.Growth(0.5f, only(SketchPainter.Glyph.STRATA), null, dots);
+				case "basalt_deltas", "withered_abyss" -> new SketchPainter.Growth(0.5f, only(SketchPainter.Glyph.COLUMNS), null, dots);
+				case "soul_sand_valley", "visceral_heap" -> new SketchPainter.Growth(0.35f, only(SketchPainter.Glyph.BONES), null, dots);
+				case "crystalline_chasm" -> new SketchPainter.Growth(0.5f, only(SketchPainter.Glyph.CRYSTAL), null, dots);
+				case "alpha_islands" -> new SketchPainter.Growth(0.4f, only(SketchPainter.Glyph.BROADLEAF), null, SketchPainter.Ground.TUFTS);
+				default -> new SketchPainter.Growth(0, null, null, dots);
+			};
+		});
+	}
+
 	private static SketchPainter.Growth read(String look, String biome) {
 		String name = look + " " + biome;
 		boolean conifer = name.matches(".*(taiga|grove|windswept_forest|conifer|pine|spruce|fir).*");

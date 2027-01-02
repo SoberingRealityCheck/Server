@@ -1,0 +1,34 @@
+place: Coastal Sage
+cast: {dust: "#949a8a", strength: 0.34, dark: -0.02, saturation: 0.80}   # grey sagebrush and buckwheat
+stray: It has strayed into the sage scrub, and grey dust off the leaves has dulled its coat.
+drawn: Here it keeps to the sagebrush and buckwheat, and to the dark oaks down in the canyons.
+animals:
+  jackrabbit: {weight: 4, text: "It crouches in the shade of a lemonade berry bush above the sea and bounds across the slopes at dusk."}
+  desert_cottontail: {weight: 6, text: "Clipped grass rings the sage thickets where it feeds, never more than a few hops from cover."}
+  mule_deer: {weight: 1, text: "By day this deer lies up in the canyon oaks, and climbs out to browse the grey hillsides when the sea air cools."}
+  western_fence_lizard: {weight: 10, text: "It does its push-ups on broken walls and fallen stones, flashing blue patches on its belly at rivals."}
+  tiger_whiptail: {weight: 5, text: "It rustles through the dry buckwheat in the heat of the day, scratching out insects from the sandy soil."}
+  gopher_snake: {weight: 5, latin: "Pituophis catenifer annectens", text: "It crosses the open slopes in daylight, tongue working, and follows gophers into their mounds."}
+  garter_snake: {weight: 2, text: "Along the few wet creeks near the coast it shows red patches on its sides and hunts toads and fish."}
+  turkey_vulture: {weight: 1, text: "Where the sea breeze hits the bluffs it circles without effort, and on foggy mornings it waits with wings spread."}
+  raccoon: {weight: 1, text: "It dens in the canyon sycamores and comes up through the sage at night to raid prickly pear fruit."}
+  cliff_swallow: {weight: 1, text: "It plasters gourd shaped mud nests under the broken overpasses and scoops insects above the canyon mouths."}
+  mourning_dove: {weight: 1, text: "Pairs walk the bare patches between sage bushes for seed, and whistle up on their wings when startled."}
+  burrowing_owl: {weight: 1, text: "On the flat mesas above the sea it bobs at the mouth of a ground squirrel burrow it has taken over."}
+  california_gnatcatcher: {weight: 2, text: "A small blue grey bird that mews like a kitten. It hardly lives anywhere but this low sage scrub."}
+  california_towhee: {weight: 3, text: "Plain brown with a rusty patch under the tail, it scratches in the leaf litter below the canyon oaks."}
+  common_raven: {weight: 1, text: "It picks over the silent streets of the drowned and burned towns and soars back to the hills at night."}
+  cinnamon_teal: {weight: 1, text: "Red drakes paddle in the coastal lagoons, sweeping their broad bills through the shallows for seeds."}
+  flame_skimmer: {weight: 1, text: "It perches on cattail tips at canyon seeps, an orange spot against the grey hills."}
+  ashy_gray_lady_beetle: {weight: 1, text: "It searches the canyon willows and oaks for aphids and psyllids, often pale enough to pass for a seed."}
+  pillbug: {weight: 1, text: "It gathers under fallen bricks and old boards, where night fog leaves the ground damp."}
+  shoulderband_snail: {weight: 1, text: "It spends the dry season glued shut beneath cactus pads and rocks, and feeds after winter rain."}
+  california_timema: {weight: 1, text: "It hides among the needles and small leaves of the scrub, matching them so closely that birds pass it by."}
+  yucca_weevil: {weight: 1, text: "Chaparral yucca sends up one tall stalk and then dies, and this black weevil breeds in the dying tissue."}
+  western_mastiff_bat: {weight: 1, text: "The largest bat of this coast hunts far above the canyons, with loud clicks that a person can hear."}
+  arroyo_chub: {weight: 1, text: "A small chunky fish made for the slow sandy streams here, which flood in winter and nearly vanish by autumn."}
+  santa_ana_sucker: {weight: 1, text: "It lives only in a few southern California rivers, grazing algae from gravel in clear shallow water."}
+  steelhead: {weight: 1, text: "A few still run up from the sea when winter storms break through the sand at the creek mouths."}
+  speckled_dace: {weight: 1, text: "It lingers in the canyon headwaters, tucked under stones where a trickle survives the dry months."}
+  anise_swallowtail: {weight: 1, text: "Yellow and black, it circles hilltops to find mates, and its caterpillars feed on the wild fennel in old lots."}
+  mallard: {weight: 1, text: "It nests among bulrushes in the river bottoms and leads its brood through the overgrown flood channels."}

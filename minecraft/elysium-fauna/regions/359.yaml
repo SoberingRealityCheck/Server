@@ -1,0 +1,38 @@
+place: Redwood Coast
+cast: {dust: "#7a4e3c", strength: 0.32, dark: 0.16, saturation: 0.90}   # redwood bark and needle duff
+stray: It has come in under the redwoods, and the red-brown bark dust has stained its coat.
+drawn: Here it stays in the tanoak and huckleberry beneath the redwoods, where the fog drips all summer.
+animals:
+  roosevelt_elk: {weight: 1, text: "Herds graze the prairies near the sea and melt back among trunks wider than several of them standing abreast."}
+  blacktail_deer: {weight: 1, text: "Redwood sorrel and fallen lichen make much of its fare. It beds in the hollow of a fire-scarred trunk."}
+  black_bear: {weight: 9, text: "Hollows burned into living redwoods give it winter shelter. In this mild fog it may rouse and wander at any season."}
+  cinnamon_bear: {weight: 1, text: "A brown coated one shows up among the red trunks now and then, scratching deep marks into soft bark."}
+  gray_fox: {weight: 1, text: "It hunts woodrats around their big stick houses under the tanoaks and trots along fallen logs to stay quiet."}
+  mallard_duck: {weight: 1, text: "Quiet sloughs near the river mouths hold it year round. The hen hides her nest in sedges and rushes."}
+  river_otter: {weight: 1, text: "It moves between the estuary and the redwood creeks, porpoising through the water and rolling on sandbars."}
+  raccoon: {weight: 1, text: "It works the tide pools and creek mouths at night, then sleeps away the day in a burnt hollow high above the ferns."}
+  california_myotis: {weight: 1, text: "A very small bat with a fluttering flight. It squeezes into furrows of thick redwood bark to sleep."}
+  common_raven: {weight: 1, text: "Pairs patrol the beaches and drift logs, then climb on the wind to roost high in the broken crowns."}
+  northern_spotted_owl: {weight: 1, text: "It sits through the day low in the shade of a second layer of trees, and hunts woodrats after dark."}
+  stellers_jay: {weight: 1, text: "Its crest rises when it is annoyed. It raids the nests of seabirds that lay on mossy limbs far inland."}
+  band_tailed_pigeon: {weight: 1, text: "A low owl-like cooing comes from the canopy. Flocks drop to tanoak and huckleberry when the fruit is ripe."}
+  common_merganser: {weight: 1, text: "It dives in the clear summer pools of the big rivers, then preens on a half sunken log."}
+  pacific_wren: {weight: 1, text: "Among the ferns and burls at the foot of the giants, its long silvery song is often the only sound."}
+  chestnut_backed_chickadee: {weight: 1, text: "Small chattering bands pick over the redwood sprays, rusty backs turning as they hang and twist."}
+  varied_thrush: {weight: 1, text: "A winter visitor from the north, feeding quietly on madrone and huckleberry fruit in the gloom."}
+  vauxs_swift: {weight: 1, text: "Fire hollowed redwoods make chimneys where it nests, out of reach of nearly everything on the ground."}
+  pacific_spiketail: {weight: 1, text: "Black with yellow saddles. It cruises a hand's breadth above small shaded creeks and stabs its eggs into the sandy bed."}
+  eye_spotted_lady_beetle_ladybug: {weight: 1, text: "Large, with pale rings around its black spots. It searches conifer needles for aphids and scale."}
+  woodlouse: {weight: 1, text: "It swarms inside soft fallen redwood and driftwood, coming out to graze when the night is wet."}
+  rugose_stag_beetle: {weight: 1, text: "On warm evenings adults crawl over moist alder snags by the creek, the males guarding cracks where females feed."}
+  douglas_fir_timema: {weight: 1, text: "A stubby green stick insect that rides on fir needles, often with the small male perched on the female's back."}
+  black_vine_weevil: {weight: 1, text: "Dull black and unable to fly, it climbs the huckleberry after dusk and drops if the stem is shaken."}
+  bronze_shoulderband: {weight: 1, text: "A glossy brown snail with a single dark band. Fog lets it travel over coastal brush through the dry months."}
+  pacific_sideband: {weight: 1, text: "This coast form wears a handsome banded shell and grazes lichens on the rocks and trunks near the sea."}
+  northwestern_garter_snake: {weight: 1, text: "It basks in the sunny gaps of old prairies and vanishes into bracken at a footstep."}
+  lorquins_admiral: {weight: 1, text: "It sails along willow bars at the river edge, a few quick flaps and then a long flat glide."}
+  coho_salmon: {weight: 2, text: "Young ones linger in pools made by fallen redwoods, which can lie across a creek for centuries."}
+  steelhead: {weight: 1, text: "Winter storms open the sandbars at the river mouths and let it in from the ocean."}
+  coastal_cutthroat: {weight: 1, text: "It lives in the small dim creeks under the giants, rising to insects that fall from the ferns."}
+  tule_perch: {weight: 1, text: "A deep bodied little fish of the southern rivers of this coast that bears live young instead of laying eggs."}
+  pacific_lamprey: {weight: 1, text: "Adults die after spawning in the redwood creeks, and their bodies feed the water that will shelter the young."}

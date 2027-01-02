@@ -1,0 +1,14 @@
+{
+ "entity.elysium_robots.climber": "Mast climber",
+ "entity.elysium_robots.dredger": "Dredger",
+ "entity.elysium_robots.gardener": "Gardener",
+ "entity.elysium_robots.lineman": "Lineman",
+ "entity.elysium_robots.colossus": "Survey colossus",
+ "entity.elysium_robots.part": "Machine",
+ "death.attack.elysium_robots.shock": "%1$s was still holding the mast",
+ "death.attack.elysium_robots.shock.player": "%1$s was still holding the mast while fighting %2$s",
+ "death.attack.elysium_robots.bite": "%1$s made too much noise in the water",
+ "death.attack.elysium_robots.bite.player": "%1$s made too much noise in the water while fighting %2$s",
+ "death.attack.elysium_robots.shears": "%1$s picked the wrong flowers",
+ "death.attack.elysium_robots.shears.player": "%1$s picked the wrong flowers while fighting %2$s"
+}

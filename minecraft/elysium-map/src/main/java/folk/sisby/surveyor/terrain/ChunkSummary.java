@@ -180,7 +180,11 @@ public class ChunkSummary {
 
 	/** A far-survey guess, or (RECEIVED) a record saved before the network kept the difference. */
 	public boolean mayBeGuess() {
-		return this.airCount != null && (this.airCount == SURVEYED || this.airCount == RECEIVED);
+		return mayBeGuess(this.airCount);
+	}
+
+	static boolean mayBeGuess(@Nullable Integer airCount) {
+		return airCount != null && (airCount == SURVEYED || airCount == RECEIVED);
 	}
 
 	public CompoundTag writeNbt(CompoundTag nbt) {

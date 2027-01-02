@@ -1,0 +1,42 @@
+place: Talamanca Highlands
+cast: {dust: "#58645e", strength: 0.35, dark: 0.13, saturation: 0.8}
+stray: It has climbed into the cold cloud, and its coat has grown dull and beaded with mist.
+drawn: Here it lives among mossy oaks and dwarf bamboo, and above them on the open peat of the summits.
+animals:
+  central_american_whitetail: {weight: 1, text: "It grazes the boggy openings below the summits and melts into the bamboo when cloud rolls over."}
+  central_american_red_brocket: {weight: 2, text: "It steps along narrow tunnels through the bamboo under the great oaks, feeding on fallen acorns and shoots."}
+  dices_cottontail: {weight: 1, text: "A dark, short eared rabbit found only in these highlands. It feeds at the edge of the paramo at dusk."}
+  meadow_treefrog: {weight: 2, text: "After hard rain it swarms to shallow mountain pools, and the males turn yellow. Their eggs hatch into tadpoles that weather the cold nights."}
+  green_eyed_frog: {weight: 1, text: "A scarce green frog with bronze flanks that sits beside cold, clear streams in the oak forest."}
+  emerald_glass_frog: {weight: 1, text: "On the lower slopes it calls from wet leaves above the torrents, barely louder than the dripping."}
+  sulphur_winged_parakeet: {weight: 2, text: "Flocks burst screeching through the cloud, flashing yellow in the wings. They live only in these mountains and their foothills."}
+  barred_parakeet: {weight: 1, text: "It clambers through bamboo and hides so well that only a soft chatter overhead betrays a flock."}
+  white_crowned_parrot: {weight: 1, text: "It comes up from lower valleys to feed on highland fruit, showing a white cap and red undertail."}
+  sooty_thrush: {weight: 2, text: "A black bird with orange bill and eye rings that hops over the summit grass among the ruins of old masts."}
+  black_billed_nightingale_thrush: {weight: 2, text: "It runs through the paramo shrubs and sings a thin, fluting song from deep cover."}
+  volcano_junco: {weight: 1, text: "Its yellow eyes peer from the rocks of the highest peaks, where frost whitens the ground before dawn."}
+  rufous_collared_sparrow: {weight: 2, text: "A rusty collar and striped crown mark it as it sings from fallen fence posts in the high clearings."}
+  collared_redstart: {weight: 2, text: "It fans its tail and follows anything walking through the oak forest, snapping up the insects stirred."}
+  flame_throated_warbler: {weight: 1, text: "The orange throat glows against grey moss as it probes the lichen on oak limbs."}
+  band_tailed_pigeon: {weight: 1, text: "It moves in flocks from ridge to ridge after ripening acorns, showing a white bar on the nape."}
+  ruddy_pigeon: {weight: 1, text: "Three syllables and a pause, repeated from the mossy crowns, are often the only sign of it."}
+  costa_rican_pygmy_owl: {weight: 1, text: "Smaller than a man's fist, it hoots by day and night from the oak canopy."}
+  bare_shanked_screech_owl: {weight: 1, text: "This rusty owl calls in short series from mossy limbs and catches large insects in the dark."}
+  vauxs_swift: {weight: 1, text: "Parties swing through the passes, vanishing into one bank of cloud and out of the next."}
+  blue_and_white_swallow: {weight: 1, text: "It nests in road cuts and rock cracks and hawks insects over the high valleys."}
+  rainbow_trout: {weight: 2, text: "People set it into these cold streams long ago, and it has bred in the rocky pools ever since."}
+  chulin_catfish: {weight: 1, text: "It tucks under stones in the lower mountain streams and feeds after dark. Its eyes are very small."}
+  neotropical_otter: {weight: 1, text: "It climbs the rushing rivers from the foothills and rolls on mossy boulders to dry."}
+  raccoon: {weight: 1, text: "It crosses the high pass at night and rummages through the tumbled shelters for grubs."}
+  pallas_long_tongued_bat: {weight: 1, text: "It feeds from the dangling highland flowers, its fur wet with cloud and dusted yellow with pollen."}
+  costa_rican_ambersnail: {weight: 2, text: "A thin amber shell on the wet leaves, often with the body too large to pull fully inside."}
+  costa_rican_semislug: {weight: 2, text: "It carries a glassy shell far too small for it and creeps over moss in the dripping forest."}
+  three_painted_drymaeus: {weight: 1, text: "A pointed, striped tree snail that rests sealed to a highland shrub until the mist returns."}
+  golden_scarab: {weight: 1, text: "It shines like polished metal among the oak leaves and comes to any light on wet nights."}
+  silver_scarab: {weight: 1, text: "Its mirror bright shell reflects the green and grey around it, so it nearly disappears among wet leaves."}
+  costa_rican_walkingstick: {weight: 1, text: "A slender stick insect that sways on ferns and shrubs and feeds through the night."}
+  dwarf_white_woodlouse: {weight: 1, text: "Tiny and white, it swarms in the black rotting wood of fallen oaks. It cannot bear to dry out, even briefly."}
+  spotless_lady_beetle: {weight: 1, text: "A red beetle without a single spot that hunts aphids on the shrubs of sunny slides."}
+  common_blue_morpho: {weight: 1, text: "On the lower slopes it flaps down the stream gorges, flashing blue and vanishing when the wings close."}
+  glasswing_butterfly_butterfly: {weight: 2, text: "Clear panes in its wings let the moss show through, and it feeds low in the shade."}
+  side_striped_palm_pitviper: {weight: 1, text: "A green viper with a pale broken line along each side. It waits in mossy shrubs at forest gaps, often at the height of a passing hummingbird."}

@@ -1,0 +1,45 @@
+place: Piedmont          # red clay foothills, old farmland gone to pine and oak
+cast: {dust: "#9a5c44", strength: 0.34, dark: 0.00, saturation: 0.92}   # red clay
+stray: It has strayed into the red clay hills, and carries their rusty dust in its coat.
+drawn: Here it lives in the pine thickets and oak bottoms that have come back over the old cotton fields.
+animals:
+  virginia_whitetail: {weight: 1, text: "It raises its white tail as it runs off through the young pines, and feeds on honeysuckle and fallen acorns along the old terraces."}
+  eastern_turkey: {weight: 1, text: "Flocks walk the weedy old fields catching grasshoppers, then roost over a river bottom where the water guards them."}
+  black_bear: {weight: 1, text: "Seldom seen in the foothills. A young one may wander down a river bottom from the mountains, eating blackberries and persimmons."}
+  raccoon: {weight: 1, text: "It leaves red clay tracks on fallen logs across the creeks and feasts on muscadine grapes in late summer."}
+  river_otter: {weight: 1, text: "It travels the muddy rivers and old mill ponds, leaving piles of fish scales and crayfish shell on the points."}
+  timber_rattlesnake: {weight: 4, text: "It coils beside a fallen log in the hardwood bottoms and waits days for a squirrel to run along it."}
+  northern_pine_snake: {weight: 2, text: "A blotched snake that digs in sandy soil with its pointed snout and hisses loudly when bothered. It has no venom."}
+  black_rat_snake: {weight: 4, text: "It climbs loblolly bark straight up to raid bird nests, and winters in the walls of fallen farmhouses."}
+  garter_snake: {weight: 2, text: "Striped from head to tail, it hunts toads and earthworms in the damp ditches that once drained cotton rows."}
+  eastern_screech_owl: {weight: 1, text: "Its trill comes from an old pecan or water oak near a fallen house, where it nests in a rotted hollow."}
+  great_horned_owl: {weight: 1, text: "Hooting starts in midwinter from the tall pines. It takes over old hawk nests and hunts rabbits along the field edges."}
+  american_crow: {weight: 2, text: "Crows gather in loud winter flocks on the old fields and walk the furrows that still ridge the ground."}
+  mourning_dove: {weight: 1, text: "It feeds on ragweed and grass seed over bare red gullies and rises with a whistle of wings."}
+  chimney_swift: {weight: 1, text: "Flocks circle at dusk over the dead brick mills and funnel down their tall stacks to sleep."}
+  barn_swallow: {weight: 1, text: "Mud cups of red clay sit under old bridges and barn rafters, and the birds skim the pastures for flies."}
+  northern_cardinal: {weight: 3, text: "The red male whistles from the top of a cedar on the fencerow, and the pair stays through winter."}
+  eastern_bluebird: {weight: 1, text: "It perches on rotting fence posts over the old fields and nests in the cavities woodpeckers leave in pine snags."}
+  prairie_warbler: {weight: 1, text: "It buzzes up the scale from young pines in the grown-over fields, and moves on once the trees close."}
+  wood_duck: {weight: 1, text: "Pairs drop into the flooded bottoms behind beaver dams to eat water oak acorns. The squealing hen leads the way out at dawn."}
+  mallard: {weight: 1, text: "Small flocks winter on farm ponds that still hold water behind their earth dams, dabbling at the weedy edges."}
+  common_whitetail: {weight: 1, text: "The male's chalky white body flashes over every muddy pond, where he chases rivals from a favorite stick."}
+  eastern_pondhawk: {weight: 1, text: "A bright green female or powder blue male that sits on warm bare clay and darts up after flies."}
+  zebra_swallowtail: {weight: 1, text: "Long tails and black and white stripes. It stays close to the pawpaw patches in the river bottoms."}
+  pipevine_swallowtail: {weight: 1, text: "Blue-black and bitter to birds, from the pipevine it ate as a caterpillar in the rocky ravines."}
+  whitelip_snail: {weight: 1, text: "It comes out on humid nights to scrape algae from the mossy bricks of fallen chimneys."}
+  big_dipper_firefly: {weight: 1, text: "On June evenings thousands of yellow flashes rise over the broomsedge where plows once ran."}
+  eastern_red_bat: {weight: 1, text: "A rusty bat that sleeps among sweetgum leaves and zigzags over the clearings before full dark."}
+  tricolored_bat: {weight: 1, text: "Tiny and pale yellowish, it flutters slowly over ponds like a large moth. By winter it hangs alone in a culvert or old mine."}
+  largemouth_bass: {weight: 1, text: "It lurks under lily pads in the abandoned farm ponds and swallows frogs and young sunfish whole."}
+  striped_bass: {weight: 1, text: "It runs up the big rivers in spring to spawn over the rocky shoals where the hills drop to the plain."}
+  redbreast_sunfish: {weight: 1, text: "The male's orange breast glows over his saucer nest in the sand of a slow creek."}
+  yellow_perch: {weight: 1, text: "Barred yellow schools keep to the cooler old millponds and drape ribbons of eggs over sunken brush."}
+  redfin_pickerel: {weight: 1, text: "A short pike that hangs motionless among leaf packs in swampy branches, waiting for a shiner."}
+  bluehead_chub: {weight: 1, text: "Breeding males grow a blue head with bumps and stack gravel mounds that yellow shiners crowd over."}
+  yellowfin_shiner: {weight: 1, text: "Rosy bodies and yellow fins flash over chub nests in clear runs between red clay banks."}
+  rosyside_dace: {weight: 1, text: "It leaps from the water to snatch insects in shady creeks, showing a red flank in spring."}
+  creek_chubsucker: {weight: 1, text: "A plump little sucker of weedy backwaters that nibbles small food from the silt. Its young wear a bold dark stripe."}
+  white_catfish: {weight: 1, text: "It holds to the slower river channels, forked-tailed and blue-grey, feeling the bottom for clams and fish."}
+  american_shad: {weight: 1, text: "Silver runs once climbed these rivers each spring to spawn. Where old dams have broken, they push upstream again."}
+  least_brook_lamprey: {weight: 1, text: "Larvae lie hidden in sandy silt along the branches, filtering the water for several years."}

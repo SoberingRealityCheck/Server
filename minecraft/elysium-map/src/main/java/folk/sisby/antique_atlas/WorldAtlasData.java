@@ -1,5 +1,7 @@
 package folk.sisby.antique_atlas;
 
+import folk.sisby.surveyor.PlayerSummary;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import com.google.common.collect.Multimap;
 import dev.elysium.map.PlaceNames;
 import dev.elysium.map.SurfaceTiling;
@@ -59,7 +61,7 @@ public class WorldAtlasData {
 	protected final Map<Landmark, MarkerTexture> structureMarkers = new ConcurrentHashMap<>();
 
 	protected final PlaceNames places = new PlaceNames();
-	protected final SurfaceTiling surface = new SurfaceTiling(places); // Overworld only
+	protected final SurfaceTiling surface = new SurfaceTiling(places); // Overworld, and a Nether that mirrors it
 	protected final Rect tileScope = new Rect(0, 0, 0, 0);
 	protected final Set<ChunkPos> terrainDequeHash = new HashSet<>();
 	protected final Deque<ChunkPos> terrainDeque = new ConcurrentLinkedDeque<>();
@@ -86,7 +88,7 @@ public class WorldAtlasData {
 	}
 
 	public void onStructuresAdded(WorldSummary summary, Multimap<ResourceKey<Structure>, ChunkPos> starts) {
-		if (summary.dimension() == Level.OVERWORLD) starts.forEach((key, pos) -> surface.addStructure(key.identifier(), pos));
+		if (summary.dimension() != Level.END) starts.forEach((key, pos) -> surface.addStructure(key.identifier(), pos));
 		starts.forEach((key, pos) -> StructureTileProviders.getInstance().resolve(structureTiles, debugStructures, debugStructurePredicates, structureMarkers, summary, key, pos, summary.structures().get(key, pos), summary.structures().getType(key), summary.structures().getTags(key)));
 	}
 
@@ -101,7 +103,7 @@ public class WorldAtlasData {
 				surface.add(summary, pos);
 				continue;
 			}
-			if (summary.dimension() == Level.NETHER) namePlace(summary, pos);
+			if (summary.dimension() == Level.NETHER && !surface.addNether(summary, pos)) namePlace(summary, pos);
 			Pair<TerrainTileProvider, TileElevation> tile = summary.dimension() == Level.NETHER ? TerrainTiling.terrainToTileNether(summary, pos) : TerrainTiling.terrainToTile(summary, pos);
 			if (tile != null) setTile(pos, tile);
 		}
@@ -202,9 +204,14 @@ public class WorldAtlasData {
 		}
 	}
 
+	/** Whether this is drawn in charcoal: the overworld, and a Nether that mirrors it. */
+	public boolean isSketch() {
+		return AntiqueAtlas.CONFIG.sketchMap && (this == WORLDS.get(Level.OVERWORLD) || surface.isMirror());
+	}
+
 	/** Whether the charcoal map draws this landmark itself, so its texture is not wanted. */
 	public boolean isSketched(Landmark landmark) {
-		return AntiqueAtlas.CONFIG.sketchMap && this == WORLDS.get(Level.OVERWORLD) && SurfaceTiling.signOf(landmark.id()) != null;
+		return isSketch() && SurfaceTiling.signOf(landmark.id()) != null;
 	}
 
 	public void addLandmarkMarker(Landmark landmark, MarkerTexture texture) {
@@ -219,6 +226,16 @@ public class WorldAtlasData {
 		return new Landmark(landmark.owner(), id, copy);
 	}
 
+	/** Whose death a marker tells of, or null. The game's death messages all name the dead first, so older markers and players who are away work too. */
+	private static String whoDied(Landmark landmark, Component message) {
+		if (message != null && message.getContents() instanceof TranslatableContents death && death.getKey().startsWith("death.") && death.getArgs().length > 0) {
+			String name = death.getArgs()[0] instanceof Component dead ? dead.getString() : String.valueOf(death.getArgs()[0]);
+			if (!name.isBlank()) return name;
+		}
+		PlayerSummary owner = SurveyorClient.getFriends().get(landmark.owner());
+		return owner == null ? null : owner.username();
+	}
+
 	public void addLandmark(Landmark landmark) {
 		if (landmark == null) return;
 		if (landmark.id().getPath().startsWith("grave")) {
@@ -227,14 +244,19 @@ public class WorldAtlasData {
 			if (name == null && style == AntiqueAtlasConfig.GraveStyle.CAUSE) style = AntiqueAtlasConfig.GraveStyle.DIED;
 			MutableComponent timeText = Component.literal(String.valueOf(1 + (landmark.getOrDefault(LandmarkComponentTypes.TIME, 0L) / 24000L))).withStyle(ChatFormatting.WHITE);
 			String key = "gui.antique_atlas.marker.death.%s".formatted(style.toString().toLowerCase());
+			String who = style == AntiqueAtlasConfig.GraveStyle.CAUSE ? null : whoDied(landmark, name); // the cause begins with the name already
 			MutableComponent text = switch (style) {
 				case CAUSE -> Component.translatable(key, name.copy().withStyle(ChatFormatting.GRAY).withStyle(ChatFormatting.RED), timeText).withStyle(ChatFormatting.GRAY);
 				case GRAVE, ITEMS, DIED -> Component.translatable(key, Component.translatable("gui.antique_atlas.marker.death.%s.verb".formatted(style.toString().toLowerCase())).withStyle(ChatFormatting.RED), timeText).withStyle(ChatFormatting.GRAY);
 				case EUPHEMISMS -> Component.translatable(key, Component.translatable("gui.antique_atlas.marker.death.%s.verb.%s".formatted(style.toString().toLowerCase(), new Random(landmark.getOrDefault(LandmarkComponentTypes.SEED, 0)).nextInt(11))).withStyle(ChatFormatting.RED), timeText).withStyle(ChatFormatting.GRAY);
 			};
+			MutableComponent title = who == null ? text : Component.translatable(switch (style) {
+				case GRAVE, ITEMS -> "gui.antique_atlas.marker.death.whose";
+				default -> "gui.antique_atlas.marker.death.who";
+			}, Component.literal(who).withStyle(ChatFormatting.WHITE), text).withStyle(ChatFormatting.GRAY);
 			addLandmarkMarker(copyLandmarkWith(landmark, landmark.id(), m -> {
 				m.set(LandmarkComponentTypes.COLOR, DyeColor.GRAY.getTextureDiffuseColor());
-				m.set(LandmarkComponentTypes.NAME, text);
+				m.set(LandmarkComponentTypes.NAME, title);
 			}), MarkerTextures.getInstance().fromLandmark(landmark, style == AntiqueAtlasConfig.GraveStyle.ITEMS ? "items" : null));
 		} else {
 			addLandmarkMarker(landmark, MarkerTextures.getInstance().fromLandmark(landmark));
@@ -276,7 +298,7 @@ public class WorldAtlasData {
 		Map<Landmark, MarkerTexture> map = new HashMap<>();
 		landmarkMarkers.forEach((type, landmarks) -> landmarks.forEach((pos, pair) -> map.put(pair.left(), pair.right())));
 		// The charcoal map draws its own structure marks.
-		if (!(AntiqueAtlas.CONFIG.sketchMap && this == WORLDS.get(Level.OVERWORLD))) structureMarkers.forEach((landmark, texture) -> {
+		if (!isSketch()) structureMarkers.forEach((landmark, texture) -> {
 			if (tileChunks >= texture.nearClip() && tileChunks <= texture.farClip()) map.put(landmark, texture);
 		});
 		return map;

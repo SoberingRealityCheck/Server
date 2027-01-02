@@ -51,6 +51,7 @@ public final class ElysiumGuide implements ModInitializer {
         ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resources, success) -> { Workshop.load(server); Apprentice.reload(); });
         ServerPlayNetworking.registerGlobalReceiver(Net.Read.TYPE, (p, ctx) -> Apprentice.read(ctx.player()));
         ServerPlayNetworking.registerGlobalReceiver(Net.Glimpse.TYPE, (p, ctx) -> Recorder.glimpse(ctx.player(), p));
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> Locals.carry(handler.getPlayer()));
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
             Recorder.forget(handler.getPlayer());
             Apprentice.forget(handler.getPlayer());

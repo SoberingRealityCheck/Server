@@ -1,0 +1,18 @@
+place: Gulf of California Scrub
+cast: {dust: "#9c5a48", strength: 0.30, dark: -0.02, saturation: 0.92}   # red volcanic rock
+stray: It has come to the edge of the gulf, and red volcanic dust and salt have worked into its coat.
+drawn: Here it keeps to the brittlebush and cardons that run down red slopes to the water.
+animals:
+  turkey_vulture: {weight: 1, text: "It gathers on the pebble beaches where dead sea lions and fish wash up below the red hills."}
+  red_diamond_rattlesnake: {weight: 6, text: "It shelters in broken lava and hunts along the arroyos that empty into the gulf."}
+  gopher_snake: {weight: 4, text: "It noses through dry arroyo beds after rats and climbs low shrubs to reach bird nests."}
+  tiger_whiptail: {weight: 10, text: "It hunts right down to the tide line, picking flies and beach hoppers from heaps of drying weed."}
+  raccoon: {weight: 1, text: "It comes down the arroyos after dark to dig crabs and clams on the mudflats."}
+  common_raven: {weight: 1, text: "It drops shellfish onto the red rocks to break them and watches over pelican colonies for unguarded eggs."}
+  white_winged_dove: {weight: 1, text: "It crosses bays morning and evening between cardon fruit on the slopes and the few seeps."}
+  great_horned_owl: {weight: 1, text: "From a ledge in the sea cliffs it hunts woodrats and seabirds along the shore at night."}
+  verdin: {weight: 1, text: "Its loud sharp chips come from a thorny shrub where its ball of twigs hangs in plain view."}
+  violet_green_swallow: {weight: 1, text: "It hawks insects along the cliff faces and swoops low over the calm water of the coves."}
+  roseate_skimmer: {weight: 1, text: "A rare freshwater seep behind the beach is enough for it, and the pink male defends the whole pool."}
+  fish_eating_bat: {weight: 1, text: "It rests under beach rocks by day and rakes small fish and shrimp from the sea with long clawed feet."}
+  rabdotus_snail: {weight: 1, text: "It seals its chalky shell against the salt wind and feeds on the rare nights when dew forms."}

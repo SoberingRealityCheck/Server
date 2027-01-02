@@ -1,0 +1,41 @@
+place: Azuero Dry Forest
+cast: {dust: "#a26a48", strength: 0.32, dark: -0.06, saturation: 0.88}
+stray: It has drifted out onto the dry peninsula, and the red clay has baked onto its coat.
+drawn: Here it keeps to the gullies, the living fences gone wild and the patches of woodland between old pastures.
+animals:
+  central_american_whitetail: {weight: 2, text: "It hides by day in the thorny regrowth over old cattle ground and comes out to browse at dusk."}
+  turkey_vulture: {weight: 5, text: "Its red head dips to feed along the tide flats, and it rocks in the wind above the eroded hills."}
+  black_vulture: {weight: 6, text: "It crowds the roof beams of fallen farm towns and hisses over every scrap. They bicker on the ground with short hops."}
+  grass_anole: {weight: 4, text: "A slender tan anole with a pale side stripe that sits low in dry grass and weeds."}
+  emerald_spiny_lizard: {weight: 1, text: "It keeps to the cooler hills, where the green male clings to rocks and stumps in the morning sun."}
+  green_iguana: {weight: 2, text: "Females come down to dig nests in bare sandy banks as the dry season sets in."}
+  black_spiny_tailed_iguana: {weight: 2, text: "It grazes flowers and leaves among the stones of collapsed walls and bolts into the gaps."}
+  common_basilisk: {weight: 2, text: "Along the stony rivers it leaps from a low branch and runs for the far side."}
+  central_american_ameiva: {weight: 2, text: "It roots busily through crackling leaves in the gullies when the sun is high. It bolts down a burrow when a shadow passes."}
+  yellow_headed_gecko: {weight: 1, text: "The orange headed male shows himself by day on shaded trunks and old posts. The mottled grey female is far harder to find."}
+  nine_banded_armadillo: {weight: 2, text: "It noses into soft gully soil for beetle grubs and freezes, then springs straight up when startled."}
+  northern_naked_tailed_armadillo: {weight: 1, text: "It rarely comes above ground, leaving round holes beside termite mounds on the slopes. Its loose armor bands number more than a dozen."}
+  blue_headed_parrot: {weight: 1, text: "It gathers in the remaining tall trees and drops chewed seed husks in a steady patter."}
+  yellow_crowned_parrot: {weight: 2, text: "A small yellow forehead patch marks pairs that pass over the savanna calling softly. Pairs keep close even within a flock."}
+  brown_throated_parakeet_parrot: {weight: 2, text: "Brown cheeked flocks perch in calabash trees and burrow into termite nests to breed. Orange eye rings show at close range."}
+  orange_chinned_parakeet: {weight: 1, text: "It feeds on the flowers of the guayacan when the whole crown turns yellow. The yellow carpet below shows where they have been."}
+  crimson_backed_tanager: {weight: 1, text: "The dark red male drops into ripe guavas in overgrown yards. Its pale lower bill flashes among the leaves."}
+  great_kiskadee: {weight: 2, text: "Bright yellow below, it mobs snakes with loud cries from the tops of old fence posts."}
+  tropical_mockingbird: {weight: 2, text: "It sings from the cracked walls of the towns and raises its long tail as it runs."}
+  fork_tailed_flycatcher: {weight: 1, text: "Flocks gather over the weedy fields and roost together in a lone tree. The long black tail streamers sway as they settle."}
+  ruddy_ground_dove: {weight: 2, text: "It pecks along dusty paths and coos two soft notes over and over. Abandoned corrals are a favorite feeding place."}
+  pale_vented_pigeon: {weight: 1, text: "It rests in the mangroves along the coast and flies inland to feed. Flocks pass high over the bare hills."}
+  barn_owl: {weight: 1, text: "It screeches as it quarters the moonlit fields below the dry hills. Rats in the fallow rice land are its usual prey."}
+  gray_breasted_martin: {weight: 1, text: "Twittering rows sit along fallen wires and roof edges in the villages. They nest under rusted tin roofs."}
+  muscovy_duck: {weight: 1, text: "It lingers on the few farm ponds that keep water through the dry season. It seldom calls."}
+  american_crocodile: {weight: 1, text: "It rests in the brackish river mouths on either side of the peninsula. Sea turtles and fish pass within its reach there."}
+  spectacled_caiman: {weight: 2, text: "It crowds into shrinking water holes and buries itself in mud if they fail. It can go a long while without eating."}
+  raccoon: {weight: 1, text: "It walks the dry riverbeds by night, digging where water lies just under the sand."}
+  neotropical_otter: {weight: 1, text: "Only the larger rivers that never stop running can hold it through the dry months."}
+  greater_fishing_bat: {weight: 1, text: "A strong fishy smell marks its roost hollow near the coast. The male's fur is a bright orange brown."}
+  banded_tetra: {weight: 3, text: "Trapped in summer pools, it darts at any insect that touches the surface. Herons take a heavy toll of them then."}
+  gills_molly: {weight: 2, text: "It bears the warm, low water of the late dry season better than most fish."}
+  pacific_fat_sleeper_chub: {weight: 1, text: "It settles into muddy lower reaches and hardly stirs through the day. Foul, warm water does not trouble it."}
+  band_winged_dragonlet: {weight: 2, text: "It appears as soon as rain fills the cattle wallows and old ditches. Young ones spread far into the dry woods."}
+  wandering_glider: {weight: 1, text: "Swarms ride in ahead of the first storms and lay eggs in brand new puddles."}
+  princely_tree_snail: {weight: 1, text: "It sleeps through the drought stuck to a trunk, sealed with a dry film. The first downpour wakes it."}

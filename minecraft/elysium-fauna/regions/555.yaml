@@ -1,0 +1,19 @@
+place: Cordillera Pinelands
+cast: {dust: "#5e6a62", strength: 0.33, dark: 0.1, saturation: 0.84}
+stray: "A stranger to the high pines, it shivers a little in the thin cold mornings."
+drawn: "Here it lives in the pine forest of the high ridges, where frost can whiten the grass on winter nights."
+animals:
+  hispaniolan_crossbill: {weight: 2, text: "The crossed tips of its bill lever open the tight cones of the mountain pine. A rain of scales falls from a feeding flock."}
+  hispaniolan_trogon: {weight: 1, text: "Green backed and red bellied with a pale gray breast, it calls a long string of hollow notes from the pine and cloud forest."}
+  hispaniolan_amazon: {weight: 1, text: "Flocks climb to the ridges to feed and drop back to warmer slopes as the light goes."}
+  hispaniolan_parakeet: {weight: 1, text: "Screaming bands skim the pine tops and settle all at once on a fruiting shrub."}
+  large_headed_anole: {weight: 2, text: "It suns on granite and fallen pine trunks, slow until the morning frost has gone."}
+  hispaniolan_green_anole: {weight: 1, text: "In the broadleaf gullies between the ridges it works along the mossy twigs for small gnats."}
+  feral_hog: {weight: 1, text: "It plows up fern roots under the pines and wallows in the black mud of the high seeps."}
+  hispaniolan_woodpecker: {weight: 1, text: "Its rattling call rings through burned stands, where it picks beetles from scorched pine bark."}
+  red_legged_thrush: {weight: 1, text: "It hops through the needle litter and sings a halting song from a low branch at first light."}
+  white_necked_crow: {weight: 1, text: "A few pairs ride the cold ridge winds and tumble together over the deep gorges."}
+  hispaniolan_boa_snake: {weight: 1, text: "On the karst spurs of Bahoruco it hides in solution holes among the pine roots."}
+  hispaniolan_giant_treefrog: {weight: 1, text: "Its low snores carry up from the stream gorges that cut between the pine ridges."}
+  big_brown_bat: {weight: 1, text: "Cold nights slow it, so it roosts deep in hollow pines and hunts in the warm first hour of dark."}
+  spotless_lady_beetle: {weight: 1, text: "Shiny red and spotless, it climbs to the soft tips of young pines after aphids."}

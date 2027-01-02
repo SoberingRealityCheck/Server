@@ -1,0 +1,20 @@
+place: Bocas Islands
+cast: {dust: "#6a6c66", strength: 0.33, dark: 0.0, saturation: 0.92}
+stray: "It has crossed the narrow straits from somewhere and scrambles up the dark rocks."
+drawn: "Here it lives in the dry leaf-dropping woods of the western tip of Trinidad and the islets off it."
+animals:
+  orange_winged_amazon: {weight: 1, text: "Pairs cross the straits morning and evening and feed on the seeds of trees that stand bare of leaves."}
+  blue_headed_parrot: {weight: 1, text: "Smaller, with a blue hood and red under the tail, it chatters in the dead crowns of the dry season."}
+  turkey_vulture: {weight: 1, text: "Gliding low over the treetops of the islets, it finds hidden carrion by its scent."}
+  black_vulture: {weight: 2, text: "Bald and black headed, it flaps and glides in crowds and watches where the turkey vultures drop."}
+  boa_constrictor: {weight: 1, text: "It warms on the limestone ledges and coils into a crevice before a meal is digested.", latin: "Boa constrictor"}
+  bronze_anole: {weight: 2, text: "A coppery lizard from the Windward Islands that now perches on fences and fig trunks here."}
+  green_iguana: {weight: 1, text: "It basks on boughs over the water and will drop into the sea to escape."}
+  cane_toad: {weight: 1, text: "Large glands behind its head make it poisonous to bite. It sits by any rain pool after dark."}
+  great_kiskadee_bird: {weight: 1, text: "Its shout of its own name carries over the coves. Black mask, white brow and yellow belly."}
+  bananaquit: {weight: 1, text: "It works the flowers of the cactus that cling to the rocky points above the sea."}
+  green_rumped_parrotlet: {weight: 1, text: "Sparrow-sized green parrots twitter in small parties over the seeding grass of old forest clearings."}
+  short_tailed_swift: {weight: 1, text: "A stubby tail and pale rump show as it flickers low over the sheltered bays."}
+  common_vampire_bat: {weight: 1, text: "Sea caves on the islets shelter it through the day, and it crosses to the wooded points to feed."}
+  greater_fishing_bat: {weight: 1, text: "Through the bocas it trawls for fish where the current stirs them to the surface."}
+  royal_tern: {weight: 1, text: "It dives headlong into the tide races that run between the islands and comes up with fish."}

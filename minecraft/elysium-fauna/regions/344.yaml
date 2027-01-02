@@ -1,0 +1,51 @@
+place: Northwoods
+cast: {dust: "#45584a", strength: 0.25, dark: 0.16, saturation: 0.86}   # spruce shade and lichen moss
+stray: It has come a long way north into the lake woods, and the shade of the spruce has darkened it.
+drawn: Here it lives in the birch, aspen and fir around the lakes, and in the black spruce bogs.
+animals:
+  western_moose: {weight: 1, text: "It wades out into the lakes in summer and dips its whole head under for water plants."}
+  red_fox: {weight: 1, text: "It trots the beaver dams and shorelines, and pounces through the snow on voles it can only hear."}
+  great_lakes_wolf: {weight: 1, text: "Packs travel the frozen lakes in winter, single file, hunting deer and beaver through the winter."}
+  black_bear: {weight: 1, text: "It climbs aspens in spring to eat the new catkins and dens under a windfallen pine."}
+  northern_whitetail: {weight: 1, text: "It crowds into cedar swamps when the snow is deep, where branches give both cover and browse."}
+  snowshoe_hare: {weight: 8, text: "It turns white while the birches are bare and sits motionless under fir boughs by day."}
+  eastern_cottontail: {weight: 2, text: "It stays near old homesteads and brushy openings at the southern side of the woods."}
+  green_frog: {weight: 3, text: "Its call is like a plucked loose banjo string, heard from the lily pads all summer."}
+  wood_frog: {weight: 2, text: "It freezes nearly solid under the leaves in winter and thaws to breed in spring pools."}
+  american_black_duck: {weight: 3, text: "A dark, wary duck that keeps to beaver ponds and the quiet bays of wild rice."}
+  mallard_duck: {weight: 7, text: "It dabbles in the rice beds in autumn and leaves when the lakes skin over."}
+  raccoon: {weight: 1, text: "It fishes crayfish from the rocky shallows and sleeps through the hard cold in a hollow maple."}
+  tree_swallow: {weight: 1, text: "It nests in woodpecker holes in dead trees standing in flooded beaver ponds and skims the lake for insects."}
+  rock_pigeon: {weight: 1, text: "A colony holds on in the ruins of a lakeshore town, roosting on broken ledges."}
+  great_gray_owl: {weight: 1, text: "It perches at the edge of a tamarack bog and plunges through snow after voles."}
+  saw_whet_owl: {weight: 1, text: "A small owl that toots on and on in early spring from the thick conifers."}
+  white_throated_sparrow: {weight: 3, text: "Its clear whistled song carries across the still lake at first light all through June."}
+  black_capped_chickadee: {weight: 3, text: "It stays all winter, tucking seeds into bark and lowering its body heat on the coldest nights."}
+  blackburnian_warbler: {weight: 1, text: "The male's flame-orange throat shows high in the tops of the old white pines around the lake."}
+  dark_eyed_junco: {weight: 2, text: "It scratches on the ground among the balsams, showing white tail edges in flight as it goes."}
+  great_blue_heron: {weight: 1, text: "It nests in colonies in tall dead trees on lake islands, safe from most climbers."}
+  american_bittern: {weight: 1, text: "In the bog mat it points its bill skyward and sways with the sedges when watched."}
+  common_goldeneye: {weight: 1, text: "It nests in tree holes near the lakes, and its wings whistle as it passes."}
+  ring_necked_duck: {weight: 1, text: "It gathers on shallow lakes full of wild rice in the weeks before freeze-up closes the water."}
+  common_raven: {weight: 2, text: "It follows the wolves to their kills and croaks from the crown of a dead pine."}
+  herring_gull: {weight: 3, text: "It nests on bare rock islets in the big lakes and follows the spring fish runs."}
+  common_tern: {weight: 1, text: "It hovers over the bays and dives for small fish near its gravel colony on a sandy point."}
+  dot_tailed_whiteface: {weight: 1, text: "A dark dragonfly with a white face and one pale spot near its tail, common on bog ponds."}
+  river_otter: {weight: 1, text: "It crosses the snow from lake to lake, giving two bounds and then sliding on its belly."}
+  woodlouse: {weight: 1, text: "It lives under the peeling bark of fallen birches, where the wood stays wet through the summer."}
+  northern_walkingstick: {weight: 1, text: "In some autumns it is thick on the oaks and hazel at the forest edge."}
+  white_pine_weevil: {weight: 1, text: "Its grubs kill the leading shoot of young white pines, which leaves the trees forked."}
+  little_brown_bat: {weight: 3, text: "It hunts midges low over the still lakes through the short northern nights of June."}
+  northern_long_eared_bat: {weight: 1, text: "It picks insects straight off the leaves in the deep woods, listening for their rustle."}
+  chinook_salmon: {weight: 1, text: "Brought from the Pacific to the great lakes, it still runs up the rivers each autumn and dies there."}
+  smallmouth_bass: {weight: 1, text: "It guards its gravel nest beside a sunken log in the clear rocky lakes in early summer."}
+  white_admiral: {weight: 1, text: "A broad white band crosses its dark wings as it glides along sunny trails among the birches."}
+  big_dipper_firefly: {weight: 1, text: "It flashes over the wet meadows beside the lakes on warm nights of high summer."}
+  eastern_garter_snake: {weight: 1, text: "It basks on sun-warmed granite near water and winters in crowds below the frost under the rocks."}
+  lake_sturgeon: {weight: 1, text: "An ancient-looking fish with rows of bony plates that roots the lake bottom with its barbels."}
+  brown_bullhead: {weight: 1, text: "It lies in the soft mud of small lakes and bites mostly at dusk with its whiskers spread."}
+  yellow_perch: {weight: 1, text: "Barred yellow schools move along the drop-offs and stay active under the ice in deep winter."}
+  northern_pike: {weight: 1, text: "It waits at the edge of the wild rice and takes fish, frogs and ducklings."}
+  walleye: {weight: 1, text: "It rises onto the rocky reefs at dusk to hunt the schools of perch in the dim light."}
+  brook_trout: {weight: 1, text: "It holds in spring-fed streams under alder, its red spots ringed with blue like small jewels."}
+  lake_trout: {weight: 1, text: "It stays in the cold depths of the clearest lakes and comes onto rocky shoals in autumn."}

@@ -17,12 +17,13 @@ import org.joml.Vector3dc;
  * Everything in here is measured from the connector's centre, along the world's axes at the time of building.
  */
 final class Limb {
-    /** What is saved: the moving parts from the body outwards, the joint each hangs by, how it may move, and the foot's sole. */
-    record Built(List<UUID> parts, List<Vec3> joints, List<Integer> modes, List<Vec3> foot, double sole) {
+    /** What is saved: the moving parts from the body outwards, the joint each hangs by, how it may move, the foot's sole, the far end, whether an arm holds still, and its posed angles. */
+    record Built(List<UUID> parts, List<Vec3> joints, List<Integer> modes, List<Vec3> foot, double sole, Vec3 tip, boolean holds, List<Double> pose) {
         static final Codec<Built> CODEC = RecordCodecBuilder.create(i -> i.group(
                 UUIDUtil.CODEC.listOf().fieldOf("parts").forGetter(Built::parts), Vec3.CODEC.listOf().fieldOf("joints").forGetter(Built::joints),
                 Codec.INT.listOf().fieldOf("modes").forGetter(Built::modes), Vec3.CODEC.listOf().fieldOf("foot").forGetter(Built::foot),
-                Codec.DOUBLE.fieldOf("sole").forGetter(Built::sole)).apply(i, Built::new));
+                Codec.DOUBLE.fieldOf("sole").forGetter(Built::sole),
+                Vec3.CODEC.fieldOf("tip").forGetter(Built::tip), Codec.BOOL.fieldOf("holds").forGetter(Built::holds), Codec.DOUBLE.listOf().fieldOf("pose").forGetter(Built::pose)).apply(i, Built::new));
     }
 
     private static final Vector3dc UP = new Vector3d(0, 1, 0);
@@ -44,9 +45,15 @@ final class Limb {
     int group;
 
     // Walking state, in the world.
-    final Vector3d at = new Vector3d(), from = new Vector3d(), to = new Vector3d();
+    final Vector3d at = new Vector3d(), from = new Vector3d(), to = new Vector3d(), was = new Vector3d();
     boolean planted, swinging;
+    /** Moved by hand just now; and, for an arm, whether it keeps its pose instead of hanging. */
+    boolean held, holds, locked;
+
     double time, lift;
+    /** How much of its share of the weight it carries now, 0 to 1; and whether it is giving that up to step. */
+    double load;
+    boolean leaving, brief;
 
     Limb(Built built, Vector3dc fore) {
         this.built = built;
@@ -60,10 +67,11 @@ final class Limb {
         }
         foot = built.foot().isEmpty() ? null : new Vector3d(built.foot().getFirst().x, built.foot().getFirst().y, built.foot().getFirst().z);
         angle = new double[n * 3]; easy = new double[n * 3]; low = new double[n * 3]; high = new double[n * 3]; freedom = new double[n * 3];
-        if (foot == null) { length = 1; return; }
+        holds = built.holds();
+        Vector3d last = foot != null ? foot : new Vector3d(built.tip().x, built.tip().y, built.tip().z);
         // A short last part under three or more joints is a foot on an ankle: it stays level.
-        boolean ankle = n >= 3 && Math.abs(foot.y - joint[n - 1].y) <= 1.6;
-        end = ankle ? joint[n - 1] : foot;
+        boolean ankle = foot != null && n >= 3 && Math.abs(foot.y - joint[n - 1].y) <= 1.6;
+        end = ankle ? joint[n - 1] : last;
         bending = ankle ? n - 1 : n;
         Vector3d whole = end.sub(joint[0], new Vector3d()), line = whole.normalize(new Vector3d()), out = new Vector3d();
         double sum = 0, most = 0.3;
@@ -93,6 +101,11 @@ final class Limb {
             freedom[k + 2] = mode.bends() ? 1 : 0;
             low[k] = -SPREAD; high[k] = SPREAD; low[k + 1] = -SPREAD; high[k + 1] = SPREAD;
             low[k + 2] = -BEND; high[k + 2] = BEND;
+            if (foot == null) {
+                low[k] = low[k + 1] = -BEND; high[k] = high[k + 1] = BEND;
+                if (i > 0 && mode == LegJointBlock.Mode.COMBINED) freedom[k] = freedom[k + 1] = 0.4;
+                if (i == 0 || straight) continue;
+            }
             if (i == 0) { if (straight) easy[k + 2] = 0.3; continue; }
             // A knee never folds back through straight.
             Vector3d before = joint[i].sub(joint[i - 1], new Vector3d()), after = (i + 1 < bending ? joint[i + 1] : end).sub(joint[i], new Vector3d());
@@ -101,12 +114,34 @@ final class Limb {
             else if (bent > 0.1) low[k + 2] = 0.04 - bent;
             else if (bent < -0.1) high[k + 2] = -0.04 - bent;
         }
+        if (built.pose().size() == easy.length) for (int i = 0; i < easy.length; i++) easy[i] = built.pose().get(i);
         System.arraycopy(easy, 0, angle, 0, angle.length);
         pose();
     }
 
     Vector3dc end() { return end; }
     boolean ankle() { return foot != null && end != foot; }
+
+    /** Whether its motors carry it, or it hangs. */
+    boolean firm() { return foot != null || holds || held; }
+
+    /** Lets an arm keep the pose it was put in. */
+    void settle() { System.arraycopy(angle, 0, easy, 0, angle.length); }
+
+    /** Bends one joint by hand; false if it can't bend further. */
+    boolean nudge(int part, double by) {
+        if (part >= bending) return false;
+        int k = part * 3 + (freedom[part * 3 + 2] > 0 ? 2 : 0);
+        double was = easy[k];
+        easy[k] = Math.clamp(easy[k] + by, low[k], high[k]);
+        if (foot == null) { holds = true; System.arraycopy(easy, 0, angle, 0, angle.length); pose(); }
+        return easy[k] != was;
+    }
+
+    /** Turns one joint about one of its axes (upright, sideways, bending) to exactly this angle. */
+    void set(int part, int axis, double to) { angle[part * 3 + axis] = to; pose(); }
+
+    Built saved() { return new Built(built.parts(), built.joints(), built.modes(), built.foot(), built.sole(), built.tip(), holds, java.util.Arrays.stream(easy).boxed().toList()); }
 
     private void pose() {
         for (int i = 0; i < bending; i++)

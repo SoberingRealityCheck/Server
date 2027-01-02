@@ -1,0 +1,32 @@
+place: Prairie Potholes
+cast: {dust: "#76837c", strength: 0.28, dark: 0.02, saturation: 0.90}   # slate blue of pond water and glacial clay
+stray: It has turned up among the ponds from far away and carries the grey clay of their shores.
+drawn: Here it nests over the water in the cattails, or in the grass on the little rises between one pond and the next.
+animals:
+  boreal_chorus_frog: {weight: 2, text: "Each little pond rings with them in April, and the same pond may be cracked mud by August."}
+  northern_leopard_frog: {weight: 1, text: "It winters at the bottom of the deeper ponds and spreads through the wet grass to the shallow ones in summer."}
+  northern_whitetail: {weight: 4, text: "It lies in the tall cattails of a dry pond, where the winter wind cannot reach it."}
+  mule_deer: {weight: 7, text: "It crosses the rolling hills between the ponds and feeds on forbs on the gravelly knobs left by the ice."}
+  jackrabbit: {weight: 3, text: "It sits out in plain sight on a bare knoll and trusts its long legs to keep it from harm."}
+  mountain_cottontail: {weight: 7, text: "It hides in buffaloberry patches near the water and darts into a badger hole when pressed."}
+  mallard_duck: {weight: 1, text: "A hen moves her brood overland from a drying pond to a fuller one, often by night."}
+  northern_pintail: {weight: 3, text: "It arrives while ice still rims the ponds and often nests far out in thin stubble."}
+  northern_shoveler: {weight: 2, text: "It sweeps its broad spoon bill from side to side, sometimes in a tight circle with others, sifting small shrimp."}
+  redhead: {weight: 1, text: "It dives in the deeper ponds for pondweed and weaves a deep basket nest above the water."}
+  yellow_headed_blackbird: {weight: 1, text: "The males claim the cattails over the deepest water and make a noise like a rusty gate."}
+  barn_swallow: {weight: 1, text: "It hunts the midges that rise off pond after pond and nests under the beams of abandoned grain sheds."}
+  mourning_dove: {weight: 1, text: "It walks the dried pond margins picking smartweed seeds and drinks without lifting its head."}
+  great_horned_owl: {weight: 1, text: "It watches from a lone cottonwood beside a pond and takes ducks off the water after dark."}
+  american_crow: {weight: 1, text: "It searches the grass between ponds for duck nests, and hens flush from under its feet."}
+  raccoon: {weight: 1, text: "It wades the pond edges at night and eats many eggs from nests built over shallow water."}
+  silver_haired_bat: {weight: 1, text: "It passes through in spring and autumn, resting under loose bark and hunting low over still water."}
+  twelve_spotted_skimmer: {weight: 2, text: "Each wing carries three dark spots with white patches between on the male, who circles his own pond all day."}
+  common_green_darner: {weight: 1, text: "The young grow up among pond weeds in a single summer and climb a bulrush to split their skins."}
+  monarch: {weight: 1, text: "It breeds on showy milkweed in the strip of grass left unplowed around each of the ponds."}
+  firefly: {weight: 1, text: "A few wet hollows among the ponds still light up on still nights in early July."}
+  ambersnail: {weight: 1, text: "It grazes on wet cattail leaves, where passing shorebirds and hungry ducks pick many of them off."}
+  plains_garter_snake: {weight: 1, text: "It gorges on newly changed frogs as they leave the ponds and spends the winter below the frost line."}
+  fathead_minnow: {weight: 1, text: "Carried in by floods, it can fill a fishless pond within a summer or two and muddy the water."}
+  brassy_minnow: {weight: 1, text: "It holds on in the few ponds joined by creeks, feeding on the scum and algae off the bottom."}
+  black_bullhead_catfish: {weight: 1, text: "The young swim in a tight dark ball in the warm shallows while a parent stays close."}
+  yellow_perch: {weight: 1, text: "It lives only in the larger, deeper lakes of the hill country, where winter leaves air under the ice."}

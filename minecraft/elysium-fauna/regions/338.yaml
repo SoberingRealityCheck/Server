@@ -1,0 +1,53 @@
+place: New England Forest          # granite hills, northern hardwoods and spruce
+cast: {dust: "#73777c", strength: 0.30, dark: 0.08, saturation: 0.90}   # grey granite
+stray: It came into the granite hills from elsewhere, and the grey of the ledges has crept into it.
+drawn: Here it shelters in the spruce and fir when the snow lies deep, and spreads through the maple woods in summer.
+animals:
+  red_fox: {weight: 1, text: "It curls in the snow with its brush over its nose, and listens for voles moving under the crust on old pastures."}
+  black_bear: {weight: 1, text: "Shy and a strong climber. It eats berries and nuts more than anything, and leaves torn raspberry canes on the burns."}
+  northern_whitetail: {weight: 1, text: "Raises its white tail as it runs. In deep snow the deer crowd under cedar and hemlock and tramp a yard of paths."}
+  eastern_moose: {weight: 1, text: "It wades into granite-rimmed ponds for water plants in June and browses balsam fir through the winter."}
+  eastern_turkey: {weight: 1, text: "Flocks follow the old stone walls uphill and dig through snow for beechnuts and wild apples."}
+  raccoon: {weight: 1, text: "It fattens on apples from orphaned orchards and sleeps through the worst cold in a hollow maple."}
+  river_otter: {weight: 1, text: "It ranges from mountain lakes to the rocky shore and rolls on the snow to dry its fur."}
+  barred_owl: {weight: 1, text: "On still nights its hooting carries across a frozen pond from the big hemlocks on the far side."}
+  saw_whet_owl: {weight: 1, text: "It hunts deer mice from a low branch in dense spruce and may cache a half for later, frozen."}
+  common_raven: {weight: 1, text: "It soars past the bare granite summits and finds winter kills before the other scavengers do."}
+  mourning_dove: {weight: 1, text: "It feeds on weed seed in overgrown dooryards and stays even after snow where seed heads stick out."}
+  chimney_swift: {weight: 1, text: "A stiff-winged flock circles the empty mill chimneys and drops inside as the light goes."}
+  great_blue_heron: {weight: 1, text: "Colonies build in drowned trees in the middle of beaver swamps, safe from climbing hunters."}
+  american_bittern: {weight: 1, text: "Streaked like dry reeds, it points its bill to the sky and makes a pumping noise from the marsh."}
+  american_black_duck: {weight: 6, text: "Darker than a hen mallard, it is wary and hardy, and winters on salt creeks when ponds freeze."}
+  mallard_duck: {weight: 4, text: "It dabbles on village millponds and pairs freely with the black ducks that share them."}
+  common_goldeneye: {weight: 1, text: "Wings whistle as it passes. It dives in open river water all winter and nests in tree holes by northern lakes."}
+  common_eider: {weight: 1, text: "Rafts ride the surf off rocky islands, diving for blue mussels that they swallow whole."}
+  black_capped_chickadee: {weight: 3, text: "Says its own name through the coldest days, and remembers where it tucked thousands of seeds."}
+  white_throated_sparrow: {weight: 1, text: "A clear whistle of old Sam Peabody comes from the spruce edges and blowdowns all summer."}
+  bicknells_thrush: {weight: 1, text: "It nests in the stunted firs just below the summits and in few other places on earth."}
+  blackburnian_warbler: {weight: 1, text: "It gleans caterpillars from the top spires of red spruce, where its flame throat catches the early sun."}
+  canadian_tiger_swallowtail: {weight: 1, text: "Smaller than its southern cousin, it gathers in yellow clusters on damp sand beside logging ruins in June."}
+  white_admiral: {weight: 1, text: "Glides along wood roads on flat wings with a white arc, and its young feed on birch and poplar."}
+  mourning_cloak_wilderwild: {weight: 1, text: "It winters as an adult behind loose bark and flies on the first warm day while snow remains."}
+  common_green_darner: {weight: 1, text: "It arrives from the south in spring before the local dragonflies have emerged. By August its young are hunting over the same ponds."}
+  seven_spotted_lady_beetle: {weight: 1, text: "A newcomer from Europe that now hunts aphids all through the old fields and gardens."}
+  woodlouse: {weight: 1, text: "It clusters beneath birch logs and fallen slate, drinking damp from the air. Dry air drives it deeper under the bark."}
+  grove_snail: {weight: 1, text: "Banded yellow, pink or brown, this European snail lives around old cellar holes and stone walls."}
+  forest_disc: {weight: 1, text: "It feeds on the fungus of rotting birch and sits out winter deep in the log."}
+  antelope_beetle: {weight: 1, text: "It bores out its life as a grub in decaying maple and beech before a brief summer abroad."}
+  northern_walkingstick: {weight: 1, text: "It hatches from eggs that lie in the leaf litter through winter, and feeds on oak and hazel."}
+  white_pine_weevil: {weight: 1, text: "Crooked white pines in the old pastures show where its grubs killed the leading shoot years ago."}
+  little_brown_bat: {weight: 1, text: "It raises pups in hot barn lofts and hunts midges low over lakes at nightfall."}
+  smooth_green_snake: {weight: 1, text: "It basks on mossy granite and among blueberry bushes, hunting crickets. Cold weather sends it underground into old ant mounds and burrows."}
+  big_dipper_firefly: {weight: 1, text: "Meadows below the hills sparkle for a few weeks from midsummer, each male dipping as he lights."}
+  atlantic_salmon: {weight: 1, text: "Silver from the sea, it climbs the cold rivers to spawn where it hatched. Few rivers here still have a run."}
+  brook_trout: {weight: 1, text: "It lives in nearly every cold brook and granite pond, and the fall males burn orange below."}
+  smallmouth_bass: {weight: 1, text: "Carried here by people, it now holds the rocky shoals of many big lakes. The male guards a saucer of clean gravel in June."}
+  chain_pickerel: {weight: 1, text: "Dark chain links cross its green sides. It hangs under lily pads and even strikes through the ice season."}
+  northern_pike: {weight: 1, text: "A long hunter of weedy bays that lunges at perch and ducklings from stillness. Backward teeth hold whatever it seizes."}
+  yellow_perch: {weight: 1, text: "Schools cruise the lake edges and drape long ribbons of eggs on sunken branches in spring."}
+  pumpkinseed: {weight: 1, text: "The red spot on its gill flap and blue face stripes show as it fans a nest in the shallows."}
+  brown_bullhead: {weight: 1, text: "Locally called horned pout, it grubs in soft pond bottoms after dark. Both parents watch over the swarm of black young."}
+  white_sucker: {weight: 1, text: "Spring spawning runs thrash in shallow brooks and feed herons and bears. After spawning they drop back down to deeper water."}
+  fallfish: {weight: 1, text: "The biggest chub in the East heaps stones into mounds that can stand knee high in a river."}
+  banded_killifish: {weight: 1, text: "It skims the warm sandy margins, picking insects from the surface film. Schools scatter into the weeds when a heron's shadow passes."}
+  sea_lamprey: {weight: 1, text: "It clings to stones with its round mouth to climb rapids, builds a gravel nest, spawns and dies."}

@@ -1,0 +1,46 @@
+place: Piney Woods
+cast: {dust: "#8a5f45", strength: 0.32, dark: 0.10, saturation: 0.92}   # red clay and fallen pine needles
+stray: It has wandered in under the tall pines, and picked up the red-brown of clay and needles.
+drawn: Here it lives in the sweetgum and yaupon under the pines, and along the bayous where cypress stands.
+animals:
+  american_alligator: {weight: 1, text: "It lies in the bayous and bottomland sloughs, and in a drought digs a hole that holds water long after the rest is mud."}
+  black_bear: {weight: 1, text: "Seldom met. Bears were nearly gone from these woods and have been slowly wandering back from the east, following the thick river bottoms."}
+  feral_hog: {weight: 1, text: "Bands root through the needle litter after sweetgum balls have dropped, and leave the red clay turned over."}
+  eastern_whitetail: {weight: 1, text: "It stands still among the bare pine trunks, then slips into the yaupon where it can't be followed."}
+  eastern_turkey: {weight: 1, text: "Gobblers call from roosts over the creek bottoms in spring, and the flocks scratch beneath oaks for fallen acorns."}
+  raccoon: {weight: 1, text: "It climbs out of a hollow cypress at dusk to hunt mussels and frogs along the bayou."}
+  chimney_swift: {weight: 1, text: "It flies twittering over clearings left by sawmills and drops into old chimneys at dusk."}
+  mourning_dove: {weight: 1, text: "It flies in to drink where a creek spreads over a sandbar, wings whistling as it lifts off."}
+  barred_owl: {weight: 1, text: "Pairs answer each other across the bottomland with a run of hoots that ends in a drawn-out note."}
+  pine_warbler: {weight: 3, text: "It forages high in the loblolly crowns, and streaks of yellow show when it drops to a low limb."}
+  northern_cardinal: {weight: 3, text: "A red flash in the yaupon thicket. The male feeds the female seeds in the nesting season."}
+  brown_headed_nuthatch: {weight: 2, text: "It walks head first down pine trunks, picking insects from under the flakes of bark."}
+  prothonotary_warbler: {weight: 2, text: "Golden yellow over black water, it nests in holes in cypress knees and rotten stumps."}
+  little_blue_heron: {weight: 1, text: "Slate blue adults and white young birds stalk the edges of the cypress sloughs, moving very slowly."}
+  great_egret: {weight: 1, text: "It stands tall and white in a flooded bottom, waiting for fish to come within reach."}
+  wood_duck: {weight: 1, text: "It squeals as it bursts up from the bayou and weaves away between the trunks."}
+  blue_dasher: {weight: 1, text: "It sits with wings swept forward on twigs over still water, and points its tail at the sun when it is hot."}
+  twice_stabbed_lady_beetle: {weight: 1, text: "Shiny black with two red spots, it clusters on oak bark where scale insects are thick."}
+  river_otter: {weight: 1, text: "It slides down the clay banks of the bayous and fishes among sunken logs below the cypress knees."}
+  pillbug: {weight: 1, text: "It crowds under rotting pine logs and rolls into a bead when the bark is lifted away."}
+  threeridge_snail: {weight: 1, text: "It creeps over damp leaf litter in the bottoms after rain and seals itself up in dry spells."}
+  reddish_brown_stag_beetle: {weight: 1, text: "Its larvae chew rotten oak stumps, and the glossy adults fly to light on summer evenings."}
+  giant_walkingstick: {weight: 1, text: "One of the longest insects in these woods, it hangs motionless among the vines and looks like a dead twig."}
+  acorn_weevil: {weight: 1, text: "With its long thin snout it drills into a green acorn and leaves an egg inside."}
+  southeastern_myotis: {weight: 2, text: "It raises its young in hollow tupelos and hunts close over the water of the sloughs."}
+  rafinesques_bat: {weight: 1, text: "Its long ears curl back like ram horns while it sleeps in a hollow tree or an empty house."}
+  largemouth_bass: {weight: 1, text: "It waits among cypress roots in the slow water and gulps whatever struggles at the surface."}
+  spicebush_swallowtail: {weight: 1, text: "It flies low through the shady understory hunting for sassafras to lay on beneath the pines."}
+  big_dipper_firefly: {weight: 1, text: "It rises out of the ferns at dusk and lights the gaps between the pine trunks."}
+  rosy_wolfsnail: {weight: 1, text: "A fast-moving snail of the wet leaf litter, with long lobes beside its mouth for tracing other snails."}
+  woodland_copperhead: {weight: 1, text: "Its tan and chestnut bands vanish against fallen needles and oak leaves, so it often lies still until nearly stepped on."}
+  cottonmouth: {weight: 1, text: "It rests on a log above the bayou, and when pressed gapes to show the white lining of its mouth."}
+  spotted_bass: {weight: 1, text: "It keeps to the creeks with a bit of current and gravel, where rows of dark spots show below its side."}
+  bowfin: {weight: 1, text: "The male guards a cloud of black young in the weedy backwaters and attacks anything that comes close."}
+  chestnut_lamprey: {weight: 1, text: "It fastens to the side of a larger fish with its round mouth and rides it through the slow river."}
+  spotted_sucker: {weight: 1, text: "It vacuums the bottom of clay-banked creeks and shows lines of dots along each row of scales."}
+  flathead_catfish_sealife: {weight: 1, text: "It hides by day in a drift of sunken logs and comes out at night to hunt live fish."}
+  creek_chub: {weight: 1, text: "It holds in the shaded pools of small sandy creeks and grabs insects that drop from the yaupon."}
+  blacktail_shiner: {weight: 1, text: "A black spot at the root of the tail marks this quick shiner of the sandy runs."}
+  longear_sunfish: {weight: 1, text: "The male shows orange and turquoise and a long black ear flap over his gravel nest."}
+  chain_pickerel: {weight: 1, text: "It lies as still as a stick among the water lilies of the old river bends."}

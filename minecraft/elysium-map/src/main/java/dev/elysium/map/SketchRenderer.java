@@ -3,9 +3,12 @@ package dev.elysium.map;
 import com.mojang.blaze3d.platform.NativeImage;
 import folk.sisby.antique_atlas.gui.AtlasRenderer;
 import folk.sisby.surveyor.Surveyor;
+import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import net.minecraft.client.Minecraft;
@@ -13,14 +16,14 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Keeps {@link SketchPainter}'s squares as textures. A square is painted on a background thread when first seen, and
  * again when the land under it changes; drawing the map is then a handful of textured quads.
  */
 public final class SketchRenderer {
-	private static final int SHEET = 256, KEPT = 256, REPAINT_MILLIS = 1500, AT_ONCE = 4;
+	private static final int SHEET = 256, KEPT = 192, REPAINT_MILLIS = 1500, SETTLE_MILLIS = 250, MOVING_MILLIS = 2000, AT_ONCE = 4;
 
 	private record Key(double scale, long x, long z) {
 	}
@@ -28,6 +31,8 @@ public final class SketchRenderer {
 	private static final class Sheet {
 		Identifier id; // null until painted, and for unexplored paper
 		long painted = -1, paintedAt, checked;
+		SketchPainter.@Nullable Sketch sketch;
+		SketchPainter.@Nullable Relief relief; // what the texture is shaded for; may lag while the square is off the page
 		boolean painting;
 	}
 
@@ -39,6 +44,10 @@ public final class SketchRenderer {
 	private static final Map<Key, Sheet> SHEETS = new LinkedHashMap<>(16, 0.75f, true);
 	private static SurfaceTiling owner;
 	private static int painting, made;
+	/** What the page's wash is fitted to, and where the page was when that was last looked at. Null in the Nether. */
+	private static SketchPainter.@Nullable Relief relief;
+	private static long seenX, seenZ, movedAt, fittedAt;
+	private static double seenScale;
 
 	private SketchRenderer() {
 	}
@@ -54,6 +63,8 @@ public final class SketchRenderer {
 		long firstZ = Math.floorDiv((long) (top - zeroZ), SHEET), lastZ = Math.floorDiv((long) (top + map.mapHeight() * guiScale - zeroZ), SHEET);
 
 		long now = System.currentTimeMillis();
+		fit(surface, scale, left - zeroX, top - zeroZ, map.mapWidth() * guiScale, map.mapHeight() * guiScale, now);
+		shade(scale, firstX, lastX, firstZ, lastZ);
 		// Blank paper is filled before anything already drawn is drawn again.
 		for (long z = firstZ; z <= lastZ; z++) {
 			for (long x = firstX; x <= lastX; x++) {
@@ -64,9 +75,7 @@ public final class SketchRenderer {
 		for (long z = firstZ; z <= lastZ; z++) {
 			for (long x = firstX; x <= lastX; x++) {
 				Sheet sheet = SHEETS.computeIfAbsent(new Key(scale, x, z), k -> new Sheet());
-				if (sheet.painted >= 0 && !sheet.painting && painting < AT_ONCE && now - sheet.paintedAt > REPAINT_MILLIS && stale(surface, sheet, scale, x, z)) {
-					paint(surface, sheet, scale, x, z);
-				}
+				if (sheet.painted >= 0 && !sheet.painting && painting < AT_ONCE && now - sheet.paintedAt > REPAINT_MILLIS && stale(surface, sheet, scale, x, z)) paint(surface, sheet, scale, x, z);
 				if (sheet.painted < 0) {
 					standIn(context, guiScale, scale, x, z, zeroX, zeroZ);
 					continue;
@@ -80,10 +89,35 @@ public final class SketchRenderer {
 			}
 		}
 		Iterator<Sheet> oldest = SHEETS.values().iterator();
-		while (SHEETS.size() > KEPT) {
+		long kept = Math.max(KEPT, 2 * (lastX - firstX + 1) * (lastZ - firstZ + 1));
+		while (SHEETS.size() > kept) {
 			release(oldest.next());
 			oldest.remove();
 		}
+	}
+
+	/** Brings everything about to be drawn to the page's shades, in the same frame, so that a page never shows two sets of them. */
+	private static void shade(double scale, long firstX, long lastX, long firstZ, long lastZ) {
+		List<Sheet> off = new ArrayList<>();
+		for (long z = firstZ; z <= lastZ; z++) {
+			for (long x = firstX; x <= lastX; x++) {
+				Sheet sheet = SHEETS.get(new Key(scale, x, z));
+				if (sheet != null && sheet.painted >= 0) {
+					unshaded(sheet, off);
+					continue;
+				}
+				unshaded(SHEETS.get(new Key(scale / 2, Math.floorDiv(x, 2L), Math.floorDiv(z, 2L))), off);
+				for (int n = 0; n < 4; n++) unshaded(SHEETS.get(new Key(scale * 2, 2 * x + (n & 1), 2 * z + (n >> 1))), off);
+			}
+		}
+		if (off.isEmpty()) return;
+		SketchPainter.Relief fitted = relief;
+		List<int[]> pixels = off.parallelStream().map(sheet -> sheet.sketch.shaded(fitted)).toList();
+		for (int i = 0; i < pixels.size(); i++) texture(off.get(i), pixels.get(i), fitted);
+	}
+
+	private static void unshaded(@Nullable Sheet sheet, List<Sheet> off) {
+		if (sheet != null && sheet.sketch != null && !Objects.equals(sheet.relief, relief) && !off.contains(sheet)) off.add(sheet);
 	}
 
 	/** Until a square is painted, what the next closer and wider zooms have of it is stretched over its place. */
@@ -113,7 +147,7 @@ public final class SketchRenderer {
 	private static boolean stale(SurfaceTiling surface, Sheet sheet, double scale, long x, long z) {
 		if (sheet.painted < 0) return true;
 		if (surface.stamp() == sheet.checked) return false;
-		int margin = 64;
+		int margin = 184; // as far as a written height depends on the land
 		boolean changed = surface.changedSince(sheet.painted,
 			(int) Math.floor((x * SHEET - margin) / scale) >> 4, (int) Math.floor((z * SHEET - margin) / scale) >> 4,
 			(int) Math.floor(((x + 1) * SHEET + margin) / scale) >> 4, (int) Math.floor(((z + 1) * SHEET + margin) / scale) >> 4);
@@ -121,30 +155,56 @@ public final class SketchRenderer {
 		return changed;
 	}
 
+	/** Fits the wash to the page if the old fit no longer suits it: once it lies still, now and then while it moves, or at once on a page that is new anyway. */
+	private static void fit(SurfaceTiling surface, double scale, double left, double top, double width, double height, long now) {
+		if (surface.page() == SketchPainter.Page.NETHER) {
+			relief = null;
+			return;
+		}
+		long x = Math.round(left), z = Math.round(top);
+		boolean fresh = relief == null || scale != seenScale || Math.abs(x - seenX) > width || Math.abs(z - seenZ) > height;
+		if (fresh || x != seenX || z != seenZ) movedAt = now;
+		seenX = x;
+		seenZ = z;
+		seenScale = scale;
+		// Looked at again now and then, because exploring changes it too
+		if (!fresh && now - movedAt < SETTLE_MILLIS && now - fittedAt < MOVING_MILLIS) return;
+		movedAt = fittedAt = now;
+		SketchPainter.Relief wanted = SketchPainter.relief(surface::patch, surface.far(), scale, left, top, width, height, surface.page());
+		if (wanted != null && (relief == null || !relief.suits(wanted))) relief = wanted;
+		if (relief == null) relief = new SketchPainter.Relief(0, 1000); // nothing to draw yet
+	}
+
 	private static void paint(SurfaceTiling surface, Sheet sheet, double scale, long x, long z) {
 		sheet.painting = true;
 		painting++;
 		long stamp = surface.stamp();
-		boolean tall = CubicWorld.is(Level.OVERWORLD);
+		SketchPainter.Page page = surface.page();
 		WORKER.execute(() -> {
-			int[] pixels = null;
+			SketchPainter.Sketch sketch = null;
 			try {
-				pixels = SketchPainter.paint(surface::patch, surface.far(), surface.marks(), scale, x * SHEET, z * SHEET, SHEET, tall);
+				sketch = SketchPainter.paint(surface::patch, surface.far(), surface.marks(), scale, x * SHEET, z * SHEET, SHEET, page);
 			} catch (Throwable e) {
 				Surveyor.LOGGER.error("[Elysium Map] Sketching the map failed", e);
 			}
-			int[] done = pixels;
+			SketchPainter.Sketch done = sketch;
 			Minecraft.getInstance().execute(() -> upload(surface, sheet, done, stamp));
 		});
 	}
 
-	private static void upload(SurfaceTiling surface, Sheet sheet, int[] pixels, long stamp) {
+	private static void upload(SurfaceTiling surface, Sheet sheet, SketchPainter.@Nullable Sketch sketch, long stamp) {
 		painting--;
 		sheet.painting = false;
 		if (surface != owner || !SHEETS.containsValue(sheet)) return;
 		sheet.painted = sheet.checked = stamp;
 		sheet.paintedAt = System.currentTimeMillis();
-		if (pixels == null) return;
+		if (sketch == null) return;
+		sheet.sketch = sketch;
+		texture(sheet, sketch.shaded(relief), relief);
+	}
+
+	private static void texture(Sheet sheet, int[] pixels, SketchPainter.@Nullable Relief fitted) {
+		sheet.relief = fitted;
 		Identifier id = sheet.id != null ? sheet.id : Identifier.fromNamespaceAndPath("elysium_map", "sketch/" + made++);
 		DynamicTexture texture = new DynamicTexture(id::toString, SHEET, SHEET, false);
 		NativeImage image = texture.getPixels();
@@ -162,6 +222,7 @@ public final class SketchRenderer {
 	private static void clear(SurfaceTiling surface) {
 		SHEETS.values().forEach(SketchRenderer::release);
 		SHEETS.clear();
+		relief = null;
 		owner = surface;
 	}
 }

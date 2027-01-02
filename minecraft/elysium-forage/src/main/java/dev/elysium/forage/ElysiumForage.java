@@ -115,11 +115,13 @@ public final class ElysiumForage implements ModInitializer {
         });
         LootTableEvents.MODIFY_DROPS.register((table, context, drops) -> {
             BlockState state = context.getOptionalParameter(LootContextParams.BLOCK_STATE);
-            if (state == null) return;
+            // Without a place the plant was only picked, and still stands.
+            var origin = context.getOptionalParameter(LootContextParams.ORIGIN);
+            if (state == null || origin == null) return;
             for (Plant plant : Plant.ALL.values()) {
                 if (plant.dropped() == null || !plant.blocks().contains(state.getBlock()) || drops.stream().anyMatch(d -> d.is(state.getBlock().asItem()))) continue;
                 if (context.getRandom().nextFloat() < plant.chance()
-                        && plant.grows(context.getLevel(), BlockPos.containing(context.getParameter(LootContextParams.ORIGIN))))
+                        && plant.grows(context.getLevel(), BlockPos.containing(origin)))
                     drops.add(new ItemStack(plant.dropped()));
             }
         });

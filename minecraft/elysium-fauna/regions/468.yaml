@@ -1,0 +1,21 @@
+place: Quisqueya
+cast: {dust: "#5b5a3e", strength: 0.34, dark: 0.09, saturation: 0.94}
+stray: "Something not of this island's forests has turned up in a boulder creek under the tree ferns."
+drawn: "Here it lives in the cloudy broadleaf slopes of the central mountains and the jagged limestone hills by the bay."
+animals:
+  hispaniolan_amazon: {weight: 2, text: "A white forehead and red belly patch show when it hangs upside down after wild fruit. Flocks shout as they cross the valleys at dawn."}
+  hispaniolan_parakeet: {weight: 1, text: "Long tailed and all green with a splash of red under the wing, it nests in the limestone pits of the haystack hills."}
+  large_headed_anole: {weight: 3, text: "Big headed and stocky, it sits low on boulders and trunks and defends them against all comers."}
+  hispaniolan_green_anole: {weight: 2, text: "A slim green lizard with a blue throat fan that stays up among the leaves of the crown."}
+  hispaniolan_boa: {weight: 1, text: "It lies stretched along a limb over a ravine and comes down at night for rats and birds."}
+  hispaniolan_laughing_treefrog: {weight: 2, text: "A loud mocking cackle comes from roadside ditches gone to ferns and from any pool in a fallen log."}
+  hispaniolan_giant_treefrog: {weight: 1, text: "A very large treefrog that keeps to clean, fast mountain creeks. Fringes on its legs break up its outline against mossy rock."}
+  feral_hog: {weight: 1, text: "Descended from pigs the first Spanish ships carried, it roots up cacao and yams in plots nobody tends."}
+  hispaniolan_woodpecker: {weight: 1, text: "Colonies riddle a single dead palm with holes. The yellow barred back and red rump flash as they bicker."}
+  palmchat: {weight: 2, text: "Many pairs pile twigs into one huge shared nest around the trunk of a royal palm and chatter there all day."}
+  broad_billed_tody: {weight: 1, text: "A tiny emerald bird with a broad red bill that snatches insects from the underside of leaves in the lowland woods."}
+  white_necked_crow: {weight: 1, text: "Its calls bubble and squawk from the canopy. The white base of the neck feathers rarely shows."}
+  ashy_faced_owl: {weight: 1, text: "A barn owl of Hispaniola with a gray heart-shaped face, hunting the forest edges and old coffee terraces."}
+  jamaican_fruit_bat: {weight: 1, text: "It bites leaves so they fold into a tent and hangs dry beneath it through the afternoon rain."}
+  long_tongued_bat: {weight: 1, text: "Deep in the karst caverns it roosts by thousands and feeds on nectar and fruit along the slopes."}
+  mountain_mullet_chub: {weight: 1, text: "A silver fish that holds in the riffles of the boulder rivers and darts at drifting seeds and shrimp."}

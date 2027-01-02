@@ -1,0 +1,22 @@
+place: Guanica Drylands
+cast: {dust: "#c1ac82", strength: 0.3, dark: -0.1, saturation: 0.86}
+stray: "An animal from elsewhere has come down to the salt flats and seems baffled by the glare."
+drawn: "Here it lives in the low thorny forest on cream limestone and around the pink salt flats."
+animals:
+  crested_anole: {weight: 2, text: "In this dry wood it is paler than its rainforest kin and keeps to the shade of lignum vitae."}
+  puerto_rican_ground_lizard: {weight: 3, text: "It forages in the open with a flicking forked tongue and digs scorpions and snails from the litter."}
+  puerto_rican_crested_toad: {weight: 1, text: "Yellow eyed with an upturned snout and crests on its head. It squeezes into limestone holes and breeds after heavy rains fill coastal ponds."}
+  puerto_rican_boa: {weight: 1, text: "It ambushes lizards from the gnarled branches and retreats into cracks when the day heats."}
+  turkey_vulture: {weight: 1, text: "It roosts in groups on dead trees by the salt pans and lifts off once the ground warms."}
+  adelaides_warbler: {weight: 2, text: "Gray above and yellow below, it trills from the thorn tops of this dry forest."}
+  puerto_rican_tody: {weight: 1, text: "Even here it finds earth banks in the gullies for its tunnel and darts after midges."}
+  pearly_eyed_thrasher: {weight: 1, text: "It clatters through the dry scrub eating fruit, lizards and the eggs of smaller birds."}
+  zenaida_dove: {weight: 1, text: "It coos from the shade of the white cedars and walks the old trails pecking seed."}
+  common_ground_dove: {weight: 1, text: "Tiny and scaly breasted, it nods along the crust at the edge of the flats."}
+  caribbean_martin: {weight: 1, text: "Purple blue with a white belly, it sweeps insects off the sea wind and nests in cliff holes."}
+  least_tern: {weight: 1, text: "It scrapes a nest on the bare salt margin and screams at anything that walks close."}
+  blue_winged_teal: {weight: 1, text: "Winter brings it down from the north to feed in the shallow brackish lagoons of the coast."}
+  white_cheeked_pintail: {weight: 1, text: "It filters brine shrimp and seeds from the pink water of the salt works gone to ruin."}
+  greater_fishing_bat: {weight: 1, text: "It skims over the coastal lagoons after dark, trailing long claws to hook small fish."}
+  long_tongued_bat: {weight: 1, text: "It shelters in the limestone caves and feeds at the flowers of the columnar cactus."}
+  seaside_dragonlet: {weight: 1, text: "Brine that would kill other larvae suits it, and it perches all along the salt edge."}

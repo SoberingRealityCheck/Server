@@ -252,6 +252,7 @@
     - {type: frog, weight: 2, group: [1, 3]}
     - {type: rabbit, weight: 5, group: [1, 3]}
     - {type: elysium_mounts:elk, weight: 2, group: [3, 6]}
+    - {type: elysium_north:moose, weight: 2, group: [1, 2]}
   rebase:
     biomesoplenty:fir_clearing: minecraft:plains
     biomesoplenty:forested_field: minecraft:plains
@@ -369,6 +370,7 @@
     - {type: fox, weight: 2, group: [1, 2]}
     - {type: rabbit, weight: 3, group: [2, 3]}
     - {type: frog, weight: 2, group: [2, 4]}
+    - {type: elysium_north:moose, weight: 1, group: [1, 2]}
   remove_features: ["minecraft:lake_lava_surface", "wilderwild:old_growth_dark_forest_vegetation", "wilderwild:rainforest_trees", "wilderwild:trees_flower_field", "wilderwild:trees_sparse_forest", "wilderwild:flower_rainforest_vanilla", "wilderwild:tall_flower_rainforest_vanilla"]
   why: "A closed sweep of pine, fir, aspen, birch and maple broken by lakes, with old white pines standing above the canopy."
 
@@ -418,6 +420,7 @@
     - {type: fox, weight: 3, group: [1, 2]}
     - {type: naturalist:duck, weight: 3, group: [2, 4]}
     - {type: crittersandcompanions:otter, weight: 1, group: [1, 2]}
+    - {type: elysium_north:moose, weight: 2, group: [1, 2]}
   also: [terralith:haze_mountain, terralith:forested_highlands, minecraft:grove]   # high ground at full detail
   rebase:
     terralith:haze_mountain: minecraft:windswept_forest
@@ -439,6 +442,16 @@
     outcrops: few
     soil: {podzol: some}
   why: "Balsam fir, spruce and white pine with birch, aspen and the last sugar maples."
+  fauna:   # Algonquin and Temagami.
+    - {type: elysium_north:moose, weight: 5, group: [1, 2]}
+    - {type: naturalist:black_bear, weight: 4, group: [1, 2]}
+    - {type: naturalist:deer, weight: 3, group: [1, 3]}
+    - {type: minecraft:wolf, weight: 2, group: [3, 5]}
+    - {type: minecraft:rabbit, weight: 2, group: [1, 3]}
+    - {type: minecraft:fox, weight: 2, group: [1, 2]}
+    - {type: crittersandcompanions:otter, weight: 1, group: [1, 3]}
+    - {type: naturalist:duck, weight: 1, group: [2, 5]}
+    - {type: minecraft:frog, weight: 1, group: [1, 2]}
 
 335:
   name: St Lawrence Lowland
@@ -472,6 +485,7 @@
     - {type: naturalist:deer, weight: 4, group: [1, 3]}
     - {type: naturalist:duck, weight: 4, group: [2, 4]}
     - {type: crittersandcompanions:otter, weight: 1, group: [1, 2]}
+    - {type: elysium_north:moose, weight: 2, group: [1, 2]}
   why: "Fir, spruce and birch stands with open bog and heath, over red sandstone by the gulf."
 
 342:

@@ -1,0 +1,24 @@
+place: Seward Hills
+cast: {dust: "#807766", strength: 0.30, dark: -0.03, saturation: 0.86}   # lichen crusted granite
+stray: "It has come over the hills near Bering Strait, and lichen grey grit has dulled its coat."
+drawn: "Here they perch on granite tors and in the creek willows, many of them newly arrived from Asia for the summer."
+animals:
+  barren_ground_caribou: {weight: 1, text: "It trots along ridge tops between the tors, where reindeer herds were once kept and some strays joined the wild bands."}
+  alaska_moose: {weight: 1, text: "A newcomer of the last century to these hills, it winters in the creek bottoms wherever willow stands above the snow."}
+  muskox: {weight: 1, text: "Herds rest on the sea facing slopes and wander among old gold dredges rusting in the creeks."}
+  red_fox: {weight: 1, text: "It raises kits in a den dug into old mine tailings and hunts lemmings across the heath."}
+  alaska_hare: {weight: 1, text: "In winter several may gather on a blown bare slope, white against the dark lichen rock, each watching a different way."}
+  rocky_grey_wolf: {weight: 1, text: "It ranges widely over the treeless peninsula, singly or in twos, looking for moose calves along the creeks."}
+  grizzly_bear: {weight: 1, text: "Berry patches on the warm hillsides fatten it in August, blueberry and crowberry staining its muzzle."}
+  woolly_mammoth: {weight: 1, text: "Its high humped back stands out above a ridge of broken granite as it works along the slope, tearing up grass."}
+  northern_wheatear: {weight: 1, text: "It flicks a white rump from boulder to boulder and crosses Asia to winter in Africa."}
+  bluethroat: {weight: 1, text: "In the creek willows the male sings a jumble of borrowed notes, sometimes rising into the air to finish."}
+  common_raven: {weight: 1, text: "It nests on the granite tors and watches the beaches for carcasses the sea throws up."}
+  northern_pintail: {weight: 1, text: "Slim brown hens lead broods through the coastal lagoons while the drakes moult in hidden sedge."}
+  hudsonian_whiteface: {weight: 1, text: "It sunbathes on peat beside small hill ponds, flying only while the sun holds off the sea fog."}
+  river_otter: {weight: 1, text: "It moves between creek and lagoon, and its tracks cross the sand spits along the coast."}
+  pink_salmon: {weight: 3, text: "Even the small creeks fill with them in some summers and hold hardly any the next."}
+  coho_salmon: {weight: 1, text: "It enters the short rivers late and holds in deep bends beneath the willows until its jaws turn hooked."}
+  arctic_grayling: {weight: 1, text: "Some here grow unusually large, cruising the cold pools under cut banks in the hill rivers."}
+  dolly_varden: {weight: 1, text: "Young fish stay in the creeks for years before going to sea, barred and hiding among the stones."}
+  ninespine_stickleback: {weight: 1, text: "It flits through the shallows of the tundra ponds and the salt tinged lagoons behind the beach ridges."}

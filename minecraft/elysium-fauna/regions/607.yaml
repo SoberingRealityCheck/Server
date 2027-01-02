@@ -1,0 +1,21 @@
+place: San Lucan Scrub
+cast: {dust: "#c7a47e", strength: 0.30, dark: -0.06, saturation: 0.96}   # decomposed granite and beach sand
+stray: It has reached the far tip of the peninsula, and sandy granite grit has warmed the color of its coat.
+drawn: Here it lives in the copal and cactus thickets that reach from the granite hills to the surf.
+animals:
+  jackrabbit: {weight: 8, text: "It browses the fresh leaves that break out on the copal after a late summer storm."}
+  desert_cottontail: {weight: 2, text: "It keeps under the thorn thickets along sandy arroyos and comes out when the evening breeze starts."}
+  turkey_vulture: {weight: 1, text: "It rides the sea wind above the granite headlands and comes down to whatever the surf leaves."}
+  tiger_whiptail: {weight: 1, text: "Quick and dark striped, it scours the sand beneath the torote trees and dune plants near the beach."}
+  cape_gopher_snake: {weight: 2, text: "Found only toward the end of this peninsula, it hunts among the granite and cactus and hisses when cornered."}
+  baja_california_rattlesnake: {weight: 2, text: "A small grey brown rattlesnake of rocky ground, out on warm nights after mice and large centipedes."}
+  raccoon: {weight: 1, text: "Around the estuary at San José it wades after crabs at night and sleeps by day up in the fan palms."}
+  white_throated_swift: {weight: 1, text: "It screams past the sea stacks at Land's End and nests in splits of the pale granite."}
+  white_winged_dove: {weight: 1, text: "It gorges on pitaya fruit in late summer and coos from the cardons around dry camps."}
+  elf_owl: {weight: 1, text: "It stays all year at this southern tip, nesting in cardon holes and yipping like a puppy."}
+  gray_thrasher: {weight: 1, text: "It runs between the cactus with its tail cocked and sings on winter mornings from a lomboy."}
+  san_lucas_robin: {weight: 1, text: "A pale thrush with a yellow bill that comes down from the Cape mountains to wet gardens and palm groves."}
+  common_raven: {weight: 1, text: "It nests on the granite crags and walks the beaches where fishing boats rot on the sand."}
+  roseate_skimmer: {weight: 1, text: "It patrols the reedy lagoon behind the beach and the rain pools left in arroyo rock."}
+  california_leaf_nosed_bat: {weight: 1, text: "It gleans moths and katydids from desert plants near its roost in a sea cave."}
+  rabdotus_snail: {weight: 1, text: "White shells dot the copal stems, closed tight until the autumn storms bring a few days of wet."}

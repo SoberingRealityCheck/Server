@@ -1,11 +1,14 @@
 package dev.elysium.walkers;
 
 import java.util.Set;
+import java.util.UUID;
 import java.util.function.Function;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.Registry;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -29,7 +32,9 @@ public final class ElysiumWalkers implements ModInitializer {
     public static final FootBlock[] FEET = new FootBlock[4];
     public static BlockEntityType<ConnectorEntity> CONNECTOR_ENTITY;
     public static LinkBlock WIRE_MOUNT, AMETHYST_LINK;
-    public static Item CORD, TUNING_FORK;
+    public static Item CORD, TUNING_FORK, REMOTE, POSITIONER;
+    /** The walker a remote drives. */
+    public static DataComponentType<UUID> PAIRED;
     public static BlockEntityType<LinkEntity> LINK_ENTITY;
     public static EntityType<PilotSeat> SEAT;
 
@@ -48,6 +53,9 @@ public final class ElysiumWalkers implements ModInitializer {
         AMETHYST_LINK = block("amethyst_link", p -> new LinkBlock(false, p.sound(SoundType.AMETHYST).lightLevel(s -> s.getValue(LinkBlock.POWERED) ? 5 : 0)));
         CORD = item("cord", p -> new LinkItem(true, 24, p));
         TUNING_FORK = item("tuning_fork", p -> new LinkItem(false, 48, p.stacksTo(1)));
+        PAIRED = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, id("paired"), DataComponentType.<UUID>builder().persistent(UUIDUtil.CODEC).networkSynchronized(UUIDUtil.STREAM_CODEC).build());
+        REMOTE = item("remote_controller", p -> new RemoteItem(p.stacksTo(1)));
+        POSITIONER = item("limb_positioner", p -> new PositionerItem(p.stacksTo(1)));
         LINK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("link"), new BlockEntityType<>(LinkEntity::new, Set.of(WIRE_MOUNT, AMETHYST_LINK)));
         CONNECTOR_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("connector_block"), new BlockEntityType<>(ConnectorEntity::new, Set.of(CONNECTOR)));
         ResourceKey<EntityType<?>> seat = ResourceKey.create(Registries.ENTITY_TYPE, id("pilot_seat"));
@@ -55,7 +63,11 @@ public final class ElysiumWalkers implements ModInitializer {
                 .sized(0.25F, 0.35F).clientTrackingRange(8).updateInterval(20).noSummon().build(seat));
         PayloadTypeRegistry.serverboundPlay().register(PilotPayload.TYPE, PilotPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(PilotPayload.TYPE, (payload, context) -> {
-            if (context.player().getVehicle() instanceof PilotSeat chair) chair.keys = payload;
+            if (payload.remote()) RemoteItem.PRESSED.put(context.player(), payload);
+            else {
+                RemoteItem.PRESSED.remove(context.player());
+                if (context.player().getVehicle() instanceof PilotSeat chair) chair.keys = payload;
+            }
         });
     }
 

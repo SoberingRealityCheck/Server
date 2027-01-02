@@ -1,0 +1,29 @@
+place: Bering Lowlands
+cast: {dust: "#5f6048", strength: 0.35, dark: 0.06, saturation: 0.92}   # black peat and brown sedge water
+stray: "It has strayed onto the great wet flats by the Bering Sea, and dark peat water has stained its coat."
+drawn: "Here they crowd the countless ponds and sloughs of the deltas, and nest on any hummock that stands dry."
+animals:
+  barren_ground_caribou: {weight: 1, text: "It picks a way between thaw lakes on the low ridges of old river levees, splashing through when no dry path is left."}
+  alaska_moose: {weight: 1, text: "Willow thickets on the delta islands hold it, and it swims the broad river channels without hurry."}
+  muskox: {weight: 1, text: "People brought it back to the islands off this coast, and it has since crossed to the mainland heath."}
+  arctic_fox: {weight: 1, text: "It patrols the outer mudflats for goose eggs in spring and moves out onto the shore ice in winter."}
+  red_fox: {weight: 1, text: "On the slightly higher ground inland it pounces on voles in the grass along abandoned village paths."}
+  alaska_hare: {weight: 1, text: "When the deltas flood at breakup, it retreats to the few dry knolls and sits among the stranded driftwood."}
+  coastal_brown_bear: {weight: 1, text: "It comes down the sloughs to scoop up salmon in the shallows and grazes lush sedge on the tide flats."}
+  woolly_mammoth: {weight: 1, text: "It wades belly deep through a delta slough, trunk raised, where pondweed and sedge grow thick and nothing else can reach them."}
+  mallard_duck: {weight: 1, text: "It settles on the grassy sloughs inland among many rarer ducks, tipping up for seeds."}
+  spectacled_eider: {weight: 1, text: "The drake wears pale goggles on a green head. Hens nest on the delta, and the whole kind winters in openings in the Bering Sea ice."}
+  eastern_yellow_wagtail: {weight: 1, text: "It walks the grassy rims of the ponds, bobbing its tail, and returns across the strait to Asia for winter."}
+  common_raven: {weight: 1, text: "It hunts the nesting grounds for unguarded eggs and loafs on the roofs of empty fish camps."}
+  sabines_gull: {weight: 1, text: "A neat gull with a dark hood and forked tail, picking insects off delta ponds like a shorebird."}
+  glaucous_gull: {weight: 1, text: "The big pale gull stalks among the nesting geese, swallowing goslings whole when a parent looks away."}
+  arctic_tern: {weight: 1, text: "Pairs dive at anything near their scrape on the mudbank, after flying here from the far end of the world."}
+  sedge_darner: {weight: 1, text: "Swarms of midges rise off the flooded meadows and this dragonfly cuts back and forth through them."}
+  river_otter: {weight: 1, text: "It follows the tangle of sloughs for blackfish and whitefish, denning in banks the river has undercut."}
+  chum_salmon: {weight: 4, text: "The summer run pours into the delta mouths on its way far upriver, and the fish dogs along the sloughs show purple bars."}
+  chinook_salmon: {weight: 1, text: "The largest salmon passes up the main channel in early summer, bound for gravel beds many weeks away."}
+  ambersnail: {weight: 1, text: "It grazes the slime on drowned sedge stems and rides out the spring floods clinging to them."}
+  alaska_blackfish: {weight: 1, text: "It packs into mossy delta pools all winter, coming up to breathe through holes kept open in the ice."}
+  inconnu: {weight: 1, text: "Long jawed and silver, this large whitefish travels up the delta channels to spawn far inland."}
+  northern_pike: {weight: 1, text: "It waits in the still brown water of cutoff sloughs and takes ducklings as well as fish."}
+  arctic_lamprey: {weight: 1, text: "Dense winter runs wriggle up under the ice of the big river, jawless and slick as wet rope."}

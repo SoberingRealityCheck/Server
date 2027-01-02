@@ -187,6 +187,15 @@ public final class CubeStorage {
         letGo();
     }
 
+    /** Owner thread: runs {@code first} and then writes every region changed until now, both on the writer thread. */
+    public void flushAfter(Runnable first) {
+        writer.execute(() -> {
+            try { first.run(); writeAll(); }
+            catch (IOException | RuntimeException failure) { Cubic.LOGGER.error("Could not write cube regions", failure); }
+        });
+        letGo();
+    }
+
     /** Owner thread: writes every changed region now, after any write already under way. */
     public void flush() throws IOException {
         try { writer.submit(() -> { writeAll(); return null; }).get(); }

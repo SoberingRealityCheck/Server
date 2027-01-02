@@ -1,0 +1,36 @@
+place: Trans-Mexican Volcanic Belt
+cast: {dust: "#4a4a42", strength: 0.34, dark: 0.1, saturation: 0.9}   # black volcanic ash and fir shade
+stray: "It has climbed among the volcanoes, and the black ash of the slopes has darkened its coat."
+drawn: "Here it lives in the fir and pine woods on the cones and in the tall bunchgrass above them."
+animals:
+  central_american_whitetail: {weight: 1, text: "It browses the alder shoots in ravines cut through old ash and climbs toward the summits by night."}
+  volcano_rabbit: {weight: 2, text: "A small short-eared rabbit that lives only on these volcanoes, among dense bunchgrass. It squeaks like a pika at dusk."}
+  eastern_cottontail: {weight: 1, text: "It keeps to the old maize terraces and brushy lava edges below the fir forest."}
+  gray_fox: {weight: 1, text: "It climbs leaning pines with ease and hunts rabbits along the rough black lava flows."}
+  mexican_dusky_rattlesnake: {weight: 2, text: "A small rattlesnake of high pine forest and bunchgrass. It is venomous, and warms itself on the tussocks after frosty nights."}
+  mexican_pine_snake: {weight: 1, text: "A heavy yellowish snake that pushes through loose ash soil after mice and gophers, hissing hard when stopped."}
+  band_tailed_pigeon: {weight: 1, text: "Flocks clap out of the pines when the acorns are eaten and move to the next volcano."}
+  great_horned_owl: {weight: 1, text: "Its deep hooting comes from the fir crowns on cold nights, and rabbits in the grass below stay put."}
+  red_warbler: {weight: 2, text: "A red bird with a silver cheek patch, picking insects from the fir boughs even in the frosty months."}
+  sierra_madre_sparrow: {weight: 1, text: "It clings to a bunchgrass stem to sing and lives only in a few mountain meadows."}
+  striped_sparrow: {weight: 1, text: "Bold black and white face stripes show as families hop through the grass under open pines."}
+  yellow_eyed_junco: {weight: 2, text: "It shuffles over needle litter near old summit shelters and looks up with bright orange eyes."}
+  gray_barred_wren: {weight: 1, text: "Noisy troops scramble along mossy fir limbs and probe the hanging lichen for insects on the volcano slopes."}
+  violet_green_swallow: {weight: 1, text: "It skims the crater lakes and nests in holes in the dead tops of tall pines."}
+  mexican_duck: {weight: 1, text: "Pairs keep to the cold marshy pools in the valleys between the cones, dabbling among the sedges."}
+  raccoon: {weight: 1, text: "It comes down the barrancas at night to turn over stones in the snowmelt streams."}
+  hoary_bat: {weight: 1, text: "It sleeps alone among pine needles and flies out late to take moths over the meadows."}
+  monarch: {weight: 1, text: "Millions from the far north sleep the winter on the oyamel firs, bending the boughs with their weight."}
+  mexican_silverspot: {weight: 1, text: "Orange above with silver spots beneath, it flies along sunny gaps where wild passion vines climb."}
+  firefly: {weight: 1, text: "After the June rains, clouds of them blink in the damp pine forest on the lower slopes."}
+  convergent_lady_beetle: {weight: 1, text: "It clusters in the thousands on summit grass and rocks to wait out the cold."}
+  golofa_beetle: {weight: 1, text: "Males carry a long upright horn and wrestle on stems in the clearings during the rains."}
+  humboldtiana: {weight: 1, text: "A banded round snail that hides under fallen oak bark until the ground is wet."}
+  woodlouse: {weight: 1, text: "It crowds under rotting fir logs, where moss holds water long after the last rain."}
+  fir_weevil_volcanic: {weight: 1, text: "Its grubs mine the bark of young firs high on the volcanoes, and the tips turn brown."}
+  mexican_walkingstick: {weight: 1, text: "It rocks gently on a grass stalk so that it looks like one more blade in the wind."}
+  variegated_meadowhawk: {weight: 1, text: "It perches on the tips of bunchgrass beside crater pools and sallies out after gnats."}
+  yellow_chub_lerma: {weight: 1, text: "It noses along the weedy bottom where the Lerma rises among the volcanoes, a dark spot at its tail."}
+  darkedged_splitfin: {weight: 1, text: "The young are born alive. Males show a dark edge on the fins in the cold upland ponds."}
+  patzcuaro_silverside: {weight: 1, text: "A long pale fish of Lake Pátzcuaro that snaps small prey near the surface of the open water."}
+  common_raven: {weight: 1, text: "Pairs ride the wind around the bare crater rims and come down to pick over the meadows."}

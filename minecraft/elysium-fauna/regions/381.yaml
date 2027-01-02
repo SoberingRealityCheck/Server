@@ -1,0 +1,32 @@
+place: Mackenzie Valley
+cast: {dust: "#877866", strength: 0.32, dark: 0.04, saturation: 0.82}   # brown river mud and driftwood
+stray: It has come down the long valley, and dried river mud has caked into its coat.
+drawn: Here it lives in the tall spruce and poplar on the river banks and in the willow of the islands.
+animals:
+  rocky_grey_wolf: {weight: 1, text: "It walks the gravel bars of the Mackenzie in summer and reads them for moose and beaver scent."}
+  rocky_black_wolf: {weight: 1, text: "A black wolf on the river ice can be seen from one bank to the other, and travels it for days."}
+  black_bear: {weight: 1, text: "It noses along the piles of driftwood and climbs to the terraces above the water for soapberries."}
+  grizzly_bear: {weight: 1, text: "It comes down from the western mountains to the river flats in spring to hunt calves."}
+  barren_ground_caribou: {weight: 1, latin: "Rangifer tarandus groenlandicus", text: "Bands drift into the eastern side of the valley for winter and dig through soft snow under the trees."}
+  western_moose: {weight: 1, text: "Island willows feed it all winter, and new mud banks left by the spring flood sprout more."}
+  snowshoe_hare: {weight: 1, text: "Spring ice jams strand it on the islands, where in good years the willows are clipped bare."}
+  red_fox: {weight: 1, text: "After breakup it works along the high water line for drowned animals and the nests of birds."}
+  river_otter: {weight: 1, text: "It keeps to the delta channels and small lakes, away from the heavy silt of the main river."}
+  mallard_duck: {weight: 1, text: "It follows the valley north in spring, feeding in flooded side channels while the lakes are still frozen."}
+  green_winged_teal: {weight: 1, text: "Very small and quick on the wing, it nests in the thick sedge behind the raised river banks."}
+  common_raven: {weight: 1, text: "It nests on the limestone ramparts where the river narrows and patrols the banks below."}
+  yellow_rumped_warbler: {weight: 1, text: "It flits out from spruce tips after gnats and flashes a yellow patch above its tail."}
+  lincolns_sparrow: {weight: 1, text: "A shy streaked bird of wet willow thickets that sings a bubbling song and then drops out of sight."}
+  great_horned_owl: {weight: 1, text: "Northern birds are frosty pale. It booms from the tall riverside spruce while the valley is still white."}
+  cliff_swallow: {weight: 1, text: "Colonies plaster their mud nests on the canyon walls and gather fresh pellets from the edges of eddies."}
+  surf_scoter: {weight: 1, text: "It nests under brush beside forest lakes east and west of the river and flies to the sea coast to winter."}
+  variable_darner: {weight: 1, text: "Large and spotted with blue, it patrols the quiet side channels where the current has died away."}
+  ambersnail: {weight: 1, text: "Wrack left by the spring flood shelters it among wet leaves and horsetails along the river banks."}
+  inconnu: {weight: 1, text: "It runs far upriver from the delta in summer, a silver fish as long as a leg, to spawn over gravel."}
+  northern_pike: {weight: 1, text: "It waits where a clear creek meets the brown river and prey cannot see across the line."}
+  walleye: {weight: 1, text: "Near its northern limit here, it grows slowly in the cloudy channels and feeds in dim light."}
+  chum_salmon: {weight: 1, text: "A few swim up the Mackenzie from the Arctic Ocean in autumn, striped and worn."}
+  arctic_grayling: {weight: 1, text: "The mountain streams entering from the west bank run clear, and it fills their pools all summer."}
+  lake_whitefish: {weight: 1, text: "Large schools move between the delta and the lakes with the rise and fall of the water."}
+  flathead_chub: {weight: 1, text: "Built for muddy current, it finds food by taste in water where eyes are little use."}
+  burbot: {weight: 1, text: "It moves up the river under the ice in midwinter to spawn in the dark."}

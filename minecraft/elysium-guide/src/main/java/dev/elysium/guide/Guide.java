@@ -87,15 +87,21 @@ public final class Guide {
     /** What a recorded species' page says in a region: the region's own words first, then the general ones. Null if nobody wrote any. */
     public static Species page(String id, int eco) {
         Species s = byId(CHAPTERS.get(eco), id);
+        if (s == null) s = Locals.page(id);
         if (s == null) s = general(id);
         if (s == null) for (Chapter c : CHAPTERS.values()) if ((s = byId(c, id)) != null) break;
-        return s;
+        return s != null ? s : skin(id);
     }
 
     private static Species byId(Chapter chapter, String id) {
         if (chapter != null) for (Species s : chapter.species()) if (s.id().equals(id)) return s;
         return null;
     }
+
+    private static final Map<String, Species> SKIN_PAGES = new HashMap<>();
+
+    /** A regional skin's page in general, for where no chapter has it, or null. */
+    static Species skin(String id) { return SKIN_PAGES.get(id); }
 
     private static final Map<Integer, Set<String>> PLANT_BLOCKS = new java.util.concurrent.ConcurrentHashMap<>();
 
@@ -137,6 +143,11 @@ public final class Guide {
             JsonObject regions = book.getAsJsonObject("regions"), skinText = book.getAsJsonObject("skins");
             JsonObject skins = skins();
             creatures = book.getAsJsonObject("creatures");
+            for (Map.Entry<String, JsonElement> e : skins.entrySet()) {
+                JsonObject s = e.getValue().getAsJsonObject();
+                SKIN_PAGES.put(e.getKey(), new Species(e.getKey(), str(s, "name"), str(s, "latin"), str(skinText, e.getKey()), str(s, "entity"), Set.of(), Set.of(), Set.of(), 0));
+            }
+            Locals.load();
             for (Map.Entry<String, JsonElement> e : creatures.entrySet()) {
                 JsonObject s = e.getValue().getAsJsonObject();
                 GENERAL.put(e.getKey(), new Species(e.getKey(), str(s, "name"), str(s, "latin"), str(s, "text"), e.getKey(), Set.of(), Set.of(), Set.of(), 0));
@@ -159,6 +170,7 @@ public final class Guide {
                             s.has("abundance") ? s.get("abundance").getAsDouble() : 0));
                 }
                 overlaySkins(eco, list, skins, skinText);
+                Locals.overlay(eco, list);
                 CHAPTERS.put(eco, new Chapter(eco, str(r, "title"), str(r, "text"), List.copyOf(list)));
             }
         } catch (Exception e) {

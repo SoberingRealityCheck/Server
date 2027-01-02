@@ -71,6 +71,18 @@ public final class HerdSpawns {
         }
     });
 
+    /** Whether an animal of a biome's list lives in this place at all: one river biome runs through many countries. */
+    public interface Lives {
+        boolean in(ServerLevel level, int x, int z, EntityType<?> type);
+    }
+
+    private static Lives lives = (level, x, z, type) -> true;
+
+    /** For elysium_fauna, which knows each region's animals. */
+    public static void only(Lives rule) {
+        lives = rule;
+    }
+
     private HerdSpawns() {}
 
     static void forget() {
@@ -151,7 +163,8 @@ public final class HerdSpawns {
         if (herd != null && herd.trying()) {
             return listed(herds, biome).stream().filter(a -> a.type() == herd.type).findFirst();
         }
-        return random.get().filter(a -> !herds.covers(SeasonalSpawns.idOfType(a.type())));
+        return random.get().filter(a -> !herds.covers(SeasonalSpawns.idOfType(a.type()))
+                && lives.in(level, chunk.getMiddleBlockX(), chunk.getMiddleBlockZ(), a.type()));
     }
 
     /** Called by NaturalSpawnerMixin: the ground is right for a herd's animal, however dark it is under the trees. */
@@ -199,7 +212,7 @@ public final class HerdSpawns {
         double total = 0;
         for (var entry : biome.value().getMobSettings().getMobs(MobCategory.CREATURE).unwrap()) {
             EntityType<?> type = entry.value().type();
-            double weight = herds.covers(SeasonalSpawns.idOfType(type))
+            double weight = herds.covers(SeasonalSpawns.idOfType(type)) && lives.in(level, sighting.x(), sighting.z(), type)
                     ? SeasonalSpawns.weightNow(level, biome, type, entry.weight()) : 0;
             if (weight > 0) {
                 animals.add(entry.value());

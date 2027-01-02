@@ -6,6 +6,7 @@ import com.google.common.collect.Multimap;
 import com.google.common.collect.Table;
 import com.mojang.authlib.GameProfile;
 import dev.elysium.map.CubicWorld;
+import dev.elysium.map.NetherSurvey;
 import folk.sisby.surveyor.PlayerSummary;
 import folk.sisby.surveyor.ServerSummary;
 import folk.sisby.surveyor.Surveyor;
@@ -14,6 +15,7 @@ import folk.sisby.surveyor.SurveyorExploration;
 import folk.sisby.surveyor.WorldSummary;
 import folk.sisby.surveyor.config.NetworkMode;
 import folk.sisby.surveyor.landmark.WorldLandmarks;
+import folk.sisby.surveyor.packet.C2SKnownGuessesPacket;
 import folk.sisby.surveyor.packet.C2SKnownLandmarksPacket;
 import folk.sisby.surveyor.packet.C2SKnownStructuresPacket;
 import folk.sisby.surveyor.packet.C2SKnownTerrainPacket;
@@ -251,6 +253,7 @@ public class SurveyorClient implements ClientModInitializer {
 
 	public static void sendKnownData(ClientPacketListener handler) {
 		Table<ResourceKey<Level>, RegionPos, BitSet> chunks = HashBasedTable.create();
+		Table<ResourceKey<Level>, RegionPos, BitSet> guesses = HashBasedTable.create();
 		Map<ResourceKey<Level>, Multimap<ResourceKey<Structure>, ChunkPos>> starts = new HashMap<>();
 		Map<ResourceKey<Level>, Multimap<UUID, Identifier>> landmarkKeys = new HashMap<>();
 		boolean hasTerrain = false;
@@ -263,6 +266,7 @@ public class SurveyorClient implements ClientModInitializer {
 			WorldTerrain terrain = summary.terrain();
 			if (terrain != null && Surveyor.CONFIG.networking.terrain.atLeast(NetworkMode.SOLO)) {
 				chunks.row(summary.dimension()).putAll(terrain.bitSetWithoutGuesses());
+				guesses.row(summary.dimension()).putAll(terrain.guesses());
 				hasTerrain = true;
 			}
 
@@ -280,6 +284,7 @@ public class SurveyorClient implements ClientModInitializer {
 		}
 
 		if (hasTerrain) {
+			if (ClientPlayNetworking.canSend(C2SKnownGuessesPacket.ID)) new C2SKnownGuessesPacket(guesses).send(manager);
 			new C2SKnownTerrainPacket(chunks).send(manager);
 		}
 
@@ -296,12 +301,12 @@ public class SurveyorClient implements ClientModInitializer {
 		SurveyorClientNetworking.init();
 		ClientCommandRegistrationCallback.EVENT.register(SurveyorClientCommands::registerCommands);
 		ClientChunkEvents.CHUNK_LOAD.register((Load)(world, chunk) -> {
-			if (!Minecraft.getInstance().isLocalServer() && !CubicWorld.is(world)) { // Cubic worlds are recorded by the server
+			if (!Minecraft.getInstance().isLocalServer() && !CubicWorld.is(world) && !NetherSurvey.leftToServer(world)) { // Cubic worlds are recorded by the server
 				LOADING_CHUNKS.put(world.dimension(), chunk);
 			}
 		});
 		ClientChunkEvents.CHUNK_UNLOAD.register((Unload)(world, chunk) -> {
-			if (!Minecraft.getInstance().isLocalServer()) {
+			if (!Minecraft.getInstance().isLocalServer() && !NetherSurvey.leftToServer(world)) {
 				WorldTerrain.onChunkUnload(world, chunk);
 			}
 		});

@@ -1,0 +1,37 @@
+place: Yellowstone              # the volcanic plateau and the ranges around it
+cast: {dust: "#a09676", strength: 0.30, dark: 0.0, saturation: 0.85}   # rhyolite and sinter crust
+stray: It has wandered up onto the hot plateau, and pale mineral dust clings to its coat.
+drawn: Here it lives in the lodgepole pine, the burnt snags and the sagebrush along the rivers.
+animals:
+  common_raven: {weight: 1, text: "It walks the edges of the geyser basins and has learned to pull at straps and flaps to get at food. It waits where wolves are feeding."}
+  clarks_nutcracker: {weight: 1, text: "Under its tongue is a pouch for pine seeds. It finds its buried stores months later, digging down through snow."}
+  mountain_bluebird: {weight: 1, text: "It nests in holes in the grey fire-killed pines and hovers over the sage, then drops on a grasshopper."}
+  great_gray_owl: {weight: 1, text: "Broken-topped trees at the edge of the big meadows hold its nest. It hunts pocket gophers and voles even in broad daylight."}
+  tree_swallow: {weight: 1, text: "It skims the warm water of the thermal runoffs for flies and nests in old woodpecker holes in the dead timber."}
+  barrows_goldeneye: {weight: 1, text: "It winters on rivers that hot springs keep from freezing. The nest is in a tree cavity, and the ducklings jump down to follow their mother."}
+  trumpeter_swan: {weight: 1, text: "A very large white swan with a black bill. Pairs nest on quiet stretches of the Madison and on shallow ponds, and call with a deep brassy note."}
+  american_white_pelican: {weight: 1, text: "Flocks fish the lake and the river below it, herding trout together and scooping them up. They nest on a bare island."}
+  sandhill_crane: {weight: 1, text: "Pairs dance in the wet meadows in spring and rub mud into their feathers, which turns them rusty brown for the nesting season."}
+  bison: {weight: 1, text: "In deep winter it swings its head from side to side to clear snow off the grass, and crowds the warm ground near hot springs."}
+  mule_deer: {weight: 1, text: "Most leave the high plateau before the snow closes it and come back behind the new grass. Their big ears turn separately."}
+  elk: {weight: 1, text: "Great numbers spend summer on the plateau grass. In autumn a bull gathers cows along the Madison and answers every challenger with a high call."}
+  moose: {weight: 1, text: "It keeps to willow thickets by the rivers and to old spruce and fir, where the snow lies shallower under the branches."}
+  black_bear: {weight: 6, text: "It digs for roots and insects along the forest edge and can go up a lodgepole quickly when a grizzly or a wolf comes by."}
+  cinnamon_bear: {weight: 4, text: "Its brown fur often passes for a grizzly's, but it has no hump at the shoulder. It grazes new clover in the meadows in early summer."}
+  rocky_grey_wolf: {weight: 1, text: "Wolves were killed off here and brought back from Canada in the 1990s. Their howls carry across the Lamar valley at dawn."}
+  rocky_black_wolf: {weight: 1, text: "About half the wolves on this plateau are black. The dark ones turn grizzled as they age."}
+  river_otter: {weight: 1, text: "It fishes the big lake and dens in the banks. In winter it bounds and slides across the snow between patches of open water."}
+  little_brown_bat: {weight: 1, text: "Mothers raise their pups in the roofs of empty lodges and hunt insects that rise off the warm streams."}
+  rubber_boa: {weight: 1, text: "It tolerates cold better than most snakes, and lives under rocks and logs near warm ground, feeding on nestling mice."}
+  terrestrial_garter_snake: {weight: 1, text: "It hunts boreal toads and chorus frogs around the ponds and soaks up heat from bare stone by the water."}
+  variable_darner: {weight: 1, text: "A large dark dragonfly with blue spots that cruises the shores of forest lakes late into the evening."}
+  weidemeyers_admiral: {weight: 1, text: "Black with a broad white band. It patrols the willows and aspens along streams, gliding between wingbeats."}
+  seven_spotted_lady_beetle: {weight: 1, text: "Brought from Europe to eat crop aphids, it has spread on its own into the meadow weeds around old roads."}
+  rocky_mountainsnail: {weight: 1, text: "It grazes on limestone slopes in the north of the plateau and shuts itself away in the rubble through dry weather."}
+  forest_disc: {weight: 1, text: "Ribbed like a tiny coiled rope, it feeds on decaying aspen leaves and the fungus on fallen pine bark."}
+  lodgepole_weevil: {weight: 1, text: "It lays its eggs in the top shoot of young lodgepole pines that came up after fire. The tree grows on with a crooked or forked trunk."}
+  yellowstone_cutthroat: {weight: 1, text: "It runs from the big lake into the creeks in early summer to spawn, and grizzlies, otters and ospreys gather to meet it."}
+  arctic_grayling: {weight: 1, text: "Its back fin is tall like a sail and edged with colour. It holds in clear current and rises to small flies."}
+  mountain_whitefish: {weight: 1, text: "Silver fish crowd the riffles of the rivers in late autumn and scatter their eggs over the stones at night."}
+  longnose_dace: {weight: 1, text: "It noses among pebbles in fast creeks, including water warmed by hot springs upstream."}
+  utah_chub: {weight: 1, text: "People let it loose in these waters, and it now crowds the shallows of the big lakes in dense schools."}

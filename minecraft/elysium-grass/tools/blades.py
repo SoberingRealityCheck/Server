@@ -3,6 +3,7 @@
 
 blades_0, 1: green strands. blades_2, 3: dry stalks with seed heads. They fill a whole square, two thirds of it clear.
 tuft_0 to 3: the same kinds, drawn inside a wedge that GrassModel cuts out of the square, so less clear picture is drawn.
+loose_0, 1: a single blade, for strong wind to carry off.
 stems: solid, one blade a column, for the nearest grass (green left, dry right).
 thatch: matted grass seen from above.
 Each one's solid pixels average 214, which GrassModel.GROUND relies on.
@@ -71,6 +72,16 @@ for n, (count, tall, lean, seeds) in enumerate(WEDGES):
             wide = 2 if t < 0.55 or (seeded and t > 0.80 and (y // 2 + i) % 2) else 1
             v[B - 1 - y, x:x + wide] = shades[i] * (0.85 + 0.2 * t); a[B - 1 - y, x:x + wide] = True
     save(f"tuft_{n}", v, a)
+
+# single blades for the wind to carry off
+for n, bow in enumerate((2.2, -1.4)):
+    v = np.zeros((16, 16)); a = np.zeros((16, 16), bool)
+    for y in range(2, 14):
+        t = (y - 2) / 11
+        x = int(round(7.5 + bow * np.sin(np.pi * t) + (t - 0.5) * 3 * (1 - n)))
+        wide = 2 if 0.2 < t < 0.7 else 1
+        v[y, x:x + wide] = 0.8 + 0.25 * t; a[y, x:x + wide] = True
+    save(f"loose_{n}", v, a)
 
 # four pixels a stem, so smaller copies of the texture don't mix them
 rng = np.random.default_rng(45)

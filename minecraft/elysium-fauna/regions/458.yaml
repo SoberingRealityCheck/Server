@@ -1,0 +1,44 @@
+place: Nicoya Woods
+cast: {dust: "#7e6a42", strength: 0.28, dark: 0.05, saturation: 0.93}
+stray: It has wandered into the half green woods, and the tan soil of the old pastures shows on its coat.
+drawn: Here it keeps to the tall woods along the streams, which hold their leaves when the hillsides turn bare.
+animals:
+  central_american_whitetail: {weight: 3, text: "It moves between abandoned cattle pasture and forest strips, feeding on fallen hog plums. Fawns lie hidden in the tall grass gone to seed."}
+  boa_constrictor: {weight: 2, text: "It stretches across old farm tracks at night, warm from the ground, and hunts the rats in ruined barns."}
+  terciopelo: {weight: 1, text: "It keeps to the damp creek bottoms here, coiled near water where frogs gather. It seldom moves far in the dry months."}
+  central_american_rattlesnake: {weight: 1, text: "On the drier slopes a pale diamond pattern breaks up its shape among fallen teak and thorn."}
+  tropical_rat_snake: {weight: 1, text: "It raids oropendola and wren nests, climbing quickly while the parent birds shriek. Small birds mob it the whole way up."}
+  dry_forest_anole: {weight: 2, text: "It perches head down on thin trunks and drops to seize a cricket from the litter."}
+  common_basilisk: {weight: 2, text: "Small young ones patter over the quiet river shallows more easily than the heavy old males."}
+  green_iguana: {weight: 2, text: "Big ones line the limbs over the Tempisque, waiting out the heat and nibbling leaves."}
+  black_spiny_tailed_iguana: {weight: 2, text: "It claims a whole fallen farmhouse, with one large male on the highest beam. Smaller ones keep to the walls below."}
+  central_american_ameiva: {weight: 2, text: "It scratches up beetles along the shady stream bank and basks in single sun flecks."}
+  nine_banded_armadillo: {weight: 2, text: "It digs several burrows along the gully walls and swims across streams by swallowing air to float."}
+  scarlet_macaw: {weight: 1, text: "Pairs fly down to the coast in the dry season, where the almond trees are heavy with seed."}
+  red_lored_parrot: {weight: 1, text: "It squabbles in the mango trees that still fruit around empty houses. The fallen fruit draws deer after them."}
+  yellow_naped_parrot: {weight: 2, text: "Each valley has its own style of call, learned by young birds from their neighbours."}
+  crimson_fronted_parakeet: {weight: 2, text: "Flocks roost in palm crowns and roofless buildings, showing red under the wing as they wheel."}
+  orange_fronted_parakeet: {weight: 1, text: "Green birds with an orange brow chew into ripe fruit along the forest margin. Their droppings scatter fig seeds along the ravines."}
+  long_tailed_manakin: {weight: 1, text: "A rolling whistled call, given by two males as one, rings from the ravine. Females in plain olive come to watch and choose."}
+  great_kiskadee: {weight: 2, text: "It shouts its name from a snag, then plunges for a tadpole or a lizard."}
+  clay_colored_thrush: {weight: 2, text: "Plain brown and bold, it hops across the leaf strewn plazas turning litter. Fruit from the fig trees is its other food."}
+  rufous_naped_wren: {weight: 1, text: "Family parties chatter harshly as they poke into dead leaf clusters and old thatch. A white eyebrow stripe shows as they peer out."}
+  white_tipped_dove: {weight: 1, text: "It flushes with a whistling whir and shows white tail corners before it vanishes. It prefers to walk away from trouble."}
+  ruddy_ground_dove: {weight: 2, text: "The cinnamon male and brown female potter side by side on weedy tracks. They nest low in overgrown hedges."}
+  mottled_owl_dusk_owl: {weight: 1, text: "A pair calls back and forth across the stream on moonlit nights. Each answers the other with a hollow, barking hoot."}
+  barn_owl: {weight: 1, text: "It raises its brood in a collapsed church tower and hunts rats over the old fields."}
+  great_egret: {weight: 1, text: "It walks behind the wandering wild cattle and spears frogs that they stir up. Riverside trees hold its nests in the rains."}
+  snowy_egret: {weight: 1, text: "A crowd of them works the river shallows where fish are packed by falling water."}
+  muscovy_duck: {weight: 1, text: "It flies to tree roosts along the Tempisque as the light goes. Big rainstorms bring it out onto the flooded flats."}
+  american_crocodile: {weight: 2, text: "Many large ones lie along the muddy Tempisque banks, nearly the color of the silt."}
+  spectacled_caiman: {weight: 1, text: "It waits out the dry months in the marsh pools among dead water lilies. Only its nostrils show when the water is thick with weed."}
+  neotropical_otter: {weight: 1, text: "It raises its young in a den under a cut bank with the door near the waterline."}
+  raccoon: {weight: 1, text: "It shares the water holes with everything else late in the dry season and fishes with its paws."}
+  greater_sac_winged_bat: {weight: 1, text: "A male sings and fans scent from sacs in his wings to hold females on a sunny trunk."}
+  tent_making_bat: {weight: 1, text: "It folds fan palm leaves in the stream woods and moves to a new tent when the leaf browns."}
+  rainbow_guapote: {weight: 1, text: "Anything from a crab to a small lizard that falls in may be taken by this big hunter."}
+  convict_cichlid: {weight: 2, text: "Pairs hold tiny territories in the warm pools left along shrinking creeks. Their black stripes darken when they quarrel."}
+  banded_tetra: {weight: 3, text: "It crowds into the last deep runs of the dry season, then spreads again with the rains."}
+  tropical_gar: {weight: 1, text: "Its hard diamond scales shrug off the teeth of most other hunters in the river."}
+  machaca_chub: {weight: 1, text: "Seeds of riverside trees are crushed in its strong teeth. Plenty of seeds pass through whole and sprout downstream."}
+  maya_apple_snail: {weight: 1, text: "Birds with hooked bills pick it from the marsh and leave piles of empty shells."}

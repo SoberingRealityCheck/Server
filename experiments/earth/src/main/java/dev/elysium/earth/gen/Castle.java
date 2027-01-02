@@ -265,6 +265,101 @@ final class Castle extends Ruin {
         return noise.even(px - pz, y * 0.5, 14, 426) < 0.4 * gloom ? GLASS : PANE;
     }
 
+    // What lies buried ---------------------------------------------------------------------------
+
+    private static final int SHAFT = 11, LINE = 7;
+    /** The old well: its middle and the height of its mouth; null where the ward has no room for one. */
+    private volatile int[] well;
+
+    /**
+     * A rubbish pit under the wall behind the great tower, a well that was choked, the floor of the roofless hall, the rubble of
+     * the breach, graves in the crypt. Those who held it to the end left other things than those who packed and went.
+     */
+    @Override protected List<Buried> buried() {
+        RandomSource r = RandomSource.create(seed ^ 0x46494E44L);
+        List<Buried> all = new java.util.ArrayList<>();
+        String from = "castle/" + fate() + "/";
+        // Thrown over the wall on the side away from the gate, where the hill is not too steep for it to have stayed.
+        double[] pit = null;
+        double gentlest = 1e9;
+        for (int tries = 0; tries < 60; tries++) {
+            double a = out + Math.PI + (r.nextDouble() - 0.5) * 3.4, d = 30;
+            while (d < WIDE - 24 && edge(x + d * Math.cos(a), z + d * Math.sin(a)) > -9) d++;
+            double px = x + d * Math.cos(a), pz = z + d * Math.sin(a), low = 1e9, high = -1e9;
+            if (rubble(px, pz) > 0 || blocks().get((int) Math.floor(px), dug((int) Math.floor(px), (int) Math.floor(pz)) + 1, (int) Math.floor(pz)) != null) continue;
+            for (int k = 0; k < 9; k++) { int h = dug((int) px + 3 * (k % 3 - 1), (int) pz + 3 * (k / 3 - 1)); low = Math.min(low, h); high = Math.max(high, h); }
+            if (high - low < gentlest) { gentlest = high - low; pit = new double[]{px, pz}; }
+        }
+        if (pit != null) scatter(all, r, pit[0], pit[1], 3.5, 2 + r.nextInt(2), from + "pit");
+        well = sunk(r);
+        if (well != null) {
+            // Deeper is older: what choked it, what fell in while it was drawn from, and what lay there before the castle.
+            int[] w = well;
+            all.add(new Buried(w[0], w[1] - 3, w[2] + 1, from + "well"));
+            all.add(new Buried(w[0] + 1, w[1] - 5, w[2], "castle/drawn"));
+            all.add(new Buried(w[0], w[1] - SHAFT + 1, w[2], "old_world"));
+        }
+        if (hall != null) for (int k = 0; k < 2; k++) {
+            int u = (k == 0 ? -1 : 1) * (3 + r.nextInt(hall[2] - 6)), v = r.nextInt(2 * hall[3] - 5) - hall[3] + 3;
+            all.add(new Buried(hall[4] == 1 ? hall[0] + u : hall[0] + v, hall[5], hall[4] == 1 ? hall[1] + v : hall[1] + u, from + "hall"));
+        }
+        if (breached >= 0) {
+            double[] p = corners[breached], q = corners[(breached + 1) % corners.length];
+            double bx = p[0] + breach * (q[0] - p[0]), bz = p[1] + breach * (q[1] - p[1]), d = Math.hypot(bx - x, bz - z);
+            // Outside lie those who came, inside those who stood there.
+            scatter(all, r, bx + 7 * (bx - x) / d, bz + 7 * (bz - z) / d, 3, 1, "battlefield/ditch");
+            scatter(all, r, bx - 5 * (bx - x) / d, bz - 5 * (bz - z) / d, 3, 1, "battlefield/bank");
+        }
+        double a = r.nextDouble() * 2 * Math.PI, far = Math.min(keep - 7.5, 6.5);
+        for (int k = 0; k < 2; k++, a += 1.8 + r.nextDouble())
+            all.add(new Buried((int) Math.floor(keepX + far * Math.cos(a)), base - 15, (int) Math.floor(keepZ + far * Math.sin(a)), from + "crypt"));
+        return all;
+    }
+
+    private void scatter(List<Buried> all, RandomSource r, double px, double pz, double reach, int count, String table) {
+        for (int k = 0, tries = 0; k < count && tries < 40; tries++) {
+            Buried b = find(px + (2 * r.nextDouble() - 1) * reach, pz + (2 * r.nextDouble() - 1) * reach, table);
+            boolean clear = true;
+            for (int up = 0; up < 4; up++) clear &= blocks().get(b.x(), b.y() + up, b.z()) == null;
+            if (clear && all.stream().noneMatch(o -> Math.abs(o.x() - b.x()) + Math.abs(o.z() - b.z()) < 3)) { all.add(b); k++; }
+        }
+    }
+
+    /** A place in the ward for the well, level and with nothing on it. */
+    private int[] sunk(RandomSource r) {
+        for (int tries = 0; tries < 80; tries++) {
+            int px = x + r.nextInt(121) - 60, pz = z + r.nextInt(121) - 60;
+            if (edge(px, pz) < 10 || toKeep(px, pz) < keep + 14 || inHall(px, pz, 6) || lane(px, pz) < 7 || rubble(px, pz) > 0) continue;
+            int y = dug(px, pz);
+            boolean fits = true;
+            for (int k = 0; k < 49 && fits; k++) { int qx = px + k % 7 - 3, qz = pz + k / 7 - 3; fits = Math.abs(dug(qx, qz) - y) <= 1 && blocks().get(qx, dug(qx, qz) + 1, qz) == null && blocks().get(qx, dug(qx, qz) + 2, qz) == null; }
+            if (fits) return new int[]{px, y, pz};
+        }
+        return null;
+    }
+
+    /** The well: a round lining with what is left of its kerb, choked with earth almost to the top. Under a thin black line the lining is of the old world. */
+    @Override protected Masonry fill() {
+        int[] w = well;
+        if (w == null) return null;
+        Masonry shaft = new Masonry(base);
+        for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) {
+            double d = Math.hypot(dx, dz);
+            if (d > 3.2) continue;
+            int px = w[0] + dx, pz = w[2] + dz, mouth = dug(px, pz);
+            // Round a shaft of one level the kerb is broken here and there.
+            if (d > 1.9 && noise.even(px, pz, 3, 813) < 0.7) shaft.put(px, mouth + 1, pz, trim(px, mouth + 1, pz));
+            for (int y = w[1] - SHAFT; y <= mouth; y++) {
+                int deep = w[1] - y;
+                double q = noise.hash(px * 13L + y, pz, 812);
+                BlockState lining = deep == LINE ? q < 0.2 ? GILT : Blocks.BLACKSTONE.defaultBlockState() : deep > LINE ? named(q < 0.6 ? "light_gray_concrete" : q < 0.85 ? "smooth_stone" : "andesite") : y == mouth ? trim(px, y, pz) : wall(px, y, pz, 9);
+                if (y == mouth && d <= 1.9) shaft.put(px, y, pz, AIR);
+                else shaft.put(px, y, pz, d > 1.9 || deep == SHAFT ? lining : deep == LINE ? Blocks.BLACKSTONE.defaultBlockState() : q < 0.55 ? SOOT : q < 0.8 ? GRAVEL : stone.rubble());
+            }
+        }
+        return shaft.sorted();
+    }
+
     // Building -----------------------------------------------------------------------------------
 
     @Override protected Masonry build() {
@@ -636,7 +731,7 @@ final class Castle extends Ruin {
         }
         BlockState cold = Blocks.CAMPFIRE.defaultBlockState().setValue(net.minecraft.world.level.block.CampfireBlock.LIT, false);
         for (int side = -1; side <= 1; side += 2) pile.put((int) Math.floor(keepX - s * side * hollow * 0.55), base + 1, (int) Math.floor(keepZ + c * side * hollow * 0.55), cold);
-        chest(pile, r, (int) Math.floor(keepX), base - deep + 1, (int) Math.floor(keepZ), "hoard");
+        chest(pile, r, (int) Math.floor(keepX), base - deep + 1, (int) Math.floor(keepZ), hoard(gloom > 0.5));
         chest(pile, r, (int) Math.floor(keepX + 3), base + floors[2] + 1, (int) Math.floor(keepZ), "store");
         // The dead keep the halls where it is dark; a castle that only faded has them in the crypt alone.
         if (gloom > 0.3) dead(pile, r, (int) Math.floor(keepX), base + 1, (int) Math.floor(keepZ), "zombie");

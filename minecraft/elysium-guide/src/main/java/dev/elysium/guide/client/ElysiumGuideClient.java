@@ -30,7 +30,7 @@ public final class ElysiumGuideClient implements ClientModInitializer {
     /** Takes a picture through the spyglass. Not a mouse button: a trackpad cannot press both at once. */
     static final KeyMapping PHOTO = new KeyMapping("key.elysium_guide.photo", InputConstants.Type.KEYSYM, InputConstants.KEY_RETURN,
             KeyMapping.Category.register(ElysiumGuide.id("guide")));
-    private static final int SHOW_DONE = 60, REGION_WAIT = 100;
+    private static final int SHOW_DONE = 60;
 
     private static Net.Focus focus = Net.Focus.NONE;
     private static String doneName = "";
@@ -44,13 +44,14 @@ public final class ElysiumGuideClient implements ClientModInitializer {
     private static double shootHalf;          // tangent of half the angle the photograph takes in
     private static String shootKey;
     private static boolean ringed;           // the picture is what the ring shows, not framed for the player
-    private static final float SCOPE = 0.1f;  // the spyglass's own narrowing of the view
     private static final int FLASH = 6;
     private static int flash;
 
-    private static int here, waited;
-    private static boolean hidden;
+    private static int here;
     private static long mark;
+
+    /** The ecoregion the player stands in, 0 for none. */
+    static int here() { return here; }
 
     static Progress progress() {
         var player = Minecraft.getInstance().player;
@@ -60,6 +61,7 @@ public final class ElysiumGuideClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         KeyMappingHelper.registerKeyMapping(PHOTO);
+        Scope.init();
         GuidebookItem.open = () -> {
             if (ClientPlayNetworking.canSend(Net.Read.TYPE)) ClientPlayNetworking.send(new Net.Read());
             Minecraft.getInstance().setScreenAndShow(new GuideScreen());
@@ -82,16 +84,17 @@ public final class ElysiumGuideClient implements ClientModInitializer {
             doneFor = SHOW_DONE;
             ctx.player().playSound(SoundEvents.SPYGLASS_STOP_USING, 1, 1.6f);
         });
-        ClientPlayNetworking.registerGlobalReceiver(Net.Here.TYPE, (p, ctx) -> { here = p.eco(); waited = 0; });
+        ClientPlayNetworking.registerGlobalReceiver(Net.Here.TYPE, (p, ctx) -> { here = p.eco(); });
         ClientPlayNetworking.registerGlobalReceiver(Net.Welcome.TYPE, (p, ctx) -> Titles.arrived(p.place()));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             release(); here = 0; Titles.forget(); WorkshopSpread.forget();
-            if (hidden) { client.gui.hud.toggle(); hidden = false; } doneFor = 0;
+            doneFor = 0;
             focus = Net.Focus.NONE;
         });
         ClientTickEvents.START_CLIENT_TICK.register(ElysiumGuideClient::snap);
         ClientTickEvents.END_CLIENT_TICK.register(ElysiumGuideClient::tick);
         ClientTickEvents.END_CLIENT_TICK.register(Critters::tick);
+        ClientTickEvents.END_CLIENT_TICK.register(Scope::tick);
         HudElementRegistry.addLast(ElysiumGuide.id("record"), (g, delta) -> hud(g, delta.getGameTimeDeltaPartialTick(false)));
     }
 
@@ -105,15 +108,15 @@ public final class ElysiumGuideClient implements ClientModInitializer {
         while (PHOTO.consumeClick()) pressed = true;              // emptied at all times, or an old press would go off when the glass is raised
         if (mc.player == null || mc.gui.screen() != null || !mc.player.isScoping()) return;
         if (PHOTO.same(mc.options.keyAttack)) mc.options.keyAttack.setDown(false);
-        if (!pressed || shoot >= 0 || hidden || focus.species().isEmpty() || progress() == null) return;
+        if (!pressed || shoot >= 0 || focus.species().isEmpty() || progress() == null) return;
         shootKey = focus.species();
         shootEntity = focus.entity();
         shootPoint = focus.point();
         float distance = (float) mc.player.getEyePosition().distanceTo(where(shootKey, shootEntity, shootPoint, 1)), extent = focus.size() * 3.6f + 0.5f;
-        double ring = Math.tan(Math.toRadians(mc.options.fov().get()) * SCOPE / 2) * CROP;
+        double ring = Math.tan(Math.toRadians(mc.options.fov().get()) * Scope.zoom() / 2) * CROP;
         ringed = focus.entity() != -1 && extent / 2 / Math.max(1, distance) < ring;     // too near to fit: widen the view instead
         if (ringed) {
-            Shutter.zoom = SCOPE;                                 // the spyglass's own, held should the player lower it now
+            Shutter.zoom = Scope.zoom();                          // the spyglass's own, held should the player lower it now
             if (!mc.gui.hud.isHidden()) { mc.gui.hud.toggle(); Shutter.hid = true; }
             shoot = 1;
         } else {
@@ -187,39 +190,13 @@ public final class ElysiumGuideClient implements ClientModInitializer {
             photograph(progress);
             release();
         }
-
-        if (shoot < 0) regionPhoto(mc, progress);
-    }
-
-    /** Once in a new region, wait for a quiet moment in daylight under open sky, then photograph the view. */
-    private static void regionPhoto(Minecraft mc, Progress progress) {
-        if (hidden) {                                             // the HUD is off for this shot
-            if (Shutter.frames >= mark + FRAMES) {
-                Photos.take(progress.id(), "region_" + here, 0.9, 0, 0.48, 288, 144);
-                hidden = false;
-                mc.gui.hud.toggle();
-            }
-            return;
-        }
-        if (here == 0 || !progress.regions().contains(here) || Photos.get(progress.id(), "region_" + here) != null) return;
-        var player = mc.player;
-        boolean good = mc.gui.screen() == null && !player.isScoping() && !player.isUnderWater()
-                && player.level().getSkyDarken() < 4 && player.level().canSeeSky(player.blockPosition())
-                && Math.abs(player.getXRot()) < 25 && !mc.gui.hud.isHidden();
-        waited = good ? waited + 1 : 0;
-        if (waited >= REGION_WAIT) {
-            waited = 0;
-            mc.gui.hud.toggle();
-            hidden = true;
-            mark = Shutter.frames;
-        }
     }
 
     private static void hud(GuiGraphicsExtractor g, float partial) {
         var mc = Minecraft.getInstance();
         if (mc.player == null || (shoot >= 0)) return;           // keep our own text out of the photograph
         if (flash > 0) g.fill(0, 0, g.guiWidth(), g.guiHeight(), flash * 20 << 24 | 0xffffff);
-        int cx = g.guiWidth() / 2, y = g.guiHeight() - 34;
+        int cx = g.guiWidth() / 2, y = g.guiHeight() - 62;      // clear of the hearts and the hotbar, where the game puts such words
         boolean scoping = mc.player.isScoping(), done = focus.ticks() >= focus.need();
         if (scoping && !focus.species().isEmpty()) marker(g, partial, done ? 0xffffe29a : 0xd0ffffff);
         if (doneFor > 0 && !doneName.isEmpty()) {

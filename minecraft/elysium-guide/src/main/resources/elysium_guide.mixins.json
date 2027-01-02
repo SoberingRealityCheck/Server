@@ -6,11 +6,16 @@
     "ObservedMixin"
   ],
   "client": [
+    "CloserMixin",
+    "ControlsMixin",
     "FovMixin",
     "FrameMixin",
+    "RimMixin",
+    "ScopeMouseMixin",
     "TitlePlaceMixin",
     "TitleTextMixin",
-    "TitleTimingMixin"
+    "TitleTimingMixin",
+    "UseKeyMixin"
   ],
   "injectors": {
     "defaultRequire": 1

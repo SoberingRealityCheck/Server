@@ -1,0 +1,30 @@
+place: Tehuacan Valley
+cast: {dust: "#b8ab92", strength: 0.35, dark: -0.1, saturation: 0.8}   # pale limestone and gypsum dust
+stray: "It has dropped into the cactus valley, and chalky gypsum dust has bleached its coat."
+drawn: "Here it lives among the crowded columns of cactus and the thorn scrub in the river canyons."
+animals:
+  turkey_vulture: {weight: 3, text: "It soars over the valley on rising warm air, looking for carrion between the ranks of tall cactus."}
+  black_vulture: {weight: 2, text: "It gathers at dawn on the tops of the giant cacti with wings hung open."}
+  military_macaw: {weight: 1, text: "Green with red foreheads, they nest in the canyon walls and crack the seeds of the valley's trees."}
+  eastern_cottontail: {weight: 1, text: "It shelters under fallen cactus columns and feeds on green shoots along the stream beds."}
+  sacks_whiptail: {weight: 2, text: "Spotted and striped, it sifts the chalky soil between cactus trunks at midmorning on the valley floor."}
+  horrible_spiny_lizard: {weight: 3, text: "A rough-scaled lizard that basks on rocks and darts for cover into old cactus skeletons."}
+  mexican_black_tailed_rattlesnake: {weight: 1, text: "It hunts pocket mice on the limestone hills and rests by day under ledges above the cactus flats."}
+  mexican_pine_snake: {weight: 1, text: "Yellow with dark saddles, it climbs the thorn shrubs for eggs and hisses like a kettle."}
+  white_winged_dove: {weight: 1, text: "It feeds on the red fruit of the columnar cacti and spreads the seed under thorn trees."}
+  ferruginous_pygmy_owl: {weight: 1, text: "It calls in daytime from a cactus arm, flicking its tail while finches mob it."}
+  bridled_sparrow: {weight: 1, text: "A black chin and white mustache mark this sparrow, which sings from the dry brush of southern Mexico."}
+  boucards_wren: {weight: 1, text: "Spotted and loud, family parties build ball nests in the branched cacti and fill the valley with harsh chatter."}
+  ocellated_thrasher: {weight: 1, text: "Round black spots cover its breast. It sings a rich song from the scrub on the upper slopes."}
+  vermilion_flycatcher: {weight: 1, text: "It sallies from a dead twig over the irrigation channels cut long ago to water the valley floor."}
+  white_throated_swift: {weight: 1, text: "Fast black and white birds weave along the gorge walls and roost in crevices above the cactus forest."}
+  raccoon: {weight: 1, text: "It eats fallen pitayas in the night and drinks at the salty springs at the bottom of the valley."}
+  lesser_long_nosed_bat: {weight: 3, text: "It feeds at the cactus flowers after dark and is the reason so many of the columns set fruit."}
+  mexican_long_tongued_bat: {weight: 1, text: "Smaller numbers work the agave stalks and garambullo flowers on the slopes of the dry valley."}
+  pallid_bat: {weight: 1, text: "It listens for centipedes on the bare gypsum and lifts them off the ground in the light of the moon."}
+  wandering_glider: {weight: 1, text: "It hangs over the canyon pools for hours without settling on the warm air between the limestone walls."}
+  neon_skimmer: {weight: 1, text: "A blazing red male perches on a reed at a spring seep, in the only green for a long way."}
+  rabdotus_snail: {weight: 1, text: "Dozens of pale shells stick to the ribs of dead cacti until the rains soften the gypsum ground."}
+  banded_tetra: {weight: 1, text: "It crowds the narrow river that threads the valley floor, flashing silver in brown water."}
+  porthole_livebearer: {weight: 1, text: "It endures the warm shallow backwaters left when the river drops in the dry season, giving birth among the algae."}
+  chulin_catfish: {weight: 1, text: "Dark and whiskered, it hides in the undercut banks of the Salado and feeds at night."}

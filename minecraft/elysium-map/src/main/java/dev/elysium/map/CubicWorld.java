@@ -3,9 +3,12 @@ package dev.elysium.map;
 import io.github.pirut.chunks3.CubeWorld;
 import io.github.pirut.chunks3.Cubic;
 import io.github.pirut.chunks3.CubicLevel;
+import io.github.pirut.chunks3.ServerCubeWorld;
+import io.github.pirut.chunks3.net.Throttle;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
@@ -27,6 +30,11 @@ public final class CubicWorld {
 
 	public static boolean is(@Nullable Level level) {
 		return level != null && is(level.dimension());
+	}
+
+	/** Whether a player's connection or the land around them has more to send, which the map lets go first. */
+	public static boolean landFirst(ServerPlayer player) {
+		return INSTALLED && (Throttle.allowance(player) <= 0 || CubicLevel.of(player.level()) instanceof ServerCubeWorld cubes && cubes.landWaiting());
 	}
 
 	/** Whether a block of a cubic world can be read. */

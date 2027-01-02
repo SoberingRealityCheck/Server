@@ -35,13 +35,14 @@ final class AtlasTerrain {
 		FLUID = fluid;
 	}
 
-	private static final MethodHandle NETHER_GET, NETHER_GROUND;
+	private static final MethodHandle NETHER_ACTIVE, NETHER_GET, NETHER_GROUND;
 
 	static {
-		MethodHandle get = null, ground = null;
+		MethodHandle active = null, get = null, ground = null;
 		try {
 			MethodHandles.Lookup lookup = MethodHandles.publicLookup();
 			Class<?> nether = Class.forName("dev.elysium.atlas.nether.NetherMap");
+			active = lookup.unreflect(nether.getMethod("active"));
 			get = lookup.unreflect(nether.getMethod("get"));
 			ground = lookup.unreflect(nether.getMethod("ground", int.class, int.class));
 		} catch (ClassNotFoundException e) {
@@ -49,18 +50,19 @@ final class AtlasTerrain {
 		} catch (ReflectiveOperationException e) {
 			Surveyor.LOGGER.warn("[Elysium Map] elysium_atlas's Nether map has changed; the Nether is mapped from its blocks", e);
 		}
-		NETHER_GET = ground == null ? null : get;
+		NETHER_ACTIVE = ground == null ? null : active;
+		NETHER_GET = get;
 		NETHER_GROUND = ground;
 	}
 
 	private AtlasTerrain() {
 	}
 
-	/** Whether this world is generated from the atlas and the atlas has a Nether map. */
+	/** Whether this world's Nether mirrors its overworld: the atlas's, or that of a world one block to the metre. */
 	static boolean netherActive() {
-		if (NETHER_GET == null || ACTIVE == null) return false;
+		if (NETHER_ACTIVE == null) return false;
 		try {
-			return (boolean) ACTIVE.invoke();
+			return (boolean) NETHER_ACTIVE.invoke();
 		} catch (Throwable e) {
 			throw new IllegalStateException("Reading the atlas failed", e);
 		}

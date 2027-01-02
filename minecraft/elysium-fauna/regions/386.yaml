@@ -1,0 +1,44 @@
+place: Aspen Parkland
+cast: {dust: "#8a9072", strength: 0.25, dark: 0.04, saturation: 0.88}   # pale aspen bark and poplar leaf litter
+stray: It has wandered into the parkland and taken on the grey green of the aspen groves.
+drawn: Here it moves from one aspen grove to the next and drinks at the little ponds in the hollows between.
+animals:
+  red_fox: {weight: 1, text: "It circles each aspen bluff in winter, listening for mice under the drifts that pile up at the edge of the trees."}
+  wood_frog: {weight: 1, text: "It can freeze stiff under the leaf litter of a grove, then thaw in spring and clack like a duck in the ponds."}
+  boreal_chorus_frog: {weight: 1, text: "Three dark stripes run down its back. Even a hollow full of snowmelt is enough for a loud chorus."}
+  northern_whitetail: {weight: 7, text: "It slips from grove to grove across the grass and browses red osier dogwood around the ponds."}
+  mule_deer: {weight: 3, text: "It favours the broken slopes of river valleys, where it bounces off on stiff legs among the saskatoon bushes."}
+  elk: {weight: 1, text: "Herds shelter in the larger groves, and aspen trunks here carry black scars where they have stripped bark in winter."}
+  western_moose: {weight: 1, text: "It stands belly deep in a parkland pond to eat water plants and lies up among the aspens to keep cool."}
+  black_bear: {weight: 9, text: "It climbs aspens in spring to eat the new catkins and leaves, before any berries are ready."}
+  cinnamon_bear: {weight: 1, text: "A brown coated one among the black bears, it rakes through chokecherry thickets and breaks the branches down to reach fruit."}
+  snowshoe_hare: {weight: 8, text: "Its numbers rise and crash over the years, and the groves show it in gnawed young aspen and fat lynx."}
+  eastern_cottontail: {weight: 2, text: "A newcomer from the south, it keeps to tumbled farm buildings and brush where the winter is gentlest."}
+  mallard_duck: {weight: 1, text: "Almost every pond in the hollows has a pair in May, each defending its own patch of water."}
+  clay_colored_sparrow: {weight: 1, text: "Its pale striped face peeps from wolf willow scrub, where it hides a nest of fine grass low down."}
+  tree_swallow: {weight: 1, text: "It takes old woodpecker holes in dead aspens beside ponds and lines the nest with white duck feathers."}
+  mourning_dove: {weight: 1, text: "Only a summer bird this far north, it feeds on weed seeds in the open ground between the groves."}
+  great_horned_owl: {weight: 1, text: "Pairs call back and forth between groves in late winter and hunt hares along the edge of the trees."}
+  long_eared_owl: {weight: 1, text: "Tall and thin against a trunk, it hides by day in a willow thicket and borrows a magpie nest."}
+  common_raven: {weight: 1, text: "Coming down from the northern forest for winter, it follows wolves and coyotes to whatever they leave behind."}
+  american_crow: {weight: 1, text: "It builds in the aspen bluffs, and its old stick nests are used later by owls and falcons."}
+  lesser_scaup: {weight: 2, text: "It dives for tiny shrimp in the deeper sloughs and is one of the later ducks to start nesting."}
+  redhead: {weight: 1, text: "The female often slips her eggs into the nests of other ducks in the bulrushes and leaves them there."}
+  american_wigeon: {weight: 1, text: "The drake whistles three soft notes. It grazes on shore grass like a little goose."}
+  river_otter: {weight: 1, text: "It crosses from pond to pond over the snow in bounds and long slides, following the creek hollows."}
+  raccoon: {weight: 1, text: "It has pushed north into the parkland, fishing the ponds and wintering under the floors of collapsed barns."}
+  hoary_bat: {weight: 2, text: "A large frosted bat that roosts alone in the leaves of poplars and leaves for the south before autumn ends."}
+  little_brown_bat: {weight: 3, text: "Females crowd into hollow trees and old roofs in summer and skim the ponds for mosquitoes."}
+  cherry_faced_meadowhawk: {weight: 1, text: "The red male perches on dry grass around shrinking ponds in August, and pairs drop eggs where water will return."}
+  canadian_tiger_swallowtail: {weight: 1, text: "Yellow with black bars, it gathers on damp mud in June, and its caterpillars eat aspen leaves."}
+  mourning_cloak_wilderwild: {weight: 1, text: "It sleeps through winter behind loose bark and flies on the first warm days, to drink sap from broken branches."}
+  winter_firefly_firefly: {weight: 1, text: "A dark beetle that gives no light as an adult, seen on sunny tree trunks in early spring."}
+  forest_disc: {weight: 1, text: "It rasps at fungus on rotting aspen logs, its ribbed coil hardly wider than a lentil."}
+  plains_garter_snake: {weight: 1, text: "It suns on old gopher mounds and swallows young frogs at the margins of the ponds."}
+  smooth_green_snake: {weight: 1, text: "It lives in the grassy openings between groves and turns blue after death as the yellow fades."}
+  northern_pike: {weight: 1, text: "It lurks in the weeds of the larger lakes and creeks and seizes fish, frogs and ducklings sideways."}
+  walleye: {weight: 1, text: "In spring it crowds up the rivers at night to spawn on the stones below old weirs and rapids."}
+  yellow_perch: {weight: 1, text: "Dark bars down golden sides hide it among pondweed in lakes deep enough not to freeze out."}
+  white_sucker: {weight: 1, text: "Its mouth opens downward to vacuum the bottom, and pike take many of the young."}
+  lake_chub: {weight: 1, text: "A small slender fish with a tiny barbel at the mouth, running up cold creeks from the lakes in spring."}
+  fathead_minnow: {weight: 1, text: "It is one of the few fish that can last the winter in a shallow parkland slough."}

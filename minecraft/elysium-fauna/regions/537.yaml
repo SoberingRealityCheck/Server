@@ -1,0 +1,20 @@
+place: Coral Cap Scrub
+cast: {dust: "#c0b194", strength: 0.29, dark: -0.08, saturation: 0.9}
+stray: "It has wandered inland over sharp coral rock and found little water and less shade."
+drawn: "Here it lives in dry scrub on old coral caps and weathered lava, within sound of the surf."
+animals:
+  feral_goat: {weight: 3, text: "Loose herds browse the logwood bare and bed down in the shells of stone windmills."}
+  red_footed_tortoise: {weight: 1, text: "Carried over by people long ago, it grazes flowers and fallen fruit in the gullies and hides from the heat under leaves."}
+  barbados_anole: {weight: 2, text: "Green with a pale mottled head on Barbados, it clings to mahogany and coral walls."}
+  lesser_antillean_iguana: {weight: 1, text: "It eats leaves and blossoms on the sea cliffs and lays its eggs in warm sand above the beach."}
+  carib_grackle: {weight: 2, text: "A yellow eyed black bird with a keeled tail that struts in noisy gangs and mobs the goats for ticks."}
+  bananaquit: {weight: 2, text: "It pokes into the acacia blossom and squeaks like a wet finger rubbed on glass."}
+  lesser_antillean_bullfinch: {weight: 1, text: "It snaps hard seeds in the thorn and builds a domed nest among the cactus arms."}
+  zenaida_dove: {weight: 2, text: "Its low cooing comes from the manchineel and seagrape that line the beaches along the shore."}
+  common_ground_dove: {weight: 1, text: "It trots over the loose coral gravel of old cart tracks that are now going to grass."}
+  antillean_crested_hummingbird: {weight: 1, text: "Even the steady trade wind hardly moves it off the sea lavender flowers where it feeds."}
+  white_tailed_tropicbird: {weight: 1, text: "Its long white tail streamers wave past the sea cliffs where it nests in rocky holes."}
+  brown_noddy: {weight: 1, text: "Dark with a white cap, it picks small fish from the surface and roosts on offshore rocks."}
+  johnstones_whistling_frog: {weight: 1, text: "Even in this dry country it finds damp cracks in the coral and whistles from them at night."}
+  green_heron: {weight: 1, text: "It stalks the muddy margins of the few brackish ponds that lie behind the dunes."}
+  seaside_dragonlet: {weight: 1, text: "It rises from the salt pond when walked past and settles again on the same dead twig."}

@@ -1,0 +1,31 @@
+place: Ungava
+cast: {dust: "#a4a68f", strength: 0.30, dark: -0.08, saturation: 0.80}   # pale reindeer lichen between open spruce
+stray: It has drifted far north into the lichen woods, and pale crumbs cling all over its coat.
+drawn: Here it keeps to the thin spruce in the river valleys, out of the wind of the open plateau.
+animals:
+  gray_wolf: {weight: 1, text: "It waits by the narrows of long lakes, where caribou must swim, and ranges as far as the herds do."}
+  black_bear: {weight: 1, text: "Out on the open tundra edge it feeds on crowberry and dens beneath the roots in sandy banks."}
+  eastern_moose: {weight: 1, text: "It stays in the sheltered valleys where willow and birch grow tall enough to stand above the snow."}
+  woodland_caribou: {weight: 1, text: "Great migrating herds once cut paths into this lichen that still show. It paws craters in the snow to feed."}
+  snowshoe_hare: {weight: 1, text: "It gnaws dwarf birch tips that stick out of the drifts and sits tight under a spruce skirt by day."}
+  red_fox: {weight: 1, text: "It trails wolves across the frozen plateau and cleans what they leave on the lake ice."}
+  river_otter: {weight: 1, text: "Rapids that never freeze between the long lakes give it a place to fish all through the Ungava winter."}
+  canada_jay: {weight: 1, text: "Open lichen woods give little in winter, so it lives on food hidden through autumn in hundreds of places."}
+  common_redpoll: {weight: 1, text: "Small flocks with red caps strip seeds from birch catkins and burrow into snow to sleep warm."}
+  american_tree_sparrow: {weight: 1, text: "It sings clear notes from willow scrub at treeline and nests on a tussock beneath it."}
+  gray_cheeked_thrush: {weight: 1, text: "Its thin falling song comes at dusk from knee high spruce where the forest gives out."}
+  short_eared_owl: {weight: 1, text: "It flaps like a big moth over open fens by day when voles are many."}
+  bank_swallow: {weight: 1, text: "It digs burrows in the sandy cut banks of glacial outwash and feeds in swarms over the river."}
+  red_breasted_merganser: {weight: 1, text: "Shaggy crested, it chases small fish in the long lakes and nests under low spruce on islands."}
+  surf_scoter: {weight: 1, text: "Black with a bright patched bill, the drake dives for insects and snails on lichen country lakes."}
+  herring_gull: {weight: 1, text: "It nests on bare rock islets in the big reservoirs and rides the wind along the ruined dams."}
+  zigzag_darner: {weight: 1, text: "It rests flat on sun warmed boulders between short flights over the peat pools of the open plateau."}
+  canadian_tiger_swallowtail: {weight: 1, text: "It flies along sheltered river banks in early summer, laying on birch and willow leaves."}
+  ambersnail: {weight: 1, text: "It clings under wet moss at the margins of peat pools and is slow to show itself."}
+  brook_trout: {weight: 1, text: "Big heavy ones hold below the rapids of Ungava rivers and rise to mayflies in the long evenings."}
+  lake_trout: {weight: 1, text: "Because these shallow northern lakes stay cold, it can feed near the surface or along rocky shores all summer."}
+  atlantic_salmon: {weight: 1, text: "Some here never go to sea and live out their lives between the big lake and its feeder streams."}
+  northern_pike: {weight: 1, text: "It grows slowly in the weedy bays of the plateau lakes and may be very old when it grows large."}
+  lake_whitefish: {weight: 1, text: "Silver schools sift the mud of deep bays and move to rocky shoals to spawn as ice forms."}
+  burbot: {weight: 1, text: "A mottled cod of fresh water with one chin whisker, most active under the ice."}
+  longnose_sucker: {weight: 1, text: "It crowds into stony inflows right after the ice breaks up, with otters following close behind it."}

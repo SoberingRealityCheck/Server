@@ -53,6 +53,8 @@ final class Masonry {
         net.minecraft.nbt.ListTag at = new net.minecraft.nbt.ListTag();
         for (double d : new double[]{x + 0.5, y, z + 0.5}) at.add(net.minecraft.nbt.DoubleTag.valueOf(d));
         being.put("Pos", at);
+        // Whoever rides it is added to the world at a place of its own.
+        for (net.minecraft.nbt.Tag rider : being.getListOrEmpty("Passengers")) if (rider instanceof CompoundTag one) one.put("Pos", at.copy());
         beings.computeIfAbsent(BlockPos.asLong(x >> 4, y >> 4, z >> 4), k -> new ArrayList<>()).add(being);
     }
 
@@ -122,8 +124,11 @@ final class Masonry {
         for (GateHall.Block b : cubes.getOrDefault(cube, List.of())) section.setBlockState(b.x() & 15, b.y() & 15, b.z() & 15, b.state(), false);
     }
 
-    void far(int level, int x0, int y0, int z0, int height, Built.Voxels out) {
-        int v = 1 << level, need = Math.max(1, v * v * v / 24), wide = 16 << level;
+    void far(int level, int x0, int y0, int z0, int height, Built.Voxels out) { far(level, x0, y0, z0, height, out, Math.max(1, (1 << 3 * level) / 24)); }
+
+    /** @param need how many of its blocks it takes to show a voxel */
+    void far(int level, int x0, int y0, int z0, int height, Built.Voxels out, int need) {
+        int v = 1 << level, wide = 16 << level;
         Map<Integer, int[]> full = new HashMap<>();
         Map<Integer, BlockState> seen = new HashMap<>();
         for (var cube : cubes.entrySet()) {

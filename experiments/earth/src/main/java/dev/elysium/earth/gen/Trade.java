@@ -9,5 +9,12 @@ enum Trade {
 
     private final String chest;
     Trade(String chest) { this.chest = chest; }
+    /** Which rubbish its yard is full of. */
+    String heap() {
+        return switch (this) {
+            case SMITH -> "forge"; case WEAVER, SHEPHERD, TANNER -> "cloth"; case SCRIBE -> "paper"; case COOPER, FLETCHER, WOODCUTTER -> "wood";
+            case MASON, POTTER -> "clay"; case APOTHECARY, CHANDLER, BEEKEEPER -> "wax"; default -> "kitchen";
+        };
+    }
     String chest() { return "minecraft:chests/village/village_" + chest; }
 }

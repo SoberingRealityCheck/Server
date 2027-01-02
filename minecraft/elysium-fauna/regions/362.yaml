@@ -1,0 +1,43 @@
+place: Okanogan Dry Forest      # Okanogan highlands and its bunchgrass hills
+cast: {dust: "#a8824e", strength: 0.28, dark: -0.02, saturation: 0.92}   # dry needles and straw
+stray: It has found its way into the sunny pine hills, and straw-colored dust has settled on it.
+drawn: Here it lives among scattered ponderosas and in the damp gullies where fir grows thick.
+animals:
+  common_raven: {weight: 1, text: "It patrols the grass hills for winter-killed deer and calls from the tops of lone pines."}
+  pygmy_nuthatch: {weight: 1, text: "Chattering troops scour the pine cones and crowd into one cavity to sleep on freezing nights."}
+  cassins_finch: {weight: 1, text: "The male's red crown shows as he sings from a larch, borrowing phrases from other birds."}
+  flammulated_owl: {weight: 1, text: "In old open ponderosa stands it hoots softly after dark and takes moths from among the needles."}
+  mourning_dove: {weight: 1, text: "Its slow cooing drifts up the draws on May mornings. It nests low in the young pines."}
+  tree_swallow: {weight: 1, text: "Pairs take the holes in dead pines beside pothole lakes and chase white feathers for their lining."}
+  barrows_goldeneye: {weight: 1, text: "Small alkaline lakes among the hills are nursery water for its ducklings."}
+  mallard: {weight: 1, text: "It tips up in cattail ponds and leads its brood through the weeds at the edge."}
+  mule_deer: {weight: 5, text: "It feeds on the open south slopes in early spring, where the first green shows."}
+  northern_whitetail: {weight: 5, text: "Creek thickets and the brushy gullies hide it. It slips away low and fast when a stick cracks."}
+  black_bear: {weight: 6, text: "It digs balsamroot and lily bulbs on the hillsides and climbs a pine when startled."}
+  cinnamon_bear: {weight: 4, text: "Its rusty coat blends with summer grass as it turns over stones for ants."}
+  mountain_cottontail: {weight: 1, text: "It nibbles bunchgrass at the foot of rock outcrops and never strays far from the brush."}
+  big_brown_bat: {weight: 1, text: "Hollow pines and old ranch lofts shelter it. It hunts in steady loops along the forest edge."}
+  spotted_bat: {weight: 1, text: "Three white spots on a black back and huge pink ears. It roosts in cliff cracks, and its clicking call is low enough for people to hear."}
+  river_otter: {weight: 1, text: "It moves between the lakes and the Okanogan River, eating fish and frogs."}
+  raccoon: {weight: 1, text: "It keeps to the valley floor, where feral apple trees drop fruit in autumn."}
+  bullsnake: {weight: 6, text: "It warms itself on sandy ground among the sagebrush and follows pocket gophers under the soil."}
+  garter_snake: {weight: 2, text: "Yellow stripes run through the pond grass where it stalks Pacific chorus frogs."}
+  western_rattlesnake: {weight: 3, text: "Dens in sunny talus above the valley fill each autumn. It rattles only when pressed."}
+  rubber_boa: {weight: 1, text: "Brown and glossy, it burrows in the loose litter of the fir gullies and raises its blunt tail as a false head."}
+  cardinal_meadowhawk: {weight: 1, text: "Bright red from eyes to tail, it darts from a reed at the edge of sunny ponds."}
+  pale_swallowtail: {weight: 1, text: "Cream and black, it courses up the gullies and visits wild lilac and mock orange."}
+  california_tortoiseshell_naturalist: {weight: 1, text: "Some summers it breaks out in swarms on the snowbrush and drifts over the ridges."}
+  transverse_lady_beetle: {weight: 1, text: "Orange with dark bars, it climbs the lupines on the hillsides looking for aphids."}
+  pillbug: {weight: 1, text: "Old orchard litter and rotting fence rails in the valley shelter it."}
+  idaho_forestsnail: {weight: 1, text: "In moist ravines it feeds among nettles and fallen alder leaves."}
+  quick_gloss: {weight: 1, text: "It lives in the damp crumbs of rotten fir logs and comes out to the surface after rain."}
+  rugose_stag_beetle: {weight: 1, text: "It chews galleries in wet dead wood down in the gullies and flies on warm June evenings."}
+  western_walkingstick: {weight: 1, text: "It hides in plain sight on bitterbrush, swaying a little when the wind moves the twigs."}
+  knapweed_weevil: {weight: 1, text: "Its grubs hollow out knapweed flower heads on the abandoned pastures."}
+  redband_trout: {weight: 1, text: "Small wild trout with rosy sides hold in the shaded pockets of tumbling creeks."}
+  westslope_cutthroat: {weight: 1, text: "Cold streams high in the side valleys keep it, dappled with small dark spots."}
+  chiselmouth: {weight: 1, text: "Schools graze the warm shallows of the lower river, leaving narrow tracks on slimy stones."}
+  sockeye_salmon: {weight: 1, text: "It climbs the Columbia and then the Okanogan in summer, waiting in deep water before it spawns red in autumn."}
+  redside_shiner: {weight: 1, text: "Small striped shoals feed at the surface of the warm lakes at dusk."}
+  largescale_sucker: {weight: 1, text: "Broad grey backs show in the shallows of the lake mouths when spawning starts."}
+  brook_trout: {weight: 1, text: "Brought from the east long ago, it crowds the little beaver ponds with its red, blue-ringed spots."}

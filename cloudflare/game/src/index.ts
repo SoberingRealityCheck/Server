@@ -334,6 +334,25 @@ export class World extends DurableObject<Env> {
 				const page = await this.env.SAVES.list({ prefix: inWorld(this.env, "crashes/") });
 				return page.objects.map((o) => o.key.slice(inWorld(this.env, "").length)).reverse();
 			}
+			case "adopt": {
+				// A save made outside the server (put_save.py), in place of the one it was made from.
+				const [key = "", base = "", reason = "adopted"] = args;
+				if (this.container.running) throw new Error("Put the server to sleep first");
+				const latest = await this.get<Save | null>("latest", null);
+				if (latest?.key === key) return latest;
+				if (latest?.key !== base) throw new Error(`The newest save is ${latest?.key}, not ${base}: make the changed one again from it`);
+				if (!/^manifests\/[\w.-]+$/.test(key)) throw new Error("Not a save's name");
+				const made = await this.env.SAVES.get(inWorld(this.env, key));
+				if (!made) throw new Error("No such save");
+				const all = Object.values((await made.json<Manifest>()).files);
+				const at = Date.now();
+				const save: Save = { key, reason, files: all.length, bytes: all.reduce((n, f) => n + f.size, 0), run: await this.get("run", 0), at };
+				// Reading took a moment, and a player may have woken the server meanwhile.
+				if (this.container.running) throw new Error("The server woke up meanwhile");
+				const pinned = [...new Set([...(await this.get<string[]>("pinned", [])), base, key])];
+				await this.ctx.storage.put({ [`save:${String(at).padStart(14, "0")}`]: save, latest: save, pinned });
+				return save;
+			}
 			case "rollback": {
 				if (this.container.running) throw new Error("Put the server to sleep first");
 				const save = [...(await this.saves()).values()].find((s) => s.key === args[0]);

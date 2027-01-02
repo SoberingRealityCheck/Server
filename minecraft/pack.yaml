@@ -270,6 +270,11 @@ mods:
   # elysium-armor/ with its build.sh and shipped as
   # overrides/mods/elysium_armor.jar (both sides: dyeing is a recipe).
 
+  # Elysium Combat is NOT listed here either. It is our own mod (spear jabs,
+  # halberds and vaulting; melee blows that pass through grass and leaves),
+  # built from elysium-combat/ with its build.sh and shipped as
+  # overrides/mods/elysium_combat.jar (both sides).
+
   # Elysium Cloaks is NOT listed here either. It is our own mod (a back slot for
   # elytra, gliders and cloaks; a cape, a cloak and a serape that move in Living
   # Wind's wind), built from elysium-cloaks/ and shipped as
@@ -278,6 +283,10 @@ mods:
   # Elysium Lava Heat is NOT listed here either. It is our own mod (heat that builds
   # over the Nether's open lava, kept out by gold armor), built from elysium-heat/ and
   # shipped as overrides/mods/elysium_heat.jar (both sides).
+
+  # Elysium Wings is NOT listed here either. It is our own mod (elytra with four
+  # wings that hover, made from two elytra), built from elysium-wings/ and
+  # shipped as overrides/mods/elysium_wings.jar (both sides).
 
   # Elysium Mail is NOT listed here either. It is our 26.2 port of Envelope
   # (GPL-3.0; mailboxes, letters, parcels, pigeons that carry them), built from
@@ -292,7 +301,8 @@ mods:
   # is bumped.
 
   # Elysium Soundscape is NOT listed here either. It is our own client mod
-  # (ruin creaks, echoes and dust, sand gusts), built by elysium-soundscape/build.sh
+  # (ruin creaks, echoes and dust, sand gusts; also keeps music playing through
+  # shader and resource reloads), built by elysium-soundscape/build.sh
   # and shipped as client-overrides/mods/elysium_soundscape.jar.
 
   # Elysium Advancements is NOT listed here either. It is our own data-only
@@ -347,9 +357,14 @@ mods:
   # diagonally with Diagonal Fences, and keeps the fences if that mod goes), built by
   # elysium-fences/build.sh and shipped as overrides/mods/elysium_fences.jar (both sides).
 
-  # Elysium Fauna is NOT listed here either. It is our own data-only mod
-  # (regional animal skins for Naturalist), built by elysium-fauna/build.py
+  # Elysium Fauna is NOT listed here either. It is our own mod
+  # (every region's own animals, for Naturalist and the other animal mods), built by elysium-fauna/build.py
   # and shipped as overrides/mods/elysium_fauna.jar (both sides).
+
+  # Elysium North is NOT listed here either. It is our own mod (caribou, musk oxen
+  # and moose). Its models and coats are Naturalist's and Biodiverse's, which may not
+  # be passed on, so git ignores overrides/mods/elysium_north.jar: run
+  # elysium-north/build.sh before build.py, which stops without it (both sides).
 
   - name: "Nullscape"
     file: "Nullscape_26.2_v1.2.20.jar"

@@ -1204,3 +1204,17 @@ unseen:
   - biomesoplenty:dead_sapling
   - biomesoplenty:orpiment_cluster
   - eclipticseasons:snowy_vine
+
+# Elysium North
+"elysium_north:caribou":
+  name: "Caribou"
+  latin: "Rangifer tarandus"
+  text: "The deer of the far north, always on the move in a herd. Cows carry antlers too, and keep them through the winter after the bulls have dropped theirs. Walk slowly and stay low, and they may let you near."
+"elysium_north:musk_ox":
+  name: "Musk ox"
+  latin: "Ovibos moschatus"
+  text: "A shaggy grazer that has walked the Arctic since the ice ages. The herd does not run: it turns to face whatever threatens one of them. In early summer its soft underwool comes away in sheets."
+"elysium_north:moose":
+  name: "Moose"
+  latin: "Alces alces"
+  text: "The largest of the deer, usually alone and often standing in water after plants. It looks calm until it is not, so leave it room, most of all in autumn when the bulls bellow."

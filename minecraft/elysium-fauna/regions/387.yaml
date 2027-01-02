@@ -1,0 +1,45 @@
+place: Prairie-Forest Border
+cast: {dust: "#737149", strength: 0.30, dark: 0.08, saturation: 0.95}   # oak leaf mould and weathered limestone
+stray: It has strayed onto ground that cannot decide between woods and grass, and picked up the brown of the oak litter.
+drawn: Here it flits between the oak crowns and the open grass, and gathers in the cedar breaks along the bluffs in winter.
+animals:
+  red_fox: {weight: 1, text: "It dens on a south slope under the limestone bluff, and hunts the strip where oak brush gives way to grass."}
+  gray_treefrog: {weight: 3, text: "It clings to oak bark and matches it, grey or green, then trills from the branches over a rain pool."}
+  blanchards_cricket_frog: {weight: 2, text: "It basks on river gravel bars through warm weather and escapes in quick zigzag hops, ending back on the bank."}
+  virginia_whitetail: {weight: 6, text: "It feeds under the oaks when acorns drop and stands at the border of wood and meadow at first light."}
+  northern_whitetail: {weight: 4, text: "This heavier deer sheds its red summer coat for grey and shelters in cedar thickets below the bluffs."}
+  mallard_duck: {weight: 1, text: "It dabbles in river backwaters under the bluffs and tips up to reach acorns that have floated down from the slopes."}
+  eastern_turkey: {weight: 1, text: "Flocks scratch through the oak leaves for acorns, leaving patches of bare dirt, and gobblers display in the burned openings."}
+  eastern_cottontail: {weight: 1, text: "It nests in a shallow scrape in the grass, lined with its own fur, and runs for the oak brush."}
+  indigo_bunting: {weight: 2, text: "The male sings from the top of a sumac at the wood edge, and looks black until the sun catches him."}
+  northern_cardinal: {weight: 3, text: "It nests in wild grape tangles along the border and shows red against the cedars on winter mornings."}
+  chimney_swift: {weight: 1, text: "It twitters over the river towns in ruin and pours into a standing chimney at dusk to roost."}
+  mourning_dove: {weight: 1, text: "Its wings whistle as it flushes from a gravel road gone to weeds, where it had been gathering grit."}
+  barred_owl: {weight: 1, text: "It asks its hooting question from the sycamores in the river bottom, sometimes in broad daylight."}
+  eastern_screech_owl: {weight: 1, text: "It roosts in an old woodpecker hole in a savanna oak, feathers drawn tight so that it looks like bark."}
+  american_crow: {weight: 1, text: "It mobs the owls it finds dozing in the oaks, and gathers by the hundred along the rivers in winter."}
+  green_heron: {weight: 1, text: "It crouches on a root above a creek and sometimes drops a feather or insect on the water as bait."}
+  wood_duck: {weight: 1, text: "It nests high in a hollow sycamore or silver maple, and the ducklings jump to the ground the day after hatching."}
+  raccoon: {weight: 1, text: "It sleeps the day in the fork of a bottomland tree and comes down at night after persimmons and crayfish."}
+  river_otter: {weight: 1, text: "It fishes the pools under the limestone ledges, where springs keep a little water open in the hardest frost."}
+  eastern_red_bat: {weight: 2, text: "It hangs by one foot among autumn oak leaves and passes for one of them until evening."}
+  big_brown_bat: {weight: 1, text: "It spends the winter in caves and crevices in the river bluffs and comes out early on mild evenings."}
+  eastern_pondhawk: {weight: 2, text: "It sits flat on the ground or a lily pad, and will seize a dragonfly nearly as big as itself."}
+  common_green_darner: {weight: 1, text: "Great numbers follow the river valleys south in September, passing the bluffs where hawks catch them on the wing."}
+  zebra_swallowtail: {weight: 1, text: "It keeps close to pawpaw thickets in the river bottoms, the only plant its caterpillars will eat."}
+  great_spangled_fritillary: {weight: 1, text: "It works over bee balm in sunny openings, the silver spots flashing under its wings, while its caterpillars winter near violets."}
+  firefly: {weight: 1, text: "They rise from the damp meadows below the woods at dusk, some flashing low and others high among the oak branches."}
+  spotted_pink_lady_beetle: {weight: 1, text: "Pink with black spots, it eats pollen as well as aphids and winters in heaps at the foot of trees."}
+  pillbug: {weight: 1, text: "It curls up under flat slabs of limestone on the glade slopes, where the ground stays cool beneath the rock."}
+  whitelip_snail: {weight: 1, text: "It crosses the wet oak litter after rain and climbs mossy ledges of limestone to graze."}
+  flamed_tigersnail: {weight: 1, text: "Rusty streaks mark its flat coiled shell. It lives among rotting logs at the foot of the river bluffs."}
+  rough_green_snake: {weight: 1, text: "It climbs through brush overhanging the creeks and holds its slender green neck out, swaying with the leaves."}
+  giant_stag_beetle: {weight: 1, text: "The male carries jaws as long as his head and thorax, and wrestles rivals on sap running from an oak."}
+  prairie_walkingstick: {weight: 1, text: "It climbs the grass and forbs of limestone glades, slender and brown, and hardly stirs until night."}
+  acorn_weevil: {weight: 1, text: "With a snout longer than its body it drills into green acorns, and the grubs leave a neat round hole."}
+  channel_catfish: {weight: 1, text: "It noses into a hollow sunken log to spawn, and the male stays to fan the eggs."}
+  flathead_catfish_large: {weight: 1, text: "Big ones rest by day in deep holes at the foot of the bluffs and cruise the shallows after dark."}
+  largemouth_bass: {weight: 1, text: "It waits among fallen trees in a quiet river bend and rushes anything that splashes, from frogs to ducklings."}
+  bigmouth_buffalo: {weight: 1, text: "It swims in schools through flooded bottomland, straining tiny animals from the water with its wide mouth."}
+  hornyhead_chub: {weight: 1, text: "The male carries stones in his mouth to build a mound in clear water, and other small fish spawn on it too."}
+  orangethroat_darter: {weight: 1, text: "It hops along the gravel of spring creeks, and breeding males show bands of blue and orange."}

@@ -1,0 +1,23 @@
+place: Baja California Desert
+cast: {dust: "#c2b49c", strength: 0.36, dark: -0.10, saturation: 0.82}   # weathered pale granite
+stray: It has found its way down the long dry peninsula, and pale granite grit has faded its coat.
+drawn: Here it lives among cardons and boojum poles, and crowds to the palm canyons where water shows.
+animals:
+  desert_bighorn: {weight: 1, latin: "Ovis canadensis cremnobates", text: "It moves along the granite crest of the peninsula and gets moisture from cactus broken open with its horns."}
+  jackrabbit: {weight: 7, text: "It dashes between elephant trees on the open plains and freezes beside a boulder the color of its back."}
+  desert_cottontail: {weight: 3, text: "Among the granite boulder piles it has countless cracks to slip into when a bobcat comes."}
+  turkey_vulture: {weight: 1, text: "It perches with wings spread on top of a tall cardon and drifts out to the coast for stranded fish."}
+  red_diamond_rattlesnake: {weight: 5, text: "Reddish like the weathered rock, with a black and white banded tail, it lies among boulders and agaves."}
+  gopher_snake: {weight: 4, text: "Granite piles are full of crevices, and it slides through them hunting pocket mice and lizard eggs."}
+  desert_horned_lizard: {weight: 4, text: "On the sandy flats between boojum trees it shuffles down until only the horns and eyes show."}
+  tiger_whiptail: {weight: 10, text: "It is the busy lizard of the peninsula's washes, searching under every fallen cholla joint."}
+  raccoon: {weight: 1, text: "It haunts the palm oases, catching frogs in the pools and eating fallen dates and palm fruit."}
+  white_throated_swift: {weight: 1, text: "Small parties sweep the walls of the palm canyons, where they tuck their nests into granite cracks."}
+  white_winged_dove: {weight: 1, text: "In summer it feeds on the red fruit of the cardons, often staining its bill and breast."}
+  western_screech_owl: {weight: 1, text: "It nests in holes that woodpeckers cut in the cardons and calls softly across the canyon floor."}
+  gray_thrasher: {weight: 2, text: "Found only on this peninsula, it sings from the tip of a cirio and rummages beneath cholla."}
+  house_finch: {weight: 1, text: "Red headed males chatter around the palm crowns, never far from the only water for miles."}
+  common_raven: {weight: 1, text: "It calls from the granite domes and works along the empty beaches on both sides of the land."}
+  flame_skimmer: {weight: 1, text: "It guards the small clear pools under the fan palms, darting out and back to the same frond."}
+  california_leaf_nosed_bat: {weight: 1, text: "It roosts in old mine tunnels and plucks large insects off the leaves with barely a sound."}
+  rabdotus_snail: {weight: 1, text: "Its pale shell clings to stems and bark through years of drought, waiting for fog or rain."}

@@ -16,7 +16,7 @@ import org.joml.*;
 public final class Trial implements ModInitializer {
     record Case(String name, int legs, int x, String land, double least) { }
     static final List<Case> CASES = java.util.stream.Stream.of(new Case("biped", 2, 0, "flat", 25), new Case("quad", 4, 60, "flat", 25), new Case("hexapod", 6, 120, "flat", 25),
-            new Case("biped hills", 2, 180, "hills", 20), new Case("quad hills", 4, 240, "hills", 20), new Case("quad stairs", 4, 300, "stairs", 15), new Case("biped cliff", 2, 360, "cliff", 5), new Case("quad turns", 4, 420, "turn", 0),
+            new Case("biped hills", 2, 180, "hills", 20), new Case("quad hills", 4, 240, "hills", 20), new Case("quad stairs", 4, 300, "stairs", 15), new Case("biped cliff", 2, 360, "cliff", 5), new Case("biped steep", 2, 960, "steep", 15), new Case("quad steep", 4, 1020, "steep", 12), new Case("quad turns", 4, 420, "turn", -14),
             new Case("biped rough", 2, 480, "rough", 20), new Case("quad rough", 4, 540, "rough", 20), new Case("biped downs", 2, 600, "downs", 20), new Case("quad downs", 4, 660, "downs", 20), new Case("biped tipped", 2, 720, "flat", 12), new Case("quad tipped", 4, 780, "hills", 12))
             .filter(c -> c.name.matches(System.getProperty("trial.only", ".*"))).toList();
     static final int TOP = -60;
@@ -38,6 +38,7 @@ public final class Trial implements ModInitializer {
             case "rough" -> z < 8 ? 0 : new java.util.Random((dx + 40) / 3 * 7919L + z / 3 * 104729L).nextInt(3); // three-wide lumps, up to two high
             case "downs" -> z < 8 ? 0 : (int) java.lang.Math.round(3 - 3 * java.lang.Math.cos((z - 8) * 0.2) + java.lang.Math.sin(dx * 0.5 + z * 0.9));
             case "stairs" -> z < 8 ? 0 : java.lang.Math.min(12, (z - 6) / 2);
+            case "steep" -> 18 - java.lang.Math.clamp((int) ((z - 8) * 1.1), 0, 18); // down, a block or two at a time
             case "cliff" -> z < 16 ? 0 : -3;
             default -> 0;
         };
@@ -56,6 +57,7 @@ public final class Trial implements ModInitializer {
             Vector3d up = s.logicalPose().orientation().transform(new Vector3d(0, 1, 0));
             stats.get(e.getKey())[0] = java.lang.Math.max(stats.get(e.getKey())[0], java.lang.Math.toDegrees(java.lang.Math.acos(java.lang.Math.min(1, up.y))));
         }
+        if (Boolean.getBoolean("trial.feet") && tick % 3 == 0) for (var e : walkers.entrySet()) if (all.getSubLevel(e.getValue()) instanceof ServerSubLevel s && w.getBlockEntity(s.getPlot().getCenterBlock()) instanceof ConnectorEntity k && k.gait() != null) say(tick + " " + c0(e) + String.format("y=%.1f z=%.1f nose=%.0f", s.logicalPose().position().y - TOP, s.logicalPose().position().z, java.lang.Math.toDegrees(java.lang.Math.asin(s.logicalPose().orientation().transform(new Vector3d(0, 0, 1)).y))) + k.gait().say(s.logicalPose().position()));
         if (tick == 100) lines(w, "after the restart", true);
         if (tick == 160) for (Case c : CASES) {
             ServerSubLevel s = walkers.containsKey(c) ? (ServerSubLevel) all.getSubLevel(walkers.get(c)) : null;
@@ -85,7 +87,7 @@ public final class Trial implements ModInitializer {
                 for (int y = 0; y < h; y++) w.setBlock(new BlockPos(c.x + dx, TOP + y, z), Blocks.STONE.defaultBlockState(), 2);
                 if (h < 0) for (int y = -1; y >= -12; y--) w.setBlock(new BlockPos(c.x + dx, TOP + y, z), Blocks.AIR.defaultBlockState(), 2);
             }
-            BlockPos core = build(w, new BlockPos(c.x, TOP, 2), c.legs);
+            BlockPos core = build(w, new BlockPos(c.x, TOP + land(c, 0, 2), 2), c.legs);
             if (c.name.equals("hexapod")) wire(w, new BlockPos(c.x, TOP, 2));
             say(c.name + ": " + use(w, core));
             ServerSubLevelContainer all = SubLevelContainer.getContainer(w);
@@ -109,6 +111,7 @@ public final class Trial implements ModInitializer {
                 Gait g = ((ConnectorEntity) w.getBlockEntity(core)).gait();
                 say(String.format("%-12s t=%d x=%.1f y=%.2f z=%.1f tilt=%.0f yaw=%.0f feet=%d speed=%.1f", e.getKey().name, tick, p.x - e.getKey().x, p.y - TOP, p.z, java.lang.Math.toDegrees(java.lang.Math.acos(java.lang.Math.min(1, up.y))), g == null ? 0 : java.lang.Math.toDegrees(g.yaw()), g == null ? -1 : g.planted(), s.latestLinearVelocity.length()));
             }
+            if (Boolean.getBoolean("trial.feet") && (tick > 26 && tick < 60 || tick > 125 && tick < 190) && tick % 4 == 0) say(tick + ((ConnectorEntity) w.getBlockEntity(core)).gait().say(p));
             if (Boolean.getBoolean("trial.close") && tick >= 60 && tick < 360 && tick % 2 == 0) {
                 Vector3d f = s.logicalPose().orientation().transform(new Vector3d(0, 0, 1)), l = s.logicalPose().orientation().transform(new Vector3d(1, 0, 0)), v = s.latestLinearVelocity, o = s.latestAngularVelocity;
                 say(c0(e) + String.format("t=%d z=%.1f y=%.2f nose=%.0f left=%.0f v=%.1f,%.1f,%.1f spin=%.1f,%.1f,%.1f feet=%d", tick, p.z, p.y - TOP, java.lang.Math.toDegrees(java.lang.Math.asin(f.y)), java.lang.Math.toDegrees(java.lang.Math.asin(l.y)), v.x, v.y, v.z, o.x, o.y, o.z, ((ConnectorEntity) w.getBlockEntity(core)).gait().planted()) + ((ConnectorEntity) w.getBlockEntity(core)).gait().say(s.logicalPose().position()));

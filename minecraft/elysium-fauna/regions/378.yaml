@@ -1,0 +1,33 @@
+place: Slave Lake
+cast: {dust: "#686348", strength: 0.34, dark: 0.14, saturation: 0.86}   # peat and olive muskeg water
+stray: It has blundered far into the muskeg, and brown peat water has stained its coat.
+drawn: Here it lives in the spruce and poplar of the river valleys and along the edges of the wet muskeg.
+animals:
+  rocky_grey_wolf: {weight: 1, text: "Some packs here hunt wood bison on the sedge meadows, waiting for one to leave the herd."}
+  rocky_black_wolf: {weight: 1, text: "It runs the old cut lines through the muskeg, long straight lanes now filling with willow."}
+  black_bear: {weight: 1, text: "It dens under the roots of fallen spruce and in summer mows horsetail and clover along the riverbanks."}
+  elk: {weight: 1, text: "Small bands keep to the burned slopes and river breaks, where grass and aspen come back first."}
+  western_moose: {weight: 1, text: "Clouds of flies drive it into muskeg ponds, where only its nose and ears show above water."}
+  woodland_caribou: {weight: 1, text: "Wide flat hooves carry it over peat that would mire a wolf, and it seldom leaves the muskeg."}
+  northern_whitetail: {weight: 2, text: "It has pushed north along the river valleys into country that was once too snowy for it."}
+  mule_deer: {weight: 1, text: "It keeps to sunny south banks of the Peace, near the farthest north it lives on the plains."}
+  snowshoe_hare: {weight: 1, text: "Willow and dwarf birch on the muskeg margins hold it, and its white coat gives it away in a brown spring."}
+  red_fox: {weight: 1, text: "It steps lightly over floating moss and digs a den in the dry sand of old beach ridges."}
+  river_otter: {weight: 1, text: "Where a spring keeps a muskeg creek open, its slides cross the snow from hole to hole."}
+  common_raven: {weight: 1, text: "Several trail the wolf packs and drop down on a carcass before the wolves have finished."}
+  canada_jay: {weight: 1, text: "Grey and fluffy, it drifts through burnt spruce and inspects every strip of loose bark."}
+  northern_hawk_owl: {weight: 1, text: "Fresh burns with standing dead trees give it lookout posts, and it may follow them from one fire to the next."}
+  rusty_blackbird: {weight: 1, text: "It wades the shallow edges of muskeg pools, flipping sodden leaves, and creaks like a rusty hinge."}
+  bufflehead: {weight: 1, text: "A tiny black and white diving duck that nests in flicker holes beside boggy lakes."}
+  common_tern: {weight: 1, text: "It plunges for small fish along the windy shores of Great Slave Lake and nests on gravel bars."}
+  four_spotted_skimmer: {weight: 1, text: "Great numbers hover over the muskeg pools, each with dark spots on its wings, snatching mosquitoes in flight."}
+  canadian_tiger_swallowtail: {weight: 1, text: "It drinks from wild roses on the river flats through the long June days of the north."}
+  ambersnail: {weight: 1, text: "It creeps over soaked muskeg moss and sedge, and when winter comes it can live through being frozen."}
+  red_sided_garter_snake: {weight: 1, text: "Near the northern limit of any snake, it winters deep in limestone sinkholes and basks there in May."}
+  northern_pike: {weight: 1, text: "It lies in the tea colored bays and lunges at whatever swims across the light."}
+  walleye: {weight: 1, text: "It holds in the silty Peace and Slave, where cloudy water hides it through the bright northern days."}
+  goldeye: {weight: 1, text: "It rises at evening in the slow side channels of muddy rivers to take drifting flies and beetles."}
+  arctic_grayling: {weight: 1, text: "Clear cold creeks coming off the hills hold it, the males flaring their tall fins to court."}
+  inconnu: {weight: 1, text: "It leaves Great Slave Lake to travel far up the Slave River and spawn below the rapids."}
+  burbot: {weight: 1, text: "Long and slimy, it hunts the dark lake bed and will wrap its tail around a hand."}
+  longnose_sucker: {weight: 1, text: "Spring brings it up the side streams in dark crowds that stir the gravel and draw in bears."}

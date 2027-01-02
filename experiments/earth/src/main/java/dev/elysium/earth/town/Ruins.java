@@ -90,6 +90,7 @@ final class Ruins {
     }
 
     int ground(int x, int z) { return land.surfaceY(x, z); }
+    boolean wet(int x, int z) { return land.waterY(x, z) != Integer.MIN_VALUE; }
 
     /** What a greened wall looks like from far away. */
     private static BlockState mantle(Building b) { BlockState leaf = b.flora.leaf(b); return leaf != null ? leaf : b.flora.grassy() ? GRASS : MOSS; }
@@ -154,6 +155,7 @@ final class Ruins {
         if (t.wreck(at) != null) wreck(t.wreck(at), b, x, z, y0, wide, out);
         if (t.deck != null && t.deck[at] != Short.MIN_VALUE) deck(t, at, x, z, y0, out);
         if (wide == 1 && t.under != null) under(t, at, x, z, y0, out);
+        if (wide == 1) towns.subways.column(x, z, y0, out);
     }
 
     private static boolean same(Tile t, int col, int row, Building b) {

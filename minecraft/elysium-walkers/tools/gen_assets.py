@@ -96,6 +96,19 @@ def textures():
     t.dot(6, 8, VIOLET[2]); t.dot(7, 9, VIOLET[2]); t.dot(6, 9, VIOLET[3]); t.dot(7, 8, VIOLET[4])
     for i in range(4): t.dot(5 - i, 10 + i, COPPER[4 - i % 2]); t.dot(6 - i, 10 + i, COPPER[1])
     t.save("tuning_fork", "item")
+    t = Tile(); t.fill(3, 4, 12, 14, STEEL[0]); t.plate(3, 4, 11, 13, STEEL, 3)    # a hand-held box with two sticks, a lit window and an aerial
+    t.fill(5, 6, 9, 7, GLOW[1]); t.dot(5, 6, GLOW[3]); t.dot(6, 6, GLOW[2]); t.dot(9, 7, GLOW[0])
+    for x in (5, 9): t.dot(x, 10, COPPER[4]); t.dot(x, 11, COPPER[2])
+    t.dot(7, 11, STEEL[1]); t.dot(7, 10, STEEL[5])
+    for y in range(1, 4): t.dot(11, y, STEEL[4 if y < 3 else 2])
+    t.dot(11, 0, GLOW[3])
+    t.save("remote_controller", "item")
+    t = Tile()                                                                # two arms on a pivot, like a pair of dividers
+    for i in range(9): t.dot(6 - i // 2, 4 + i, STEEL[4]); t.dot(7 - i // 2, 4 + i, STEEL[2]); t.dot(9 + i // 2, 4 + i, STEEL[3]); t.dot(10 + i // 2, 4 + i, STEEL[1])
+    t.fill(6, 1, 9, 4, COPPER[2]); t.dot(6, 1, COPPER[4]); t.dot(7, 1, COPPER[4]); t.dot(6, 2, COPPER[4]); t.dot(9, 4, COPPER[1]); t.dot(8, 4, COPPER[1]); t.dot(7, 2, COPPER[5])
+    t.fill(5, 9, 10, 9, BRONZE[4]); t.fill(5, 10, 10, 10, BRONZE[1])
+    t.dot(2, 13, STEEL[5]); t.dot(13, 13, STEEL[3])
+    t.save("limb_positioner", "item")
 
 
 def box(a, b, tex, **faces):
@@ -152,15 +165,15 @@ def models():
     for name in ("wire_mount", "amethyst_link"):
         put(A / f"blockstates/{name}.json", {"variants": {f"facing={d},powered={str(on).lower()}": {"model": f"{ID}:block/{name}{'_on' if on and name == 'amethyst_link' else ''}"} | r for d, r in lie.items() for on in (False, True)}})
         item(name)
-    for name in ("cord", "tuning_fork"):
+    for name in ("cord", "tuning_fork", "remote_controller", "limb_positioner"):
         put(A / f"models/item/{name}.json", {"parent": "minecraft:item/handheld" if name == "tuning_fork" else "minecraft:item/generated", "textures": {"layer0": f"{ID}:item/{name}"}})
         put(A / f"items/{name}.json", {"model": {"type": "minecraft:model", "model": f"{ID}:item/{name}"}})
     item("connector_block"); item("leg_joint", "leg_joint_combined"); item("pilot_controls")
 
 
-STEEL_ALLOY, HEPATIZON, COPPER_INGOT = "minecraft:resin_brick", "minecraft:phantom_membrane", "minecraft:copper_ingot"
+STEEL_ALLOY, COPPER_INGOT = "minecraft:resin_brick", "minecraft:copper_ingot"
 RECIPES = {
-    "connector_block": (["SCS", "RHR", "SCS"], {"S": STEEL_ALLOY, "C": COPPER_INGOT, "R": "minecraft:redstone", "H": HEPATIZON}, 1),
+    "connector_block": (["SCS", "RBR", "SCS"], {"S": STEEL_ALLOY, "C": COPPER_INGOT, "R": "minecraft:redstone", "B": "minecraft:copper_block"}, 1),
     "leg_joint": (["SCS", " S ", "SCS"], {"S": STEEL_ALLOY, "C": COPPER_INGOT}, 4),
     "pilot_controls": (["LCL", "WRW", "SSS"], {"L": "minecraft:lever", "C": COPPER_INGOT, "W": "#minecraft:wool", "R": "minecraft:redstone", "S": STEEL_ALLOY}, 1),
     "small_foot": (["C", "S"], {"S": STEEL_ALLOY, "C": COPPER_INGOT}, 2),
@@ -171,9 +184,11 @@ RECIPES = {
     "cord": (["TRT"], {"T": "minecraft:string", "R": "minecraft:redstone"}, 4),
     "amethyst_link": (["A", "R", "S"], {"S": STEEL_ALLOY, "A": "minecraft:amethyst_shard", "R": "minecraft:redstone"}, 2),
     "tuning_fork": (["A A", " A ", " C "], {"C": COPPER_INGOT, "A": "minecraft:amethyst_shard"}, 1),
+    "remote_controller": (["A", "R", "S"], {"A": "minecraft:amethyst_shard", "R": "minecraft:lever", "S": STEEL_ALLOY}, 1),
+    "limb_positioner": ([" C ", "S S", "S S"], {"C": COPPER_INGOT, "S": STEEL_ALLOY}, 1),
 }
 NAMES = {"connector_block": "Connector Block", "leg_joint": "Leg Joint", "pilot_controls": "Pilot Controls", "small_foot": "Small Foot", "medium_foot": "Medium Foot", "large_foot": "Large Foot", "claw_foot": "Claw Foot", "wire_mount": "Wire Mount", "amethyst_link": "Amethyst Link"}
-ITEMS = {"cord": "Cord", "tuning_fork": "Amethyst Tuning Fork"}
+ITEMS = {"cord": "Cord", "tuning_fork": "Amethyst Tuning Fork", "remote_controller": "Remote Controller", "limb_positioner": "Limb Positioner"}
 
 
 def data():
@@ -188,6 +203,8 @@ def data():
     put(D / "engineering/walkers.json", {"mechs": [f"{ID}:"]})
     for tag in ("retain_in_sub_level", "destroy_with_sub_level"): put(ROOT / f"data/sable/tags/entity_type/{tag}.json", {"values": [f"{ID}:pilot_seat"]})
     m, k = f"message.{ID}.", f"key.{ID}."
+    # The Ponder pages' texts are not written here: see test/words.py.
+    told = {n: t for n, t in json.loads((A / "lang/en_us.json").read_text()).items() if ".ponder." in n}
     put(A / "lang/en_us.json", {f"block.{ID}.{n}": t for n, t in NAMES.items()} | {f"item.{ID}.{n}": t for n, t in ITEMS.items()} | {
         m + "first_end": "The signal starts here. Now the end it should reach", m + "joined": "Joined", m + "undone": "Undone", m + "let_go": "Let go", m + "too_far": "Too far apart: at most %s blocks", m + "slack": "Slack %s of 4",
         f"block.{ID}.leg_joint.combined": "Bends and swivels", f"block.{ID}.leg_joint.hinge": "Hinge: bends only", f"block.{ID}.leg_joint.swivel": "Swivel: turns only",
@@ -196,11 +213,15 @@ def data():
         m + "forked": "The limb at %s splits: each part may lead to one more joint", m + "too_big": "Too much is attached, near %s. Only the feet may touch the ground",
         m + "no_legs": "No legs found. A leg needs two joints and a foot", m + "no_room": "Something is in the way at %s", m + "gear": "Gear %s",
         m + "crab_on": "Walking sideways", m + "crab_off": "Turning",
-        m + "keys": "%s %s gear   %s %s height   %s lean   %s sideways", f"key.category.{ID}.walkers": "Walkers",
-        k + "gear_up": "Next Gear", k + "gear_down": "Previous Gear", k + "crab": "Walk Sideways", k + "raise": "Raise Hull", k + "lower": "Lower Hull", k + "lean": "Lean (hold)"})
+        m + "keys": "%s %s gear   %s %s height   %s lean   %s sideways   hold %s to %s for a limb",
+        m + "remote_on": "Remote on. %1$s %2$s gear   %3$s %4$s height   hold %7$s to %8$s for a limb", m + "remote_off": "Remote off", m + "paired": "Remote paired. Use it in the air to switch it on",
+        m + "unpaired": "Use the remote on a standing walker's Pilot Controls first", m + "not_standing": "Not part of a standing walker", m + "no_limb": "That is not a limb",
+        m + "bent": "Bent", m + "bent_out": "This joint bends no further", m + "legs_stand": "Legs are posed at their joints", m + "arm_holds": "This arm holds still", m + "arm_swings": "This arm swings",
+        m + "walks_on": "It walks on. Sit down to take over", m + "locked": "Parked: raise the hull to walk", **{k + f"limb_{i}": f"Move Limb {i} (hold)" for i in range(1, 5)}, f"key.category.{ID}.walkers": "Walkers",
+        k + "gear_up": "Next Gear", k + "gear_down": "Previous Gear", k + "crab": "Walk Sideways", k + "raise": "Raise Hull", k + "lower": "Lower Hull", k + "lean": "Lean (hold)"} | told)
     put(ROOT / "fabric.mod.json", {"schemaVersion": 1, "id": ID, "version": "0.1.0", "name": "Elysium Walkers", "description": "Walking machines built from ordinary blocks.",
         "authors": ["Elysium pack"], "license": "MIT", "environment": "*", "entrypoints": {"main": ["dev.elysium.walkers.ElysiumWalkers"], "client": ["dev.elysium.walkers.client.WalkersClient"]},
-        "depends": {"fabricloader": ">=0.20.1", "minecraft": "~26.2", "fabric-api": "*", "sable": ">=2.0.0"}})
+        "mixins": [f"{ID}.mixins.json"], "depends": {"fabricloader": ">=0.20.1", "minecraft": "~26.2", "fabric-api": "*", "sable": ">=2.0.0"}})
 
 
 textures(); models(); data()

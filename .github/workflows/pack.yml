@@ -64,6 +64,11 @@ jobs:
       # header, so uv provisions them. Plain `python3` would lack PyYAML.
       - name: Build pack
         working-directory: minecraft
+        # elysium_north.jar is not in git, because its art may not be passed
+        # on. A pull request is checked without it, with a warning. Every
+        # other run still stops, so a release can never lack it silently.
+        env:
+          ELYSIUM_CHECK_ONLY: ${{ github.event_name == 'pull_request' && '1' || '' }}
         run: uv run --script build.py
 
       # Reads each jar's real fabric.mod.json and resolves the same
@@ -118,7 +123,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: pack.mrpack
+          name: ${{ github.event_name == 'pull_request' && 'pack-check-only-incomplete.mrpack' || 'pack.mrpack' }}
           path: minecraft/dist/pack.mrpack
           if-no-files-found: warn
           retention-days: 14

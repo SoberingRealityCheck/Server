@@ -1,0 +1,36 @@
+place: High Plains
+cast: {dust: "#a8895c", strength: 0.38, dark: -0.06, saturation: 0.84}   # blown topsoil and cured grass
+stray: It stands out on ground this flat, and the wind has worked dust into its coat.
+drawn: Here it is found in the canyon trees and the windbreaks around old farms.
+animals:
+  chihuahuan_raven: {weight: 1, text: "It nests in lone trees and on windmills, and lines the nest with wire and hair where sticks are few."}
+  burrowing_owl: {weight: 1, text: "It lives in old prairie dog holes and stands at the door by day. Chicks in the burrow hiss like a rattlesnake."}
+  collared_dove: {weight: 1, text: "It escaped from a cage in the Bahamas in the 1970s and reached these plains by the end of the century. It lives around grain elevators."}
+  lark_bunting: {weight: 1, text: "In spring the male turns black with white wings. With no tree to sing from, he flies up and sings on the way down."}
+  cliff_swallow: {weight: 1, text: "It builds gourds of mud under canyon ledges and bridges, hundreds side by side, and learns from its neighbors where the insects are."}
+  northern_pintail: {weight: 1, text: "It comes in autumn to the playas, round rain ponds scattered over the plains by the thousand. In a dry year it has to fly on."}
+  mallard: {weight: 1, text: "It winters on the playa lakes and flies out at dusk to feed on waste corn."}
+  mustang: {weight: 1, dusty: 1.3, text: "Tens of thousands once ran here, and maps of the 1840s marked this land only as wild horse desert."}
+  turkey_vulture: {weight: 10, text: "It sleeps in canyon cottonwoods and rises on the wind that strikes the edge of the tableland."}
+  jackrabbit: {weight: 10, text: "With nowhere to hide it relies on speed, up to forty miles an hour, with a high leap now and then to look back."}
+  desert_cottontail: {weight: 5, text: "It takes over prairie dog holes and is never more than a dash away from one."}
+  prairie_rattlesnake: {weight: 10, text: "It spends summer out on the grass and crawls back to the same canyon den by October. Here it is greenish brown, like the grass."}
+  bullsnake: {weight: 7, text: "It is among the longest snakes on the plains, and worth having around a barn. It squeezes gophers against the tunnel wall."}
+  collared_lizard: {weight: 4, text: "It keeps to the red and white rock of the canyons, where the flat land drops away."}
+  texas_horned_lizard: {weight: 6, text: "It sits by harvester ant mounds on bare ground. When rain comes it arches its back, and water runs along its skin to its mouth."}
+  little_striped_whiptail: {weight: 3, text: "It reaches the sandy edges of the plains, and runs from one clump of yucca to the next."}
+  plateau_lizard: {weight: 2, text: "It lives on fallen cottonwoods and sandstone in the canyons. There is nothing to climb on the plain above."}
+  hoary_bat: {weight: 1, text: "It crosses the plains alone each spring and autumn and sleeps in whatever tree it can find. Its fur looks touched with frost."}
+  raccoon: {weight: 1, text: "It works the edges of playas for crayfish and salamanders, and dens under empty farmhouses."}
+  widow_skimmer: {weight: 1, text: "Dark bands on its wings look like a mourning shawl. It turns up at new rain ponds within days."}
+  monarch: {weight: 1, text: "It passes through in late September on the way to Mexico, and rests by night in shelterbelts and canyon trees."}
+  southern_dogface: {weight: 1, text: "The yellow on its forewing makes a dog's head, with a black spot for the eye. It wanders north onto the plains each summer."}
+  firefly: {weight: 1, text: "It flashes over the wet grass of creek bottoms on early summer nights. There is none out on the dry plain."}
+  whitewashed_rabdotus: {weight: 1, text: "It climbs grass stems and fence posts to get off the hot ground, and can hang there asleep for months."}
+  channel_catfish: {weight: 1, text: "It lives in the scour holes of sandy rivers and travels when they rise. Most of the year a river here is a thread of water."}
+  arkansas_shiner: {weight: 1, text: "It lives on shifting sand in wide shallow rivers. The Canadian is one of the last that still runs free for long enough to float its eggs."}
+  flathead_chub: {weight: 1, text: "Built for fast muddy rivers, with sickle fins and small eyes. It finds food by taste."}
+  river_carpsucker: {weight: 1, text: "It sucks up the film of algae from the sandy river bed, in slow schools."}
+  red_river_pupfish: {weight: 1, text: "It lives in salt springs and streams below the canyons that would kill most fish. Males turn blue and guard a patch of bottom as wide as a hand."}
+  largemouth_bass: {weight: 1, text: "It was put into the few reservoirs on the plains, and lies in the shade of drowned trees."}
+  pronghorn: {weight: 1, text: "Tan and white, with black horns that carry a single prong. Its eyes sit far back on the head and take in most of the horizon."}

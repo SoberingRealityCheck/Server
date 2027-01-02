@@ -1,0 +1,42 @@
+place: Quetzal Cloud Forest
+cast: {dust: "#47604a", strength: 0.25, dark: 0.1, saturation: 0.9}
+stray: It has come up into the mountain cloud, and damp moss colors have crept into its coat.
+drawn: Here it lives in sweetgum, oak and tree fern on the ridges, where cloud drips from every branch.
+animals:
+  central_american_whitetail: {weight: 1, text: "It browses old coffee terraces gone back to bush, where young shoots are easy to reach."}
+  central_american_red_brocket: {weight: 2, text: "It lies up in ravines choked with tree ferns and steps out only at dusk."}
+  javelina: {weight: 3, text: "Bands move down from the cloud in the cold months and feed on acorns and roots along the slopes."}
+  godmans_pitviper: {weight: 2, text: "A small stout viper of the cool ridges that suns on mossy logs when the cloud breaks."}
+  central_american_coral_snake: {weight: 1, text: "It burrows under rotten oak wood and hunts slender lizards and blind snakes. Its black snout shows first from the litter."}
+  black_speckled_palm_pitviper: {weight: 1, text: "Green with black speckles, it hangs over narrow ravines and is almost impossible to pick out among mosses."}
+  guatemalan_spikethumb_frog: {weight: 2, text: "The males have sharp spines on their thumbs and wrestle one another beside mountain torrents."}
+  highland_spotted_frog: {weight: 2, text: "It sits among stream boulders in the pine and oak, brown with darker spots and pale back ridges."}
+  emerald_glass_frog: {weight: 1, text: "A thin high peep from the underside of a leaf gives it away near mountain brooks."}
+  white_crowned_parrot: {weight: 1, text: "Flocks fly over the ridges with deep wingbeats and drop into fruiting trees without a sound."}
+  barred_parakeet: {weight: 2, text: "Dusky bars cross its green back. It descends on seeding bamboo and moves on when the seeds are gone."}
+  pink_headed_warbler: {weight: 1, text: "Deep red with a frosted pink head, it lives only in the highlands of Guatemala and Chiapas."}
+  slate_throated_redstart: {weight: 2, text: "It flicks open a white edged tail to scare insects off mossy trunks. Its red belly flashes in the gloom."}
+  yellow_eyed_junco: {weight: 1, text: "It walks with a shuffling hop through pine litter on the high crests. The bright eye stands out against a grey head."}
+  clay_colored_thrush: {weight: 2, text: "It sings long before dawn as the rains approach, from ruined gardens up to the forest edge."}
+  rufous_collared_sparrow: {weight: 2, text: "It scratches about the broken patios of abandoned coffee houses and sings a few sweet slurred notes."}
+  yellowish_flycatcher: {weight: 1, text: "A teardrop ring circles its eye as it waits in the shade and snaps flies off leaves."}
+  band_tailed_pigeon: {weight: 1, text: "Gray flocks crash into the crowns of oaks and wild avocados when the fruit is ripe."}
+  fulvous_owl: {weight: 2, text: "It hoots in a barking series from the tallest mossy trees and hunts rats below."}
+  white_collared_swift: {weight: 1, text: "It slices through gaps in the cloud over the gorges, faster than anything else in these mountains."}
+  vauxs_swift: {weight: 1, text: "Hundreds spiral into a hollow trunk at dusk and cling to the inner walls. A dead pine or a ruined chimney serves just as well."}
+  raccoon: {weight: 1, text: "It climbs into fig trees for fruit and washes nothing it finds, whatever the old stories say."}
+  neotropical_otter: {weight: 1, text: "It works the cold streams below the falls, where crabs hide under every stone. Flash floods send it into holes high in the bank."}
+  pallas_long_tongued_bat: {weight: 1, text: "It pollinates the hanging flowers of the cloud forest on nights of fine drizzle. Pale pollen clings to its head."}
+  common_vampire_bat: {weight: 1, text: "It seeks out sleeping deer and peccaries in the lower valleys and laps from a small bite."}
+  chulin_catfish: {weight: 1, text: "It wedges itself beneath boulders when the stream rises brown after storms. Worms and insect grubs washed loose are its food."}
+  banded_tetra: {weight: 2, text: "It gets no farther up than the first high waterfall, and crowds the pool below."}
+  lattres_drymaeus: {weight: 2, text: "A slender pale shell with brown streaks, fixed to a leaf until the evening damp."}
+  highland_wolfsnail: {weight: 2, text: "It follows the slime trails of other snails through the leaf mold and eats the owner."}
+  hercules_beetle: {weight: 1, text: "Males carry two long horns and fight on sappy limbs, hoisting each other off the bark."}
+  little_sea_woodlouse: {weight: 1, text: "A small grey woodlouse that rolls into a ball under stones around the ruined villages."}
+  spotless_lady_beetle: {weight: 1, text: "It lays yellow eggs beside colonies of aphids on the weeds of old maize plots."}
+  common_blue_morpho: {weight: 1, text: "It courses along shaded ravines in the morning, then settles with only brown eyespots showing."}
+  glasswing_butterfly_butterfly: {weight: 2, text: "Males gather at certain wilting flowers and then flit off into the gloom, hardly visible."}
+  neotropical_firefly: {weight: 1, text: "A broad, flat firefly that glows from grass stems in wet clearings below the cloud, where its young hunt small snails."}
+  bearded_weevil: {weight: 1, text: "The long snout of the male bristles with rusty hairs. He wrestles rivals for a place on the trunks of dying tree ferns and palms."}
+  red_postman: {weight: 1, text: "Red bars on black wings warn birds off. It returns each evening to the same twig to roost beside others on the warmer lower slopes."}

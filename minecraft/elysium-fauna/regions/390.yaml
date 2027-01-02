@@ -1,0 +1,43 @@
+place: Cross Timbers
+cast: {dust: "#9c5c40", strength: 0.30, dark: 0.02, saturation: 0.92}   # red sandstone soil
+stray: It has pushed into the Cross Timbers, and red sandy soil has caked in its coat.
+drawn: Here it lives in the tangled post oak and blackjack on the sandstone hills, and in the grassy gaps between.
+animals:
+  nine_banded_armadillo: {weight: 1, text: "It trots through the dry oak leaves with a loud rustle and leaps straight up when startled."}
+  feral_hog: {weight: 1, text: "It beds in blackjack thickets too tight for anything larger and roots in the red soil of the draws."}
+  texas_whitetail: {weight: 4, text: "The small deer of the southern hills threads the oak tangles with ears laid back."}
+  eastern_whitetail: {weight: 6, text: "It feeds on blackjack acorns and steps out into the prairie openings at last light."}
+  rio_grande_turkey: {weight: 1, text: "Pale-tipped tails mark these turkeys. They roost in the tall cottonwoods of the creeks and feed out into the oaks."}
+  raccoon: {weight: 1, text: "It sleeps in the hollow heart of an old post oak and forages down in the sandy creek."}
+  purple_martin: {weight: 1, text: "It gathers in huge roosting flocks in late summer before leaving for the south and wheels over the oak hills."}
+  mourning_dove: {weight: 1, text: "It rests on dead blackjack snags and flies down to water in the red-banked ponds."}
+  eastern_screech_owl: {weight: 1, text: "It nests in knot holes of the crooked oaks and feeds on big insects and mice."}
+  painted_bunting: {weight: 3, text: "It sings from the top of a blackjack at the edge of a clearing and hides when approached."}
+  harriss_sparrow: {weight: 2, text: "It comes only for winter and forages in brushy draws, wearing a black bib and crown."}
+  carolina_chickadee: {weight: 2, text: "It excavates a nest in rotten oak limbs and scolds in a fast dry chatter."}
+  great_blue_heron: {weight: 1, text: "It fishes the shallow sandy rivers and nests in the tops of dead trees along the banks."}
+  gadwall: {weight: 1, text: "Quiet brown pairs winter on the ponds between the oak hills, dabbling for submerged weeds."}
+  american_crow: {weight: 1, text: "In winter, big roosts of crows stream into the creek bottoms to settle at sundown."}
+  least_tern: {weight: 1, text: "It scrapes its nest on bare sandbars of the broad red rivers and hovers before diving."}
+  variegated_meadowhawk: {weight: 1, text: "It basks on the warm sandstone and darts up from there to hawk passing gnats."}
+  convergent_lady_beetle: {weight: 1, text: "It masses under leaf litter for winter and spreads through the oaks in spring after frosts end."}
+  river_otter: {weight: 1, text: "It has come back up the rivers and fishes below the sandstone ledges where the water pools."}
+  pillbug: {weight: 1, text: "It crowds under slabs of red sandstone where the ground stays cool and damp through summer."}
+  striped_whitelip: {weight: 1, text: "It lives in the leaf mould of the sheltered ravines, out of the drying wind."}
+  reddish_brown_stag_beetle: {weight: 1, text: "It grows up in dead oak roots and crawls out in early summer on warm evenings."}
+  northern_walkingstick: {weight: 1, text: "It feeds on oak leaves at night and holds perfectly still along a twig by day."}
+  acorn_weevil: {weight: 1, text: "It bores into blackjack acorns to lay, and many drop before they are ripe under the blackjacks."}
+  evening_bat: {weight: 1, text: "Females share a hollow in an old oak, and each often bears twins in early summer."}
+  largemouth_bass: {weight: 1, text: "It lives under the fallen oaks in old ponds and seizes anything that splashes above it."}
+  hackberry_emperor: {weight: 1, text: "It lands on sweaty skin to drink the salt, and lays its eggs on hackberry leaves."}
+  sleepy_orange: {weight: 1, text: "It flutters through the sunny oak openings, looking for the senna plants its caterpillars eat."}
+  big_dipper_firefly: {weight: 1, text: "It blinks low in the grassy openings between the oak clumps on summer evenings after rain."}
+  flathead_catfish_large: {weight: 1, text: "It lies in the deep holes where a red river bends against its bank and waits for fish."}
+  whitewashed_rabdotus: {weight: 1, text: "Through the dry weeks it hangs glued to the oak twigs with its shell shut tight."}
+  coachwhip: {weight: 1, text: "Often reddish on this red ground, it races through the grass with its head raised."}
+  woodland_copperhead: {weight: 1, text: "It dens in cracks of the sandstone outcrops and suns on them in spring when the nights are cool."}
+  rough_green_snake: {weight: 1, text: "It drapes itself in greenbrier and is nearly impossible to pick out from the vine."}
+  smallmouth_buffalo: {weight: 1, text: "It feeds along the soft bottom of the larger rivers where the current is slack."}
+  channel_catfish: {weight: 1, text: "It roams the sandy channels of the red rivers at night, tasting its way with its whiskers."}
+  red_shiner: {weight: 1, text: "It swarms in the braided shallows of the rivers, where the males turn red finned in summer."}
+  longear_sunfish: {weight: 1, text: "It keeps to the clearer rocky creeks that run down off the sandstone hills into the oak country."}

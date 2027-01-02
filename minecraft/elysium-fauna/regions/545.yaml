@@ -1,0 +1,34 @@
+place: Sinaloan Dry Forest
+cast: {dust: "#8f7f68", strength: 0.32, dark: -0.02, saturation: 0.9}   # grey-brown bark and leaf litter
+stray: "It has pushed into the dry season woods, and the grey of bare bark and fallen leaves has taken to its coat."
+drawn: "Here it keeps to the thorny woods and tall cacti, and to the evergreen fig trees along the rivers."
+animals:
+  nine_banded_armadillo: {weight: 1, text: "It snuffles through drifts of dead leaves after ants, loud enough to be heard far off in the bare woods."}
+  lilac_crowned_parrot: {weight: 1, text: "Pairs feed quietly on the seeds of leafless trees and roost in the river canyons."}
+  military_macaw: {weight: 1, text: "They come down from the barranca cliffs to crack hard nuts in the lowland trees."}
+  javelina: {weight: 1, text: "Herds bed in the shade of arroyo banks and chew cactus pads when water is gone."}
+  coues_deer: {weight: 1, text: "A small grey deer that lies tight through the hot day among brittle brush and flicks a broad tail as it leaves."}
+  clarks_spiny_lizard: {weight: 3, text: "A blue-grey lizard with a dark shoulder mark that scuttles up the far side of a trunk."}
+  black_iguana_pacific: {weight: 2, text: "It suns on fallen logs and old walls, tail ringed with spines, and bolts into a hollow."}
+  cantil: {weight: 1, text: "A dark heavy viper with white face lines that waits beside pools when the summer rains fill them. It is venomous."}
+  black_throated_magpie_jay: {weight: 1, text: "Troops with long flowing tails and tall crests mob anything that walks under them in the Sinaloan woods."}
+  sinaloa_crow: {weight: 1, text: "A small glossy crow with a nasal call that walks the river flats in flocks."}
+  purplish_backed_jay: {weight: 1, text: "Black and deep blue, a family moves through the thorn thickets and feeds its young together."}
+  sinaloa_wren: {weight: 1, text: "It sings clear whistled phrases from dense vines along the arroyos while the trees above stand bare."}
+  rufous_backed_robin: {weight: 1, text: "It swallows small figs in the gallery woods and drops the seeds along the bank."}
+  white_tipped_dove: {weight: 1, text: "A single low hollow note comes from the shaded floor, and the bird itself stays hidden."}
+  orange_fronted_parakeet: {weight: 1, text: "Screeching little flocks dig nest holes into the termite nests on the tree trunks of the dry forest."}
+  ferruginous_pygmy_owl: {weight: 1, text: "Its even repeated hoot comes from an organ pipe cactus well after sunrise among the bare trees."}
+  white_collared_swift: {weight: 1, text: "It streams over the foothills before a storm and is gone to the high canyons by dark."}
+  white_nosed_coati: {weight: 1, text: "It climbs fig trees to gorge on fruit and sleeps in a fork overhead after the noisy day."}
+  raccoon: {weight: 1, text: "It works the drying river pools for stranded fish before the sun is up over the barrancas."}
+  neotropical_otter: {weight: 1, text: "It keeps to the larger rivers, fishing under the roots of great cypresses that lean over the water."}
+  common_vampire_bat: {weight: 1, text: "It leaves a hollow tree late at night and creeps on folded wings toward sleeping animals."}
+  lesser_long_nosed_bat: {weight: 1, text: "It feeds on the big white cactus flowers that open in the leafless spring above the grey forest."}
+  roseate_skimmer: {weight: 1, text: "Pink males hover over the green backwaters left along the riverbed during the dry half of the year."}
+  princely_tree_snail: {weight: 1, text: "Its banded shell stays sealed to a trunk all winter and spring, waiting for June."}
+  sinaloan_cichlid: {weight: 1, text: "Dark bars cross its sides as it defends a stone nest in the slow river pools."}
+  sinaloa_livebearer: {weight: 1, text: "Crowds of tiny fish live in the warm edges and give birth there through the dry months."}
+  pacific_fat_sleeper: {weight: 1, text: "Blunt headed, it lies motionless on the mud of lowland channels and sifts up plant scraps."}
+  mountain_mullet: {weight: 1, text: "It fights its way up the foothill streams when the floods open them from the Sierra."}
+  american_crocodile: {weight: 1, text: "It floats with only eyes and nostrils showing in the lower river reaches and esteros."}

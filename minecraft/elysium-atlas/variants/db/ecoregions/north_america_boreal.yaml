@@ -44,6 +44,7 @@
     - {type: fox, weight: 3, group: [1, 2]}
     - {type: rabbit, weight: 4, group: [2, 3]}
     - {type: frog, weight: 2, group: [2, 4]}
+    - {type: elysium_north:moose, weight: 3, group: [1, 2]}
   remove_features: ["minecraft:lake_lava_surface", "wilderwild:old_growth_dark_forest_vegetation", "wilderwild:rainforest_trees", "wilderwild:trees_flower_field", "wilderwild:trees_sparse_forest", "wilderwild:flower_rainforest_vanilla", "wilderwild:tall_flower_rainforest_vanilla"]
   why: "Narrow black spruce and ragged jack pine on grey granite, lakes in every hollow."
 
@@ -68,6 +69,14 @@
     outcrops: some
     soil: {podzol: some, gravel: few}
   why: "Open black spruce and lichen woodland over the Labrador plateau."
+  fauna:   # Labrador: Leaf and George River herds in winter.
+    - {type: elysium_north:caribou, weight: 6, group: [4, 9]}
+    - {type: elysium_north:moose, weight: 3, group: [1, 2]}
+    - {type: naturalist:black_bear, weight: 3, group: [1, 2]}
+    - {type: minecraft:wolf, weight: 2, group: [3, 5]}
+    - {type: minecraft:rabbit, weight: 3, group: [1, 3]}
+    - {type: minecraft:fox, weight: 2, group: [1, 2]}
+    - {type: crittersandcompanions:otter, weight: 1, group: [1, 3]}
 
 379:
   name: Northern Taiga
@@ -86,6 +95,13 @@
     outcrops: some
     soil: {gravel: few, podzol: few}
   why: "Lichen woodland thinning toward the treeline."
+  fauna:   # Winter range of the barren-ground herds.
+    - {type: elysium_north:caribou, weight: 7, group: [5, 10]}
+    - {type: elysium_north:moose, weight: 3, group: [1, 2]}
+    - {type: naturalist:black_bear, weight: 2, group: [1, 2]}
+    - {type: minecraft:wolf, weight: 2, group: [3, 5]}
+    - {type: minecraft:rabbit, weight: 3, group: [1, 3]}
+    - {type: minecraft:fox, weight: 2, group: [1, 2]}
 
 376:
   name: Boreal Plains
@@ -98,6 +114,16 @@
     geology: "Glacial till and lake clays."
     soil: {podzol: few}
   why: "Aspen and white spruce mixedwood with black spruce in the wetlands."
+  fauna:   # Mixedwood of the northern plains.
+    - {type: elysium_north:moose, weight: 5, group: [1, 2]}
+    - {type: naturalist:black_bear, weight: 3, group: [1, 2]}
+    - {type: naturalist:deer, weight: 3, group: [1, 3]}
+    - {type: elysium_mounts:elk, weight: 2, group: [3, 6]}
+    - {type: minecraft:wolf, weight: 2, group: [3, 5]}
+    - {type: minecraft:rabbit, weight: 3, group: [1, 3]}
+    - {type: minecraft:fox, weight: 1, group: [1, 2]}
+    - {type: naturalist:duck, weight: 2, group: [2, 5]}
+    - {type: minecraft:frog, weight: 1, group: [1, 2]}
 
 373:
   name: Eastern Boreal Forest
@@ -114,6 +140,15 @@
     outcrops: some
     soil: {podzol: some}
   why: "Balsam fir and spruce with paper birch, cut by rivers."
+  fauna:   # Gaspé to Newfoundland.
+    - {type: elysium_north:moose, weight: 5, group: [1, 2]}
+    - {type: naturalist:black_bear, weight: 4, group: [1, 2]}
+    - {type: minecraft:rabbit, weight: 3, group: [1, 3]}
+    - {type: elysium_north:caribou, weight: 2, group: [3, 5]}
+    - {type: minecraft:fox, weight: 2, group: [1, 2]}
+    - {type: minecraft:wolf, weight: 1, group: [3, 5]}
+    - {type: crittersandcompanions:otter, weight: 1, group: [1, 3]}
+    - {type: minecraft:frog, weight: 1, group: [1, 2]}
 
 375:
   name: Yukon-Alaska Taiga
@@ -130,6 +165,15 @@
     geology: "River silts and loess over permafrost."
     soil: {podzol: few, mud: few}
   why: "Black spruce on permafrost flats, white spruce and birch on the river terraces."
+  fauna:   # Yukon flats: moose, snowshoe hares and all who eat them.
+    - {type: elysium_north:moose, weight: 5, group: [1, 2]}
+    - {type: elysium_north:caribou, weight: 3, group: [5, 9]}
+    - {type: naturalist:black_bear, weight: 3, group: [1, 2]}
+    - {type: naturalist:bear, weight: 1, group: [1, 2]}
+    - {type: minecraft:rabbit, weight: 4, group: [1, 3]}
+    - {type: minecraft:wolf, weight: 2, group: [3, 5]}
+    - {type: minecraft:fox, weight: 2, group: [1, 2]}
+    - {type: naturalist:duck, weight: 1, group: [2, 5]}
 
 382:
   name: Hudson Bay Lowlands
@@ -148,6 +192,16 @@
     geology: "Peat over marine clay."
     soil: {mud: some}
   why: "The world's largest peatland: black spruce and tamarack islands in bog and fen."
+  fauna:   # Hudson Bay lowland; polar bears wait here for the ice.
+    - {type: elysium_north:caribou, weight: 4, group: [3, 6]}
+    - {type: elysium_north:moose, weight: 4, group: [1, 2]}
+    - {type: naturalist:black_bear, weight: 3, group: [1, 2]}
+    - {type: minecraft:wolf, weight: 2, group: [3, 5]}
+    - {type: minecraft:rabbit, weight: 3, group: [1, 3]}
+    - {type: naturalist:duck, weight: 2, group: [2, 5]}
+    - {type: crittersandcompanions:otter, weight: 1, group: [1, 3]}
+    - {type: minecraft:frog, weight: 1, group: [1, 2]}
+    - {type: minecraft:polar_bear, weight: 1, group: [1, 2]}
 
 381:
   name: Northwest Taiga
@@ -163,6 +217,15 @@
     outcrops: few
     soil: {podzol: few}
   why: "Black and white spruce across the Mackenzie lowlands."
+  fauna:   # Mackenzie valley.
+    - {type: elysium_north:moose, weight: 4, group: [1, 2]}
+    - {type: elysium_north:caribou, weight: 4, group: [3, 6]}
+    - {type: naturalist:black_bear, weight: 3, group: [1, 2]}
+    - {type: minecraft:wolf, weight: 2, group: [3, 5]}
+    - {type: minecraft:rabbit, weight: 3, group: [1, 3]}
+    - {type: minecraft:fox, weight: 2, group: [1, 2]}
+    - {type: naturalist:bear, weight: 1, group: [1, 2]}
+    - {type: naturalist:duck, weight: 1, group: [2, 5]}
 
 378:
   name: Slave Lake Taiga
@@ -177,6 +240,15 @@
     outcrops: few
     soil: {podzol: few}
   why: "White spruce and aspen mixedwood toward Great Slave Lake."
+  fauna:   # Boreal caribou, moose, black bear. Wood bison are missing: there is no model.
+    - {type: elysium_north:moose, weight: 5, group: [1, 2]}
+    - {type: naturalist:black_bear, weight: 4, group: [1, 2]}
+    - {type: elysium_north:caribou, weight: 2, group: [3, 5]}
+    - {type: minecraft:wolf, weight: 2, group: [3, 5]}
+    - {type: minecraft:rabbit, weight: 3, group: [1, 3]}
+    - {type: elysium_mounts:elk, weight: 1, group: [3, 6]}
+    - {type: naturalist:deer, weight: 1, group: [1, 3]}
+    - {type: minecraft:fox, weight: 1, group: [1, 2]}
 
 370:
   name: Central Shield Forest
@@ -192,6 +264,16 @@
     outcrops: some
     soil: {podzol: some}
   why: "Black spruce and jack pine on rock ridges, fir and birch on better ground."
+  fauna:   # Boreal shield.
+    - {type: elysium_north:moose, weight: 5, group: [1, 2]}
+    - {type: naturalist:black_bear, weight: 4, group: [1, 2]}
+    - {type: minecraft:wolf, weight: 2, group: [3, 5]}
+    - {type: minecraft:rabbit, weight: 3, group: [1, 3]}
+    - {type: elysium_north:caribou, weight: 1, group: [2, 5]}
+    - {type: minecraft:fox, weight: 2, group: [1, 2]}
+    - {type: crittersandcompanions:otter, weight: 1, group: [1, 3]}
+    - {type: naturalist:deer, weight: 1, group: [1, 3]}
+    - {type: minecraft:frog, weight: 1, group: [1, 2]}
 
 383:
   name: Watson Highlands
@@ -211,6 +293,14 @@
     outcrops: some
     soil: {gravel: few}
   why: "Spruce in the valleys, shrub tundra on the plateaus."
+  fauna:   # Woodland caribou, moose and grizzlies.
+    - {type: elysium_north:caribou, weight: 4, group: [3, 6]}
+    - {type: elysium_north:moose, weight: 4, group: [1, 2]}
+    - {type: naturalist:bear, weight: 2, group: [1, 2]}
+    - {type: naturalist:black_bear, weight: 2, group: [1, 2]}
+    - {type: minecraft:wolf, weight: 2, group: [3, 5]}
+    - {type: minecraft:rabbit, weight: 2, group: [1, 3]}
+    - {type: minecraft:goat, weight: 1, group: [2, 5]}
 
 369:
   name: Alaska Peninsula Taiga
@@ -229,6 +319,14 @@
     outcrops: some
     soil: {gravel: few}
   why: "Scattered white spruce and birch below grassy volcanic slopes."
+  fauna:   # Katmai's brown bears, moose and caribou.
+    - {type: naturalist:bear, weight: 4, group: [1, 2]}
+    - {type: elysium_north:moose, weight: 4, group: [1, 2]}
+    - {type: elysium_north:caribou, weight: 3, group: [5, 9]}
+    - {type: minecraft:fox, weight: 2, group: [1, 2]}
+    - {type: minecraft:rabbit, weight: 2, group: [1, 3]}
+    - {type: crittersandcompanions:otter, weight: 1, group: [1, 3]}
+    - {type: minecraft:wolf, weight: 1, group: [3, 5]}
 
 371:
   name: Cook Inlet Taiga
@@ -246,6 +344,14 @@
     geology: "Glacial till and outwash."
     soil: {gravel: few}
   why: "Spruce, birch and aspen around Cook Inlet."
+  fauna:   # Kenai moose, both bears, snowshoe hares.
+    - {type: elysium_north:moose, weight: 6, group: [1, 2]}
+    - {type: naturalist:bear, weight: 2, group: [1, 2]}
+    - {type: naturalist:black_bear, weight: 3, group: [1, 2]}
+    - {type: minecraft:rabbit, weight: 3, group: [1, 3]}
+    - {type: minecraft:wolf, weight: 1, group: [3, 5]}
+    - {type: crittersandcompanions:otter, weight: 1, group: [1, 3]}
+    - {type: minecraft:fox, weight: 1, group: [1, 2]}
 
 372:
   name: Copper Plateau Taiga
@@ -259,6 +365,14 @@
     geology: "Glacial lake silts."
     soil: {mud: few}
   why: "Black spruce over permafrost on an old glacial lake bed."
+  fauna:   # Nelchina caribou on the plateau, moose in the willows.
+    - {type: elysium_north:moose, weight: 4, group: [1, 2]}
+    - {type: elysium_north:caribou, weight: 5, group: [5, 9]}
+    - {type: naturalist:bear, weight: 2, group: [1, 2]}
+    - {type: naturalist:black_bear, weight: 2, group: [1, 2]}
+    - {type: minecraft:rabbit, weight: 3, group: [1, 3]}
+    - {type: minecraft:wolf, weight: 2, group: [3, 5]}
+    - {type: minecraft:fox, weight: 1, group: [1, 2]}
 
 413:
   name: Low Arctic Tundra
@@ -272,6 +386,15 @@
     outcrops: some
     soil: {gravel: few}
   why: "Dwarf birch and sedge tundra with lichen on the ridges."
+  fauna:   # The big migratory herds, Bathurst to Qamanirjuaq, with wolves behind them.
+    - {type: elysium_north:caribou, weight: 9, group: [6, 12]}
+    - {type: minecraft:wolf, weight: 3, group: [3, 5]}
+    - {type: minecraft:fox, weight: 3, group: [1, 2]}
+    - {type: minecraft:rabbit, weight: 3, group: [1, 3]}
+    - {type: elysium_north:musk_ox, weight: 2, group: [4, 8]}
+    - {type: naturalist:bear, weight: 1, group: [1, 2]}
+    - {type: minecraft:polar_bear, weight: 1, group: [1, 2]}
+    - {type: naturalist:mammoth, weight: 1, group: [1, 2]}
 
 414:
   name: Middle Arctic Tundra
@@ -285,6 +408,15 @@
     outcrops: some
     soil: {gravel: some}
   why: "Sedge and willow tundra with bare frost-heaved gravel."
+  fauna:   # The great muskox country of Victoria and Banks islands and the mainland Barrens.
+    - {type: elysium_north:caribou, weight: 6, group: [5, 9]}
+    - {type: elysium_north:musk_ox, weight: 5, group: [4, 8]}
+    - {type: minecraft:rabbit, weight: 4, group: [1, 3]}
+    - {type: minecraft:fox, weight: 3, group: [1, 2]}
+    - {type: minecraft:wolf, weight: 2, group: [3, 5]}
+    - {type: naturalist:bear, weight: 1, group: [1, 2]}
+    - {type: minecraft:polar_bear, weight: 1, group: [1, 2]}
+    - {type: naturalist:mammoth, weight: 1, group: [1, 2]}
 
 412:
   name: High Arctic Tundra
@@ -298,6 +430,14 @@
     outcrops: some
     soil: {gravel: many}
   why: "Polar desert: sparse sedge and poppies on limestone gravel."
+  fauna:   # Muskoxen, Peary caribou, Arctic hares in groups, white wolves and foxes.
+    - {type: elysium_north:musk_ox, weight: 5, group: [4, 8]}
+    - {type: elysium_north:caribou, weight: 4, group: [3, 6]}
+    - {type: minecraft:rabbit, weight: 5, group: [1, 3]}
+    - {type: minecraft:fox, weight: 3, group: [1, 2]}
+    - {type: minecraft:wolf, weight: 2, group: [3, 5]}
+    - {type: minecraft:polar_bear, weight: 1, group: [1, 2]}
+    - {type: naturalist:mammoth, weight: 1, group: [1, 2]}
 
 417:
   name: Greenland Coast
@@ -311,6 +451,13 @@
     outcrops: some
     soil: {gravel: some}
   why: "Willow and dwarf birch tundra on the ice-free coast."
+  fauna:   # Muskoxen in the northeast and around Kangerlussuaq, caribou in the west.
+    - {type: elysium_north:musk_ox, weight: 5, group: [4, 8]}
+    - {type: minecraft:rabbit, weight: 5, group: [1, 3]}
+    - {type: minecraft:fox, weight: 4, group: [1, 2]}
+    - {type: elysium_north:caribou, weight: 4, group: [3, 6]}
+    - {type: minecraft:polar_bear, weight: 1, group: [1, 2]}
+    - {type: naturalist:mammoth, weight: 1, group: [1, 2]}
 
 418:
   name: High Arctic Greenland
@@ -341,6 +488,13 @@
     outcrops: some
     soil: {gravel: some}
   why: "Alpine tundra above spruce valleys."
+  fauna:   # Mountain caribou, Dall sheep, for which the goat stands in, and grizzlies.
+    - {type: minecraft:goat, weight: 4, group: [2, 5]}
+    - {type: elysium_north:caribou, weight: 5, group: [4, 8]}
+    - {type: naturalist:bear, weight: 3, group: [1, 2]}
+    - {type: elysium_north:moose, weight: 2, group: [1, 2]}
+    - {type: minecraft:wolf, weight: 2, group: [3, 5]}
+    - {type: minecraft:rabbit, weight: 1, group: [1, 3]}
 
 405:
   name: Alaska Range Tundra
@@ -358,6 +512,13 @@
     outcrops: many
     soil: {gravel: some}
   why: "Alpine tundra and ice in the highest ranges of North America."
+  fauna:   # Dall sheep country, for which the goat stands in, with grizzlies and Denali's caribou.
+    - {type: minecraft:goat, weight: 5, group: [2, 5]}
+    - {type: elysium_north:caribou, weight: 4, group: [3, 6]}
+    - {type: naturalist:bear, weight: 3, group: [1, 2]}
+    - {type: minecraft:wolf, weight: 2, group: [3, 5]}
+    - {type: elysium_north:moose, weight: 2, group: [1, 2]}
+    - {type: minecraft:rabbit, weight: 2, group: [1, 3]}
 
 411:
   name: Brooks Range Tundra
@@ -371,6 +532,15 @@
     outcrops: some
     soil: {gravel: some}
   why: "Treeless mountains of sedge, avens and scree."
+  fauna:   # Porcupine herd in the passes; Dall sheep, for which the goat stands in.
+    - {type: elysium_north:caribou, weight: 6, group: [5, 10]}
+    - {type: minecraft:goat, weight: 3, group: [2, 5]}
+    - {type: naturalist:bear, weight: 2, group: [1, 2]}
+    - {type: minecraft:wolf, weight: 2, group: [3, 5]}
+    - {type: minecraft:rabbit, weight: 2, group: [1, 3]}
+    - {type: minecraft:fox, weight: 2, group: [1, 2]}
+    - {type: elysium_north:moose, weight: 1, group: [1, 2]}
+    - {type: naturalist:mammoth, weight: 1, group: [1, 2]}
 
 416:
   name: Yukon Alpine Tundra
@@ -388,6 +558,15 @@
     outcrops: some
     soil: {gravel: few}
   why: "Shrub tundra over spruce-lined valleys."
+  fauna:   # Fortymile caribou on the domes.
+    - {type: elysium_north:caribou, weight: 6, group: [5, 9]}
+    - {type: minecraft:goat, weight: 3, group: [2, 5]}
+    - {type: naturalist:bear, weight: 2, group: [1, 2]}
+    - {type: elysium_north:moose, weight: 2, group: [1, 2]}
+    - {type: minecraft:wolf, weight: 2, group: [3, 5]}
+    - {type: minecraft:rabbit, weight: 2, group: [1, 3]}
+    - {type: minecraft:fox, weight: 1, group: [1, 2]}
+    - {type: naturalist:mammoth, weight: 1, group: [1, 2]}
 
 408:
   name: Arctic Foothills
@@ -401,6 +580,15 @@
     outcrops: few
     soil: {gravel: few}
   why: "Tussock tundra of cottongrass and dwarf birch."
+  fauna:   # Western Arctic herd, brown bears, moose in the willow along the Colville.
+    - {type: elysium_north:caribou, weight: 8, group: [6, 12]}
+    - {type: minecraft:wolf, weight: 2, group: [3, 5]}
+    - {type: naturalist:bear, weight: 2, group: [1, 2]}
+    - {type: minecraft:fox, weight: 2, group: [1, 2]}
+    - {type: minecraft:rabbit, weight: 2, group: [1, 3]}
+    - {type: elysium_north:musk_ox, weight: 2, group: [4, 8]}
+    - {type: elysium_north:moose, weight: 1, group: [1, 2]}
+    - {type: naturalist:mammoth, weight: 1, group: [1, 2]}
 
 409:
   name: Beringia Lowland Tundra
@@ -414,6 +602,16 @@
     geology: "Delta silts and peat."
     soil: {mud: few}
   why: "Wet sedge tundra of thaw lakes and polygons."
+  fauna:   # Yukon-Kuskokwim delta and Seward Peninsula: waterfowl, moose, muskoxen, reindeer herds.
+    - {type: elysium_north:caribou, weight: 4, group: [5, 9]}
+    - {type: elysium_north:moose, weight: 3, group: [1, 2]}
+    - {type: minecraft:fox, weight: 3, group: [1, 2]}
+    - {type: elysium_north:musk_ox, weight: 2, group: [4, 8]}
+    - {type: naturalist:bear, weight: 2, group: [1, 2]}
+    - {type: minecraft:rabbit, weight: 2, group: [1, 3]}
+    - {type: naturalist:duck, weight: 2, group: [2, 5]}
+    - {type: crittersandcompanions:otter, weight: 1, group: [1, 3]}
+    - {type: naturalist:mammoth, weight: 1, group: [1, 2]}
 
 410:
   name: Beringia Upland Tundra
@@ -427,6 +625,15 @@
     outcrops: few
     soil: {gravel: few}
   why: "Tussock tundra on rolling uplands."
+  fauna:   # Seward Peninsula uplands.
+    - {type: elysium_north:caribou, weight: 5, group: [5, 9]}
+    - {type: elysium_north:musk_ox, weight: 3, group: [4, 8]}
+    - {type: naturalist:bear, weight: 2, group: [1, 2]}
+    - {type: minecraft:fox, weight: 2, group: [1, 2]}
+    - {type: minecraft:rabbit, weight: 2, group: [1, 3]}
+    - {type: minecraft:wolf, weight: 2, group: [3, 5]}
+    - {type: elysium_north:moose, weight: 1, group: [1, 2]}
+    - {type: naturalist:mammoth, weight: 1, group: [1, 2]}
 
 404:
   name: Ahklun Tundra
@@ -440,6 +647,14 @@
     outcrops: some
     soil: {gravel: some}
   why: "Shrub tundra on glaciated mountains."
+  fauna:   # Mulchatna caribou, brown bear and moose.
+    - {type: elysium_north:caribou, weight: 5, group: [5, 9]}
+    - {type: naturalist:bear, weight: 3, group: [1, 2]}
+    - {type: elysium_north:moose, weight: 2, group: [1, 2]}
+    - {type: minecraft:rabbit, weight: 2, group: [1, 3]}
+    - {type: minecraft:fox, weight: 2, group: [1, 2]}
+    - {type: minecraft:wolf, weight: 1, group: [3, 5]}
+    - {type: naturalist:mammoth, weight: 1, group: [1, 2]}
 
 407:
   name: Arctic Coastal Plain
@@ -453,6 +668,15 @@
     geology: "Marine silts and peat."
     soil: {mud: some}
   why: "Flat wet sedge tundra with thaw lakes on permafrost."
+  fauna:   # Teshekpuk and Central Arctic herds; muskoxen brought back in 1969.
+    - {type: elysium_north:caribou, weight: 8, group: [6, 12]}
+    - {type: minecraft:fox, weight: 3, group: [1, 2]}
+    - {type: minecraft:rabbit, weight: 2, group: [1, 3]}
+    - {type: elysium_north:musk_ox, weight: 2, group: [4, 8]}
+    - {type: minecraft:polar_bear, weight: 1, group: [1, 2]}
+    - {type: naturalist:bear, weight: 1, group: [1, 2]}
+    - {type: minecraft:wolf, weight: 1, group: [3, 5]}
+    - {type: naturalist:mammoth, weight: 1, group: [1, 2]}
 
 406:
   name: Aleutian Islands
@@ -466,6 +690,11 @@
     outcrops: some
     soil: {moss_block: few}
   why: "Windswept grass and crowberry heath on volcanoes."
+  fauna:   # No land mammals but foxes and otters, and the caribou brought to Adak and Umnak.
+    - {type: minecraft:fox, weight: 5, group: [1, 2]}
+    - {type: elysium_north:caribou, weight: 4, group: [5, 9]}
+    - {type: crittersandcompanions:otter, weight: 2, group: [1, 3]}
+    - {type: minecraft:rabbit, weight: 1, group: [1, 3]}
 
 415:
   name: Baffin Highlands
@@ -480,6 +709,13 @@
     outcrops: many
     soil: {gravel: some}
   why: "Bare granite plateau with saxifrage and sedge."
+  fauna:   # Barren-ground caribou, Arctic hare, fox and polar bear on Baffin's coast. Muskoxen never reached Baffin.
+    - {type: elysium_north:caribou, weight: 5, group: [3, 6]}
+    - {type: minecraft:rabbit, weight: 5, group: [1, 3]}
+    - {type: minecraft:fox, weight: 4, group: [1, 2]}
+    - {type: minecraft:polar_bear, weight: 2, group: [1, 2]}
+    - {type: minecraft:wolf, weight: 1, group: [3, 5]}
+    - {type: naturalist:mammoth, weight: 1, group: [1, 2]}
 
 421:
   name: Torngat Mountains
@@ -494,6 +730,13 @@
     outcrops: many
     soil: {gravel: some}
   why: "Bare rock mountains above fjords; tundra in the valleys."
+  fauna:   # George River and Torngat caribou; the only black bears that live on open tundra.
+    - {type: elysium_north:caribou, weight: 7, group: [5, 9]}
+    - {type: minecraft:fox, weight: 3, group: [1, 2]}
+    - {type: minecraft:rabbit, weight: 3, group: [1, 3]}
+    - {type: minecraft:wolf, weight: 2, group: [3, 5]}
+    - {type: minecraft:polar_bear, weight: 1, group: [1, 2]}
+    - {type: naturalist:black_bear, weight: 1, group: [1, 2]}
 
 420:
   name: Coast Mountain Icefields
@@ -511,3 +754,9 @@
     outcrops: many
     soil: {gravel: some}
   why: "Ice and rock with tundra on the nunataks, rainforest at the fjord heads."
+  fauna:   # Mountain goats above the ice, bears along the salmon streams.
+    - {type: minecraft:goat, weight: 6, group: [2, 5]}
+    - {type: naturalist:bear, weight: 2, group: [1, 2]}
+    - {type: naturalist:black_bear, weight: 2, group: [1, 2]}
+    - {type: elysium_north:moose, weight: 1, group: [1, 2]}
+    - {type: crittersandcompanions:otter, weight: 1, group: [1, 3]}

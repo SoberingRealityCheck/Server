@@ -1,0 +1,22 @@
+# Mites find a hurt walker and mend it; then it is struck down.
+hud off
+do gamemode spectator @a
+do gamerule spawn_mobs false
+do gamerule advance_time false
+do time set 3000
+hills 4 1.6
+wait 60
+cam -6 -48 -8 0 -55 0
+put walker elysium_robots:walker 0.5 0.5 135 noai
+put m1 elysium_robots:mite 7.5 3.5 135
+put m2 elysium_robots:mite 8.5 -2.5 100
+put m3 elysium_robots:mite -5.5 7.5 200
+wait 5
+act walker 25
+wait 10
+watch walker 5 1.5 -5
+wait 90
+reel mend 20 4
+tell
+kill walker
+reel fall 40 1

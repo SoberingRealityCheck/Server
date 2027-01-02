@@ -78,6 +78,8 @@ public class AtlasScreen extends GuiComponent implements AtlasRenderer {
 	// Screen Components
 	public final BookmarkButton addMarkerBookmark; // Button for placing a marker at current position, local to this Atlas instance.
 	public final BookmarkButton deleteMarkerBookmark; // Button for deleting local markers.
+	public final BookmarkButton editMarkerBookmark; // Button for changing a marker.
+	public final BookmarkButton measureBookmark; // Button for the ruler.
 	public final BookmarkButton markerVisibilityBookmark; // Button for showing/hiding all markers.
 	public final TextBookmarkButton resetScaleBookmark; // Button for displaying the scale, and setting the scale to 1 chunk / 1 tile / 16px.
 	public final BookmarkButton playerBookmark; // Button for restoring player's position at the center of the Atlas.
@@ -89,9 +91,12 @@ public class AtlasScreen extends GuiComponent implements AtlasRenderer {
 	public final List<BookmarkButton> markerBookmarks = new CopyOnWriteArrayList<>();
 	public final List<BookmarkButton> dimBookmarks = new CopyOnWriteArrayList<>();
 
+	public final dev.elysium.map.MapRuler ruler = new dev.elysium.map.MapRuler();
+
 	// Screen State
 	public final ScreenState<AtlasScreen> state = new ScreenState<>((oldState, newState) -> AntiqueAtlas.lastState.switchTo(newState, this));
 	public Landmark hoveredLandmark = null;
+	private boolean openedByKey;
 	public PlayerSummary hoveredFriend = null;
 	public ButtonComponent selectedButton = null; // prevents marker being cancelled right after being pressed
 	public Integer targetOffsetX, targetOffsetY; // only screen has smooth scrolling
@@ -115,7 +120,7 @@ public class AtlasScreen extends GuiComponent implements AtlasRenderer {
 		mapHeight = bookHeight - MAP_BORDER_HEIGHT * 2;
 		mapScale = calculateMapScale();
 
-		playerBookmark = new BookmarkButton(Component.translatable("gui.antique_atlas.followPlayer"), AntiqueAtlas.id("textures/gui/player.png"), DyeColor.GRAY.getTextureDiffuseColor(), null, 7, 8, false, false);
+		playerBookmark = new BookmarkButton(AntiqueAtlasKeybindings.hint(Component.translatable("gui.antique_atlas.followPlayer"), AntiqueAtlasKeybindings.FOLLOW_PLAYER), AntiqueAtlas.id("textures/gui/player.png"), DyeColor.GRAY.getTextureDiffuseColor(), null, 7, 8, false, false);
 		addChild(playerBookmark).offsetGuiCoords(bookWidth - 10, bookHeight - MAP_BORDER_HEIGHT - BookmarkButton.HEIGHT - 10);
 		playerBookmark.addListener(b -> {
 			selectedButton = playerBookmark;
@@ -134,35 +139,10 @@ public class AtlasScreen extends GuiComponent implements AtlasRenderer {
 				selectedButton = button;
 				state.switchTo(PLACING_MARKER, this);
 
-				// While holding shift, we create a marker on the player's position
-				if (Minecraft.getInstance().hasShiftDown()) {
-					double dimX = player.getBlockX();
-					double dimZ = player.getBlockZ();
-					Map<ResourceKey<Level>, Integer> scales = AntiqueAtlas.CONFIG.dimensions.getScales(Minecraft.getInstance().getConnection());
-					int newScale = scales.getOrDefault(dim(), 0);
-					int oldScale = scales.getOrDefault(player.level().dimension(), 0);
-					if (newScale * oldScale == 0) return; // no ratio!
-					double mult = newScale / (double) oldScale;
-					dimX = mult * dimX;
-					dimZ = mult * dimZ;
-
-					markerModal.setMarkerData(SurveyorClient.tryGetSummary(dim), player.level().registryAccess(), Landmark.create(SurveyorClient.getClientUuid(), AntiqueAtlas.id("newmarker"), b -> b.add(LandmarkComponentTypes.POS, player.blockPosition())));
-					addChild(markerModal);
-
-					markerCursor.setTexture(markerModal.selectedTexture.id(), markerModal.selectedTexture.textureWidth(), markerModal.selectedTexture.textureHeight());
-
-					addChildBehind(markerModal, markerCursor).setGuiCoords((int) worldXToScreenX(dimX - MARKER_SIZE / 2.0), (int) worldZToScreenY(dimZ - MARKER_SIZE / 2.0));
-
-					// Un-press all keys to prevent player from walking infinitely:
-					KeyMapping.releaseAll();
-
-					selectedButton = null;
-					state.switchTo(NORMAL, this);
-
-				}
+				if (Minecraft.getInstance().hasShiftDown()) markPlayer();
 			}
 		});
-		deleteMarkerBookmark = new BookmarkButton(Component.translatable("gui.antique_atlas.delMarker"), ICON_DELETE_MARKER, DyeColor.YELLOW.getTextureDiffuseColor(), null, 16, 16, false, false);
+		deleteMarkerBookmark = new BookmarkButton(AntiqueAtlasKeybindings.hint(Component.translatable("gui.antique_atlas.delMarker"), AntiqueAtlasKeybindings.DELETE_MARKER), ICON_DELETE_MARKER, DyeColor.YELLOW.getTextureDiffuseColor(), null, 16, 16, false, false);
 		addChild(deleteMarkerBookmark);
 		offsetSideButton(deleteMarkerBookmark);
 		deleteMarkerBookmark.addListener(button -> {
@@ -174,7 +154,14 @@ public class AtlasScreen extends GuiComponent implements AtlasRenderer {
 				state.switchTo(DELETING_MARKER, this);
 			}
 		});
-		markerVisibilityBookmark = new BookmarkButton(Component.translatable("gui.antique_atlas.hideMarkers"), ICON_HIDE_MARKERS, DyeColor.GREEN.getTextureDiffuseColor(), null, 16, 16, false, false);
+		editMarkerBookmark = new BookmarkButton(AntiqueAtlasKeybindings.hint(Component.translatable("gui.antique_atlas.editMarker"), AntiqueAtlasKeybindings.EDIT_MARKER), ICON_EDIT_MARKER, DyeColor.ORANGE.getTextureDiffuseColor(), null, 16, 16, false, false);
+		addChild(editMarkerBookmark);
+		offsetSideButton(editMarkerBookmark);
+		editMarkerBookmark.addListener(button -> {
+			toggle(EDITING_MARKER);
+			if (state.is(EDITING_MARKER)) selectedButton = button;
+		});
+		markerVisibilityBookmark = new BookmarkButton(AntiqueAtlasKeybindings.hint(Component.translatable("gui.antique_atlas.hideMarkers"), AntiqueAtlasKeybindings.HIDE_MARKERS), ICON_HIDE_MARKERS, DyeColor.GREEN.getTextureDiffuseColor(), null, 16, 16, false, false);
 		addChild(markerVisibilityBookmark);
 		offsetSideButton(markerVisibilityBookmark);
 		markerVisibilityBookmark.addListener(button -> {
@@ -186,7 +173,14 @@ public class AtlasScreen extends GuiComponent implements AtlasRenderer {
 				state.switchTo(HIDING_MARKERS, this);
 			}
 		});
-		resetScaleBookmark = new TextBookmarkButton(Component.translatable("gui.antique_atlas.resetScale"), Component.nullToEmpty("1c"));
+		measureBookmark = new BookmarkButton(AntiqueAtlasKeybindings.hint(Component.translatable("gui.antique_atlas.measure"), AntiqueAtlasKeybindings.MEASURE), ICON_MEASURE, DyeColor.LIGHT_BLUE.getTextureDiffuseColor(), null, 16, 16, false, false);
+		addChild(measureBookmark);
+		offsetSideButton(measureBookmark);
+		measureBookmark.addListener(button -> {
+			toggle(MEASURING);
+			if (state.is(MEASURING)) selectedButton = button;
+		});
+		resetScaleBookmark = new TextBookmarkButton(AntiqueAtlasKeybindings.hint(Component.translatable("gui.antique_atlas.resetScale"), AntiqueAtlasKeybindings.RESET_ZOOM), Component.nullToEmpty("1c"));
 		addChild(resetScaleBookmark);
 		offsetSideButton(resetScaleBookmark);
 		resetScaleBookmark.addListener(button -> {
@@ -214,6 +208,57 @@ public class AtlasScreen extends GuiComponent implements AtlasRenderer {
 	}
 
 
+	/** Opens the editor for a new marker where the player stands. */
+	private void markPlayer() {
+		double dimX = player.getBlockX();
+		double dimZ = player.getBlockZ();
+		Map<ResourceKey<Level>, Integer> scales = AntiqueAtlas.CONFIG.dimensions.getScales(Minecraft.getInstance().getConnection());
+		int newScale = scales.getOrDefault(dim(), 0);
+		int oldScale = scales.getOrDefault(player.level().dimension(), 0);
+		if (newScale * oldScale == 0) return; // no ratio!
+		double mult = newScale / (double) oldScale;
+		dimX = mult * dimX;
+		dimZ = mult * dimZ;
+
+		markerModal.setMarkerData(SurveyorClient.tryGetSummary(dim), player.level().registryAccess(), Landmark.create(SurveyorClient.getClientUuid(), AntiqueAtlas.id("newmarker"), b -> b.add(LandmarkComponentTypes.POS, player.blockPosition())));
+		addChild(markerModal);
+
+		markerCursor.setTexture(markerModal.selectedTexture.id(), markerModal.selectedTexture.textureWidth(), markerModal.selectedTexture.textureHeight());
+
+		addChildBehind(markerModal, markerCursor).setGuiCoords((int) worldXToScreenX(dimX - MARKER_SIZE / 2.0), (int) worldZToScreenY(dimZ - MARKER_SIZE / 2.0));
+
+		// Un-press all keys to prevent player from walking infinitely:
+		KeyMapping.releaseAll();
+
+		selectedButton = null;
+		state.switchTo(NORMAL, this);
+
+	}
+
+	private boolean canEdit(Landmark landmark) {
+		return landmark != null && landmark.contains(LandmarkComponentTypes.POS) && !landmark.owner().equals(WorldLandmarks.GLOBAL) && SurveyorClient.canModify(landmark.owner());
+	}
+
+	private void openEditor(Landmark landmark, double mouseX, double mouseY) {
+		markerModal.setMarkerData(SurveyorClient.tryGetSummary(dim), player.level().registryAccess(), landmark);
+		addChild(markerModal);
+
+		markerCursor.setTexture(markerModal.selectedTexture.id(), MARKER_SIZE, MARKER_SIZE);
+		addChildBehind(markerModal, markerCursor).setGuiCoords((int) mouseX - MARKER_SIZE / 2, (int) mouseY - MARKER_SIZE / 2);
+
+		// Un-press all keys to prevent player from walking infinitely:
+		KeyMapping.releaseAll();
+
+		state.switchTo(NORMAL, this);
+	}
+
+	private void toggle(ScreenState.State<AtlasScreen> mode) {
+		selectedButton = null;
+		isDragging = false;
+		ruler.release();
+		state.switchTo(state.is(mode) ? NORMAL : mode, this);
+	}
+
 	public int calculateMapScale() {
 		return switch (AntiqueAtlas.CONFIG.mapScale) {
 			case -2 -> Math.max(1, (int) Math.floor(guiScale() / 2.0));
@@ -231,8 +276,9 @@ public class AtlasScreen extends GuiComponent implements AtlasRenderer {
 		boolean tallWorld = dev.elysium.map.CubicWorld.is(Level.OVERWORLD);
 		updateAtlasData();
 		// The zoom first, because a position is kept in pixels.
-		if (tallWorld ? !zoomKept : !AntiqueAtlas.CONFIG.keepZoom) resetZoom();
+		if (tallWorld ? !zoomKept || zoomKeptIn != dim : !AntiqueAtlas.CONFIG.keepZoom) resetZoom();
 		zoomKept = tallWorld;
+		zoomKeptIn = dim;
 		if (!AntiqueAtlas.CONFIG.keepOffset) {
 			playerBookmark.setSelected(true);
 			setMapPosition(player.getBlockX(), player.getBlockZ());
@@ -364,31 +410,23 @@ public class AtlasScreen extends GuiComponent implements AtlasRenderer {
 		if (super.mouseClicked(event, doubled)) return true;
 		if (mouseState > GLFW.GLFW_MOUSE_BUTTON_2 && control(k -> k.matchesMouse(event))) return true; // Left and right belong to the map itself.
 
-		// If clicked on the map, start dragging
-		if (state.is(NORMAL) && hoveredLandmark != null && hoveredLandmark.contains(LandmarkComponentTypes.POS) && !hoveredLandmark.owner().equals(WorldLandmarks.GLOBAL) && SurveyorClient.canModify(hoveredLandmark.owner()) && mouseState == GLFW.GLFW_MOUSE_BUTTON_2) {
-			markerModal.setMarkerData(SurveyorClient.tryGetSummary(dim), player.level().registryAccess(), hoveredLandmark);
-			addChild(markerModal);
-
-			markerCursor.setTexture(markerModal.selectedTexture.id(), MARKER_SIZE, MARKER_SIZE);
-			addChildBehind(markerModal, markerCursor).setGuiCoords((int) mouseX - MARKER_SIZE / 2, (int) mouseY - MARKER_SIZE / 2);
-
-			// Un-press all keys to prevent player from walking infinitely:
-			KeyMapping.releaseAll();
-
-			state.switchTo(NORMAL, this);
+		// The ruler: in its own mode, or with shift held. Other buttons still move the map.
+		if (isMouseOverMap && mouseState == GLFW.GLFW_MOUSE_BUTTON_1 && (state.is(MEASURING) || (state.is(NORMAL) || state.is(HIDING_MARKERS)) && Minecraft.getInstance().hasShiftDown())) {
+			ruler.start(pointX(mouseX), pointZ(mouseY));
 			return true;
-		} else if (!state.is(NORMAL) && !state.is(HIDING_MARKERS)) {
+		}
+		if (!state.is(MEASURING)) ruler.clear();
+
+		// If clicked on the map, start dragging
+		if (state.is(NORMAL) && canEdit(hoveredLandmark) && mouseState == GLFW.GLFW_MOUSE_BUTTON_2) {
+			openEditor(hoveredLandmark, mouseX, mouseY);
+			return true;
+		} else if (!state.is(NORMAL) && !state.is(HIDING_MARKERS) && !state.is(MEASURING)) {
 			if (state.is(PLACING_MARKER) && isMouseOverMap && mouseState == GLFW.GLFW_MOUSE_BUTTON_1) {
-				markerModal.setMarkerData(SurveyorClient.tryGetSummary(dim), player.level().registryAccess(), Landmark.create(SurveyorClient.getClientUuid(), AntiqueAtlas.id("newmarker"), b -> b.add(LandmarkComponentTypes.POS, new BlockPos(screenXToWorldX(mouseX), 0, screenYToWorldZ(mouseY)))));
-				addChild(markerModal);
-
-				markerCursor.setTexture(markerModal.selectedTexture.id(), MARKER_SIZE, MARKER_SIZE);
-				addChildBehind(markerModal, markerCursor).setGuiCoords((int) mouseX - MARKER_SIZE / 2, (int) mouseY - MARKER_SIZE / 2);
-
-				// Un-press all keys to prevent player from walking infinitely:
-				KeyMapping.releaseAll();
-
-				state.switchTo(NORMAL, this);
+				openEditor(Landmark.create(SurveyorClient.getClientUuid(), AntiqueAtlas.id("newmarker"), b -> b.add(LandmarkComponentTypes.POS, new BlockPos(screenXToWorldX(mouseX), 0, screenYToWorldZ(mouseY)))), mouseX, mouseY);
+				return true;
+			} else if (state.is(EDITING_MARKER) && canEdit(hoveredLandmark) && isMouseOverMap && mouseState == GLFW.GLFW_MOUSE_BUTTON_1) {
+				openEditor(hoveredLandmark, mouseX, mouseY);
 				return true;
 			} else if (state.is(DELETING_MARKER) && hoveredLandmark != null && isMouseOverMap && mouseState == GLFW.GLFW_MOUSE_BUTTON_1) {
 				if (worldAtlasData.deleteLandmark(dim, hoveredLandmark)) {
@@ -407,7 +445,19 @@ public class AtlasScreen extends GuiComponent implements AtlasRenderer {
 		return false;
 	}
 
+	/** The place under the mouse, kept on the page, to a fraction of a block. */
+	private double pointX(double mouseX) {
+		double x = Math.max(getGuiX() + MAP_BORDER_WIDTH, Math.min(getGuiX() + MAP_BORDER_WIDTH + mapWidth, mouseX));
+		return (x - worldXToScreenX(0)) / getPixelsPerBlock();
+	}
+
+	private double pointZ(double mouseY) {
+		double y = Math.max(getGuiY() + MAP_BORDER_HEIGHT, Math.min(getGuiY() + MAP_BORDER_HEIGHT + mapHeight, mouseY));
+		return (y - worldZToScreenY(0)) / getPixelsPerBlock();
+	}
+
 	private void changeDim(ResourceKey<Level> newDim) {
+		ruler.clear();
 		Map<ResourceKey<Level>, Integer> scales = AntiqueAtlas.CONFIG.dimensions.getScales(Minecraft.getInstance().getConnection());
 		int newScale = scales.getOrDefault(newDim, 0);
 		int oldScale = scales.getOrDefault(this.dim, 0);
@@ -441,12 +491,25 @@ public class AtlasScreen extends GuiComponent implements AtlasRenderer {
 
 	@Override
 	public boolean keyPressed(KeyEvent event) {
+		openedByKey = false;
+		if (markerModal.getParent() != null) { // The keys are for writing the marker's name.
+			switch (event.key()) {
+				case GLFW.GLFW_KEY_ESCAPE -> markerModal.btnCancel.onPress(event);
+				case GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER -> markerModal.btnDone.onPress(event);
+				default -> {
+					return super.keyPressed(event);
+				}
+			}
+			return true;
+		}
 		if (event.key() == GLFW.GLFW_KEY_ESCAPE) {
 			onClose();
 			return true;
 		}
-		if (markerModal.getParent() != null) return super.keyPressed(event); // The keys are for writing the marker's name.
-		if (control(k -> k.matches(event))) return true;
+		if (control(k -> k.matches(event))) {
+			openedByKey = markerModal.getParent() != null;
+			return true;
+		}
 		switch (event.key()) { // The number pad works too, whatever the keys are set to.
 			case GLFW.GLFW_KEY_KP_ADD -> zoomIn(true, (16 << AntiqueAtlas.CONFIG.maxTilePixels));
 			case GLFW.GLFW_KEY_KP_SUBTRACT -> zoomOut(true, (1 << AntiqueAtlas.CONFIG.widestTile));
@@ -455,6 +518,20 @@ public class AtlasScreen extends GuiComponent implements AtlasRenderer {
 			}
 		}
 		return true;
+	}
+
+	/** The letter of the key that opened the marker's page is not the start of its name. */
+	@Override
+	public boolean charTyped(net.minecraft.client.input.CharacterEvent event) {
+		if (!openedByKey) return super.charTyped(event);
+		openedByKey = false;
+		return true;
+	}
+
+	@Override
+	public boolean keyReleased(KeyEvent event) {
+		openedByKey = false;
+		return super.keyReleased(event);
 	}
 
 	/** Does what the pressed key or mouse button is set to do. False if it is set to nothing here. */
@@ -469,7 +546,21 @@ public class AtlasScreen extends GuiComponent implements AtlasRenderer {
 		else if (pressed.test(AntiqueAtlasKeybindings.NEXT_DIMENSION)) {
 			List<ResourceKey<Level>> regKeys = AntiqueAtlas.CONFIG.dimensions.getOrder(minecraft.getConnection());
 			if (regKeys.contains(dim)) changeDim(regKeys.get((regKeys.size() + regKeys.indexOf(dim) + 1) % regKeys.size()));
-		} else return false;
+		} else if (pressed.test(AntiqueAtlasKeybindings.ADD_MARKER)) {
+			if (Minecraft.getInstance().hasShiftDown()) markPlayer();
+			else toggle(PLACING_MARKER);
+		} else if (pressed.test(AntiqueAtlasKeybindings.DELETE_MARKER)) toggle(DELETING_MARKER);
+		else if (pressed.test(AntiqueAtlasKeybindings.EDIT_MARKER)) {
+			// The marker under the cursor, or else the next one clicked
+			if (canEdit(hoveredLandmark)) openEditor(hoveredLandmark, getMouseX(), getMouseY());
+			else toggle(EDITING_MARKER);
+		} else if (pressed.test(AntiqueAtlasKeybindings.MEASURE)) toggle(MEASURING);
+		else if (pressed.test(AntiqueAtlasKeybindings.HIDE_MARKERS)) toggle(HIDING_MARKERS);
+		else if (pressed.test(AntiqueAtlasKeybindings.FOLLOW_PLAYER)) {
+			clearTargetBookmarks(playerBookmark);
+			playerBookmark.setSelected(true);
+		} else if (pressed.test(AntiqueAtlasKeybindings.RESET_ZOOM)) resetZoom();
+		else return false;
 		return true;
 	}
 
@@ -498,7 +589,8 @@ public class AtlasScreen extends GuiComponent implements AtlasRenderer {
 	public boolean mouseReleased(MouseButtonEvent event) {
 		boolean result = false;
 		if (event.button() != -1) {
-			result = selectedButton != null || isDragging;
+			result = selectedButton != null || isDragging || ruler.isPulling();
+			ruler.release();
 			selectedButton = null;
 			isDragging = false;
 		}
@@ -508,6 +600,10 @@ public class AtlasScreen extends GuiComponent implements AtlasRenderer {
 	@Override
 	public boolean mouseDragged(MouseButtonEvent event, double deltaX, double deltaY) {
 		boolean result = false;
+		if (ruler.isPulling()) {
+			ruler.pull(pointX(event.x()), pointZ(event.y()));
+			return true;
+		}
 		if (isDragging) {
 			prevDimScale = 0;
 			clearTargetBookmarks(null);
@@ -648,6 +744,10 @@ public class AtlasScreen extends GuiComponent implements AtlasRenderer {
 	private static final int OPENING_TILE = 32;
 	/** Whether such a world's zoom is one the player left it at. */
 	private static boolean zoomKept;
+	/** Where that was: 200 blocks of the overworld are one of the Nether's, so a zoom for one is no use in the other. */
+	private static ResourceKey<Level> zoomKeptIn;
+	/** The same for the Nether: about 1,200 blocks across the page. */
+	private static final int OPENING_TILE_NETHER = 4;
 
 	/** Forgets the zoom, on leaving a world. */
 	public static void forgetZoom() {
@@ -656,9 +756,10 @@ public class AtlasScreen extends GuiComponent implements AtlasRenderer {
 
 	@SuppressWarnings("StatementWithEmptyBody")
 	public void resetZoom() {
-		if (dim == Level.OVERWORLD && dev.elysium.map.CubicWorld.is(dim)) {
-			while (tileChunks > OPENING_TILE) zoomIn(false, 16);
-			while (tileChunks < OPENING_TILE) zoomOut(false, OPENING_TILE);
+		if (dim != Level.END && dev.elysium.map.CubicWorld.is(Level.OVERWORLD)) {
+			int opening = dim == Level.NETHER ? OPENING_TILE_NETHER : OPENING_TILE;
+			while (tileChunks > opening) zoomIn(false, 16);
+			while (tileChunks < opening) zoomOut(false, opening);
 			return;
 		}
 		if (zoomIn(true, 8)) {
@@ -741,7 +842,7 @@ public class AtlasScreen extends GuiComponent implements AtlasRenderer {
 						double markerY = worldZToScreenY(pos.getZ());
 						Vector2d markerCenter = texture.getCenter(tileChunks);
 						double squaredDistance = Vector2d.distanceSquared(markerX + markerScale * markerCenter.x, markerY + markerScale * markerCenter.y, mouseX, mouseY);
-						if (squaredDistance > 0 && squaredDistance < bestDistance && squaredDistance < (texture.getSquaredSize(tileChunks) * markerScale * markerScale) / 4.0) {
+						if (squaredDistance < bestDistance && squaredDistance < (texture.getSquaredSize(tileChunks) * markerScale * markerScale) / 4.0) {
 							bestDistance = squaredDistance;
 							hoveredLandmark = landmark;
 						}
@@ -786,6 +887,7 @@ public class AtlasScreen extends GuiComponent implements AtlasRenderer {
 		}
 
 		context.pose().popMatrix();
+		ruler.render(this, context, font);
 
 		context.disableScissor();
 
@@ -816,7 +918,7 @@ public class AtlasScreen extends GuiComponent implements AtlasRenderer {
 			DrawUtil.texture(context, markerModal.selectedTexture.id(), mouseX + markerModal.selectedTexture.offsetX(), mouseY + markerModal.selectedTexture.offsetY(), 0, 0, markerModal.selectedTexture.textureWidth(), markerModal.selectedTexture.textureHeight(), markerModal.selectedTexture.textureWidth(), markerModal.selectedTexture.textureHeight(), ARGB.white(0.5f));
 		}
 
-		addMarkerBookmark.setTitle(Minecraft.getInstance().hasShiftDown() ? TEXT_ADD_MARKER_HERE : TEXT_ADD_MARKER);
+		addMarkerBookmark.setTitle(AntiqueAtlasKeybindings.hint(Minecraft.getInstance().hasShiftDown() ? TEXT_ADD_MARKER_HERE : TEXT_ADD_MARKER, AntiqueAtlasKeybindings.ADD_MARKER));
 
 		if (worldAtlasData.isLoading()) {
 			context.text(font, Component.literal("...").withStyle(ChatFormatting.GRAY), getGuiX() + MAP_BORDER_WIDTH + mapWidth - 10, getGuiY() + MAP_BORDER_HEIGHT + mapHeight - 10, 0xFFFFFFFF, true);
@@ -827,8 +929,13 @@ public class AtlasScreen extends GuiComponent implements AtlasRenderer {
 			dev.elysium.map.PlaceNames.Place place = isMouseOverMap
 				? placeAt(screenXToWorldX(mouseX), screenYToWorldZ(mouseY))
 				: dim.equals(player.level().dimension()) ? placeAt(player.getBlockX(), player.getBlockZ()) : null;
-			if (place != null && !Minecraft.getInstance().hasAltDown()) {
-				context.centeredText(font, place.name, getGuiX() + bookWidth / 2, getGuiY() - 11, 0xFFF2E2BC);
+			float height = dim != Level.OVERWORLD ? Float.NaN : isMouseOverMap
+				? worldAtlasData.surface().heightAt(screenXToWorldX(mouseX), screenYToWorldZ(mouseY))
+				: dim.equals(player.level().dimension()) ? worldAtlasData.surface().heightAt(player.getBlockX(), player.getBlockZ()) : Float.NaN;
+			if (!Minecraft.getInstance().hasAltDown() && (place != null || !Float.isNaN(height))) {
+				net.minecraft.network.chat.MutableComponent head = Component.literal(place == null ? "" : place.name);
+				if (!Float.isNaN(height)) head.append(Component.literal((place == null ? "" : "  ") + "Y " + Math.round(height)).withColor(0xCDB488));
+				context.centeredText(font, head, getGuiX() + bookWidth / 2, getGuiY() - 11, 0xFFF2E2BC);
 			}
 		}
 

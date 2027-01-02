@@ -1,0 +1,42 @@
+place: Bocas Rainforest
+cast: {dust: "#4a6a52", strength: 0.25, dark: 0.15, saturation: 1.0}
+stray: It has come down to the hot Caribbean shore, and moss tints have settled over its coat.
+drawn: Here it keeps to the rainforest slopes, the palm swamps and the mangrove cays of the Caribbean side.
+animals:
+  javelina: {weight: 3, text: "It follows old banana drainage ditches through the jungle and rubs its rump gland on stumps to mark the way."}
+  white_lipped_peccary: {weight: 1, text: "Where a herd has passed, the swamp floor looks plowed and the air stays rank for hours."}
+  boa_constrictor: {weight: 3, text: "It hunts from the roofs and rafters of stilt houses falling into the lagoon, where rats still live."}
+  terciopelo: {weight: 3, text: "It strikes fast from a coil beside fallen logs. Old plantations full of rats suit it well."}
+  eyelash_viper: {weight: 1, text: "Green and rust mottled, it sits on a palm trunk where moss hides the outline of its body."}
+  green_vine_snake: {weight: 1, text: "A bright green thread of a snake, it gapes a dark mouth when disturbed and takes birds in the bushes."}
+  strawberry_poison_frog: {weight: 4, text: "On different islands of Bocas the same little frog is red, orange, green, blue or white."}
+  green_and_black_poison_frog: {weight: 2, text: "Mint green patches on black show it hopping boldly between buttress roots after rain. It is active even in bright midmorning."}
+  red_eyed_treefrog: {weight: 2, text: "It walks hand over hand along wet stems at night, showing blue and yellow flanks."}
+  emerald_glass_frog: {weight: 1, text: "Small green egg clutches hang from leaf tips above clear streams, and the male stays close to guard them."}
+  great_green_macaw: {weight: 1, text: "Its growling calls come before it does. It cracks almendro pods that few other birds can open."}
+  red_lored_parrot: {weight: 2, text: "Red above the bill and yellow on the cheek, it returns at dusk to roost on mangrove cays."}
+  brown_hooded_parrot: {weight: 1, text: "It threads quietly through the canopy, showing crimson under the wings when it flies. A dark brown hood and white face patch mark it at rest."}
+  passerinis_tanager: {weight: 2, text: "A scarlet backed male leads a chattering family through the shrubs that have overrun old gardens."}
+  golden_collared_manakin: {weight: 1, text: "The yellow collared male snaps his wings like dry sticks breaking, then darts between two upright stems."}
+  bananaquit_grove_finch: {weight: 1, text: "It pierces the base of red flowers along the shore and builds a round nest with a side door."}
+  short_billed_pigeon: {weight: 1, text: "Deep in the hill forest it repeats a short cooing phrase through the midday heat."}
+  crested_owl: {weight: 1, text: "Long white ear tufts sweep back from its chestnut face as it sleeps in a streamside tangle."}
+  white_collared_swift: {weight: 1, text: "It roosts behind hill waterfalls and ranges out over the coast by day. Large flocks feed far above the banana swamps."}
+  little_blue_heron: {weight: 1, text: "It picks its way through the shallows among mangrove roots, and young birds are pure white."}
+  green_heron: {weight: 1, text: "It crouches on a prop root and drops feathers or bits of leaf to bait small fish."}
+  bare_throated_tiger_heron: {weight: 1, text: "A hoarse roar at dusk gives it away along the swampy creek mouths. Its yellow throat puffs with each call."}
+  muscovy_duck: {weight: 1, text: "Small parties fly up the forest creeks at dawn with a heavy rush of broad wings."}
+  spectacled_caiman: {weight: 2, text: "A bony ridge between its eyes shows as it watches from the weeds of a flooded canal."}
+  american_crocodile: {weight: 1, text: "It swims between the cays and hauls out on muddy beaches under the mangroves. Salt water is no barrier to it among the islands."}
+  neotropical_otter: {weight: 2, text: "It hunts the river mouths and clear creeks, and sleeps in hollows among the roots."}
+  crab_eating_raccoon: {weight: 1, text: "It searches the storm wrack and mangrove mud for crabs, moving with a high rumped walk."}
+  tent_making_bat: {weight: 1, text: "It bites the ribs of a broad palm leaf until the blade folds into a roof, then sleeps under it."}
+  honduran_white_bat: {weight: 1, text: "Seen from below through green leaf, the white fur takes on the leaf's color and the cluster all but vanishes."}
+  fat_snook: {weight: 1, text: "A silver fish with a black side line, it moves between the lagoons and the lower creeks."}
+  convict_cichlid: {weight: 2, text: "It digs pits under flat stones, and the female shows an orange belly while she guards them."}
+  machaca_chub: {weight: 1, text: "Big silver schools jostle below overhanging figs, waiting for something to drop. The lower rivers shake when a whole school strikes."}
+  banded_tetra: {weight: 3, text: "It nips at fins, crumbs and insects in every creek that runs off the hills."}
+  rainbow_guapote: {weight: 1, text: "The male wears a hump on his forehead and rules a deep pool beside a fallen trunk."}
+  giant_damselfly: {weight: 1, text: "Blue wing patches flash in a sunny gap as it hangs before a spider web."}
+  maya_apple_snail: {weight: 1, text: "It rasps at water plants in the canals and climbs out to lay hard pale eggs."}
+  variable_seedeater: {weight: 1, text: "The small black male with a stubby bill clings to bent grass stems in the drowned pastures and sings a long, hurried warble."}

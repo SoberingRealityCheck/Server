@@ -1,0 +1,19 @@
+place: Hardpan Slopes
+cast: {dust: "#a4583c", strength: 0.34, dark: -0.07, saturation: 0.9}
+stray: "It has strayed onto the bare red slopes and is coated in dust before long."
+drawn: "Here it lives in low shrubs and old pasture on the worn volcanoes of Lanai, Kahoolawe and west Molokai."
+animals:
+  feral_goat: {weight: 2, text: "Bands graze the gullies down to red hardpan, and the wind carries the loose soil out to sea."}
+  axis_deer: {weight: 3, text: "White spots stay on its reddish coat all its life. The herds descend from a royal gift and bark when alarmed."}
+  warbling_white_eye: {weight: 2, text: "It picks at ripe fruit on the prickly pear and lantana that overrun the old pastures."}
+  northern_cardinal: {weight: 1, text: "A caged bird once set free, it sings from the kiawe thorn above the dry gulches."}
+  zebra_dove: {weight: 2, text: "It bobs along in the red dust of abandoned pineapple fields, picking up tiny grass seeds."}
+  hawaii_amakihi: {weight: 1, text: "A few still work the remnant shrubs on the higher ridges, sipping from small blossoms."}
+  house_finch: {weight: 1, text: "Males here are often orange rather than red, and they crowd the weeds that seed in old fields."}
+  short_eared_owl: {weight: 1, text: "It sits on a fence post in the afternoon wind and sails out over the grass after mice.", name: "Hardpan Slopes pueo", latin: "Asio flammeus sandwichensis"}
+  barn_owl: {weight: 1, text: "It roosts in the broken water tanks of the old plantations and hunts them at night."}
+  white_tailed_tropicbird: {weight: 1, text: "The koae kea flickers along the tall sea cliffs and nests on ledges nothing can reach."}
+  brown_noddy: {weight: 1, text: "It skims the channels between the islands and comes to rest on the lonely sea stacks."}
+  hoary_bat: {weight: 1, text: "At sunset it beats over the shrubland edge after beetles and then melts into a tree.", latin: "Lasiurus semotus", name: "Hardpan Slopes bat"}
+  brahminy_blindsnake: {weight: 1, text: "It surfaces after the rare rains, wriggling like a dark worm on the soaked red earth."}
+  wandering_glider: {weight: 1, text: "Old stock ponds that still hold water draw it in from many miles away downwind."}

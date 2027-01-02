@@ -1,0 +1,41 @@
+place: Southern Rockies
+cast: {dust: "#5f6f7c", strength: 0.32, dark: 0.16, saturation: 0.88}   # cold granite and spruce shade
+stray: It is a long way up for an animal of its kind, and has grown a thick coat.
+drawn: Here it lives in the spruce and aspen, and comes down the valleys ahead of the snow.
+animals:
+  common_raven: {weight: 1, text: "It crosses the high passes in any weather and rolls upside down in the wind, apparently because it likes to."}
+  boreal_owl: {weight: 1, text: "It lives in the old spruce and fir near treeline and hears mice moving under the snow. Its quick hoots come on the coldest nights of late winter."}
+  mourning_dove: {weight: 1, text: "It comes up as far as the warm foothill parks to nest, and is gone with the first hard frosts."}
+  brown_capped_rosy_finch: {weight: 1, text: "It lives almost nowhere but these mountains. It nests in cliffs above the trees and picks frozen insects off the summer snowfields."}
+  black_swift: {weight: 1, text: "It nests on wet ledges behind waterfalls. Where it went in winter was unknown until birds tagged in Colorado were traced to the Amazon in 2010."}
+  green_winged_teal: {weight: 1, text: "A very small duck that nests beside beaver ponds high in the willows."}
+  mallard: {weight: 1, text: "It raises its young on beaver ponds and stays the winter wherever a spring keeps the ice open."}
+  mule_deer: {weight: 7, text: "It spends summer near treeline and walks down to the same foothill slopes each winter, by the same trail its mother used."}
+  northern_whitetail: {weight: 1, text: "It came up the river bottoms from the plains and keeps to the willows, seldom far from cover."}
+  elk: {weight: 4, text: "Bulls bugle in the high meadows in September, a whistle that carries across a valley. It eats aspen bark when the snow is deep."}
+  black_bear: {weight: 4, text: "It can spend six months asleep in a den up here, longer than bears farther south."}
+  cinnamon_bear: {weight: 6, text: "Most black bears in these mountains are some shade of brown. In late summer one may eat for twenty hours a day."}
+  mountain_goat: {weight: 1, text: "It walks ledges a few inches wide above the last trees. It was brought here in the 1940s, and the white coat hides it on snow until July."}
+  moose: {weight: 1, text: "It was brought in from farther north in 1978 and took to the willow bottoms at once. It is not afraid of people, which is a good reason to keep back."}
+  mountain_cottontail: {weight: 10, text: "It lives in the sage and rocks at the foot of the mountains, and will climb a juniper for the berries."}
+  snowshoe_hare: {weight: 4, text: "It is brown in summer and white by December. Its wide hind feet hold it on top of snow that stops the animals chasing it."}
+  mustang: {weight: 1, text: "It grows a heavy winter coat and drifts down to windblown ridges, where the grass stays bare."}
+  garter_snake: {weight: 1, text: "It basks beside foothill streams, and sheltered under rock it lives through winters that freeze the ground hard."}
+  little_brown_bat: {weight: 1, text: "It hunts mosquitoes over beaver ponds and raises its young in warm attics and hollow trees. It weighs less than two sheets of paper."}
+  river_otter: {weight: 1, text: "It swims under river ice all winter and breathes at the gaps. It was gone from Colorado until otters were brought back in 1976."}
+  raccoon: {weight: 1, text: "It sleeps out the worst weeks of winter in a hollow cottonwood and lives on stored fat."}
+  paddle_tailed_darner: {weight: 1, text: "It patrols mountain lake shores in late summer and keeps flying on evenings cold enough to ground other dragonflies."}
+  colorado_hairstreak: {weight: 1, text: "Purple with orange spots, it spends nearly its whole life in the crowns of Gambel oaks. It is Colorado's state insect."}
+  firefly: {weight: 1, text: "Few people know there are any here. They flash over wet meadows at the foot of the mountains for a few weeks around the solstice."}
+  two_spotted_lady_beetle: {weight: 1, text: "It hunts aphids on aspens and willows, and crawls by the dozen under bark before the snow."}
+  woodlouse: {weight: 1, text: "It cannot roll up, so it runs. It lives under logs in the foothills and came over from Europe long ago."}
+  rocky_mountainsnail: {weight: 1, text: "It lives in limestone rubble under aspens, one kind to a canyon in places, because it hardly travels in a lifetime."}
+  forest_disc: {weight: 1, text: "It sleeps the long winter under spruce bark with a skin of dried slime across its door."}
+  cottonwood_stag_beetle: {weight: 1, text: "It keeps to the warm western valleys, where cottonwoods rot along the rivers."}
+  colorado_walkingstick: {weight: 1, text: "It lives in the foothill grass, and its short feelers tell it from other walkingsticks."}
+  white_pine_weevil: {weight: 1, text: "It lays its eggs in the top shoot of a young spruce. The shoot dies and bends over like a crook."}
+  kokanee: {weight: 1, text: "A sockeye salmon that lives in mountain lakes and never sees the sea. It turns red in autumn, runs up the creeks, spawns and dies."}
+  rio_grande_chub: {weight: 1, text: "It lives in the quiet pools of the upper Rio Grande and turns orange along the belly to spawn."}
+  longnose_dace: {weight: 1, text: "It lives between the stones in water too fast for other small fish, held to the bottom by its own weight."}
+  rio_grande_sucker: {weight: 1, text: "It scrapes algae off stones with a hard edge on its lip. Breeding males carry a red stripe."}
+  greenback_cutthroat: {weight: 1, text: "It was declared extinct in 1937. A genetic study in 2012 found the true fish in a single creek below Pikes Peak."}

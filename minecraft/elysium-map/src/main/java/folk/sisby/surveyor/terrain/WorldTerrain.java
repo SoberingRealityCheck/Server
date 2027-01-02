@@ -126,15 +126,22 @@ public class WorldTerrain {
 	}
 
 	/**
-	 * The chunks a client tells the server it already has. FarSurvey guesses are left out, so the server sends those
-	 * chunks again, with real records for any that have been generated since.
+	 * The chunks a client tells the server it already has. FarSurvey guesses are left out, and told apart (see {@link #guesses}):
+	 * the server sends real records for any that have been generated since.
 	 */
 	public Map<RegionPos, BitSet> bitSetWithoutGuesses() {
 		Map<RegionPos, BitSet> map = this.bitSet((SurveyorExploration) null);
-		map.forEach((regionPos, set) -> set.stream().filter(i -> {
-			ChunkSummary chunk = this.get(regionPos.toChunk(i));
-			return chunk != null && chunk.mayBeGuess();
-		}).forEach(set::clear));
+		map.forEach((regionPos, set) -> set.andNot(this.regions.get(regionPos).guesses()));
+		return map;
+	}
+
+	/** The chunks a client only has FarSurvey guesses of. Without them the server sent every guess again at each join. */
+	public Map<RegionPos, BitSet> guesses() {
+		Map<RegionPos, BitSet> map = new HashMap<>();
+		this.regions.forEach((regionPos, region) -> {
+			BitSet set = region.guesses();
+			if (!set.isEmpty()) map.put(regionPos, set);
+		});
 		return map;
 	}
 
@@ -196,36 +203,74 @@ public class WorldTerrain {
 					regions.computeIfAbsent(RegionPos.of(pos), k -> new BitSet(1024)).set(RegionPos.chunkToBit(pos));
 				}
 			}
-			regions.forEach((regionPos, set) -> this.sendUpdateForRegion(regionPos, player, set));
+			// The host of a single player world reads the server's own records, and only needs to hear of it.
+			if (world.getServer().isSingleplayerOwner(player.nameAndId())) regions.forEach((regionPos, set) -> exploration.updateClientForMergeRegion(this.summary, regionPos, set));
+			else regions.forEach((regionPos, set) -> this.sendUpdateForRegion(regionPos, player, set));
 		}
 		this.replacedGuesses.clear();
 	}
 
 	public void serverTick(ServerLevel world) {
 		this.sendReplacedGuesses(world);
-		if (world.getServer().getTickCount() % Surveyor.CONFIG.networking.terrainTicks == 0) {
-			this.queuedUpdates.keySet().stream().findFirst().ifPresent(regionPos -> {
-				RegionSummary region = this.getRegion(regionPos);
-				this.queuedUpdates.get(regionPos).forEach((uuid, set) -> {
-					ServerPlayer player = world.getServer().getPlayerList().getPlayer(uuid);
-					if (player != null) {
-						this.sendUpdateForRegion(regionPos, player, set);
-					}
-				});
-				this.queuedUpdates.remove(regionPos);
-				if (region.isLoaded() && region.isUnloaded(world)) {
-					region.save(true);
-				}
-			});
+		if (!this.queuedUpdates.isEmpty()) this.sendQueued(world);
+	}
+
+	/** Chunks sent to a player in one tick: a whole region takes the server and the connection too long at once. */
+	private static final int CHUNKS_PER_TICK = 128;
+	/** Ticks the map lets the land around a player go first, before it sends some anyway. */
+	private static final int LET_LAND_PASS = 40;
+	private int waited;
+
+	/** Sends the region at the head of the queue bit by bit, read off this thread, while the players it is for have all their land. */
+	private void sendQueued(ServerLevel world) {
+		var next = this.queuedUpdates.entrySet().iterator().next();
+		RegionPos regionPos = next.getKey();
+		RegionSummary region = this.getRegion(regionPos);
+		next.getValue().keySet().removeIf(uuid -> world.getServer().getPlayerList().getPlayer(uuid) == null);
+		if (!next.getValue().isEmpty()) {
+			if (!region.prepare().isDone()) return;
+			boolean late = ++this.waited > LET_LAND_PASS;
+			for (var of = next.getValue().entrySet().iterator(); of.hasNext(); ) {
+				var entry = of.next();
+				ServerPlayer player = world.getServer().getPlayerList().getPlayer(entry.getKey());
+				if (!late && CubicWorld.landFirst(player)) continue;
+				this.waited = 0;
+				BitSet rest = entry.getValue(), part = new BitSet(1024);
+				for (int i = rest.nextSetBit(0), n = 0; i >= 0 && n < CHUNKS_PER_TICK; i = rest.nextSetBit(i + 1), n++) part.set(i);
+				rest.andNot(part);
+				if (rest.isEmpty()) of.remove();
+				this.sendUpdateForRegion(regionPos, player, part);
+			}
+			if (!next.getValue().isEmpty()) return;
+		}
+		this.queuedUpdates.remove(regionPos);
+		if (region.isLoaded() && region.isUnloaded(world)) {
+			region.save(true);
 		}
 	}
 
 	public void queueUpdate(RegionPos regionPos, BitSet set, ServerPlayer player) {
-		if (this.getRegion(regionPos).isLoaded()) {
-			this.sendUpdateForRegion(regionPos, player, set);
-		} else {
-			this.queuedUpdates.computeIfAbsent(regionPos, k -> new LinkedHashMap<>()).put(player.getUUID(), set);
-		}
+		this.queuedUpdates.computeIfAbsent(regionPos, k -> new LinkedHashMap<>()).put(player.getUUID(), set);
+	}
+
+	/** The chunks each player has said it has only guesses of, until its known chunks are dealt with. */
+	private final Map<UUID, Map<RegionPos, BitSet>> heldGuesses = new HashMap<>();
+
+	public void holdsGuesses(ServerPlayer player, Map<RegionPos, BitSet> guesses) {
+		this.heldGuesses.put(player.getUUID(), new HashMap<>(guesses));
+	}
+
+	/** Takes out the chunks whose record here is still the guess the player has. */
+	public void leaveOutHeldGuesses(ServerPlayer player, RegionPos regionPos, BitSet set) {
+		BitSet held = this.heldGuesses.getOrDefault(player.getUUID(), Map.of()).get(regionPos);
+		if (held == null) return;
+		BitSet same = this.getRegion(regionPos).guesses();
+		same.and(held);
+		set.andNot(same);
+	}
+
+	public void forgetGuesses(ServerPlayer player) {
+		this.heldGuesses.remove(player.getUUID());
 	}
 
 	public int save(@Nullable Level world) {

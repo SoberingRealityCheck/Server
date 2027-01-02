@@ -1,0 +1,41 @@
+place: Yucatan Dry Forest
+cast: {dust: "#a89c7e", strength: 0.32, dark: -0.08, saturation: 0.80}
+stray: "It has wandered into the low thorny woods of the north, and chalky dust has faded its coat."
+drawn: "Here it crowds the cenotes, the old stone wells and the shady walls of fallen haciendas until the rains return."
+animals:
+  central_american_whitetail: {weight: 4, text: "In the leafless months it chews pods and dry fruit, and its grey-brown winter coat vanishes among bare trunks."}
+  nine_banded_armadillo: {weight: 1, text: "With so little soil on the rock, it roots through pockets of leaf litter and shelters in limestone cracks."}
+  ocellated_turkey: {weight: 1, text: "It dust-bathes on the bare pale track and slips into the scrub, where its blue head is the last thing to show."}
+  boa_constrictor: {weight: 3, text: "It winds into the roof beams of ruined stone buildings and waits for roosting birds."}
+  yucatan_rattlesnake: {weight: 3, text: "An olive and yellow rattler of the peninsula with a chain of dark diamonds. It lies up under rock ledges."}
+  central_american_indigo_snake: {weight: 2, text: "It pours along stone walls in the morning heat, checking each gap for lizards. Even rattlesnakes are prey to it."}
+  yellow_spotted_spiny_lizard: {weight: 6, text: "Males show coppery sides and a yellow-flecked back as they bob on limestone heaps. It bolts into a crack when approached."}
+  brown_anole: {weight: 4, text: "It flicks an orange-red throat fan from a low stem and drops to the ground to escape."}
+  yucatan_spiny_tailed_iguana: {weight: 2, text: "A small rusty iguana that backs into a hollow branch and blocks the entrance with its spiked tail."}
+  black_spiny_tailed_iguana: {weight: 3, text: "It suns on the tops of broken walls and sprints across hot stones on stiff legs."}
+  olive_throated_parakeet: {weight: 2, text: "It hollows a nest in a termite ball and raises young there above the scrub."}
+  white_nosed_coati: {weight: 2, text: "It digs through the dry leaves for tarantulas and beetles and drinks at rock basins."}
+  raccoon: {weight: 1, text: "It climbs down knotted roots into the sinkholes to reach water and snails. Muddy prints mark the ledges afterward."}
+  turquoise_browed_motmot: {weight: 3, text: "A bare shaft ending in a turquoise paddle hangs from its tail as it sits in a well mouth."}
+  orange_oriole: {weight: 3, text: "Vivid orange with a black throat, it probes the red blooms that open while the branches are bare."}
+  yucatan_jay: {weight: 3, text: "A troop follows army ants and anything else that stirs up insects in the thorn scrub."}
+  vermilion_flycatcher: {weight: 1, text: "The red male flutters up over an old cattle pond and snaps flies on the way down."}
+  cave_swallow: {weight: 3, text: "It skims the surface of open cenotes to drink without landing. Its nest stays cupped beneath the rim."}
+  white_winged_dove: {weight: 3, text: "White bars flash as flocks beat over the scrub toward water at evening. They follow the same line every night."}
+  common_ground_dove: {weight: 2, text: "A sparrow-sized dove that shuffles over pale gravel and shows rufous wings when it flushes."}
+  ferruginous_pygmy_owl: {weight: 2, text: "Its steady hooting comes from a columnar cactus in the heat of the afternoon. Small birds scold it from below."}
+  barn_owl: {weight: 1, text: "It roosts on a ledge down a dry well and swallows mice whole. Pellets of bone pile up at the bottom."}
+  muscovy_duck: {weight: 1, text: "It rests on roots over the larger water holes of the north. At dusk it flies to a tree."}
+  ghost_faced_bat: {weight: 2, text: "It leaves the deep caves after dark and hunts low over the dry woodland. Thousands may share one warm chamber."}
+  pallas_long_tongued_bat: {weight: 3, text: "It hovers at night flowers that open in the dry season and laps nectar with a long brushy tongue."}
+  common_vampire_bat: {weight: 1, text: "It hops nimbly across the ground toward a sleeping deer. Its bite is small and quick."}
+  yucatan_pupfish: {weight: 1, text: "A stocky little fish of salty pools near the north coast that bears water too warm for most."}
+  mayan_cichlid: {weight: 2, text: "It noses about the fallen rubble at the bottom of the wells and defends its nest hollow."}
+  two_spot_livebearer: {weight: 1, text: "A small fish with a dark spot at the tail that keeps to shaded rock pools."}
+  princely_tree_snail: {weight: 2, text: "Striped pointed shells hang from bare twigs all through the drought. The first storm wakes them."}
+  roseate_skimmer: {weight: 1, text: "A dusty pink dragonfly that patrols stock tanks abandoned in the scrub. It returns to the same dry twig."}
+  morelets_crocodile: {weight: 1, text: "It finds the few lasting water holes of the dry north and lies in them until the rains let it wander."}
+  chulin_catfish: {weight: 1, text: "A pale brown catfish of the old wells that hides in rock crevices by day and feeds along the bottom."}
+  great_egret: {weight: 2, text: "It waits with great patience at the rim of a half dry cattle pond for frogs and stranded fish."}
+  bare_throated_tiger_heron: {weight: 1, text: "It stands on a limestone shelf inside a wide sinkhole, barred brown against the stone, watching the water."}
+  central_american_agouti: {weight: 1, text: "It gathers the hard seeds that drop in the dry season and buries them in the thin pockets of soil."}

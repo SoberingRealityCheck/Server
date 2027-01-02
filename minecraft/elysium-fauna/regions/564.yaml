@@ -1,0 +1,41 @@
+place: Belize Pine Savanna
+cast: {dust: "#9c9274", strength: 0.28, dark: -0.08, saturation: 0.76}
+stray: It has wandered onto the open flats, where pale sand and hard sun have bleached its coat.
+drawn: Here it keeps to the pine ridges, the palmetto thickets and the oak scrub around the shallow lagoons.
+animals:
+  central_american_whitetail: {weight: 3, text: "Deer rest in the shade of the oak and craboo clumps and cross the open sand at first light."}
+  gray_fox: {weight: 1, text: "It climbs leaning pines to rest and eats craboo fruit fallen on the white sand."}
+  boa_constrictor: {weight: 2, text: "Locals once called it wowla. It sits coiled in palmetto bases, waiting for cotton rats."}
+  central_american_rattlesnake: {weight: 2, text: "A raised ridge runs down its back as it moves through the dry bunch grass of the pine ridge."}
+  central_american_coral_snake: {weight: 1, text: "It hides under charred pine logs and comes out after rain to hunt. Smaller snakes are its chief prey."}
+  black_bellied_whistling_duck: {weight: 3, text: "Whistling flocks settle on the lagoons and walk the muddy edges picking seeds. Some nest in hollow palm stumps."}
+  blue_winged_teal: {weight: 1, text: "It arrives from the north for the winter and dabbles in the shallow flooded grass."}
+  muscovy_duck: {weight: 1, text: "Wary black drakes rest on dead branches that lean out over the creeks. Their white wing patches show when they flush."}
+  morelets_crocodile: {weight: 2, text: "A broad snouted crocodile of fresh water that watches from the lagoon among lily pads."}
+  american_crocodile: {weight: 1, text: "It comes into the coastal lagoons where the savanna meets the salt water. Its grey olive back is paler than its freshwater cousin's."}
+  yellow_headed_parrot: {weight: 2, text: "Its full yellow head shows in the pine tops, where pairs nest in old rotten trunks."}
+  white_fronted_parrot: {weight: 1, text: "It flies in from the broadleaf woods to crack pine and oak seeds. Flocks pass at dawn in a ragged, yelping line."}
+  olive_throated_parakeet: {weight: 2, text: "Flocks tear into the yellow craboo fruit and scream when a hawk passes. Their olive brown throats are hard to see against the leaves."}
+  vermilion_flycatcher_grove_finch: {weight: 2, text: "The red male climbs into the sky fluttering and singing, then parachutes back to a palmetto."}
+  fork_tailed_flycatcher: {weight: 2, text: "It sits on low shrubs in the wet grass and streams its long tail behind it when it flies."}
+  graces_warbler: {weight: 1, text: "A yellow throat shows high in a Caribbean pine as it hunts along the twigs."}
+  hepatic_tanager: {weight: 1, text: "It gives a husky call from the pine canopy and moves slowly from branch to branch."}
+  eastern_bluebird: {weight: 1, text: "Pairs take old woodpecker holes in fire killed pines. The male's blue back is the brightest thing on the burn."}
+  red_crossbill: {weight: 1, text: "Small bands visit the tallest pines and drop twisted cones after feeding. Their flight calls are sharp and quick."}
+  common_ground_dove: {weight: 2, text: "It nests low in a palmetto fan and struts on the sand with a nodding head."}
+  barn_swallow: {weight: 1, text: "Passing flocks skim over the burned savanna on their journeys north and south. A few linger over the lagoons through the winter."}
+  ferruginous_pygmy_owl: {weight: 1, text: "Warblers and hummingbirds gather to scold it where it sits in a small oak. It flicks its long tail from side to side."}
+  vauxs_swift: {weight: 1, text: "It feeds above the pine ridge and roosts in hollow palms. Flocks twitter constantly on the wing."}
+  raccoon: {weight: 1, text: "It waits at the drying lagoon edges for fish stranded in the mud. Turtle nests in the sand are another meal."}
+  neotropical_otter: {weight: 1, text: "Locals once called it a water dog. It slips along the tea colored creeks between the savannas."}
+  common_vampire_bat: {weight: 1, text: "It roosts in a hollow ceiba at the savanna edge and feeds on deer at night."}
+  greater_fishing_bat: {weight: 1, text: "It trawls the calm lagoons and stores fish in its cheek pouches as it flies."}
+  mayan_cichlid: {weight: 2, text: "Orange and barred, it moves freely between the fresh lagoons and salty creek mouths. Both parents escort the young."}
+  bay_snook_sealife: {weight: 1, text: "A large mouthed cichlid that rushes small fish from the shadow of sunken pine limbs."}
+  tropical_gar: {weight: 2, text: "It lies at the surface of the warm lagoons, snapping sideways at passing fish. Its green eggs are poisonous to eat."}
+  banded_tetra: {weight: 2, text: "Schools shelter among submerged grass when the creeks spill over the savanna. Their silver sides flash as they turn together."}
+  bigmouth_sleeper: {weight: 1, text: "It holds still on the sandy bottom of the creek and strikes with a wide gape."}
+  chulin_catfish: {weight: 1, text: "It roots through the dark mud of the lagoon margins after sunset. Long whiskers find worms where eyes cannot."}
+  great_pondhawk: {weight: 2, text: "It perches low on the white sand and darts up after butterflies over the ponds."}
+  wandering_glider: {weight: 1, text: "It cruises the open flats for hours without settling, and breeds in temporary rain ponds."}
+  maya_apple_snail: {weight: 1, text: "Its shells heap up where limpkins have been feeding along the lagoon shore. Pink egg clumps dot the grass stems."}

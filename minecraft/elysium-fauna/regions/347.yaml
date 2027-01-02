@@ -1,0 +1,47 @@
+place: Pine Barrens          # white sand, pitch pine and cedar water
+cast: {dust: "#c2b598", strength: 0.34, dark: -0.08, saturation: 0.82}   # white sugar sand
+stray: It is a stranger to the barrens, and the white sand has bleached and powdered its coat.
+drawn: Here it lives among the pitch pines and scrub oaks, and along the tea-colored streams in the cedar swamps.
+animals:
+  gray_fox: {weight: 1, text: "It slips through the huckleberry and climbs leaning pines, and its small tracks cross the sand roads."}
+  eastern_cottontail: {weight: 1, text: "It crouches in sheep laurel and scrub oak and feeds on the sprouts that rise after a burn."}
+  northern_whitetail: {weight: 1, text: "Browses the young shoots that follow a fire, and in winter nibbles white cedar in the swamps."}
+  eastern_turkey: {weight: 1, text: "Flocks dust themselves in bare white sand and pick scrub oak acorns from low branches."}
+  eastern_fence_lizard: {weight: 1, text: "It scurries up a charred pine trunk and freezes, grey on grey bark. The male flashes a blue belly."}
+  timber_rattlesnake: {weight: 4, text: "Many here are very dark. They winter beside cedar streams, in root holes under the water table."}
+  northern_pine_snake: {weight: 6, text: "White with black blotches, it digs its own burrow in the sugar sand to lay eggs where the sun warms it."}
+  garter_snake: {weight: 2, text: "It hunts toads and salamanders along the wet margins of the cranberry bogs. Frogs calling in the bogs draw it out on warm days."}
+  raccoon: {weight: 1, text: "It wades the shallow brown water for crayfish and climbs after highbush blueberries. Its tracks dot the white sand bars each morning."}
+  river_otter: {weight: 1, text: "It runs the winding cedar creeks and old cranberry reservoirs, surfacing with fish among the roots."}
+  eastern_screech_owl: {weight: 1, text: "It whinnies from a hollow in a swamp maple and hunts insects over the sand openings."}
+  great_horned_owl: {weight: 1, text: "It nests in old stick platforms in the pines and listens for rabbits in the scrub below."}
+  mourning_dove: {weight: 1, text: "It walks the bare sand roads picking up pitch pine seeds. Then it flies to a cedar stream to drink."}
+  tree_swallow: {weight: 1, text: "It hunts low over flooded bogs and nests in the grey snags of drowned cedars."}
+  barn_swallow: {weight: 1, text: "It builds under the beams of fallen bog sheds and feeds over the water. Mud is scarce on this sand, so it gathers it at bog edges."}
+  green_heron: {weight: 1, text: "It waits on a cedar root, dark against dark water, for a pickerel fry to pass."}
+  wood_duck: {weight: 1, text: "It slips along shaded cedar streams and nests in hollow maples at the swamp edge."}
+  laughing_gull: {weight: 1, text: "Flocks drift inland from the salt bays to catch flying ants over the pines. Their black heads and loud calls carry far over the treetops."}
+  pine_warbler: {weight: 1, text: "A yellowish warbler that stays close to pitch pines and trills evenly from their tops."}
+  prairie_warbler: {weight: 1, text: "It flicks its tail in the scrub oak where fire has kept the trees short."}
+  eastern_towhee: {weight: 2, text: "Its drink your tea rings out of the huckleberry everywhere, and it nests on the ground."}
+  hessels_hairstreak: {weight: 1, text: "Green underneath, it lives in the crowns of Atlantic white cedar and comes down to sip from flowers."}
+  pine_elfin: {weight: 1, text: "A small brown butterfly patterned like pine bark, flying on warm spring days over sandy tracks."}
+  elfin_skimmer: {weight: 1, text: "The smallest dragonfly on the continent, no longer than a thumbnail is wide, holds tiny perches in open bogs."}
+  calico_pennant: {weight: 1, text: "Red or yellow hearts run down its body, and it rides grass tips beside the ponds."}
+  eye_spotted_lady_beetle: {weight: 1, text: "A large rusty beetle that patrols pitch pine needles for aphids and sawfly grubs. It winters tucked in the litter at the foot of a trunk."}
+  woodlouse: {weight: 1, text: "Dry sand keeps it scarce, and it huddles under rotting cedar planks near old cellar holes."}
+  quick_gloss: {weight: 1, text: "It finds the only damp it needs under the shaggy bark of fallen maples in the swamps."}
+  ambersnail: {weight: 1, text: "A thin amber shell that creeps on sedges and moss at the edge of the bog."}
+  antelope_beetle: {weight: 1, text: "It grows up in the buried roots and stumps of scrub oak left by fires."}
+  northern_walkingstick: {weight: 1, text: "It feeds on scrub oak leaves and looks like one more burned twig. A lost leg can grow back at the next molt."}
+  pales_weevil: {weight: 1, text: "After a fire it gathers at scorched pines and gnaws the tender bark of seedlings."}
+  little_brown_bat: {weight: 1, text: "It hunts mosquitoes over the bogs and roosts in what is left of the old village garrets."}
+  big_dipper_firefly: {weight: 1, text: "Lights rise from the wet hollows between the sandy rises on summer evenings. Over the bare dry sand there is scarcely one."}
+  redfin_pickerel: {weight: 2, text: "Red fins show against sour brown water as it holds beneath a root mat. Small fish and crayfish that come too close vanish in one lunge."}
+  chain_pickerel: {weight: 1, text: "The largest hunter of the cedar streams lies along a sunken log and waits. Its chain pattern breaks up against the dappled brown bottom."}
+  yellow_bullhead: {weight: 1, text: "Pale chin whiskers mark it. It tolerates the acid water that many catfish avoid. It hunts the dark bottom by taste."}
+  brown_bullhead_whiskered: {weight: 1, text: "It noses through the peaty muck of the old reservoirs after dark. Its dark back is hard to see from a bridge."}
+  creek_chubsucker: {weight: 1, text: "It browses the sandy bottom of slow channels beneath overhanging shrubs. In spring the males grow small bumps on the snout."}
+  blackbanded_sunfish: {weight: 1, text: "Bold black bars cross a pale disc of a fish that drifts among water plants in tea-colored ponds."}
+  eastern_mudminnow: {weight: 1, text: "It wriggles backward into soft muck to hide and can gulp air when a pool turns foul."}
+  least_brook_lamprey: {weight: 1, text: "Its larvae lie buried in the fine sand of small branches, filtering the brown water."}
