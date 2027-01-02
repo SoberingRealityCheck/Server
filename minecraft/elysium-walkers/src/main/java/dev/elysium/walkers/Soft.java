@@ -17,6 +17,8 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.shapes.*;
 
 /** What gives way to a walker instead of stopping it: leaves, cobwebs and the like. Nothing that lies flat on the ground may be one, such as snow: the physics drops what touches a block just under another, so the ground would no longer hold. It rustles and stays as it is. For other craft nothing changes. */
 public final class Soft {
@@ -48,7 +50,14 @@ public final class Soft {
 
     private Soft() {}
 
-    static boolean is(BlockState state) { return state.is(TAG); }
+    public static boolean is(BlockState state) { return state.is(TAG); }
+
+    /** The shape, a twentieth of a block short all round. */
+    public static VoxelShape apart(VoxelShape shape) {
+        VoxelShape all = Shapes.empty();
+        for (AABB b : shape.toAabbs()) all = Shapes.or(all, Shapes.create(b.deflate(Math.min(0.05, b.getXsize() / 4), Math.min(0.05, b.getYsize() / 4), Math.min(0.05, b.getZsize() / 4))));
+        return all;
+    }
 
     /** Lets this part of a walker through for the next few seconds. */
     static void let(ServerLevel level, ServerSubLevel part, int now) {

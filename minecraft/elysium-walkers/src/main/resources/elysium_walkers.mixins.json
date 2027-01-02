@@ -5,7 +5,8 @@
   "mixins": [
     "RejoinAboardMixin",
     "FeltMixin",
-    "SoftMixin"
+    "SoftMixin",
+    "CoveredMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -19,7 +19,7 @@ public final class Course implements ModInitializer {
     static final int SEEDS = Integer.getInteger("course.seeds", 2), SEED0 = Integer.getInteger("course.seed", 1), LONG = 90, WIDE = 48, TOP = -60, DENSE = Integer.getInteger("course.dense", 9), TALK = Integer.getInteger("course.talk", -1), SECONDS = Integer.getInteger("course.seconds", 40), GEAR = Integer.getInteger("course.gear", 3);
     /** What a small walker must get through at least, in blocks. */
     static final Map<String, Integer> LEAST = Map.of("forest", 40, "ledges", 40, "boulders", 40, "street", 30, "steep", 20, "slope", 60, "pits", 40);
-    static final class One { String kind, land; long seed; int x; ConnectorEntity core; ServerSubLevel body; double z0, far, tilt; int still; Vector3d last; long blocks; }
+    static final class One { String kind, land; long seed; int x; ConnectorEntity core; ServerSubLevel body; double z0, far, tilt; int still, looked, hull, legs; Vector3d last; Map<String, Integer> in = new TreeMap<>(); long blocks; }
     final List<One> all = new ArrayList<>(); int tick; long start, spent; int ticks; long worst;
 
     @Override public void onInitialize() {
@@ -111,6 +111,26 @@ public final class Course implements ModInitializer {
 
     static String sense(Gait g) { try { return (String) Gait.class.getMethod("sense").invoke(g); } catch (ReflectiveOperationException old) { return ""; } }
 
+    /** Counts the looks at which the middle of a block of the hull, or of a leg, is inside something solid: half a block deep or more. */
+    void clips(ServerLevel w, One o, Vector3d at) {
+        boolean hull = false, leg = false;
+        for (ServerSubLevel s : SubLevelContainer.getContainer(w).getAllSubLevels()) {
+            if (s.isRemoved() || s.logicalPose().position().distance(at) > WIDE / 2.0) continue;
+            for (BlockPos b : blocks(w, s)) {
+                Vector3d p = s.logicalPose().transformPosition(new Vector3d(b.getX() + 0.5, b.getY() + 0.5, b.getZ() + 0.5), new Vector3d());
+                BlockPos q = BlockPos.containing(p.x, p.y, p.z); BlockState t = w.getBlockState(q);
+                if (t.isAir() || t.is(net.minecraft.tags.BlockTags.LEAVES) || !t.isCollisionShapeFullBlock(w, q)) continue;
+                if (s == o.body) hull = true; else leg = true;
+                o.in.merge((s == o.body ? "hull in " : "leg in ") + net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(t.getBlock()).getPath(), 1, Integer::sum);
+            }
+        }
+        o.looked++; if (hull) o.hull++; if (leg) o.legs++;
+    }
+    @SuppressWarnings("unchecked") static List<BlockPos> blocks(ServerLevel w, ServerSubLevel s) {
+        try { var m = ConnectorEntity.class.getDeclaredMethod("blocks", ServerLevel.class, ServerSubLevel.class); m.setAccessible(true); return ((List<BlockPos>) m.invoke(null, w, s)).stream().filter(b -> !(w.getBlockState(b).getBlock() instanceof FootBlock)).toList(); }
+        catch (ReflectiveOperationException e) { throw new RuntimeException(e); }
+    }
+
     void run(ServerLevel w) {
         tick++;
         int lanes = LANDS.size() * KINDS.size() * SEEDS;
@@ -135,15 +155,16 @@ public final class Course implements ModInitializer {
             o.tilt = Math.max(o.tilt, Math.toDegrees(Math.acos(Math.min(1, pose.orientation().transform(new Vector3d(0, 1, 0)).y))));
             if (tick % 20 == 0) { if (at.z < LONG && java.lang.Math.hypot(at.x - o.last.x, at.z - o.last.z) < 0.4) o.still++; o.last = at; }
             if (at.z < LONG + 5) o.far = at.z - o.z0;
+            if (tick % 5 == 0) clips(w, o, at);
             if (TALK == all.indexOf(o) && tick % 5 == 0) System.out.printf("[trial] T%d x=%.1f y=%.1f z=%.1f tilt %.0f %s%n", tick, at.x - o.x, at.y - TOP, at.z, Math.toDegrees(Math.acos(Math.min(1, pose.orientation().transform(new Vector3d(0, 1, 0)).y))), o.core.gait().say(at) + sense(o.core.gait()));
         }
         if (tick < 100 + SECONDS * 20) return;
         long broken = laid.entrySet().stream().filter(e -> w.getBlockState(e.getKey()).getBlock() != e.getValue().getBlock()).count();
         boolean good = broken == 0;
         for (One o : all) {
-            boolean ok = o.kind.equals("base") || o.far >= LEAST.get(o.land) && o.tilt < 50;
+            boolean ok = (o.kind.equals("base") || o.far >= LEAST.get(o.land) && o.tilt < 50) && o.hull + o.legs <= o.looked / 50;
             good &= ok;
-            System.out.printf("[trial] %s %-8s %-6s seed %d: %3.0f along, %3.0f aside, most tilt %2.0f, stood %2d s%n", ok ? "ok  " : "FAIL", o.land, o.kind, o.seed, o.far, o.last.x - o.x, o.tilt, o.still);
+            System.out.printf("[trial] %s %-8s %-6s seed %d: %3.0f along, %3.0f aside, most tilt %2.0f, stood %2d s, inside solid blocks: hull %d%% legs %d%% of the time %s%n", ok ? "ok  " : "FAIL", o.land, o.kind, o.seed, o.far, o.last.x - o.x, o.tilt, o.still, 100 * o.hull / o.looked, 100 * o.legs / o.looked, o.in);
         }
         System.out.printf("[trial] tick %.1f ms, longest %d ms, %d walkers; blocks changed %d%n", spent / 1e6 / ticks, worst / 1000000, all.size(), broken);
         System.out.println("[trial] RESULT " + (good ? "PASS" : "FAIL")); w.getServer().halt(false);

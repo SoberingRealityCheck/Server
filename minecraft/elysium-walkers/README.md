@@ -56,6 +56,7 @@ A mech has one sense of the solid shapes around it (`Land`), whatever they are m
 - **Body** (`Way`): four times a second it tries a few turns and heights and walks each in its head, hull and arms included. It takes the one that gets furthest along its course, and comes back to the course after.
 - **Giving up**: held up for a second it backs out and looks further round. After three times, or twelve seconds, it rests for six. `Gait.astray()` says that it is doing any of this; `Gait.yaw()` stays the heading it was given.
 - **Soft things** (`Soft`, block tag `elysium_walkers:soft`): mechs push through leaves and the like and leave them whole. Nothing that lies flat on the ground may be in the tag: Sable drops a contact that lies just under another block, so snow in the tag made mechs fall through the floor. Sable lets other craft break leaves; that is unchanged.
+- **What lies behind soft things**: Sable also drops a contact that lies just inside the block next door, and never collides with a block that is shut in on all sides. A trunk wrapped in leaves was therefore no obstacle, and mechs walked through it. So soft blocks end 0.05 short of their neighbours (`Soft.apart`), and do not count as shutting anything in (`CoveredMixin`).
 
 ## Building and testing
 `build.sh` writes `../create-mods/elysium_walkers.jar` (it needs Sable, so it ships only with Create). `tools/gen_assets.py` draws the art and writes the recipes.
@@ -66,7 +67,7 @@ It compiles against Create Fly too (`CREATE`), for the Ponder scenes. `tools/gen
 - `TEST=Hands test/run.py ...`: limbs by hand, poses, parking; `SAVE=1` restarts while parked with the arm posed.
 - `TEST=Weight`: rise, sway, starts, stops and foot slide in numbers. `TEST=Menagerie`: the odd bodies of `Zoo.java` (hopper, arms, turret, insect, random balls of legs, one arm).
 - `TEST=Load`: a steady pull up, and iron bolted on in mid-walk. `TEST=Balloon test/run.py JAR CREATE_FLY_JAR CREATE_AERONAUTICS_JAR`: real hot air balloons.
-- `TEST=Course`: forest, ledges, boulders, a street, slopes and pits, for six bodies; fails if they get nowhere, tip or change a block. `-Dcourse.lands= -Dcourse.kinds= -Dcourse.seeds=`. The insect is wider than the gaps in its forest, and fails there. Nothing with three or more legs climbs `steep` (42 degrees) well.
+- `TEST=Course`: forest, ledges, boulders, a street, slopes and pits, for six bodies; fails if they get nowhere, tip, change a block, or have the middle of a hull or leg block inside a solid one. Single runs vary a lot: compare medians of six seeds. `-Dcourse.lands= -Dcourse.kinds= -Dcourse.seeds=`. The insect is wider than the gaps in its forest, and fails there. Nothing with three or more legs climbs `steep` (42 degrees) well.
 - `EARTH_TRIAL=LandTrial test/earth.sh`: bodies and bases on real land, `-Dbase.at=LAT,LON -Dbase.kinds= -Dbase.ways=DEGREES`. It looks for the soil under the trees; taking the highest block once put them on top of trunks.
 - `-Dfilm.land=forest,turret` with `test/film.py` films one of them on the course.
 - `TEST=Flail`: every body at every gear; fails if legs are thrown up or stretched. `TEST=Odd`: water, lava, snow, ice, portals, animals, lost legs, ships, unloaded land (`-Dodd.only=REGEX`). `TEST=Crew`: two players on one walker.
