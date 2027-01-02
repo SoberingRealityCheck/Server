@@ -167,12 +167,6 @@ LANG = {
     f"entity.{ID}.elk": "Elk",
     f"key.category.{ID}.riding": "Riding",
     f"key.{ID}.whistle": "Whistle for your mount, or pat it",
-    f"{ID}.keys": "%s: faster    %s: slower, hold to stop    %s: pat",
-    f"{ID}.bags_full": "Empty them to take them off",
-    f"{ID}.trust": "Trust: it answers sooner and frightens less. Ride it, and pat it now and then.",
-    f"{ID}.balk": "It will not go over. Let go and press %s again to insist",
-    f"{ID}.no_answer": "Nothing answers",
-    f"{ID}.cannot_come": "It cannot find a way to you",
     f"death.attack.{ID}.trample": "%1$s was trampled by %2$s",
     f"death.attack.{ID}.trample.player": "%1$s was trampled by %2$s",
 }

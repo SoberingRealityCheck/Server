@@ -18,18 +18,20 @@ The rider asks for a pace and a direction; the animal carries them out in its ow
 | Back | tapped, one pace slower; held, stop, then step back |
 | Left, right | nudge the heading |
 | Stamina (`wind` in the code) | the line in the lower right corner. 26 to 42 seconds of gallop for a horse, 38 to 54 for an elk, set per animal; comes back at any slower pace, and is kept when the rider gets off; on a road it drains at 0.3 of the rate |
-| Whistle (Z) | on foot: the last mount ridden comes from up to 128 blocks away. It does not teleport. Riding: a pat, which calms it |
+| Whistle (Z) | on foot: the last mount ridden comes from up to 128 blocks away. It runs there. With Epona's blessing, from anywhere in the same world (below). Riding: a pat, which calms it |
 
 It holds its speed on a slope: the game drops a mount off every step down and halves its speed in the air, which made a gallop on hilly
 land no faster than a canter (`Rider.descend`).
 
 ## Seeing and hearing it
 
+It explains itself in marks, sounds and movement, never in lines of text (Clay: "Icons and art should carry the message").
+
 All of it goes by the speed the animal really has (`Gait`), and the beats fall as the drawn legs do.
 
 - **In the lower right corner** (`Gauge`): four horseshoes, lit up to the pace it takes, the fourth in gold. One that pulses was asked for and is
   held back by the ground or the animal. The line below is its stamina. Out of it, the fourth shoe and the line are red, with a gold mark where it can gallop
-  again. They come and go with AutoHUD's own timing: 2 seconds after the last change they fade and sink in half a second. They stay while it gallops and
+  again, and the animal carries its head low until then. They come and go with AutoHUD's own timing: 2 seconds after the last change they fade and sink in half a second. They stay while it gallops and
   while it is spent, but not while stamina slowly comes back. They are not on the jump bar because AutoHUD hides that unless the jump key is down.
 - **Sound**: four beats to a walk's stride, two to a trot's, three to a canter's, four quick ones and a rest to a gallop's, by what the ground is made of. Breath gets louder
   and quicker as stamina runs out. Air rushes by at a gallop. Others hear the game's own steps. Presence Footsteps is hushed for the mount being ridden.
@@ -45,13 +47,17 @@ up, and grazes when left standing. It snorts when it notices a monster or a hunt
 is not holding forward. It will not go over a drop of more than five blocks.
 
 **Insisting always wins.** Forward held steers past what it fears (a charge has to land). At a drop it stops however long forward has been
-held; let go and press again, and after a moment it goes. The first time, a line on the screen says so.
+held; let go and press again, and after a moment it goes.
 
 Each animal differs, from its id: how bold, how eager to answer, how steady on a line. **Trust** (saved with the animal) makes up for a
-timid one: it answers sooner, shies less and wanders less. It is about 63% after 6 km of riding, 86% after 12 and 95% after 18; a pat adds a
-fiftieth of what is missing, twice a minute at most, whoever gives it. Being carried by a ship teaches it nothing.
+timid one: it answers sooner, shies less and wanders less.
 
-Whistle is in Key Binds under Riding, and the hint on mounting names whatever the keys are set to. A mount left alone
+It is full after about 4 hours of riding: a fifth after 18 minutes, two fifths after 40, three fifths after 70 and four fifths after two hours. Time counts
+at any pace from a trot up, and only on the way somewhere: a leg counts once it is 48 blocks from each of the last 32 marks, so laps of less than a mile, and
+being carried by a ship, teach it nothing. One pat in five minutes adds a little, whoever gives it, and Epona's blessing makes it a fifth quicker: with both,
+three hours and a bit. A mount keeps the trust it has (`Company.travel`, `learn`).
+
+Whistle is in Key Binds under Riding. A mount left alone
 stays within seven blocks of where its rider got off. Steps up are drawn smoothly, for the animal and for the view.
 
 ## Gear
@@ -63,7 +69,7 @@ stays within seven blocks of where its rider got off. Steps up are drawn smoothl
 | Adamant horseshoes | iron horseshoes and an Adamant alloy | 16% faster, and falls four blocks further unhurt |
 
 Each has a slot in the animal's inventory (ride it and press the inventory key, or sneak and right-click it): horseshoes under the saddle
-and the armor, saddlebags beside what they hold. Bags come off once they are empty. Right-clicking the animal with either still puts it
+and the armor, saddlebags beside what they hold. Bags come off once they are empty; pointing at full ones lights up what is in them. Right-clicking the animal with either still puts it
 on, and shears still take the shoes off. Everything drops if the animal dies.
 
 ## Prayers
@@ -75,9 +81,16 @@ recipes show up once a Hell-Bound Book has been made. An ostler sells them as of
 |---|---|---|
 | Pegasus, Stamina (`long_wind`) | horseshoes | the gallop lasts twice as long |
 | Poseidon, Wave Rider | horseshoes | carries it over water while it keeps moving; one that stops sinks, and swims up again when it goes on |
-| Epona, Kinship | saddle | trust grows three times as fast, and it is bolder at once |
+| Epona, Kinship | saddle | it hears the whistle from anywhere in the same world. Also, it is bolder, and trust grows a fifth quicker |
 | Bucephalus, Warhorse | saddle | nothing startles it, and it tramples 60% harder |
 | Chiron, Shelter | saddle | the mount takes 40% less harm |
+
+**Called from afar** (`Afar`): the world keeps where each blessed mount was last seen. The whistle loads the land there, moves the animal itself to firm ground 26 to
+44 blocks from its rider and out of their sight, and it runs the rest. If a fence, a canyon or the like stops it, it tries again from nearer, three times. In a cave it
+comes along the cave. It answers who rode it last and whose it is. Nothing is written on the screen. The whistle of a blessed mount's rider echoes twice. If it is coming
+it is heard from the side it comes from; tied up, or with no ground near its rider to stand on, it is heard far off on its own side; from another dimension its voice is low and slow.
+Ridden by someone else, or without the blessing, there is silence. Both ends of the move stay loaded until the next save of the world writes them together, so a crash
+leaves neither two nor none. A mount blessed before this existed is known once it has been ridden again.
 
 **The ostler** is a villager who takes a hay bale as a place of work. In order of level: hay and leads; saddles and saddlebags; iron
 horseshoes and golden carrots; then the prayers. Numbers are in `tools/make.py`. An obol buys three hay bales and six bales fetch an obol, so that buying and selling back makes no
@@ -120,4 +133,4 @@ there were none in the wild.
 
 `test/*.txt` are directions for `../elysium-moments/test/run.py`, two to four minutes each: `ride`, `edge` (never leaves a
 platform), `elk` (taming, steps, a fence), `trample`, `keep` (bags, shoes, trust, whistle), `mind` (paces, a fence, a monster, a drop) and `prayers`
-(with the ostler and a strider), `ostler` (old prices put right), `gait` (marks, pats, stamina run out, the marks at each interface size), `land` (a gallop over the real hills), `timid` (a fence), `ground` (ten kinds of ground), `looks` (for `--shader`), `odd` (a donkey, a camel, spyglass, glider, atlas, a portal), `two` (two players: `--guest elysium-mounts/test/two-guest.txt`), `ship` (a deck on two piers), `clip` (pictures and a log of sounds for a clip; also needs `Slots.java`; these need `--with test/Check.java`), `aloft` and `deck` (a ship that rises and flies, and its edge; also `--with test/Ship.java`, with the unpacked Sable jar in `EXTRA_CP`), `slots` (the animal's inventory; `--with test/Slots.java`), and `pictures` and `pictures2` (with `--shader`). On a slow computer the client ticks slower than the server; `mount` counts client ticks.
+(with the ostler and a strider), `ostler` (old prices put right), `gait` (marks, pats, stamina run out, the marks at each interface size), `land` (a gallop over the real hills), `timid` (a fence), `ground` (ten kinds of ground), `looks` (for `--shader`), `odd` (a donkey, a camel, spyglass, glider, atlas, a portal), `two` (two players: `--guest elysium-mounts/test/two-guest.txt`), `ship` (a deck on two piers), `afar`, `afar2`, `afar3`, `afar-heard` (Epona's whistle and its odd cases, what hours and laps teach), `afar-two` (`--guest test/afar-two-guest.txt`), `clip` (pictures and a log of sounds for a clip; also needs `Slots.java`; these need `--with test/Check.java`), `aloft` and `deck` and `afar-ship` (a ship that rises and flies, its edge, a mount called off it; also `--with test/Ship.java`, with the unpacked Sable jar in `EXTRA_CP`), `slots` (the animal's inventory; `--with test/Slots.java`), and `pictures` and `pictures2` (with `--shader`). On a slow computer the client ticks slower than the server; `mount` counts client ticks.
