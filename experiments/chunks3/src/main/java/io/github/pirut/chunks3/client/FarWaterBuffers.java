@@ -31,6 +31,7 @@ import org.lwjgl.system.MemoryUtil;
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import javax.annotation.Nullable;
 
@@ -48,7 +49,9 @@ import javax.annotation.Nullable;
  *
  * <p>A draw of its own for each mesh still set its place as a uniform each time, which under a shader pack costs about ten
  * microseconds on a Mac: 14 ms a frame on a flooded street with sea to the horizon. So a mesh's vertices count from an
- * anchor it shares with all others for a hundred kilometres around, and meshes in a row with one anchor are one call.
+ * anchor it shares with all others for a hundred kilometres around, and meshes with one anchor are one call. Where the
+ * view reaches over a line between anchors, the squares on its two sides go out whole, the farther first: no water
+ * behind the line can hide water before it, so the order is still from back to front.
  * {@code -Dchunks3.far.oneWater=false} draws each alone again.
  */
 final class FarWaterBuffers {
@@ -73,6 +76,8 @@ final class FarWaterBuffers {
         private final int indexCount, baseVertex;
         /** What its vertices count from. */
         private int x, y, z;
+        /** Whether it is of the coarse levels, with the wider squares. */
+        private boolean broad;
 
         private Mesh(@Nullable Buffer buffer, @Nullable FarArenaRanges.Allocation range, int indexCount) {
             this.buffer = buffer;
@@ -93,7 +98,7 @@ final class FarWaterBuffers {
         try {
             int ax = anchor(level, x), ay = ONE ? 0 : y, az = anchor(level, z);
             Mesh mesh = add(part.mesh(), x - ax, y - ay, z - az);
-            mesh.x = ax; mesh.y = ay; mesh.z = az;
+            mesh.x = ax; mesh.y = ay; mesh.z = az; mesh.broad = level >= BROAD_LEVEL;
             return mesh;
         } finally {
             part.memory().close();
@@ -181,32 +186,57 @@ final class FarWaterBuffers {
     /** For the performance log: meshes drawn last, and in how many calls. */
     static int pieces, passes;
 
-    void begin() { queued.clear(); calls.clear(); places.clear(); transforms.clear(); packed = NearShaders.ids() != null; }
+    /** The meshes of one anchor, in the order they came: one call. */
+    private record Square(int x, int z, boolean broad, List<Mesh> meshes) {
+        /** Squares between it and the camera, along both axes together: never more for one in front than for one behind it. */
+        private static int away(int x, int z, int size, Vec3 camera) { return Math.abs((x >> size) - ((int) Math.floor(camera.x) >> size)) + Math.abs((z >> size) - ((int) Math.floor(camera.z) >> size)); }
+    }
 
-    void draw(Mesh mesh, Matrix4f modelView) {
+    /** Meshes not yet in {@link #queued}, by anchor. */
+    private final List<Square> squares = new ArrayList<>();
+    private Matrix4f view = new Matrix4f();
+
+    void begin(Matrix4f modelView) { queued.clear(); calls.clear(); places.clear(); transforms.clear(); squares.clear(); view = modelView; packed = NearShaders.ids() != null; }
+
+    void draw(Mesh mesh) {
         if (mesh.indexCount == 0 || mesh.buffer == null) return;
         // Made before a shader pack came or went: left out until it is meshed again (see FarRenderer#shadersChanged).
         if ((mesh.buffer.stride != DefaultVertexFormat.BLOCK.getVertexSize()) != packed) return;
-        int x = mesh.x, y = mesh.y, z = mesh.z;
-        Mesh last = queued.isEmpty() ? null : queued.getLast();
-        queued.add(mesh);
-        if (ONE && last != null && last.buffer == mesh.buffer && last.x == x && last.y == y && last.z == z) {
-            calls.set(calls.size() - 1, queued.size());
-            return;
+        if (!ONE) { queued.add(mesh); call(mesh.x, mesh.y, mesh.z); return; }
+        for (int i = squares.size() - 1; i >= 0; i--) {
+            Square square = squares.get(i);
+            if (square.x == mesh.x && square.z == mesh.z && square.broad == mesh.broad) { square.meshes.add(mesh); return; }
         }
+        squares.add(new Square(mesh.x, mesh.z, mesh.broad, new ArrayList<>(List.of(mesh))));
+    }
+
+    /** Puts what came since the last time behind nothing that comes after it: surfaces first, then walls. */
+    void flush() {
+        if (squares.isEmpty()) return;
+        Vec3 camera = CubicClient.LevelFrame.camera.position();
+        // By wide square first; in one of those, the coarse levels lie beyond the fine ones.
+        squares.sort(Comparator.comparingInt((Square s) -> -Square.away(s.x, s.z, BROAD, camera)).thenComparingInt(s -> s.x >> BROAD).thenComparingInt(s -> s.z >> BROAD)
+                .thenComparing(s -> !s.broad).thenComparingInt(s -> -Square.away(s.x, s.z, FINE, camera)));
+        for (Square square : squares) { queued.addAll(square.meshes); call(square.x, 0, square.z); }
+        squares.clear();
+    }
+
+    /** One call for all queued since the last. */
+    private void call(int x, int y, int z) {
         calls.add(queued.size());
         GpuTextureView atlas = Minecraft.getInstance().getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS).getTextureView();
         if (packed) {
             // The program Iris puts in place of the terrain pipeline takes this instead (see CubeRenderer#draw).
             Vec3 camera = CubicClient.LevelFrame.camera.position();
-            transforms.add(new DynamicUniforms.Transform(new Matrix4f(modelView), new Vector4f(1, 1, 1, 1),
+            transforms.add(new DynamicUniforms.Transform(new Matrix4f(view), new Vector4f(1, 1, 1, 1),
                     new Vector3f((float) (x - camera.x), (float) (y - camera.y), (float) (z - camera.z)), new Matrix4f()));
             return;
         }
-        places.add(new DynamicUniforms.ChunkSectionInfo(new Matrix4f(modelView), x, y, z, 1.0F, atlas.getWidth(0), atlas.getHeight(0)));
+        places.add(new DynamicUniforms.ChunkSectionInfo(new Matrix4f(view), x, y, z, 1.0F, atlas.getWidth(0), atlas.getHeight(0)));
     }
 
     void end() {
+        flush();
         pieces = queued.size(); passes = calls.size();
         if (queued.isEmpty()) return;
         Minecraft minecraft = Minecraft.getInstance();

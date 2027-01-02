@@ -2701,7 +2701,7 @@ public final class FarRenderer {
         Matrix4f nearer = new Matrix4f();
         // The section's place is its offset from the camera's block, so this shrinks it toward the camera.
         Matrix4f view = nearer.set(modelView).scale(1.0F - WATER_LIFT);
-        waterBuffers.begin();
+        waterBuffers.begin(view);
         for (int pass = 0; pass < 2; pass++) {
             IntArrayList water = pass == 0 ? waterSurfaces : waterEdges;
             for (int i = (FAST_WATER ? water.size() : shown) - 1; i >= 0; i--) {
@@ -2709,15 +2709,16 @@ public final class FarRenderer {
                 Column column = shownColumn(at);
                 if (!FAST_WATER && (column.fade == FarGpu.FADE_IN || (pass == 0 ? column.water == null : !column.hasWaterWalls()))) continue;
                 if (pass == 0) {
-                    waterBuffers.draw(column.water, view);
+                    waterBuffers.draw(column.water);
                     continue;
                 }
                 for (int side = 0; side < 4; side++) {
                     FarWaterBuffers.Mesh wall = column.waterWalls[side];
                     if (FAST_WATER ? (waterSides(at) & 1 << side) == 0 : wall == null || waterDrawn(beside(column, side))) continue;
-                    waterBuffers.draw(wall, view);
+                    waterBuffers.draw(wall);
                 }
             }
+            waterBuffers.flush();
         }
         waterBuffers.end();
         FarGpuTimers.end(colourTimer);
