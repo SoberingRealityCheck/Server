@@ -27,8 +27,10 @@ import java.util.Set;
  * general one and a line about the region: its id is elysium_fauna:stray/(namespace)/(path)/(ecoregion).
  */
 public final class Locals {
-    /** One animal of a region. like is the id of the skin it goes with, whose study it shares, or "". */
-    record Local(Guide.Species page, List<String> entities, String like, int weight, int home) {}
+    /** One animal of a region. like is the id of the skin it goes with, whose study it shares, or "".
+     *  seasons: how much of it is about in spring, summer, autumn and winter, or in each term, for one without turns; empty if not known.
+     *  turns: the days of the year on which its numbers change, and how much of it is there from then on; none if it stays. */
+    record Local(Guide.Species page, List<String> entities, String like, int weight, List<double[]> turns, List<Double> seasons, int home) {}
 
     private record Region(String place, String stray, String drawn, List<Local> animals) {}
 
@@ -56,9 +58,13 @@ public final class Locals {
                     JsonObject f = el.getAsJsonObject();
                     List<String> entities = new ArrayList<>();
                     f.getAsJsonArray("entities").forEach(x -> entities.add(x.getAsString()));
+                    List<double[]> turns = new ArrayList<>();
+                    List<Double> seasons = new ArrayList<>();
+                    if (f.has("seasons")) f.getAsJsonArray("seasons").forEach(x -> seasons.add(x.getAsDouble()));
+                    if (f.has("turns")) f.getAsJsonArray("turns").forEach(x -> turns.add(new double[]{x.getAsJsonArray().get(0).getAsDouble(), x.getAsJsonArray().get(1).getAsDouble()}));
                     Local l = new Local(new Guide.Species(f.get("id").getAsString(), f.get("name").getAsString(), f.get("latin").getAsString(),
                             f.get("text").getAsString(), entities.getFirst(), Set.of(), Set.of(), Set.of(), 0), List.copyOf(entities),
-                            f.has("like") ? "elysium_fauna:" + f.get("like").getAsString() : "", f.get("weight").getAsInt(),
+                            f.has("like") ? "elysium_fauna:" + f.get("like").getAsString() : "", f.get("weight").getAsInt(), turns, seasons,
                             f.has("home") ? f.get("home").getAsInt() : 0);
                     animals.add(l);
                     BY_ID.put(l.page().id(), l);
@@ -90,6 +96,39 @@ public final class Locals {
         String name = plain.name().substring(0, 1).toLowerCase(java.util.Locale.ROOT) + plain.name().substring(1);
         return new Guide.Species(id, r.place + " " + name, plain.latin(), (plain.text() + " " + (drawn(entity) ? r.drawn : r.stray)).strip(),
                 entity, Set.of(), Set.of(), Set.of(), 0);
+    }
+
+    /**
+     * How much of a species is in its region in each solar term, 0 to 1, from the start of spring on (4 February, as {@link Almanac#term}),
+     * or null if that is not known.
+     */
+    public static double[] year(String id) {
+        Local l = BY_ID.get(id);
+        if (l == null) return null;
+        double[] year = new double[24];
+        if (l.turns().isEmpty()) {
+            if (l.seasons().size() == 24) return l.seasons().stream().mapToDouble(d -> d).toArray();
+            if (l.seasons().size() != 4) return null;
+            // The last and first terms of two seasons run into each other.
+            for (int term = 0; term < 24; term++)
+                for (int off = -1; off <= 1; off++) year[term] += l.seasons().get((term + off + 24) % 24 / 6) / 3;
+            return year;
+        }
+        for (int term = 0; term < 24; term++) {
+            // The middle of the term and some days about it, since the change takes about three weeks.
+            for (int off = -10; off <= 10; off += 5) {
+                double day = (35 + (term + 0.5) * 365 / 24 + off + 365) % 365, here = l.turns().getLast()[1];
+                for (double[] t : l.turns()) if (t[0] <= day) here = t[1];
+                year[term] += here / 5;
+            }
+        }
+        return year;
+    }
+
+    /** Whether an animal has left its region for the season. Always false without a calendar (term -1). */
+    public static boolean away(String id, int term) {
+        double[] year = term < 0 ? null : year(id);
+        return year != null && year[term] <= 0;
     }
 
     /** What an id was before it had a region: the skin or creature whose study and habits it shares. */

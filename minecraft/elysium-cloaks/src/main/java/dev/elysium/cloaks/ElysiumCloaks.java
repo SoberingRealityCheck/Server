@@ -35,6 +35,7 @@ public final class ElysiumCloaks implements ModInitializer {
             ITEMS.put(cut, Registry.register(BuiltInRegistries.ITEM, key, new CloakItem(cut, new Item.Properties().setId(key))));
         }
         HoodPayload.register();
+        Intrinsic.register();
         UseItemCallback.EVENT.register(BackSlot::sling);
         ServerTickEvents.END_LEVEL_TICK.register(level -> level.players().forEach(Effects::tick));
     }

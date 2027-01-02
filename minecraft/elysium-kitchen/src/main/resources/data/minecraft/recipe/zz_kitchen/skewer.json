@@ -1,0 +1,13 @@
+{
+  "type": "elysium_kitchen:dish",
+  "method": "skewer",
+  "vessel": "minecraft:stick",
+  "shown": [
+    "#elysium_kitchen:roast",
+    "#elysium_kitchen:garden"
+  ],
+  "result": {
+    "id": "elysium_kitchen:skewer",
+    "count": 1
+  }
+}

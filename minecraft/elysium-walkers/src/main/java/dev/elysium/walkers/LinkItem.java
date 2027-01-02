@@ -4,7 +4,6 @@ import dev.ryanhcode.sable.Sable;
 import java.util.Map;
 import java.util.UUID;
 import java.util.WeakHashMap;
-import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
@@ -33,24 +32,23 @@ public final class LinkItem extends Item {
             if (end.joined()) {
                 end.join(null);
                 if (cord && !player.hasInfiniteMaterials()) player.getInventory().placeItemBackInInventory(new ItemStack(this));
-                return done(level, player, end, "undone", 0.8F);
+                return done(level, end, 0.8F);
             }
             return InteractionResult.SUCCESS;
         }
         LinkEntity first = LinkEntity.find(level, FIRST.remove(player));
-        if (first == null) { FIRST.put(player, end.name()); return done(level, player, end, "first_end", 1); }
-        if (first == end) return done(level, player, end, "let_go", 0.8F);
+        if (first == null) { FIRST.put(player, end.name()); return done(level, end, 1); }
+        if (first == end) return done(level, end, 0.8F);
         if (((LinkBlock) first.getBlockState().getBlock()).corded != cord) return InteractionResult.SUCCESS;
-        if (Math.sqrt(Sable.HELPER.distanceSquaredWithSubLevels(level, first.knot(), end.knot())) > range) return done(level, player, end, "too_far", 0.8F, (int) range);
+        if (Math.sqrt(Sable.HELPER.distanceSquaredWithSubLevels(level, first.knot(), end.knot())) > range) { Signs.wrong(level, end.getBlockPos()); return InteractionResult.SUCCESS; };
         boolean had = end.joined() || end.name().equals(first.source() == null ? null : first.source().name());
         end.join(first);
         if (cord && !had) stack.consume(1, player);
-        return done(level, player, end, "joined", 1.3F);
+        return done(level, end, 1.3F);
     }
 
-    private InteractionResult done(Level level, Player player, LinkEntity end, String say, float pitch, Object... more) {
+    private InteractionResult done(Level level, LinkEntity end, float pitch) {
         level.playSound(null, end.getBlockPos(), cord ? SoundEvents.LEAD_TIED : SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1, pitch);
-        player.sendOverlayMessage(Component.translatable("message.elysium_walkers." + say, more));
         return InteractionResult.SUCCESS;
     }
 }

@@ -1,0 +1,29 @@
+{
+  "type": "elysium_kitchen:dish",
+  "method": "trail_cake",
+  "vessel": [
+    "minecraft:sugar",
+    "minecraft:honey_bottle"
+  ],
+  "shown": [
+    "#elysium_kitchen:word/grain",
+    "#elysium_kitchen:word/apple"
+  ],
+  "signature": "hikers_cake",
+  "result": {
+    "id": "elysium_kitchen:trail_cake",
+    "count": 3,
+    "components": {
+      "minecraft:item_name": {
+        "text": "Hiker's Cake"
+      },
+      "minecraft:custom_model_data": {
+        "colors": [
+          14201438,
+          11884330,
+          14201438
+        ]
+      }
+    }
+  }
+}

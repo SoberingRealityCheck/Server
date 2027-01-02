@@ -30,7 +30,8 @@ Needs Python 3 with Pillow and numpy. Takes about 6 seconds.
 
 - `create-matcha-data.zip`: datapack. Load it above Create, Aeronautics and Matcha.
 - `create-matcha-art.zip`: resource pack. Load it above Create and Aeronautics. **Do not commit or publish it**:
-  it is recolored Create art, which is All Rights Reserved.
+  it is recolored Create art, which is All Rights Reserved. It also holds Create's screens in Matcha's brown
+  (`elysium-screens/make.py --create`).
 
 ## Change the look
 

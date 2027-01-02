@@ -1,0 +1,56 @@
+# A clip for people: pats, every pace, seen from behind, and the wind running out. Each tick is a picture. --with Check.java
+go -548023 434667 1 90 10
+hud on
+do time set 24000
+do weather clear
+do gamerule spawn_mobs false
+do kill @e[type=!player]
+do execute at @p run summon minecraft:horse ~ ~ ~1 {NoAI:1b,Rotation:[90f,0f],Tame:1b,Variant:3,equipment:{saddle:{id:"minecraft:saddle"}},attributes:[{id:"minecraft:movement_speed",base:0.225},{id:"minecraft:jump_strength",base:0.7}]}
+wait 20
+do data merge entity @e[type=minecraft:horse,limit=1,sort=nearest] {NoAI:0b}
+do ride @p mount @e[type=minecraft:horse,limit=1,sort=nearest]
+wait 30
+turn 90 8
+mode survival
+call Check trust
+wait 220
+do tick rate 1
+wait 4
+film ride
+wait 4
+key key.elysium_mounts.whistle tap
+wait 30
+key key.elysium_mounts.whistle tap
+wait 18
+key key.forward on
+wait 3
+key key.forward off
+wait 26
+key key.sprint on
+wait 3
+key key.sprint off
+wait 26
+key key.sprint on
+wait 3
+key key.sprint off
+wait 28
+key key.sprint on
+wait 3
+key key.sprint off
+wait 56
+view back
+wait 34
+view first
+call Check tire
+wait 44
+key key.sprint on
+wait 3
+key key.sprint off
+wait 22
+film off
+do tick rate 20
+do tick rate 20
+wait 10
+call Slots open
+wait 40
+shot inventory

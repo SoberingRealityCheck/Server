@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "package": "dev.elysium.pottery.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "CameraMixin",
+    "HandsMixin",
+    "SpecialModels",
+    "SpriteAccess"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

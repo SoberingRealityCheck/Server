@@ -10,11 +10,11 @@ ID = "elysium_cloaks"
 # colour of undyed cloth: keep in step with Cut.java
 # "learn": holding this shows the recipe in the book. "mod": left out without that mod.
 PIECES = {
-    "cape": dict(undyed=0xB9A98C, name="Wind Cape", lore="Sprint faster, jump higher and land softer",
+    "cape": dict(undyed=0xB9A98C, name="Wind Cape", power="Tailwind",
                  rows=["CFC", "WWW", "C C"], learn="C"),
-    "cloak": dict(undyed=0x6E5440, name="Stealth Cloak", lore="Creatures notice you later, later still when sneaking",
+    "cloak": dict(undyed=0x6E5440, name="Stealth Cloak", power="Umbra",
                   rows=["LBL", "WBW", "W W"], learn="B", mod="elysium_gear"),
-    "serape": dict(undyed=0xB98A46, name="Hearth Serape", lore="Keeps out the cold, and mends you beside a campfire",
+    "serape": dict(undyed=0xB98A46, name="Hearth Serape", power="Emberheart",
                    rows=["WWW", "AEA", "WWW"], learn="A"),
 }
 # Matcha gives some items another name: blaze rods are Stabilized Estus and glowstone dust is Estus Ash
@@ -62,7 +62,12 @@ def main():
     for p, d in PIECES.items():
         item = f"{ID}:{p}"
         lang[f"item.{ID}.{p}"] = d["name"]
-        lang[f"item.{ID}.{p}.lore"] = d["lore"]
+        # names what it does, as Matcha's built-in enchantments: no cost, and in no tag, so no table, trader or chest has it
+        power = d["power"].lower()
+        lang[f"enchantment.{ID}.{power}"] = d["power"]
+        nothing = {"base": 0, "per_level_above_first": 0}
+        write(f"data/{ID}/enchantment/{power}.json", {"description": {"translate": f"enchantment.{ID}.{power}"}, "supported_items": item,
+              "weight": 1, "max_level": 1, "min_cost": nothing, "max_cost": nothing, "anvil_cost": 0, "slots": ["body"]})
         looks = [p, f"{p}_down"] if p == "cloak" else [p]
         models = []
         for look in looks:
@@ -79,7 +84,8 @@ def main():
         used = sorted(set("".join(d["rows"])) - {" "})
         only = {"fabric:load_conditions": [{"condition": "fabric:all_mods_loaded", "values": [d["mod"]]}]} if "mod" in d else {}
         write(f"data/{ID}/recipe/{p}.json", only | {"type": "minecraft:crafting_shaped", "category": "equipment",
-              "key": {k: KEYS[k] for k in used}, "pattern": d["rows"], "result": {"id": item}})
+              "key": {k: KEYS[k] for k in used}, "pattern": d["rows"],
+              "result": {"id": item, "components": {"minecraft:enchantments": {f"{ID}:{power}": 1}}}})
         write(f"data/{ID}/recipe/{p}_dyed.json", {"type": "minecraft:crafting_dye", "dye": "#minecraft:dyes",
               "group": f"{p}_dyed", "result": {"id": item}, "target": item})
         for recipe, has in ((p, KEYS[d["learn"]]), (f"{p}_dyed", item)):

@@ -2,6 +2,11 @@
   "required": true,
   "package": "dev.elysium.walkers.mixin",
   "compatibilityLevel": "JAVA_25",
-  "mixins": ["RejoinAboardMixin"],
-  "injectors": {"defaultRequire": 1}
+  "mixins": [
+    "RejoinAboardMixin",
+    "FeltMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
 }

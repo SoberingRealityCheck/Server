@@ -48,8 +48,8 @@ final class Home {
     /** How much of its usual share a species has on such ground. */
     static double share(int home, int place) { return home == 0 || place == 0 || (home & place) != 0 ? 1 : STRAY; }
 
-    /** How many of these species are here at this time of year, those off their own ground counting for little. */
-    static double present(List<Forms.Form> forms, int place) {
-        return forms == null ? 0 : forms.stream().mapToDouble(f -> Calendar.here(f, Calendar.now) * share(f.home(), place)).sum();
+    /** How many of these species are here in a term, those off their own ground counting for little. */
+    static double present(List<Forms.Form> forms, int place, int term) {
+        return forms == null ? 0 : forms.stream().mapToDouble(f -> Calendar.here(f, term) * share(f.home(), place)).sum();
     }
 }

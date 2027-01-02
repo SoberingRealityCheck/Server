@@ -73,6 +73,7 @@ public final class Forms {
                         f.get("weight").getAsInt(), COATS.get(species), cast, f.has("dusty") ? f.get("dusty").getAsFloat() : 1, f.has("home") ? f.get("home").getAsInt() : 0);
                 for (JsonElement entity : f.getAsJsonArray("entities")) here.computeIfAbsent(entity.getAsString(), k -> new ArrayList<>()).add(form);
                 BY_ID.put(form.id(), form);
+                Calendar.read(form.id(), f);
             }
             BY_REGION.put(region, here);
             CASTS.put(region, cast);
@@ -165,7 +166,7 @@ public final class Forms {
     }
 
     private static double[] weights(List<Form> from, int place) {
-        double[] parts = from.stream().mapToDouble(f -> Home.present(List.of(f), place)).toArray(), weights = new double[parts.length];
+        double[] parts = from.stream().mapToDouble(f -> Home.present(List.of(f), place, Calendar.now)).toArray(), weights = new double[parts.length];
         for (int i = 0; i < parts.length; i++) weights[i] = from.get(i).weight() * parts[i];
         return floor(weights, parts);
     }

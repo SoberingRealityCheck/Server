@@ -1,0 +1,57 @@
+# Southern Rockies
+
+Where the regional paragraphs of 2027-01-02 come from. An entry without a page has a general line.
+
+- common_raven: https://www.nps.gov/romo/learn/photosmultimedia/sounds-commonraven.htm https://www.nps.gov/romo/learn/nature/alpine_tundra_ecosystem.htm https://www.nps.gov/band/learn/nature/year-round-and-winter-birds.htm https://www.nps.gov/grsa/learn/nature/upload/Great-Sand-Dunes-Bird-Checklist-508-Updated-April-2025.pdf
+- boreal_owl: https://www.nps.gov/romo/visit_greek_god.htm https://en.wikipedia.org/wiki/List_of_birds_of_Rocky_Mountain_National_Park https://www.nps.gov/romo/learn/nature/birds.htm
+- mourning_dove: https://www.nps.gov/grsa/learn/nature/upload/Great-Sand-Dunes-Bird-Checklist-508-Updated-April-2025.pdf https://en.wikipedia.org/wiki/List_of_birds_of_Rocky_Mountain_National_Park https://www.nps.gov/band/learn/nature/yearround-and-winter-birds-continued.htm
+- brown_capped_rosy_finch: https://www.nps.gov/grsa/learn/nature/birds.htm https://en.wikipedia.org/wiki/List_of_birds_of_Rocky_Mountain_National_Park https://en.wikipedia.org/wiki/Brown-capped_rosy_finch
+- black_swift: https://en.wikipedia.org/wiki/American_black_swift https://en.wikipedia.org/wiki/Zapata_Falls
+- green_winged_teal: https://www.nps.gov/grsa/learn/nature/upload/Great-Sand-Dunes-Bird-Checklist-508-Updated-April-2025.pdf https://en.wikipedia.org/wiki/List_of_birds_of_Rocky_Mountain_National_Park
+- mallard: https://www.nps.gov/romo/learn/photosmultimedia/sounds-mallard.htm https://www.nps.gov/grsa/learn/nature/upload/Great-Sand-Dunes-Bird-Checklist-508-Updated-April-2025.pdf
+- mule_deer: https://www.nps.gov/flfo/learn/nature/mammals.htm https://www.nps.gov/romo/learn/nature/mule_deer.htm https://www.nps.gov/grsa/learn/nature/mammals.htm
+- northern_whitetail: https://en.wikipedia.org/wiki/Mammals_of_Rocky_Mountain_National_Park
+- elk: https://www.nps.gov/romo/learn/nature/elk.htm https://www.nps.gov/romo/learn/management/elk-and-vegetation-management-plan_evmp.htm https://www.nps.gov/romo/learn/nature/wetland-ecosystems.htm https://www.nps.gov/romo/learn/nature/alpine_tundra_ecosystem.htm https://www.nps.gov/flfo/learn/nature/elk.htm https://www.nps.gov/vall/learn/nature/rocky-mountain-elk.htm
+- black_bear: https://www.nps.gov/romo/learn/nature/black_bears.htm https://www.nps.gov/romo/learn/nature/shrubs.htm https://en.wikipedia.org/wiki/Mammals_of_Rocky_Mountain_National_Park
+- cinnamon_bear: https://www.nps.gov/romo/cinnamon_bear.htm https://www.nps.gov/blca/learn/nature/mammals.htm https://www.nps.gov/blca/learn/nature/lifezones.htm https://www.nps.gov/grsa/learn/nature/mammals.htm https://www.nps.gov/grsa/planyourvisit/safety.htm
+- mountain_goat: https://en.wikipedia.org/wiki/Colorado https://www.nps.gov/romo/learn/nature/nonnativespecies.htm https://en.wikipedia.org/wiki/Weminuche_Wilderness https://en.wikipedia.org/wiki/Mount_Blue_Sky
+- moose: https://www.nps.gov/articles/moose-research-in-rocky-mountain-national-park.htm https://www.nps.gov/articles/moose-inventory-at-rocky-mountain-national-park.htm https://en.wikipedia.org/wiki/Shiras_moose
+- mountain_cottontail: https://en.wikipedia.org/wiki/Sylvilagus_nuttallii https://www.nps.gov/blca/learn/nature/mammals.htm https://en.wikipedia.org/wiki/Mammals_of_Rocky_Mountain_National_Park
+- snowshoe_hare: https://www.nps.gov/romo/learn/nature/snowshoe_hare.htm https://en.wikipedia.org/wiki/Mammals_of_Rocky_Mountain_National_Park
+- mustang: https://en.wikipedia.org/wiki/Mustang https://en.wikipedia.org/wiki/List_of_Bureau_of_Land_Management_Herd_Management_Areas
+- garter_snake: https://www.nps.gov/romo/learn/nature/amphibians_reptiles.htm https://www.nps.gov/romo/learn/nature/lg_garter_snake.htm https://en.wikipedia.org/wiki/Western_terrestrial_garter_snake https://www.nps.gov/grsa/learn/nature/reptiles.htm
+- little_brown_bat: https://www.nps.gov/romo/learn/nature/bats.htm https://en.wikipedia.org/wiki/Mammals_of_Rocky_Mountain_National_Park
+- river_otter: https://www.nps.gov/romo/learn/management/upload/final_master_plan.pdf https://en.wikipedia.org/wiki/North_American_river_otter https://www.nps.gov/blca/learn/nature/mammals.htm https://www.nps.gov/blca/learn/nature/lifezones.htm https://en.wikipedia.org/wiki/Mammals_of_Rocky_Mountain_National_Park
+- raccoon: https://en.wikipedia.org/wiki/Raccoon https://en.wikipedia.org/wiki/Mammals_of_Rocky_Mountain_National_Park https://www.nps.gov/band/learn/nature/id-of-mammals.htm
+- paddle_tailed_darner: https://www.nps.gov/band/learn/nature/evenmoreinsects.htm
+- colorado_hairstreak: https://www.nps.gov/blca/learn/nature/treesandshrubs.htm https://en.wikipedia.org/wiki/Colorado_hairstreak
+- firefly: no page found for this region
+- two_spotted_lady_beetle: https://www.nps.gov/band/learn/nature/ladybugs.htm
+- woodlouse: https://en.wikipedia.org/wiki/Porcellio_scaber
+- rocky_mountainsnail: https://www.nps.gov/articles/000/nineteen-species-of-terrestrial-mollusks-found-in-park.htm
+- forest_disc: no page found for this region
+- cottonwood_stag_beetle: https://en.wikipedia.org/wiki/Lucanus_mazama
+- colorado_walkingstick: https://en.wikipedia.org/wiki/Parabacillus_coloradus
+- white_pine_weevil: https://en.wikipedia.org/wiki/White_pine_weevil
+- kokanee: https://en.wikipedia.org/wiki/Kokanee_salmon https://www.nps.gov/im/ncpn/bpd-cure.htm https://en.wikipedia.org/wiki/Blue_Mesa_Reservoir https://www.nps.gov/cure/planyourvisit/fishing.htm
+- rio_grande_chub: https://www.nps.gov/articles/000/population-monitoring-of-fisheries-in-the-sw-jemez-mountains.htm https://www.nps.gov/peco/planyourvisit/fishing.htm
+- longnose_dace: https://www.nps.gov/articles/000/population-monitoring-of-fisheries-in-the-sw-jemez-mountains.htm https://www.nps.gov/places/east-fork-jemez-river.htm https://www.nps.gov/peco/planyourvisit/fishing.htm
+- rio_grande_sucker: https://en.wikipedia.org/wiki/Rio_Grande_sucker https://www.nps.gov/grsa/learn/nature/fish.htm https://www.nps.gov/articles/000/population-monitoring-of-fisheries-in-the-sw-jemez-mountains.htm
+- greenback_cutthroat: https://en.wikipedia.org/wiki/Greenback_cutthroat_trout https://www.nps.gov/romo/learn/nature/fish.htm https://www.nps.gov/romo/learn/management/poudre-headwaters-project.htm https://www.nps.gov/articles/trout-recovery-in-rocky-mountain-national-park.htm
+- engelmann_spruce: https://www.nps.gov/romo/learn/nature/conifers.htm https://www.nps.gov/romo/learn/nature/subalpine_ecosystem.htm https://www.nps.gov/romo/learn/fire-ecology.htm https://en.wikipedia.org/wiki/Beetle_kill_in_Colorado
+- rocky_subalpine_fir: https://www.nps.gov/romo/learn/nature/conifers.htm https://www.nps.gov/romo/learn/nature/subalpine_ecosystem.htm
+- yellowstone_lodgepole: https://www.nps.gov/romo/learn/nature/conifers.htm https://www.nps.gov/romo/learn/fire-ecology.htm https://en.wikipedia.org/wiki/Beetle_kill_in_Colorado
+- quaking_aspen: https://www.nps.gov/romo/planyourvisit/aspen.htm https://www.nps.gov/romo/learn/nature/montane_ecosystem.htm
+- ponderosa_pine: https://www.nps.gov/romo/learn/nature/conifers.htm https://www.nps.gov/romo/learn/fire-ecology.htm https://www.nps.gov/articles/000/the-indian-grove-within-great-sand-dunes-national-park-and-preserve.htm
+- douglas_fir: https://www.nps.gov/romo/learn/nature/conifers.htm https://www.nps.gov/cure/learn/nature/treesandshrubs.htm https://www.nps.gov/band/learn/nature/mixed-conifer.htm
+- thurber_fescue: https://en.wikipedia.org/wiki/Festuca_thurberi
+- blue_grama: https://en.wikipedia.org/wiki/Bouteloua_gracilis https://www.nps.gov/romo/learn/nature/montane_ecosystem.htm https://www.nps.gov/articles/parkscience32_1_57-64_garza_et_al_3823.htm
+- common_juniper: https://www.nps.gov/romo/learn/nature/shrubs.htm https://www.nps.gov/romo/learn/nature/montane_ecosystem.htm https://www.nps.gov/articles/montane-vegetation.htm
+- gambel_oak: https://www.nps.gov/blca/learn/nature/lifezones.htm https://www.nps.gov/blca/learn/nature/plants.htm https://www.nps.gov/cure/learn/nature/wildflowers.htm https://www.nps.gov/band/learn/nature/ponderosa.htm https://www.nps.gov/articles/000/habitat-models-for-culturally-significant-plants-in-bandelier-national-monument.htm
+- mountain_muhly: https://www.nps.gov/romo/learn/nature/montane_ecosystem.htm https://www.nps.gov/romo/co-endangerment.htm
+- pinyon_pine: https://www.nps.gov/blca/learn/nature/lifezones.htm https://www.nps.gov/common/uploads/teachers/lessonplans/Great%20Sand%20Dunes%20Plant-Handbook.pdf https://en.wikipedia.org/wiki/Pinus_edulis https://www.nps.gov/band/learn/nature/pinon-juniper.htm
+- big_sagebrush: https://www.nps.gov/cure/learn/nature/plants.htm https://www.nps.gov/articles/000/sage-grouse-at-curecanti.htm https://www.nps.gov/romo/learn/nature/shrubs.htm
+- black_eyed_susan: https://www.nps.gov/band/learn/nature/more-yellow-flowers.htm https://en.wikipedia.org/wiki/Rudbeckia_hirta https://www.nps.gov/romo/black_eyed_susan.htm
+- lupine: https://www.nps.gov/romo/learn/nature/blue_purple.htm https://www.nps.gov/blca/learn/upload/BLCA_Wildflower_Checklist_2025_508-2.pdf https://www.nps.gov/common/uploads/teachers/lessonplans/Great%20Sand%20Dunes%20Plant-Handbook.pdf https://www.nps.gov/band/planyourvisit/cerro-grande-route.htm
+- indian_paintbrush_west: https://en.wikipedia.org/wiki/Castilleja_linariifolia
+- shrubby_cinquefoil: https://www.nps.gov/romo/learn/nature/shrubs.htm https://www.nps.gov/romo/revegetating_bmc_1.htm https://www.nps.gov/common/uploads/teachers/lessonplans/Great%20Sand%20Dunes%20Plant-Handbook.pdf

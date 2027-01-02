@@ -33,6 +33,8 @@ public final class PilotSeat extends Entity {
     }
 
     @Override public Vec3 getDismountLocationForPassenger(net.minecraft.world.entity.LivingEntity rider) { return position().add(0, 0.8, 0); }
+    /** A walker stays in its world, so its pilot does too. */
+    @Override public boolean canUsePortal(boolean ignorePassenger) { return false; }
     @Override public void setDeltaMovement(Vec3 v) { }
     @Override protected void defineSynchedData(SynchedEntityData.Builder b) { }
     @Override public boolean hurtServer(ServerLevel level, DamageSource source, float amount) { return false; }
