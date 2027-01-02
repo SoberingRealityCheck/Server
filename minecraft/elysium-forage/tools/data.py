@@ -4,7 +4,7 @@
 The recipes sit in the minecraft namespace and one advancement that nobody can earn rewards them all: that is how the
 atlas mod's RecipeUnlocks knows a recipe is held back on purpose and doesn't give it away for picking up an ingredient.
 """
-import json, pathlib
+import io, json, pathlib, sys, zipfile
 from PIL import Image
 
 RES = pathlib.Path(__file__).resolve().parents[1] / "src/main/resources"
@@ -39,7 +39,13 @@ OPEN = {"wool_from_plant_down": {"type": "minecraft:crafting_shaped", "category"
 NAMES = {"pinyon_cone": "Pinyon Cone", "roasted_pinyon_nuts": "Roasted Pinyon Nuts", "prickly_pear_jelly": "Prickly Pear Jelly", "bark_tea": "Bark Tea",
          "tea_leaves": "Tea Leaves", "aromatic_sprig": "Aromatic Sprig", "medicine_root": "Medicine Root", "wild_berries": "Wild Berries",
          "cooling_pulp": "Cooling Pulp", "plant_down": "Plant Down", "fern_spores": "Fern Spores", "hollow_reed": "Hollow Reed",
-         "trail_tea": "Trail Tea", "sage_tea": "Sage Tea", "root_tea": "Root Tea", "berry_tea": "Berry Tea", "cooling_draught": "Cooling Draught", "fernseed_tea": "Fernseed Tea"}
+         "trail_tea": "Trail Tea", "sage_tea": "Sage Tea", "root_tea": "Root Tea", "berry_tea": "Berry Tea", "cooling_draught": "Cooling Draught", "fernseed_tea": "Fernseed Tea",
+         "juniper_berries": "Juniper Berries", "wild_grain": "Wild Grain", "wild_petals": "Wild Petals"}
+# Icons that are one of the game's own in other colors, dark to light: texture, ramp, which pixels (by red, green, blue).
+REPAINT = {
+    "juniper_berries": ("sweet_berries", ["#1e2547", "#32406f", "#4f6195", "#7d8fbd", "#b4c2de"], lambda r, g, b: r > g + 20 and r > b),
+    "wild_grain": ("beetroot_seeds", ["#3b2c1c", "#6b5132", "#9c7c4b", "#cbab6e", "#ecd7a0"], lambda r, g, b: True),
+    "wild_petals": ("pink_petals", ["#7a1c1c", "#b0301f", "#d94a2b", "#ef7044", "#f9a271"], lambda r, g, b: r > g)}
 
 # What ravens bring besides plants: item, weight, most at once. Which table is Gifts.java's choice.
 RAVEN = {
@@ -295,7 +301,17 @@ def raven(entries):
     return {"type": "minecraft:gift", "pools": [{"rolls": 1, "entries": [entry(*e) for e in entries]}]}
 
 
+def repaint(client, name):
+    texture, ramp, only = REPAINT[name]
+    im = Image.open(io.BytesIO(client.read(f"assets/minecraft/textures/item/{texture}.png"))).convert("RGBA")
+    px = {(x, y): sum(im.getpixel((x, y))[:3]) for x in range(16) for y in range(16) if im.getpixel((x, y))[3] and only(*im.getpixel((x, y))[:3])}
+    lo, hi = min(px.values()), max(px.values())
+    for xy, l in px.items(): im.putpixel(xy, (*bytes.fromhex(ramp[min(len(ramp) - 1, int((l - lo) / max(1, hi - lo) * len(ramp)))][1:]), 255))
+    return im
+
+
 def main():
+    client = zipfile.ZipFile(sys.argv[1]) if len(sys.argv) > 1 else None     # the client jar, only needed to repaint its icons
     for name, entries in RAVEN.items(): dump(RES / f"data/elysium_forage/loot_table/gameplay/raven/{name}.json", raven(entries))
     for name, r in RECIPES.items(): dump(RES / f"data/minecraft/recipe/{name}.json", r)
     for name, r in OPEN.items(): dump(RES / f"data/elysium_forage/recipe/{name}.json", r)
@@ -312,6 +328,9 @@ def main():
     for name in NAMES:
         dump(A / f"items/{name}.json", {"model": {"type": "minecraft:model", "model": f"elysium_forage:item/{name}"}})
         dump(A / f"models/item/{name}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"elysium_forage:item/{name}"}})
+        if name in REPAINT:
+            if client: repaint(client, name).save(A / f"textures/item/{name}.png")
+            continue
         im = Image.new("RGBA", (16, 16))
         colors = {**PALETTE, **dict(zip("tTykh", TEAS[name]))} if name in TEAS else PALETTE
         for y, row in enumerate(ART["bark_tea" if name in TEAS else name].strip("\n").split("\n")):

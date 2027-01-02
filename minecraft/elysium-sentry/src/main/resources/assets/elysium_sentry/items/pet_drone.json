@@ -1,6 +1,31 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "elysium_sentry:item/pet_drone"
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:damage",
+    "entries": [
+      {
+        "threshold": 0.985,
+        "model": {
+          "type": "minecraft:model",
+          "model": "elysium_sentry:item/pet_drone_broken"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:condition",
+      "property": "minecraft:component",
+      "predicate": "minecraft:custom_data",
+      "value": {
+        "out": true
+      },
+      "on_true": {
+        "type": "minecraft:model",
+        "model": "elysium_sentry:item/pet_drone_out"
+      },
+      "on_false": {
+        "type": "minecraft:model",
+        "model": "elysium_sentry:item/pet_drone"
+      }
+    }
   }
 }

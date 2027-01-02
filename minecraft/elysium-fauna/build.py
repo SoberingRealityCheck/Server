@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regional animals: build ../overrides/mods/elysium_fauna.jar from skins.yaml, textures/, species/, regions/ and src/.
+"""Regional animals: build ../overrides/mods/elysium_fauna.jar from skins.yaml, textures/, species/, regions/, homes.yaml and src/.
 
 usage: build.py   (needs PyYAML, Java 25 and MC_CP like elysium-guide/build.sh; run again after adding region biomes to elysium-atlas)
 
@@ -11,14 +11,18 @@ not change when a weight does. data/elysium_fauna/species.json in the jar lists 
 applies where no skin of ours does. A skin with `replaced_by` keeps its files, so that saved animals still load, but
 never spawns. So do the regions of `left`, where a skin no longer appears.
 """
-import json, os, subprocess, sys, tempfile, zipfile
+import re, json, os, subprocess, sys, tempfile, zipfile
 from pathlib import Path
 import yaml
+import arrivals
 
 NS = "elysium_fauna"
 HERE = Path(__file__).resolve().parent
 BIOMES = HERE.parent / "elysium-atlas/src/main/resources/elysium_atlas/variants.json"
 TEX = HERE / "textures"
+RULES = HERE.parent / "overrides/config/elysium-seasonal-spawns"
+CLIMATE = HERE.parent / "seasonal-spawns/res/elysium_seasonal_spawns/climate.txt"
+WINTRY = 13  # the coldest month's mean below which seasonal-spawns gives a region four seasons
 OUT = HERE.parent / "overrides/mods/elysium_fauna.jar"
 DEFAULT = {"deer": ("naturalist:entity/deer/deer", "naturalist:entity/deer/deer_baby"),
            "turkey": ("naturalist:entity/turkey", None),
@@ -101,11 +105,11 @@ def rabbit_rules(files, entries, biomes):
 def build(skins, biomes):
     """{path in the jar: json or bytes}. biomes: ids of every regional variant biome."""
     files = {"fabric.mod.json": {
-        "schemaVersion": 1, "id": NS, "version": "0.5.0", "name": "Elysium Fauna",
+        "schemaVersion": 1, "id": NS, "version": "0.7.2", "name": "Elysium Fauna",
         "description": "Every region's own animals: looks, coats and who lives where.", "environment": "*",
         "entrypoints": {"main": ["dev.elysium.fauna.ElysiumFauna"], "client": ["dev.elysium.fauna.client.ElysiumFaunaClient"]},
         "mixins": ["elysium_fauna.mixins.json"],
-        "depends": {"fabricloader": ">=0.19.0", "fabric-api": "*", "naturalist": "*", "elysium_guide": ">=0.10.0", "minecraft": "~26.2"}}}
+        "depends": {"fabricloader": ">=0.19.0", "fabric-api": "*", "naturalist": "*", "elysium_guide": ">=0.11.7", "minecraft": "~26.2"}}}
     index = {}
     for species, entries in skins.items():
         if species == "rabbit" or species in VANILLA:
@@ -189,6 +193,22 @@ def library(batch=None):
     return out
 
 
+def seasons():
+    """Entity -> how much of it is about in spring, summer, autumn and winter, its best season 1: the rows for any biome of
+    ../seasonal-spawns' rules. The Field Guide draws its ring of the year from them."""
+    out = {}
+    for f in sorted(RULES.glob("*.rules")):
+        for part in re.split(r"(?m)^\[", f.read_text())[1:]:
+            part = re.sub(r"(?m)^#.*\n", "", part)
+            animals = re.search(r"(?m)^animals\s*=(.*(?:\n[ \t]+\S.*)*)", part)
+            row = re.search(r"(?m)^any\s*=\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*(?:#.*)?$", part)
+            if not animals or not row: continue
+            year = [float(x) for x in row.groups()]
+            if max(year) > 0:
+                for a in animals[1].split(): out[a] = [round(x / max(year), 2) for x in year]
+    return out
+
+
 def forms(index, only=None, batch=None):
     """forms.json: each region's animals, one of its own for every species that lives there. index: species.json."""
     species, regions, names, texts, used = library(batch), {}, {}, {}, {}
@@ -222,7 +242,27 @@ def forms(index, only=None, batch=None):
             if index[f"{NS}:{w}"]["entity"] in entities: raise ValueError(f"{eco}: skins.yaml puts {w} here, but the region has no animal for it")
         regions[eco] = {"place": r["place"], "stray": r["stray"], "drawn": r["drawn"],
                         "cast": {**r["cast"], "dust": color(r["cast"]["dust"])}, "forms": here}
-    return {"species": {k: coat(s) for k, s in used.items()}, "regions": regions}
+    birds = [(f, int(eco)) for eco, r in regions.items() for f in r["forms"] if arrivals.is_bird(species[f["species"]])]
+    if not only:
+        lives = {}
+        for f, eco in birds: lives.setdefault(f["species"], []).append(eco)
+        when = arrivals.calendar(lives)
+        for f, eco in birds: f.update({k: v for k, v in (when[f["species"], eco] or {}).items() if k != "when"})
+    rules, winters = seasons(), {int(e): float(cold) for e, cold, _ in map(str.split, CLIMATE.read_text().splitlines())}
+    for eco, r in regions.items():
+        # Where winter is mild the year is wet and dry instead, and differs from biome to biome.
+        if winters.get(int(eco), 99) < WINTRY:
+            for f in r["forms"]:
+                if "turns" not in f: f["seasons"] = rules.get(f["entities"][0], [1, 1, 1, 1])
+    # The cranes come and go by the terms of their scene.
+    crane = json.loads((HERE.parent / "elysium-moments/src/main/resources/elysium_moments/moments.json").read_text())["crane"]
+    for eco, r in regions.items():
+        for f in r["forms"]:
+            if f["entities"] == ["elysium_moments:crane"]:
+                first, last = crane["meadows"].get(eco, (min(crane["terms"]), max(crane["terms"])))
+                f["seasons"] = [int(first <= term <= last) for term in range(24)]
+    homes = yaml.safe_load((HERE / "homes.yaml").read_text())
+    return {"species": {k: coat(s) for k, s in used.items()}, "shore": homes["shore"], "scene": sorted(homes["scene"]), "regions": regions}
 
 
 def classes(files):

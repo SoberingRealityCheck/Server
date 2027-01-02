@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "naturalist:venison",
+      "required": false
+    },
+    {
+      "id": "naturalist:cooked_venison",
+      "required": false
+    }
+  ]
+}

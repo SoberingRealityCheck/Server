@@ -5,7 +5,7 @@ garter_snake: {entity: naturalist:snake, name: garter snake, latin: Thamnophis s
 collared_lizard: {entity: naturalist:lizard, name: eastern collared lizard, short: collared lizard, latin: Crotaphytus collaris, skin: lizard/collared_lizard}
 little_striped_whiptail: {entity: naturalist:lizard, name: little striped whiptail, short: striped whiptail, latin: Aspidoscelis inornatus, skin: lizard/whiptail}
 tiger_whiptail: {entity: naturalist:lizard, name: tiger whiptail, latin: Aspidoscelis tigris, skin: lizard/tiger_whiptail, ramp: ["#85745a", "#6a5a46", "#4a3e32", "#38302a"]}
-plateau_lizard: {entity: naturalist:lizard, name: plateau lizard, latin: Sceloporus consobrinus, skin: lizard/plateau_lizard}
+plateau_lizard: {entity: naturalist:lizard, name: plateau lizard, latin: Sceloporus tristichus, skin: lizard/plateau_lizard}
 texas_horned_lizard: {entity: naturalist:lizard, name: Texas horned lizard, short: horned lizard, latin: Phrynosoma cornutum, skin: lizard/horned_lizard}
 western_fence_lizard: {entity: naturalist:lizard, name: western fence lizard, short: fence lizard, latin: Sceloporus occidentalis, skin: lizard/western_fence_lizard}
 great_basin_collared_lizard: {entity: naturalist:lizard, name: Great Basin collared lizard, latin: Crotaphytus bicinctores, skin: lizard/great_basin_collared_lizard}

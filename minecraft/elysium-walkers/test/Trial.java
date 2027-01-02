@@ -39,7 +39,7 @@ public final class Trial implements ModInitializer {
             case "downs" -> z < 8 ? 0 : (int) java.lang.Math.round(3 - 3 * java.lang.Math.cos((z - 8) * 0.2) + java.lang.Math.sin(dx * 0.5 + z * 0.9));
             case "stairs" -> z < 8 ? 0 : java.lang.Math.min(12, (z - 6) / 2);
             case "steep" -> 18 - java.lang.Math.clamp((int) ((z - 8) * 1.1), 0, 18); // down, a block or two at a time
-            case "cliff" -> z < 16 ? 0 : -3;
+            case "cliff" -> z < 16 ? 0 : -3; // dug twelve deep, and too wide to go round
             default -> 0;
         };
     }
@@ -52,7 +52,7 @@ public final class Trial implements ModInitializer {
         ServerSubLevelContainer all = SubLevelContainer.getContainer(w);
         if (tick == 2) w.getServer().tickRateManager().requestGameToSprint(500);
         for (ServerSubLevel s : all.getAllSubLevels()) if (s.getPlot().getCenterBlock() != null && w.getBlockEntity(s.getPlot().getCenterBlock()) instanceof ConnectorEntity)
-            for (Case c : CASES) if (java.lang.Math.abs(s.logicalPose().position().x - c.x) < 25 && walkers.putIfAbsent(c, s.getUniqueId()) == null) { from.put(c, s.logicalPose().position().z); stats.put(c, new double[1]); }
+            for (Case c : CASES) if (java.lang.Math.abs(s.logicalPose().position().x - c.x) < 30 && walkers.putIfAbsent(c, s.getUniqueId()) == null) { from.put(c, s.logicalPose().position().z); stats.put(c, new double[1]); }
         for (var e : walkers.entrySet()) if (all.getSubLevel(e.getValue()) instanceof ServerSubLevel s) {
             Vector3d up = s.logicalPose().orientation().transform(new Vector3d(0, 1, 0));
             stats.get(e.getKey())[0] = java.lang.Math.max(stats.get(e.getKey())[0], java.lang.Math.toDegrees(java.lang.Math.acos(java.lang.Math.min(1, up.y))));
@@ -82,7 +82,8 @@ public final class Trial implements ModInitializer {
         if (tick == 2) w.getServer().tickRateManager().requestGameToSprint(500);
         if (tick == 1) for (Case c : CASES) for (int cx = (c.x - 12) >> 4; cx <= (c.x + 12) >> 4; cx++) for (int cz = -2; cz <= 6; cz++) w.setChunkForced(cx, cz, true);
         if (tick == 20) for (Case c : CASES) {
-            for (int dx = -9; dx <= 9; dx++) for (int z = 0; z < 90; z++) {
+            int wide = c.land.equals("cliff") ? 29 : 9;
+            for (int dx = -wide; dx <= wide; dx++) for (int z = 0; z < 90; z++) {
                 int h = land(c, dx, z);
                 for (int y = 0; y < h; y++) w.setBlock(new BlockPos(c.x + dx, TOP + y, z), Blocks.STONE.defaultBlockState(), 2);
                 if (h < 0) for (int y = -1; y >= -12; y--) w.setBlock(new BlockPos(c.x + dx, TOP + y, z), Blocks.AIR.defaultBlockState(), 2);
@@ -157,7 +158,7 @@ public final class Trial implements ModInitializer {
         for (LinkEntity e : LinkEntity.all(w)) if (e.joined()) {
             boolean lamp = false;
             for (Direction d : Direction.values()) { BlockState s = w.getBlockState(e.getBlockPos().relative(d)); if (s.is(Blocks.REDSTONE_LAMP) && s.getValue(RedstoneLampBlock.LIT)) lamp = true; }
-            if (lamp != on || e.gives() != (on ? 15 : 0)) say("  end at " + e.getBlockPos() + " gives " + e.gives() + ", lamp " + lamp + ", from " + (e.source() == null ? null : e.source().getBlockPos() + " hears " + w.getBestNeighborSignal(e.source().getBlockPos())) + " " + e.getBlockState());
+            if (lamp != on || e.gives() != (on ? 15 : 0)) say("  same " + (w.getBlockEntity(e.getBlockPos()) == e) + " src same " + (e.source() != null && w.getBlockEntity(e.source().getBlockPos()) == e.source()) + " removed " + e.isRemoved() + " powered " + (e.source() != null ? e.source().getBlockState() : "") + " ticks " + w.shouldTickBlocksAt(e.getBlockPos()) + " end at " + e.getBlockPos() + " gives " + e.gives() + ", lamp " + lamp + ", from " + (e.source() == null ? null : e.source().getBlockPos() + " hears " + w.getBestNeighborSignal(e.source().getBlockPos())) + " " + e.getBlockState());
             if (lamp == on && e.gives() == (on ? 15 : 0)) right++;
         }
         good &= right == 2;
@@ -172,7 +173,7 @@ public final class Trial implements ModInitializer {
         try {
             var m = ConnectorEntity.class.getDeclaredMethod(e.walking() ? "takeApart" : "putTogether", ServerLevel.class);
             m.setAccessible(true);
-            return ((net.minecraft.network.chat.Component) m.invoke(e, w)).toString();
+            return (String) m.invoke(e, w);
         } catch (ReflectiveOperationException x) { throw new RuntimeException(x.getCause() == null ? x : x.getCause()); }
     }
 

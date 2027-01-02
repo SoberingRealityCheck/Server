@@ -1,0 +1,26 @@
+{
+  "type": "elysium_kitchen:dish",
+  "method": "skewer",
+  "vessel": "minecraft:stick",
+  "shown": [
+    "#elysium_kitchen:roast/snake",
+    "#elysium_kitchen:roast/prickly_pear"
+  ],
+  "signature": "rattler_on_a_stick",
+  "result": {
+    "id": "elysium_kitchen:skewer",
+    "count": 1,
+    "components": {
+      "minecraft:item_name": {
+        "text": "Rattler on a Stick"
+      },
+      "minecraft:custom_model_data": {
+        "colors": [
+          13208156,
+          13317754,
+          13208156
+        ]
+      }
+    }
+  }
+}

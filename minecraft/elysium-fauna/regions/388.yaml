@@ -3,6 +3,7 @@ cast: {dust: "#a89264", strength: 0.30, dark: 0.02, saturation: 0.92}   # buff l
 stray: It has come in off the grass sea from somewhere else, and the loess dust has settled all through its coat.
 drawn: Here it nests down among the bluestem roots, and moves to the bur oaks and willows when fire or snow takes the grass.
 animals:
+  plains_bison: {weight: 1, text: "Herds move with the burns, where new grass comes up first, and wear round dust wallows that hold rain in spring."}
   red_fox: {weight: 1, text: "It hunts voles along the crests of the loess bluffs, leaping high over the big bluestem to come down on a sound it cannot see."}
   plains_leopard_frog: {weight: 3, text: "It breeds in sloughs and old stock ponds below the bluffs, and gives a dry chuckling call on warm spring nights."}
   blanchards_cricket_frog: {weight: 2, text: "Hardly longer than a thumbnail, it sits on muddy creek edges and clicks like two pebbles knocked together."}

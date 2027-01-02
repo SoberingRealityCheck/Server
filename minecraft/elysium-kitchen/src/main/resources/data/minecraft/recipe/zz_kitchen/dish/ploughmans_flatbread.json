@@ -1,0 +1,26 @@
+{
+  "type": "elysium_kitchen:dish",
+  "method": "flatbread",
+  "vessel": "minecraft:bread",
+  "shown": [
+    "#elysium_kitchen:word/cheese",
+    "#elysium_kitchen:word/apple"
+  ],
+  "signature": "ploughmans_flatbread",
+  "result": {
+    "id": "elysium_kitchen:flatbread",
+    "count": 1,
+    "components": {
+      "minecraft:item_name": {
+        "text": "Ploughman's Flatbread"
+      },
+      "minecraft:custom_model_data": {
+        "colors": [
+          15778378,
+          11884330,
+          15778378
+        ]
+      }
+    }
+  }
+}

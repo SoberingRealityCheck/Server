@@ -1,0 +1,26 @@
+{
+  "type": "elysium_kitchen:dish",
+  "method": "flatbread",
+  "vessel": "minecraft:bread",
+  "shown": [
+    "#elysium_kitchen:word/nopal",
+    "#elysium_kitchen:word/egg"
+  ],
+  "signature": "nopal_breakfast",
+  "result": {
+    "id": "elysium_kitchen:flatbread",
+    "count": 1,
+    "components": {
+      "minecraft:item_name": {
+        "text": "Nopal Breakfast"
+      },
+      "minecraft:custom_model_data": {
+        "colors": [
+          7313964,
+          15782522,
+          7313964
+        ]
+      }
+    }
+  }
+}

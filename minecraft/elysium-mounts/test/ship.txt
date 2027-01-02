@@ -1,0 +1,71 @@
+# The deck of a ship (Create Aeronautics), lying on two piers and then under way. --with Check.java
+hud on
+go -548023 434667 1 0 10
+do time set 24000
+do weather clear
+do gamerule spawn_mobs false
+do kill @e[type=!player]
+do execute at @p run fill ~-5 ~28 ~-4 ~5 ~29 ~-1 minecraft:stone
+do execute at @p run fill ~-5 ~28 ~58 ~5 ~29 ~60 minecraft:stone
+do execute at @p run fill ~-5 ~30 ~-4 ~5 ~30 ~60 minecraft:oak_planks
+wait 5
+do execute at @p positioned ~ ~31 ~ run summon minecraft:marker ~ ~ ~ {Tags:["home"]}
+do execute at @e[tag=home] run sable assemble area ~-5 ~-1 ~-4 ~5 ~-1 ~60
+wait 20
+do execute as @a at @e[tag=home] run tp @s ~ ~0.2 ~ 0 10
+wait 20
+do execute at @p run summon minecraft:horse ~ ~ ~1 {NoAI:1b,Rotation:[0f,0f],Tame:1b,equipment:{saddle:{id:"minecraft:saddle"}},attributes:[{id:"minecraft:movement_speed",base:0.225},{id:"minecraft:jump_strength",base:0.7}]}
+wait 20
+do data merge entity @e[type=minecraft:horse,limit=1,sort=nearest] {NoAI:0b}
+do ride @p mount @e[type=minecraft:horse,limit=1,sort=nearest]
+wait 30
+turn 0 12
+mode survival
+call Check note DECK
+call Check state
+key key.forward on
+key key.sprint on
+wait 3
+key key.sprint off
+wait 12
+mount deck
+call Check state
+wait 12
+mount deck
+call Check state
+wait 12
+mount deck
+call Check state
+wait 12
+mount deck
+call Check state
+wait 12
+mount deck
+call Check state
+shot deck
+key key.forward off
+key key.back on
+wait 30
+key key.back off
+wait 10
+call Check note UNDER WAY
+call Check state
+do sable physics impulse @e linear 0 5000 7000 global
+wait 6
+mount carried
+call Check state
+wait 10
+mount carried
+call Check state
+shot carried
+key key.forward on
+wait 12
+mount walking-on
+call Check state
+key key.forward off
+key key.back on
+wait 30
+key key.back off
+do ride @p dismount
+do kill @e[type=minecraft:horse]
+wait 10

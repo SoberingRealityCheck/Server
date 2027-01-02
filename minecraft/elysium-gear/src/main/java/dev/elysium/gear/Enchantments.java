@@ -9,7 +9,6 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -95,7 +94,6 @@ public final class Enchantments {
         long since = now - (ready - RECHARGE);
         if (now < ready) return since >= 0 && since < WINDOW;
         ((AttachmentTarget) p).setAttached(READY, now + RECHARGE);
-        p.sendOverlayMessage(Component.translatable("message.elysium_gear.shield_down"));
         float pitch = 0.9F + level.getRandom().nextFloat() * 0.2F;
         level.playSound(null, p.blockPosition(), SoundEvents.SHIELD_BLOCK.value(), SoundSource.PLAYERS, 1.0F, pitch * 1.4F);
         level.playSound(null, p.blockPosition(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 0.8F, pitch * 1.6F);
@@ -145,7 +143,7 @@ public final class Enchantments {
                 p.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundEntityPacket(
                         net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.AMETHYST_BLOCK_CHIME),
                         SoundSource.PLAYERS, p, 1.0F, 1.3F, level.getRandom().nextLong()));
-                p.sendOverlayMessage(Component.translatable("message.elysium_gear.shield_ready"));
+                level.sendParticles(ParticleTypes.ELECTRIC_SPARK, p.getX(), p.getY() + 1, p.getZ(), 12, 0.35, 0.6, 0.35, 0.02);
             }
         }
         for (Iterator<Map.Entry<Mob, Long>> it = STUNNED.entrySet().iterator(); it.hasNext(); ) {

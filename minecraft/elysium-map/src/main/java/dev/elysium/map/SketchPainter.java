@@ -80,6 +80,9 @@ public final class SketchPainter {
 		float seen(double x, double z);
 
 		@Nullable Growth growth(double x, double z);
+
+		/** How much of the ground is built on. */
+		default Buildings buildings() { return Buildings.NONE; }
 	}
 
 	/** Samples this far apart are read from the distant land even where someone has walked: it is averaged, a chunk is not. */
@@ -87,8 +90,8 @@ public final class SketchPainter {
 	/** Below this scale single trees are gone. */
 	private static final double SMALL = 0.125;
 
-	/** Below this one, what stood about a castle goes too. */
-	private static final double TINY = 1 / 40.0;
+	/** Below these, the marks of small structures go, and then those of what stood about a castle. */
+	private static final double SMALL_SIGNS = 1 / 40.0, TINY = 1 / 140.0;
 
 	/** Water share above which a pixel is inked as water. Under half, so a thin stream holds together. */
 	private static final float WET = 0.3f;
@@ -121,7 +124,9 @@ public final class SketchPainter {
 
 	private final Grid heights, broad, water;
 	private final @Nullable Grid line, body; // the Nether only
-	private final @Nullable Grid built; // null without buildings, and where they are too small to draw
+	private final @Nullable Grid built; // null without buildings, and where they are too small to draw one by one
+	private final Buildings buildings;
+	private final @Nullable Grid town; // the built share of the ground, where single buildings are too small; else null
 	private final float[] maskNodes;
 	private final long maskX, maskZ;
 	private final int maskSide;
@@ -131,6 +136,7 @@ public final class SketchPainter {
 
 	private SketchPainter(BiFunction<Integer, Integer, Patch> land, Far far, double scale, long originX, long originZ, int size, Page page) {
 		this.land = land;
+		buildings = far.buildings();
 		this.far = far;
 		tall = page == Page.TALL;
 		nether = page == Page.NETHER;
@@ -146,6 +152,7 @@ public final class SketchPainter {
 		line = nether ? lineGrid(Math.max(1, (int) Math.round(1 / scale))) : null;
 		body = nether ? bodyGrid() : null;
 		built = scale < SMALL ? null : builtGrid(Math.max(1, (int) Math.round(1 / scale)));
+		town = scale < SMALL && !nether && !buildings.isEmpty() ? townGrid() : null;
 		maskX = Math.floorDiv(originX - MARGIN, MASK_CELL);
 		maskZ = Math.floorDiv(originZ - MARGIN, MASK_CELL);
 		maskSide = (size + 2 * MARGIN) / MASK_CELL + 2;
@@ -371,6 +378,36 @@ public final class SketchPainter {
 		return any ? grid : null;
 	}
 
+	/** The built share of the ground in squares of about half a pixel. Null where nothing stands. */
+	private @Nullable Grid townGrid() {
+		int spacing = Math.min(Buildings.WIDEST, Integer.highestOneBit((int) (1 / scale / 1.5)));
+		Grid grid = grid(spacing, spacing / 2.0);
+		// Most squares of the map have no town at all, which a few wide looks tell
+		boolean any = false;
+		for (long z = grid.firstZ * spacing; z < (grid.firstZ + grid.depth) * spacing + Buildings.WIDEST && !any; z += Buildings.WIDEST) {
+			for (long x = grid.firstX * spacing; x < (grid.firstX + grid.width) * spacing + Buildings.WIDEST && !any; x += Buildings.WIDEST) any = buildings.at(x, z, Buildings.WIDEST).columns() > 0;
+		}
+		if (!any) return null;
+		for (int j = 0; j < grid.depth; j++) {
+			for (int i = 0; i < grid.width; i++) {
+				long x = (grid.firstX + i) * spacing, z = (grid.firstZ + j) * spacing;
+				if (spacing >= 16) {
+					grid.values[j * grid.width + i] = buildings.at(x, z, spacing).columns() / ((float) spacing * spacing);
+					continue;
+				}
+				Patch patch = land.apply((int) (x >> 4), (int) (z >> 4));
+				if (patch == null || patch.built == null) continue;
+				int count = 0;
+				for (int dz = 0; dz < spacing; dz++) {
+					int row = ((int) z + dz & 15) * 16 + ((int) x & 15);
+					count += Long.bitCount(patch.built[row >> 6] >>> (row & 63) & (1L << spacing) - 1);
+				}
+				grid.values[j * grid.width + i] = count / (float) (spacing * spacing);
+			}
+		}
+		return grid;
+	}
+
 	/** Takes out lone bumps and pits (a boulder, a tree without leaf tags) that would each get a ring of their own. */
 	private static void median(float[] values, int width) {
 		float[] before = values.clone(), near = new float[9];
@@ -587,7 +624,9 @@ public final class SketchPainter {
 			}
 		}
 		if (built != null) buildings(page, mask, side);
+		if (town != null) town(page, mask);
 		scribbles(page);
+		if (town != null) townMarks(page, marks);
 		figures(page, interval, marks);
 		marks(page, marks);
 		return new Sketch(flat(page), Wash.of(page, lie, wash, rim));
@@ -754,7 +793,7 @@ public final class SketchPainter {
 	}
 
 	private boolean crowded(double u, double v, Iterable<Mark> marks) {
-		for (Mark mark : marks) if (Math.abs(mark.x * scale - u) < 36 && Math.abs(mark.z * scale - v) < 30) return true;
+		for (Mark mark : marks) if (shown(mark.sign) && Math.abs(mark.x * scale - u) < 36 && Math.abs(mark.z * scale - v) < 30) return true;
 		return false;
 	}
 
@@ -879,6 +918,138 @@ public final class SketchPainter {
 		}
 	}
 
+	/** Spare pixels about a square for the towns on it. Their surroundings are averaged over about this far. */
+	private static final int TOWN_PAD = 24;
+	/** Built share of the ground about a place from which it is town rather than open country. */
+	private static final float TOWN = 0.07f;
+
+	/**
+	 * Towns too far off for single buildings: the blocks as dark shapes with the streets left bare between them. What is narrower
+	 * than a pixel or two evens out, so small streets go first, then the main ones, until the town is one hatched shape with
+	 * an outline. Out in the country a building stays as a dot while it is large enough for the view.
+	 */
+	private void town(float[] page, float[] mask) {
+		int side = size + 2 * TOWN_PAD, maskSide = size + 2 * PAD;
+		float[] share = new float[side * side];
+		boolean any = false;
+		for (int j = 0; j < side; j++) {
+			for (int i = 0; i < side; i++) {
+				double u = originX + i - TOWN_PAD + 0.5, v = originZ + j - TOWN_PAD + 0.5;
+				double bu = u + noise(u, v, 17, 101) * 0.9, bv = v + noise(u, v, 17, 103) * 0.9;
+				// Two looks a pixel each way, for squares finer than the paper
+				float sum = 0;
+				for (int k = 0; k < 4; k++) sum += town.at((bu + (k & 1) * 0.5 - 0.25) / scale, (bv + (k >> 1) * 0.5 - 0.25) / scale);
+				any |= (share[j * side + i] = sum / 4) > 0;
+			}
+		}
+		if (!any) return;
+		blur(share, side); // streets under two pixels wide would be a speckle
+		float[] about = share.clone();
+		for (int pass = 0; pass < 2; pass++) {
+			box(about, side, side, 1, side);
+			box(about, side, side, side, 1);
+		}
+		float[] block = new float[side * side];
+		for (int n = 0; n < block.length; n++) block[n] = clamp((share[n] / (about[n] + 0.04f) - 0.74f) * 5);
+		float near = clamp((scale - 1 / 50.0) * 20); // how much single blocks still say
+		for (int j = 0; j < size; j++) {
+			for (int i = 0; i < size; i++) {
+				int n = (j + TOWN_PAD) * side + i + TOWN_PAD, p = j * size + i;
+				float m = mask[(j + PAD) * maskSide + i + PAD];
+				if (m <= 0 || about[n] <= 0.002f) continue;
+				double u = originX + i + 0.5, v = originZ + j + 0.5;
+				double grain = noise(u, v, 1.6, 7) * 0.5 + noise(u, v, 4, 8) * 0.5;
+				float dry = 1 - clamp(water.at(u / scale, v / scale) * 3 - 0.3); // no outline out over a harbor
+				float inside = clamp((about[n] - TOWN) * 14) * dry, b = block[n];
+				for (int channel = 0; channel < LAYERS; channel++) page[p * LAYERS + channel] *= 1 - 0.6f * inside * b;
+				float hatch = clamp((Math.sin((u * 1.15 + v + noise(u, v, 34, 105) * 5) * Math.PI / 3.6) - 0.05) * 1.6) * clamp(0.75 + 1.1 * noise(u, v, 13, 107));
+				ink(page, p, SHADE, inside * b * (float) (0.16 + 0.12 * near + 0.34 * hatch) * clamp(0.9 + 0.4 * grain) * m);
+				float gx = (block[n + 1] - block[n - 1]) / 2, gz = (block[n + side] - block[n - side]) / 2;
+				ink(page, p, LINE, inside * clamp(Math.sqrt(gx * gx + gz * gz) * 2.2 - 0.2) * (0.16f + 0.5f * near) * clamp(0.9 + 0.5 * grain) * m);
+				float ax = (about[n + 1] - about[n - 1]) / 2, az = (about[n + side] - about[n - side]) / 2, slope = (float) Math.sqrt(ax * ax + az * az) + 1e-6f;
+				if (slope > 0.003f) ink(page, p, LINE, clamp(1.3 - Math.abs(about[n] - 1.3f * TOWN) / slope) * (0.85f - 0.3f * near) * dry * clamp(0.85 + 0.6 * grain) * m);
+				ink(page, p, LINE, clamp((share[n] - 0.035) * 11) * (1 - inside) * dry * 0.8f * clamp(0.9 + 0.5 * grain) * m);
+			}
+		}
+	}
+
+	/** Paper over which there is one drawing of a town, and over which one of something a player has built. */
+	private static final int TOWN_CELL = 96, MADE_CELL = 32;
+
+	/** Pixels of roofs under which a town's shape is too small to know it by. */
+	private static final int TOO_SMALL = 110;
+
+	/** Towers or gables over the towns whose own shape has become too small, and a mark for what players have built. */
+	private void townMarks(float[] page, Iterable<Mark> marks) {
+		int spacing = Math.max(16, town.spacing);
+		if (scale < 1 / 50.0) {
+			int reach = (int) Math.min(Buildings.WIDEST, Integer.highestOneBit((int) (48 / scale)));
+			for (long[] at : densest(TOWN_CELL, 4 * spacing, false)) {
+				double u = at[0] * scale, v = at[1] * scale;
+				if (mask(u, v) < 0.3f || crowded(u, v, marks)) continue;
+				double roofs = 0;
+				for (int k = 0; k < 4; k++) roofs += buildings.at(at[0] + ((k & 1) * 2 - 1) * reach / 2, at[1] + ((k >> 1) * 2 - 1) * reach / 2, reach).columns() * scale * scale;
+				if (roofs > TOO_SMALL) continue;
+				for (int pass = 0; pass < 2; pass++) {
+					rubbing = pass == 0;
+					skyline(page, u, v, 9, at[3], random(at[0], at[1]));
+				}
+			}
+		}
+		// What somebody has built stays on the map as a small house with a flag, however small it gets
+		for (long[] at : densest(MADE_CELL, spacing, true)) {
+			double u = at[0] * scale, v = at[1] * scale;
+			if (mask(u, v) < 0.3f || crowded(u, v, marks)) continue;
+			java.util.Random random = random(at[0], at[1]);
+			double size = 1.15 * shrink();
+			for (int pass = 0; pass < 2; pass++) {
+				rubbing = pass == 0;
+				path(page, u, v, size, 0.6f * BOLD, 1, random, -6, 5, -6, -1, 0, -6.4, 6, -1, 6, 5, -6, 5);
+				path(page, u, v, size, 0.5f * BOLD, 0.95f, random, 2.6, -3.4, 2.6, -11, 7.4, -9.4, 2.6, -7.8);
+			}
+		}
+		rubbing = false;
+	}
+
+	/**
+	 * The most built-up square of each cell of the paper that has nothing more built-up within half a cell of it: its middle in
+	 * blocks, its built columns and its height. The same ones whichever square of the map is being painted.
+	 */
+	private java.util.List<long[]> densest(int cellSize, int width, boolean made) {
+		width = Math.min(Buildings.WIDEST, width);
+		double blocks = cellSize / scale; // across a cell
+		java.util.Map<Long, long[]> best = new java.util.HashMap<>();
+		long cx0 = Math.floorDiv(originX - 24, cellSize) - 1, cx1 = Math.floorDiv(originX + size + 24, cellSize) + 1, cz0 = Math.floorDiv(originZ - 24, cellSize) - 1, cz1 = Math.floorDiv(originZ + size + 24, cellSize) + 1;
+		for (long cz = cz0; cz <= cz1; cz++) {
+			for (long cx = cx0; cx <= cx1; cx++) {
+				long[] top = null;
+				for (long z = Math.floorDiv((long) (cz * blocks), width) + 1; z * width < (cz + 1) * blocks; z++) {
+					for (long x = Math.floorDiv((long) (cx * blocks), width) + 1; x * width < (cx + 1) * blocks; x++) {
+						Buildings.Share share = buildings.at(x * width, z * width, width);
+						int count = made ? share.made() : share.columns();
+						if (count >= (made ? 12 : width * width / 50) && (top == null || count > top[2])) top = new long[]{x * width + width / 2, z * width + width / 2, count, share.tall()};
+					}
+				}
+				if (top != null) best.put(cz * 1_000_003L + cx, top);
+			}
+		}
+		java.util.List<long[]> out = new java.util.ArrayList<>();
+		for (long cz = cz0 + 1; cz < cz1; cz++) {
+			for (long cx = cx0 + 1; cx < cx1; cx++) {
+				long[] one = best.get(cz * 1_000_003L + cx);
+				if (one == null) continue;
+				boolean first = true;
+				for (int k = 0; k < 9 && first; k++) {
+					long[] other = best.get((cz + k / 3 - 1) * 1_000_003L + cx + k % 3 - 1);
+					if (k == 4 || other == null || Math.abs(other[0] - one[0]) > blocks / 2 || Math.abs(other[1] - one[1]) > blocks / 2) continue;
+					first = other[2] != one[2] ? other[2] < one[2] : other[0] != one[0] ? other[0] > one[0] : other[1] > one[1];
+				}
+				if (first) out.add(one);
+			}
+		}
+		return out;
+	}
+
 	/** The page in whole numbers, its colours still multiplied by its alpha. */
 	private int[] flat(float[] page) {
 		int[] out = new int[size * size];
@@ -915,7 +1086,7 @@ public final class SketchPainter {
 			for (long cx = Math.floorDiv(originX, SCRIBBLE) - 1; cx <= Math.floorDiv(originX + size, SCRIBBLE) + 1; cx++) {
 				if (tall && scale < 0.5 && peak(page, cx, cz)) continue;
 				if (detail > 0) scribble(page, cx, cz, detail);
-				if (scale < SMALL || nether) skyline(page, cx, cz);
+				if (scale < SMALL && !tall || nether) skyline(page, cx, cz);
 			}
 		}
 	}
@@ -948,7 +1119,7 @@ public final class SketchPainter {
 		double u = (cx + 0.15 + 0.7 * random.nextDouble()) * SCRIBBLE, v = (cz + 0.15 + 0.7 * random.nextDouble()) * SCRIBBLE;
 		Patch patch = patchAt(u, v);
 		Growth growth = patch != null ? patch.growth : far.growth(u / scale, v / scale);
-		if (growth == null || patch != null && (patch.city || !nether && built != null && builtNear(u, v)) || (nether ? !footing(u / scale, v / scale) || line.at(u / scale, v / scale) > 0.05f : water.at(u / scale, v / scale) > 0.15f)) return;
+		if (growth == null || patch != null && (patch.city || !nether && (built != null && builtNear(u, v) || town != null && town.at(u / scale, v / scale) > 0.02f)) || (nether ? !footing(u / scale, v / scale) || line.at(u / scale, v / scale) > 0.05f : water.at(u / scale, v / scale) > 0.15f)) return;
 		float m = mask(u, v);
 		if (m < 0.6f) return;
 		m *= nether ? 0.55f : 0.88f; // the Nether's biomes are a tangle, and stay behind its coasts
@@ -1180,6 +1351,11 @@ public final class SketchPainter {
 			}
 			return;
 		}
+		skyline(page, u, v, found, height, random);
+	}
+
+	/** Broken towers, or for low roofs a few gables. */
+	private void skyline(float[] page, double u, double v, int found, double height, java.util.Random random) {
 		if (height < 14) {
 			for (int house = 0; house < Math.min(3, 1 + found / 3); house++) {
 				double left = (house - 1) * 7 + random.nextDouble() * 2, foot = 5 - (house & 1) * 5 + jit(random), wide = 5 + random.nextDouble() * 1.5, eaves = foot - 3.5;
@@ -1204,6 +1380,11 @@ public final class SketchPainter {
 		return Math.max(0.5, Math.min(1, 1 + Math.log(scale) / Math.log(2) / 14));
 	}
 
+	/** Far out only the landmarks that matter to a traveller stay. */
+	private boolean shown(Sign sign) {
+		return scale >= SMALL_SIGNS || sign.compareTo(Sign.BATTLEFIELD) >= 0 && scale >= TINY || sign == Sign.STATION || known(sign);
+	}
+
 	private boolean near(Mark mark) {
 		double u = mark.x * scale - originX, v = mark.z * scale - originZ;
 		return u > -2 * MARK_CELL && u < size + 2 * MARK_CELL && v > -2 * MARK_CELL && v < size + 2 * MARK_CELL;
@@ -1214,8 +1395,7 @@ public final class SketchPainter {
 		java.util.Map<Long, Mark> chosen = new java.util.HashMap<>();
 		double shrink = shrink(), cellSize = MARK_CELL * shrink;
 		for (Mark mark : marks) {
-			// Far out only the landmarks that matter to a traveller stay.
-			if (!near(mark) || scale < SMALL && mark.sign.compareTo(Sign.BATTLEFIELD) < 0 || scale < TINY && mark.sign != Sign.STATION && !known(mark.sign)) continue;
+			if (!near(mark) || !shown(mark.sign)) continue;
 			if (!known(mark.sign) && mask(mark.x * scale, mark.z * scale) < 0.3f) continue;
 			long cell = (long) Math.floor(mark.x * scale / cellSize) * 1_000_003L + (long) Math.floor(mark.z * scale / cellSize);
 			chosen.merge(cell, mark, (a, b) -> a.sign != b.sign ? (a.sign.compareTo(b.sign) > 0 ? a : b) : (a.x != b.x ? (a.x < b.x ? a : b) : (a.z < b.z ? a : b)));

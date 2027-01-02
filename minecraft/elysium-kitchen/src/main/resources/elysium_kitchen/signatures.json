@@ -1,0 +1,226 @@
+{
+  "rimrock_stew": {
+    "name": "Rimrock Stew",
+    "method": "stew",
+    "words": [
+      "Venison",
+      "Juniper",
+      "Pinyon"
+    ],
+    "earned": {
+      "429": 100
+    },
+    "colors": [
+      11957338,
+      4874126,
+      13215101
+    ]
+  },
+  "jackrabbit_pottage": {
+    "name": "Jackrabbit Pottage",
+    "method": "stew",
+    "words": [
+      "Game",
+      "Sage",
+      "Wild Grain"
+    ],
+    "colors": [
+      13473396,
+      10664362,
+      13547917
+    ]
+  },
+  "bighorn_hotpot": {
+    "name": "Bighorn Hotpot",
+    "method": "stew",
+    "words": [
+      "Mutton",
+      "Mallow",
+      "Sage"
+    ],
+    "colors": [
+      11829869,
+      12767880,
+      10664362
+    ]
+  },
+  "rattler_on_a_stick": {
+    "name": "Rattler on a Stick",
+    "method": "skewer",
+    "words": [
+      "Snake",
+      "Prickly Pear"
+    ],
+    "colors": [
+      13208156,
+      13317754,
+      13208156
+    ]
+  },
+  "slickrock_skewer": {
+    "name": "Slickrock Skewer",
+    "method": "skewer",
+    "words": [
+      "Lizard Tail",
+      "Juniper"
+    ],
+    "colors": [
+      12880449,
+      4874126,
+      12880449
+    ]
+  },
+  "boatmans_flatbread": {
+    "name": "Boatman's Flatbread",
+    "method": "flatbread",
+    "words": [
+      "Fish",
+      "Pinyon",
+      "Sage"
+    ],
+    "colors": [
+      14791546,
+      13215101,
+      10664362
+    ]
+  },
+  "nopal_breakfast": {
+    "name": "Nopal Breakfast",
+    "method": "flatbread",
+    "words": [
+      "Nopal",
+      "Egg"
+    ],
+    "colors": [
+      7313964,
+      15782522,
+      7313964
+    ]
+  },
+  "pinyon_cake": {
+    "name": "Pinyon Cake",
+    "method": "trail_cake",
+    "words": [
+      "Pinyon",
+      "Prickly Pear"
+    ],
+    "earned": {
+      "429": 50
+    },
+    "colors": [
+      13215101,
+      13317754,
+      13215101
+    ]
+  },
+  "desert_bloom": {
+    "name": "Desert Bloom Preserve",
+    "method": "preserve",
+    "words": [
+      "Prickly Pear",
+      "Petal"
+    ],
+    "earned": {
+      "429": 75
+    },
+    "colors": [
+      13317754,
+      15895657,
+      13317754
+    ]
+  },
+  "high_desert_tea": {
+    "name": "High Desert Tea",
+    "method": "tea",
+    "words": [
+      "Green Leaf",
+      "Juniper",
+      "Sage"
+    ],
+    "colors": [
+      10405498,
+      4874126,
+      10664362
+    ]
+  },
+  "hunters_stew": {
+    "name": "Hunter's Stew",
+    "method": "stew",
+    "words": [
+      "Beef",
+      "Mushroom",
+      "Potato"
+    ],
+    "colors": [
+      10838086,
+      10777676,
+      14992502
+    ]
+  },
+  "fishermans_pot": {
+    "name": "Fisherman's Pot",
+    "method": "stew",
+    "words": [
+      "Fish",
+      "Kelp",
+      "Potato"
+    ],
+    "colors": [
+      14791546,
+      6314056,
+      14992502
+    ]
+  },
+  "poachers_skewer": {
+    "name": "Poacher's Skewer",
+    "method": "skewer",
+    "words": [
+      "Game",
+      "Mushroom"
+    ],
+    "colors": [
+      13473396,
+      10777676,
+      13473396
+    ]
+  },
+  "ploughmans_flatbread": {
+    "name": "Ploughman's Flatbread",
+    "method": "flatbread",
+    "words": [
+      "Cheese",
+      "Apple"
+    ],
+    "colors": [
+      15778378,
+      11884330,
+      15778378
+    ]
+  },
+  "hikers_cake": {
+    "name": "Hiker's Cake",
+    "method": "trail_cake",
+    "words": [
+      "Grain",
+      "Apple"
+    ],
+    "colors": [
+      14201438,
+      11884330,
+      14201438
+    ]
+  },
+  "orchard_preserve": {
+    "name": "Orchard Preserve",
+    "method": "preserve",
+    "words": [
+      "Apple",
+      "Sweet Berry"
+    ],
+    "colors": [
+      11884330,
+      10823226,
+      11884330
+    ]
+  }
+}
