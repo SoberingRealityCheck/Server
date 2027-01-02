@@ -9,7 +9,7 @@ env = dict(os.environ, JAVA_TOOL_OPTIONS="", _JAVA_OPTIONS="", LIBGL_ALWAYS_SOFT
 shutil.rmtree(out, ignore_errors=True)
 classes = out / ".film"; classes.mkdir(parents=True); (out / "mods").mkdir()
 cp = ":".join([(mc / "compile-client.cp").read_text().strip(), *map(str, mods), os.environ.get("SABLE", "")])
-if subprocess.run([jdk / "javac", "--release", "25", "-proc:none", "-nowarn", "-Xlint:-classfile", "-d", classes, "-cp", cp, *[here / f"{n}.java" for n in ([main, "Trial", "Zoo"] if main == "Film" else [main])]], env=env).returncode: sys.exit("does not compile")
+if subprocess.run([jdk / "javac", "--release", "25", "-proc:none", "-nowarn", "-Xlint:-classfile", "-d", classes, "-cp", cp, *[here / f"{n}.java" for n in ([main, "Trial", "Zoo", "Course"] if main == "Film" else [main])]], env=env).returncode: sys.exit("does not compile")
 (classes / "fabric.mod.json").write_text(json.dumps({"schemaVersion": 1, "id": "walkers_film", "version": "1", "entrypoints": {"client": [main]}}))
 subprocess.run([jdk / "jar", "cf", out / "mods/film.jar", "-C", classes, "."], check=True, env=env)
 for jar in [*mods, next((mc / "cache").glob("fabric-api-*.jar"))]: shutil.copy(jar, out / "mods")
