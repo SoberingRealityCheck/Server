@@ -176,12 +176,6 @@ public final class Locals {
                 .filter(t -> t.getCategory() == MobCategory.WATER_AMBIENT || t.getCategory() == MobCategory.WATER_CREATURE).isPresent() ? "water" : "";
     }
 
-    /** The landscapes of textures/gui/scapes.png, in the order of tools/draw_scapes.py, and the regions that have one of their own. */
-    public static final List<String> SCAPES = List.of("hills", "mesa");
-    private static final Map<Integer, String> SCAPE = Map.of(429, "mesa");
-
-    public static int scape(int eco) { return SCAPES.indexOf(SCAPE.getOrDefault(eco, "hills")); }
-
     /** The ecoregion at the end of a region's animal's id, or 0. */
     public static int region(String id) {
         String end = id.substring(id.lastIndexOf('/') + 1);

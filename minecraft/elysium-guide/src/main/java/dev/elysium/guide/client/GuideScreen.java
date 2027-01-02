@@ -353,7 +353,7 @@ final class GuideScreen extends Screen {
         List<Guide.Species> all = listed(p, c);
         Guide.Species shown = all.stream().filter(s -> s.id().equals(species)).findFirst().orElse(null);
         if (shown != null) {
-            page(g, p, c, shown, left, right, top, mx, my);
+            page(g, p, shown, left, right, top, mx, my);
             int at = all.indexOf(shown);
             turns(at == 0 ? null : () -> open(all.get(at - 1)), at == all.size() - 1 ? null : () -> open(all.get(at + 1)));
             back(g, Component.translatable(fromRecords ? "elysium_guide.records" : "elysium_guide.list"), left, mx, my, () -> { species = null; if (fromRecords) chapter = RECORDS; });
@@ -477,7 +477,7 @@ final class GuideScreen extends Screen {
     private static final int PRINT = 0xfffff4e0;      // the warmth of the paper, laid over a photograph
 
     /** A species over both pages: pictures on the left, and on the right what is known of it, here and everywhere. */
-    private void page(GuiGraphicsExtractor g, Progress p, Guide.Chapter c, Guide.Species s, int x, int right, int y, int mx, int my) {
+    private void page(GuiGraphicsExtractor g, Progress p, Guide.Species s, int x, int right, int y, int mx, int my) {
         fitted(g, s.name(), x, y, text - 20, INK);
         fitted(g, Component.literal(s.latin()).withStyle(ChatFormatting.ITALIC), x, y + 10, text - 20, SOFT);
         hint(g, Locals.shape(s), x + text - 17, y + 1, 16, SOFT);
@@ -504,7 +504,7 @@ final class GuideScreen extends Screen {
         var here = Component.literal(study.bio(s.text(), p.parts(s.id())));
         if (gifts.isEmpty() && !study.hint().isEmpty())
             here.append(Component.literal(" " + study.hint()).withStyle(st -> st.withItalic(true).withColor(SOFT & 0xffffff)));
-        article(g, Articles.of(s), here, Guide.CHAPTERS.containsKey(c.eco()) ? Locals.scape(c.eco()) : -1, right, y);
+        article(g, Articles.of(s), here, right, y);
     }
 
     private static List<ItemStack> gifts(Guide.Species s) {
@@ -513,15 +513,11 @@ final class GuideScreen extends Screen {
                 .flatMap(id -> BuiltInRegistries.ITEM.getOptional(Identifier.parse(id)).stream()).map(ItemStack::new).limit(4).toList();
     }
 
-    /** How many lines of an article a landscape takes the place of. */
-    private static final int SCAPE = 3;
-
-    /** The lines of an article, then a landscape and what there is to say of this region. null stands for a line of the landscape. */
-    private List<FormattedCharSequence> lines(String article, Component here, int scape, int width) {
+    /** The lines of an article, then what there is to say of this region. */
+    private List<FormattedCharSequence> lines(String article, Component here, int width) {
         List<FormattedCharSequence> out = new ArrayList<>();
         if (!article.isEmpty()) {
             out.addAll(font.split(Component.literal(article.replace("\n", "\n\n")), width));
-            for (int i = 0; i < (scape < 0 ? 0 : SCAPE); i++) out.add(null);
             out.add(FormattedCharSequence.EMPTY);
         }
         out.addAll(font.split(here, width));
@@ -529,14 +525,14 @@ final class GuideScreen extends Screen {
     }
 
     /** Words down a whole page: in the smaller size if they need it, with the lines set wider where there is room, and scrolled where there is none. */
-    private void article(GuiGraphicsExtractor g, String article, Component here, int scape, int x, int y) {
+    private void article(GuiGraphicsExtractor g, String article, Component here, int x, int y) {
         int room = bottom() - y, step = 9;
-        List<FormattedCharSequence> lines = lines(article, here, scape, text);
+        List<FormattedCharSequence> lines = lines(article, here, text);
         float k = 1;
         if (lines.size() * step > room) {
             k = small();
-            lines = lines(article, here, scape, (int) (text / k));
-            if (lines.size() * step * k > room) lines = lines(article, here, scape, (int) ((text - 7) / k));
+            lines = lines(article, here, (int) (text / k));
+            if (lines.size() * step * k > room) lines = lines(article, here, (int) ((text - 7) / k));
             step = Math.max(9, Math.min(12, (int) (room / k / lines.size())));
         }
         int fit = (int) (room / (step * k));
@@ -546,16 +542,9 @@ final class GuideScreen extends Screen {
         g.pose().translate(x, y);
         g.pose().scale(k, k);
         for (int i = 0; i < fit && i + textScroll < lines.size(); i++)
-            if (lines.get(i + textScroll) != null) g.text(font, lines.get(i + textScroll), 0, i * step, INK, false);
+            g.text(font, lines.get(i + textScroll), 0, i * step, INK, false);
         g.pose().popMatrix();
-        int top = lines.indexOf(null) - textScroll;
-        if (top >= 0 && top + SCAPE <= fit) {
-            int h = Math.round(SCAPE * step * k) + 2, w = h * 560 / 96;
-            g.blit(RenderPipelines.GUI_TEXTURED, SCAPES, x + (text - 7 - w) / 2, y + Math.round(top * step * k), 0, scape * h, w, h, w, h * Locals.SCAPES.size(), SOFT);
-        }
     }
-
-    private static final Identifier SCAPES = ElysiumGuide.id("textures/gui/scapes.png");
 
     /** Small drawings beside the photograph: faint for a part of the bio still to be found out, dark for one already there. */
     private void hints(GuiGraphicsExtractor g, Progress p, Guide.Species s, int x, int y, int tall, int mx, int my) {

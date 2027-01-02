@@ -55,8 +55,8 @@ to the window as the map is. Everything drawn on the paper besides text is penci
   for a rare scene; none for dry land). No words, on purpose.
 - **The line under a heading or chapter** is dark as far as that part of the guide is filled in.
 - **A species** takes both pages. Left: the photograph, the drawings of its bio, and under them the ring of the year and the items the
-  animal is drawn to (`item` in `text/creatures.yaml`), without a word on what they mean. Right: its article, a drawn landscape
-  (`tools/draw_scapes.py`, `Locals.SCAPES`) and what is true of it in this region. The page scrolls in a small window.
+  animal is drawn to (`item` in `text/creatures.yaml`), without a word on what they mean. Right: its article and
+  what is true of it in this region. The page scrolls in a small window.
 - **Articles** are the facts a species shares everywhere: `articles/animals` and `articles/plants`, one paragraph to a line, written
   from its Wikipedia page. `python3 tools/gen_articles.py` packs them. The regional part is `text` in `../elysium-fauna/regions/<eco>.yaml`
   for animals and in `text/<eco>.yaml` for plants. Only Canyon Country (429) has both so far; other species show the regional text alone.
