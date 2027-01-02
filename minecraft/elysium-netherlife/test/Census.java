@@ -26,18 +26,28 @@ public class Census implements ModInitializer {
     /** The nearest place of this biome one can stand in, or failing that, its lava. */
     private static String[] find(ServerLevel level, String biome) {
         String[] from = System.getProperty("census.from", "0,0").split(",");
-        var at = level.findClosestBiome3d(b -> b.unwrapKey().get().identifier().toString().equals(biome), new BlockPos(Integer.parseInt(from[0]), 45, Integer.parseInt(from[1])), 4000, 32, 64);
-        if (at == null) return null;
-        BlockPos best = at.getFirst();
-        for (int r = 0; r < 48; r += 6) for (int i = 0; i < 8; i++) {
-            BlockPos c = at.getFirst().offset((int) (r * Math.cos(i * 0.785)), 0, (int) (r * Math.sin(i * 0.785)));
-            level.getChunk(c);
-            for (int y = 25; y < 110; y++) {
-                BlockPos p = c.atY(y);
-                if (level.getBlockState(p).isAir() && level.getBlockState(p.above()).isAir() && level.getBlockState(p.below()).isFaceSturdy(level, p.below(), net.minecraft.core.Direction.UP) && level.getBiome(p).unwrapKey().get().identifier().toString().equals(biome)) return new String[]{"" + p.getX(), "" + y, "" + p.getZ()};
+        // where there is most ground to stand on, of the nearest and a few places about
+        String[] best = null;
+        int most = -1;
+        for (int way = 0; way < 9; way++) {
+            int far = way == 0 ? 0 : 500;
+            var at = level.findClosestBiome3d(b -> b.unwrapKey().get().identifier().toString().equals(biome), new BlockPos(Integer.parseInt(from[0]) + (int) (far * Math.cos(way * 0.785)), 45, Integer.parseInt(from[1]) + (int) (far * Math.sin(way * 0.785))), 4000, 32, 64);
+            if (at == null) return null;
+            int n = 0;
+            BlockPos stand = at.getFirst();
+            for (int r = 0; r < 48; r += 8) for (int i = 0; i < 8; i++) {
+                BlockPos c = at.getFirst().offset((int) (r * Math.cos(i * 0.785)), 0, (int) (r * Math.sin(i * 0.785)));
+                level.getChunk(c);
+                for (int y = 25; y < 110; y++) {
+                    BlockPos p = c.atY(y);
+                    if (!level.getBlockState(p).isAir() || !level.getBlockState(p.above()).isAir() || !level.getBlockState(p.below()).isFaceSturdy(level, p.below(), net.minecraft.core.Direction.UP) || !level.getBiome(p).unwrapKey().get().identifier().toString().equals(biome)) continue;
+                    if (n++ == 0) stand = p;
+                    break;
+                }
             }
+            if (n > most) { most = n; best = new String[]{"" + stand.getX(), "" + stand.getY(), "" + stand.getZ()}; }
         }
-        return new String[]{"" + best.getX(), "" + best.getY(), "" + best.getZ()};
+        return best;
     }
 
     @Override
@@ -46,6 +56,8 @@ public class Census implements ModInitializer {
         // -Dcensus.follow=dropbear tells each one's coming and going
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register((e, l) -> follow(e, "came"));
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_UNLOAD.register((e, l) -> follow(e, "went " + e.getRemovalReason()));
+        // -Dcensus.none=true: none of ours, to see what they cost
+        if (Boolean.getBoolean("census.none")) net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register((e, l) -> { if (BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getNamespace().equals("elysium_netherlife")) e.discard(); });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             ServerLevel level = server.getLevel(Level.NETHER);
             if (++t == 20) {
@@ -69,7 +81,7 @@ public class Census implements ModInitializer {
                     var id = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType());
                     if (!id.getNamespace().equals("elysium_netherlife")) continue;
                     n.merge(id.getPath(), 1, Integer::sum);
-                    if ((id.getPath().equals("toad") || id.getPath().equals("dropbear")) && t - 100 >= minutes * 1200) {
+                    if (("toad dropbear guard rootling".contains(id.getPath())) && t - 100 >= minutes * 1200) {
                         BlockPos b = e.blockPosition();
                         where.append(' ').append(id.getPath()).append('@').append(b.toShortString().replace(", ", "/")).append(" on ").append(BuiltInRegistries.BLOCK.getKey(level.getBlockState(b.below()).getBlock()).getPath())
                                 .append(" under ").append(BuiltInRegistries.BLOCK.getKey(level.getBlockState(BlockPos.containing(e.getX(), e.getBoundingBox().maxY + 0.3, e.getZ())).getBlock()).getPath());

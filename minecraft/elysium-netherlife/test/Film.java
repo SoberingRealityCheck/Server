@@ -5,6 +5,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Difficulty;
@@ -92,7 +93,7 @@ public class Film implements ClientModInitializer {
                 double[] d = Arrays.stream(a).mapToDouble(Double::parseDouble).toArray();
                 watched = null;
                 Vec3 to = new Vec3(d[3] - d[0], d[4] - d[1], d[5] - d[2]);
-                server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), String.format(Locale.ROOT, "tp @a %.2f %.2f %.2f %.2f %.2f", d[0], d[1] - 1.62, d[2],
+                server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), String.format(Locale.ROOT, "execute as @a at @s run tp @s %.2f %.2f %.2f %.2f %.2f", d[0], d[1] - 1.62, d[2],
                         Math.toDegrees(Math.atan2(to.z, to.x)) - 90, -Math.toDegrees(Math.atan2(to.y, to.horizontalDistance())))));
             }
             case "shot" -> Screenshot.grab(mc.gameDirectory, rest + ".png", mc.gameRenderer.mainRenderTarget(), 1, m -> {});
@@ -107,11 +108,43 @@ public class Film implements ClientModInitializer {
                 }
                 all.forEach((k, v) -> log("census " + rest + " " + k + " " + v.size() + ": " + String.join(" ", v)));
             });
+            case "span" -> server.execute(() -> span(server));                                     // span: picks the root near here with the longest way over lava, and looks along it
+            case "pour" -> server.execute(() -> log("POUR " + Reach.drink(ground, root, way, Integer.parseInt(rest), null)));                // pour LENGTH: that root drinks
+            case "stamp" -> server.execute(() -> Pulse.start(ground, root, Pulse.Kind.STAMP, null));
             case "fov" -> mc.options.fov().set(Integer.parseInt(rest));
             case "hud" -> { if (mc.gui.hud.isHidden() != rest.equals("off")) mc.gui.hud.toggle(); }
             case "tell" -> server.execute(() -> cast.forEach((n, m) -> log(n + " at " + m.position() + " health " + m.getHealth() + (m instanceof DropBear b ? " doing " + b.doing() : ""))));
             default -> throw new IllegalArgumentException(verb);
         }
+    }
+
+    private static final int[][] WAYS = {{0, 1}, {-1, 1}, {-1, 0}, {-1, -1}, {0, -1}, {1, -1}, {1, 0}, {1, 1}};
+    private ServerLevel ground;
+    private BlockPos root = BlockPos.ZERO;
+    private int way;
+
+    private void span(IntegratedServer server) {
+        var p = server.getPlayerList().getPlayers().getFirst();
+        ground = p.level();
+        int best = 0;
+        for (BlockPos b : BlockPos.betweenClosed(p.blockPosition().offset(-40, -12, -40), p.blockPosition().offset(40, 6, 40))) {
+            if (!Pulse.carries(ground.getBlockState(b)) || !ground.getBlockState(b.above()).isAir()) continue;
+            for (int w = 0; w < 8; w++) {
+                int n = 0;
+                for (int i = 1; i <= 24; i++) {
+                    BlockPos q = b.offset(WAYS[w][0] * i, 0, WAYS[w][1] * i);
+                    if (!ground.getBlockState(q).isAir() || !ground.getBlockState(q.above(2)).isAir()) break;
+                    boolean lava = false;
+                    for (int d = 1; d < 8 && !lava; d++) lava = ground.getFluidState(q.below(d)).is(net.minecraft.tags.FluidTags.LAVA);
+                    if (!lava) break;
+                    n++;
+                }
+                if (n > best) { best = n; root = b.immutable(); way = w; }
+            }
+        }
+        double l = Math.hypot(WAYS[way][0], WAYS[way][1]), x = WAYS[way][0] / l, z = WAYS[way][1] / l;
+        log("SPAN " + best + " from " + root + " way " + way);
+        step(Minecraft.getInstance(), server, "cam", String.format(Locale.ROOT, "%f %f %f %f %f %f", root.getX() + 0.5 - x * 5 - z * 5, root.getY() + 6.5, root.getZ() + 0.5 - z * 5 + x * 5, root.getX() + 0.5 + x * 9, (double) root.getY(), root.getZ() + 0.5 + z * 9), 0);
     }
 
     private void put(ServerLevel level, String[] a) {
