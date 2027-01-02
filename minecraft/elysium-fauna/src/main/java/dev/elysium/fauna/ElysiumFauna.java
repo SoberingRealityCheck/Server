@@ -92,7 +92,7 @@ public final class ElysiumFauna implements ModInitializer {
             LISTS.clear();
             Migration.turn(server.overworld());
         });
-        ServerLifecycleEvents.SERVER_STOPPED.register(server -> { LISTS.clear(); PEAKS.clear(); all = null; Calendar.forget(); Migration.clear(); });
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> { LISTS.clear(); USUAL.clear(); all = null; Calendar.forget(); Migration.clear(); });
     }
 
     private static void settle(Entity e, ServerLevel level) {
@@ -159,13 +159,14 @@ public final class ElysiumFauna implements ModInitializer {
         return LISTS.computeIfAbsent(new Key(region, category, spot, biome, list), k -> list(level.getServer(), k, Calendar.now));
     }
 
-    /** What a list amounts to in the best part of the year, without the herds. */
-    private static final Map<Key, Double> PEAKS = new ConcurrentHashMap<>();
+    /** What a list amounts to in the mean of the year, without the herds. */
+    private static final Map<Key, Double> USUAL = new ConcurrentHashMap<>();
     private static final int[] TERMS = {1, 5, 9, 13, 17, 21};
 
     /**
      * Whether an animal drawn here is to come after all. When most birds of a region have left, the few that stay would else be drawn
-     * in their place, and a winter in the far north would be as full of birds as its summer, all of them ravens.
+     * in their place, and a winter in the far north would be as full of birds as its summer, all of them ravens. Measured by the mean
+     * of the year: where as many come as go, as on the Gulf Coast, there are as many birds as ever.
      */
     public static boolean comes(ServerLevel level, MobCategory category, BlockPos pos, SpawnerData drawn) {
         if (category != MobCategory.CREATURE || Calendar.now < 0 || level.dimension() != Level.OVERWORLD || herds(drawn.type())) return true;
@@ -173,8 +174,8 @@ public final class ElysiumFauna implements ModInitializer {
         if (!Forms.written(region)) return true;
         Holder<Biome> biome = level.getBiome(pos);
         Key k = new Key(region, category, water(biome) ? Spot.WATER : shore(level, pos) ? Spot.SHORE : Spot.LAND, biome, biome.value().getMobSettings().getMobs(category));
-        double peak = PEAKS.computeIfAbsent(k, x -> java.util.Arrays.stream(TERMS).mapToDouble(t -> single(list(level.getServer(), x, t))).max().orElse(0));
-        return peak <= 0 || level.getRandom().nextDouble() * peak < single(here(level, category, pos, biome, k.list));
+        double usual = USUAL.computeIfAbsent(k, x -> java.util.Arrays.stream(TERMS).mapToDouble(t -> single(list(level.getServer(), x, t))).average().orElse(0));
+        return usual <= 0 || level.getRandom().nextDouble() * usual < single(here(level, category, pos, biome, k.list));
     }
 
     private static double single(WeightedList<SpawnerData> list) {
