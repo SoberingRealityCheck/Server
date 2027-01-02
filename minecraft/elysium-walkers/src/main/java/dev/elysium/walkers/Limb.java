@@ -61,6 +61,10 @@ final class Limb {
     /** How far to the left of its place it goes while walking. */
     double lane;
     double time, lift;
+    /** How far its swing bows out to the left around what is in the way, and how far beside its usual place it lands. */
+    double bow;
+    final Vector3d aside = new Vector3d();
+    double looked;
     /** How much of its share of the weight it carries now, 0 to 1; and whether it is giving that up to step. */
     double load;
     boolean leaving, brief;

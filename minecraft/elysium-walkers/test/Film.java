@@ -46,10 +46,11 @@ public final class Film implements ClientModInitializer {
         if (t == 5) {
             cmd(server, "gamerule advance_time false"); cmd(server, "time set 2500"); cmd(server, "gamerule spawn_mobs false");
             if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
-            if (System.getProperty("film.herd") == null) server.execute(() -> { hills(server.overworld()); core = mech(server.overworld(), new BlockPos(0, G, -40)); });
+            if (System.getProperty("film.herd") == null && System.getProperty("film.land") == null) server.execute(() -> { hills(server.overworld()); core = mech(server.overworld(), new BlockPos(0, G, -40)); });
             cmd(server, "tp @a 7 -56 -33 145 5");
         }
         if (System.getProperty("film.herd") != null) { herd(mc, server, System.getProperty("film.herd").split(",")); return; }
+        if (System.getProperty("film.land") != null) { land(mc, server, System.getProperty("film.land").split(",")); return; }
         if (System.getProperty("film.bot") != null) { bot(mc, server, System.getProperty("film.bot")); return; }
         if (Boolean.getBoolean("film.remote")) { remote(mc, server); return; }
         if (Boolean.getBoolean("film.stand")) { stand(mc, server); return; }
@@ -128,6 +129,24 @@ public final class Film implements ClientModInitializer {
         look(mc, new Vec3(far * 0.45, G + 6, z + far), new Vec3(0, G + Integer.getInteger("film.high", 3), z));
         if (t > 82) Screenshot.grab(mc.gameDirectory, String.format("side_%04d.png", taken++), mc.gameRenderer.mainRenderTarget(), 1, m -> {});
         if (t == 80 + alone + walk) { say("RESULT PASS"); mc.stop(); }
+    }
+
+    /** LAND,KIND: one body told to walk straight on over one of the lands of Course, seen from behind and above. */
+    void land(Minecraft mc, IntegratedServer server, String[] what) {
+        if (t == 10) cmd(server, "gamemode spectator @a");
+        if (t < 90) look(mc, new Vec3(0, G + 30, 20), new Vec3(0, G, 60));
+        if (t == 50) server.execute(() -> new Course().lay(server.overworld(), what[0], Integer.getInteger("film.seed", 1), 0));
+        if (t == 70) server.execute(() -> say(Trial.use(server.overworld(), what[1].equals("quad") ? Course.quad(server.overworld(), new BlockPos(0, G, 2)) : Zoo.build(server.overworld(), new BlockPos(0, G, 2), what[1], 3))));
+        if (t == 90) { for (SubLevel s : SubLevelContainer.getContainer(mc.level).getAllSubLevels()) { BlockPos b = s.getPlot().getCenterBlock(); if (mc.level.getBlockState(b).is(ElysiumWalkers.CONNECTOR)) { core = b; mech = s.getUniqueId(); } } cmd(server, "tick rate 7"); }
+        if (t <= 92) return;
+        server.execute(() -> { if (server.overworld().getBlockEntity(core) instanceof ConnectorEntity e && e.gait() != null) e.gait().steer(new Gait.Drive(1, 0, false, false, new PilotPayload(3, false, false, false, 0, 0, 0, new org.joml.Vector3f(), 0))); });
+        Vector3d p = mech(mc); Vec3 at = new Vec3(p.x, G + 5, p.z + 5);
+        cam = cam == null ? at : cam.lerp(at, 0.06);
+        mc.options.fov().set(50);
+        look(mc, cam.add(-9, 24, -24), cam);
+        Screenshot.grab(mc.gameDirectory, String.format("side_%04d.png", taken++), mc.gameRenderer.mainRenderTarget(), 1, m -> {});
+        if (t % 40 == 0) say(t + " at " + p);
+        if (t == 92 + Integer.getInteger("film.until", 400)) { say("RESULT PASS"); mc.stop(); }
     }
 
     /** One body of the Zoo from the side: starts, walks, stops. A sixth of full speed, so that every tick of the game is a picture. */

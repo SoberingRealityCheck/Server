@@ -297,8 +297,31 @@ public final class ConnectorEntity extends BlockEntity implements BlockEntitySub
         return new double[]{Math.clamp(all / own, 1, 100), all};
     }
 
+    private int let, measured, blocks;
+    /** The middles of the blocks that the hull, its arms and the upper half of its legs are made of, from the connector's, as they were built. */
+    private List<Vector3d> outline(ServerLevel server, ServerSubLevel body) {
+        List<Vector3d> all = new ArrayList<>();
+        Vector3d here = middle(worldPosition);
+        for (BlockPos p : blocks(server, body)) if (!server.getBlockState(p).getCollisionShape(server, p).isEmpty()) all.add(middle(p).sub(here));
+        blocks = all.size();
+        for (Limb l : limbs) for (int j = 0; j < l.joint.length; j++) {
+            if (!(part(server, l.built.parts().get(j)) instanceof ServerSubLevel s)) break;
+            Vector3d from = middle(s.getPlot().getCenterBlock());
+            for (BlockPos p : blocks(server, s)) { Vector3d b = middle(p).sub(from).add(l.joint[j]); if (l.foot == null || b.y > 0.5 * (l.joint[0].y + l.foot.y)) all.add(b); }
+        }
+        return all;
+    }
+
     @Override public void sable$tick(ServerSubLevel body) {
         if (gait != null && gait.look(body)) setChanged();
+        if (limbs == null || !(level instanceof ServerLevel server)) return;
+        int now = server.getServer().getTickCount();
+        if (now >= let) {
+            let = now + 40;
+            if (now >= measured) { measured = now + 200; List<Vector3d> own = outline(server, body); gait.measure(own, blocks); }
+            Soft.let(server, body, now);
+            for (Limb l : limbs) for (UUID id : l.built.parts()) if (part(server, id) instanceof ServerSubLevel s) Soft.let(server, s, now);
+        }
     }
 
     private void letGo() {

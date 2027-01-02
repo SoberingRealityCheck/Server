@@ -4,7 +4,9 @@
   "compatibilityLevel": "JAVA_25",
   "mixins": [
     "RejoinAboardMixin",
-    "FeltMixin"
+    "FeltMixin",
+    "SoftMixin",
+    "CoveredMixin"
   ],
   "injectors": {
     "defaultRequire": 1

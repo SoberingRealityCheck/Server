@@ -21,6 +21,7 @@ public final class Odd implements ModInitializer {
     static final String[] KINDS = {"biped", "turret", "insect", "hopper"};
     /** Blocks it must get at least; negative: at most, as it must stop there. */
     static final Map<String, Integer> WANT = new LinkedHashMap<>();
+    private static String sense(Gait g) { try { return (String) Gait.class.getMethod("sense").invoke(g); } catch (ReflectiveOperationException e) { return ""; } }
     static { Object[] all = {"plain", 25, "water2", 15, "water4", 12, "deep", -22, "lava2", 15, "snow", 20, "powder", 20, "ice", 20, "mud", 20, "web", 8, "portal", 20, "animals", 20, "lostleg", 0, "ship", 20, "ferry", 12, "unloaded", -60};
         for (int i = 0; i < all.length; i += 2) WANT.put((String) all[i], (Integer) all[i + 1]); }
     /** The moving decks: they hover, and go east and south. */
@@ -117,7 +118,7 @@ public final class Odd implements ModInitializer {
             }
             l.n[1] = java.lang.Math.max(l.n[1], java.lang.Math.toDegrees(java.lang.Math.acos(java.lang.Math.clamp(l.body.logicalPose().orientation().transform(new Vector3d(0, 1, 0)).y, -1, 1))));
             if (tick == 330) l.n[2] = along - l.n[0];
-            if (tick % 20 == 0 && Boolean.getBoolean("talk") && l.core.gait() != null) System.out.printf("[trial] %d %s y=%.1f z=%.1f tilt so far %.0f%s%n", tick, l.name(), at.y() + 60, at.z(), l.n[1], l.core.gait().say(at));
+            if (tick % 20 == 0 && Boolean.getBoolean("talk") && l.core.gait() != null) System.out.printf("[trial] %d %s x=%.1f y=%.1f z=%.1f up %s tilt so far %.0f%s%n", tick, l.name(), at.x() - l.n[5], at.y() + 60, at.z(), l.body.logicalPose().orientation().transform(new Vector3d(0, 1, 0)).toString(new java.text.DecimalFormat("0.00")), l.n[1], l.core.gait().say(at) + sense(l.core.gait()));
         }
         // Whoever walked off the loaded land is stored with it; when that loads again they must be there, whole and on their feet.
         if (tick == 330) for (Lane l : lanes) if (l.what.equals("unloaded")) for (int x = (int) l.n[5] / 16 - 1; x <= (int) l.n[5] / 16 + 1; x++) for (int c = -1; c <= 8; c++) w.setChunkForced(x, c, true);
@@ -132,7 +133,8 @@ public final class Odd implements ModInitializer {
         for (Lane l : lanes) {
             int want = WANT.get(l.what); long left = l.riders.stream().filter(e -> !e.isRemoved() && on(e, l.body)).count();
             double low = l.what.equals("unloaded") ? 9 : l.body.logicalPose().position().y() + 60 - l.base;
-            boolean ok = (want < 0 ? l.n[2] < -want && low > 1 : l.n[2] >= want * (l.kind.equals("hopper") ? 0.5 : 1)) && l.n[3] == 0 && java.lang.Math.abs(l.n[4]) < (l.kind.equals("hopper") ? 5 : 2) && (l.n[1] < (l.name().equals("lostleg hopper") ? 180 : l.kind.equals("hopper") ? 50 : 35)) && (l.riders.isEmpty() || left == l.riders.size());
+            // At deep water it may stop or go along the dry rim, as long as it stays out.
+            boolean ok = (want < 0 ? (l.what.equals("deep") ? low > 3 : l.n[2] < -want && low > 1) : l.n[2] >= want * (l.kind.equals("hopper") ? 0.5 : 1)) && l.n[3] == 0 && java.lang.Math.abs(l.n[4]) < (l.kind.equals("hopper") ? 5 : 2) && (l.n[1] < (l.name().equals("lostleg hopper") ? 180 : l.kind.equals("hopper") ? 50 : 35)) && (l.riders.isEmpty() || left == l.riders.size());
             good &= ok;
             System.out.printf("[trial] %s %-16s went %.1f of %d, most tilt %.0f, ends %.1f high, %d of %d still aboard%s%n", ok ? "ok  " : "FAIL", l.name(), l.n[2], want, l.n[1], low, left, l.riders.size(), l.riders.stream().filter(e -> e.isRemoved() || !on(e, l.body)).map(e -> String.format(" (%s is at %.1f %.1f %.1f from the hull)", e.getType().toShortString(), e.getX() - l.body.logicalPose().position().x(), e.getY() - l.body.logicalPose().position().y(), e.getZ() - l.body.logicalPose().position().z())).collect(java.util.stream.Collectors.joining()) + (l.what.equals("ferry") ? String.format(", slid %.1f", l.n[4]) : ""));
         }
