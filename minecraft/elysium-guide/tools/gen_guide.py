@@ -268,7 +268,7 @@ def main():
     creatures = text_file("creatures.yaml")
     unseen = creatures.pop("unseen", [])
     for c in creatures.values():
-        c.pop("item", None)  # for tools/check_creatures.py --names
+        if "item" in c: c["item"] = [i if ":" in i else "minecraft:" + i for i in c["item"]]
         for key, v in c.items():
             if isinstance(v, str): c[key] = flat(v)
     blocks = {k: {"name": v["name"], "latin": v.get("latin", ""), "text": flat(v["text"])} for k, v in words.items() if isinstance(v, dict)}

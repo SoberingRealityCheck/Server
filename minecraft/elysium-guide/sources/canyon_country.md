@@ -1,0 +1,64 @@
+# Canyon Country
+
+Where the regional paragraphs of 2027-01-02 come from. An entry without a page has a general line.
+
+- common_raven: https://www.nps.gov/care/learn/nature/birds.htm https://www.nps.gov/arch/learn/nature/ravens.htm https://www.nps.gov/colm/learn/nature/birds.htm https://www.nps.gov/grca/learn/nature/ravens.htm
+- mexican_spotted_owl: https://www.nps.gov/zion/learn/nature/mexicanspottedowl.htm https://www.nps.gov/cany/learn/nature/mexicanspottedowl.htm
+- mourning_dove: https://www.nps.gov/colm/learn/nature/animals.htm https://www.nps.gov/articles/000/ncpn_birds-and-drought.htm https://www.nps.gov/dino/learn/nature/birds.htm
+- house_finch: https://www.nps.gov/articles/000/ncpn_birds-and-drought.htm
+- white_throated_swift: https://www.nps.gov/colm/learn/nature/birds.htm https://www.nps.gov/colm/learn/nature/animals.htm https://www.nps.gov/cany/learn/nature/birds.htm https://www.nps.gov/arch/learn/nature/birds.htm
+- common_merganser: https://www.nps.gov/dino/learn/nature/birds.htm https://www.nps.gov/glca/learn/nature/birds.htm
+- mallard: no page found for this region
+- mule_deer: https://www.nps.gov/grca/learn/nature/mule-deer.htm https://www.nps.gov/zion/learn/nature/muledeer.htm https://www.nps.gov/articles/condition-assessment-for-elk-and-mule-deer-at-mesa-verde.htm
+- elk: https://www.nps.gov/grca/learn/nature/elk.htm https://www.nps.gov/articles/condition-assessment-for-elk-and-mule-deer-at-mesa-verde.htm
+- desert_bighorn: https://www.nps.gov/cany/learn/nature/bighornsheep.htm https://www.nps.gov/arch/learn/nature/bighornsheep.htm
+- mustang: https://www.nps.gov/meve/learn/nature/ef_livestock.htm https://www.nps.gov/meve/learn/news/mesa-verde-national-park-successfully-removed-16-trespass-horses.htm https://www.nps.gov/meve/learn/nature/seeps-springs-alcoves.htm
+- burro: https://www.nps.gov/para/planyourvisit/pakoon-springs-trail.htm
+- turkey_vulture: https://www.nps.gov/meve/planyourvisit/birding.htm https://www.nps.gov/para/learn/nature/turkey-vulture.htm
+- jackrabbit: https://www.nps.gov/glca/learn/nature/mammals.htm https://www.nps.gov/arch/learn/nature/animals.htm
+- desert_cottontail: https://www.nps.gov/arch/learn/nature/animals.htm https://www.nps.gov/cany/learn/nature/mammals.htm https://www.nps.gov/azru/learn/nature/resources-near-and-far.htm
+- prairie_rattlesnake: https://www.nps.gov/wupa/learn/nature/reptiles.htm https://www.nps.gov/glca/learn/nature/reptiles.htm https://www.nps.gov/arch/learn/nature/reptiles.htm https://www.nps.gov/arch/learn/nature/animals.htm
+- bullsnake: https://www.nps.gov/grca/learn/nature/gopher-snake.htm https://www.nps.gov/zion/learn/nature/reptiles.htm
+- garter_snake: no page found for this region
+- collared_lizard: https://www.nps.gov/arch/learn/nature/reptiles.htm https://www.nps.gov/wupa/learn/nature/reptiles.htm https://www.nps.gov/care/learn/nature/reptiles.htm
+- little_striped_whiptail: no page found for this region
+- tiger_whiptail: https://www.nps.gov/care/learn/nature/reptiles.htm https://www.nps.gov/zion/learn/nature/reptiles.htm https://www.nps.gov/wupa/learn/nature/reptiles.htm
+- plateau_lizard: https://www.nps.gov/zion/learn/nature/reptiles.htm https://www.nps.gov/arch/learn/nature/reptiles.htm https://www.nps.gov/care/learn/nature/reptiles.htm
+- canyon_bat: https://www.nps.gov/cany/learn/nature/batinventory.htm https://www.nps.gov/zion/learn/nature/bats.htm https://www.nps.gov/care/learn/nature/mammals.htm
+- river_otter: https://www.nps.gov/cany/learn/nature/rivers.htm https://www.nps.gov/grca/learn/management/statistics.htm https://www.nps.gov/glca/learn/nature/mammals.htm
+- raccoon: https://www.nps.gov/cany/learn/nature/rivers.htm https://www.nps.gov/sagu/learn/nature/coatis-raccoons-and-ringtails.htm
+- flame_skimmer: https://www.nps.gov/zion/learn/nature/insects.htm
+- two_tailed_swallowtail: https://www.nps.gov/para/learn/nature/two-tailed-swallow-tail-butterfly.htm https://www.nps.gov/zion/learn/nature/insects.htm https://en.wikipedia.org/wiki/Papilio_multicaudata https://www.nps.gov/arch/learn/nature/oleaceae_fraxinus_anomala.htm
+- firefly: no page found for this region
+- nine_spotted_lady_beetle: no page found for this region
+- pillbug: no page found for this region
+- yavapai_mountainsnail: no page found for this region
+- quick_gloss: no page found for this region
+- cottonwood_stag_beetle: no page found for this region
+- gray_walkingstick: no page found for this region
+- yucca_weevil: no page found for this region
+- humpback_chub: https://www.nps.gov/grca/learn/nature/fish-humpback-chub.htm https://www.nps.gov/grca/learn/nature/shinumotransloc.htm https://en.wikipedia.org/wiki/Humpback_chub
+- speckled_dace: https://www.nps.gov/care/learn/nature/fish.htm https://www.nps.gov/media/video/view.htm?id=61C5059C-2E74-4889-B703-2ADF89F434AA https://www.nps.gov/grca/learn/nature/fish-native.htm https://www.nps.gov/grca/learn/nature/shinumotransloc.htm
+- razorback_sucker: https://www.nps.gov/grca/learn/nature/fish-razorback-sucker.htm https://www.nps.gov/grca/learn/nature/fish-native.htm https://www.nps.gov/cany/learn/nature/endangeredfish.htm
+- colorado_pikeminnow: https://www.nps.gov/cany/learn/nature/endangeredfish.htm https://www.nps.gov/grca/learn/nature/fish-extirpated-species.htm https://www.nps.gov/glca/learn/nature/endangeredfish.htm
+- channel_catfish: https://www.nps.gov/grca/learn/nature/fish-threats.htm https://www.nps.gov/glca/learn/nature/nonnativefish.htm https://www.nps.gov/cany/learn/nature/fish.htm
+- colorado_cutthroat: https://www.nps.gov/grca/learn/nature/shinumotransloc.htm
+- pronghorn: https://www.nps.gov/wupa/learn/nature/environmentalfactors.htm
+- sandhill_crane: no page found for this region
+- utah_juniper: https://www.nps.gov/cany/learn/nature/utahjuniper.htm https://www.nps.gov/arch/learn/nature/treesandshrubs.htm https://www.nps.gov/meve/learn/nature/natural-communities.htm https://www.nps.gov/azru/learn/nature/native-plant-trail-guide-shrubs-and-trees.htm
+- pinyon_pine: https://www.nps.gov/cany/learn/nature/treesandshrubs.htm https://www.nps.gov/cany/learn/nature/drought.htm https://www.nps.gov/azru/learn/nature/native-plant-trail-guide-shrubs-and-trees.htm
+- fremont_cottonwood: https://www.nps.gov/glca/learn/nature/vascularplants.htm https://www.nps.gov/articles/000/ncpn_fremont-river-monitoring-at-capitol-reef-21.htm https://www.nps.gov/zion/learn/nature/beaver.htm https://www.nps.gov/azru/learn/nature/native-plant-trail-guide-shrubs-and-trees.htm
+- blackbrush: https://www.nps.gov/glca/learn/nature/vascularplants.htm https://www.nps.gov/arch/learn/nature/rosaceae_coleogyne_ramosissima.htm https://www.nps.gov/arch/learn/nature/treesandshrubs.htm
+- mormon_tea: https://www.nps.gov/arch/learn/nature/ephedraceae_ephedra_viridis.htm https://www.nps.gov/azru/learn/nature/native-plant-trail-guide-shrubs-and-trees.htm
+- scarlet_globemallow: https://www.nps.gov/arch/learn/nature/malvaceae_sphaeralcea_coccinea.htm https://www.nps.gov/grca/learn/nature/wildflowers.htm
+- rabbitbrush: https://www.nps.gov/care/learn/nature/shrubs.htm https://www.nps.gov/zion/learn/nature/treesandshrubs.htm https://www.nps.gov/grca/planyourvisit/upload/ba-trail-plant-guide.pdf
+- plains_prickly_pear: https://www.nps.gov/arch/learn/nature/cactaceae_opuntia_polyacantha.htm https://www.nps.gov/cany/planyourvisit/upload/RoadsideRuinTrailGuide2018-508.pdf
+- big_sagebrush: https://www.nps.gov/care/learn/nature/shrubs.htm https://www.nps.gov/zion/learn/nature/treesandshrubs.htm https://www.nps.gov/cany/planyourvisit/upload/RoadsideRuinTrailGuide2018-508.pdf
+- blue_grama: https://www.nps.gov/cany/learn/nature/grasses.htm https://www.nps.gov/arch/learn/nature/grasses.htm https://www.nps.gov/care/learn/nature/grasses.htm https://www.nps.gov/grca/learn/nature/prairies.htm
+- coyote_willow: https://www.nps.gov/cany/learn/nature/plants.htm https://www.nps.gov/grca/learn/nature/riparian-plants.htm https://www.nps.gov/glca/learn/nature/hydrologicactivity.htm https://www.nps.gov/grca/learn/historyculture/arch.htm
+- narrowleaf_yucca: https://www.nps.gov/cany/planyourvisit/upload/RoadsideRuinTrailGuide2018-508.pdf https://www.nps.gov/zion/learn/nature/yucca.htm https://www.nps.gov/meve/learn/education/artifactgallery_sandal.htm https://www.nps.gov/cany/learn/nature/plants.htm
+- big_galleta: https://www.nps.gov/grca/learn/nature/prairies.htm
+- desert_marigold: 
+- indian_ricegrass: https://www.nps.gov/cany/learn/nature/grasses.htm https://www.nps.gov/care/learn/nature/grasses.htm https://www.nps.gov/cany/planyourvisit/upload/RoadsideRuinTrailGuide2018-508.pdf https://www.nps.gov/grca/planyourvisit/upload/ba-trail-plant-guide.pdf
+- indian_paintbrush_west: https://www.nps.gov/arch/learn/nature/scrophulariaceae_castilleja_linariifolia.htm https://www.nps.gov/brca/learn/nature/wyomingpaintbrush.htm
+- ponderosa_pine: https://www.nps.gov/grca/learn/nature/forests.htm https://www.nps.gov/zion/learn/nature/treesandshrubs.htm https://www.nps.gov/brca/learn/nature/ponderosapine.htm

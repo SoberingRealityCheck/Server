@@ -11,6 +11,7 @@ import dev.elysium.guide.Study;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
@@ -352,7 +353,7 @@ final class GuideScreen extends Screen {
         List<Guide.Species> all = listed(p, c);
         Guide.Species shown = all.stream().filter(s -> s.id().equals(species)).findFirst().orElse(null);
         if (shown != null) {
-            page(g, p, shown, left, right, top, mx, my);
+            page(g, p, c, shown, left, right, top, mx, my);
             int at = all.indexOf(shown);
             turns(at == 0 ? null : () -> open(all.get(at - 1)), at == all.size() - 1 ? null : () -> open(all.get(at + 1)));
             back(g, Component.translatable(fromRecords ? "elysium_guide.records" : "elysium_guide.list"), left, mx, my, () -> { species = null; if (fromRecords) chapter = RECORDS; });
@@ -475,42 +476,67 @@ final class GuideScreen extends Screen {
 
     private static final int PRINT = 0xfffff4e0;      // the warmth of the paper, laid over a photograph
 
-    /** A species over both pages: on the left what the player has of it, on the right what is known of it. */
-    private void page(GuiGraphicsExtractor g, Progress p, Guide.Species s, int x, int right, int y, int mx, int my) {
-        fitted(g, s.name(), x, y, text, INK);
-        fitted(g, Component.literal(s.latin()).withStyle(ChatFormatting.ITALIC), x, y + 10, text, SOFT);
-        Study study = Study.of(s);
-        String article = Articles.of(s);
-        var notes = Component.literal(study.bio(s.text(), p.parts(s.id())));
-        if (!study.hint().isEmpty())
-            notes.append(Component.literal(" " + study.hint()).withStyle(st -> st.withItalic(true).withColor(SOFT & 0xffffff)));
-        boolean two = !article.isEmpty();
-        // The words come first: the photograph takes what they leave, and only where that is too little are they set smaller.
-        int from = y + 25, room = bottom() - from - 10, most = Math.min(two ? 144 : 160, text - 40), size = Math.min(most, room);
-        if (two) {
-            size = Math.min(most, room - font.split(notes, text).size() * 9);
-            if (size < 64) size = Math.max(40, Math.min(most, room - (int) Math.ceil(font.split(notes, (int) (text / small())).size() * 9 * small())));
-        }
+    /** A species over both pages: pictures on the left, and on the right what is known of it, here and everywhere. */
+    private void page(GuiGraphicsExtractor g, Progress p, Guide.Chapter c, Guide.Species s, int x, int right, int y, int mx, int my) {
+        fitted(g, s.name(), x, y, text - 20, INK);
+        fitted(g, Component.literal(s.latin()).withStyle(ChatFormatting.ITALIC), x, y + 10, text - 20, SOFT);
+        hint(g, Locals.shape(s), x + text - 17, y + 1, 16, SOFT);
+        Pencil.rule(g, s.id().hashCode(), x - 1, y + 21, text + 2, SOFT);
+
+        // Under the photograph: the ring of the year, and the items the animal takes an interest in. What they mean is for the player to find out.
+        double[] year = Locals.year(s.id());
+        List<ItemStack> gifts = gifts(s);
+        int row = year == null && gifts.isEmpty() ? 0 : 34, from = y + 29, size = Math.min(160, Math.min(text - 40, bottom() - from - row - 4));
         photo(g, s.id(), Photos.get(p.id(), s.id()), x + (text - size) / 2, from, size, size, 192, 192, s.id().hashCode());
         if (s.animal()) hints(g, p, s, x, from - 2, size + 8, mx, my);
-        double[] year = Locals.year(s.id());
-        if (year != null) Wheel.draw(g, year, Almanac.term(minecraft.level), x + 7, from + size - 7, 11);
-        if (two) wrapped(g, notes, x, from + size + 9, INK, Math.max(1, (bottom() + 2 - from - size - 9) / 9));
-        article(g, two ? Component.literal(article.replace("\n", "\n\n")) : notes, right, y);
+        int wide = (year == null ? 0 : 38) + gifts.size() * 23 - (gifts.isEmpty() ? 6 : 3), at = x + (text - wide) / 2, line = from + size + 20;
+        if (year != null) {
+            Wheel.draw(g, year, Almanac.term(minecraft.level), at + 15, line, 14);
+            at += 38;
+        }
+        for (ItemStack gift : gifts) {
+            Pencil.frame(g, s.id().hashCode() + at, at, line - 10, 20, 20, FAINT);
+            g.item(gift, at + 2, line - 8);
+            at += 23;
+        }
+
+        Study study = Study.of(s);
+        var here = Component.literal(study.bio(s.text(), p.parts(s.id())));
+        if (gifts.isEmpty() && !study.hint().isEmpty())
+            here.append(Component.literal(" " + study.hint()).withStyle(st -> st.withItalic(true).withColor(SOFT & 0xffffff)));
+        article(g, Articles.of(s), here, Guide.CHAPTERS.containsKey(c.eco()) ? Locals.scape(c.eco()) : -1, right, y);
     }
 
-    /** Paragraphs down a whole page: in the smaller size if they need it, with the lines set wider where there is room, and scrolled where there is none. */
-    private void article(GuiGraphicsExtractor g, Component words, int x, int y) {
-        int room = by + bh - 16 - y, step = 9;
-        List<FormattedCharSequence> lines = font.split(words, text);
+    private static List<ItemStack> gifts(Guide.Species s) {
+        if (!s.animal()) return List.of();
+        return Guide.GIFTS.getOrDefault(s.entity(), List.of()).stream()
+                .flatMap(id -> BuiltInRegistries.ITEM.getOptional(Identifier.parse(id)).stream()).map(ItemStack::new).limit(4).toList();
+    }
+
+    /** How many lines of an article a landscape takes the place of. */
+    private static final int SCAPE = 3;
+
+    /** The lines of an article, then a landscape and what there is to say of this region. null stands for a line of the landscape. */
+    private List<FormattedCharSequence> lines(String article, Component here, int scape, int width) {
+        List<FormattedCharSequence> out = new ArrayList<>();
+        if (!article.isEmpty()) {
+            out.addAll(font.split(Component.literal(article.replace("\n", "\n\n")), width));
+            for (int i = 0; i < (scape < 0 ? 0 : SCAPE); i++) out.add(null);
+            out.add(FormattedCharSequence.EMPTY);
+        }
+        out.addAll(font.split(here, width));
+        return out;
+    }
+
+    /** Words down a whole page: in the smaller size if they need it, with the lines set wider where there is room, and scrolled where there is none. */
+    private void article(GuiGraphicsExtractor g, String article, Component here, int scape, int x, int y) {
+        int room = bottom() - y, step = 9;
+        List<FormattedCharSequence> lines = lines(article, here, scape, text);
         float k = 1;
         if (lines.size() * step > room) {
             k = small();
-            lines = font.split(words, (int) (text / k));
-            if (lines.size() * step * k > room) {
-                room = bottom() - y;      // a page that scrolls ends above the corner arrow
-                lines = font.split(words, (int) ((text - 7) / k));
-            }
+            lines = lines(article, here, scape, (int) (text / k));
+            if (lines.size() * step * k > room) lines = lines(article, here, scape, (int) ((text - 7) / k));
             step = Math.max(9, Math.min(12, (int) (room / k / lines.size())));
         }
         int fit = (int) (room / (step * k));
@@ -519,9 +545,17 @@ final class GuideScreen extends Screen {
         g.pose().pushMatrix();
         g.pose().translate(x, y);
         g.pose().scale(k, k);
-        for (int i = 0; i < fit && i + textScroll < lines.size(); i++) g.text(font, lines.get(i + textScroll), 0, i * step, INK, false);
+        for (int i = 0; i < fit && i + textScroll < lines.size(); i++)
+            if (lines.get(i + textScroll) != null) g.text(font, lines.get(i + textScroll), 0, i * step, INK, false);
         g.pose().popMatrix();
+        int top = lines.indexOf(null) - textScroll;
+        if (top >= 0 && top + SCAPE <= fit) {
+            int h = Math.round(SCAPE * step * k) + 2, w = h * 560 / 96;
+            g.blit(RenderPipelines.GUI_TEXTURED, SCAPES, x + (text - 7 - w) / 2, y + Math.round(top * step * k), 0, scape * h, w, h, w, h * Locals.SCAPES.size(), SOFT);
+        }
     }
+
+    private static final Identifier SCAPES = ElysiumGuide.id("textures/gui/scapes.png");
 
     /** Small drawings beside the photograph: faint for a part of the bio still to be found out, dark for one already there. */
     private void hints(GuiGraphicsExtractor g, Progress p, Guide.Species s, int x, int y, int tall, int mx, int my) {

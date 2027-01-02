@@ -28,8 +28,9 @@ import java.util.Set;
  */
 public final class Locals {
     /** One animal of a region. like is the id of the skin it goes with, whose study it shares, or "".
+     *  seasons: how much of it is about in spring, summer, autumn and winter, or in each term, for one without turns; empty if not known.
      *  turns: the days of the year on which its numbers change, and how much of it is there from then on; none if it stays. */
-    record Local(Guide.Species page, List<String> entities, String like, int weight, List<double[]> turns) {}
+    record Local(Guide.Species page, List<String> entities, String like, int weight, List<double[]> turns, List<Double> seasons) {}
 
     private record Region(String place, String stray, String drawn, List<Local> animals) {}
 
@@ -58,10 +59,12 @@ public final class Locals {
                     List<String> entities = new ArrayList<>();
                     f.getAsJsonArray("entities").forEach(x -> entities.add(x.getAsString()));
                     List<double[]> turns = new ArrayList<>();
+                    List<Double> seasons = new ArrayList<>();
+                    if (f.has("seasons")) f.getAsJsonArray("seasons").forEach(x -> seasons.add(x.getAsDouble()));
                     if (f.has("turns")) f.getAsJsonArray("turns").forEach(x -> turns.add(new double[]{x.getAsJsonArray().get(0).getAsDouble(), x.getAsJsonArray().get(1).getAsDouble()}));
                     Local l = new Local(new Guide.Species(f.get("id").getAsString(), f.get("name").getAsString(), f.get("latin").getAsString(),
                             f.get("text").getAsString(), entities.getFirst(), Set.of(), Set.of(), Set.of(), 0), List.copyOf(entities),
-                            f.has("like") ? "elysium_fauna:" + f.get("like").getAsString() : "", f.get("weight").getAsInt(), turns);
+                            f.has("like") ? "elysium_fauna:" + f.get("like").getAsString() : "", f.get("weight").getAsInt(), turns, seasons);
                     animals.add(l);
                     BY_ID.put(l.page().id(), l);
                 }
@@ -96,12 +99,20 @@ public final class Locals {
 
     /**
      * How much of a species is in its region in each solar term, 0 to 1, from the start of spring on (4 February, as {@link Almanac#term}),
-     * or null for an animal that stays the year round.
+     * or null if that is not known.
      */
     public static double[] year(String id) {
         Local l = BY_ID.get(id);
-        if (l == null || l.turns().isEmpty()) return null;
+        if (l == null) return null;
         double[] year = new double[24];
+        if (l.turns().isEmpty()) {
+            if (l.seasons().size() == 24) return l.seasons().stream().mapToDouble(d -> d).toArray();
+            if (l.seasons().size() != 4) return null;
+            // The last and first terms of two seasons run into each other.
+            for (int term = 0; term < 24; term++)
+                for (int off = -1; off <= 1; off++) year[term] += l.seasons().get((term + off + 24) % 24 / 6) / 3;
+            return year;
+        }
         for (int term = 0; term < 24; term++) {
             // The middle of the term and some days about it, since the change takes about three weeks.
             for (int off = -10; off <= 10; off += 5) {
@@ -164,6 +175,12 @@ public final class Locals {
         return BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.parse(entity))
                 .filter(t -> t.getCategory() == MobCategory.WATER_AMBIENT || t.getCategory() == MobCategory.WATER_CREATURE).isPresent() ? "water" : "";
     }
+
+    /** The landscapes of textures/gui/scapes.png, in the order of tools/draw_scapes.py, and the regions that have one of their own. */
+    public static final List<String> SCAPES = List.of("hills", "mesa");
+    private static final Map<Integer, String> SCAPE = Map.of(429, "mesa");
+
+    public static int scape(int eco) { return SCAPES.indexOf(SCAPE.getOrDefault(eco, "hills")); }
 
     /** The ecoregion at the end of a region's animal's id, or 0. */
     public static int region(String id) {
