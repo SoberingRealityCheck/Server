@@ -48,6 +48,15 @@ Legs take turns in 1, 2 or 3 groups. One leg hops. No legs: an arm with an elbow
 The scenes and their words are in `client/ponder`; they load only when Create is there.
 A foot that finds no land in reach on a steep way down goes as far as there is footing, up to 0.8 of a leg length lower. The more legs, the harder the body is held level.
 
+### Rough land
+
+A mech has one sense of the solid shapes around it (`Land`), whatever they are made of. Nothing in it knows what a tree is.
+
+- **Feet** (`Gait.foothold`): each leg takes the nearest spot to where it wants to step that it can reach and stand on, with a swing that clears what is in between.
+- **Body** (`Way`): four times a second it tries a few turns and heights and walks each in its head, hull and arms included. It takes the one that gets furthest along its course, and comes back to the course after.
+- **Giving up**: held up for a second it backs out and looks further round. After three times, or twelve seconds, it rests for six. `Gait.astray()` says that it is doing any of this; `Gait.yaw()` stays the heading it was given.
+- **Soft things** (`Soft`, block tag `elysium_walkers:soft`): mechs push through leaves and the like and leave them whole. Nothing that lies flat on the ground may be in the tag: Sable drops a contact that lies just under another block, so snow in the tag made mechs fall through the floor. Sable lets other craft break leaves; that is unchanged.
+
 ## Building and testing
 `build.sh` writes `../create-mods/elysium_walkers.jar` (it needs Sable, so it ships only with Create). `tools/gen_assets.py` draws the art and writes the recipes.
 It compiles against Create Fly too (`CREATE`), for the Ponder scenes. `tools/gen_ponder.py` writes the builds they show.
@@ -57,6 +66,9 @@ It compiles against Create Fly too (`CREATE`), for the Ponder scenes. `tools/gen
 - `TEST=Hands test/run.py ...`: limbs by hand, poses, parking; `SAVE=1` restarts while parked with the arm posed.
 - `TEST=Weight`: rise, sway, starts, stops and foot slide in numbers. `TEST=Menagerie`: the odd bodies of `Zoo.java` (hopper, arms, turret, insect, random balls of legs, one arm).
 - `TEST=Load`: a steady pull up, and iron bolted on in mid-walk. `TEST=Balloon test/run.py JAR CREATE_FLY_JAR CREATE_AERONAUTICS_JAR`: real hot air balloons.
+- `TEST=Course`: forest, ledges, boulders, a street, slopes and pits, for six bodies; fails if they get nowhere, tip or change a block. `-Dcourse.lands= -Dcourse.kinds= -Dcourse.seeds=`. The insect is wider than the gaps in its forest, and fails there. Nothing with three or more legs climbs `steep` (42 degrees) well.
+- `EARTH_TRIAL=LandTrial test/earth.sh`: bodies and bases on real land, `-Dbase.at=LAT,LON -Dbase.kinds= -Dbase.ways=DEGREES`. It looks for the soil under the trees; taking the highest block once put them on top of trunks.
+- `-Dfilm.land=forest,turret` with `test/film.py` films one of them on the course.
 - `TEST=Flail`: every body at every gear; fails if legs are thrown up or stretched. `TEST=Odd`: water, lava, snow, ice, portals, animals, lost legs, ships, unloaded land (`-Dodd.only=REGEX`). `TEST=Crew`: two players on one walker.
 - `TEST=Nature`: tempers side by side, left alone and then told to walk; `-Dnature.low=4` with hulls let down to different heights. `-Delysium_walkers.temper=N` fixes them, `off` turns them off (use that for `Pace`).
 - `film.py` with `FILM=-Dfilm.herd=insect,insect,insect`: a row of them on film.
@@ -72,5 +84,5 @@ It compiles against Create Fly too (`CREATE`), for the Ponder scenes. `tools/gen
 
 ## Not there yet
 An allay as power (Clay's choice to make), posing legs with the positioner, jet and spiked feet.
-Four legs still get stuck for a while on ledges two or three blocks high: `quad downs` in the plain run fails about every other time. A hopper went into deep water once in five.
+`quad downs` in the plain run still fails about every other time. Slopes over 40 degrees stop most mechs with three or more legs. Where trunks stand closer than a mech is wide it stops: it goes round what is in its way, but plans no route. Snow lying on leaves is solid to it.
 Not tested: a Mac, frame rate, real second client, ankles.

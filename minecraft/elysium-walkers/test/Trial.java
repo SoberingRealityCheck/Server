@@ -39,7 +39,7 @@ public final class Trial implements ModInitializer {
             case "downs" -> z < 8 ? 0 : (int) java.lang.Math.round(3 - 3 * java.lang.Math.cos((z - 8) * 0.2) + java.lang.Math.sin(dx * 0.5 + z * 0.9));
             case "stairs" -> z < 8 ? 0 : java.lang.Math.min(12, (z - 6) / 2);
             case "steep" -> 18 - java.lang.Math.clamp((int) ((z - 8) * 1.1), 0, 18); // down, a block or two at a time
-            case "cliff" -> z < 16 ? 0 : -3;
+            case "cliff" -> z < 16 ? 0 : -3; // dug twelve deep, and too wide to go round
             default -> 0;
         };
     }
@@ -82,7 +82,8 @@ public final class Trial implements ModInitializer {
         if (tick == 2) w.getServer().tickRateManager().requestGameToSprint(500);
         if (tick == 1) for (Case c : CASES) for (int cx = (c.x - 12) >> 4; cx <= (c.x + 12) >> 4; cx++) for (int cz = -2; cz <= 6; cz++) w.setChunkForced(cx, cz, true);
         if (tick == 20) for (Case c : CASES) {
-            for (int dx = -9; dx <= 9; dx++) for (int z = 0; z < 90; z++) {
+            int wide = c.land.equals("cliff") ? 29 : 9;
+            for (int dx = -wide; dx <= wide; dx++) for (int z = 0; z < 90; z++) {
                 int h = land(c, dx, z);
                 for (int y = 0; y < h; y++) w.setBlock(new BlockPos(c.x + dx, TOP + y, z), Blocks.STONE.defaultBlockState(), 2);
                 if (h < 0) for (int y = -1; y >= -12; y--) w.setBlock(new BlockPos(c.x + dx, TOP + y, z), Blocks.AIR.defaultBlockState(), 2);

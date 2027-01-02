@@ -41,6 +41,7 @@ public final class ElysiumWalkers implements ModInitializer {
     public static Identifier id(String path) { return Identifier.fromNamespaceAndPath(ID, path); }
 
     @Override public void onInitialize() {
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(s -> Soft.rustle(s.getTickCount()));
         CONNECTOR = block("connector_block", ConnectorBlock::new);
         JOINT = block("leg_joint", LegJointBlock::new);
         CONTROLS = block("pilot_controls", PilotControlsBlock::new);
