@@ -355,12 +355,14 @@ def local_mod_jars() -> list[tuple[str, str, bytes]]:
 
 
 def write_mrpack(index: dict) -> None:
-    # not in git: it holds art that may not be passed on (see pack.yaml)
-    if not (OVERRIDES_DIR / "mods/elysium_north.jar").is_file():
-        missing = "overrides/mods/elysium_north.jar is missing"
+    # not in git: they hold art that may not be passed on (see pack.yaml)
+    for jar, folder in (("elysium_north", "elysium-north"), ("elysium_netherlife", "elysium-netherlife")):
+        if (OVERRIDES_DIR / f"mods/{jar}.jar").is_file():
+            continue
+        missing = f"overrides/mods/{jar}.jar is missing"
         # set only by the pull request check on GitHub, which can never have the jar; its pack is not for playing
         if os.environ.get("ELYSIUM_CHECK_ONLY") != "1":
-            raise BuildError(f"{missing}: run elysium-north/build.sh first")
+            raise BuildError(f"{missing}: run {folder}/build.sh first")
         print(f"::warning::{missing}, so this pack is incomplete. It only checks the rest: do not play or publish it.")
     DIST_DIR.mkdir(exist_ok=True)
     if OUTPUT.exists():

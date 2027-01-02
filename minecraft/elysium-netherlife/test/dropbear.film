@@ -1,0 +1,26 @@
+do gamerule spawn_mobs false
+do difficulty normal
+do time set 13000
+do effect give @a night_vision 999 0 true
+hud off
+fov 45
+do fill -20 -61 -20 20 -61 20 crimson_nylium
+do fill -20 -52 -20 20 -50 20 nether_wart_block
+do fill -3 -53 -20 3 -53 20 dark_oak_wood
+do setblock -4 -53 4 shroomlight
+do setblock 4 -53 6 shroomlight
+do setblock 0 -60 6 shroomlight
+do gamemode creative @a
+do tp @a 0.5 -60 0.5 0 -35
+put bear elysium_netherlife:dropbear 0.5 -54.4 4.5 180 set
+wait 50
+watch elysium_netherlife:dropbear
+wait 5
+shot hang
+do gamemode survival @a
+reel fall 30 3
+do gamemode creative @a
+wait 5
+watch elysium_netherlife:dropbear 0 1.4 3
+wait 4
+shot dazed

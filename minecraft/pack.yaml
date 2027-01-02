@@ -377,6 +377,11 @@ mods:
   # be passed on, so git ignores overrides/mods/elysium_north.jar: run
   # elysium-north/build.sh before build.py, which stops without it (both sides).
 
+  # Elysium Netherlife is NOT listed here either. It is our own mod (the Nether's
+  # own creatures). Its models, skins and sounds are from Alex's Mobs and Infernal
+  # Expansion, so git ignores its jar too: run elysium-netherlife/build.sh
+  # before build.py, which stops without it (both sides).
+
   - name: "Nullscape"
     file: "Nullscape_26.2_v1.2.20.jar"
     url: "https://cdn.modrinth.com/data/LPjGiSO4/versions/lpsdO6Sg/Nullscape_26.2_v1.2.20.jar"

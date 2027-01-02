@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "elysium_netherlife",
+  "version": "${version}",
+  "name": "Elysium Netherlife",
+  "description": "Wildlife and monsters of the Nether's own regions. Needed on both sides: it adds entities.",
+  "authors": ["Elysium pack", "Alexthe666 (models and voices from Alex's Mobs)", "Infernal Studios (models and voices from Infernal Expansion)", "Jaden and team (models and voices from Jaden's Nether Expansion)", "Infamous Misadventures (models and voices from Dungeons Mobs)", "TelepathicGrunt (the rootling's shape, from The Bumblezone)"],
+  "license": "Code: MIT. Art: its authors'",
+  "environment": "*",
+  "entrypoints": {"main": ["dev.elysium.netherlife.Netherlife"], "client": ["dev.elysium.netherlife.client.NetherlifeClient"]},
+  "depends": {"fabricloader": ">=0.19.0", "minecraft": "~26.2", "fabric-api": "*"}
+}
