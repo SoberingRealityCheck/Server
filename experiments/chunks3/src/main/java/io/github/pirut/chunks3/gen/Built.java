@@ -45,4 +45,10 @@ public interface Built {
      * (x0, y0, z0). The ground's voxels are already there, trees come after and only fill what is left empty.
      */
     void far(int level, int x0, int y0, int z0, int height, Voxels out);
+
+    /**
+     * Gives what of it is too thin for a far column's voxels and stands in a square of columns, bounds included. Asked at
+     * every level, also beyond {@link #farthest()}, so it picks its own, and reads no finer map than suits the level.
+     */
+    default void slim(int level, int x0, int z0, int x1, int z1, Slim.Out out) {}
 }
