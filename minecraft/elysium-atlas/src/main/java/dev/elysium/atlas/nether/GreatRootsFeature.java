@@ -135,10 +135,9 @@ public final class GreatRootsFeature extends Feature<NoneFeatureConfiguration> {
             double patch = NetherLand.patch(x, z, 21, 202) + (hash(x, z, 3) - 0.5);
             double knot = hash(Math.floorDiv(x, 5), Math.floorDiv(z, 5), 4);
             boolean glow = knot < 0.07 && hash(x, z, 5) < 0.45;
-            Block skin = glow ? Blocks.SHROOMLIGHT : patch > 0.3 ? GreatRootsBlocks.ROOT : patch > -1.1 ? Blocks.ROOTED_DIRT : Blocks.COARSE_DIRT;
+            Block skin = glow ? Blocks.SHROOMLIGHT : patch > 0.3 ? GreatRootsBlocks.ROOT : patch > -1.1 ? Blocks.NETHERRACK : Blocks.SOUL_SOIL;
             level.setBlock(p.set(x, y, z), skin.defaultBlockState(), 2);
-            if (skin == Blocks.ROOTED_DIRT && hash(x, z, 6) < 0.3)
-                level.setBlock(p.set(x, y - 1, z), Blocks.HANGING_ROOTS.defaultBlockState(), 2);
+            if (skin == Blocks.NETHERRACK && hash(x, z, 6) < 0.15) level.setBlock(p.set(x, y - 1, z), HangingLand.vine(true), 2);
             return;
         }
     }

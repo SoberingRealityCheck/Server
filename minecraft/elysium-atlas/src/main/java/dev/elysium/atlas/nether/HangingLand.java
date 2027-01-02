@@ -6,13 +6,12 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.GrowingPlantHeadBlock;
-import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 /**
  * The roof under the overworld's forests and grassland, and the causeways beneath it. Land is lava down here, so what
- * grew on it hangs: turf and roots for a ceiling, and trees that grow down out of it.
+ * grew on it hangs: trees grow down out of the roof, as the Nether's own wood and wart. The roof's blocks are {@link HangingSkin}.
  */
 final class HangingLand {
     private HangingLand() {}
@@ -26,12 +25,8 @@ final class HangingLand {
         if (inside <= 0 || HangingCities.get().at(x, z) != null) return;
         double patch = 0.75 * NetherLand.noise(x / 9.0, z / 9.0, 153) + 0.25 * NetherLand.hash(x, z, 154), here = inside / 55;
         int ceil = NetherRoof.open(level, p, x, z, 56, HangingRoof.at(x, z));
-        if (patch < here && !HangingSkin.bare(x, z)) {
-            double damp = blotch(x, z, 17, 155), r = NetherLand.hash(x, z, 156);
-            Block skin = roots ? damp > 0.58 ? GreatRootsBlocks.ROOT : damp > 0.3 ? Blocks.ROOTED_DIRT : Blocks.MOSS_BLOCK
-                    : damp > 0.66 ? Blocks.ROOTED_DIRT : damp > 0.3 || r < 0.3 ? Blocks.MOSS_BLOCK : Blocks.DIRT;
-            NetherRoof.skin(level, p, x, z, ceil, 5, skin.defaultBlockState());
-            hang(level, p, x, z, ceil, roots, r);
+        if (patch < here) {
+            hang(level, p, x, z, ceil, roots, NetherLand.hash(x, z, 156));
             tree(level, p, x, z, roots);
         }
         if (!roots && patch < here) turf(level, p, x, z);
@@ -50,11 +45,14 @@ final class HangingLand {
         else if (clump > 0.6 && r < (clump - 0.6) * 0.5) {                       // curtains of vine, bare between
             int length = 2 + (int) (13 * NetherLand.hash(x, z, 158) * NetherLand.hash(x, z, 159));
             for (int n = 0; n < length; n++) {
-                boolean lit = NetherLand.hash(x + n, z - n, 160) < 0.25;
-                level.setBlock(p.set(x, ceil - 1 - n, z), (n == length - 1 ? Blocks.CAVE_VINES.defaultBlockState().setValue(GrowingPlantHeadBlock.AGE, 25)
-                        : Blocks.CAVE_VINES_PLANT.defaultBlockState()).setValue(BlockStateProperties.BERRIES, lit), 2);
+                level.setBlock(p.set(x, ceil - 1 - n, z), vine(n == length - 1), 2);
             }
-        } else if (r > (roots ? 0.7 : 0.88) && r <= 0.9985) level.setBlock(p.set(x, ceil - 1, z), Blocks.HANGING_ROOTS.defaultBlockState(), 2);
+        } else if (r > (roots ? 0.7 : 0.88) && r <= 0.9985) level.setBlock(p.set(x, ceil - 1, z), vine(true), 2);
+    }
+
+    /** Weeping vine, grown: it stays this long. */
+    static BlockState vine(boolean tip) {
+        return tip ? Blocks.WEEPING_VINES.defaultBlockState().setValue(GrowingPlantHeadBlock.AGE, 25) : Blocks.WEEPING_VINES_PLANT.defaultBlockState();
     }
 
     /** This column's part of the trees that hang about it, each drawn from its own foot in the roof. */
@@ -65,13 +63,16 @@ final class HangingLand {
                 double wood = NetherLand.noise(tx / 62.0, tz / 62.0, 163);           // woods, and clearings between them
                 if (NetherLand.hash(i, j, 164) > (roots ? 2.6 * (wood - 0.25) : 2.2 * (wood - 0.55))) continue;
                 if (NetherLand.get().inside(roots ? NetherLand.Kind.ROOTS : NetherLand.Kind.FOLD, tx, tz) < 55 || HangingCities.get().at(tx, tz) != null) continue;
+                if (HangingSkin.rise(tx, tz) > 0.5 + 0.2 * NetherLand.hash(i, j, 173)) continue;   // the peaks are bare
                 int foot = HangingRoof.at(tx, tz) - 1;
                 double size = NetherLand.hash(i, j, 165);
-                int tall = roots ? 6 + (int) (11 * size) : 4 + (int) (5 * size);
+                int tall = roots ? 8 + (int) (13 * size) : 5 + (int) (6 * size);
                 double lx = (NetherLand.hash(i, j, 166) - 0.5) * 0.25 * tall, lz = (NetherLand.hash(i, j, 167) - 0.5) * 0.25 * tall;
-                boolean birch = NetherLand.hash(i, j, 168) < (roots ? 0.12 : 0.35);
-                BlockState log = (birch ? Blocks.BIRCH_LOG : roots ? Blocks.DARK_OAK_LOG : Blocks.OAK_LOG).defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.Y);
-                BlockState leaf = (birch ? Blocks.BIRCH_LEAVES : roots ? Blocks.DARK_OAK_LEAVES : Blocks.OAK_LEAVES).defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
+                boolean warped = // whole woods of one kind, strays only along the border
+                        NetherLand.noise(tx / 170.0, tz / 170.0, 168) + 0.06 * (NetherLand.hash(i, j, 168) - 0.5) > (roots ? 0.6 : 0.4);
+                BlockState log = roots ? GreatRootsBlocks.ROOT.defaultBlockState()
+                        : (warped ? Blocks.WARPED_STEM : Blocks.CRIMSON_STEM).defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.Y);
+                BlockState leaf = (warped ? Blocks.WARPED_WART_BLOCK : Blocks.NETHER_WART_BLOCK).defaultBlockState();
                 double crown = roots ? 2.6 + 2.0 * size : 2.0 + 1.3 * size;
                 // the roof may be higher here than the land wanted it: the trunk goes on up to it
                 if (Math.hypot(x - tx, z - tz) < 0.71)
@@ -82,11 +83,13 @@ final class HangingLand {
                     p.set(x, y, z);
                     if (n < tall && d < 0.71) {
                         BlockState there = level.getBlockState(p);
-                        if (there.isAir() || there.is(leaf.getBlock()) || there.is(Blocks.HANGING_ROOTS) || there.is(Blocks.CAVE_VINES) || there.is(Blocks.CAVE_VINES_PLANT)) level.setBlock(p, log, 2);
-                    } else if (n > tall * 0.4) {
-                        // widest a third of the way from the top, which is the lowest part here
-                        double at = (n - tall * 0.72) / (tall * 0.42 + 1), wide = crown * Math.sqrt(Math.max(0, 1 - at * at)) + 0.9 * (NetherLand.hash(x * 7 + y, z, 169) - 0.5);
-                        if (d < wide && level.getBlockState(p).isAir()) level.setBlock(p, leaf, 2);
+                        if (there.isAir() || there.is(leaf.getBlock()) || there.is(Blocks.WEEPING_VINES) || there.is(Blocks.WEEPING_VINES_PLANT)) level.setBlock(p, log, 2);
+                    } else if (n > tall * 0.18) {
+                        // a fir upside down: tiers that narrow to a point, which is the lowest part here
+                        double left = 1 - (n - tall * 0.18) / (tall * 0.82 + 2.5), tier = 0.72 + 0.28 * Math.floorMod(-n, 3) / 2.0;
+                        double wide = crown * Math.pow(Math.max(0, left), 0.8) * tier + 0.3 + 1.1 * (NetherLand.hash(x * 7 + y, z, 169) - 0.5);
+                        if (d < wide && level.getBlockState(p).isAir())
+                            level.setBlock(p, NetherLand.hash(x - 5 * y, z + 3 * y, 172) < 0.012 ? Blocks.SHROOMLIGHT.defaultBlockState() : leaf, 2);
                     }
                 }
             }
