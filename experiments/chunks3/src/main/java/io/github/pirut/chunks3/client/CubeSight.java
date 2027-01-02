@@ -2,11 +2,15 @@ package io.github.pirut.chunks3.client;
 
 import io.github.pirut.chunks3.CubeKey;
 import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
+import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
+import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.Arrays;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.chunk.VisGraph;
 import net.minecraft.client.renderer.chunk.VisibilitySet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -45,6 +49,43 @@ final class CubeSight {
     long of(int x, int y, int z) { return openings.get(CubeKey.pack(x, y, z)); }
 
     void frame() { frame++; }
+
+    /** Most cubes looked into for {@link #enclosed}; past that the camera counts as standing in the open. */
+    private static final int ROOM = 6000;
+    private final Long2LongOpenHashMap room = new Long2LongOpenHashMap();
+    private final LongArrayFIFOQueue next = new LongArrayFIFOQueue();
+
+    /**
+     * Whether all the camera can see ends at the walls of cubes drawn now, as in a cave or a station: the same walk as
+     * {@link Walk#fromCamera}, kept to the view, that stops at the first cube not known, past which anything may show.
+     */
+    boolean enclosed(Vec3 camera, Frustum frustum, LongSet known) {
+        int cx = (int) Math.floor(camera.x) >> 4, cy = (int) Math.floor(camera.y) >> 4, cz = (int) Math.floor(camera.z) >> 4;
+        room.clear(); next.clear();
+        long first = CubeKey.pack(cx, cy, cz);
+        room.put(first, 64);
+        next.enqueue(first);
+        while (!next.isEmpty()) {
+            long key = next.dequeueLong();
+            if (!known.contains(key) || room.size() > ROOM) return false;
+            int x = CubeKey.x(key), y = CubeKey.y(key), z = CubeKey.z(key);
+            int out = Walk.out((int) room.get(key) & 63, openings.get(key), key == first);
+            if (x > cx) out &= ~(1 << 4); else if (x < cx) out &= ~(1 << 5);
+            if (y > cy) out &= ~(1 << 0); else if (y < cy) out &= ~(1 << 1);
+            if (z > cz) out &= ~(1 << 2); else if (z < cz) out &= ~(1 << 3);
+            for (Direction side : SIDES) {
+                if ((out >> side.ordinal() & 1) == 0) continue;
+                int i = x + side.getStepX(), j = y + side.getStepY(), k = z + side.getStepZ();
+                long beside = CubeKey.pack(i, j, k), had = room.get(beside);
+                if (had == 0) {
+                    if (!frustum.isVisible(new AABB(i << 4, j << 4, k << 4, (i << 4) + 16, (j << 4) + 16, (k << 4) + 16))) continue;
+                    next.enqueue(beside);
+                }
+                room.put(beside, had | 64 | 1 << (side.ordinal() ^ 1));
+            }
+        }
+        return true;
+    }
 
     /** The cubes one walk found. */
     final class Walk {

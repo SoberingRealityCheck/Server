@@ -464,12 +464,24 @@ public final class CubeRenderer {
         // From inside a block, as a spectator can be, everything shows.
         if (!Minecraft.getInstance().smartCull || world.getBlockState(BlockPos.containing(position)).isSolidRender()) seen.everything();
         else seen.fromCamera(position, this::bounds);
+        enclosed = ENCLOSED && Minecraft.getInstance().smartCull && light(BlockPos.containing(position), LightLayer.SKY) <= 0
+                && !world.getBlockState(BlockPos.containing(position)).isSolidRender() && sight.enclosed(position, frustum, compiled);
         for (Mesh mesh : meshes.values()) see(mesh, frustum, position);
         for (Mesh mesh : retiring.values()) see(mesh, frustum, position);
         visible.sort(Comparator.comparingDouble(mesh -> mesh.distance));
         for (Mesh mesh : visible) MovingTextures.show(mesh.moving);
         MovingTextures.show(MovingTextures.of(FAR_WATER)); // far terrain draws it whether or not a cube does
     }
+
+    /**
+     * Far terrain is left out where none of it can show, in caves and stations ({@code -Dchunks3.far.enclosed=false} draws it):
+     * it costs the graphics chip as much there as in the open.
+     */
+    private static final boolean ENCLOSED = !"false".equals(System.getProperty("chunks3.far.enclosed"));
+    private boolean enclosed;
+
+    /** Whether the walls around the camera hide all far terrain in this pass. */
+    boolean enclosed() { return enclosed; }
 
     private static final List<BlockState> FAR_WATER = List.of(Blocks.WATER.defaultBlockState());
 

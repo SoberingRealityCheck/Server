@@ -102,6 +102,7 @@ public final class PlayCamera implements ClientModInitializer {
             going = null;
         }
         ticks++;
+        if (ticks == 40 && step > 0) dig(server, places[step - 1].split(","));
         int waiting = cubes.renderer().pendingCount();
         String far = "far " + cubes.far().drawnCount() + " of " + cubes.far().columnCount(), now = waiting + " cubes to mesh, " + far;
         // A place whose map is still being downloaded stands still for seconds before its far land comes.
@@ -152,6 +153,15 @@ public final class PlayCamera implements ClientModInitializer {
         int y = Land.await(EarthSpawn.cubes(level).generator(), () -> EarthSpawn.cubes(level).generator().surfaceY(x, z)) + Integer.parseInt(place[3]);
         command(server, "gamemode spectator @a");
         command(server, "tp @a " + x + " " + y + " " + z + " " + place[4] + " " + place[5]);
+    }
+
+    /** A seventh word in a place digs a lit room around the camera: "room" a closed one, "pit" with a shaft up to the sky ahead. */
+    private static void dig(IntegratedServer server, String[] place) {
+        if (place.length < 7) return;
+        String at = "execute positioned as @p at @p run fill ";
+        command(server, at + "~-9 ~-3 ~-9 ~9 ~4 ~9 minecraft:air");
+        if (place[6].equals("pit")) command(server, at + "~-2 ~4 ~5 ~2 ~" + (4 - Integer.parseInt(place[3])) + " ~9 minecraft:air");
+        command(server, at + "~-9 ~-4 ~-9 ~9 ~-4 ~9 minecraft:sea_lantern");
     }
 
     private void end(Minecraft game, boolean passed) {

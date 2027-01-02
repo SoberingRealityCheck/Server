@@ -1590,6 +1590,8 @@ public final class FarRenderer {
             }
         }
         if (shown == 0) return;
+        boolean enclosed = world.renderer().enclosed();
+        if (enclosed && !CHECK_ENCLOSED) return;
         // The game's GPU device sets its GL state for each draw: the far terrain sets what it needs itself.
         GlStateManager._disableBlend(0);
         GlStateManager._enableDepthTest();
@@ -1620,6 +1622,7 @@ public final class FarRenderer {
                 ranges = gpu.ranges;
             }
         }
+        if (enclosed) GL15C.glBeginQuery(GL15C.GL_SAMPLES_PASSED, enclosedQuery == 0 ? enclosedQuery = GL15C.glGenQueries() : enclosedQuery);
         if (gpu.begin(modelView, projection, position, shade, false)) {
             long timer = FarGpuTimers.begin("far opaque");
             boolean again = REUSE_DRAWS && farDraws.holds(viewSerial, setting);
@@ -1629,9 +1632,17 @@ public final class FarRenderer {
             drawCount.submitted(ranges + gpu.ranges);
             if (CHECK_HORIZON) checkHidden(gpu, modelView, projection, position, shade);
         }
+        if (enclosed) {
+            GL15C.glEndQuery(GL15C.GL_SAMPLES_PASSED);
+            Cubic.LOGGER.info("enclosed: {} pixels of far terrain would show", GL15C.glGetQueryObjecti(enclosedQuery, GL15C.GL_QUERY_RESULT));
+        }
         if (patch != null) FarLod.endDraw();
         Gl.invalidate();
     }
+
+    /** For tests (-Dchunks3.far.checkEnclosed=true): far terrain is drawn all the same where it should not show, and its pixels are logged. */
+    private static final boolean CHECK_ENCLOSED = Boolean.getBoolean("chunks3.far.checkEnclosed");
+    private int enclosedQuery;
 
     /** How far out from the camera, in blocks, the game's blocks reach before far terrain takes over. */
     private static float nearReach() {
@@ -2676,6 +2687,7 @@ public final class FarRenderer {
     public void drawWater(Camera camera, Matrix4f modelView, Matrix4f projection) {
         if (closed || waterPass == LevelPasses.current() || camera.getFluidInCamera() != net.minecraft.world.level.material.FogType.NONE) return;
         waterPass = LevelPasses.current();
+        if (world.renderer().enclosed() && !CHECK_ENCLOSED) return;
         boolean any = FAST_WATER && !waterVisible.isEmpty();
         if (!FAST_WATER)
             for (int i = 0; i < shown && !any; i++) {
