@@ -16,10 +16,10 @@ import net.minecraft.world.level.storage.LevelResource;
  * another name may differ; see {@link io.github.pirut.chunks3.gen.Explored}. Taking two alike for different costs a little
  * time and changes nothing, so anything in doubt counts. {@code -Dchunks3.edition=NAME} sets it, for tests.
  */
-final class Edition {
+public final class Edition {
     private Edition() {}
 
-    static String of(MinecraftServer server, CubeGenerator generator) {
+    public static String of(MinecraftServer server, CubeGenerator generator) {
         String set = System.getProperty("chunks3.edition");
         if (set != null) return set;
         List<String> parts = new ArrayList<>(Loader.INSTANCE.mods());

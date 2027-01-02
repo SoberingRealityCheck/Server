@@ -16,6 +16,7 @@ import java.util.zip.GZIPInputStream;
  * position.
  */
 public final class NetherLand {
+    /** Saved by its place here ({@link #noted}): add new ones at the end. */
     public enum Kind { PLAIN, STAR, SPORE, ROOTS, FOLD, SLAG, SAND }
 
     private static final Kind[] KINDS = Kind.values();
@@ -74,10 +75,27 @@ public final class NetherLand {
         Won[] known = recent.get();
         int slot = (z & 15) << 4 | x & 15;
         Won w = known[slot];
-        return w != null && w.x == x && w.z == z ? w : (known[slot] = weigh(x, z));
+        return w != null && w.x == x && w.z == z ? w : (known[slot] = settle(x, z));
     }
 
-    private Won weigh(int x, int z) {
+    /**
+     * Land that an earlier version made stays of its kind. Beside it, where that would be of another kind now, only what was there
+     * goes on, or a new patch would be cut straight.
+     */
+    private Won settle(int x, int z) {
+        NetherMap.Overworld world = NetherMap.overworld();
+        int old = world == null ? -1 : world.oldLand(x, z);
+        if (old >= 0) {
+            Won now = weigh(x, z, 0, NONE, NONE);
+            return note(now) == old ? now : new Won(x, z, KINDS[Math.min(old >> 10, KINDS.length - 1)], (old & 1023) / WORTH);
+        }
+        double[] share = new double[KINDS.length], deep = new double[KINDS.length];
+        double near = world == null ? 0 : world.nearOld(x, z, JOIN, share, deep);
+        return near > 0 ? weigh(x, z, near, share, deep) : weigh(x, z, 0, NONE, NONE);
+    }
+    private static final double[] NONE = new double[KINDS.length];
+
+    private Won weigh(int x, int z, double near, double[] share, double[] deep) {
         // a slow swirl, two lesser ones and a ragged edge
         double wx = x + 645 * (noise(x / 915.0, z / 915.0, 1) - 0.5) + 240 * (noise(x / 240.0, z / 240.0, 2) - 0.5) + 50 * (noise(x / 62.0, z / 62.0, 7) - 0.5) + 13 * (noise(x / 13.0, z / 13.0, 3) - 0.5);
         double wz = z + 645 * (noise(x / 915.0, z / 915.0, 4) - 0.5) + 240 * (noise(x / 240.0, z / 240.0, 5) - 0.5) + 50 * (noise(x / 62.0, z / 62.0, 8) - 0.5) + 13 * (noise(x / 13.0, z / 13.0, 6) - 0.5);
@@ -86,14 +104,19 @@ public final class NetherLand {
         double first = -9, second = -9;
         for (int k = 0; k < KINDS.length; k++) {
             boolean wet = k == Kind.STAR.ordinal() || k == Kind.SPORE.ordinal();
-            if (wet && sea <= 8) continue;
+            double stays = near * share[k];
+            if (wet && sea <= 8 && stays < 0.3) continue;
             double s = noise(wx / SIZE, wz / SIZE, 10 + k) + 0.35 * (noise(wx / 330.0, wz / 330.0, 20 + k) - 0.5) + RATE[k] + LEAN * favour(wx, wz, k);
-            if (wet) s -= 0.5 * Math.max(0, 1 - sea / 64);
+            if (wet) s -= 0.5 * Math.max(0, 1 - sea / 64) * (1 - stays);
+            s += near * (share[k] - 0.5);
             if (s > first) { second = first; first = s; best = k; }
             else if (s > second) second = s;
         }
         double lead = first - second;
-        if (best == Kind.STAR.ordinal() || best == Kind.SPORE.ordinal()) lead = Math.min(lead, (sea - 8) / WORTH * 1.8);
+        if (near > 0 && share[best] > 0) {
+            double stays = near * Math.min(1, 2 * share[best]);
+            lead = Math.min(lead, 0.25) * (1 - stays) + deep[best] / WORTH * stays;
+        } else if (best == Kind.STAR.ordinal() || best == Kind.SPORE.ordinal()) lead = Math.min(lead, (sea - 8) / WORTH * 1.8);
         return new Won(x, z, KINDS[best], lead);
     }
 
@@ -116,6 +139,19 @@ public final class NetherLand {
         double fx = u - i, fz = v - j;
         return CELL * (((cell(i, j) >> 3) * (1 - fx) + (cell(i + 1, j) >> 3) * fx) * (1 - fz) + ((cell(i, j + 1) >> 3) * (1 - fx) + (cell(i + 1, j + 1) >> 3) * fx) * fz);
     }
+
+    /** Blocks beside old land within which its kinds have the better of new ones. */
+    private static final int JOIN = 128;
+
+    /** What is noted of a column: its kind, and how far inside its patch it is, in the low ten bits. */
+    public int noted(int x, int z) {
+        return note(won(x, z));
+    }
+
+    /** {@link #noted} as it would be had nobody been anywhere yet. */
+    public int made(int x, int z) { return note(weigh(x, z, 0, NONE, NONE)); }
+
+    private static int note(Won w) { return w.kind.ordinal() << 10 | (int) Math.clamp(Math.round(w.lead * WORTH), 0, 1023); }
 
     public Kind at(int x, int z) { return won(x, z).kind; }
 

@@ -40,6 +40,12 @@ public final class HangingRoof {
         return t * t * (3 - 2 * t);
     }
 
+    /** The roof over a column as it would be had nobody been there yet. */
+    public static int made(int x, int z) {
+        HangingCities.City city = HangingCities.get().at(x, z);
+        return city != null ? plate(city) + 1 : land(x, z, NetherMap.get().ground(x, z)).roof;
+    }
+
     static void clear() { recent.remove(); generation++; }
     private static volatile int generation;
     private static final ThreadLocal<Integer> seen = ThreadLocal.withInitial(() -> 0);
@@ -57,12 +63,16 @@ public final class HangingRoof {
         HangingCities.City city = HangingCities.get().at(x, z);
         if (city != null) return new Spot(x, z, plate(city) + 1, 0, false);
         Spot s = land(x, z, ground);
-        return s;
+        NetherMap.Overworld world = NetherMap.overworld();
+        int roof = world == null ? s.roof : Math.clamp(world.roof(x, z, s.roof), 64, TOP - 3);
+        return roof == s.roof ? s : new Spot(x, z, roof, s.share, s.sea);
     }
 
     /** The underside of the streets of a hanging city: level, a little lower than the land it is built on. */
     static int plate(HangingCities.City c) {
         return PLATES.computeIfAbsent(c, k -> {
+            int known = oldPlate(k);
+            if (known >= 0) return known;
             double sum = 0;
             int n = 0, reach = (int) (k.radius() * 0.8);
             for (int dz = -reach; dz <= reach; dz += Math.max(1, reach / 3))
@@ -72,6 +82,17 @@ public final class HangingRoof {
                 }
             return (int) Math.min(COAST, sum / n) - 3;
         });
+    }
+
+    /** The plate of a city that an earlier version made part of, which the rest of it must meet, or -1. */
+    private static int oldPlate(HangingCities.City c) {
+        NetherMap.Overworld world = NetherMap.overworld();
+        if (world == null) return -1;
+        for (int z = c.z() - c.radius(); z <= c.z() + c.radius(); z += 8) for (int x = c.x() - c.radius(); x <= c.x() + c.radius(); x += 8) {
+            int roof = HangingCities.get().at(x, z) == c ? world.oldRoof(x, z) : -1;
+            if (roof >= 0) return roof - 1;
+        }
+        return -1;
     }
     private static final java.util.Map<HangingCities.City, Integer> PLATES = new java.util.concurrent.ConcurrentHashMap<>();
     static void forgetCities() { PLATES.clear(); }

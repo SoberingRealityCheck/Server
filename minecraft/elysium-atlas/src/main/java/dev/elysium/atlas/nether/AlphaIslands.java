@@ -46,6 +46,8 @@ public final class AlphaIslands {
     }
 
     private static AlphaTerrain find(int i, int j) {
+        long[] old = NetherMap.settled("islands", i, j);
+        if (old != null) return new AlphaTerrain((int) old[0], (int) old[1], (int) old[3], old[4]);
         long h = StarCaverns.mix(i * 0x9E3779B97F4A7C15L ^ j * 0xC2B2AE3D27D4EB4FL ^ 0xA1FCL);
         if ((h & 0xffff) / 65536.0 >= CHANCE) return null;
         NetherMap map = NetherMap.get();
@@ -55,11 +57,13 @@ public final class AlphaIslands {
             int x = i * CELL + (int) (CELL * ((h & 0xffff) / 65536.0));
             int z = j * CELL + (int) (CELL * ((h >>> 16 & 0xffff) / 65536.0));
             double middle = map.ground(x, z);
-            if (middle >= 0 && middle < 0.5 && atSea(map, x, z, radius)) {
+            if (middle >= 0 && middle < 0.5 && !NetherMap.old(x, z, REACH) && atSea(map, x, z, radius)) {
                 org.slf4j.LoggerFactory.getLogger("elysium_atlas").debug("Alpha islands at {} {} radius {}", x, z, radius);
+                NetherMap.lay("islands", i, j, x, z, REACH, radius, StarCaverns.mix(h));
                 return new AlphaTerrain(x, z, radius, StarCaverns.mix(h));
             }
         }
+        NetherMap.lay("islands", i, j);
         return null;
     }
 

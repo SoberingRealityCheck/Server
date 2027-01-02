@@ -36,7 +36,45 @@ public final class NetherMap {
          * as experiments/earth/bake/bake_nether_relief.py writes it, or -1 without one. Called from many threads.
          */
         default int relief(int cellX, int cellZ) { return -1; }
+        /**
+         * Terrain of a Nether chunk is about to be filled. An overworld that outlives changes to this mod and its map notes what
+         * it is made from, and then answers the two below with what stands in such land, bent to meet it nearby.
+         */
+        default void filling(int chunkX, int chunkZ) {}
+        /** What to add to the height of the floor at a column. */
+        default int floorShift(int x, int z) { return 0; }
+        /** The first block of the roof at a column, where {@link HangingRoof#made} says {@code made}. */
+        default int roof(int x, int z, int made) { return made; }
+        /** The roof at a column of land that an earlier version made, or -1. */
+        default int oldRoof(int x, int z) { return -1; }
+        /** {@link NetherLand#noted} at a column of land that an earlier version made, or -1. */
+        default int oldLand(int x, int z) { return -1; }
+        /**
+         * For a column beside such land that {@link NetherLand#made} would now make of another kind: how near that is, 1 at its edge to 0
+         * from {@code far} blocks off, and 0 where nothing changed. {@code share} gets how much of the
+         * edge about there was of each kind, by ordinal, which sums to 1, and {@code inside} how far inside its patch each was.
+         */
+        default double nearOld(int x, int z, int far, double[] share, double[] inside) { return 0; }
+        /** Whether an earlier version made any chunk within so many blocks of a place. */
+        default boolean old(int x, int z, int reach) { return false; }
+        /** The great thing of a kind in a cell of its grid as it was last laid out, in the numbers that were noted, or null. */
+        default long[] laid(String kind, int i, int j) { return null; }
+        /** Notes what a cell of a kind's grid holds; no numbers for nothing. */
+        default void lay(String kind, int i, int j, long[] numbers) {}
     }
+
+    /**
+     * Roots, folds and the like are bigger than what one visit makes of them. One that reaches into land of an earlier version
+     * stays as it was, whatever the map says now, and a new one keeps out of such land, or its edge would cut it straight.
+     * The numbers start with x, z and the reach in blocks.
+     */
+    static long[] settled(String kind, int i, int j) {
+        Overworld w = overworld;
+        long[] known = w == null ? null : w.laid(kind, i, j);
+        return known != null && known.length > 0 && old((int) known[0], (int) known[1], (int) known[2]) ? known : null;
+    }
+    static boolean old(int x, int z, int reach) { Overworld w = overworld; return w != null && w.old(x, z, reach); }
+    static void lay(String kind, int i, int j, long... numbers) { Overworld w = overworld; if (w != null) w.lay(kind, i, j, numbers); }
 
     private static volatile NetherMap instance;
     private static volatile Overworld overworld;
@@ -46,6 +84,12 @@ public final class NetherMap {
 
     /** The overworld in use where that is not the atlas, else null. */
     static Overworld overworld() { return overworld; }
+
+    /** A chunk of a dimension with these settings is about to be filled (NoiseBasedChunkGeneratorMixin). */
+    public static void filling(net.minecraft.world.level.levelgen.NoiseGeneratorSettings settings, int chunkX, int chunkZ) {
+        Overworld w = overworld;
+        if (w != null && settings.defaultBlock().is(net.minecraft.world.level.block.Blocks.NETHERRACK)) w.filling(chunkX, chunkZ);
+    }
 
     /** Before levels load: the overworld to mirror, or null for the atlas. Forgets what the last world's map gave. */
     public static void use(Overworld world) {
@@ -122,6 +166,11 @@ public final class NetherMap {
 
     /** Top of the ground (exclusive) at a Nether block; below LAVA_Y it is the bed of the lava. */
     public double floor(int x, int z, double ground) {
+        return made(x, z, ground) + (world == null ? 0 : world.floorShift(x, z));
+    }
+
+    /** {@link #floor} as it would be had nobody been anywhere yet. */
+    public double made(int x, int z, double ground) {
         double h = LAVA_Y - 0.5 + (ground - 0.5) * 16.0;              // shore: 24.5 offshore .. 39.5 inland
         double inland = Math.max(0, ground - 0.8) * 5.0;               // 0 at the shore, 1 well inland
         return h + inland * (6.0 * noise(x / 48.0, z / 48.0) + 2.0 * noise(x / 13.0 + 71, z / 13.0 + 19) - 2.0);

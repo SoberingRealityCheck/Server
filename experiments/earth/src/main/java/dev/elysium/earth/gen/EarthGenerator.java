@@ -17,6 +17,7 @@ import dev.elysium.earth.town.Decay;
 import dev.elysium.earth.town.Flora;
 import dev.elysium.earth.town.Towns;
 import dev.elysium.teton.TectonicDetail;
+import io.github.pirut.chunks3.Edition;
 import io.github.pirut.chunks3.gen.FarColumn;
 import io.github.pirut.chunks3.gen.CubeGenerator;
 import io.github.pirut.chunks3.gen.SurfaceGenerator;
@@ -42,6 +43,9 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.tags.BlockTags;
@@ -98,6 +102,9 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         EarthGenerator made = new EarthGenerator(level.getSeed(), level.registryAccess().lookupOrThrow(Registries.BIOME), tiles,
                 level.holderLookup(Registries.BLOCK), SeaLevel.of(folder));
         Ground.LEVELS.put(level, made);
+        Path nether = DimensionType.getStorageFolder(Level.NETHER, level.getServer().getWorldPath(LevelResource.ROOT)).resolve("explored");
+        try { made.nether.remember(nether, Edition.of(level.getServer(), made)); }
+        catch (IOException failure) { throw new IllegalStateException("cannot read " + nether, failure); }
         NetherMap.use(made.nether);
         CubicPortals.remember(PortalMemory::origin);
         Sites.use(made.sites);

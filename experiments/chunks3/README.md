@@ -65,7 +65,14 @@ the save with the live build and with the new one, `sites.py` if a list of build
 planted is left alone, and `--undo` turns the trees back on any later save. `sites.py` lists where players have built. `remake.py`
 forgets visited land outside a list of columns, so that all of it is made again; that loses its animals and dropped items.
 
+The Nether is not cubic: the game saves its chunks whole and never makes them again. Only the joins need care, so `EarthNether` (`../earth`)
+notes the floor, the roof and the kind of land of each chunk as it is filled (`explored/` in the Nether's folder, one `Explored` for each height), bends new
+land to meet them, lets the kinds of land at the edge run on for some way, and lists the great roots, folded grounds, slag fields and alpha islands it laid out (`laid.txt`). One that reaches into
+old land stays as listed; new ones keep out of it. Chunks made before these notes existed meet changed land in a step. Not covered: the plainer
+biomes of the Nether, which change in a line, and frozen lines and hanging cities that move. Check with two starts of the `nether`
+job (`Joins.java`) and `experiments/earth/tools/nether_joins.py`.
+
 Not to be changed in a world meant to last: its seed, the map projection and Y scale, the sea level (`sea_level.txt`), and
-the names of blocks and biomes, as saved cubes lose what they can't find. Not covered: the Nether, a river that moves
+the names of blocks and biomes, as saved cubes lose what they can't find. Not covered: a river that moves
 sideways (it ends in a bank), towns, sunken courts, gates and workshops whose place or height changes near visited land,
 colours and plants (they change in a line), and land visited before the notes existed.

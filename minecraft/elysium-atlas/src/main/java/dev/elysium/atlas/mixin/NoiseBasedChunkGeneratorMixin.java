@@ -4,6 +4,7 @@ import com.google.common.base.Suppliers;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import dev.elysium.atlas.Atlas;
 import dev.elysium.atlas.AtlasFluidPicker;
+import dev.elysium.atlas.nether.NetherMap;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.Level;
@@ -55,6 +56,7 @@ abstract class NoiseBasedChunkGeneratorMixin {
     private void elysium_atlas$note(Blender blender, RandomState random, StructureManager structures, ChunkAccess chunk,
                                     CallbackInfoReturnable<CompletableFuture<ChunkAccess>> cir) {
         AtlasFluidPicker.note(settings.value(), chunk.getPos().getMinBlockX() >> 4, chunk.getPos().getMinBlockZ() >> 4);
+        NetherMap.filling(settings.value(), chunk.getPos().getMinBlockX() >> 4, chunk.getPos().getMinBlockZ() >> 4);
     }
 
     @ModifyExpressionValue(method = {"createNoiseChunk", "getInterpolatedNoiseValue", "iterateNoiseColumn"},
