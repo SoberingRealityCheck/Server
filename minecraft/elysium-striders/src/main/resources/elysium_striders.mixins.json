@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "package": "dev.elysium.striders.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "EntityTypeAccess",
+    "StriderMixin",
+    "StriderPathNavigationMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "client": [
+    "client.ClimbPoseMixin"
+  ]
+}

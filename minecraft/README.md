@@ -450,6 +450,12 @@ Spear jabs worth using, halberds that sweep all round, pole vaulting, and melee 
 
 - Rules, numbers and the build: `elysium-combat/README.md`. Writes `overrides/mods/elysium_combat.jar`.
 
+### elysium-striders/
+
+Striders as tall, calm beasts of burden that wade the lava, cooled with a charm of silver and lapis. Client + server.
+
+- Rules, model, sounds and the build: `elysium-striders/README.md`. Writes `overrides/mods/elysium_striders.jar`.
+
 ### elysium-armor/
 
 Our own shapes for Matcha's armor sets, with cloth that takes dye like leather. Client + server.

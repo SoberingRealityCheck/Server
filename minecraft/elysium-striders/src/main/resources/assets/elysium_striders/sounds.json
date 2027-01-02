@@ -1,0 +1,96 @@
+{
+  "hum": {
+    "subtitle": "subtitles.elysium_striders.hum",
+    "sounds": [
+      "elysium_striders:hum0",
+      "elysium_striders:hum1",
+      "elysium_striders:hum2",
+      "elysium_striders:hum3",
+      "elysium_striders:hum4"
+    ]
+  },
+  "seethe": {
+    "subtitle": "subtitles.elysium_striders.seethe",
+    "sounds": [
+      "elysium_striders:seethe0",
+      "elysium_striders:seethe1",
+      "elysium_striders:seethe2",
+      "elysium_striders:seethe3"
+    ]
+  },
+  "hurt": {
+    "subtitle": "subtitles.elysium_striders.hurt",
+    "sounds": [
+      "elysium_striders:hurt0",
+      "elysium_striders:hurt1",
+      "elysium_striders:hurt2"
+    ]
+  },
+  "death": {
+    "subtitle": "subtitles.elysium_striders.death",
+    "sounds": [
+      "elysium_striders:death0"
+    ]
+  },
+  "quench": {
+    "subtitle": "subtitles.elysium_striders.quench",
+    "sounds": [
+      "elysium_striders:quench0"
+    ]
+  },
+  "hiss": {
+    "subtitle": "subtitles.elysium_striders.hiss",
+    "sounds": [
+      "elysium_striders:hiss0",
+      "elysium_striders:hiss1",
+      "elysium_striders:hiss2"
+    ]
+  },
+  "plunge": {
+    "subtitle": "subtitles.elysium_striders.plunge",
+    "sounds": [
+      "elysium_striders:plunge0",
+      "elysium_striders:plunge1",
+      "elysium_striders:plunge2",
+      "elysium_striders:plunge3",
+      "elysium_striders:plunge4"
+    ]
+  },
+  "draw": {
+    "subtitle": "subtitles.elysium_striders.draw",
+    "sounds": [
+      "elysium_striders:draw0",
+      "elysium_striders:draw1",
+      "elysium_striders:draw2",
+      "elysium_striders:draw3"
+    ]
+  },
+  "tread": {
+    "subtitle": "subtitles.elysium_striders.tread",
+    "sounds": [
+      "elysium_striders:tread0",
+      "elysium_striders:tread1",
+      "elysium_striders:tread2",
+      "elysium_striders:tread3"
+    ]
+  },
+  "climb": {
+    "subtitle": "subtitles.elysium_striders.climb",
+    "sounds": [
+      {
+        "name": "minecraft:block.chain.step",
+        "type": "event",
+        "volume": 1.0
+      }
+    ]
+  },
+  "dress": {
+    "subtitle": "subtitles.elysium_striders.dress",
+    "sounds": [
+      {
+        "name": "minecraft:block.chain.place",
+        "type": "event"
+      }
+    ]
+  }
+}
