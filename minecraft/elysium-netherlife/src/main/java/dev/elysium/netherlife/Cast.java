@@ -24,7 +24,7 @@ import java.util.Map;
  * again some minutes later, so one hollow swarms while the next is still.
  */
 final class Cast {
-    private enum Where { FLOOR, AIR, CEILING }
+    private enum Where { FLOOR, AIR, CEILING, LAVA }
 
     /** plenty: how many may be about a player where a cell is at its fullest; they come in groups of few to many. */
     private record Role(EntityType<? extends Mob> type, Where where, int plenty, int few, int many, double share) {}
@@ -43,8 +43,25 @@ final class Cast {
                 new Role(Netherlife.TOAD, Where.FLOOR, 5, 1, 3, 0.6),
                 new Role(Netherlife.DROPBEAR, Where.CEILING, 3, 1, 1, 0.6),
                 new Role(Netherlife.MOSQUITO, Where.AIR, 6, 2, 4, 0.45)));
+        r.put("minecraft:soul_sand_valley", List.of(one("vulture", Where.AIR, 4, 1, 2, 0.7), one("vessel", Where.FLOOR, 3, 1, 1, 0.6)));
+        r.put("elysium_atlas:slag_terraces", List.of(one("voline", Where.FLOOR, 9, 2, 5, 0.6), one("pyrno", Where.FLOOR, 4, 1, 3, 0.5), one("dwarf", Where.FLOOR, 3, 1, 2, 0.5), one("giant", Where.FLOOR, 1, 1, 1, 0.35)));
+        r.put("minecraft:crimson_forest", List.of(one("cerobeetle", Where.FLOOR, 4, 1, 2, 0.6), one("whisperer", Where.FLOOR, 3, 1, 1, 0.55), one("shroomloin", Where.FLOOR, 4, 1, 3, 0.4)));
+        r.put("minecraft:warped_forest", List.of(one("warpbeetle", Where.FLOOR, 7, 2, 4, 0.7), one("whisperer", Where.FLOOR, 2, 1, 1, 0.45), one("warphopper", Where.FLOOR, 4, 1, 3, 0.45)));
+        r.put("biomesoplenty:crystalline_chasm", List.of(one("glowsquito", Where.AIR, 7, 2, 4, 0.6), one("blindsight", Where.FLOOR, 4, 1, 2, 0.6)));
+        r.put("elysium_atlas:ice_line", List.of(one("froststalker", Where.FLOOR, 6, 3, 5, 0.45)));
+        r.put("elysium_atlas:hanging_city", List.of(one("banshee", Where.AIR, 3, 1, 1, 0.55), one("carcass", Where.FLOOR, 7, 2, 4, 0.65), one("embody", Where.FLOOR, 5, 1, 3, 0.5)));
+        r.put("elysium_atlas:folded_ground", List.of(one("stampede", Where.FLOOR, 8, 3, 6, 0.5), one("roller", Where.FLOOR, 4, 1, 2, 0.55)));
+        r.put("elysium_atlas:spore_field", List.of(one("shroomloin", Where.FLOOR, 10, 2, 5, 0.7), one("warphopper", Where.FLOOR, 7, 2, 4, 0.65)));
+        r.put("elysium_atlas:star_cavern", List.of(one("spectre", Where.AIR, 3, 1, 2, 0.6)));
+        // the lava itself has its own, wherever the land about it isn't one of the quiet ones
+        Role serpent = one("serpent", Where.LAVA, 1, 1, 1, 0.4);
+        for (String biome : List.of("elysium_atlas:great_roots", "elysium_atlas:slag_terraces", "elysium_atlas:hanging_city", "elysium_atlas:ice_line", "minecraft:soul_sand_valley", "minecraft:crimson_forest", "minecraft:warped_forest", "minecraft:nether_wastes", "minecraft:basalt_deltas",
+                "biomesoplenty:crystalline_chasm", "biomesoplenty:withered_abyss", "biomesoplenty:undergrowth", "biomesoplenty:visceral_heap", "biomesoplenty:erupting_inferno"))
+            r.merge(biome, List.of(serpent), (a, b) -> java.util.stream.Stream.concat(a.stream(), b.stream()).toList());
         return roles = r;
     }
+
+    private static Role one(String name, Where where, int plenty, int few, int many, double share) { return new Role(Netherlife.KINDS.get(name), where, plenty, few, many, share); }
 
     static void tick(ServerLevel level) {
         if (level.dimension() != Level.NETHER || level.getGameTime() % EVERY != 0 || !level.getGameRules().get(GameRules.SPAWN_MOBS)) return;
@@ -86,12 +103,13 @@ final class Cast {
             if (i == 0 && level.getBiome(p).unwrapKey().map(k -> roles().get(k.identifier().toString())).filter(l -> l.contains(role)).isEmpty()) continue;
             Mob mob = role.type.create(level, EntitySpawnReason.NATURAL);
             if (mob == null) return;
+            mob.snapTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, 0, 0);      // some are of the biome they stand in
             mob.finalizeSpawn(level, level.getCurrentDifficultyAt(p), EntitySpawnReason.NATURAL, null);
             double y = role.where == Where.CEILING ? p.getY() + 1 - mob.getBbHeight() - 0.01 : p.getY();
             mob.snapTo(p.getX() + 0.5, y, p.getZ() + 0.5, r.nextFloat() * 360, 0);
             // the roof is rough: under the knobs about it, if need be
             for (int down = 0; down < 6 && role.where == Where.CEILING && !level.noCollision(mob); down++) mob.setPos(mob.getX(), mob.getY() - 0.5, mob.getZ());
-            if (!level.noCollision(mob)) continue;
+            if (role.where != Where.LAVA && !level.noCollision(mob)) continue;
             if (mob instanceof DropBear bear) bear.hang();
             level.addFreshEntity(mob);
             i++;
@@ -106,6 +124,17 @@ final class Cast {
             case AIR -> {
                 BlockPos at = p.above(r.nextInt(22) - 5);
                 return open(level, at) && open(level, at.above()) && level.getFluidState(at.below(2)).isEmpty() ? at : null;
+            }
+            case LAVA -> {
+                // wide and deep enough for something that size
+                Double top = Serpent.surface(level, p.getX(), p.getY(), p.getZ());
+                if (top == null) return null;
+                for (int i = 0; i < 8; i++) {
+                    Double near = Serpent.surface(level, p.getX() + 12 * Math.cos(i * 0.785), top, p.getZ() + 12 * Math.sin(i * 0.785));
+                    if (near == null || Math.abs(near - top) > 0.1) return null;
+                }
+                BlockPos at = BlockPos.containing(p.getX(), top - 2.5, p.getZ());
+                return level.getFluidState(at).isEmpty() ? null : at;
             }
             case FLOOR -> {
                 for (int dy = 14; dy > -60 && p.getY() + dy > level.getMinY(); dy--) {

@@ -21,7 +21,14 @@ import java.util.Map;
 /** A model from geo/(name).json and a {@link Poses} that moves it. The verbs are those the models were animated with. */
 final class Rig extends EntityModel<Rig.State> {
     /** a, b, c: how far into its poses a creature is; what each means is the pose's own business. */
-    static final class State extends LivingEntityRenderState { float a, b, c, d; }
+    static final class State extends LivingEntityRenderState {
+        float a, b, c, d;
+        /** Which of its skins it wears. */
+        int kind;
+        boolean ground, ridden;
+        /** A serpent's back, joint by joint, as seen from its head. */
+        net.minecraft.world.phys.Vec3[] spine;
+    }
 
     interface Pose { void set(Rig rig, State s); }
 
@@ -39,6 +46,9 @@ final class Rig extends EntityModel<Rig.State> {
     @Override public void setupAnim(State s) { super.setupAnim(s); pose.set(this, s); }
 
     ModelPart part(String name) { return parts.get(name); }
+
+    /** Turns the head the way it looks; share: how much of it, and sign where the model hangs the other way. */
+    Rig look(String name, State s, float share) { ModelPart p = part(name); p.yRot += s.yRot * share * Mth.DEG_TO_RAD; p.xRot += s.xRot * share * Mth.DEG_TO_RAD; return this; }
 
     Rig turn(String name, float k, double x, double y, double z) {
         ModelPart p = part(name);

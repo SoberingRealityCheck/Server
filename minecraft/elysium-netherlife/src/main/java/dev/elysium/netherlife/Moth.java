@@ -42,7 +42,7 @@ public class Moth extends AmbientCreature {
 
     static AttributeSupplier.Builder stats() { return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 4).add(Attributes.FOLLOW_RANGE, 16); }
 
-    private static boolean lit(ItemStack s) { return s.getItem() instanceof BlockItem b && b.getBlock().defaultBlockState().getLightEmission() >= BRIGHT; }
+    static boolean lit(ItemStack s) { return s.getItem() instanceof BlockItem b && b.getBlock().defaultBlockState().getLightEmission() >= BRIGHT; }
 
     private boolean glows(BlockPos p) {
         var s = level().getBlockState(p);

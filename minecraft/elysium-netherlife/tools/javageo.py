@@ -108,3 +108,28 @@ def vanilla(src):
 
 
 def shape(src): return citadel(src) if "AdvancedModelBox" in src else vanilla(src)
+
+
+def bedrock(geo):
+    """The same form from a Bedrock geometry file (GeckoLib mods), whose y points up and whose places are all counted from the feet."""
+    g = geo["minecraft:geometry"][0]
+    d, parts, top = g["description"], {}, []
+    for b in g["bones"]:
+        up, at = parts.get(b.get("parent")), b.get("pivot", [0, 0, 0])
+        was = up["pivot"] if up else [0, 24, 0]
+        p = parts[b["name"]] = part(b["name"])
+        p["pivot"] = at
+        p["at"] = [round(at[0] - was[0], 4), round(was[1] - at[1], 4), round(at[2] - was[2], 4)]
+        p["turn"] = [round(v * PI / 180, 5) for v in b.get("rotation", [0, 0, 0])]
+        for i, c in enumerate(b.get("cubes", [])):
+            o, s, into, mid = c["origin"], c["size"], p, at
+            if any(c.get("rotation", [])):
+                mid, into = c["pivot"], part(f"{b['name']}_{i}")
+                into["at"] = [round(mid[0] - at[0], 4), round(at[1] - mid[1], 4), round(mid[2] - at[2], 4)]
+                into["turn"] = [round(v * PI / 180, 5) for v in c["rotation"]]
+                p["parts"].append(into)
+            n = [o[0] - mid[0], mid[1] - o[1] - s[1], o[2] - mid[2], *s]
+            into["boxes"].append(box([int(v) for v in c["uv"]], n, c.get("inflate", 0), c.get("mirror", b.get("mirror", False))))
+        (up["parts"] if up else top).append(p)
+    for p in parts.values(): p.pop("pivot", None)
+    return {"size": [d["texture_width"], d["texture_height"]], "parts": top}
