@@ -1,0 +1,13 @@
+{
+  "bird": ["birdsandflocks:grove_finch", "birdsandflocks:dusk_owl", "birdsandflocks:azure_swift", "birdsandflocks:cloud_dove", "birdsandflocks:sable_raven", "birdsandflocks:verdant_parakeet", "naturalist:bird", "naturalist:vulture", "naturalist:turkey", "minecraft:parrot"],
+  "duck": ["birdsandflocks:river_mallard", "birdsandflocks:marsh_heron", "birdsandflocks:shore_gull", "naturalist:duck", "elysium_moments:crane"],
+  "bat": ["minecraft:bat"],
+  "hoof": ["naturalist:deer", "naturalist:boar", "elysium_north:moose", "elysium_north:caribou", "elysium_north:musk_ox", "elysium_mounts:elk", "elysium_moments:elk", "elysium_moments:pronghorn", "minecraft:goat", "minecraft:horse", "minecraft:donkey", "minecraft:cow"],
+  "fish": ["minecraft:salmon", "naturalist:bass", "naturalist:catfish", "sealife:minnow", "sealife:trout", "sealife:carp", "sealife:perch", "sealife:catfish", "sealife:chub", "sealife:pickerel", "sealife:lamprey", "sealife:northern_pike", "sealife:bass", "sealife:walleye", "sealife:pupfish", "sealife:bowfin"],
+  "snake": ["naturalist:snake"],
+  "lizard": ["naturalist:lizard", "naturalist:alligator"],
+  "frog": ["minecraft:frog"],
+  "butterfly": ["naturalist:butterfly", "wilderwild:butterfly", "crittersandcompanions:dragonfly"],
+  "beetle": ["crittersandcompanions:ladybug", "crittersandcompanions:weevil", "crittersandcompanions:stag_beetle", "crittersandcompanions:roly_poly", "crittersandcompanions:stick_bug", "naturalist:firefly", "wilderwild:firefly", "naturalist:crab", "naturalist:desert_scorpion"],
+  "shell": ["naturalist:snail", "crittersandcompanions:snail", "minecraft:turtle", "naturalist:tortoise"]
+}

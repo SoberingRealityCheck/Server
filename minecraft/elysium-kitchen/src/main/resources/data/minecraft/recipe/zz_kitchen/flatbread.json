@@ -1,0 +1,13 @@
+{
+  "type": "elysium_kitchen:dish",
+  "method": "flatbread",
+  "vessel": "minecraft:bread",
+  "shown": [
+    "#elysium_kitchen:hearty",
+    "#elysium_kitchen:garden"
+  ],
+  "result": {
+    "id": "elysium_kitchen:flatbread",
+    "count": 1
+  }
+}

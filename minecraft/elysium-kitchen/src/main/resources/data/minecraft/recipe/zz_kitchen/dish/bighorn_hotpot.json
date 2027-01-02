@@ -1,0 +1,27 @@
+{
+  "type": "elysium_kitchen:dish",
+  "method": "stew",
+  "vessel": "minecraft:bowl",
+  "shown": [
+    "#elysium_kitchen:word/mutton",
+    "#elysium_kitchen:word/mallow",
+    "#elysium_kitchen:word/sage"
+  ],
+  "signature": "bighorn_hotpot",
+  "result": {
+    "id": "elysium_kitchen:stew",
+    "count": 1,
+    "components": {
+      "minecraft:item_name": {
+        "text": "Bighorn Hotpot"
+      },
+      "minecraft:custom_model_data": {
+        "colors": [
+          11829869,
+          12767880,
+          10664362
+        ]
+      }
+    }
+  }
+}

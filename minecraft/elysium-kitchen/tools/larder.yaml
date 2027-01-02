@@ -1,0 +1,69 @@
+# What goes into a dish, and what the item itself can't say. Anything edible that is missing here still works: its hearts and
+# its flavor are read off the item. tools/data.py turns this into larder.json, the recipe book's tags and recipes, and the art.
+#
+# kind      meat fish egg mushroom starch nut fruit vegetable herb flower sweet other: decides which dishes it can go into
+# word      its name in a dish, and what signatures.yaml calls it. Sweeteners are never named.
+# halves    half hearts, where the item has none of its own (plain vanilla items found in chests)
+# flavor    its effect, where the item has none of its own. On items outside `minecraft` it is also put on the label.
+# raw       what it is before the fire, for the recipe book
+# tint      its color in the picture; taken from its texture if left out
+# A key like matcha:nopales is an item model: Matcha makes its dishes out of other items.
+
+# ---- wild, Canyon Country first
+naturalist:cooked_venison:          {kind: meat, word: Venison, halves: 4, flavor: jump_boost, raw: naturalist:venison}    # mule deer bound off on all fours
+naturalist:cooked_lizard_tail:      {kind: meat, word: Lizard Tail, halves: 2, flavor: regeneration, raw: naturalist:lizard_tail}    # it grows back
+elysium_kitchen:cooked_snake_meat:  {kind: meat, word: Snake, halves: 4, flavor: night_vision, raw: elysium_kitchen:snake_meat, tint: "#c98a5c"}    # pit vipers see warmth in the dark
+naturalist:cooked_duck:             {kind: meat, word: Duck, halves: 4, flavor: slow_falling, raw: naturalist:duck}
+naturalist:cooked_drumstick:        {kind: meat, word: Turkey, halves: 4, raw: naturalist:drumstick}
+minecraft:cooked_mutton:            {kind: meat, word: Mutton, halves: 4, raw: minecraft:mutton}
+elysium_forage:roasted_pinyon_nuts: {kind: nut, word: Pinyon, halves: 2, flavor: haste}
+elysium_forage:juniper_berries:     {kind: fruit, word: Juniper, halves: 0, flavor: strength}
+elysium_forage:wild_grain:          {kind: nut, word: Wild Grain, halves: 1}
+elysium_forage:aromatic_sprig:      {kind: herb, word: Sage, halves: 0, flavor: cleanse}
+elysium_forage:tea_leaves:          {kind: herb, word: Green Leaf, halves: 0, flavor: speed}
+elysium_forage:cooling_pulp:        {kind: vegetable, word: Mallow, halves: 1, flavor: fire_resistance}
+elysium_forage:wild_petals:         {kind: flower, word: Petal, halves: 0, flavor: luck}
+elysium_forage:medicine_root:       {kind: herb, word: Root, halves: 0, flavor: resistance}
+elysium_forage:wild_berries:        {kind: fruit, word: Wild Berry, halves: 1, flavor: night_vision}
+elysium_forage:prickly_pear_jelly:  {kind: fruit, word: Prickly Pear, halves: 4, flavor: health_boost}
+wilderwild:prickly_pear:            {kind: fruit, word: Prickly Pear, halves: 2, flavor: health_boost}
+wilderwild:peeled_prickly_pear:     {kind: fruit, word: Prickly Pear, halves: 2, flavor: health_boost}
+matcha:nopales:                     {kind: vegetable, word: Nopal, halves: 4, tint: "#6f9a2c"}
+
+# ---- found anywhere
+minecraft:cooked_beef:              {kind: meat, word: Beef, halves: 4, raw: minecraft:beef}
+minecraft:cooked_porkchop:          {kind: meat, word: Pork, halves: 4, raw: minecraft:porkchop}
+minecraft:cooked_chicken:           {kind: meat, word: Chicken, halves: 4, raw: minecraft:chicken}
+minecraft:cooked_rabbit:            {kind: meat, word: Game, halves: 4, raw: minecraft:rabbit}    # Matcha's Cooked Flesh: rabbit, horse, armadillo, frog
+minecraft:cooked_cod:               {kind: fish, word: Fish, halves: 4, raw: minecraft:cod}
+minecraft:cooked_salmon:            {kind: fish, word: Fish, halves: 5, raw: minecraft:salmon}
+naturalist:cooked_bass:             {kind: fish, word: Fish, halves: 4, raw: naturalist:bass}
+naturalist:cooked_catfish:          {kind: fish, word: Fish, halves: 4, raw: naturalist:catfish}
+naturalist:cooked_crab_meat:        {kind: fish, word: Crab, halves: 3, raw: naturalist:crab_meat}
+naturalist:cooked_egg:              {kind: egg, word: Egg, halves: 2, raw: minecraft:egg}
+matcha:fried_egg:                   {kind: egg, word: Egg, halves: 2, tint: "#f0d27a"}
+minecraft:rabbit_foot:              {kind: mushroom, word: Mushroom, halves: 2, raw: minecraft:brown_mushroom, tint: "#a4744c"}    # Matcha's Braised Mushroom
+minecraft:baked_potato:             {kind: starch, word: Potato, halves: 5, raw: minecraft:potato}
+minecraft:bread:                    {kind: starch, word: Bread, halves: 4}
+minecraft:wheat_seeds:              {kind: nut, word: Grain, halves: 1, tint: "#d8b25e"}    # Matcha's Wheat Grain
+minecraft:carrot:                   {kind: vegetable, word: Carrot, halves: 1, flavor: night_vision}
+minecraft:beetroot:                 {kind: vegetable, word: Tomato, halves: 1, flavor: strength, tint: "#c8331f"}
+minecraft:dried_kelp:               {kind: vegetable, word: Kelp, halves: 1, flavor: water_breathing}
+minecraft:breeze_rod:               {kind: vegetable, word: Pumpkin, halves: 2, flavor: resistance, tint: "#dd8a2c"}    # Matcha's Baked Pumpkin
+minecraft:apple:                    {kind: fruit, word: Apple, halves: 2, flavor: regeneration}
+minecraft:fermented_spider_eye:     {kind: fruit, word: Apple, halves: 4, flavor: regeneration, tint: "#b5572a"}    # Matcha's Baked Apple
+minecraft:sweet_berries:            {kind: fruit, word: Sweet Berry, halves: 1, flavor: health_boost}
+minecraft:magma_cream:              {kind: fruit, word: Sweet Berry, halves: 2, flavor: health_boost, tint: "#a5263a"}    # Matcha's Sweet Berry Mash
+matcha:steamed_carrots:             {kind: vegetable, word: Carrot, halves: 2, flavor: night_vision, tint: "#e8862e"}
+matcha:grilled_tomatoes:            {kind: vegetable, word: Tomato, halves: 4, flavor: strength, tint: "#c8331f"}
+matcha:grilled_melon:               {kind: fruit, word: Melon, halves: 2, flavor: fire_resistance, tint: "#d9483b"}
+minecraft:rotten_flesh:             {kind: fruit, word: Glow Berry, halves: 2, tint: "#e8a33a"}    # Matcha's Glow Berry Mash
+minecraft:golden_carrot:            {kind: vegetable, word: Golden Carrot, halves: 2, flavor: night_vision}
+minecraft:golden_apple:             {kind: fruit, word: Golden Apple, halves: 4, flavor: absorption}
+minecraft:beetroot_soup:            {kind: other, word: Milk, halves: 1, flavor: cleanse, tint: "#f4f1e8"}    # Matcha's Milk Bottle
+minecraft:glow_berries:             {kind: fruit, word: Glow Berry, halves: 1}
+minecraft:melon_slice:              {kind: fruit, word: Melon, halves: 1, flavor: fire_resistance}
+minecraft:mushroom_stew:            {kind: sweet, word: Chocolate, halves: 2, flavor: haste, tint: "#5b3318"}    # Matcha's Chocolate
+minecraft:cookie:                   {kind: other, word: Cheese, halves: 3, tint: "#f0c24a"}    # Matcha's Cheese
+minecraft:sugar:                    {kind: sweet, word: Sugar, halves: 0}
+minecraft:honey_bottle:             {kind: sweet, word: Honey, halves: 2, flavor: speed}

@@ -3,7 +3,6 @@ package dev.elysium.walkers;
 import java.util.Map;
 import java.util.UUID;
 import java.util.WeakHashMap;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -27,9 +26,18 @@ public final class RemoteItem extends Item {
         if (player == null || !(level.getBlockState(c.getClickedPos()).getBlock() instanceof PilotControlsBlock)) return InteractionResult.PASS;
         if (level.isClientSide()) return InteractionResult.SUCCESS;
         ConnectorEntity core = ConnectorEntity.holding(level, c.getClickedPos());
-        if (core != null) c.getItemInHand().set(ElysiumWalkers.PAIRED, core.name());
-        player.sendOverlayMessage(Component.translatable("message.elysium_walkers." + (core == null ? "not_standing" : "paired")));
+        if (core == null) Signs.wrong(level, c.getClickedPos());
+        else {
+            c.getItemInHand().set(ElysiumWalkers.PAIRED, core.name());
+            level.playSound(null, c.getClickedPos(), net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME, net.minecraft.sounds.SoundSource.BLOCKS, 1, 1.3F);
+        }
         return InteractionResult.SUCCESS;
+    }
+
+    static void press(Player player, PilotPayload keys) {
+        PRESSED.put(player, keys);
+        UUID name = paired(player.getMainHandItem());
+        if (keys.moves() != PilotPayload.REMOTE && name != null && !ConnectorEntity.hears(player, name)) player.sendOverlayMessage(Signs.of(Signs.LOST));
     }
 
     /** What {@code player} asks of the walker called {@code name}, or null. */

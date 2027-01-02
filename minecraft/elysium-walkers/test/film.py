@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Runs Film.java in the real client: film.py OUT JAR SABLE_JAR [MORE_JARS...]. Needs /opt/mc, LIBS (see run.py) and xvfb. Leaves pictures in OUT/screenshots."""
+"""Runs Film.java in the real client: film.py OUT JAR SABLE_JAR [MORE_JARS...]. Needs /opt/mc, LIBS (see run.py) and xvfb. SHADER=ZIP turns a shader pack on. Leaves pictures in OUT/screenshots."""
 import json, os, pathlib, re, shutil, signal, subprocess, sys, time
 here = pathlib.Path(__file__).resolve().parent
 mc, jdk, libs = pathlib.Path("/opt/mc"), pathlib.Path("/opt/jdk25/lib/jvm/bin"), pathlib.Path(os.environ.get("LIBS", pathlib.Path.home() / "w/libs20"))
@@ -16,6 +16,9 @@ for jar in [*mods, next((mc / "cache").glob("fabric-api-*.jar"))]: shutil.copy(j
 (out / "options.txt").write_text('version:4903\nrenderDistance:7\nsimulationDistance:7\nmaxFps:60\nenableVsync:false\nrenderClouds:"false"\npauseOnLostFocus:false\nguiScale:2\nonboardAccessibility:false\nnarrator:0\ntutorialStep:none\ninactivityFpsLimit:"afk"\n')
 (out / "alsoft.conf").write_text("[general]\ndrivers=null\n"); env["ALSOFT_CONF"] = str(out / "alsoft.conf")
 jars = [str(p) for d in (libs, mc / "clientlibs", mc / "bundle/META-INF/libraries") for p in sorted(d.rglob("*.jar")) if "osx" not in p.name and "aarch_64" not in p.name]
+if os.environ.get("SHADER"):  # a shader pack; give the Iris and Sodium jars as MORE_JARS
+    (out / "shaderpacks").mkdir(); shutil.copy(os.environ["SHADER"], out / "shaderpacks/pack.zip"); (out / "config").mkdir(exist_ok=True)
+    (out / "config/iris.properties").write_text("enableShaders=true\nshaderPack=pack.zip\n")
 start = time.time()
 with open(out / "client.log", "w") as f:
     p = subprocess.Popen(["xvfb-run", "-a", "-s", "-screen 0 1280x720x24", jdk / "java", "-Xmx4G", *os.environ.get("FILM", "").split(), "-cp", ":".join(jars + [str(mc / "minecraft-client.jar")]), "net.fabricmc.loader.impl.launch.knot.KnotClient", "--version", "26.2", "--accessToken", "0",

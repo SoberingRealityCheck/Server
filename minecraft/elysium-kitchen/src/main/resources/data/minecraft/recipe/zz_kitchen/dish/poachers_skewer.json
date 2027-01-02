@@ -1,0 +1,26 @@
+{
+  "type": "elysium_kitchen:dish",
+  "method": "skewer",
+  "vessel": "minecraft:stick",
+  "shown": [
+    "#elysium_kitchen:roast/game",
+    "#elysium_kitchen:roast/mushroom"
+  ],
+  "signature": "poachers_skewer",
+  "result": {
+    "id": "elysium_kitchen:skewer",
+    "count": 1,
+    "components": {
+      "minecraft:item_name": {
+        "text": "Poacher's Skewer"
+      },
+      "minecraft:custom_model_data": {
+        "colors": [
+          13473396,
+          10777676,
+          13473396
+        ]
+      }
+    }
+  }
+}

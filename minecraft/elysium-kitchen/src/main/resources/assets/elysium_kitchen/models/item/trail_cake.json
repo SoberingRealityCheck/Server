@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "elysium_kitchen:item/trail_cake_0",
+    "layer1": "elysium_kitchen:item/trail_cake_1",
+    "layer2": "elysium_kitchen:item/trail_cake_2",
+    "layer3": "elysium_kitchen:item/trail_cake_3"
+  }
+}

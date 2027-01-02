@@ -79,6 +79,26 @@ abstract class AbstractHorseMixin extends Animal {
                 ? net.minecraft.world.phys.shapes.Shapes.box(0, 0, 0, 1, 0.875, 1) : super.getLiquidCollisionShape();
     }
 
+    /**
+     * The game's legs go no faster from a trot up. These keep quickening, and are set to the strides a horse makes at each pace: about 1.3 a
+     * second at a walk, 2 at a canter and 2.6 at a gallop.
+     */
+    @Override
+    protected void updateWalkAnimation(float gone) {
+        if (isBaby()) { super.updateWalkAnimation(gone); return; }
+        float legs = gone < 0.15f ? gone / 0.15f * 0.58f : gone < 0.5f ? net.minecraft.util.Mth.lerp((gone - 0.15f) / 0.35f, 0.58f, 0.95f)
+                : Math.min(1.4f, 0.95f + (gone - 0.5f) * 1.05f);
+        walkAnimation.update(legs, 0.4f, 1);
+    }
+
+    /** Whoever rides it makes the beats for themselves (Gait), in time with the legs they see. Everyone else hears the game's. */
+    @org.spongepowered.asm.mixin.injection.Redirect(method = {"playStepSound", "playGallopSound"}, at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/entity/animal/equine/AbstractHorse;playSound(Lnet/minecraft/sounds/SoundEvent;FF)V"))
+    private void elysium$beats(AbstractHorse m, net.minecraft.sounds.SoundEvent sound, float volume, float pitch) {
+        Player rider = m.getControllingPassenger() instanceof Player p && m.isSaddled() && !(m instanceof net.minecraft.world.entity.animal.camel.Camel) ? p : null;
+        if (!m.isSilent() && !m.level().isClientSide()) m.level().playSound(rider, m.getX(), m.getY(), m.getZ(), sound, m.getSoundSource(), volume, pitch);
+    }
+
     // ---- saddlebags: three columns, where a donkey's chest has five. The room is always there, and the slots for it only with bags on (TackSlots),
     // so that putting them on or off in the animal's inventory leaves it open.
 

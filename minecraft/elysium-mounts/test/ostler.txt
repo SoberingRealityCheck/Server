@@ -1,0 +1,14 @@
+# An ostler who learned its trades when an obol bought eight bales gets today's price when it loads, and keeps the rest. A farmer with the
+# same offer is left alone, and an ostler who has no offers yet is not made to think of any. --with Check.java
+go -548023 434667 1 0 10
+do gamerule spawn_mobs false
+do kill @e[type=!player]
+do execute at @p run fill ~-8 ~30 ~-4 ~8 ~30 ~10 minecraft:grass_block
+do execute as @a at @s run tp @s ~ ~31 ~ 0 10
+wait 10
+do execute at @p run summon minecraft:villager ~-2 ~ ~4 {NoAI:1b,CustomName:"Old",VillagerData:{profession:"elysium_mounts:ostler",level:2,type:"minecraft:plains"},Xp:40,Offers:{Recipes:[{buy:{id:"minecraft:hay_block",count:6},sell:{id:"minecraft:emerald",count:1},uses:4,maxUses:16,xp:5,priceMultiplier:0f,rewardExp:1b,demand:0,specialPrice:0},{buy:{id:"minecraft:emerald",count:1},sell:{id:"minecraft:hay_block",count:8},uses:7,maxUses:999,xp:5,priceMultiplier:0f,rewardExp:1b,demand:0,specialPrice:0},{buy:{id:"minecraft:emerald",count:1},sell:{id:"minecraft:lead",count:2},uses:0,maxUses:999,xp:5,priceMultiplier:0f,rewardExp:1b,demand:0,specialPrice:0},{buy:{id:"minecraft:emerald",count:3},sell:{id:"minecraft:saddle",count:1},uses:1,maxUses:999,xp:5,priceMultiplier:0f,rewardExp:1b,demand:0,specialPrice:0}]}}
+do execute at @p run summon minecraft:villager ~0 ~ ~4 {NoAI:1b,CustomName:"Farmer",VillagerData:{profession:"minecraft:farmer",level:2,type:"minecraft:plains"},Xp:40,Offers:{Recipes:[{buy:{id:"minecraft:hay_block",count:6},sell:{id:"minecraft:emerald",count:1},uses:4,maxUses:16,xp:5,priceMultiplier:0f,rewardExp:1b,demand:0,specialPrice:0},{buy:{id:"minecraft:emerald",count:1},sell:{id:"minecraft:hay_block",count:8},uses:7,maxUses:999,xp:5,priceMultiplier:0f,rewardExp:1b,demand:0,specialPrice:0},{buy:{id:"minecraft:emerald",count:1},sell:{id:"minecraft:lead",count:2},uses:0,maxUses:999,xp:5,priceMultiplier:0f,rewardExp:1b,demand:0,specialPrice:0},{buy:{id:"minecraft:emerald",count:3},sell:{id:"minecraft:saddle",count:1},uses:1,maxUses:999,xp:5,priceMultiplier:0f,rewardExp:1b,demand:0,specialPrice:0}]}}
+do execute at @p run summon minecraft:villager ~2 ~ ~4 {NoAI:1b,CustomName:"New",VillagerData:{profession:"elysium_mounts:ostler",level:1,type:"minecraft:plains"},Xp:0}
+wait 10
+call Check offers
+call Check ostler

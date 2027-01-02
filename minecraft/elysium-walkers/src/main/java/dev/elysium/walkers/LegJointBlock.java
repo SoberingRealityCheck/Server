@@ -1,7 +1,6 @@
 package dev.elysium.walkers;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -48,7 +47,6 @@ public final class LegJointBlock extends Block {
             BlockState next = state.cycle(MODE);
             level.setBlockAndUpdate(pos, next);
             level.playSound(null, pos, SoundType.COPPER.getHitSound(), net.minecraft.sounds.SoundSource.BLOCKS, 0.7F, 1.4F);
-            player.sendOverlayMessage(Component.translatable("block.elysium_walkers.leg_joint." + next.getValue(MODE).getSerializedName()));
         }
         return InteractionResult.SUCCESS;
     }

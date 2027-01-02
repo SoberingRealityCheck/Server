@@ -1,0 +1,9 @@
+{
+  "values": [
+    "minecraft:egg",
+    {
+      "id": "naturalist:cooked_egg",
+      "required": false
+    }
+  ]
+}

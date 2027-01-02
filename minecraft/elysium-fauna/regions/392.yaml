@@ -3,6 +3,7 @@ cast: {dust: "#a89f82", strength: 0.28, dark: -0.05, saturation: 0.86}   # pale 
 stray: It has wandered up into the Flint Hills, and pale limestone dust has dulled its coat.
 drawn: Here it keeps to the tallgrass swells, and to the cottonwoods and bur oaks in the creek bottoms.
 animals:
+  plains_bison: {weight: 1, text: "It grazes the open swells above the limestone, where the thin soil was never plowed, and rubs its winter coat off on the boulders."}
   jackrabbit: {weight: 4, text: "It stays on the short grass of the ridgetops, where it can see far and run."}
   eastern_cottontail: {weight: 6, text: "It hides in the plum thickets of the draws and nibbles at the edges of the tall grass."}
   eastern_whitetail: {weight: 1, text: "It lies up in the wooded creek bottoms and climbs onto the burned slopes to graze new bluestem."}

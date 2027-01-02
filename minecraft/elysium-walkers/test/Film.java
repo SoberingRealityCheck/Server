@@ -46,9 +46,10 @@ public final class Film implements ClientModInitializer {
         if (t == 5) {
             cmd(server, "gamerule advance_time false"); cmd(server, "time set 2500"); cmd(server, "gamerule spawn_mobs false");
             if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
-            server.execute(() -> { hills(server.overworld()); core = mech(server.overworld(), new BlockPos(0, G, -40)); });
+            if (System.getProperty("film.herd") == null) server.execute(() -> { hills(server.overworld()); core = mech(server.overworld(), new BlockPos(0, G, -40)); });
             cmd(server, "tp @a 7 -56 -33 145 5");
         }
+        if (System.getProperty("film.herd") != null) { herd(mc, server, System.getProperty("film.herd").split(",")); return; }
         if (System.getProperty("film.bot") != null) { bot(mc, server, System.getProperty("film.bot")); return; }
         if (Boolean.getBoolean("film.remote")) { remote(mc, server); return; }
         if (Boolean.getBoolean("film.stand")) { stand(mc, server); return; }
@@ -91,6 +92,9 @@ public final class Film implements ClientModInitializer {
         if (t == 115) click(mc, core.offset(0, 0, 2));
         if (t == 125) { check("the remote is paired", RemoteItem.paired(mc.player.getMainHandItem()) != null, mc.player.getMainHandItem()); cmd(server, "tp @a 12 " + G + " -30 120 0"); }
         if (t == 145) { mc.gameMode.useItem(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND); mark = mech(mc); stood = mc.player.position(); mc.options.keyUp.setDown(true); }
+        if (t == 144 || t == 149 || t == 303 || t == 309) mc.gui.hud.toggle(); // the line over the hotbar
+        if (t == 148) shot(mc, "greeting");
+        if (t == 307) shot(mc, "seat");
         if (t == 200) {
             check("the remote walks the mech", mech(mc).distance(mark) > 5, mech(mc).distance(mark)); check("and not the player", mc.player.position().distanceTo(stood) < 0.2, mc.player.position().distanceTo(stood));
             shot(mc, "remote"); mc.options.keyUp.setDown(false);
@@ -107,6 +111,23 @@ public final class Film implements ClientModInitializer {
         if (t == 345) { check("out of the seat", !mc.player.isPassenger(), mc.player.position()); mark = mech(mc); }
         if (t == 385) { check("it walks on alone", mech(mc).distance(mark) > 5, mech(mc).distance(mark)); shot(mc, "alone"); }
         if (t == 390) { say("RESULT " + (good ? "PASS" : "FAIL")); mc.stop(); }
+    }
+
+    /** Several of the Zoo in a row, seen from the front: left alone for a while, then all told to walk. Their tempers are N, N + 1 and so on with -Delysium_walkers.temper=N. */
+    private final List<BlockPos> herd = new ArrayList<>();
+    void herd(Minecraft mc, IntegratedServer server, String[] kinds) {
+        int gap = Integer.getInteger("film.gap", 15), alone = Integer.getInteger("film.alone", 420), walk = Integer.getInteger("film.walk", 160);
+        double wide = gap * (kinds.length - 1) / 2.0, far = Double.parseDouble(System.getProperty("film.far", "26"));
+        if (t == 20) cmd(server, "gamemode spectator @a");
+        if (t == 40) server.execute(() -> { for (int i = 0; i < kinds.length; i++) say(Trial.use(server.overworld(), Zoo.build(server.overworld(), new BlockPos((int) Math.round(i * gap - wide), G, -46), kinds[i], 3))); });
+        if (t == 80) { for (SubLevel s : SubLevelContainer.getContainer(mc.level).getAllSubLevels()) { BlockPos b = s.getPlot().getCenterBlock(); if (mc.level.getBlockState(b).is(ElysiumWalkers.CONNECTOR)) { herd.add(b); mech = s.getUniqueId(); } } cmd(server, "tick rate 6"); }
+        if (t > 80 + alone) server.execute(() -> { for (BlockPos b : herd) if (server.overworld().getBlockEntity(b) instanceof ConnectorEntity e && e.gait() != null) e.gait().steer(new Gait.Drive(1, 0, false, false, new PilotPayload(2, false, false, false, 0, 0, 0, new org.joml.Vector3f(), 0))); });
+        if (t > 80 && t % 100 == 0) server.execute(() -> { for (BlockPos b : herd) if (server.overworld().getBlockEntity(b) instanceof ConnectorEntity e && e.gait() != null) say(t + " " + e.gait().mood()); });
+        double z = -46 + Math.max(0, t - 80 - alone) * 0.14;
+        mc.options.fov().set(Integer.getInteger("film.fov", 50));
+        look(mc, new Vec3(far * 0.45, G + 6, z + far), new Vec3(0, G + Integer.getInteger("film.high", 3), z));
+        if (t > 82) Screenshot.grab(mc.gameDirectory, String.format("side_%04d.png", taken++), mc.gameRenderer.mainRenderTarget(), 1, m -> {});
+        if (t == 80 + alone + walk) { say("RESULT PASS"); mc.stop(); }
     }
 
     /** One body of the Zoo from the side: starts, walks, stops. A sixth of full speed, so that every tick of the game is a picture. */

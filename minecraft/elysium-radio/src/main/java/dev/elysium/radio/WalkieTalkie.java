@@ -25,8 +25,14 @@ public final class WalkieTalkie extends Item {
 
     public static int channel(ItemStack stack) { return Math.clamp(stack.getOrDefault(ElysiumRadio.CHANNEL, 1), OFF, CHANNELS); }
 
+    /** Lamps, one for each channel, from the elysium-glyphs pack. */
+    private static final char DARK = '\uEF30', LIT = '\uEF31';
+
+    /** A row of lamps with the tuned channel's lit; all dark is off. */
     static Component dial(int channel) {
-        return channel == OFF ? Component.translatable("item.elysium_radio.walkie_talkie.off") : Component.translatable("item.elysium_radio.walkie_talkie.channel", channel);
+        StringBuilder lamps = new StringBuilder();
+        for (int i = 1; i <= CHANNELS; i++) lamps.append(i == channel ? LIT : DARK);
+        return Component.literal(lamps.toString()).withStyle(ChatFormatting.WHITE);
     }
 
     @Override public InteractionResult use(Level level, Player player, InteractionHand hand) {
@@ -41,7 +47,10 @@ public final class WalkieTalkie extends Item {
             return InteractionResult.SUCCESS;
         }
         if (channel(stack) == OFF) {
-            if (!level.isClientSide()) player.sendOverlayMessage(Component.translatable("item.elysium_radio.walkie_talkie.is_off"));
+            if (!level.isClientSide()) {
+                level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.COMPARATOR_CLICK, SoundSource.PLAYERS, 0.35f, 0.6f);
+                player.sendOverlayMessage(dial(OFF));
+            }
             return InteractionResult.FAIL;
         }
         player.startUsingItem(hand);
@@ -53,6 +62,6 @@ public final class WalkieTalkie extends Item {
     @Override public ItemUseAnimation getUseAnimation(ItemStack stack) { return ItemUseAnimation.TOOT_HORN; }
 
     @Override public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> lines, TooltipFlag flag) {
-        lines.accept(dial(channel(stack)).copy().withStyle(ChatFormatting.GRAY));
+        lines.accept(dial(channel(stack)));
     }
 }

@@ -1,0 +1,26 @@
+{
+  "type": "elysium_kitchen:dish",
+  "method": "preserve",
+  "vessel": "minecraft:glass_bottle",
+  "shown": [
+    "#elysium_kitchen:word/prickly_pear",
+    "#elysium_kitchen:word/petal"
+  ],
+  "signature": "desert_bloom",
+  "result": {
+    "id": "elysium_kitchen:preserve",
+    "count": 1,
+    "components": {
+      "minecraft:item_name": {
+        "text": "Desert Bloom Preserve"
+      },
+      "minecraft:custom_model_data": {
+        "colors": [
+          13317754,
+          15895657,
+          13317754
+        ]
+      }
+    }
+  }
+}

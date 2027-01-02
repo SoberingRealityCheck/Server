@@ -229,7 +229,7 @@ final class CapacityTable {
         if (row == null || !row.land()) {
             return null;
         }
-        return row.fractions()[Seasons.phase(level, row.tropical())];
+        return row.fractions()[Seasons.phase(level, row.tropical(), Seasons.region(biome))];
     }
 
     // ---- reporting -----------------------------------------------------

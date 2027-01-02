@@ -1,0 +1,26 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "aeronautics"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "Q": "minecraft:amethyst_shard",
+    "A": "elysium_map:atlas",
+    "C": "minecraft:copper_ingot",
+    "W": "#minecraft:planks"
+  },
+  "pattern": [
+    "QAC",
+    "WWW",
+    "W W"
+  ],
+  "result": {
+    "id": "elysium_routes:sky_table"
+  }
+}

@@ -25,6 +25,7 @@ minecraft/client-overrides/shaderpacks/Illuminate-*.zip
 minecraft/elysium-menu/.build/
 minecraft/elysium-crafting/.build/
 minecraft/elysium-melodies/.build/
+minecraft/elysium-screens/.build/
 minecraft/elysium-fences/.build/
 
 .signing/

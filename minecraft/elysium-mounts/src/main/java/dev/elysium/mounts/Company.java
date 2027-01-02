@@ -31,14 +31,18 @@ public final class Company {
     /** How far a mount strays from where its rider got off. */
     private static final int GRAZES = 7;
 
-    private static final class Ride { AbstractHorse mount; Vec3 at; double pace, gone; int patted = -1000; }
+    private static final class Ride { AbstractHorse mount; Vec3 at; double pace, gone; int aboard; }
     private static final class Call { AbstractHorse mount; int ticks, stuck; double best = 1e9; }
     private static final Map<UUID, Ride> RIDES = new HashMap<>();
     private static final Map<UUID, Call> CALLS = new HashMap<>();
 
+    /** When a pat last added to each mount's trust, in ticks of the server. Kept by the mount, or getting off and on again would make the next one count. */
+    private static final Map<UUID, Integer> PATTED = new HashMap<>();
+    private static final int BETWEEN = 600;
+
     private Company() {}
 
-    static void clear() { RIDES.clear(); CALLS.clear(); }
+    static void clear() { RIDES.clear(); CALLS.clear(); PATTED.clear(); }
 
     static void tick(MinecraftServer server) {
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
@@ -64,9 +68,9 @@ public final class Company {
             double far = went.horizontalDistance();
             if (far > 8) { ride.pace = 0; continue; }                     // put somewhere else
             ride.pace += (far - ride.pace) * 0.25;
-            ride.gone += far;
+            if (!aboard(ride, on)) ride.gone += far;                        // carried is not ridden
             if (ride.gone > 50) { learn(on, ride.gone / 6000); ride.gone = 0; }
-            if (on.isSaddled() && far > 0.01) trample(p, on, went, ride.pace);
+            if (on.isSaddled() && far > 0.01 && !aboard(ride, on)) trample(p, on, went, ride.pace);
         }
         RIDES.keySet().removeIf(id -> server.getPlayerList().getPlayer(id) == null);
         for (Iterator<Map.Entry<UUID, Call>> i = CALLS.entrySet().iterator(); i.hasNext(); ) {
@@ -74,6 +78,12 @@ public final class Company {
             ServerPlayer p = server.getPlayerList().getPlayer(e.getKey());
             if (p == null || !come(p, e.getValue())) i.remove();
         }
+    }
+
+    /** On a ship, or was a moment ago: it may be in the middle of a jump. */
+    private static boolean aboard(Ride ride, AbstractHorse m) {
+        if (ElysiumMounts.aboard(m)) ride.aboard = 20; else if (ride.aboard > 0) ride.aboard = m.onGround() ? 0 : ride.aboard - 1;
+        return ride.aboard > 0;
     }
 
     /** Some of what is still missing to full trust: quick at first, slow at the end. */
@@ -90,9 +100,18 @@ public final class Company {
             case ElysiumMounts.Act.SNORT -> m.playSound(m instanceof Elk ? SoundEvents.HORSE_BREATHE : SoundEvents.HORSE_ANGRY, 0.7f, 0.9f + m.getRandom().nextFloat() * 0.2f);
             case ElysiumMounts.Act.REAR -> m.makeMad();
             case ElysiumMounts.Act.PAT -> {
-                m.playSound(SoundEvents.HORSE_BREATHE, 0.7f, 0.85f + m.getRandom().nextFloat() * 0.15f);
-                p.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
-                if (p.tickCount - ride.patted > 600) { learn(m, 0.02); ride.patted = p.tickCount; }
+                // Every pat is answered. One that adds to its trust gets its voice and hearts, one for each fifth of trust it has.
+                int now = p.level().getServer().getTickCount();
+                PATTED.values().removeIf(at -> now - at > BETWEEN);
+                boolean counts = PATTED.putIfAbsent(m.getUUID(), now) == null;
+                m.level().playSound(null, m, SoundEvents.ARMOR_EQUIP_LEATHER.value(), m.getSoundSource(), 0.5f, 1.3f + m.getRandom().nextFloat() * 0.2f);
+                if (counts) {
+                    learn(m, 0.02);
+                    m.playAmbientSound();
+                    Vec3 neck = m.position().add(Vec3.directionFromRotation(0, m.getYRot()).scale(2.2)).add(0, m.getBbHeight() + 0.7, 0);
+                    ((ServerLevel) m.level()).sendParticles(net.minecraft.core.particles.ParticleTypes.HEART, neck.x, neck.y, neck.z, Math.max(1, (int) Math.ceil(ElysiumMounts.trust(m) * 5)), 0.35, 0.2, 0.35, 0.02);
+                } else m.playSound(SoundEvents.HORSE_BREATHE, 1, 0.85f + m.getRandom().nextFloat() * 0.15f);
+                net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(p, new ElysiumMounts.Patted(counts));
             }
             case ElysiumMounts.Act.GRAZE -> { if (m.level().getBlockState(m.blockPosition().below()).is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK)) m.setEating(true); }
             case ElysiumMounts.Act.LOOK_UP -> m.setEating(false);

@@ -30,6 +30,7 @@ fi
 python3 -I "$here/recipes.py" "$tmp/data" "$tmp/matcha/data" "${data[@]}"
 python3 -I "$here/recolor.py" "$tmp/pack/assets" "${assets[@]}"
 python3 -I "$here/names.py" "$tmp/pack/assets" "${assets[@]}"
+python3 -I "$here/../elysium-screens/make.py" --create "$tmp/pack" "${assets[@]}"   # its screens in Matcha's brown
 echo '{"pack": {"description": "Create, made of Matcha'"'"'s metals", "min_format": [88, 0], "max_format": [88, 0]}}' > "$tmp/pack/pack.mcmeta"
 mkdir -p "$out"; out=$(cd "$out" && pwd)
 rm -f "$out"/create-matcha-{data,art}.zip

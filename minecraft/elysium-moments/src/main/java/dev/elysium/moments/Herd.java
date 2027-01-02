@@ -45,8 +45,10 @@ final class Herd {
 
     private static void look(ServerLevel level, ServerPlayer p, List<Herd> here) {
         RandomSource r = level.getRandom();
-        if (p.isSpectator() || r.nextDouble() >= Plan.PRONGHORN_CHANCE || Almanac.sun(level, p.blockPosition()) < 4) return;
-        if (!Plan.PRONGHORN.contains(Country.region(level, p.getX(), p.getZ()))) return;
+        if (p.isSpectator() || Almanac.sun(level, p.blockPosition()) < 4) return;
+        int region = Country.region(level, p.getX(), p.getZ());
+        if (!Plan.PRONGHORN.contains(region)) return;
+        if (r.nextDouble() >= (Country.recorded(p, "pronghorn", region) ? Plan.PRONGHORN_CHANCE : Plan.PRONGHORN_FIRST)) return;
         if (level.getGameTime() - RESTS.getOrDefault(p.getUUID(), -100000L) < 24000) return;
         if (here.stream().anyMatch(h -> h.middle().distanceToSqr(p.position()) < 400 * 400)) return;
         boolean winter = Almanac.season(level).equals("winter");
