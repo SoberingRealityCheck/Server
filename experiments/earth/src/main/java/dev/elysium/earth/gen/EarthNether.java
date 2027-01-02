@@ -1,5 +1,6 @@
 package dev.elysium.earth.gen;
 
+import dev.elysium.atlas.nether.HangingRoof;
 import dev.elysium.atlas.nether.NetherMap;
 import java.io.IOException;
 import java.io.InputStream;
@@ -48,6 +49,18 @@ final class EarthNether implements NetherMap.Overworld {
             offset[i] = at;
             at += Math.max(0, length[i]);
         }
+        try (InputStream in = open("relief.bin")) {
+            relief = in.readAllBytes();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        ByteBuffer r = ByteBuffer.wrap(relief).order(ByteOrder.LITTLE_ENDIAN);
+        if (r.getInt() != 0x4C524E45 || r.getInt() != tx0 || r.getInt() != tz0 || r.getInt() != across || r.getInt() != down || r.getInt() != HangingRoof.CELL)
+            throw new IllegalStateException("bad nether relief");
+        reliefAt = new int[across * down + 1];
+        reliefAt[0] = 24 + 4 * across * down;
+        for (int i = 0; i < across * down; i++) reliefAt[i + 1] = reliefAt[i] + r.getInt();
+        reliefTiles = new java.util.concurrent.atomic.AtomicReferenceArray<>(across * down);
     }
 
     private static InputStream open(String name) throws IOException {
@@ -127,6 +140,43 @@ final class EarthNether implements NetherMap.Overworld {
             for (int w = 0; w < WEIGHTS.length; w++) sum += WEIGHTS[w] * rows[(z + w) * SIZE + x];
             out[z * SIZE + x] = (byte) (sum * 255L / 65536);
         }
+        return out;
+    }
+
+    // ------------------------------------------------------------------ the land above
+
+    /** One tile of relief.bin: {@link HangingRoof#CELL} blocks to a byte. */
+    private static final int CELLS = SIZE / HangingRoof.CELL;
+    private final byte[] relief;
+    private final int[] reliefAt;
+    private final java.util.concurrent.atomic.AtomicReferenceArray<java.lang.ref.SoftReference<byte[]>> reliefTiles;
+
+    @Override public int relief(int cellX, int cellZ) {
+        int i = Math.floorDiv(cellX, CELLS) - tx0, j = Math.floorDiv(cellZ, CELLS) - tz0;
+        if (i < 0 || j < 0 || i >= across || j >= down) return 0;
+        int tile = j * across + i;
+        java.lang.ref.SoftReference<byte[]> kept = reliefTiles.get(tile);
+        byte[] cells = kept == null ? null : kept.get();
+        if (cells == null) reliefTiles.set(tile, new java.lang.ref.SoftReference<>(cells = reliefTile(tile)));
+        return cells[Math.floorMod(cellZ, CELLS) * CELLS + Math.floorMod(cellX, CELLS)] & 255;
+    }
+
+    private byte[] reliefTile(int tile) {
+        byte[] out = new byte[CELLS * CELLS];
+        Inflater inflater = new Inflater(true);
+        try {
+            inflater.setInput(relief, reliefAt[tile], reliefAt[tile + 1] - reliefAt[tile]);
+            for (int got = 0; got < out.length; ) {
+                int n = inflater.inflate(out, got, out.length - got);
+                if (n == 0) throw new IllegalStateException("nether relief is cut short");
+                got += n;
+            }
+        } catch (DataFormatException e) {
+            throw new IllegalStateException(e);
+        } finally {
+            inflater.end();
+        }
+        for (int k = 0; k < out.length; k++) if (k % CELLS != 0) out[k] += out[k - 1];
         return out;
     }
 }

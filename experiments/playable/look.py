@@ -39,7 +39,7 @@ new = a.world == "new"
 if a.world and not new:
     shutil.copytree(a.world, out / "saves/earth", ignore=shutil.ignore_patterns("session.lock"))
 (out / "options.txt").write_text(
-    'version:4903\nrenderDistance:8\nsimulationDistance:5\nmaxFps:30\nenableVsync:false\nrenderClouds:"false"\npauseOnLostFocus:false\n'
+    f'version:4903\nrenderDistance:{os.environ.get("LOOK_DISTANCE", 8)}\nsimulationDistance:5\nmaxFps:30\nenableVsync:false\nrenderClouds:"false"\npauseOnLostFocus:false\n'
     'onboardAccessibility:false\nskipMultiplayerWarning:true\nnarrator:0\nsoundCategory_master:1.0\ntutorialStep:none\ninactivityFpsLimit:"afk"\n')
 jars = lambda folder: [str(p) for p in sorted(folder.rglob("*.jar"))]
 libraries = [j for j in jars(MC / "bundle/META-INF/libraries") if "osx" not in j and "aarch_64" not in j]

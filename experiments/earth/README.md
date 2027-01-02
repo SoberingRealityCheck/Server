@@ -48,7 +48,7 @@ finds the pieces for it. A block name the game lacks loads as air, so a tree mod
 
 | part | what it does |
 |---|---|
-| `EarthNether` | the Nether as the overworld inverted at 200:1: land is lava, sea and lakes are ground, and rivers run through the lava as causeways. `data/nether/` is made by `bake/bake_nether.py` |
+| `EarthNether` | the Nether as the overworld inverted at 200:1: land is lava, sea and lakes are ground, and rivers run through the lava as causeways. `data/nether/` is made by `bake/bake_nether.py`; `relief.bin`, how far the real mountains hang from its roof, by `bake/bake_nether_relief.py` |
 | `EarthSites` | places from the atlas mod at their real coordinates (warp station, dishes, cooling towers, wrecked ships), plus ships strewn by the seed. It is a `Built`, so the far view shows them too |
 | `OldRoads` | motorways, trunk and primary roads, level from side to side on slopes and never lit. How worn they are changes over many hundreds of blocks, and the climate (`town/Decay`) decides how: soil and turf creeping in, sand drifts, plates broken by frost, plants along the cracks, landslips on steep ground. They stop at bridges and at the edge of a ruined town. `data/roads/roads.bin` is made by `bake/bake_roads.py` |
 | `DeepCities` | the deep dark lies under each metro area of at least `ancient_cities_from` people (`data/structures.json`) and nowhere else. `data/metros.json` is made by `bake/bake_metros.py` from published populations (`bake/metros.tsv`), so that the places are those a player finds by looking up a list |
