@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Writes articles.json, the long texts of the species' pages, from articles/<kind>s/*.yaml (species -> paragraphs, one to a line).
 
-animals go by their name in ../elysium-fauna/species, plants by their id in the flora database, creatures by entity id.
+animals go by their name in ../elysium-fauna/species, or <name>/<region> where the region gives that name to a close relative, plants by their id in the flora database, creatures by entity id.
 "=other" takes the text of another of the same kind. Stops at a text that is given twice, an unknown species, or a character the
 book's small letters are poor at.
 """
@@ -22,14 +22,16 @@ def read(folder):
 
 def main():
     book = json.loads((OUT / "guide.json").read_text())
-    known = {"animal": {k for f in (HERE.parent / "elysium-fauna/species").glob("*.yaml") for k in yaml.safe_load(f.read_text())},
+    fauna = HERE.parent / "elysium-fauna"
+    other = {f"{k}/{f.stem}" for f in (fauna / "regions").glob("*.yaml") for k, a in yaml.safe_load(f.read_text())["animals"].items() if "latin" in a}
+    known = {"animal": {k for f in (fauna / "species").glob("*.yaml") for k in yaml.safe_load(f.read_text())},
              "creature": set(book["creatures"]),
              "plant": {s["id"] for r in book["regions"].values() for s in r["species"]} | set(book["plants"])}
     out = {}
     for kind, names in known.items():
         texts = read(HERE / "articles" / f"{kind}s")
         for k, v in texts.items():
-            if k not in names: raise SystemExit(f"{kind} {k}: no such species")
+            if k not in names and not (kind == "animal" and k in other): raise SystemExit(f"{kind} {k}: no such species")
             v = texts[v[1:]] if v.startswith("=") else v
             odd = set(re.findall(r"[^\w\s.,;:!?'\"()%/°+-]", v))
             if odd: raise SystemExit(f"{kind} {k}: {odd}")

@@ -17,11 +17,11 @@ Where the regional paragraphs of 2027-01-02 come from. An entry without a page h
 - turkey_vulture: https://www.nps.gov/meve/planyourvisit/birding.htm https://www.nps.gov/para/learn/nature/turkey-vulture.htm
 - jackrabbit: https://www.nps.gov/glca/learn/nature/mammals.htm https://www.nps.gov/arch/learn/nature/animals.htm
 - desert_cottontail: https://www.nps.gov/arch/learn/nature/animals.htm https://www.nps.gov/cany/learn/nature/mammals.htm https://www.nps.gov/azru/learn/nature/resources-near-and-far.htm
-- prairie_rattlesnake: https://www.nps.gov/wupa/learn/nature/reptiles.htm https://www.nps.gov/glca/learn/nature/reptiles.htm https://www.nps.gov/arch/learn/nature/reptiles.htm https://www.nps.gov/arch/learn/nature/animals.htm
-- bullsnake: https://www.nps.gov/grca/learn/nature/gopher-snake.htm https://www.nps.gov/zion/learn/nature/reptiles.htm
-- garter_snake: no page found for this region
+- prairie_rattlesnake (Crotalus concolor): https://www.nps.gov/care/learn/nature/reptiles.htm https://www.nps.gov/arch/learn/nature/reptiles.htm https://www.nps.gov/cany/learn/nature/reptiles.htm https://www.nps.gov/wupa/learn/nature/reptiles.htm https://www.nps.gov/glca/learn/nature/reptiles.htm
+- bullsnake (Pituophis catenifer deserticola): https://www.nps.gov/zion/learn/nature/reptiles.htm https://www.nps.gov/grca/learn/nature/reptiles.htm https://www.nps.gov/arch/learn/nature/reptiles.htm https://www.nps.gov/wupa/learn/nature/reptiles.htm
+- garter_snake (Thamnophis elegans): https://www.nps.gov/care/learn/nature/reptiles.htm https://www.nps.gov/glca/learn/nature/reptiles.htm
 - collared_lizard: https://www.nps.gov/arch/learn/nature/reptiles.htm https://www.nps.gov/wupa/learn/nature/reptiles.htm https://www.nps.gov/care/learn/nature/reptiles.htm
-- little_striped_whiptail: no page found for this region
+- little_striped_whiptail (Aspidoscelis velox): https://www.nps.gov/arch/learn/nature/reptiles.htm https://www.nps.gov/care/learn/nature/reptiles.htm
 - tiger_whiptail: https://www.nps.gov/care/learn/nature/reptiles.htm https://www.nps.gov/zion/learn/nature/reptiles.htm https://www.nps.gov/wupa/learn/nature/reptiles.htm
 - plateau_lizard: https://www.nps.gov/zion/learn/nature/reptiles.htm https://www.nps.gov/arch/learn/nature/reptiles.htm https://www.nps.gov/care/learn/nature/reptiles.htm
 - canyon_bat: https://www.nps.gov/cany/learn/nature/batinventory.htm https://www.nps.gov/zion/learn/nature/bats.htm https://www.nps.gov/care/learn/nature/mammals.htm

@@ -39,7 +39,8 @@ that bats live in the caves.
 
 Form ids are `elysium_fauna:<creature>/<species>/<ecoregion>`. Players' records hold them: never rename a species' slug, its
 creature or its region once released. The guide carries older records over to the matching form when a player joins
-(`Locals.carry` in `../elysium-guide`).
+(`Locals.carry` in `../elysium-guide`). Where a region turns out to have a close relative instead, its entry keeps the slug and gives
+a `name` and `latin` of its own, and the guide takes the article `<slug>/<region>` if there is one: see the snakes of 429.
 
 Sea animals have no regional forms. Regions outside North America aren't written.
 

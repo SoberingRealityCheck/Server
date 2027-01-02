@@ -23,11 +23,12 @@ public final class Articles {
         }
     }
 
-    /** The article for a page, or "". An animal of a region goes by its species, any other by its entity, a plant by its id. */
+    /** The article for a page, or "". An animal of a region goes by its species, unless that region's is another one (species/region), any other by its entity, a plant by its id. */
     public static String of(Guide.Species s) {
         if (!s.animal()) return ALL.getOrDefault("plant/" + s.id(), "");
         String[] id = s.id().split("/");          // elysium_fauna:creature/species/ecoregion
-        String own = id.length == 3 && Locals.region(s.id()) != 0 ? ALL.get("animal/" + id[1]) : null;
+        boolean local = id.length == 3 && Locals.region(s.id()) != 0;
+        String own = local ? ALL.getOrDefault("animal/" + id[1] + "/" + id[2], ALL.get("animal/" + id[1])) : null;
         return own != null ? own : ALL.getOrDefault("creature/" + s.entity(), "");
     }
 }
