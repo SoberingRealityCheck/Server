@@ -10,6 +10,7 @@ name ("Canyon Country raven"), a coat and a Field Guide page that no other regio
 | `skins.yaml`, `make_skins.py` | older hand-painted looks with a saved id; `make_skins.py NATURALIST_JAR MINECRAFT_CLIENT_JAR` paints `textures/` |
 | `birds.yaml`, `arrivals.py` | when each bird is in each of its regions; `arrivals.py BIRD ...` prints the dates worked out |
 | `homes.yaml` | the animals of the water's edge, and those that only come in a rare scene |
+| `habitats.yaml` | the ground each species lives on: wood, grass, scrub, rock, marsh; stream or deep water for fish |
 | `build.py` | checks all of it and writes `../overrides/mods/elysium_fauna.jar` |
 | `tools/sightings.py` | holds `birds.yaml` against real sightings by month (GBIF) and prints where they contradict |
 | `tools/check.py` | fails when a region has a gap, or two of its animals look the same; `--written` passes over regions nobody wrote |
@@ -28,6 +29,9 @@ A region's file is the only list of its animals: the Field Guide prints it as th
   kind that lists it in other regions, or anywhere on land if there are none.
 - Animals of the water's edge (`shore` in `homes.yaml`) live within 30 blocks of a river or lake and don't come in herds.
   Within that strip, the region's other small animals live too.
+- Each species has its full share on its own kind of ground and an eighth of it elsewhere (`habitats.yaml`, `Home.java`). The
+  ground is what the real land cover map and the slope say of the very spot, so bighorn stand on the cliffs and bison on the
+  grass beside them. This changes who spawns, not how many. Where no map tile is there, all ground counts as everyone's.
 - Among species that share a creature, none falls below 0.6 of an even share (`Forms.floor`).
 - Season, time of day and herds still decide when and how many: see `../seasonal-spawns`.
 - Fish make do with two blocks of water (`ElysiumFauna.suits`).
@@ -62,6 +66,8 @@ with real dates by region or by latitude. `build.py` stops if a bird or one of i
 `experiments/playable/run.py` with `-Dearthtest.birds=NAME,x,z` plays a year of it (`BirdTest`).
 
 ## Add an animal
+
+If its creature's usual ground in `habitats.yaml` is wrong for it, give it a line there.
 
 Add its species if it is new, and its line to the region's file with a text that could only be about this region. A bird
 also needs its dates in `birds.yaml`. Run `tools/check.py --written`, then `build.py`.

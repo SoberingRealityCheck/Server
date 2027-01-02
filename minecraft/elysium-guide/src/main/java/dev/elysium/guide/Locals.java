@@ -30,7 +30,7 @@ public final class Locals {
     /** One animal of a region. like is the id of the skin it goes with, whose study it shares, or "".
      *  seasons: how much of it is about in spring, summer, autumn and winter, or in each term, for one without turns; empty if not known.
      *  turns: the days of the year on which its numbers change, and how much of it is there from then on; none if it stays. */
-    record Local(Guide.Species page, List<String> entities, String like, int weight, List<double[]> turns, List<Double> seasons) {}
+    record Local(Guide.Species page, List<String> entities, String like, int weight, List<double[]> turns, List<Double> seasons, int home) {}
 
     private record Region(String place, String stray, String drawn, List<Local> animals) {}
 
@@ -64,7 +64,8 @@ public final class Locals {
                     if (f.has("turns")) f.getAsJsonArray("turns").forEach(x -> turns.add(new double[]{x.getAsJsonArray().get(0).getAsDouble(), x.getAsJsonArray().get(1).getAsDouble()}));
                     Local l = new Local(new Guide.Species(f.get("id").getAsString(), f.get("name").getAsString(), f.get("latin").getAsString(),
                             f.get("text").getAsString(), entities.getFirst(), Set.of(), Set.of(), Set.of(), 0), List.copyOf(entities),
-                            f.has("like") ? "elysium_fauna:" + f.get("like").getAsString() : "", f.get("weight").getAsInt(), turns, seasons);
+                            f.has("like") ? "elysium_fauna:" + f.get("like").getAsString() : "", f.get("weight").getAsInt(), turns, seasons,
+                            f.has("home") ? f.get("home").getAsInt() : 0);
                     animals.add(l);
                     BY_ID.put(l.page().id(), l);
                 }
@@ -162,7 +163,7 @@ public final class Locals {
         return SHAPES.getOrDefault(s.entity(), "track");
     }
 
-    /** Where to look for a chapter's species, as one of {@link Study#ICONS}, or "" for anywhere on dry land. */
+    /** Where to look for a chapter's species, as one of {@link Study#ICONS}, or "" for dry land in general. */
     public static String where(Guide.Species s) {
         if (!s.animal()) return "";
         String entity = s.entity();
@@ -173,8 +174,11 @@ public final class Locals {
         if (SHORE.contains(entity)) return "cattail";
         if (shape(s).equals("fish")) return "water";
         return BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.parse(entity))
-                .filter(t -> t.getCategory() == MobCategory.WATER_AMBIENT || t.getCategory() == MobCategory.WATER_CREATURE).isPresent() ? "water" : "";
+                .filter(t -> t.getCategory() == MobCategory.WATER_AMBIENT || t.getCategory() == MobCategory.WATER_CREATURE).isPresent() ? "water" : GROUND.getOrDefault(BY_ID.containsKey(s.id()) ? BY_ID.get(s.id()).home() : 0, "");
     }
+
+    /** Drawings for a species of one kind of ground, by elysium_fauna's Home bits. One of several kinds gets none. */
+    private static final Map<Integer, String> GROUND = Map.of(1, "woods", 2, "open", 4, "dry", 8, "rock", 16, "cattail");
 
     /** The ecoregion at the end of a region's animal's id, or 0. */
     public static int region(String id) {
