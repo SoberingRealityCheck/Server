@@ -15,7 +15,7 @@ public interface Giant {
     /** Less than two blocks wide at any build, so it fits wherever two blocks are open. */
     float WIDTH = 1.8f;
     /** To the top of the saddle, standing and folded right down. */
-    float STAND = 5.4f, LOW = 2.4f;
+    float STAND = 6.5f, LOW = 2.6f;
     /** Its steps clear this. */
     float STEP = 2.1f;
     float BUILD_MIN = 0.92f, BUILD_MAX = 1.08f, CALF = 0.42f;
@@ -30,6 +30,20 @@ public interface Giant {
 
     void elysium$gait(Object gait);
 
+    /** Molten as the lava made it, calmed, or calmed by the charm that it now wears. */
+    int MOLTEN = 0, CALM = 1, CHARMED = 2;
+
+    int elysium$state();
+
+    /** What hangs from its horns. */
+    Finery elysium$finery();
+
+    /** How far it has cooled: 0 molten, 1 done. */
+    float elysium$cooled(float partial);
+
+    /** How far its rider has climbed: 0 at the foot of the chains, 1 in the saddle. */
+    float elysium$climbed(float partial);
+
     /** Everything that differs between animals comes from this. */
     static int seed(Entity e) { return Long.hashCode(Mth.murmurHash3Mixer((int) (e.getUUID().getLeastSignificantBits() >>> 7))); }
 
@@ -39,8 +53,8 @@ public interface Giant {
     }
 
     static EntityDimensions size(float build, float height) {
-        return EntityDimensions.scalable(WIDTH * build, height * build).withEyeHeight((height - 1.1f) * build)
-                .withAttachments(EntityAttachments.builder().attach(EntityAttachment.PASSENGER, 0, (height - 0.08f) * build, 0.1f * build));
+        return EntityDimensions.scalable(WIDTH * build, height * build).withEyeHeight((height - 1.5f) * build)
+                .withAttachments(EntityAttachments.builder().attach(EntityAttachment.PASSENGER, 0, (height + 0.08f) * build, -0.2f * build));
     }
 
     /**

@@ -2,8 +2,12 @@ package dev.elysium.striders.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.elysium.striders.ElysiumStriders;
+import dev.elysium.striders.Finery;
 import dev.elysium.striders.Giant;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.block.BlockModelRenderState;
+import net.minecraft.client.renderer.block.BlockModelResolver;
+import net.minecraft.client.renderer.block.model.BlockDisplayContext;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
@@ -12,34 +16,51 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.monster.Strider;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 final class GiantRenderer extends MobRenderer<Strider, GiantState, GiantModel> {
-    /** Out of sixteen: reddest most often. */
-    private static final String[] COATS = {"crimson", "crimson", "crimson", "crimson", "crimson", "crimson", "crimson", "basalt", "basalt", "basalt", "basalt", "basalt", "rust", "rust", "rust", "rust"};
-    private static final RenderType GLOW = RenderTypes.eyes(ElysiumStriders.id("textures/entity/glow.png"));
+    /** Out of sixteen: brown most often. */
+    private static final String[] COATS = {"umber", "umber", "umber", "umber", "umber", "umber", "umber", "basalt", "basalt", "basalt", "basalt", "basalt", "rust", "rust", "rust", "rust"};
+    private static final RenderType GLOW = glow("glow"), BOIL_A = glow("molten_glow_a"), BOIL_B = glow("molten_glow_b");
+    private static final BlockDisplayContext HUNG = BlockDisplayContext.create();
+    private final BlockModelResolver blocks;
+
+    private static RenderType glow(String name) { return RenderTypes.eyes(ElysiumStriders.id("textures/entity/" + name + ".png")); }
 
     GiantRenderer(EntityRendererProvider.Context context) {
-        super(context, new GiantModel(), 1.5f);
+        super(context, new GiantModel(), 1.6f);
+        blocks = context.getBlockModelResolver();
         addLayer(new RenderLayer<>(this) {
             @Override
             public void submit(PoseStack pose, SubmitNodeCollector out, int light, GiantState s, float yRot, float xRot) {
                 if (s.isInvisible) return;
-                // The heat in it comes and goes like embers in a draught. In the cold only the eyes are left, and faint.
-                float heat = s.cold ? 0.22f : 0.86f + 0.14f * Mth.sin(s.ageInTicks * 0.08f + s.seed % 7);
-                heat *= 1 - Mth.clamp(s.deathTime / 20, 0, 1);
-                out.order(1).submitModel(getParentModel(), s, pose, GLOW, light, OverlayTexture.NO_OVERLAY, ARGB.colorFromFloat(1, heat, heat, heat), null, s.outlineColor, null);
+                float alive = (1 - Mth.clamp(s.deathTime / 20, 0, 1)) * (s.cold ? 0.25f : 1), age = s.ageInTicks + s.seed % 97;
+                // The boil runs through it in two halves that take turns.
+                if (s.heat > 0) {
+                    float turn = 0.5f + 0.5f * Mth.sin(age * 0.11f);
+                    shine(pose, out, light, s, BOIL_A, alive * s.heat * turn);
+                    shine(pose, out, light, s, BOIL_B, alive * s.heat * (1 - turn));
+                }
+                if (s.heat < 1) shine(pose, out, light, s, GLOW, alive * (1 - s.heat) * (0.88f + 0.12f * Mth.sin(age * 0.05f)));
+            }
+
+            private void shine(PoseStack pose, SubmitNodeCollector out, int light, GiantState s, RenderType type, float by) {
+                out.order(1).submitModel(getParentModel(), s, pose, type, light, OverlayTexture.NO_OVERLAY, ARGB.colorFromFloat(by, 1, 1, 1), null, s.outlineColor, null);
             }
         });
+        addLayer(new FineryLayer(this));
     }
 
     @Override public GiantState createRenderState() { return new GiantState(); }
 
     /** The legs, the head and the horns are well outside the hitbox. */
-    @Override protected AABB getBoundingBoxForCulling(Strider e) { return super.getBoundingBoxForCulling(e).inflate(4, 2, 4); }
+    @Override protected AABB getBoundingBoxForCulling(Strider e) { return super.getBoundingBoxForCulling(e).inflate(4.5, 3.5, 4.5); }
 
     @Override
     public void extractRenderState(Strider e, GiantState s, float partial) {
@@ -51,7 +72,20 @@ final class GiantRenderer extends MobRenderer<Strider, GiantState, GiantModel> {
         s.saddled = e.isSaddled();
         s.cold = e.isSuffocating();
         s.walk = Math.min(1, s.walkAnimationSpeed * 1.6f);
-        s.coat = ElysiumStriders.id("textures/entity/" + COATS[s.seed >> 4 & 15] + (s.cold ? "_cold" : "") + ".png");
+        s.heat = 1 - giant.elysium$cooled(partial);
+        // It lights itself.
+        if (s.heat > 0.5f && !s.cold) s.lightCoords = LightCoordsUtil.FULL_BRIGHT;
+        s.charmed = giant.elysium$state() == Giant.CHARMED;
+        Finery finery = e.isBaby() ? Finery.NONE : giant.elysium$finery();
+        for (int i = 0; i < Finery.LANTERNS; i++) {
+            if (i >= finery.lanterns().size()) { s.lanterns[i] = null; continue; }
+            BlockState b = finery.lanterns().get(i).defaultBlockState();
+            if (s.lanterns[i] == null) s.lanterns[i] = new BlockModelRenderState();
+            blocks.update(s.lanterns[i], b.hasProperty(BlockStateProperties.HANGING) ? b.setValue(BlockStateProperties.HANGING, true) : b, HUNG);
+        }
+        s.ribbonCount = finery.ribbons().size();
+        for (int i = 0; i < s.ribbonCount; i++) s.ribbons[i] = finery.ribbons().get(i);
+        s.coat = ElysiumStriders.id("textures/entity/" + (s.heat > 0.5f ? "molten" : COATS[s.seed >> 4 & 15]) + (s.cold ? "_cold" : "") + ".png");
         Gait gait = gait(e);
         s.lift = Mth.lerp(partial, gait.liftO, gait.lift) / s.build;
         s.roll = Mth.lerp(partial, gait.rollO, gait.roll);

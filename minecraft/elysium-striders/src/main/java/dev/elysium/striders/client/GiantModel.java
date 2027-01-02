@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -20,24 +21,27 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /** The shape from geo/strider.json (see tools/make.py). Each leg is bent to where its foot is; the rest sways. */
 final class GiantModel extends EntityModel<GiantState> {
-    private static final float GROUND = 24.016f, THIGH = 42, SHIN = 51, ANKLE = 2;
+    private static final float GROUND = 24.016f, THIGH = 48, SHIN = 58, ANKLE = 2;
     /** From the top of the saddle down to the middle of the body, and from there to a hip. */
-    private static final float MIDDLE = 16.8f, HIP_X = 11, HIP_Y = 2, HIP_FRONT = -14, HIP_BACK = 15;
+    private static final float MIDDLE = 16.8f, HIP_X = 11, HIP_Y = 2, HIP_FRONT = -23, HIP_BACK = 24;
     private static final String[] LEGS = {"fl", "fr", "bl", "br"};
 
     private final Map<String, ModelPart> parts = new HashMap<>();
+    private final Map<String, List<ModelPart>> chains = new HashMap<>();
     private final Matrix3f turn = new Matrix3f();
 
     GiantModel() { this(read()); }
 
     private GiantModel(JsonObject all) {
         super(bake(all));
-        name(root, all.getAsJsonArray("parts"));
+        name(root, List.of(root), all.getAsJsonArray("parts"));
     }
 
     private ModelPart p(String name) { return parts.get(name); }
@@ -61,41 +65,66 @@ final class GiantModel extends EntityModel<GiantState> {
         ModelPart neck = p("neck"), head = p("head"), jaw = p("jaw");
         neck.xRot += slow * 0.05f + s.xRot * Mth.DEG_TO_RAD * 0.35f - s.pitch;
         neck.yRot += s.yRot * Mth.DEG_TO_RAD * 0.35f + slower * 0.05f;
-        head.xRot += s.xRot * Mth.DEG_TO_RAD * 0.4f + slower * 0.04f + down * 0.3f;
+        head.xRot += s.xRot * Mth.DEG_TO_RAD * 0.4f + slower * 0.04f + down * 0.2f;
         head.yRot += s.yRot * Mth.DEG_TO_RAD * 0.45f;
         head.zRot += slower * 0.03f - s.roll;
         jaw.xRot += 0.03f + 0.03f * Mth.sin(age * 0.045f);
-        if (s.isBaby) head.xScale = head.yScale = head.zScale = 1.3f;
-        for (String side : new String[]{"l", "r"}) {
-            float k = side.equals("l") ? 0 : 2.1f;
-            // The feelers reach out over where it is going.
-            p("feeler1" + side).xRot += Mth.sin(age * 0.05f + k) * 0.10f - 0.1f * walk;
-            p("feeler1" + side).yRot += Mth.sin(age * 0.037f + k) * 0.14f;
-            p("feeler2" + side).xRot += Mth.sin(age * 0.05f + k - 0.9f) * 0.16f;
-            float horn = 0.85f + ((s.seed >> 8) & 7) * 0.045f;
-            ModelPart h = p("horn1" + side);
-            h.xScale = h.yScale = h.zScale = s.isBaby ? 0.35f : horn;
-            p("horn2" + side).xRot += (((s.seed >> 11) & 3) - 1) * 0.12f;
-        }
-        for (int i = 0; i < 6; i++) for (String side : new String[]{"l", "r"}) {
-            ModelPart eye = p("eye" + i + side);
-            // Each eye blinks when it likes. Not all have all of them.
-            eye.visible = i < 2 || (s.seed >> (12 + i) & 3) != 0;
-            float at = (age + i * 53 + (side.equals("l") ? 0 : 31)) % (150 + i * 23);
-            eye.yScale = s.deathTime > 0 ? Math.max(0.1f, 1 - down) : at < 6 ? Math.max(0.1f, Math.abs(at - 3) / 3) : s.cold ? 0.55f : 1;
+        scale(head, s.isBaby ? 1.45f : 1.12f);
+        boolean hot = s.heat > 0.5f;
+        float horn = s.isBaby ? 0.4f : 0.88f + ((s.seed >> 8) & 7) * 0.035f, curl = (((s.seed >> 11) & 3) - 1.5f) * 0.05f;
+        for (int k = 0; k < 2; k++) {
+            String side = k == 0 ? "l" : "r";
+            scale(p("horn0" + side), horn);
+            for (int i = 1; i < 7; i++) p("horn" + i + side).xRot += curl;
+            scale(p("antler" + side), s.isBaby ? 0.3f : 0.85f + ((s.seed >> 13 + 2 * k) & 3) * 0.06f);
+            p("antler" + side).zRot += (((s.seed >> 17 + 2 * k) & 3) - 1.5f) * 0.07f;
+            p("antler" + side).xRot += (((s.seed >> 21) & 3) - 1.5f) * 0.08f;
+            p("brow" + side).visible = !s.isBaby;
+            for (int i = 0; i < 6; i++) {
+                ModelPart eye = p("eye" + i + side);
+                // Molten, every eye blinks out of step with the others; calm, they close together, slowly.
+                float at = hot ? (age * 1.7f + i * 53 + k * 31) % (70 + i * 17) : (age + k) % 190, shut = hot ? 5 : 12;
+                eye.yScale = s.deathTime > 0 ? Math.max(0.1f, 1 - down) : at < shut ? Math.max(0.1f, Math.abs(at / shut * 2 - 1)) : s.cold ? 0.55f : 1;
+            }
+            // The chains hang straight down whatever the body does, and swing after it.
+            p("ladder0" + side).zRot += (k == 0 ? 0.06f : -0.06f) - body.zRot;
+            for (int i = 0; i < 5; i++) {
+                p("ladder" + i + side).zRot += Mth.sin(age * 0.09f - i * 0.5f + k) * (0.006f + 0.02f * walk);
+                p("ladder" + i + side).xRot += Mth.sin(age * 0.11f - i * 0.6f + k) * (0.006f + 0.035f * walk) - (i == 0 ? body.xRot : 0);
+            }
         }
         for (int i = 0; i < 3; i++) p("tail" + (i + 1)).yRot += Mth.sin(age * 0.04f - i * 0.7f) * (0.10f + 0.05f * i);
         p("tail1").xRot += slow * 0.05f;
-        for (int i = 0; i < 6; i++) hang("strand" + i, age, i, walk, body.zRot);
-        for (int i = 0; i < 3; i++) hang("beard" + i, age, i + 9, walk, body.zRot);
-        for (int i = 0; i < 6; i++) p("quill" + i).xRot += Mth.sin(age * 0.06f + i) * 0.05f + 0.06f * walk;
-        // A plate lifts a little as it breathes.
-        for (int i = 1; i <= 4; i++) p("plate" + i).xRot += Mth.sin(age * 0.045f - i * 0.5f) * 0.008f;
-        for (int i = 0; i < 5; i++) {
-            ModelPart g = p("growth" + i);
-            g.visible = !s.isBaby && (s.seed >> (20 + i * 2) & 3) == 0;
+        for (int i = 0; i < 6; i++) hang("lock" + i, age, i, walk, body.zRot);
+        for (int i = 0; i < 3; i++) hang("beard" + i, age, i + 9, i == 2 ? walk : 0, 0);
+        for (int i = 0; i < 7; i++) {
+            // A plate lifts a little as it breathes, more as it boils.
+            p("plate" + i).xRot += Mth.sin(age * (hot ? 0.13f : 0.045f) - i * (hot ? 1.7f : 0.5f)) * (hot ? 0.022f : 0.008f);
+            for (int k = 0; k < 2; k++) {
+                ModelPart c = p("crest" + i + (k == 0 ? "l" : "r"));
+                c.visible = !(s.saddled && (i == 3 || i == 4));
+                if (hot) { c.yScale = 1.15f + 0.25f * Mth.sin(age * 0.45f + i * 2.1f + k * 1.3f) + 0.12f * Mth.sin(age * 0.83f + i); c.xRot += 0.15f * Mth.sin(age * 0.31f + i + k); }
+                else c.xRot += Mth.sin(age * 0.06f + i * 0.6f) * 0.04f;
+            }
         }
+        for (int i = 0; i < 16; i++) {
+            // Each bubble swells, strains and bursts in its own time.
+            ModelPart bubble = p("bubble" + i);
+            float at = (age / (38 + (i * 13 + s.seed & 31)) + i * 0.37f) % 1, size = at < 0.9f ? Mth.sqrt(at / 0.9f) * (1 + (at > 0.7f ? 0.06f * Mth.sin(age * 1.5f) : 0)) : 0;
+            bubble.visible = s.heat > 0.02f && size > 0.05f && (s.seed >> i & 3) != 0;
+            scale(bubble, size * s.heat * 1.15f);
+        }
+        p("charm").visible = s.charmed;
         p("saddle").visible = s.saddled && !s.isBaby;
+    }
+
+    private static void scale(ModelPart p, float by) { p.xScale = p.yScale = p.zScale = by; }
+
+    /** Where a part sits once the model is posed, in blocks, in the space the model is drawn in. */
+    Vector3f at(String name) {
+        PoseStack pose = new PoseStack();
+        for (ModelPart p : chains.get(name)) p.translateAndRotate(pose);
+        return pose.last().pose().getTranslation(new Vector3f());
     }
 
     private void hang(String name, float age, int i, float walk, float roll) {
@@ -119,7 +148,7 @@ final class GiantModel extends EntityModel<GiantState> {
         far = Math.max(far, 12);
         way.normalize();
         // The knee stands outward and a little to its own end, higher the more the leg is folded.
-        Vector3f pole = new Vector3f(side * 0.9f, -0.35f, end * 0.75f);
+        Vector3f pole = new Vector3f(side * 0.28f, -0.2f, end);
         pole.sub(new Vector3f(way).mul(pole.dot(way))).normalize();
         float along = (THIGH * THIGH - SHIN * SHIN + far * far) / (2 * far);
         along = Mth.clamp(along, -THIGH * 0.99f, THIGH * 0.99f);
@@ -161,12 +190,15 @@ final class GiantModel extends EntityModel<GiantState> {
         return LayerDefinition.create(mesh, size.get(0).getAsInt(), size.get(1).getAsInt()).bakeRoot();
     }
 
-    private void name(ModelPart of, JsonArray list) {
+    private void name(ModelPart of, List<ModelPart> above, JsonArray list) {
         for (JsonElement e : list) {
             JsonObject p = e.getAsJsonObject();
             ModelPart part = of.getChild(p.get("name").getAsString());
             parts.put(p.get("name").getAsString(), part);
-            name(part, p.getAsJsonArray("parts"));
+            List<ModelPart> chain = new ArrayList<>(above);
+            chain.add(part);
+            chains.put(p.get("name").getAsString(), chain);
+            name(part, chain, p.getAsJsonArray("parts"));
         }
     }
 

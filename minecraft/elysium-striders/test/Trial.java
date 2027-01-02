@@ -29,7 +29,8 @@ import java.util.Locale;
  *   shot NAME           a picture                        film NAME FRAMES [EVERY]
  *   view first|back|front                                face YAW PITCH
  *   key forward|sneak on|off                             use   right-click the nearest strider, as the server sees it
- *   tell WORDS          where the nearest strider is     check ridden|walking|low|tall|ashore|over X
+ *   tell WORDS          where the nearest strider is     check ridden|afoot|low|tall|over X|height Y|state N|saddled B|hung N|near D
+ *   give ITEM|nothing    into the hand
  */
 public class Trial implements ClientModInitializer {
     private List<String> lines;
@@ -83,6 +84,8 @@ public class Trial implements ClientModInitializer {
                 case "view" -> mc.options.setCameraType(rest.equals("back") ? CameraType.THIRD_PERSON_BACK : rest.equals("front") ? CameraType.THIRD_PERSON_FRONT : CameraType.FIRST_PERSON);
                 case "face" -> { mc.player.setYRot(Float.parseFloat(a[0])); mc.player.setXRot(Float.parseFloat(a[1])); }
                 case "key" -> (a[0].equals("sneak") ? mc.options.keyShift : mc.options.keyUp).setDown(a[1].equals("on"));
+                case "give" -> server.execute(() -> server.getPlayerList().getPlayers().getFirst().setItemInHand(InteractionHand.MAIN_HAND,
+                        rest.equals("nothing") ? net.minecraft.world.item.ItemStack.EMPTY : new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.parse(rest)))));
                 case "use" -> server.execute(() -> log("use: " + nearest(server).mobInteract(server.getPlayerList().getPlayers().getFirst(), InteractionHand.MAIN_HAND)));
                 case "tell", "check" -> server.execute(() -> look(server, w[0].equals("check") ? a : null, rest));
                 default -> throw new IllegalStateException(line);
@@ -110,6 +113,10 @@ public class Trial implements ClientModInitializer {
             case "low" -> h < Giant.STAND - 1;
             case "tall" -> h > Giant.STAND - 0.1;
             case "over" -> at.x > Double.parseDouble(want[1]);
+            case "state" -> ((Giant) s).elysium$state() == Integer.parseInt(want[1]);
+            case "saddled" -> s.isSaddled() == Boolean.parseBoolean(want[1]);
+            case "hung" -> ((Giant) s).elysium$finery().items().size() == Integer.parseInt(want[1]);
+            case "near" -> s.distanceTo(p) < Double.parseDouble(want[1]);
             case "height" -> Math.abs(at.y - Double.parseDouble(want[1])) < 0.3;
             default -> throw new IllegalStateException(rest);
         };

@@ -1,11 +1,13 @@
 package dev.elysium.striders.client;
 
-import dev.elysium.striders.ElysiumStriders;
 import dev.elysium.striders.Giant;
 import dev.elysium.striders.Sway;
+
+import static dev.elysium.striders.ElysiumStriders.DRAW;
+import static dev.elysium.striders.ElysiumStriders.PLUNGE;
+import static dev.elysium.striders.ElysiumStriders.TREAD;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -23,9 +25,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 final class Gait implements Sway {
     static final int FL = 0, FR = 1, BL = 2, BR = 3;
     /** How far below the surface a foot goes when the lava is deeper than that. */
-    private static final double DIP = 1.25;
-    private static final SoundEvent PLUNGE = SoundEvent.createVariableRangeEvent(ElysiumStriders.id("plunge")),
-            DRAW = SoundEvent.createVariableRangeEvent(ElysiumStriders.id("draw")), TREAD = SoundEvent.createVariableRangeEvent(ElysiumStriders.id("tread"));
+    private static final double DIP = 1.15;
 
     static final class Foot {
         Vec3 from, to, tip, was;
@@ -115,6 +115,14 @@ final class Gait implements Sway {
             if (!wet && f.step == 1 && !quiet) level.playLocalSound(f.tip.x, f.tip.y, f.tip.z, TREAD, e.getSoundSource(), 0.8f * build, pitch(r, build), false);
         }
         lean(e, pos, build);
+        if (((Giant) e).elysium$state() == Giant.MOLTEN && !e.isInvisible()) {
+            // It spits and drips and smokes.
+            double a = e.yBodyRot * Mth.DEG_TO_RAD, fore = (r.nextDouble() * 4.4 - 2.2) * build, side = (r.nextDouble() * 1.6 - 0.8) * build, mid = e.getY() + (((Giant) e).elysium$height(1) - 1.05) * build;
+            double x = pos.x + Math.cos(a) * side - Math.sin(a) * fore, z = pos.z + Math.sin(a) * side + Math.cos(a) * fore;
+            if (r.nextInt(14) == 0) level.addParticle(ParticleTypes.LAVA, x, mid + 1.1 * build, z, 0, 0, 0);
+            if (r.nextInt(4) == 0) level.addParticle(ParticleTypes.FALLING_LAVA, x, mid - 1.3 * build, z, 0, 0, 0);
+            if (r.nextInt(8) == 0) level.addParticle(ParticleTypes.SMOKE, x, mid + 1.2 * build, z, 0, 0.03, 0);
+        }
     }
 
     /** The body: lower on the side whose leg is up, tilted with the ground its feet are on. */
@@ -142,7 +150,7 @@ final class Gait implements Sway {
     /** Where a foot belongs when it stands square. Folded down, the feet go wider. */
     private static Vec3 home(Strider e, int i, float build) {
         float fold = (Giant.STAND - ((Giant) e).elysium$height(1)) / (Giant.STAND - Giant.LOW);
-        double side = (i % 2 == 0 ? 1 : -1) * (1.25 + 0.75 * fold) * build, fore = (i < 2 ? 1.45 + 0.35 * fold : -1.5 - 0.35 * fold) * build;
+        double side = (i % 2 == 0 ? 1 : -1) * (1.1 + 0.9 * fold) * build, fore = (i < 2 ? 1.5 + 0.35 * fold : -1.6 - 0.35 * fold) * build;
         double a = e.yBodyRot * Mth.DEG_TO_RAD, cos = Math.cos(a), sin = Math.sin(a);
         return new Vec3(e.getX() + cos * side - sin * fore, e.getY(), e.getZ() + sin * side + cos * fore);
     }
