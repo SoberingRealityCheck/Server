@@ -26,8 +26,10 @@ import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import org.lwjgl.PointerBuffer;
 import org.lwjgl.system.MemoryUtil;
 import java.nio.ByteBuffer;
+import java.nio.IntBuffer;
 import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nullable;
@@ -43,9 +45,23 @@ import javax.annotation.Nullable;
  * quad indices: the same corners in the same triangles, in the same order and with the same
  * uniforms as before. {@code -Dchunks3.far.sharedWater=false} gives each mesh a buffer of its
  * own again, bound before each of its draws. Everything here runs on the render thread.
+ *
+ * <p>A draw of its own for each mesh still set its place as a uniform each time, which under a shader pack costs about ten
+ * microseconds on a Mac: 14 ms a frame on a flooded street with sea to the horizon. So a mesh's vertices count from an
+ * anchor it shares with all others for a hundred kilometres around, and meshes in a row with one anchor are one call.
+ * {@code -Dchunks3.far.oneWater=false} draws each alone again.
  */
 final class FarWaterBuffers {
     static final boolean SHARED = !"false".equals(System.getProperty("chunks3.far.sharedWater"));
+    private static final boolean ONE = SHARED && !"false".equals(System.getProperty("chunks3.far.oneWater"));
+    /**
+     * How far apart anchors are, as a power of two: near water to a hundredth of a block, as single precision has it
+     * there, and the coarse levels, kilometres off, to a sixteenth.
+     */
+    private static final int FINE = 17, BROAD = 20, BROAD_LEVEL = 5;
+
+    private static int anchor(int level, int at) { return ONE ? at >> (level < BROAD_LEVEL ? FINE : BROAD) << (level < BROAD_LEVEL ? FINE : BROAD) : at; }
+
     /** A shared buffer's room at first, in quads; it doubles as it fills. */
     private static final int FIRST_QUADS = 1 << 14;
 
@@ -55,6 +71,8 @@ final class FarWaterBuffers {
         @Nullable private final Buffer buffer;
         @Nullable private final FarArenaRanges.Allocation range;
         private final int indexCount, baseVertex;
+        /** What its vertices count from. */
+        private int x, y, z;
 
         private Mesh(@Nullable Buffer buffer, @Nullable FarArenaRanges.Allocation range, int indexCount) {
             this.buffer = buffer;
@@ -68,18 +86,21 @@ final class FarWaterBuffers {
     private final List<Buffer> buffers = new ArrayList<>();
     /** The vertex size of the last mesh put in; an emptied buffer of another is let go. */
     private int latest;
-    /** Puts a built mesh in a buffer of its format, letting go of the one it replaces; null for none. */
-    @Nullable Mesh upload(@Nullable Mesh old, @Nullable FarMesher.Part part) {
+    /** Puts the built mesh of a column at a place in a buffer of its format, letting go of the one it replaces; null for none. */
+    @Nullable Mesh upload(@Nullable Mesh old, @Nullable FarMesher.Part part, int level, int x, int y, int z) {
         free(old);
         if (part == null) return null;
         try {
-            return add(part.mesh());
+            int ax = anchor(level, x), ay = ONE ? 0 : y, az = anchor(level, z);
+            Mesh mesh = add(part.mesh(), x - ax, y - ay, z - az);
+            mesh.x = ax; mesh.y = ay; mesh.z = az;
+            return mesh;
         } finally {
             part.memory().close();
         }
     }
 
-    private Mesh add(MeshData mesh) {
+    private Mesh add(MeshData mesh, int dx, int dy, int dz) {
         try (mesh) {
             RenderSystem.assertOnRenderThread();
             MeshData.DrawState state = mesh.drawState();
@@ -98,11 +119,23 @@ final class FarWaterBuffers {
                 NearShaders.span(span, state.vertexCount(), ids, Blocks.WATER.defaultBlockState(), true, 0, 0, 0, false);
                 wide = NearShaders.extend(vertices, state.vertexCount(), span);
             }
+            if (ONE) move(wide == null ? vertices : wide, state.vertexCount(), dx, dy, dz);
             try {
                 return put(wide == null ? vertices : wide, quads, state.indexCount());
             } finally {
                 if (wide != null) MemoryUtil.memFree(wide);
             }
+        }
+    }
+
+    /** Both formats begin with the place, as three floats. */
+    private static void move(ByteBuffer vertices, int count, int dx, int dy, int dz) {
+        int stride = vertices.remaining() / count;
+        long at = MemoryUtil.memAddress(vertices);
+        for (int i = 0; i < count; i++, at += stride) {
+            MemoryUtil.memPutFloat(at, MemoryUtil.memGetFloat(at) + dx);
+            MemoryUtil.memPutFloat(at + 4, MemoryUtil.memGetFloat(at + 4) + dy);
+            MemoryUtil.memPutFloat(at + 8, MemoryUtil.memGetFloat(at + 8) + dz);
         }
     }
 
@@ -139,19 +172,30 @@ final class FarWaterBuffers {
     // Water is drawn in a render pass of the game's GPU device with its translucent terrain pipeline, each
     // mesh with its own section uniforms: its place, and the view it is drawn with (see FarRenderer#drawWaterColumns).
     private final List<Mesh> queued = new ArrayList<>();
+    /** Where in {@link #queued} each call ends; one place, and one view, for all of its meshes. */
+    private final IntArrayList calls = new IntArrayList();
     private final List<DynamicUniforms.ChunkSectionInfo> places = new ArrayList<>();
     private final List<DynamicUniforms.Transform> transforms = new ArrayList<>();
 
     private boolean packed;
+    /** For the performance log: meshes drawn last, and in how many calls. */
+    static int pieces, passes;
 
-    void begin() { queued.clear(); places.clear(); transforms.clear(); packed = NearShaders.ids() != null; }
+    void begin() { queued.clear(); calls.clear(); places.clear(); transforms.clear(); packed = NearShaders.ids() != null; }
 
-    void draw(Mesh mesh, int x, int y, int z, Matrix4f modelView) {
+    void draw(Mesh mesh, Matrix4f modelView) {
         if (mesh.indexCount == 0 || mesh.buffer == null) return;
         // Made before a shader pack came or went: left out until it is meshed again (see FarRenderer#shadersChanged).
         if ((mesh.buffer.stride != DefaultVertexFormat.BLOCK.getVertexSize()) != packed) return;
-        GpuTextureView atlas = Minecraft.getInstance().getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS).getTextureView();
+        int x = mesh.x, y = mesh.y, z = mesh.z;
+        Mesh last = queued.isEmpty() ? null : queued.getLast();
         queued.add(mesh);
+        if (ONE && last != null && last.buffer == mesh.buffer && last.x == x && last.y == y && last.z == z) {
+            calls.set(calls.size() - 1, queued.size());
+            return;
+        }
+        calls.add(queued.size());
+        GpuTextureView atlas = Minecraft.getInstance().getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS).getTextureView();
         if (packed) {
             // The program Iris puts in place of the terrain pipeline takes this instead (see CubeRenderer#draw).
             Vec3 camera = CubicClient.LevelFrame.camera.position();
@@ -163,6 +207,7 @@ final class FarWaterBuffers {
     }
 
     void end() {
+        pieces = queued.size(); passes = calls.size();
         if (queued.isEmpty()) return;
         Minecraft minecraft = Minecraft.getInstance();
         int indices = 0;
@@ -181,11 +226,24 @@ final class FarWaterBuffers {
             pass.setPipeline(RenderPipelines.TRANSLUCENT_TERRAIN);
             pass.bindTexture("Sampler0", atlas, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
             pass.setIndexBuffer(quadIndices, quads.type());
-            for (int i = 0; i < queued.size(); i++) {
-                Mesh mesh = queued.get(i);
+            boolean many = RenderSystem.getDevice().getDeviceInfo().features().multiDrawDirectSeparate();
+            for (int i = 0, from = 0; i < calls.size(); i++) {
+                int end = calls.getInt(i);
                 pass.setUniform(packed ? "DynamicTransforms" : "ChunkSection", slices[i]);
-                pass.setVertexBuffer(0, mesh.buffer.vertices.slice());
-                pass.drawIndexed(mesh.indexCount, 1, 0, mesh.baseVertex, 0);
+                pass.setVertexBuffer(0, queued.get(from).buffer.vertices.slice());
+                if (!many || end - from == 1) for (; from < end; from++) pass.drawIndexed(queued.get(from).indexCount, 1, 0, queued.get(from).baseVertex, 0);
+                else {
+                    int count = end - from;
+                    PointerBuffer firsts = MemoryUtil.memCallocPointer(count); // each from the first shared index
+                    IntBuffer counts = MemoryUtil.memAllocInt(count), bases = MemoryUtil.memAllocInt(count);
+                    try {
+                        for (int k = 0; k < count; k++) { Mesh mesh = queued.get(from + k); counts.put(k, mesh.indexCount); bases.put(k, mesh.baseVertex); }
+                        pass.multiDrawIndexed(firsts, counts, bases, count);
+                    } finally {
+                        MemoryUtil.memFree(firsts); MemoryUtil.memFree(counts); MemoryUtil.memFree(bases);
+                    }
+                    from = end;
+                }
             }
         }
         queued.clear();

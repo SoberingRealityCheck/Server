@@ -720,6 +720,7 @@ public final class CubeRenderer {
                 boolean offScreen = renderer.shouldRenderOffScreen();
                 BlockPos pos = entity.getBlockPos();
                 if (!offScreen && !frustum.isVisible(new AABB(pos).inflate(1.0))) continue;
+                if (offScreen && LongTracks.unseen(entity, pos, frustum, this)) continue;
                 BlockEntityRenderState state = dispatcher.tryExtractRenderState(entity, partialTick, crumbling(pos, eye), offScreen);
                 if (state != null) into.add(state);
             }

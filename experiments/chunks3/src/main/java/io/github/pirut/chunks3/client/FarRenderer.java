@@ -1456,10 +1456,10 @@ public final class FarRenderer {
                 column.faces = gpu.upload(result.quads(), result.counts(), result.grid());
                 column.blocks = result.blocks();
                 column.meshedCubes = column.buildingCubes;
-                column.water = waterBuffers.upload(column.water, result.water());
+                column.water = waterBuffers.upload(column.water, result.water(), column.level, column.x0, column.baseY(), column.z0);
                 column.wallSides = 0;
                 for (int side = 0; side < 4; side++) {
-                    column.waterWalls[side] = waterBuffers.upload(column.waterWalls[side], result.waterWalls()[side]);
+                    column.waterWalls[side] = waterBuffers.upload(column.waterWalls[side], result.waterWalls()[side], column.level, column.x0, column.baseY(), column.z0);
                     if (column.waterWalls[side] != null) column.wallSides |= 1 << side;
                 }
                 column.freeOldSlots(gpu);
@@ -2708,15 +2708,14 @@ public final class FarRenderer {
                 int at = FAST_WATER ? water.getInt(i) : i;
                 Column column = shownColumn(at);
                 if (!FAST_WATER && (column.fade == FarGpu.FADE_IN || (pass == 0 ? column.water == null : !column.hasWaterWalls()))) continue;
-                int x = column.x0, y = column.baseY(), z = column.z0;
                 if (pass == 0) {
-                    waterBuffers.draw(column.water, x, y, z, view);
+                    waterBuffers.draw(column.water, view);
                     continue;
                 }
                 for (int side = 0; side < 4; side++) {
                     FarWaterBuffers.Mesh wall = column.waterWalls[side];
                     if (FAST_WATER ? (waterSides(at) & 1 << side) == 0 : wall == null || waterDrawn(beside(column, side))) continue;
-                    waterBuffers.draw(wall, x, y, z, view);
+                    waterBuffers.draw(wall, view);
                 }
             }
         }
