@@ -76,6 +76,9 @@ public final class Deck {
         return ship;
     }
 
+    /** It is about to be somewhere else, and the ship it stands on is not to take it back. */
+    public static void leave(Entity e) { if (free(e) != null) keep(e, null); }
+
     public static void keep(Entity mount, Object ship) {
         try { SET.invoke(mount, ship); } catch (ReflectiveOperationException broken) { /* it finds the deck again by itself when it next touches it */ }
     }

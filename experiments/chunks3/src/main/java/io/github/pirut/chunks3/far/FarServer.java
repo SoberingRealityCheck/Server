@@ -250,8 +250,8 @@ public final class FarServer {
         FarColumn column = column(Far.level(key), Far.x(key), Far.z(key));
         List<byte[]> sections = new ArrayList<>(column.sections.size());
         for (LevelChunkSection section : column.sections) sections.add(section == null ? new byte[0] : CubeCodec.sectionBytes(section));
-        CubePayloads.FarColumnData data = new CubePayloads.FarColumnData(key, column.bottom, sections, column.drops);
-        prints.made(key, FarPrints.of(column.bottom, sections, column.drops));
+        CubePayloads.FarColumnData data = new CubePayloads.FarColumnData(key, column.bottom, sections, column.drops, column.slims);
+        prints.made(key, FarPrints.of(column.bottom, sections, column.drops, column.slims));
         if (cache.size() > CACHE) cache.clear();
         cache.put(key, data);
         return data;

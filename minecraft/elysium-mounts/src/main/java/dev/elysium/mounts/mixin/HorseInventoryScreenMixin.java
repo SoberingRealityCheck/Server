@@ -38,18 +38,12 @@ abstract class HorseInventoryScreenMixin extends AbstractMountInventoryScreen<Ho
         for (Slot slot : menu.slots)
             if ((slot instanceof TackSlots.Shoes || slot instanceof TackSlots.Bags || slot instanceof TackSlots.Held) && slot.isActive())
                 extractSlot(graphics, leftPos + slot.x - 1, topPos + slot.y - 1);
+        // Bags come off empty: pointing at full ones lights up what is in the way.
+        for (Slot bags : menu.slots)
+            if (bags instanceof TackSlots.Bags && bags.isActive() && bags.hasItem() && minecraft.player != null && !bags.mayPickup(minecraft.player) && isHovering(bags.x, bags.y, 16, 16, mouseX, mouseY))
+                for (Slot slot : menu.slots) if (slot instanceof TackSlots.Held && slot.hasItem()) graphics.fill(leftPos + slot.x, topPos + slot.y, leftPos + slot.x + 16, topPos + slot.y + 16, 0x90E8B84A);
         if (!(mount instanceof AbstractHorse m) || m instanceof net.minecraft.world.entity.animal.camel.Camel || !m.isTamed()) return;
         int x = leftPos + imageWidth - 8 - 45, y = topPos + 5;
         Gauge.trust(graphics, x, y, ElysiumMounts.trust(m), 1, 0.35f);
-        if (mouseX >= x && mouseX < x + 45 && mouseY >= y && mouseY < y + 9) graphics.setTooltipForNextFrame(font, Component.translatable("elysium_mounts.trust"), mouseX, mouseY);
-    }
-
-    @Override
-    protected List<Component> getTooltipFromContainerItem(ItemStack stack) {
-        List<Component> lines = super.getTooltipFromContainerItem(stack);
-        if (!(hoveredSlot instanceof TackSlots.Bags) || minecraft.player == null || hoveredSlot.mayPickup(minecraft.player)) return lines;
-        lines = new ArrayList<>(lines);
-        lines.add(Component.translatable("elysium_mounts.bags_full").withStyle(ChatFormatting.GRAY));
-        return lines;
     }
 }

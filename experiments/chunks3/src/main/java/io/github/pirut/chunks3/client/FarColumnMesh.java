@@ -43,6 +43,7 @@ import io.github.pirut.chunks3.client.FarMesher.Piece;
 import io.github.pirut.chunks3.client.FarMesher.Side;
 import io.github.pirut.chunks3.client.FarMesher.WaterLook;
 import io.github.pirut.chunks3.far.Far;
+import io.github.pirut.chunks3.gen.Slim;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import java.util.ArrayList;
 import java.util.List;
@@ -146,6 +147,7 @@ final class FarColumnMesh {
             opaqueFlat.emitQuads(this, groups);
             emitSides(groups);
         }
+        if (job.slims().length > 0) slims(groups);
         waterFlat.emitWater(this);
         int total = 0;
         int[] counts = new int[GROUPS];
@@ -311,6 +313,49 @@ final class FarColumnMesh {
         out.add(Math.floorDiv(y256 + 8, 16));
         out.add(Math.min(extent, 0xFFFFF) | (slot >>> 7) << 20);
         out.add((int) (look >>> 8) & LOOK_MASK | (int) (look >>> 40) << 20);
+    }
+
+    /**
+     * Packs what is too thin for voxels. A slope code whose low six bits are 0 stands for no slope (see
+     * {@link FarMesher#normalCode}), so those mark these faces, and the high six say which kind. Across the column they lie
+     * to an eighth of a voxel: two places in the voxel's own bits, four in those for a width.
+     */
+    private void slims(IntArrayList[] groups) {
+        Holder<Biome> biome = anyBiome();
+        if (biome == null) return;
+        for (int i = 0; i < job.slims().length / Slim.INTS; i++) {
+            Slim s = Slim.read(job.slims(), i);
+            int across = s.x() * 8 >> job.level(), along = s.z() * 8 >> job.level();
+            if (s.code() != Slim.BLADE) {
+                for (Direction side : DIRECTIONS) if (side.getAxis() != Direction.Axis.Y) slim(groups[side.get3DDataValue()], s, across, along, side, s.shape(), biome);
+                continue;
+            }
+            // Seen from both sides: from behind, the axle points the other way and the blade turns against it.
+            int yaw = s.shape() & Slim.YAWS - 1, turn = s.shape() >> 6 & Slim.TURNS - 1, length = s.shape() >>> 13;
+            for (int back = 0; back < 2; back++) {
+                int faces = yaw + back * Slim.YAWS / 2 & Slim.YAWS - 1, turned = back == 0 ? turn : Slim.TURNS / 2 - turn & Slim.TURNS - 1;
+                double nx = Math.cos(faces * 2 * Math.PI / Slim.YAWS), nz = Math.sin(faces * 2 * Math.PI / Slim.YAWS);
+                Direction ew = nx > 0 ? Direction.EAST : Direction.WEST, ns = nz > 0 ? Direction.SOUTH : Direction.NORTH, most = Math.abs(nx) > Math.abs(nz) ? ew : ns;
+                // Groups turned from the camera are left out, and this one shows from either way it leans, so it goes in both.
+                int shape = faces | turned << 6 | length << 13;
+                if (Math.abs(nx) > 0.01) slim(groups[ew.get3DDataValue()], s, across, along, most, shape, biome);
+                if (Math.abs(nz) > 0.01) slim(groups[ns.get3DDataValue()], s, across, along, most, shape, biome);
+            }
+        }
+    }
+
+    private void slim(IntArrayList out, Slim s, int across, int along, Direction direction, int shape, Holder<Biome> biome) {
+        int slot = job.slot();
+        out.add(across >> 2 | along >> 2 << 5 | direction.get3DDataValue() << 10 | (across & 3 | (along & 3) << 2) << 13 | 15 << 17 | (slot & 0x7F) << 25);
+        out.add((s.y() - job.bottom() * Far.width(job.level())) * 16);
+        out.add(shape | slot >>> 7 << 20);
+        out.add(recent.id(s.state(), direction, biome, job.textured()) & LOOK_MASK | s.code() << 26);
+    }
+
+    @Nullable private Holder<Biome> anyBiome() {
+        if (job.packet() != null) return job.packet().biome(8, 8);
+        for (LevelChunkSection section : job.sections()) if (section != null) return section.getBiomes().get(2, 2, 2);
+        return null;
     }
 
     /** One water face drawn on its own, from {@code y} up by {@code height} (both in 1/256 blocks); up and down faces take no height. */

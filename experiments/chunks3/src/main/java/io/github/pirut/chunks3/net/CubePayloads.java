@@ -98,9 +98,10 @@ public final class CubePayloads {
     /**
      * One far-terrain column: its lowest section's Y in level units, then each section's vanilla
      * section bytes (voxels as blocks, plus biomes) from the bottom up, empty for an all-air
-     * section, then each voxel column's drop (see {@link io.github.pirut.chunks3.gen.FarColumn#drops}).
+     * section, then each voxel column's drop (see {@link io.github.pirut.chunks3.gen.FarColumn#drops}) and
+     * what is too thin for voxels (see {@link io.github.pirut.chunks3.gen.Slim}).
      */
-    public record FarColumnData(long key, int bottom, List<byte[]> sections, short[] drops) implements CustomPacketPayload {
+    public record FarColumnData(long key, int bottom, List<byte[]> sections, short[] drops, int[] slims) implements CustomPacketPayload {
         public static final Type<FarColumnData> TYPE = new Type<>(id("far_column"));
         public static final StreamCodec<RegistryFriendlyByteBuf, FarColumnData> CODEC = StreamCodec.of((buf, p) -> {
             buf.writeLong(p.key);
@@ -108,6 +109,8 @@ public final class CubePayloads {
             buf.writeVarInt(p.sections.size());
             for (byte[] section : p.sections) buf.writeByteArray(section);
             for (short drop : p.drops) buf.writeShort(drop);
+            buf.writeVarInt(p.slims.length);
+            for (int part : p.slims) buf.writeInt(part);
         }, buf -> {
             long key = buf.readLong();
             int bottom = buf.readInt(), count = Math.min(buf.readVarInt(), Far.MAX_SECTIONS);
@@ -115,11 +118,13 @@ public final class CubePayloads {
             for (int i = 0; i < count; i++) sections.add(buf.readByteArray(1 << 20));
             short[] drops = new short[256];
             for (int i = 0; i < 256; i++) drops[i] = buf.readShort();
-            return new FarColumnData(key, bottom, sections, drops);
+            int[] slims = new int[Math.min(buf.readVarInt(), 1 << 16)];
+            for (int i = 0; i < slims.length; i++) slims[i] = buf.readInt();
+            return new FarColumnData(key, bottom, sections, drops, slims);
         });
         /** Rough size on the wire, for pacing. */
         public int size() {
-            int size = 528;
+            int size = 528 + 4 * slims.length;
             for (byte[] section : sections) size += 4 + section.length;
             return size;
         }
@@ -139,7 +144,7 @@ public final class CubePayloads {
     }
 
     /** Version of this group of payloads; NeoForge refuses a connection whose two sides differ. */
-    public static final String VERSION = "cubic-2";
+    public static final String VERSION = "cubic-3";
 
     public static void register(Payloads registrar) {
         registrar.toClient(CubeData.TYPE, CubeData.CODEC, p -> { if (Loader.INSTANCE.isClient()) CubicClientReceiver.cube(p); });

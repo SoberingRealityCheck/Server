@@ -52,7 +52,7 @@ public final class FoldedGrounds {
             int x = i * CELL + (int) (CELL * (0.1 + 0.8 * (h & 0xffff) / 65536.0));
             int z = j * CELL + (int) (CELL * (0.1 + 0.8 * (h >>> 16 & 0xffff) / 65536.0));
             if (!clear(map, x, z, radius)) continue;
-            FoldShape s = new FoldShape(x, z, radius, h, (bx, bz) -> (int) Math.ceil(map.floor(bx, bz, Math.max(0, map.ground(bx, bz)))), HangingLand::sky,
+            FoldShape s = new FoldShape(x, z, radius, h, (bx, bz) -> (int) Math.ceil(map.floor(bx, bz, Math.max(0, map.ground(bx, bz)))), HangingRoof::at,
                     (bx, bz) -> 1.08 - NetherLand.get().inside(NetherLand.Kind.FOLD, bx, bz) / 42);
             org.slf4j.LoggerFactory.getLogger("elysium_atlas").debug("Folded ground at {}, {} radius {} seed {}", x, z, radius, h);
             return s;

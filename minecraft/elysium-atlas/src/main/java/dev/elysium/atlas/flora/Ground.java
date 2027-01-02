@@ -24,6 +24,13 @@ public interface Ground {
     /** The ecoregion on the map here, 0 at sea or while the land is still on its way. */
     default int ecoregion(int x, int z) { return 0; }
 
+    /** Share of the ground under trees on the land cover map, 0 to 1, or NaN without a map. */
+    default double woods(int x, int z) { return Double.NaN; }
+    /** The commonest cover besides trees, by WorldCover's codes (20 shrubs, 30 grass, 60 bare, 90 marsh, 95 mangrove), or 0. */
+    default int cover(int x, int z) { return 0; }
+    /** Blocks to the nearest bank, positive on land and negative on water, or NaN where that isn't known. */
+    default double bank(int x, int z) { return Double.NaN; }
+
     ConcurrentHashMap<Level, Ground> LEVELS = new ConcurrentHashMap<>();
 
     /** The ground of a level, or null where the atlas (or nothing) describes it. */

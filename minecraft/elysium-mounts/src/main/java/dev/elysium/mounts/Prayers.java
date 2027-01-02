@@ -38,7 +38,7 @@ import com.google.common.collect.ImmutableSet;
 public final class Prayers {
     /** Horseshoes: a gallop takes half the wind; it runs over water for as long as it keeps moving. */
     public static final ResourceKey<Enchantment> LONG_WIND = key("long_wind"), WAVE_RIDER = key("wave_rider");
-    /** Saddles: it trusts its rider sooner and is calmer; it tramples harder and fears nothing. A third, shelter, is data alone. */
+    /** Saddles: it hears the whistle from anywhere (Afar), trusts its rider sooner and is calmer; it tramples harder and fears nothing. A third, shelter, is data alone. */
     public static final ResourceKey<Enchantment> KINSHIP = key("kinship"), WARHORSE = key("warhorse");
 
     private Prayers() {}

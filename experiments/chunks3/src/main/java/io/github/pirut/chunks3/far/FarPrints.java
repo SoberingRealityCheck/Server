@@ -45,7 +45,7 @@ final class FarPrints {
     synchronized void dropped(long key) { before.remove(key); }
 
     /** A 64-bit fingerprint of a column's contents. */
-    static long of(int bottom, List<byte[]> sections, short[] drops) {
+    static long of(int bottom, List<byte[]> sections, short[] drops, int[] slims) {
         long h = mix(0x9E3779B97F4A7C15L ^ bottom);
         h = mix(h ^ sections.size());
         for (byte[] section : sections) {
@@ -56,6 +56,7 @@ final class FarPrints {
         }
         h = mix(h ^ drops.length);
         for (short drop : drops) h = mix(h ^ drop);
+        for (int part : slims) h = mix(h ^ part);
         return h;
     }
 

@@ -1,0 +1,43 @@
+# A blessed horse left on a ship in the air and called from two kilometres off. --with Check.java --with Ship.java
+hud on
+go -548023 434667 1 90 10
+do time set 24000
+do weather clear
+do gamerule spawn_mobs false
+do kill @e[type=!player]
+do execute as @a at @s run tp @s -548020 2100 434660 0 10
+wait 5
+do fill -548025 2099 434665 -548015 2100 434705 minecraft:oak_planks
+do tp @a -548020 2102 434668 0 10
+wait 20
+do sable assemble area -548025 2099 434665 -548015 2100 434705
+wait 20
+call Ship hover
+wait 20
+do execute at @p run summon minecraft:horse ~ ~ ~1 {NoAI:1b,Rotation:[0f,0f],Tame:1b,equipment:{saddle:{id:"minecraft:saddle",components:{"minecraft:enchantments":{"elysium_mounts:kinship":1}}}},attributes:[{id:"minecraft:movement_speed",base:0.225},{id:"minecraft:jump_strength",base:0.7}]}
+wait 20
+do data merge entity @e[type=minecraft:horse,limit=1,sort=nearest] {NoAI:0b}
+do ride @p mount @e[type=minecraft:horse,limit=1,sort=nearest]
+wait 20
+turn 0 12
+key key.forward on
+wait 30
+key key.forward off
+key key.back on
+wait 20
+key key.back off
+call Ship aboard
+do ride @p dismount
+wait 10
+call Check herd
+go -546023 434667 1 0 10
+wait 400
+call Check herd
+key key.elysium_mounts.whistle tap
+wait 100
+call Check herd
+wait 200
+call Check herd
+call Check note AND NEAR, back aboard it goes nowhere again
+wait 100
+call Check herd

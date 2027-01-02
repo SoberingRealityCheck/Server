@@ -55,7 +55,7 @@ public final class SlagFeature extends Feature<NoneFeatureConfiguration> {
         }
 
         void set(int y, BlockState s) {
-            if (y > 2 && y < 125 && !level.getBlockState(p.set(x, y, z)).is(Blocks.BEDROCK)) level.setBlock(p.set(x, y, z), s, 2 | 16);
+            if (y > 2 && y <= HangingRoof.TOP && !level.getBlockState(p.set(x, y, z)).is(Blocks.BEDROCK)) level.setBlock(p.set(x, y, z), s, 2 | 16);
         }
 
         void set(int y, Block b) { set(y, b.defaultBlockState()); }
@@ -133,10 +133,8 @@ public final class SlagFeature extends Feature<NoneFeatureConfiguration> {
 
     private static void heap(Column c) {
         if (overLava(c)) return;
-        double depth = c.layout.field.depth(c.x, c.z), edge = Math.max(0, Math.min(1, (1 - depth) / 0.3));
-        // a wide, uneven vault over the works, closing down to the Nether's own caves at the rim
-        double vault = 92 + 22 * c.layout.noise(c.x / 37.0, c.z / 37.0, 20) + 4 * c.layout.noise(c.x / 7.0, c.z / 7.0, 21);
-        int ceiling = (int) Math.min(122, c.top + (vault - c.top) * Math.sqrt(edge));
+        double depth = c.layout.field.depth(c.x, c.z);
+        int ceiling = HangingRoof.at(c.x, c.z);
         // under a hanging city only the rock is cleared, never the city
         boolean city = HangingCities.get().at(c.x, c.z) != null;
         for (int y = Math.max(c.top, NetherMap.LAVA_Y); y < ceiling; y++) {
@@ -145,7 +143,7 @@ public final class SlagFeature extends Feature<NoneFeatureConfiguration> {
             if (!city || was.is(BlockTags.NETHER_CARVER_REPLACEABLES)) c.air(y);
         }
         // lava in the roof would pour down the new vault in long straight threads: seal it
-        for (int y = ceiling; y < ceiling + 3 && y < 124; y++)
+        for (int y = ceiling; y < ceiling + 3 && y <= HangingRoof.TOP; y++)
             if (!c.level.getFluidState(c.p.set(c.x, y, c.z)).isEmpty()) c.set(y, Blocks.NETHERRACK);
         // under the feather edge only the skin changes, so the field fades into the land
         int from = Math.max(3, Math.min(c.natural, c.top) - (depth > 0.9 ? 1 : 3));

@@ -10,7 +10,8 @@ import java.util.zip.Inflater;
 /** Real land cover, where there are tiles of it (bake/cut_cover.py): how wooded a place is, and what else is there. */
 final class CoverTiles {
     static final int SHRUBS = 20, GRASS = 30, BARE = 60, SNOW = 70;
-    private static final int SIZE = 512, FINEST = 2, COARSEST = 4;
+    static final int FINEST = 2;
+    private static final int SIZE = 512, COARSEST = 4;
 
     /** Marsh or mangrove. */
     static boolean soaked(int kind) { return kind == 90 || kind == 95; }

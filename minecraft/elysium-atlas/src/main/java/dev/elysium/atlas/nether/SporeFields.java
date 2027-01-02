@@ -33,13 +33,8 @@ public final class SporeFields {
     /** Blocks to the edge of the land, 0 outside. */
     public static double inside(int x, int z) { return NetherLand.get().inside(NetherLand.Kind.SPORE, x, z); }
 
-    /** Height the roof is dug out to: high and uneven, down to the neighbours' roof at the edge. */
-    static int sky(int x, int z, double inside) {
-        double t = Math.min(1, inside / 80);
-        t = t * t * (3 - 2 * t);
-        double low = 68 + 16 * NetherLand.noise(x / 31.0, z / 31.0, 130), high = 92 + 26 * NetherLand.noise(x / 88.0, z / 88.0, 131);
-        return (int) Math.round(low * (1 - t) + high * t + 6 * (NetherLand.noise(x / 12.0, z / 12.0, 132) - 0.5));
-    }
+    /** Where the roof is. */
+    static int sky(int x, int z, double inside) { return HangingRoof.at(x, z); }
 
     /** The groves that could draw on any column within {@code margin} blocks. */
     public List<Field> near(int bx, int bz, double margin) {

@@ -11,6 +11,7 @@ import io.github.pirut.chunks3.Cubic;
 import io.github.pirut.chunks3.Timings;
 import io.github.pirut.chunks3.ViewOrder;
 import io.github.pirut.chunks3.far.Far;
+import io.github.pirut.chunks3.gen.Slim;
 import io.github.pirut.chunks3.net.CubePayloads;
 import io.github.pirut.chunks3.mixin.FrustumAccess;
 import io.github.pirut.chunks3.diagnostics.BuildInfo;
@@ -348,6 +349,8 @@ public final class FarRenderer {
         final int top;
         /** The section just above its box, so its box's top is this many widths up. */
         final int ceiling;
+        /** What is too thin for its voxels (see {@link Slim}). */
+        final int[] slims;
         @Nullable LongOpenHashSet drawnCubes;
         /** The cubes left out of the faces it draws now, and of the mesh being built (see {@link FarRenderer#holeFor}). */
         @Nullable LongOpenHashSet meshedCubes, buildingCubes;
@@ -407,18 +410,20 @@ public final class FarRenderer {
         /** Where its square and top are in {@link FarRenderer#tops}, or -1 when it holds only air. */
         int topIndex = -1;
 
-        Column(long key, int bottom, LevelChunkSection[] sections, char[] drops) {
+        Column(long key, int bottom, LevelChunkSection[] sections, char[] drops, int[] slims) {
             this.key = key;
             this.level = Far.level(key);
             this.bottom = bottom;
             this.sections = sections;
             this.drops = drops;
+            this.slims = slims;
             int width = Far.width(level);
             x0 = Far.x(key) * width; z0 = Far.z(key) * width;
             // Drops lower a column by up to a voxel.
-            ceiling = bottom + Math.max(1, sections.length);
+            int slimTop = Slim.top(slims);
+            ceiling = Math.max(bottom + Math.max(1, sections.length), slims.length == 0 ? Integer.MIN_VALUE : Math.floorDiv(slimTop, width) + 1);
             box = new AABB(x0, (double) bottom * width - Far.voxel(level), z0, x0 + width, (double) ceiling * width, z0 + width);
-            top = top(bottom, sections, level);
+            top = Math.max(top(bottom, sections, level), slimTop);
         }
 
         private static int top(int bottom, LevelChunkSection[] sections, int level) {
@@ -691,7 +696,7 @@ public final class FarRenderer {
             byte[] bytes = payload.sections().get(i);
             if (bytes.length > 0) sections[i] = CubeCodec.readSection(bytes, biomes);
         }
-        Column column = new Column(payload.key(), payload.bottom(), sections, unsigned(payload.drops()));
+        Column column = new Column(payload.key(), payload.bottom(), sections, unsigned(payload.drops()), payload.slims());
         column.lastWanted = ticks;
         Column old = columns.put(column.key, column);
         columnsVersion++;
@@ -1403,7 +1408,7 @@ public final class FarRenderer {
         float[] shade = shade();
         FarMesher.Job job = new FarMesher.Job(column.key, column.version = nextVersion(), column.level, column.slot, column.x0, column.z0, column.bottom,
                 column.sections, column.drops, sides, diagonals, column.drawnCubes, column.level <= TEXTURED_LEVELS, looks, faces,
-                shade, white());
+                shade, white(), column.slims);
         meshing++;
         MESHER.execute(() -> {
             if (built.isClosed()) return;

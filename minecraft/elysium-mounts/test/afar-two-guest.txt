@@ -1,0 +1,33 @@
+# The second player of afar-two.txt: whistles too, all the while
+hud on
+mounted
+wait 40
+wait 20
+key key.elysium_mounts.whistle tap
+wait 40
+key key.elysium_mounts.whistle tap
+wait 40
+key key.elysium_mounts.whistle tap
+wait 40
+key key.elysium_mounts.whistle tap
+wait 40
+key key.elysium_mounts.whistle tap
+wait 40
+key key.elysium_mounts.whistle tap
+wait 40
+key key.elysium_mounts.whistle tap
+wait 40
+key key.elysium_mounts.whistle tap
+wait 40
+key key.elysium_mounts.whistle tap
+wait 40
+key key.elysium_mounts.whistle tap
+wait 40
+key key.elysium_mounts.whistle tap
+wait 40
+key key.elysium_mounts.whistle tap
+wait 40
+key key.elysium_mounts.whistle tap
+wait 40
+key key.elysium_mounts.whistle tap
+wait 40

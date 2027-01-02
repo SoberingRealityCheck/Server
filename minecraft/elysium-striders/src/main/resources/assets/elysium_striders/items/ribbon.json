@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "elysium_striders:item/ribbon",
+    "tints": [
+      {
+        "type": "minecraft:dye",
+        "default": -1778488
+      }
+    ]
+  }
+}
