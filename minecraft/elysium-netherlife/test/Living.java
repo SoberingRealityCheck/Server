@@ -83,7 +83,10 @@ public class Living extends Regions {
         {
             DropBear[] m = new DropBear[1]; Mob[] e = new Mob[2];
             pen("a dropbear falls on a rootling, and the guard goes for the dropbear", q -> { bed(q.z()); fill(-14, 112, q.z() - 14, 14, 112, q.z() + 14, Blocks.NETHERRACK.defaultBlockState()); m[0] = add(Netherlife.DROPBEAR, 2, 112 - 1.31, q.z()); m[0].finalizeSpawn(level, level.getCurrentDifficultyAt(m[0].blockPosition()), EntitySpawnReason.COMMAND, null); e[0] = put("rootling", 0, 100, q.z()); e[1] = asleep("guard", 7, q.z()); },
-                    n -> { if (e[0].getHealth() < e[0].getMaxHealth()) saw.putIfAbsent("hurt", n); if (e[1].getTarget() == m[0]) saw.putIfAbsent("avenged", n); if (m[0].getHealth() < 20) saw.putIfAbsent("struck", n); },
+                    n -> { // a dropbear only minds what moves, and misses at times: keep the one walking and hang the other up again
+                        if (!saw.containsKey("hurt")) { if (n % 40 == 0) { ((Acting) e[0]).go(0); e[0].getNavigation().moveTo(n % 80 == 0 ? 3 : -3, 100, q(6) + 0.5, 1); }
+                            if (m[0].doing() == DropBear.WALK && n > 20) { m[0].snapTo(e[0].getX(), 112 - 1.31, e[0].getZ(), 0, 0); m[0].finalizeSpawn(level, level.getCurrentDifficultyAt(m[0].blockPosition()), EntitySpawnReason.COMMAND, null); } }
+                        if (e[0].getHealth() < e[0].getMaxHealth()) saw.putIfAbsent("hurt", n); if (e[1].getTarget() == m[0]) saw.putIfAbsent("avenged", n); if (m[0].getHealth() < 20) saw.putIfAbsent("struck", n); },
                     () -> "rootling hurt at " + saw.get("hurt") + ", guard after it at " + saw.get("avenged") + ", struck it at " + saw.get("struck"), () -> saw.containsKey("hurt") && saw.containsKey("avenged") && saw.containsKey("struck"));
         }
         {

@@ -51,7 +51,7 @@ What toads and dropbears eat: entity tags `toad_food` and `dropbear_prey`. A new
 each 96-block cell draws its own plenty for each kind and draws again every 15 minutes.
 
 - Build: `JAVA_HOME=/path/to/jdk-25 MC_CP="$(cat /opt/mc/compile-client.cp)" ./build.sh`
-- What each does (flat server, 1 to 3 minutes each): `test/run.py Trial`, `Regions`, `Living`
+- What each does (flat server, 1 to 3 minutes each): `test/run.py Trial`, `Regions`, `Living`. In the whole pack: `--server DIR --jvm=-Dregions.nether=true` with the folder of a server that has its mods, settings and datapacks (its overworld is the real Earth, so the tests clear some ground in the Nether)
 - Who spawns in the real Nether: `test/run.py Census --server DIR --jvm=...` (see its head; `-Dcensus.none=true` runs without them, for the cost)
 - Pictures: `test/film.py test/dropbear.film OUT`; `test/roots.film` needs a 1:1 world and its mods (`--world`, `--files`, `--with`)
 - New creature: add its model and skin to `tools/art.py` (`javageo.py` reads the original Java model), a pose to `Poses`, a role to `Cast`

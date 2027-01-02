@@ -9,6 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.GameType;
@@ -79,6 +80,7 @@ public class Film implements ClientModInitializer {
             case "act" -> server.execute(() -> {                                                 // act NAME HEALTH
                 cast.get(a[0]).setHealth(Float.parseFloat(a[1]));
             });
+            case "walk" -> server.execute(() -> cast.get(a[0]).getNavigation().moveTo(Double.parseDouble(a[1]), Double.parseDouble(a[2]), Double.parseDouble(a[3]), 1));     // walk NAME X Y Z
             case "kill" -> server.execute(() -> cast.get(a[0]).kill(server.overworld()));
             case "watch" -> {                                                                    // watch TYPE DX DY DZ: stand there beside the nearest | watch none
                 watched = null;
@@ -110,7 +112,15 @@ public class Film implements ClientModInitializer {
             });
             case "span" -> server.execute(() -> span(server));                                     // span: picks the root near here with the longest way over lava, and looks along it
             case "pour" -> server.execute(() -> log("POUR " + Reach.drink(ground, root, way, Integer.parseInt(rest), null)));                // pour LENGTH: that root drinks
-            case "stamp" -> server.execute(() -> Pulse.start(ground, root, Pulse.Kind.STAMP, null));
+            case "stamp" -> server.execute(() -> {                                                // stamp [X Y Z]: that root, or the one span picked
+                if (a.length == 3) { ground = server.getPlayerList().getPlayers().getFirst().level(); root = new BlockPos(Integer.parseInt(a[0]), Integer.parseInt(a[1]), Integer.parseInt(a[2])); }
+                Pulse.start(ground, root, Pulse.Kind.STAMP, null);
+            });
+            case "give" -> server.execute(() -> {                                                 // give NAME ITEM: the player offers it that
+                var p = server.getPlayerList().getPlayers().getFirst();
+                p.setItemInHand(InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.parse(a[1])), 8));
+                log("GIVE " + cast.get(a[0]).interact(p, InteractionHand.MAIN_HAND, cast.get(a[0]).position()));
+            });
             case "fov" -> mc.options.fov().set(Integer.parseInt(rest));
             case "hud" -> { if (mc.gui.hud.isHidden() != rest.equals("off")) mc.gui.hud.toggle(); }
             case "tell" -> server.execute(() -> cast.forEach((n, m) -> log(n + " at " + m.position() + " health " + m.getHealth() + (m instanceof DropBear b ? " doing " + b.doing() : ""))));

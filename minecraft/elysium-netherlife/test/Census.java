@@ -58,6 +58,7 @@ public class Census implements ModInitializer {
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_UNLOAD.register((e, l) -> follow(e, "went " + e.getRemovalReason()));
         // -Dcensus.none=true: none of ours, to see what they cost
         if (Boolean.getBoolean("census.none")) net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register((e, l) -> { if (BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getNamespace().equals("elysium_netherlife")) e.discard(); });
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTED.register(s -> System.out.println("[trial] block states " + net.minecraft.world.level.block.Block.BLOCK_STATE_REGISTRY.size() + " of 524288"));
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             ServerLevel level = server.getLevel(Level.NETHER);
             if (++t == 20) {

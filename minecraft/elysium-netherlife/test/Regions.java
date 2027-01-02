@@ -215,14 +215,17 @@ public class Regions implements ModInitializer {
         pens();
         int end = Integer.getInteger("regions.end", end());
         ServerTickEvents.END_SERVER_TICK.register(server -> {
-            level = server.overworld();
+            // -Dregions.nether=true: in the Nether, on ground cleared for it. For the whole pack, whose overworld is the real Earth and never flat
+            boolean nether = Boolean.getBoolean("regions.nether");
+            level = nether ? server.getLevel(net.minecraft.world.level.Level.NETHER) : server.overworld();
             t++;
             if (t == 5) {
                 server.setDifficulty(Difficulty.NORMAL, true);
                 List<String> c = new ArrayList<>(List.of("gamerule spawn_mobs false", "tick rate 400"));
-                for (Pen p : pens) c.add("forceload add -32 " + (p.z - 32) + " 32 " + (p.z + 31));
+                for (Pen p : pens) c.add((nether ? "execute in the_nether run " : "") + "forceload add -32 " + (p.z - 32) + " 32 " + (p.z + 31));
                 for (String s : c) server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), s);
             }
+            if (t == 59 && nether) for (Pen p : pens) fill(-32, 84, p.z - 32, 32, 131, p.z + 31, Blocks.AIR.defaultBlockState());
             if (t == 60) for (Pen p : pens) { if (!p.name.startsWith("serpent")) fill(-16, 99, p.z - 16, 16, 99, p.z + 16, Blocks.STONE.defaultBlockState()); p.setUp.accept(p); }
             if (t <= 60) return;
             for (Dummy p : players) { p.invulnerableTime = 0; p.least = Math.min(p.least, p.getHealth()); p.setHealth(p.keep); }
