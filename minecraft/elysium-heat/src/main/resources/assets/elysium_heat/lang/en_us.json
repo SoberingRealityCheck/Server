@@ -1,5 +1,0 @@
-{
-  "death.attack.elysium_heat": "%1$s was overcome by the heat",
-  "death.attack.elysium_heat.player": "%1$s was overcome by the heat while fighting %2$s",
-  "tooltip.elysium_heat.keeps_heat_out": "Keeps out lava heat"
-}
