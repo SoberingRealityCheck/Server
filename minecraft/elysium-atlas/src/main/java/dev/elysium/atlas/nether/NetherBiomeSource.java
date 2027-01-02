@@ -42,7 +42,7 @@ public final class NetherBiomeSource extends BiomeSource {
     private static final List<net.minecraft.resources.ResourceKey<Biome>> VANILLA = List.of(net.minecraft.world.level.biome.Biomes.NETHER_WASTES,
             net.minecraft.world.level.biome.Biomes.CRIMSON_FOREST, net.minecraft.world.level.biome.Biomes.WARPED_FOREST, net.minecraft.world.level.biome.Biomes.BASALT_DELTAS);
     /** Size of a patch of these in Nether blocks. */
-    private static final double PATCH = 645;
+    private static final double PATCH = 860;
 
     private final BiomeSource delegate;
     private final Holder<Biome> iceLine, hangingCity, starCavern, sporeField, greatRoots, foldedGround, alphaIslands, slag;

@@ -6,7 +6,8 @@ needs numpy, scipy, pyproj, pillow, and the public Terrain Tiles (terrarium, zoo
 
 One byte per CELL x CELL Nether blocks. 0..63 is sea, 63 at the shore and 0 at 6,000 m. 64..255 is land: how far it hangs,
 as a share of the room there is, in steps of 2 (about a block) that keep the file small. Heights alone would say little from below, since the Great Plains lie higher than the tops
-of the Appalachians: most of the share is how far a place stands above the valleys about it, the rest its real height.
+of the Appalachians: most of the share is how far a place stands above the valleys about it, the rest its real height. In low country the small
+hills and river valleys are exaggerated on top of that.
 
 OUT, little endian: b"ENRL", i32 first tile x, z, tiles across, tiles down, blocks to a cell, then per tile i32 length, then
 the tiles, each a raw deflate stream of (512 / CELL)^2 bytes, each byte less the one before it in its row.
@@ -77,6 +78,15 @@ def main():
     valley = ndimage.gaussian_filter(ndimage.minimum_filter(land, size=int(km(34)) | 1), km(11))
     local = np.clip(land - valley, 0, None)
     share = 0.24 * np.clip(land / 3200, 0, 1) ** 0.8 + 0.76 * (1 - np.exp(-(local / 1500) ** 0.85 * 1.5)) / (1 - math.exp(-1.5))
+    # Low country would be a flat ceiling: there its small hills and river valleys are drawn larger, measured against how
+    # hilly the land about them is, fading out where that is real mountain country.
+    smooth = ndimage.gaussian_filter(land, km(1.6))
+    fine = smooth - ndimage.gaussian_filter(land, km(8))
+    about = np.sqrt(ndimage.gaussian_filter(fine * fine, km(30)))
+    low = np.clip((90 - about) / 65, 0, 1)
+    low = low * low * (3 - 2 * low) * np.clip(ndimage.minimum_filter(elev, size=int(km(8)) | 1) / 20, 0.25, 1)
+    low *= np.clip(ndimage.gaussian_filter(np.abs(land - smooth), km(3)) / 0.8, 0, 1)     # a lake stays a smooth hollow
+    share += 0.085 * low * np.clip(fine / np.maximum(about, 5) + 1.2, 0, 4.2)
     share = np.clip(share, 0, 1)
     for name, x, z in (("Teton", -856468, -461707), ("Denver", -430000, 30000), ("Kansas", 0, 150000)):
         i, j = int(x / SCALE / CELL - tx * N), int(z / SCALE / CELL - tz * N)
