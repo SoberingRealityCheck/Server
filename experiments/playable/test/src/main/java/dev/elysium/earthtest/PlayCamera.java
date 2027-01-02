@@ -158,10 +158,27 @@ public final class PlayCamera implements ClientModInitializer {
     /** A seventh word in a place digs a lit room around the camera: "room" a closed one, "pit" with a shaft up to the sky ahead. */
     private static void dig(IntegratedServer server, String[] place) {
         if (place.length < 7) return;
+        if (place[6].equals("rails")) { // curves of Create's track, before the camera
+            int from = Integer.getInteger("earthtest.rails", 0);
+            if (from > 0) command(server, "execute positioned as @p at @p run fill ~-20 ~-5 ~4 ~20 ~-5 ~30 stone");
+            if (from > 0) command(server, "execute positioned as @p at @p run fill ~-10 ~-4 ~" + (5 + from) + " ~10 ~-4 ~" + (5 + from) + " create:track[shape=xo]");
+            for (int k = from; k < (from > 0 ? from + 1 : 4); k++) {
+                int y = (k - from) * 2 - 4;
+                command(server, curve("~-10 ~" + y + " ~" + (6 + k), true, 20, 6, 1));
+                command(server, curve("~10 ~" + y + " ~" + (12 + k), false, -20, -6, 0));
+            }
+            return;
+        }
         String at = "execute positioned as @p at @p run fill ";
         command(server, at + "~-9 ~-3 ~-9 ~9 ~4 ~9 minecraft:air");
         if (place[6].equals("pit")) command(server, at + "~-2 ~4 ~5 ~2 ~" + (4 - Integer.parseInt(place[3])) + " ~9 minecraft:air");
         command(server, at + "~-9 ~-4 ~-9 ~9 ~-4 ~9 minecraft:sea_lantern");
+    }
+
+    private static String curve(String at, boolean first, int dx, int dz, int edge) {
+        int way = first ? 1 : -1;
+        return "execute positioned as @p at @p run setblock " + at + " create:track[shape=xo,turn=true]{Connections:[{Girder:0b,Primary:" + (first ? 1 : 0) + "b,Positions:[[I;0,0,0],[I;" + dx + ",0," + dz
+                + "]],Starts:[[" + edge + ".0d,0.0d,0.5d],[" + (dx + 1 - edge) + ".0d,0.0d," + (dz + 0.5) + "d]],Axes:[[" + way + ".0d,0.0d,0.0d],[" + -way + ".0d,0.0d,0.0d]],Normals:[[0.0d,1.0d,0.0d],[0.0d,1.0d,0.0d]],Material:\"create:andesite\"}]}";
     }
 
     private void end(Minecraft game, boolean passed) {

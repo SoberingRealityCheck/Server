@@ -98,6 +98,7 @@ public final class CubeRenderer {
     private static final int RETIRE_TICKS = 100;
     private final List<Mesh> visible = new ArrayList<>();
     private final CubePages pages = new CubePages();
+    private final TrackMeshes tracks = new TrackMeshes(pages);
     private final CubeSight sight = new CubeSight();
     private final CubeSight.Walk seen = sight.new Walk(), lit = sight.new Walk();
     private int inFrustum, castersInFrustum, casterCount;
@@ -108,7 +109,7 @@ public final class CubeRenderer {
     private long frameStart = System.nanoTime(), frameNanos = 16_000_000L;
     private boolean closed;
 
-    private static final class Mesh {
+    static final class Mesh {
         final long key;
         final int x, y, z;
         final AABB box;
@@ -120,6 +121,9 @@ public final class CubeRenderer {
             this.key = key; x = CubeKey.x(key) << 4; y = CubeKey.y(key) << 4; z = CubeKey.z(key) << 4;
             box = new AABB(x, y, z, x + 16, y + 16, z + 16);
         }
+        /** Something else drawn with the cubes, its vertices counting from a block: see {@link TrackMeshes}. */
+        Mesh(BlockPos from, AABB box) { key = 0; x = from.getX(); y = from.getY(); z = from.getZ(); this.box = box; loose = true; }
+        boolean loose;
         void close() { for (int i = 0; i < buffers.length; i++) if (buffers[i] != null) { buffers[i].close(); buffers[i] = null; } }
         boolean empty() { for (CubeBuffer buffer : buffers) if (buffer != null) return false; return true; }
     }
@@ -469,6 +473,7 @@ public final class CubeRenderer {
                 && !world.getBlockState(BlockPos.containing(position)).isSolidRender() && sight.enclosed(position, frustum, compiled);
         for (Mesh mesh : meshes.values()) see(mesh, frustum, position);
         for (Mesh mesh : retiring.values()) see(mesh, frustum, position);
+        for (Mesh mesh : tracks.meshes()) see(mesh, frustum, position);
         visible.sort(Comparator.comparingDouble(mesh -> mesh.distance));
         for (Mesh mesh : visible) MovingTextures.show(mesh.moving);
         MovingTextures.show(MovingTextures.of(FAR_WATER)); // far terrain draws it whether or not a cube does
@@ -515,6 +520,7 @@ public final class CubeRenderer {
         unlit.clear();
         for (Mesh mesh : meshes.values()) cast(casters, mesh, frustum);
         for (Mesh mesh : retiring.values()) cast(casters, mesh, frustum);
+        for (Mesh mesh : tracks.meshes()) cast(casters, mesh, frustum);
         casterCount = casters.size();
         for (int i = 0; i < CubeMesher.LAYERS.size(); i++) {
             if ((CubeMesher.LAYERS.get(i) == ChunkSectionLayer.TRANSLUCENT) != opaque) draw(casters, i, position, modelView, false, true);
@@ -526,7 +532,7 @@ public final class CubeRenderer {
     private void cast(List<Mesh> casters, Mesh mesh, Frustum frustum) {
         if (!frustum.isVisible(mesh.box)) return;
         castersInFrustum++;
-        if (lit.found(mesh.x >> 4, mesh.y >> 4, mesh.z >> 4)) casters.add(mesh);
+        if (mesh.loose || lit.found(mesh.x >> 4, mesh.y >> 4, mesh.z >> 4)) casters.add(mesh);
         else if (CHECK_SIGHT) unlit.add(mesh);
     }
 
@@ -549,11 +555,12 @@ public final class CubeRenderer {
     private void see(Mesh mesh, Frustum frustum, Vec3 position) {
         if (!frustum.isVisible(mesh.box)) return;
         inFrustum++;
-        if (!seen.found(mesh.x >> 4, mesh.y >> 4, mesh.z >> 4)) {
+        if (!mesh.loose && !seen.found(mesh.x >> 4, mesh.y >> 4, mesh.z >> 4)) {
             if (CHECK_SIGHT) hidden.add(mesh);
             return;
         }
-        double dx = mesh.x + 8 - position.x, dy = mesh.y + 8 - position.y, dz = mesh.z + 8 - position.z;
+        Vec3 middle = mesh.box.getCenter();
+        double dx = middle.x - position.x, dy = middle.y - position.y, dz = middle.z - position.z;
         mesh.distance = dx * dx + dy * dy + dz * dz;
         visible.add(mesh);
     }
@@ -745,6 +752,7 @@ public final class CubeRenderer {
         BlockEntityRenderDispatcher dispatcher = Minecraft.getInstance().getBlockEntityRenderDispatcher();
         Frustum frustum = camera.getCullFrustum();
         Vec3 eye = camera.position();
+        tracks.begin();
         for (Cube cube : world.cubes()) {
             if (cube.blockEntities().isEmpty()) continue;
             for (BlockEntity entity : cube.blockEntities().values()) {
@@ -753,11 +761,13 @@ public final class CubeRenderer {
                 boolean offScreen = renderer.shouldRenderOffScreen();
                 BlockPos pos = entity.getBlockPos();
                 if (!offScreen && !frustum.isVisible(new AABB(pos).inflate(1.0))) continue;
+                if (offScreen && tracks.holds(entity, renderer, partialTick, ticks, shaderIds)) continue;
                 if (offScreen && LongTracks.unseen(entity, pos, frustum, this)) continue;
                 BlockEntityRenderState state = dispatcher.tryExtractRenderState(entity, partialTick, crumbling(pos, eye), offScreen);
                 if (state != null) into.add(state);
             }
         }
+        tracks.end();
     }
 
     /** The crack overlay of a block being broken, as vanilla makes it for its own block entities. */
@@ -780,6 +790,7 @@ public final class CubeRenderer {
         meshes.clear();
         for (Mesh mesh : retiring.values()) mesh.close();
         retiring.clear();
+        tracks.close();
         pages.close();
         retireBy.clear();
         light.clear();
