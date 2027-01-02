@@ -30,7 +30,7 @@
 # ---- warm-water fish: slow in the cold, active when it warms ----
 
 [bass]
-animals    = naturalist:bass
+animals    = naturalist:bass sealife:bass
 # naturalist:bass is listed at weight 10 and was up to 75% of fish in a biome. Capped to 6.
 weight     = 6
 confidence = sourced
@@ -61,7 +61,7 @@ why        = All three are carp relatives. Common carp winter in deep water and 
 any = 0.9  1.0  0.7  0.2
 
 [catfish]
-animals    = naturalist:catfish
+animals    = naturalist:catfish sealife:catfish
 confidence = reasoned
 source     = https://www.in-fisherman.com/editorial/the-spring-catfish-spawn-connection/155780
 why        = Catfish gather in deep winter holes and stay put. They start to feed at
@@ -302,8 +302,9 @@ swamp = 0.4  1.0  0.4  0.0
 # ---- fish the pack has twice ----
 
 [sea-life-doubles]
-animals    = sealife:bass sealife:catfish sealife:piranha sealife:anglerfish
+animals    = sealife:piranha sealife:anglerfish
 confidence = reasoned
-why        = Switched off. Naturalist has the same four fish, and one of each is enough.
+why        = Switched off. Naturalist has the same two fish, and one of each is enough. SeaLife's bass
+             and catfish are on: elysium_fauna gives each region one or the other, or two species.
 any = 0.0  0.0  0.0  0.0
 any = 0.0  0.0

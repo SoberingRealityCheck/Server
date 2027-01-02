@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,open=0": {
+      "model": "elysium_pottery:block/damper_0"
+    },
+    "facing=north,open=1": {
+      "model": "elysium_pottery:block/damper_1"
+    },
+    "facing=north,open=2": {
+      "model": "elysium_pottery:block/damper_2"
+    },
+    "facing=north,open=3": {
+      "model": "elysium_pottery:block/damper_3"
+    },
+    "facing=east,open=0": {
+      "model": "elysium_pottery:block/damper_0",
+      "y": 90
+    },
+    "facing=east,open=1": {
+      "model": "elysium_pottery:block/damper_1",
+      "y": 90
+    },
+    "facing=east,open=2": {
+      "model": "elysium_pottery:block/damper_2",
+      "y": 90
+    },
+    "facing=east,open=3": {
+      "model": "elysium_pottery:block/damper_3",
+      "y": 90
+    },
+    "facing=south,open=0": {
+      "model": "elysium_pottery:block/damper_0",
+      "y": 180
+    },
+    "facing=south,open=1": {
+      "model": "elysium_pottery:block/damper_1",
+      "y": 180
+    },
+    "facing=south,open=2": {
+      "model": "elysium_pottery:block/damper_2",
+      "y": 180
+    },
+    "facing=south,open=3": {
+      "model": "elysium_pottery:block/damper_3",
+      "y": 180
+    },
+    "facing=west,open=0": {
+      "model": "elysium_pottery:block/damper_0",
+      "y": 270
+    },
+    "facing=west,open=1": {
+      "model": "elysium_pottery:block/damper_1",
+      "y": 270
+    },
+    "facing=west,open=2": {
+      "model": "elysium_pottery:block/damper_2",
+      "y": 270
+    },
+    "facing=west,open=3": {
+      "model": "elysium_pottery:block/damper_3",
+      "y": 270
+    }
+  }
+}

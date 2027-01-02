@@ -104,6 +104,7 @@ public final class Spyglass {
     private static boolean wildlife(Entity e) {
         if (!e.isAlive() || e.isSpectator() || e.isInvisible()) return false;
         if (Study.alias(e.getType()) != null) return true;
+        if (!(e instanceof Mob) && forms.apply(e) != null) return true;        // a flock passing over
         String type = type(e);
         return !Guide.unseen(type) && (e instanceof Mob || Guide.general(type) != null || Guide.listsEntity(type));
     }

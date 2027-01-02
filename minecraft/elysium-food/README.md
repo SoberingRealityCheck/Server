@@ -18,7 +18,7 @@ Healing comes from the food's own nutrition, in half hearts:
 - The rule gives Matcha's own rating for apple, carrot, berries, melon, kelp, bread, cooked meat and cod. It is half a heart
   low for baked potato, salmon and tomato, and half a heart high for chorus fruit. Golden foods don't fit it; Matcha rates those itself.
 - Raw means the food has a `cooked_` form or shares its name with the animal. `naturalist:morsel` has neither sign and is listed.
-- A food's own effects stay and get Matcha's line on the label. An unpeeled prickly pear still pricks for one heart.
+- A food's own effects stay and get Matcha's icon and the time on the label. An unpeeled prickly pear still pricks for one heart.
 - The nutrition value stays on the item because tamed animals heal by it. Matcha's loop resets the player's hunger.
 
 ## Cooking

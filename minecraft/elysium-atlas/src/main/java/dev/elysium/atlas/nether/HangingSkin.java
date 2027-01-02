@@ -33,13 +33,26 @@ final class HangingSkin {
         // deep enough to face the step up to the next column
         int next = Math.max(Math.max(HangingRoof.at(x - 1, z), HangingRoof.at(x + 1, z)), Math.max(HangingRoof.at(x, z - 1), HangingRoof.at(x, z + 1)));
         String biome = level.getBiome(p.set(x, roof, z)).unwrapKey().map(k -> k.identifier().getPath()).orElse("");
-        double broad = 0.6 * NetherLand.noise(x / 23.0, z / 23.0, 322) + 0.4 * NetherLand.noise(x / 90.0, z / 90.0, 320), rise = HangingSkin.rise(x, z);
+        double broad = 0.6 * NetherLand.noise(x / 23.0, z / 23.0, 322) + 0.4 * NetherLand.noise(x / 90.0, z / 90.0, 320), rise = HangingSkin.rise(x, z), bare = HangingRoof.bare(x, z);
         for (int y = roof; y <= Math.min(HangingRoof.TOP, Math.max(roof + 2, next)); y++) {
             double r = NetherLand.hash(x + 31 * y, z - 17 * y, 323);
             // bold where the noise is high, more so toward the peaks; the grain of single blocks breaks the border
-            double v = 0.5 + 1.5 * (broad - 0.5) + 0.34 * rise + 0.16 * (r - 0.5);
-            if (!level.getBlockState(p.set(x, y, z)).isAir()) NetherRoof.set(level, p, of(biome, v, r, rise).defaultBlockState());
+            double v = 0.5 + 1.5 * (broad - 0.5) * (1 - 0.6 * bare) + 0.34 * rise + 0.3 * rise * bare + 0.16 * (r - 0.5);
+            boolean peak = rise + 0.12 * (broad - 0.5) + 0.08 * (r - 0.5) > 0.66;
+            if (!level.getBlockState(p.set(x, y, z)).isAir()) NetherRoof.set(level, p, (peak ? peak(biome) : of(biome, v, r, rise)).defaultBlockState());
         }
+    }
+
+    /** The cap of a mountain: one block throughout, the one that stands out most against the fog of its biome. */
+    private static Block peak(String biome) {
+        return switch (biome) {
+            case "warped_forest", "folded_ground" -> Blocks.WARPED_WART_BLOCK;
+            case "crystalline_chasm" -> ROSE;
+            case "visceral_heap" -> FLESH;
+            case "erupting_inferno" -> ORPIMENT;
+            case "great_roots" -> GreatRootsBlocks.HEART;
+            default -> Blocks.BONE_BLOCK;
+        };
     }
 
     private static Block of(String biome, double v, double r, double rise) {

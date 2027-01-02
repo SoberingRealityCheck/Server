@@ -37,12 +37,13 @@ why        = Northern mallards fly south from late September through October and
              back from late February. Their peak is March. Some park and city ducks do not
              go and stay as residents where water stays open. Where winter freezes the
              ponds and rivers, ducks leave. Where it does not they stay, and may even be
-             joined by arrivals. So the cold biomes lose them in winter and the rest do
-             not.
+             joined by arrivals. Which species are in a region, and when, is decided by
+             elysium_fauna (birds.yaml); these numbers only thin out the ones that stay,
+             because most of the water is frozen.
 #                  spring summer autumn winter
-snowy    = 0.9  1.0  0.5  0.0
-taiga    = 1.0  1.0  0.8  0.2
-mountain = 1.0  1.0  0.8  0.2
+snowy    = 0.9  1.0  0.9  0.4
+taiga    = 1.0  1.0  1.0  0.6
+mountain = 1.0  1.0  1.0  0.6
 
 [hedgehogs]
 animals    = naturalist:hedgehog

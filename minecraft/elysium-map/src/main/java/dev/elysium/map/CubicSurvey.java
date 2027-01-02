@@ -35,9 +35,12 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Pattern;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -50,6 +53,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.GenerationStep;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.material.Fluid;
@@ -224,7 +228,7 @@ public final class CubicSurvey {
 		if (seen >= ENOUGH) {
 			// What stands here may still have to be worked out, as in land from before a restart.
 			boolean placed = old != null && !guess || !(cubes instanceof ServerCubeWorld server) || server.generator().structuresKnown(pos.x(), pos.z());
-			if (!placed || !markBuildings(pos, floors, biomes)) {
+			if (!placed || !markBuildings(pos, floors, biomes, blocks)) {
 				due.putIfAbsent(key, now() + EDITED);
 				return;
 			}
@@ -297,21 +301,40 @@ public final class CubicSurvey {
 	private static final int STANDING = 3;
 	private static final ResourceKey<Biome> CITY = ResourceKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath("elysium_atlas", "ruined_city"));
 
+	/** The same for what players have raised; this world has no such biome either. */
+	static final String MADE = "drowned_city";
+	private static final ResourceKey<Biome> RAISED = ResourceKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath("elysium_atlas", MADE));
+	/** Columns of a chunk that must be roofed to count: fewer is a fence, a lamp post or a heap. */
+	private static final int ROOFED = 6;
+	/** Blocks that lie nowhere by themselves, by name. Stone, wood and clay that the land is made of are left out. */
+	private static final Pattern CRAFTED = Pattern.compile(".*(plank|brick|slab|stairs|tile|shingle|polished|smooth_|cut_|chiseled|cobble|concrete|wool|thatch|hay_block|stripped_|trapdoor|_wall|copper_block|iron_block|plaster).*");
+	private static final Map<Block, Boolean> KNOWN_CRAFTED = new ConcurrentHashMap<>();
+
+	private static boolean crafted(Block block) {
+		return KNOWN_CRAFTED.computeIfAbsent(block, b -> CRAFTED.matcher(BuiltInRegistries.BLOCK.getKey(b).getPath()).matches());
+	}
+
 	/**
 	 * Records the columns inside buildings as {@code ruined_city}, a biome this world doesn't otherwise have, so that maps
-	 * can tell them from hills. Returns false if the generator can't say yet.
+	 * can tell them from hills, and roofs that neither the land nor a town came with as {@link #MADE}, or as the former where
+	 * they belong to a structure. Returns false if the generator can't say yet.
 	 */
-	private boolean markBuildings(ChunkPos pos, LayerSummary.@Nullable FloorSummary[] floors, RegistryPalette<Biome> biomes) {
+	private boolean markBuildings(ChunkPos pos, LayerSummary.@Nullable FloorSummary[] floors, RegistryPalette<Biome> biomes, RegistryPalette<Block> blocks) {
 		if (!(CubicLevel.of(level) instanceof ServerCubeWorld cubes)) return true;
 		Biome city = level.registryAccess().lookupOrThrow(Registries.BIOME).getValue(CITY);
 		if (city == null) return true;
 		CubeGenerator generator = cubes.generator();
-		BitSet inside = new BitSet(256);
+		BitSet inside = new BitSet(256), roofs = new BitSet(256);
 		boolean stands = false;
 		try {
 			for (int i = 0; i < 256; i++) {
 				int ground = generator.buildingFloor(pos.getMinBlockX() + (i >> 4), pos.getMinBlockZ() + (i & 15));
-				if (ground == Integer.MIN_VALUE || floors[i] == null || floors[i].fluidDepth() > 0) continue;
+				if (floors[i] == null || floors[i].fluidDepth() > 0) continue;
+				if (ground == Integer.MIN_VALUE) {
+					int x = pos.getMinBlockX() + (i >> 4), z = pos.getMinBlockZ() + (i & 15);
+					if (crafted(blocks.view().byId(floors[i].block())) && floors[i].y() >= generator.surfaceY(x, z) + STANDING && floors[i].y() > generator.skyTopY(x, z)) roofs.set(i);
+					continue;
+				}
 				inside.set(i);
 				stands |= floors[i].y() >= ground + STANDING;
 			}
@@ -319,10 +342,20 @@ public final class CubicSurvey {
 			if (generator.missingData(failure)) return false;
 			throw failure;
 		}
-		if (!stands) return true;
-		int id = biomes.findOrAdd(city);
-		inside.stream().forEach(i -> floors[i] = new LayerSummary.FloorSummary(floors[i].y(), id, floors[i].block(), 0, floors[i].fluidDepth(), 0));
+		if (stands) inside.stream().forEach(i -> mark(floors, i, biomes.findOrAdd(city)));
+		Biome raised = level.registryAccess().lookupOrThrow(Registries.BIOME).getValue(RAISED);
+		if (raised == null || roofs.cardinality() < ROOFED) return true;
+		List<BoundingBox> generated = new ArrayList<>();
+		for (StructureStart start : level.structureManager().startsForStructure(pos, structure -> true)) if (start.isValid()) start.getPieces().forEach(piece -> generated.add(piece.getBoundingBox()));
+		roofs.stream().forEach(i -> {
+			int x = pos.getMinBlockX() + (i >> 4), z = pos.getMinBlockZ() + (i & 15);
+			mark(floors, i, biomes.findOrAdd(generated.stream().anyMatch(box -> box.intersects(x, z, x, z)) ? city : raised));
+		});
 		return true;
+	}
+
+	private static void mark(LayerSummary.FloorSummary[] floors, int i, int biome) {
+		floors[i] = new LayerSummary.FloorSummary(floors[i].y(), biome, floors[i].block(), 0, floors[i].fluidDepth(), 0);
 	}
 
 	private static int biome(CubeWorld cubes, int x, int y, int z, Cube near, RegistryPalette<Biome> biomes) {

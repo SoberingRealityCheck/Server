@@ -1,11 +1,11 @@
 package dev.elysium.sentry;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -15,14 +15,11 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.UUID;
-import java.util.function.Consumer;
 
 /**
  * The pet drone. Use it to send the drone out, use it again to call it back; the item stays in the inventory all the
@@ -88,8 +85,12 @@ public class PetDroneItem extends Item {
             if (flying != null && linked(stack, flying.link())) flying.vanish();
             return InteractionResult.SUCCESS;
         }
-        if (broken(stack)) return say(player, "pet_broken");
-        if (flying != null) return say(player, "pet_out");
+        if (broken(stack)) {          // it coughs, and stays where it is
+            Vec3 at = player.getEyePosition().add(player.getLookAngle().scale(1.4));
+            level.sendParticles(ParticleTypes.SMOKE, at.x, at.y - 0.5, at.z, 4, 0.08, 0.05, 0.08, 0.01);
+            return refuse(level, player, 0.5f);
+        }
+        if (flying != null) return refuse(level, player, 0.9f);
         send(level, player, stack);
         return InteractionResult.SUCCESS;
     }
@@ -124,14 +125,8 @@ public class PetDroneItem extends Item {
         level.playSound(null, drone.blockPosition(), ElysiumSentry.ALERT, SoundSource.NEUTRAL, 0.8f, 1.5f);
     }
 
-    private static InteractionResult say(Player player, String key) {
-        player.sendOverlayMessage(Component.translatable("message.elysium_sentry." + key));
+    private static InteractionResult refuse(ServerLevel level, Player player, float pitch) {
+        level.playSound(null, player.blockPosition(), SoundEvents.DISPENSER_FAIL, SoundSource.PLAYERS, 0.7f, pitch);
         return InteractionResult.FAIL;
-    }
-
-    @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> lines, TooltipFlag flag) {
-        String key = broken(stack) ? "broken" : isOut(stack) ? "out" : "packed";
-        lines.accept(Component.translatable("item.elysium_sentry.pet_drone." + key).withStyle(ChatFormatting.GRAY));
     }
 }

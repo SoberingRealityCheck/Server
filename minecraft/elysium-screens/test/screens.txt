@@ -1,0 +1,79 @@
+do gamerule spawn_mobs false
+do time set noon
+entity horse minecraft:horse{Tame:1b,equipment:{saddle:{id:"minecraft:saddle",count:1}}} openCustomInventoryScreen
+entity donkey minecraft:donkey{Tame:1b,ChestedHorse:1b} openCustomInventoryScreen
+entity llama minecraft:llama{Tame:1b,ChestedHorse:1b,Strength:5} openCustomInventoryScreen
+entity elk elysium_mounts:elk{Tame:1b} openCustomInventoryScreen
+entity nautilus minecraft:nautilus openCustomInventoryScreen
+entity elephant naturalist:elephant{Tame:1b} interact
+entity villager minecraft:villager{VillagerData:{profession:"elysium_mounts:ostler",level:2,type:"minecraft:plains"}} interact
+do kill @e[type=!player]
+block chest minecraft:chest
+block barrel minecraft:barrel
+block beacon minecraft:beacon
+block enchanting minecraft:enchanting_table
+block crafter minecraft:crafter
+block stonecutter minecraft:stonecutter
+block loom minecraft:loom
+block cartography minecraft:cartography_table
+block grindstone minecraft:grindstone
+block anvil minecraft:anvil
+block smithing minecraft:smithing_table
+block brewing minecraft:brewing_stand
+block hopper minecraft:hopper
+block furnace minecraft:furnace
+block dispenser minecraft:dispenser
+block shulker minecraft:shulker_box
+block crafting minecraft:crafting_table
+block bench elysium_crafting:engineering_table
+block aviation elysium_crafting:aviation_station
+block mech elysium_crafting:mech_workshop
+block mailbox envelope:mailbox
+use paperbox envelope:paper_box
+use paybacktag envelope:payback_tag
+use addresstag envelope:address_tag
+block toolbox create:brown_toolbox
+block schematictable create:schematic_table
+block schematicannon create:schematicannon
+block sequencer create:sequenced_gearshift
+block packager create:white_postbox
+use filter create:filter
+use attribute create:attribute_filter
+use package create:package_filter
+use schedule create:schedule
+block receiver simulated:modulating_linked_receiver
+# what needs a railway, a lift or a storage network to open
+made threshold create:stockpile_switch com.zurrtum.create.client.content.redstone.thresholdSwitch.ThresholdSwitchScreen
+made displaylink create:display_link com.zurrtum.create.client.content.redstone.displayLink.DisplayLinkScreen
+made elevator create:elevator_contact com.zurrtum.create.client.content.contraptions.elevator.ElevatorContactScreen
+made station create:track_station com.zurrtum.create.client.content.trains.station.StationScreen
+menu category create:stock_ticker createCategoryMenu
+menu requester create:redstone_requester createMenu
+sneakuse controller create:linked_controller
+sneakuse wand create:wand_of_symmetry
+sneakuse worldshaper create:handheld_worldshaper
+screen prompt com.zurrtum.create.client.content.schematics.client.SchematicPromptScreen
+block typewriter simulated:linked_typewriter
+screen advancements betteradvancements.common.gui.BetterAdvancementsScreen
+# with the mouse on something
+mouse 76 -98
+entity rolypoly crittersandcompanions:roly_poly{Tame:1b,HasChest:1b} interact
+do execute at @p run fill ~-2 ~-1 ~ ~2 ~-1 ~4 minecraft:iron_block
+block beacon_low minecraft:beacon
+wait 100
+mouse -38 -85
+open beacon_lit
+do execute at @p run fill ~-2 ~-1 ~ ~2 ~-1 ~4 minecraft:grass_block
+mouse 57 -75
+jei jei_hover minecraft:flint_and_steel
+mouse 0 0
+jei jei_furnace minecraft:glass
+jei jei_craft minecraft:piston
+jei jei_loot minecraft:bone
+jei jei_create create:precision_mechanism
+screen voice de.maxhenkel.voicechat.gui.VoiceChatScreen
+screen voicesettings de.maxhenkel.voicechat.gui.VoiceChatSettingsScreen
+screen creative inventory
+do gamemode survival @a
+do effect give @a minecraft:speed 1000
+screen inventory inventory

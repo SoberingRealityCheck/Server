@@ -1,0 +1,26 @@
+{
+  "type": "elysium_kitchen:dish",
+  "method": "preserve",
+  "vessel": "minecraft:glass_bottle",
+  "shown": [
+    "#elysium_kitchen:word/apple",
+    "#elysium_kitchen:word/sweet_berry"
+  ],
+  "signature": "orchard_preserve",
+  "result": {
+    "id": "elysium_kitchen:preserve",
+    "count": 1,
+    "components": {
+      "minecraft:item_name": {
+        "text": "Orchard Preserve"
+      },
+      "minecraft:custom_model_data": {
+        "colors": [
+          11884330,
+          10823226,
+          11884330
+        ]
+      }
+    }
+  }
+}

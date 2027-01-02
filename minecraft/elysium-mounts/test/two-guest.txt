@@ -1,0 +1,30 @@
+# The second player of two.txt
+hud on
+mounted
+wait 90
+turn 0 12
+key key.elysium_mounts.whistle tap
+wait 30
+shot own-pat
+wait 70
+key key.forward on
+key key.sprint on
+wait 3
+key key.sprint off
+wait 20
+mount guest
+wait 60
+mount guest
+shot own-gallop
+wait 60
+mount guest
+rejoin
+wait 20
+mounted
+wait 20
+mount back
+wait 20
+mount back
+shot back-again
+key key.forward off
+wait 40

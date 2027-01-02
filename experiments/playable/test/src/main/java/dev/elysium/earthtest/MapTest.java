@@ -200,6 +200,20 @@ public final class MapTest implements ModInitializer {
         return found;
     }
 
+    /** Server thread. Columns within some chunks of a block recorded as one of the atlas mod's biomes. */
+    private int recorded(String biome, int x, int z, int reach) {
+        int found = 0;
+        for (int cx = (x >> 4) - reach; cx <= (x >> 4) + reach; cx++) for (int cz = (z >> 4) - reach; cz <= (z >> 4) + reach; cz++) {
+            ChunkPos pos = new ChunkPos(cx, cz);
+            ChunkSummary chunk = terrain().get(pos);
+            if (chunk == null) continue;
+            var raw = chunk.toSingleLayer(null, null, 0);
+            var palette = terrain().getBiomePalette(pos);
+            for (int i = 0; i < 256; i++) if (raw.exists().get(i) && palette.registry().getKey(palette.byId(raw.biomes()[i])).getPath().equals(biome)) found++;
+        }
+        return found;
+    }
+
     /** Server thread. The top block of a column and the water over it, read block by block; null if a cube is missing. */
     private Object[] truth(int x, int z) {
         int water = 0;
@@ -432,6 +446,24 @@ public final class MapTest implements ModInitializer {
             host.check("surveyed but not visited, it is not marked", host.on(() -> stored(ChunkPos.containing(place)).guess && visited(place).isEmpty()), place);
             go(x, ground(x, z) + 2, z);
             host.check("visited, it is", host.until(200, () -> !visited(place).isEmpty()), host.on(() -> visited(place)));
+        });
+
+        host.section("builds", () -> {
+            // What a player raises is told from the land and from ruins, and forgotten when it is gone.
+            int x = home.getX() + 40, z = home.getZ() + 40;
+            go(x, ground(x, z) + 2, z);
+            int base = host.on(() -> { int top = Integer.MIN_VALUE; for (int i = 0; i < 63; i++) top = Math.max(top, host.cubes().skyTop(x + i % 9, z + i / 9)); return top; });
+            int before = host.on(() -> recorded("drowned_city", x, z, 2));
+            for (int i = 0; i < 63; i++) host.set(new BlockPos(x + i % 9, base + 4, z + i / 9), Blocks.SPRUCE_PLANKS);
+            for (int i = 0; i < 9; i++) host.set(new BlockPos(x + i, base + 5, z - 20), Blocks.STONE); // stone is land
+            settle();
+            int roofed = host.on(() -> recorded("drowned_city", x, z, 2));
+            host.check("nothing of the land is taken for a build", before == 0, before);
+            host.check("a roof of planks is on the map as one", roofed == 63, roofed + " of 63 columns");
+            for (int i = 0; i < 63; i++) host.set(new BlockPos(x + i % 9, base + 4, z + i / 9), Blocks.AIR);
+            settle();
+            int after = host.on(() -> recorded("drowned_city", x, z, 2));
+            host.check("taken down, it is gone", after == 0, after);
         });
 
         host.section("city", () -> {

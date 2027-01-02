@@ -1,0 +1,27 @@
+{
+  "type": "elysium_kitchen:dish",
+  "method": "stew",
+  "vessel": "minecraft:bowl",
+  "shown": [
+    "#elysium_kitchen:word/game",
+    "#elysium_kitchen:word/sage",
+    "#elysium_kitchen:word/wild_grain"
+  ],
+  "signature": "jackrabbit_pottage",
+  "result": {
+    "id": "elysium_kitchen:stew",
+    "count": 1,
+    "components": {
+      "minecraft:item_name": {
+        "text": "Jackrabbit Pottage"
+      },
+      "minecraft:custom_model_data": {
+        "colors": [
+          13473396,
+          10664362,
+          13547917
+        ]
+      }
+    }
+  }
+}

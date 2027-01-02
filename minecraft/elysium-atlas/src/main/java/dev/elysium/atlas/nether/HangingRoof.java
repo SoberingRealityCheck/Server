@@ -28,8 +28,17 @@ public final class HangingRoof {
     /** Whether the overworld's water is above. */
     static boolean sea(int x, int z) { return spot(x, z).sea; }
 
-    /** How far the land above hangs, 0 on a plain to 1 on the highest peaks. */
+    /** How far the land above hangs, 0 for the lowest in view to 1 for a great peak that towers over all of it. */
     static double share(int x, int z) { return spot(x, z).share; }
+
+    /**
+     * How much the real land is to be seen here, 0 in a valley to 1 near the top of a mountain. A block is 200 m, so bumps, trees and
+     * roots are as big as mountains: wherever there is something real to see, they give way to it in the same measure.
+     */
+    static double bare(int x, int z) {
+        double t = Math.clamp((share(x, z) - 0.12) / 0.4, 0, 1);
+        return t * t * (3 - 2 * t);
+    }
 
     static void clear() { recent.remove(); generation++; }
     private static volatile int generation;
@@ -75,8 +84,9 @@ public final class HangingRoof {
         // ridges and spurs, more of them the higher the land
         double ridge = 0.65 * ridge(x, z, 46, 302) + 0.35 * ridge(x, z, 17, 303);
         double rough = NetherLand.noise(x / 24.0, z / 24.0, 304) + 0.5 * NetherLand.noise(x / 9.0, z / 9.0, 305) - 0.75;
-        double steep = Math.min(1, share * 2.2);
-        double y = COAST - share * ROOM * (0.72 + 0.28 * ridge) - steep * 9 * ridge - rough * (2.5 + 5 * steep);
+        // spurs belong on the slopes: they fade out at the foot and toward the top, which is the land's own shape
+        double slope = Math.min(1, share * 3) * Math.max(0, 1 - share * 1.2);
+        double y = COAST - share * ROOM * 1.08 - slope * 8 * (ridge - 0.5) - rough * (1.6 + 1.6 * slope);
         // water stands higher than its banks up here: a river some blocks, the sea more the deeper it is
         double wet = Math.clamp((ground - 0.35) / 0.3, 0, 1);
         wet = wet * wet * (3 - 2 * wet);

@@ -77,15 +77,18 @@ public final class GreatRoots {
         if (NetherLand.get().inside(NetherLand.Kind.ROOTS, x, z) < 50) return false;
         // a margin, so nothing built by another biome reaches into the cavern
         int reach = radius, out = 0, all = 0;
+        double hidden = 0;
         for (int dz = -reach; dz <= reach; dz += 16)
             for (int dx = -reach; dx <= reach; dx += 16) {
                 if (dx * dx + dz * dz > reach * reach) continue;
                 int px = x + dx, pz = z + dz;
                 if (map.ground(px, pz) < 0 || HangingCities.get().at(px, pz) != null || IceLine.get().nearest(px, pz) != null) return false;
                 all++;
+                hidden += HangingRoof.bare(px, pz);
                 NetherLand.Kind kind = NetherLand.get().at(px, pz);
                 if (kind != NetherLand.Kind.ROOTS) out++;
             }
-        return out < all * 0.8;
+        // they stand before whatever is behind them, so not where the land itself is worth seeing
+        return out < all * 0.8 && hidden < all * 0.16;
     }
 }

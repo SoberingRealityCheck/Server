@@ -1,0 +1,97 @@
+# Through 16 blocks of ripe prickly pears on foot, standing still and on a horse, bare and armored; then picking them. Needs --with test/Pears.java.
+go -548023 434667 1 0 10
+do time set 24000
+do difficulty normal
+do gamerule natural_health_regeneration false
+do execute at @p run fill ~-6 ~29 ~-4 ~6 ~29 ~60 minecraft:sandstone
+do execute at @p run fill ~-6 ~30 ~-4 ~6 ~30 ~60 minecraft:sand
+do execute as @a at @s run tp @s ~ ~31 ~ 0 10
+wait 10
+do execute at @p run summon minecraft:marker ~ ~ ~ {Tags:["start"]}
+do execute at @p run fill ~-5 ~ ~3 ~5 ~ ~18 wilderwild:prickly_pear[age=3]
+wait 10
+mode survival
+do item replace entity @p armor.head with minecraft:air
+do item replace entity @p armor.chest with minecraft:air
+do item replace entity @p armor.legs with minecraft:air
+do item replace entity @p armor.feet with minecraft:air
+do execute as @p at @e[tag=start,limit=1] run tp @s ~ ~ ~ 0 10
+wait 12
+call Pears start
+key key.forward on
+wait 80
+call Pears end on foot, bare
+shot foot
+key key.forward off
+do execute as @p at @e[tag=start,limit=1] run tp @s ~ ~ ~6 0 10
+wait 12
+call Pears start
+wait 60
+call Pears end standing still, bare
+do execute as @p at @e[tag=start,limit=1] run tp @s ~ ~ ~ 0 10
+wait 12
+do execute at @p run summon minecraft:horse ~ ~ ~ {Rotation:[0f,0f],Tame:1b,equipment:{saddle:{id:"minecraft:saddle"}},attributes:[{id:"minecraft:movement_speed",base:0.225},{id:"minecraft:max_health",base:24}],Health:24f}
+wait 4
+do ride @p mount @e[type=minecraft:horse,limit=1,sort=nearest]
+wait 10
+turn 0 10
+call Pears start
+key key.forward on
+wait 60
+call Pears end on a horse, bare
+shot horse
+key key.forward off
+do ride @p dismount
+wait 3
+do kill @e[type=minecraft:horse]
+wait 3
+do item replace entity @p armor.head with minecraft:iron_helmet
+do item replace entity @p armor.chest with minecraft:iron_chestplate
+do item replace entity @p armor.legs with minecraft:iron_leggings
+do item replace entity @p armor.feet with minecraft:iron_boots
+do execute as @p at @e[tag=start,limit=1] run tp @s ~ ~ ~ 0 10
+wait 12
+call Pears start
+key key.forward on
+wait 80
+call Pears end on foot, armored
+key key.forward off
+do execute as @p at @e[tag=start,limit=1] run tp @s ~ ~ ~6 0 10
+wait 12
+call Pears start
+wait 60
+call Pears end standing still, armored
+do execute as @p at @e[tag=start,limit=1] run tp @s ~ ~ ~ 0 10
+wait 12
+do execute at @p run summon minecraft:horse ~ ~ ~ {Rotation:[0f,0f],Tame:1b,equipment:{saddle:{id:"minecraft:saddle"},body:{id:"minecraft:iron_horse_armor"}},attributes:[{id:"minecraft:movement_speed",base:0.225},{id:"minecraft:max_health",base:24}],Health:24f}
+wait 4
+do ride @p mount @e[type=minecraft:horse,limit=1,sort=nearest]
+wait 10
+turn 0 10
+call Pears start
+key key.forward on
+wait 60
+call Pears end on a horse, armored
+key key.forward off
+do ride @p dismount
+wait 3
+do kill @e[type=minecraft:horse]
+wait 3
+do execute as @p at @e[tag=start,limit=1] run tp @s ~ ~ ~ 0 10
+wait 12
+do item replace entity @p armor.head with minecraft:air
+do item replace entity @p armor.chest with minecraft:air
+do item replace entity @p armor.legs with minecraft:air
+do item replace entity @p armor.feet with minecraft:air
+call Pears pick hand hand
+wait 12
+call Pears pick shears hand
+wait 12
+call Pears pick iron_axe hand
+wait 12
+call Pears pick stone_sword hand
+wait 12
+call Pears pick hand shears
+wait 12
+call Pears pick stick hand
+wait 12

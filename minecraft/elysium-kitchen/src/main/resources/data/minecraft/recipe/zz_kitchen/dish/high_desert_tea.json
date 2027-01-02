@@ -1,0 +1,27 @@
+{
+  "type": "elysium_kitchen:dish",
+  "method": "tea",
+  "vessel": "minecraft:potion",
+  "shown": [
+    "#elysium_kitchen:word/green_leaf",
+    "#elysium_kitchen:word/juniper",
+    "#elysium_kitchen:word/sage"
+  ],
+  "signature": "high_desert_tea",
+  "result": {
+    "id": "elysium_kitchen:tea",
+    "count": 1,
+    "components": {
+      "minecraft:item_name": {
+        "text": "High Desert Tea"
+      },
+      "minecraft:custom_model_data": {
+        "colors": [
+          10405498,
+          4874126,
+          10664362
+        ]
+      }
+    }
+  }
+}

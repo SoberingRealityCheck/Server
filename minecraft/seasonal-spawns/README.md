@@ -220,7 +220,11 @@ Rules:
   for ordinary biomes. Two numbers are `dry wet` for tropical biomes.
 - **Tropical** comes from the `elysium:tropical_biomes` tag. In this pack
   deserts, badlands, savannas, jungles and mangrove swamps are tropical.
-  Everything else gets four seasons. A 4-number row never applies to a
+  Everything else gets four seasons.
+- **Regions of the 1:1 world** go by their real climate instead (`climate.txt`, made by `dev/climate.py`): four
+  seasons where the coldest month is below 13 °C, wet and dry where it is above 18 °C, and the biome's tag between.
+  So Canyon Country has a winter although its biomes are deserts.
+- A 4-number row never applies to a
   tropical biome, and a 2-number row never applies to the rest. Put both
   kinds in one section if an animal lives in both.
 - The **first row that fits** wins. Put the narrow group first and

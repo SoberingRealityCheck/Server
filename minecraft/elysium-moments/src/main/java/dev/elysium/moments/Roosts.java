@@ -48,6 +48,22 @@ final class Roosts {
         }
         for (Roost r : all) tick(level, r);
         if (Plan.CRANE_TERMS.contains(term) && level.getGameTime() % 600 == 3) for (ServerPlayer p : level.players()) forage(level, p, all);
+        if (level.getGameTime() % 600 == 303) for (ServerPlayer p : level.players()) meadow(level, p, term);
+    }
+
+    /** Away from the Rio Grande they nest or rest in wet meadows, a pair or a few together. */
+    private static void meadow(ServerLevel level, ServerPlayer p, int term) {
+        int region = Country.region(level, p.getX(), p.getZ());
+        int[] stay = Plan.MEADOWS.get(region);
+        if (stay == null || term < stay[0] || term > stay[1] || p.isSpectator() || Almanac.sun(level, p.blockPosition()) < 4) return;
+        RandomSource r = level.getRandom();
+        if (r.nextDouble() >= (Country.recorded(p, "crane", region) ? Plan.CRANE_AGAIN : Plan.CRANE_FIRST)) return;
+        if (!level.getEntitiesOfClass(Crane.class, p.getBoundingBox().inflate(200)).isEmpty()) return;
+        for (int i = 0; i < 60; i++) {
+            double turn = r.nextDouble() * Math.PI * 2, far = 45 + r.nextDouble() * 60;
+            int x = (int) (p.getX() + Math.cos(turn) * far), z = (int) (p.getZ() + Math.sin(turn) * far);
+            if (near(level, x, z) < 1 && group(level, x, z, r.nextInt(3) == 0 ? 4 + r.nextInt(6) : 2, true) > 0) return;
+        }
     }
 
     /** This fortnight's places: the ones they always use, and others along the river. */

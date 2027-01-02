@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "naturalist:drumstick",
+      "required": false
+    },
+    {
+      "id": "naturalist:cooked_drumstick",
+      "required": false
+    }
+  ]
+}

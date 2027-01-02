@@ -1,18 +1,13 @@
 package dev.elysium.cloaks;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.DyedItemColor;
-import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.equipment.Equippable;
-
-import java.util.List;
 
 public final class CloakItem extends Item {
     public final Cut cut;
@@ -21,8 +16,7 @@ public final class CloakItem extends Item {
         super(properties.stacksTo(1)
                 .component(DataComponents.EQUIPPABLE, Equippable.builder(BackSlot.SLOT)
                         .setEquipSound(SoundEvents.ARMOR_EQUIP_LEATHER).setDamageOnHurt(false).build())
-                .component(DataComponents.LORE, new ItemLore(List.of(Component.translatable("item.elysium_cloaks." + cut.id + ".lore")
-                        .withStyle(s -> s.withColor(ChatFormatting.GRAY).withItalic(false))))));
+                .component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, false));
         this.cut = cut;
     }
 

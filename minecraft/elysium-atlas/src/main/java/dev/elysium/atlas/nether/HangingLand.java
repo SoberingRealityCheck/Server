@@ -40,6 +40,7 @@ final class HangingLand {
 
     private static void hang(WorldGenLevel level, BlockPos.MutableBlockPos p, int x, int z, int ceil, boolean roots, double r) {
         if (level.getBlockState(p.set(x, ceil, z)).isAir() || !level.getBlockState(p.set(x, ceil - 1, z)).isAir()) return;
+        if (HangingRoof.bare(x, z) > 0.15 + 0.5 * NetherLand.hash(x, z, 174)) return;
         double clump = NetherLand.noise(x / 15.0, z / 15.0, 157);
         if (r > 0.9985) level.setBlock(p.set(x, ceil, z), Blocks.SHROOMLIGHT.defaultBlockState(), 2);
         else if (clump > 0.6 && r < (clump - 0.6) * 0.5) {                       // curtains of vine, bare between
@@ -66,18 +67,17 @@ final class HangingLand {
             for (int i = Math.floorDiv(x - 5, TREES); i <= Math.floorDiv(x + 5, TREES); i++) {
                 int tx = i * TREES + (int) (TREES * NetherLand.hash(i, j, 161)), tz = j * TREES + (int) (TREES * NetherLand.hash(i, j, 162));
                 double wood = NetherLand.noise(tx / 62.0, tz / 62.0, 163);           // woods, and clearings between them
-                if (NetherLand.hash(i, j, 164) > (roots ? 2.6 * (wood - 0.25) : 2.2 * (wood - 0.55))) continue;
+                if (NetherLand.hash(i, j, 164) > (roots ? 2.6 * (wood - 0.25) : 2.2 * (wood - 0.55)) * (1 - 1.4 * HangingRoof.bare(tx, tz))) continue;
                 if (NetherLand.get().inside(roots ? NetherLand.Kind.ROOTS : NetherLand.Kind.FOLD, tx, tz) < 55 || HangingCities.get().at(tx, tz) != null) continue;
-                if (HangingSkin.rise(tx, tz) > 0.5 + 0.2 * NetherLand.hash(i, j, 173)) continue;   // the peaks are bare
                 int foot = HangingRoof.at(tx, tz) - 1;
                 double size = NetherLand.hash(i, j, 165);
-                int tall = roots ? 8 + (int) (13 * size) : 5 + (int) (6 * size);
+                int tall = roots ? 5 + (int) (8 * size) : 4 + (int) (5 * size);
                 double lx = (NetherLand.hash(i, j, 166) - 0.5) * 0.25 * tall, lz = (NetherLand.hash(i, j, 167) - 0.5) * 0.25 * tall;
                 boolean warped = warped(tx, tz, NetherLand.hash(i, j, 168), roots);
                 BlockState log = roots ? GreatRootsBlocks.ROOT.defaultBlockState()
                         : (warped ? Blocks.WARPED_STEM : Blocks.CRIMSON_STEM).defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.Y);
                 BlockState leaf = (warped ? Blocks.WARPED_WART_BLOCK : Blocks.NETHER_WART_BLOCK).defaultBlockState();
-                double crown = roots ? 2.6 + 2.0 * size : 2.0 + 1.3 * size;
+                double crown = roots ? 2.0 + 1.3 * size : 1.7 + 1.0 * size;
                 // the roof may be higher here than the land wanted it: the trunk goes on up to it
                 if (Math.hypot(x - tx, z - tz) < 0.71)
                     for (int y = foot + 1; y <= NetherRoof.TOP && level.getBlockState(p.set(x, y, z)).isAir(); y++) level.setBlock(p, log, 2);

@@ -12,6 +12,11 @@
     "WWW"
   ],
   "result": {
-    "id": "elysium_cloaks:serape"
+    "id": "elysium_cloaks:serape",
+    "components": {
+      "minecraft:enchantments": {
+        "elysium_cloaks:emberheart": 1
+      }
+    }
   }
 }

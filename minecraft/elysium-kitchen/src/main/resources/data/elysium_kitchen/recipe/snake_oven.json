@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "food",
+  "cookingtime": 200,
+  "experience": 0.35,
+  "ingredient": "elysium_kitchen:snake_meat",
+  "result": {
+    "id": "elysium_kitchen:cooked_snake_meat"
+  }
+}

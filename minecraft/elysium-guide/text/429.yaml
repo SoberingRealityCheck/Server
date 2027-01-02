@@ -1,46 +1,67 @@
-# Player-facing guidebook text. Keys match the plant database, region ids and entity ids.
-# `departures` is never shown to players. Facts are from general knowledge and still need a source check.
 region:
   id: 429
   title: Canyon Country
-  text: >-
-    Bare red rock in cliffs and benches, cut by rivers far below. Pinyon and juniper stand scattered on the rims, grey brush covers the flats, and the only broad green trees grow beside water.
+  text: Bare red rock in cliffs and benches, cut by rivers far below. Pinyon and juniper stand scattered on the rims, grey brush covers the flats, and the only broad green trees grow beside water.
 species:
   utah_juniper:
     title: Utah juniper
-    text: >-
-      A squat, twisted evergreen that can live for centuries. In drought it lets whole limbs die so the rest can live.
+    text: More drought hardy than pinyon, juniper takes over on the lower, drier ground, often seeming to sprout from bare rock. A taproot may reach 25 feet (7.6 m) down and side roots 100 feet (30 m) out. Growth is so slow that a tree 5 feet (1.5 m) tall may be 50 years old, and one at Mesa Verde is dated at 1,300 years. Ancestral Pueblo people built with its wood, dyed with its twigs and leaned on its berries in famine.
   pinyon_pine:
     title: Pinyon pine
-    text: >-
-      A small round pine. Every few years a whole district's trees drop a heavy crop of large seeds at once.
+    text: With Utah juniper it makes a low woodland across mesa tops such as Island in the Sky, roughly 5,000 to 7,000 feet (1,500 to 2,100 m) up in southeastern Utah. Woodrats, pinyon mice and pinyon jays eat the rich seeds, long a major food for the region's peoples. Builders of Ancestral Pueblo great houses used the timber, and its pitch waterproofed baskets. Drought around the start of this century left trees short of protective sap, and engraver beetles killed millions around the Four Corners.
   fremont_cottonwood:
     title: Fremont cottonwood
-    text: >-
-      A broad tree of the canyon floor with glossy triangular leaves that turn clear yellow. It marks where water is close.
+    text: Along rivers, side streams and the shore of Lake Powell, cottonwoods stand where roots can reach water. On the Fremont River they were nearly absent in photographs from the early 1900s and are abundant now, yet few young trees are coming up, since seedlings need spring floods that drain away slowly. In Zion, beavers gnaw the trunks by night. Ancestral Pueblo people shaped the soft wood into roof beams, cradleboards, bows and loom frames, and chewed the buds like gum.
   blackbrush:
     title: Blackbrush
-    text: >-
-      A dense, dark, low shrub that covers whole benches. It grows very slowly.
+    text: 'Around Glen Canyon it covers about 300,000 acres (120,000 hectares), often with hardly another shrub among it, on shallow sandy or clay soils. In dry spells it sheds its leaves and grows new ones when conditions improve. Rodents help plant the seeds, and desert bighorn sheep browse the thorny twigs, an important winter food. Turnover is extraordinarily slow: old photographs from Arches show that only about 1% of plants died over a century, and some may be thousands of years old.'
   mormon_tea:
     title: Mormon tea
-    text: >-
-      A broom of green stems with almost no leaves. The stems do the work of leaves.
+    text: Widespread through the desert shrublands and pinyon and juniper woods, it bears its small cones between March and July, pollen and seeds on separate plants, and leaves the wind to carry the pollen. Around the Four Corners, Ancestral Pueblo people roasted the seeds and ground them into flour, drew light tan or reddish dyes from the plant and used it in tanning hides. Traces of it survive in ancient droppings found at their village sites.
   scarlet_globemallow:
     title: Scarlet globemallow
-    text: >-
-      Small orange flowers on grey hairy stems, common on disturbed dry ground.
-  "naturalist:lizard":
+    text: Around Arches it grows in desert shrub, grassland and woodland of pinyon and juniper, sending up stems from a taproot or creeping rhizomes. Its season there is long, April to November. Bees, often of the genus Diadasia, do much of the pollinating, and some can be found curled asleep inside the orange cups in the morning. In the Grand Canyon, globemallows are highly resistant to drought, their leaves fuzzed with small white hairs.
+  naturalist:lizard:
     title: Lizard
-    text: >-
-      Basks on warm rock in the morning and slips into cracks when you come near.
-  "elysium_moments:pronghorn":
+    text: Basks on warm rock in the morning and slips into cracks when you come near.
+  elysium_moments:pronghorn:
     title: Pronghorn
     latin: Antilocapra americana
-    text: >-
-      It keeps to the open flats between the mesas, where nothing can come near unseen.
-  "elysium_moments:crane":
+    text: It keeps to the open flats between the mesas, where nothing can come near unseen.
+  elysium_moments:crane:
     title: Sandhill crane
     latin: Antigone canadensis
-    text: >-
-      Tall and grey with a bare red crown. It comes down from the north to winter along the Rio Grande, and feeds in the open fields by day.
+    text: Tall and grey with a bare red crown. It comes down from the north to winter along the Rio Grande, and feeds in the open fields by day.
+  rabbitbrush:
+    title: Rubber rabbitbrush
+    text: Hillsides, benches and canyon bottoms all carry it, in places as shrubs 6 feet (1.8 m) tall, gold from August to October. Its late nectar and pollen feed bees, wasps and butterflies when little else offers any. Rabbits browse it and hide among the stems. White cottony balls on the branches are galls made by small flies, each sheltering one larva through winter until the adult leaves in spring. Hopi basket makers use the branches.
+  plains_prickly_pear:
+    title: Plains prickly pear
+    text: 'Widespread around Arches, it spreads its pads through desert shrub country and among pinyon and juniper, flowering from April to June for insects and hummingbirds. Its roots stay shallow unless water lies deep. The pores of its pads open at night, taking in carbon dioxide to be used by daylight. Prickly pears have long been food in the canyons: the sweet fruit is eaten, and so are the pads once roasted and scraped free of spines.'
+  big_sagebrush:
+    title: Big sagebrush
+    text: Sandy, well drained ground in valley bottoms suits it, and the tall basin form does well on deep soils. In Zion it grows among pinyon and juniper in the Kolob country. A deep taproot draws on stored moisture while shallow side roots catch what falls. Flowers come from late summer into late fall. Purple insect galls often dot the foliage. People here have drawn a light yellow dye from the plant and pounded its stringy bark, then twisted it into cord.
+  blue_grama:
+    title: Blue grama
+    text: Grassland in the canyon lands depends on soil, which builds where blown sand and silt and the debris of erosion settle; even a filled pothole can hold a tiny patch. Blue grama knits such ground into sod, usually growing alongside galleta, in Arches, Canyonlands and Capitol Reef. At the Grand Canyon, where true grassland is scarce, it joins black grama, big galleta and Indian ricegrass in the dry shrubby grasslands of Toroweap Valley.
+  coyote_willow:
+    title: Coyote willow
+    text: Willows here are tied to water they can reach with their roots, along rivers and intermittent streams. In the Grand Canyon this one grows mostly in side creeks feeding the Colorado, near 2,000 feet. Before Glen Canyon Dam, spring floods rebuilt sandbars and scoured plants from the banks; since then, vegetation has settled along the river. People have used the branches for baskets and rope, and for little split twig animals, some of them thousands of years old.
+  narrowleaf_yucca:
+    title: Narrowleaf yucca
+    text: 'A thick taproot stores water and reaches supplies that other plants cannot, while waxy leaf skins hold it in. In the Needles district and elsewhere, people have made much of it: sharp leaf tips served as needles, and the fibers, soaked and pounded, became cord, mats and sandals. Flowers and fruit are food, and the roots give a soap. Yuccas rely on yucca moths for pollination, and the moth larvae eat some of the seeds.'
+  big_galleta:
+    title: Big galleta
+    text: In the Grand Canyon this coarse grass is one of the species that mark the semi desert grasslands mixed with shrubs, found at Toroweap Valley and above the Grand Wash Cliffs. It shares that country with blue grama, black grama, Indian ricegrass and the bristly grasses called three awns. By contrast, true grassland is rare anywhere in the canyon.
+  desert_marigold:
+    title: Desert marigold
+    text: A flower of dry, open ground, it blooms when moisture allows.
+  indian_ricegrass:
+    title: Indian ricegrass
+    text: This bunchgrass helps hold sandy soil in place. Its clumps stand apart, easing competition for water, and go dormant through drought; some have lived more than 100 years. Birds and small mammals eat the large seeds and sometimes cache them. People have long gathered them too. Fremont farmers ground them into meal, and other peoples of the canyons parched or roasted them for mush and bread.
+  indian_paintbrush_west:
+    title: Wyoming paintbrush
+    text: Sagebrush flats, grassland, desert shrub and woodland of pinyon and juniper all support it, from Arches to Bryce. It can stand unusually tall for a paintbrush, 18 to 36 inches (45 to 91 cm). Its roots tap neighboring plants for water and nutrients. Bloom runs from May to October, and red paintbrushes such as this are pollinated mainly by hummingbirds.
+  ponderosa_pine:
+    title: Ponderosa pine
+    text: On both rims of the Grand Canyon it forms forest between 6,500 and 8,200 feet, above the pinyon and juniper, with Gambel oak and New Mexico locust for company. Low fires clear the floor for its sun loving seedlings, and thick bark carries big trees through. Birds and small rodents eat the seeds. People of the region have eaten them too and used the pitch as glue, and rings in old roof beams help date cliff dwellings.
