@@ -3,7 +3,9 @@
 
 build.py already refuses a name or text used twice, and the mod keeps an animal out of a region that doesn't list it. Left to
 check here: that each region with land of its own is written, and that what its spawn lists ask for is among its animals, since
-it would silently never appear. --written passes over the regions nobody has written yet, --only looks at some regions, with the
+it would silently never appear. The other way about there is nothing to compare: the game takes what spawns from the chapter
+itself (ElysiumFauna.here), and its log names any animal that no biome or season allows when a server starts. Only animals
+that scenes bring need their region in ../elysium-moments. --written passes over the regions nobody has written yet, --only looks at some regions, with the
 species of species/new/BATCH.yaml."""
 import itertools, json, sys
 from pathlib import Path
@@ -13,6 +15,7 @@ HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
 import build
 
+RIO_GRANDE = ("428", "429")  # the crane roosts of moments.json lie in these
 ATLAS = HERE.parent / "elysium-atlas"
 
 
@@ -53,6 +56,16 @@ def main():
     for eco, r in regions.items():
         for a, b in itertools.combinations(r["animals"], 2):
             if set(species[a]["entity"]) & set(species[b]["entity"]) and look(species[a]) == look(species[b]): bad.append(f"{eco}: {a} and {b} look the same")
+    homes = yaml.safe_load((HERE / "homes.yaml").read_text())
+    scenes = json.loads((HERE.parent / "elysium-moments/src/main/resources/elysium_moments/moments.json").read_text())
+    staged = {"pronghorn": set(map(str, scenes["pronghorn"]["regions"])), "crane": set(scenes["crane"]["meadows"]) | set(RIO_GRANDE)}
+    for entity, scene in homes["scene"].items():
+        for eco, r in regions.items():
+            for a in r["animals"]:
+                if all(e in homes["scene"] for e in species[a]["entity"]) and entity in species[a]["entity"] and eco not in staged[scene]:
+                    bad.append(f"{eco}: {a} only comes in scenes, and moments.json has none there")
+    lives = {e for s in species.values() for e in s["entity"]}
+    bad += [f"homes.yaml: {e} is no region's animal" for e in [*homes["shore"], *homes["scene"]] if e not in lives]
     for slug, s in species.items() if not only else ():
         if not any(slug in r["animals"] for r in regions.values()): bad.append(f"species {slug} lives nowhere")
     pages = sum(len(r["forms"]) for r in made["regions"].values())

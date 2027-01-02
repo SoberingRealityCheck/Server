@@ -1,0 +1,29 @@
+{
+  "type": "elysium_kitchen:dish",
+  "method": "trail_cake",
+  "vessel": [
+    "minecraft:sugar",
+    "minecraft:honey_bottle"
+  ],
+  "shown": [
+    "#elysium_kitchen:word/pinyon",
+    "#elysium_kitchen:word/prickly_pear"
+  ],
+  "signature": "pinyon_cake",
+  "result": {
+    "id": "elysium_kitchen:trail_cake",
+    "count": 3,
+    "components": {
+      "minecraft:item_name": {
+        "text": "Pinyon Cake"
+      },
+      "minecraft:custom_model_data": {
+        "colors": [
+          13215101,
+          13317754,
+          13215101
+        ]
+      }
+    }
+  }
+}

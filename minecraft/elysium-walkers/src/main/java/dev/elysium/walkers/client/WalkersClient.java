@@ -5,6 +5,7 @@ import dev.elysium.walkers.ElysiumWalkers;
 import dev.elysium.walkers.PilotPayload;
 import dev.elysium.walkers.PilotSeat;
 import dev.elysium.walkers.RemoteItem;
+import dev.elysium.walkers.Signs;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
@@ -62,13 +63,14 @@ public final class WalkersClient implements ClientModInitializer {
         Minecraft mc = Minecraft.getInstance();
         if (!level.isClientSide() || player != mc.player || hand != InteractionHand.MAIN_HAND || !player.getItemInHand(hand).is(ElysiumWalkers.REMOTE) || riding(mc)) return InteractionResult.PASS;
         if (remote) remoteOff(mc, true);
-        else if (RemoteItem.paired(player.getItemInHand(hand)) == null) player.sendOverlayMessage(Component.translatable("message.elysium_walkers.unpaired"));
+        else if (RemoteItem.paired(player.getItemInHand(hand)) == null) player.sendOverlayMessage(Signs.of(Signs.WHEEL));
         else {
             remote = true;
             sent = null;
             // The player stands still while the keys go to the walker.
             mc.player.input = new ClientInput();
-            greet(mc, "remote_on");
+            greet(mc);
+            mc.player.playSound(net.minecraft.sounds.SoundEvents.COPPER_BULB_TURN_ON, 0.6F, 1.2F);
         }
         return InteractionResult.SUCCESS;
     }
@@ -78,12 +80,17 @@ public final class WalkersClient implements ClientModInitializer {
         if (mc.player == null || mc.getConnection() == null) return;
         mc.player.input = new KeyboardInput(mc.options);
         ClientPlayNetworking.send(PilotPayload.NONE);
-        if (say) mc.player.sendOverlayMessage(Component.translatable("message.elysium_walkers.remote_off"));
+        if (say) mc.player.playSound(net.minecraft.sounds.SoundEvents.COPPER_BULB_TURN_OFF, 0.6F, 1);
     }
 
-    private void greet(Minecraft mc, String first) {
-        mc.player.sendOverlayMessage(Component.translatable("message.elysium_walkers." + first, GEAR_DOWN.getTranslatedKeyMessage(), GEAR_UP.getTranslatedKeyMessage(),
-                LOWER.getTranslatedKeyMessage(), RAISE.getTranslatedKeyMessage(), LEAN.getTranslatedKeyMessage(), CRAB.getTranslatedKeyMessage(), LIMB[0].getTranslatedKeyMessage(), LIMB[3].getTranslatedKeyMessage()));
+    /** Which keys do what, each with its picture. */
+    private void greet(Minecraft mc) {
+        mc.player.sendOverlayMessage(Component.empty()
+                .append(GEAR_DOWN.getTranslatedKeyMessage()).append(" ").append(Signs.gear(gear)).append(" ").append(GEAR_UP.getTranslatedKeyMessage()).append("   ")
+                .append(LOWER.getTranslatedKeyMessage()).append(" ").append(Signs.of(Signs.HEIGHT)).append(" ").append(RAISE.getTranslatedKeyMessage()).append("   ")
+                .append(LEAN.getTranslatedKeyMessage()).append(" ").append(Signs.of(Signs.LEAN)).append("   ")
+                .append(CRAB.getTranslatedKeyMessage()).append(" ").append(Signs.of(Signs.CRAB)).append("   ")
+                .append(LIMB[0].getTranslatedKeyMessage()).append("-").append(LIMB[3].getTranslatedKeyMessage()).append(" ").append(Signs.of(Signs.LEG)));
     }
 
     private void tick(Minecraft mc) {
@@ -98,15 +105,15 @@ public final class WalkersClient implements ClientModInitializer {
             seated = true;
             crab = false;
             sent = null;
-            if (!remote) greet(mc, "keys");
+            if (!remote) greet(mc);
         }
         if (up != 0) {
             gear = Math.clamp(gear + up, 1, 5);
-            mc.player.sendOverlayMessage(Component.translatable("message.elysium_walkers.gear", gear));
+            mc.player.sendOverlayMessage(Signs.gear(gear));
         }
         if ((crabbed & 1) == 1) {
             crab = !crab;
-            mc.player.sendOverlayMessage(Component.translatable("message.elysium_walkers.crab_" + (crab ? "on" : "off")));
+            mc.player.sendOverlayMessage(Signs.of(crab ? Signs.CRAB : Signs.TURN));
         }
         if (LEAN.isDown() != leaning) {
             leaning = !leaning;

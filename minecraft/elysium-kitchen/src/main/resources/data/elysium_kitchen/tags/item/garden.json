@@ -1,0 +1,65 @@
+{
+  "values": [
+    {
+      "id": "elysium_forage:roasted_pinyon_nuts",
+      "required": false
+    },
+    {
+      "id": "elysium_forage:juniper_berries",
+      "required": false
+    },
+    {
+      "id": "elysium_forage:wild_grain",
+      "required": false
+    },
+    {
+      "id": "elysium_forage:aromatic_sprig",
+      "required": false
+    },
+    {
+      "id": "elysium_forage:tea_leaves",
+      "required": false
+    },
+    {
+      "id": "elysium_forage:cooling_pulp",
+      "required": false
+    },
+    {
+      "id": "elysium_forage:medicine_root",
+      "required": false
+    },
+    {
+      "id": "elysium_forage:wild_berries",
+      "required": false
+    },
+    {
+      "id": "elysium_forage:prickly_pear_jelly",
+      "required": false
+    },
+    {
+      "id": "wilderwild:prickly_pear",
+      "required": false
+    },
+    {
+      "id": "wilderwild:peeled_prickly_pear",
+      "required": false
+    },
+    "minecraft:green_dye",
+    "minecraft:baked_potato",
+    "minecraft:bread",
+    "minecraft:wheat_seeds",
+    "minecraft:carrot",
+    "minecraft:beetroot",
+    "minecraft:dried_kelp",
+    "minecraft:breeze_rod",
+    "minecraft:apple",
+    "minecraft:fermented_spider_eye",
+    "minecraft:sweet_berries",
+    "minecraft:magma_cream",
+    "minecraft:rotten_flesh",
+    "minecraft:golden_carrot",
+    "minecraft:golden_apple",
+    "minecraft:glow_berries",
+    "minecraft:melon_slice"
+  ]
+}

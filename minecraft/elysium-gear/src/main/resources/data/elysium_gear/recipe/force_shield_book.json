@@ -15,10 +15,11 @@
       },
       "minecraft:lore": [
         {
-          "translate": "enchantment.elysium_gear.force_shield.lore",
-          "color": "gray",
+          "translate": "enchantment.elysium_gear.force_shield.icons",
+          "color": "white",
           "italic": false
-        }
+        },
+        ""
       ]
     }
   }

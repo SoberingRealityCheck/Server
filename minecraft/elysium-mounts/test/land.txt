@@ -1,0 +1,149 @@
+# A gallop over the real land at the start: how often the ground holds it back. --with Check.java
+go -548023 434667 1 90 10
+hud on
+do time set 24000
+do weather clear
+do gamerule spawn_mobs false
+do kill @e[type=!player]
+do execute at @p run summon minecraft:horse ~ ~ ~1 {NoAI:1b,Rotation:[90f,0f],Tame:1b,Variant:3,equipment:{saddle:{id:"minecraft:saddle"}},attributes:[{id:"minecraft:movement_speed",base:0.225},{id:"minecraft:jump_strength",base:0.7}]}
+wait 20
+do data merge entity @e[type=minecraft:horse,limit=1,sort=nearest] {NoAI:0b}
+do ride @p mount @e[type=minecraft:horse,limit=1,sort=nearest]
+wait 30
+turn 90 8
+key key.forward on
+key key.sprint on
+wait 3
+key key.sprint off
+wait 20
+mount real
+call Check state
+wait 20
+mount real
+call Check state
+wait 20
+mount real
+call Check state
+wait 20
+mount real
+call Check state
+wait 20
+mount real
+call Check state
+shot real-4
+wait 20
+mount real
+call Check state
+wait 20
+mount real
+call Check state
+wait 20
+mount real
+call Check state
+wait 20
+mount real
+call Check state
+wait 20
+mount real
+call Check state
+wait 20
+mount real
+call Check state
+wait 20
+mount real
+call Check state
+wait 20
+mount real
+call Check state
+shot real-12
+wait 20
+mount real
+call Check state
+wait 20
+mount real
+call Check state
+wait 20
+mount real
+call Check state
+wait 20
+mount real
+call Check state
+wait 20
+mount real
+call Check state
+wait 20
+mount real
+call Check state
+wait 20
+mount real
+call Check state
+wait 20
+mount real
+call Check state
+shot real-20
+wait 20
+mount real
+call Check state
+wait 20
+mount real
+call Check state
+wait 20
+mount real
+call Check state
+wait 20
+mount real
+call Check state
+wait 20
+mount real
+call Check state
+wait 20
+mount real
+call Check state
+wait 20
+mount real
+call Check state
+wait 20
+mount real
+call Check state
+shot real-28
+wait 20
+mount real
+call Check state
+wait 20
+mount real
+call Check state
+wait 20
+mount real
+call Check state
+wait 20
+mount real
+call Check state
+wait 20
+mount real
+call Check state
+wait 20
+mount real
+call Check state
+wait 20
+mount real
+call Check state
+wait 20
+mount real
+call Check state
+shot real-36
+wait 20
+mount real
+call Check state
+wait 20
+mount real
+call Check state
+wait 20
+mount real
+call Check state
+key key.forward on
+key key.sprint on
+wait 3
+key key.sprint off
+wait 4
+shot tired
+key key.forward off

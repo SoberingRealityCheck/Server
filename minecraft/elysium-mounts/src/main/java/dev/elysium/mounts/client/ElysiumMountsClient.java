@@ -30,6 +30,8 @@ public final class ElysiumMountsClient implements ClientModInitializer {
     public void onInitializeClient() {
         KeyMappingHelper.registerKeyMapping(WHISTLE);
         Reins.HELD[0] = Rider.ME;
+        Gauge.register();
+        ClientPlayNetworking.registerGlobalReceiver(ElysiumMounts.Patted.TYPE, (p, ctx) -> { Gauge.patted(p.counted()); Nod.start(p.counted()); });
         EntityRendererRegistry.register(ElysiumMounts.ELK, ElkRenderer::new);
         LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
             if (renderer instanceof HorseRenderer horse) pack(horse, helper);
@@ -38,6 +40,9 @@ public final class ElysiumMountsClient implements ClientModInitializer {
             boolean whistle = false;
             while (WHISTLE.consumeClick()) whistle = true;
             Rider.ME.tick(mc);
+            Gait.tick(mc, Rider.ME);
+            Gauge.tick(Rider.ME);
+            Nod.tick();
             if (mc.player == null) return;
             if (whistle && Rider.ME.riding()) Rider.ME.pat();
             else if (whistle && !mc.player.isPassenger()) ClientPlayNetworking.send(new ElysiumMounts.Whistle());

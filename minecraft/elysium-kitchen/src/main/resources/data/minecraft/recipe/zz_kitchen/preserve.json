@@ -1,0 +1,13 @@
+{
+  "type": "elysium_kitchen:dish",
+  "method": "preserve",
+  "vessel": "minecraft:glass_bottle",
+  "shown": [
+    "#elysium_kitchen:kind/fruit",
+    "#elysium_kitchen:kind/fruit"
+  ],
+  "result": {
+    "id": "elysium_kitchen:preserve",
+    "count": 1
+  }
+}

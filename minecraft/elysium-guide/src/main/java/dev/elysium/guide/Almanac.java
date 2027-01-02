@@ -46,6 +46,33 @@ public final class Almanac {
         }
     }
 
+    /** The day of the year, 0 to 365 from 1 January, or -1 without a calendar. A season may be shorter than a real one: the year always has 365 days here. */
+    public static double day(Level level) {
+        int term = term(level);
+        if (term < 0) return -1;
+        try {
+            Object data = data(level);
+            int lasts = (int) data.getClass().getMethod("getSolarTermLastingDays").invoke(data), into = (int) data.getClass().getMethod("getSolarTermDaysInPeriod").invoke(data);
+            return (35 + (term + (into + 0.5) / lasts) * 365 / 24) % 365;
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+            return (35 + (term + 0.5) * 365 / 24) % 365;
+        }
+    }
+
+    /** How many years the world is old, by its calendar. */
+    public static int year(Level level) {
+        try {
+            Object data = data(level);
+            return (int) data.getClass().getMethod("getSolarYear").invoke(data);
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+            return 0;
+        }
+    }
+
+    private static Object data(Level level) throws ReflectiveOperationException {
+        return Class.forName("com.teamtea.eclipticseasons.common.core.SolarHolders").getMethod("getSaveData", Level.class).invoke(null, level);
+    }
+
     /** "spring" to "winter", or "" without a calendar. */
     public static String season(Level level) {
         int term = term(level);

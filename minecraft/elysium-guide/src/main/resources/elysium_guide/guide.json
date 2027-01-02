@@ -5569,7 +5569,7 @@
     {
      "id": "engelmann_spruce",
      "name": "Engelmann spruce",
-     "text": "A high-mountain spruce with sharp needles and cones with thin, papery scales.",
+     "text": "With subalpine fir it makes up much of the high forest of Rocky Mountain National Park, from about 9,000 to 11,500 feet (2,700 to 3,450 m). Trunks stand straight and up to 100 feet tall lower down. At treeline, wind and cold press it into low, twisted mats, some over 1,000 years old. These snowy, moist woods burn rarely, about every 300 years. Spruce beetles, though, have killed trees across 1.7 million acres of Colorado by a 2017 survey.",
      "latin": "Picea engelmannii",
      "abundance": 3,
      "wood": [
@@ -5583,7 +5583,7 @@
     {
      "id": "rocky_subalpine_fir",
      "name": "Subalpine fir",
-     "text": "A very narrow spire of a tree, common up to the treeline.",
+     "text": "The only true fir in Rocky Mountain National Park, it grows from about 9,000 to 12,000 feet (2,700 to 3,600 m), usually beside Engelmann spruce. Squirrels and other animals there rely on its seeds. Its purplish cones shed their scales while still on the branches, leaving bare upright stalks through winter. Near treeline, where cold dry winds kill exposed growth, it creeps sideways behind rocks, roots where branches touch soil, and shelters under the snow.",
      "latin": "Abies lasiocarpa",
      "abundance": 2.5,
      "wood": [
@@ -5596,7 +5596,7 @@
     {
      "id": "yellowstone_lodgepole",
      "name": "Lodgepole pine",
-     "text": "Many trees hold cones sealed for years, until the heat of a fire opens them.",
+     "text": "Dense, even stands cover slopes in Rocky Mountain National Park, mostly in the upper montane and subalpine belts, between about 7,800 and 11,500 feet (2,340 to 3,450 m). Hot crown fires sweep these forests roughly once a century, and seedlings rise thickly in the cleared, sunlit ground. Without fire, shade tolerant spruce, fir or Douglas fir gradually take over. Mountain pine beetles have also killed great numbers of lodgepoles across Colorado, leaving many dead trunks standing.",
      "latin": "Pinus contorta var. latifolia",
      "abundance": 2.5,
      "wood": [
@@ -5610,7 +5610,7 @@
     {
      "id": "quaking_aspen",
      "name": "Quaking aspen",
-     "text": "Groves often sprout from one shared root system, so many trunks are one plant.",
+     "text": "Groves fill the moister ground of Rocky Mountain National Park's mountainsides, turning gold from early September in the subalpine and by the middle of the month lower down. The short growing season often keeps seeds from sprouting, so new trunks rise mostly from roots, and they come back after fire or avalanche. In winter elk eat the bark. Woodpeckers dig holes in the trunks that later house sapsuckers, bluebirds and swallows.",
      "latin": "Populus tremuloides",
      "abundance": 3.2,
      "wood": [
@@ -5625,7 +5625,7 @@
     {
      "id": "ponderosa_pine",
      "name": "Ponderosa pine",
-     "text": "The furrows of its orange bark can smell of vanilla or butterscotch.",
+     "text": "Open stands with grass and wildflowers between the trunks cover dry, south facing slopes of the foothills and lower mountains, from about 5,600 to 9,500 feet (1,680 to 2,850 m) in Rocky Mountain National Park. Abert's squirrels there depend on it almost entirely. At Great Sand Dunes, a grove holds 72 pines peeled by Ute, Apache and other peoples, mostly between 1815 and 1846, who took inner bark for food and outer bark for trays and baskets.",
      "latin": "Pinus ponderosa",
      "abundance": 1.5,
      "wood": [
@@ -5640,7 +5640,7 @@
     {
      "id": "douglas_fir",
      "name": "Rocky Mountain Douglas fir",
-     "text": "Each cone has three-pointed bracts sticking out between its scales.",
+     "text": "Shade and moisture decide much of where it grows. In Rocky Mountain National Park it forms dark, dense forest on north facing montane slopes, yet higher up, in the subalpine, it takes the warmer south facing ones, reaching as far as 11,500 feet (3,450 m). The north wall of the Black Canyon of the Gunnison is thick with it. At Bandelier, in the Jemez Mountains, it joins white fir and spruce in the cooler, wetter high country.",
      "latin": "Pseudotsuga menziesii var. glauca",
      "abundance": 1,
      "wood": [
@@ -5667,7 +5667,7 @@
     {
      "id": "thurber_fescue",
      "name": "Thurber fescue",
-     "text": "Large, dense bunches in high meadows, beside aspen.",
+     "text": "This grass belongs to the high, cool country of Colorado, New Mexico and southern Wyoming, and is often the leading grass at great heights. Some meadows are mostly this one fescue.",
      "latin": "Festuca thurberi",
      "abundance": 1.33,
      "blocks": [
@@ -5678,7 +5678,7 @@
     {
      "id": "blue_grama",
      "name": "Blue grama",
-     "text": "A short grass whose seed heads stick out sideways like small eyebrows.",
+     "text": "Colorado and New Mexico both name it their state grass. In Rocky Mountain National Park it is one of the grasses of the montane zone, about 5,600 to 9,500 feet, where meadows open among ponderosa pine, lodgepole and Douglas fir and elk come to graze. Farther south it is a key grass at Great Sand Dunes, in south central Colorado, growing in the high, closed San Luis Valley along with Indian ricegrass and needle and thread.",
      "latin": "Bouteloua gracilis",
      "abundance": 1,
      "blocks": [
@@ -5689,7 +5689,7 @@
     {
      "id": "common_juniper",
      "name": "Common juniper",
-     "text": "A low, prickly evergreen. Its berries take two or three years to ripen, so green and blue ones hang together.",
+     "text": "Dry, rocky, open ground suits it in Rocky Mountain National Park, from the montane slopes up into the subalpine, where it spreads along the ground and rises no higher than about 3 feet. In the montane zone, roughly 5,600 to 9,500 feet, its shrubby neighbors include big sage, antelope bitterbrush, kinnikinnick, wax currant and Rocky Mountain juniper. It is also among the shrubs of the mountain forests that reach south into the Jemez Mountains of northern New Mexico.",
      "latin": "Juniperus communis",
      "abundance": 1,
      "wood": [
@@ -5702,7 +5702,7 @@
     {
      "id": "gambel_oak",
      "name": "Gambel oak",
-     "text": "A clumping oak of dry mountains. Many stems share one root and are really a single tree.",
+     "text": "Along the rim of the Black Canyon of the Gunnison it grows densely, with serviceberry and mountain mahogany, and its thickets give cover to animals and their young. Mule deer and black bears forage there, and the acorns rank high on the wildlife menu. At Curecanti it is a shrubland of the foothills, around 6,000 to 8,000 feet. In Bandelier, New Mexico, clumps of it once dotted grassy, open ponderosa forest, and the oak remains abundant and well adapted to fire.",
      "latin": "Quercus gambelii",
      "abundance": 1,
      "wood": [
@@ -5715,7 +5715,7 @@
     {
      "id": "mountain_muhly",
      "name": "Mountain muhly",
-     "text": "A fine, tufted grass under open ponderosa pine.",
+     "text": "In Rocky Mountain National Park this bunchgrass is part of the montane zone, roughly 5,600 to 9,500 feet, a mix of meadows and of forests of ponderosa pine, lodgepole and Douglas fir. Blue grama, June grass and needle and thread are among the other grasses there. One small butterfly leans on it completely: the caterpillar of Snow's skipper, known from the park, eats no other plant, so the insect's fortunes there are bound to those of the grass.",
      "latin": "Muhlenbergia montana",
      "abundance": 1,
      "blocks": [
@@ -5726,7 +5726,7 @@
     {
      "id": "pinyon_pine",
      "name": "Two-needle pinyon",
-     "text": "A small round pine. Every few years a whole district's trees drop a heavy crop of large seeds at once.",
+     "text": "With juniper it forms a low forest, sometimes called pygmy forest, on the rims of the Black Canyon. At Great Sand Dunes the woodland takes over from grassland where there is moisture enough for trees. The pinyon usually grows between about 4,900 and 6,900 feet (1,500 to 2,100 m), yet it reaches about 8,900 feet (2,700 m) east of Monarch Pass. Severe drought in the early 2000s caused great die offs across the Pajarito Plateau of New Mexico, where the nuts had fed Ancestral Pueblo households.",
      "latin": "Pinus edulis",
      "abundance": 1,
      "wood": [
@@ -5740,7 +5740,7 @@
     {
      "id": "big_sagebrush",
      "name": "Big sagebrush",
-     "text": "Grey-green, twisted and sharp-smelling after rain. Each small leaf ends in three teeth.",
+     "text": "The Gunnison Basin holds one of the largest sagebrush ecosystems left in the country. At Curecanti, shrubland of Wyoming big sagebrush covers around 22% of the mapped land. The threatened Gunnison sage grouse, fewer than 5,000 birds in all, depends on sagebrush for food, cover and mating grounds. Cheatgrass is a danger, since it returns faster than sage after fire. In Rocky Mountain National Park, the mountain form of big sagebrush keeps to dry montane ground.",
      "latin": "Artemisia tridentata",
      "abundance": 0.5,
      "blocks": [
@@ -5751,7 +5751,7 @@
     {
      "id": "black_eyed_susan",
      "name": "Black-eyed Susan",
-     "text": "Yellow petals around a dark brown cone. It appears quickly on disturbed ground.",
+     "text": "At Bandelier, in the Jemez Mountains of northern New Mexico, this flower keeps to moist canyons or higher ground and blooms in the middle of summer. Upper Crossing in Frijoles Canyon is one of the places where it grows. The kind of black eyed Susan widespread across most of North America ranges south as far as New Mexico, and farther north the species is counted among the wildflowers of Rocky Mountain National Park.",
      "latin": "Rudbeckia hirta",
      "abundance": 0.4,
      "blocks": [
@@ -5761,7 +5761,7 @@
     {
      "id": "lupine",
      "name": "Lupine",
-     "text": "Spikes of blue pea flowers over leaves like open hands. A drop of dew often sits in the middle of the leaf.",
+     "text": "Several lupines share these mountains. Silvery lupine grows in dry montane to subalpine country in Rocky Mountain National Park, 1 to 3 feet (40 to 100 cm) tall, in shades from creamy white to blue. The Black Canyon of the Gunnison has it too, along with spurred and big leaved lupines, flowering in early and middle summer. Great Sand Dunes has a small annual, low lupine. In New Mexico, lupines bloom in profusion on the summit of Cerro Grande in late summer.",
      "latin": "Lupinus spp.",
      "abundance": 0.4,
      "blocks": [
@@ -5772,7 +5772,7 @@
     {
      "id": "indian_paintbrush_west",
      "name": "Wyoming paintbrush",
-     "text": "The red is in the leaves around the flowers, not the flowers. Its roots take food from sagebrush and grass beside it.",
+     "text": "Colorado's share of this paintbrush lies in the western half of the state, where it turns up throughout, while the counties of the shortgrass prairie to the east have none. Its settings range from sagebrush steppe and grassland to woodland of pinyon and juniper. It often takes hold on dry, rocky slopes, and also on the jumbled fallen rock that collects at the foot of cliffs.",
      "latin": "Castilleja linariifolia",
      "abundance": 0.3,
      "blocks": [
@@ -5782,7 +5782,7 @@
     {
      "id": "shrubby_cinquefoil",
      "name": "Shrubby cinquefoil",
-     "text": "A small, tidy shrub with yellow flowers all summer long.",
+     "text": "Rocky Mountain National Park has it on ground from dry to wet, in rocky places and open meadows, where it can stand 3 to 4 feet tall. It has also served in repair work there, as one of the shrubs planted to revegetate ground at Beaver Meadows in 2003. At Great Sand Dunes it ranges from grassland up to the subalpine, opening yellow blooms in mid June, and many animals browse it in winter.",
      "latin": "Dasiphora fruticosa",
      "abundance": 0.3,
      "blocks": [
@@ -7336,17 +7336,6 @@
      ],
      "leaves": [
       "wilderwild:cypress_leaves"
-     ]
-    },
-    {
-     "id": "pacific_rhododendron",
-     "name": "Pacific rhododendron",
-     "text": "An evergreen shrub with large pink flower heads in early summer. It is the state flower of Washington.",
-     "latin": "Rhododendron macrophyllum",
-     "abundance": 0,
-     "blocks": [
-      "minecraft:azalea",
-      "minecraft:flowering_azalea"
      ]
     },
     {
@@ -13086,7 +13075,7 @@
     {
      "id": "utah_juniper",
      "name": "Utah juniper",
-     "text": "A squat, twisted evergreen that can live for centuries. In drought it lets whole limbs die so the rest can live.",
+     "text": "More drought hardy than pinyon, juniper takes over on the lower, drier ground, often seeming to sprout from bare rock. A taproot may reach 25 feet (7.6 m) down and side roots 100 feet (30 m) out. Growth is so slow that a tree 5 feet (1.5 m) tall may be 50 years old, and one at Mesa Verde is dated at 1,300 years. Ancestral Pueblo people built with its wood, dyed with its twigs and leaned on its berries in famine.",
      "latin": "Juniperus osteosperma",
      "abundance": 5,
      "wood": [
@@ -13101,7 +13090,7 @@
     {
      "id": "pinyon_pine",
      "name": "Pinyon pine",
-     "text": "A small round pine. Every few years a whole district's trees drop a heavy crop of large seeds at once.",
+     "text": "With Utah juniper it makes a low woodland across mesa tops such as Island in the Sky, roughly 5,000 to 7,000 feet (1,500 to 2,100 m) up in southeastern Utah. Woodrats, pinyon mice and pinyon jays eat the rich seeds, long a major food for the region's peoples. Builders of Ancestral Pueblo great houses used the timber, and its pitch waterproofed baskets. Drought around the start of this century left trees short of protective sap, and engraver beetles killed millions around the Four Corners.",
      "latin": "Pinus edulis",
      "abundance": 3,
      "wood": [
@@ -13115,7 +13104,7 @@
     {
      "id": "fremont_cottonwood",
      "name": "Fremont cottonwood",
-     "text": "A broad tree of the canyon floor with glossy triangular leaves that turn clear yellow. It marks where water is close.",
+     "text": "Along rivers, side streams and the shore of Lake Powell, cottonwoods stand where roots can reach water. On the Fremont River they were nearly absent in photographs from the early 1900s and are abundant now, yet few young trees are coming up, since seedlings need spring floods that drain away slowly. In Zion, beavers gnaw the trunks by night. Ancestral Pueblo people shaped the soft wood into roof beams, cradleboards, bows and loom frames, and chewed the buds like gum.",
      "latin": "Populus fremontii",
      "abundance": 1,
      "wood": [
@@ -13131,7 +13120,7 @@
     {
      "id": "blackbrush",
      "name": "Blackbrush",
-     "text": "A dense, dark, low shrub that covers whole benches. It grows very slowly.",
+     "text": "Around Glen Canyon it covers about 300,000 acres (120,000 hectares), often with hardly another shrub among it, on shallow sandy or clay soils. In dry spells it sheds its leaves and grows new ones when conditions improve. Rodents help plant the seeds, and desert bighorn sheep browse the thorny twigs, an important winter food. Turnover is extraordinarily slow: old photographs from Arches show that only about 1% of plants died over a century, and some may be thousands of years old.",
      "latin": "Coleogyne ramosissima",
      "abundance": 2,
      "blocks": [
@@ -13142,7 +13131,7 @@
     {
      "id": "mormon_tea",
      "name": "Mormon tea",
-     "text": "A broom of green stems with almost no leaves. The stems do the work of leaves.",
+     "text": "Widespread through the desert shrublands and pinyon and juniper woods, it bears its small cones between March and July, pollen and seeds on separate plants, and leaves the wind to carry the pollen. Around the Four Corners, Ancestral Pueblo people roasted the seeds and ground them into flour, drew light tan or reddish dyes from the plant and used it in tanning hides. Traces of it survive in ancient droppings found at their village sites.",
      "latin": "Ephedra viridis",
      "abundance": 0.7,
      "blocks": [
@@ -13153,7 +13142,7 @@
     {
      "id": "scarlet_globemallow",
      "name": "Scarlet globemallow",
-     "text": "Small orange flowers on grey hairy stems, common on disturbed dry ground.",
+     "text": "Around Arches it grows in desert shrub, grassland and woodland of pinyon and juniper, sending up stems from a taproot or creeping rhizomes. Its season there is long, April to November. Bees, often of the genus Diadasia, do much of the pollinating, and some can be found curled asleep inside the orange cups in the morning. In the Grand Canyon, globemallows are highly resistant to drought, their leaves fuzzed with small white hairs.",
      "latin": "Sphaeralcea coccinea",
      "abundance": 0.6,
      "blocks": [
@@ -13183,7 +13172,7 @@
     {
      "id": "rabbitbrush",
      "name": "Rubber rabbitbrush",
-     "text": "Grey, rubbery stems with yellow tufts of flower in autumn, when little else is open.",
+     "text": "Hillsides, benches and canyon bottoms all carry it, in places as shrubs 6 feet (1.8 m) tall, gold from August to October. Its late nectar and pollen feed bees, wasps and butterflies when little else offers any. Rabbits browse it and hide among the stems. White cottony balls on the branches are galls made by small flies, each sheltering one larva through winter until the adult leaves in spring. Hopi basket makers use the branches.",
      "latin": "Ericameria nauseosa",
      "abundance": 4,
      "blocks": [
@@ -13194,7 +13183,7 @@
     {
      "id": "plains_prickly_pear",
      "name": "Plains prickly pear",
-     "text": "A low cactus that lies almost flat, with long spines and yellow flowers. It lives through hard winters by drying itself out.",
+     "text": "Widespread around Arches, it spreads its pads through desert shrub country and among pinyon and juniper, flowering from April to June for insects and hummingbirds. Its roots stay shallow unless water lies deep. The pores of its pads open at night, taking in carbon dioxide to be used by daylight. Prickly pears have long been food in the canyons: the sweet fruit is eaten, and so are the pads once roasted and scraped free of spines.",
      "latin": "Opuntia polyacantha",
      "abundance": 3,
      "blocks": [
@@ -13204,7 +13193,7 @@
     {
      "id": "big_sagebrush",
      "name": "Big sagebrush",
-     "text": "Grey-green, twisted and sharp-smelling after rain. Each small leaf ends in three teeth.",
+     "text": "Sandy, well drained ground in valley bottoms suits it, and the tall basin form does well on deep soils. In Zion it grows among pinyon and juniper in the Kolob country. A deep taproot draws on stored moisture while shallow side roots catch what falls. Flowers come from late summer into late fall. Purple insect galls often dot the foliage. People here have drawn a light yellow dye from the plant and pounded its stringy bark, then twisted it into cord.",
      "latin": "Artemisia tridentata",
      "abundance": 2.4,
      "blocks": [
@@ -13215,7 +13204,7 @@
     {
      "id": "blue_grama",
      "name": "Blue grama",
-     "text": "A short grass whose seed heads stick out sideways like small eyebrows.",
+     "text": "Grassland in the canyon lands depends on soil, which builds where blown sand and silt and the debris of erosion settle; even a filled pothole can hold a tiny patch. Blue grama knits such ground into sod, usually growing alongside galleta, in Arches, Canyonlands and Capitol Reef. At the Grand Canyon, where true grassland is scarce, it joins black grama, big galleta and Indian ricegrass in the dry shrubby grasslands of Toroweap Valley.",
      "latin": "Bouteloua gracilis",
      "abundance": 1.2,
      "blocks": [
@@ -13226,7 +13215,7 @@
     {
      "id": "coyote_willow",
      "name": "Coyote willow",
-     "text": "A slender willow with narrow silver leaves. It spreads by roots into thickets on bare sandbars.",
+     "text": "Willows here are tied to water they can reach with their roots, along rivers and intermittent streams. In the Grand Canyon this one grows mostly in side creeks feeding the Colorado, near 2,000 feet. Before Glen Canyon Dam, spring floods rebuilt sandbars and scoured plants from the banks; since then, vegetation has settled along the river. People have used the branches for baskets and rope, and for little split twig animals, some of them thousands of years old.",
      "latin": "Salix exigua",
      "abundance": 1,
      "wood": [
@@ -13239,7 +13228,7 @@
     {
      "id": "narrowleaf_yucca",
      "name": "Narrowleaf yucca",
-     "text": "A tuft of narrow, sharp leaves edged with white threads. Only one kind of small moth can pollinate it.",
+     "text": "A thick taproot stores water and reaches supplies that other plants cannot, while waxy leaf skins hold it in. In the Needles district and elsewhere, people have made much of it: sharp leaf tips served as needles, and the fibers, soaked and pounded, became cord, mats and sandals. Flowers and fruit are food, and the roots give a soap. Yuccas rely on yucca moths for pollination, and the moth larvae eat some of the seeds.",
      "latin": "Yucca angustissima",
      "abundance": 1,
      "blocks": [
@@ -13250,7 +13239,7 @@
     {
      "id": "big_galleta",
      "name": "Big galleta",
-     "text": "A coarse, woolly-stemmed grass in clumps, often with a small mound of sand caught around it.",
+     "text": "In the Grand Canyon this coarse grass is one of the species that mark the semi desert grasslands mixed with shrubs, found at Toroweap Valley and above the Grand Wash Cliffs. It shares that country with blue grama, black grama, Indian ricegrass and the bristly grasses called three awns. By contrast, true grassland is rare anywhere in the canyon.",
      "latin": "Pleuraphis rigida",
      "abundance": 0.7,
      "blocks": [
@@ -13261,7 +13250,7 @@
     {
      "id": "desert_marigold",
      "name": "Desert marigold",
-     "text": "Yellow heads on long bare stems over a woolly grey tuft. It flowers whenever there has been rain.",
+     "text": "A flower of dry, open ground, it blooms when moisture allows.",
      "latin": "Baileya multiradiata",
      "abundance": 0.4,
      "blocks": [
@@ -13272,7 +13261,7 @@
     {
      "id": "indian_ricegrass",
      "name": "Indian ricegrass",
-     "text": "An airy bunchgrass of sandy ground, with a round seed at the end of each hair-thin branch.",
+     "text": "This bunchgrass helps hold sandy soil in place. Its clumps stand apart, easing competition for water, and go dormant through drought; some have lived more than 100 years. Birds and small mammals eat the large seeds and sometimes cache them. People have long gathered them too. Fremont farmers ground them into meal, and other peoples of the canyons parched or roasted them for mush and bread.",
      "latin": "Achnatherum hymenoides",
      "abundance": 0.4,
      "blocks": [
@@ -13283,7 +13272,7 @@
     {
      "id": "indian_paintbrush_west",
      "name": "Wyoming paintbrush",
-     "text": "The red is in the leaves around the flowers, not the flowers. Its roots take food from sagebrush and grass beside it.",
+     "text": "Sagebrush flats, grassland, desert shrub and woodland of pinyon and juniper all support it, from Arches to Bryce. It can stand unusually tall for a paintbrush, 18 to 36 inches (45 to 91 cm). Its roots tap neighboring plants for water and nutrients. Bloom runs from May to October, and red paintbrushes such as this are pollinated mainly by hummingbirds.",
      "latin": "Castilleja linariifolia",
      "abundance": 0.3,
      "blocks": [
@@ -13293,7 +13282,7 @@
     {
      "id": "ponderosa_pine",
      "name": "Ponderosa pine",
-     "text": "A tall pine with orange, plated bark. On a warm day the bark smells of vanilla.",
+     "text": "On both rims of the Grand Canyon it forms forest between 6,500 and 8,200 feet, above the pinyon and juniper, with Gambel oak and New Mexico locust for company. Low fires clear the floor for its sun loving seedlings, and thick bark carries big trees through. Birds and small rodents eat the seeds. People of the region have eaten them too and used the pitch as glue, and rings in old roof beams help date cliff dwellings.",
      "latin": "Pinus ponderosa",
      "abundance": 0.3,
      "wood": [
@@ -35458,7 +35447,10 @@
    "name": "Ant",
    "latin": "Formicidae",
    "text": "One of a great many. It leaves a trail of scent, and the others follow it.",
-   "hint": "Anything sweet stops the whole line."
+   "hint": "Anything sweet stops the whole line.",
+   "item": [
+    "minecraft:sugar"
+   ]
   },
   "naturalist:bass": {
    "name": "Bass",
@@ -35469,19 +35461,35 @@
    "name": "Bear",
    "latin": "Ursus",
    "text": "It eats nearly everything: roots, berries, fish and carrion. In winter it lives on its fat.",
-   "hint": "The young ones follow their noses to salmon, berries and wax."
+   "hint": "The young ones follow their noses to salmon, berries and wax.",
+   "item": [
+    "minecraft:salmon",
+    "minecraft:sweet_berries",
+    "minecraft:honeycomb"
+   ]
   },
   "naturalist:black_bear": {
    "name": "Black bear",
    "latin": "Ursus americanus",
    "text": "A shy bear of the woods and a very good climber. Despite the name it can be brown or cinnamon.",
-   "hint": "The young ones follow their noses to salmon, berries and wax."
+   "hint": "The young ones follow their noses to salmon, berries and wax.",
+   "item": [
+    "minecraft:salmon",
+    "minecraft:sweet_berries",
+    "minecraft:honeycomb"
+   ]
   },
   "naturalist:bird": {
    "name": "Songbird",
    "latin": "Passeriformes",
    "text": "A small bird with a clear song. Each male keeps to its own patch and sings from the edge of it.",
-   "hint": "It comes down for spilled grain and seeds."
+   "hint": "It comes down for spilled grain and seeds.",
+   "item": [
+    "minecraft:wheat_seeds",
+    "minecraft:pumpkin_seeds",
+    "minecraft:melon_seeds",
+    "minecraft:beetroot_seeds"
+   ]
   },
   "naturalist:blobfish": {
    "name": "Blobfish",
@@ -35492,25 +35500,39 @@
    "name": "Boar",
    "latin": "Sus scrofa",
    "text": "It ploughs the ground with its snout for roots and grubs. A sow with young is best left alone.",
-   "hint": "It can smell a carrot or a potato through a foot of soil."
+   "hint": "It can smell a carrot or a potato through a foot of soil.",
+   "item": [
+    "minecraft:carrot",
+    "minecraft:potato",
+    "minecraft:beetroot"
+   ]
   },
   "naturalist:butterfly": {
    "name": "Butterfly",
    "latin": "Lepidoptera",
    "text": "It tastes with its feet and drinks through a coiled tongue.",
-   "hint": "It is light enough for a net to do it no harm."
+   "hint": "It is light enough for a net to do it no harm.",
+   "item": [
+    "naturalist:capture_net"
+   ]
   },
   "naturalist:capybara": {
    "name": "Capybara",
    "latin": "Hydrochoerus hydrochaeris",
    "text": "The largest of the rodents. It rests in water by day, and other animals like to sit on it.",
-   "hint": "Nothing hurries it except melon."
+   "hint": "Nothing hurries it except melon.",
+   "item": [
+    "minecraft:melon_slice"
+   ]
   },
   "naturalist:caterpillar": {
    "name": "Caterpillar",
    "latin": "Lepidoptera",
    "text": "It does nothing but eat, and grows out of its skin several times.",
-   "hint": "It is small enough to be missed by anything but a fine net."
+   "hint": "It is small enough to be missed by anything but a fine net.",
+   "item": [
+    "naturalist:capture_net"
+   ]
   },
   "naturalist:catfish": {
    "name": "Catfish",
@@ -35526,13 +35548,19 @@
    "name": "Crab",
    "latin": "Brachyura",
    "text": "It walks sideways because its knees bend that way. It threatens first and fights second.",
-   "hint": "It has a taste for the bright fish of warm water."
+   "hint": "It has a taste for the bright fish of warm water.",
+   "item": [
+    "minecraft:tropical_fish"
+   ]
   },
   "naturalist:deer": {
    "name": "Deer",
    "latin": "Cervidae",
    "text": "It stands dead still, looks, and then is gone.",
-   "hint": "Windfall apples bring it out of the trees."
+   "hint": "Windfall apples bring it out of the trees.",
+   "item": [
+    "minecraft:apple"
+   ]
   },
   "naturalist:desert_scorpion": {
    "name": "Desert scorpion",
@@ -35548,19 +35576,30 @@
    "name": "Dragonfly",
    "latin": "Odonata",
    "text": "It spends years under water and a few weeks in the air. It catches nearly everything it chases.",
-   "hint": "There is a fruit from another world that it was never meant to eat."
+   "hint": "There is a fruit from another world that it was never meant to eat.",
+   "item": [
+    "minecraft:chorus_fruit"
+   ]
   },
   "naturalist:duck": {
    "name": "Duck",
    "latin": "Anas",
    "text": "It dabbles with its tail in the air. Its feathers stay dry even under water.",
-   "hint": "The young ones are always hungry for raw fish."
+   "hint": "The young ones are always hungry for raw fish.",
+   "item": [
+    "minecraft:cod",
+    "minecraft:salmon"
+   ]
   },
   "naturalist:elephant": {
    "name": "Elephant",
    "latin": "Elephantidae",
    "text": "The largest animal on land. It hears through its feet, and it remembers water holes for decades.",
-   "hint": "It likes melon. The young ones have a sweeter tooth, and a birthday every day."
+   "hint": "It likes melon. The young ones have a sweeter tooth, and a birthday every day.",
+   "item": [
+    "minecraft:cake",
+    "minecraft:melon_slice"
+   ]
   },
   "naturalist:firefly": {
    "name": "Firefly",
@@ -35571,31 +35610,51 @@
    "name": "Giant isopod",
    "latin": "Bathynomus",
    "text": "A sea cousin of the woodlouse, as long as an arm. It can go for years without a meal.",
-   "hint": "Any fish that sinks this far is a feast."
+   "hint": "Any fish that sinks this far is a feast.",
+   "item": [
+    "minecraft:cod",
+    "minecraft:salmon",
+    "minecraft:tropical_fish"
+   ]
   },
   "naturalist:giraffe": {
    "name": "Giraffe",
    "latin": "Giraffa",
    "text": "It sleeps only minutes at a time. Its heart must push blood up a neck as long as a person.",
-   "hint": "It will bend all that way down for an apple."
+   "hint": "It will bend all that way down for an apple.",
+   "item": [
+    "minecraft:apple",
+    "minecraft:hay_block"
+   ]
   },
   "naturalist:great_white_shark": {
    "name": "Great white shark",
    "latin": "Carcharodon carcharias",
    "text": "It comes from below. It can feel the heartbeat of a hidden animal through the water.",
-   "hint": "Any fish will do, and it knows when one is held out."
+   "hint": "Any fish will do, and it knows when one is held out.",
+   "item": [
+    "minecraft:cod",
+    "minecraft:salmon"
+   ]
   },
   "naturalist:hedgehog": {
    "name": "Hedgehog",
    "latin": "Erinaceinae",
    "text": "It rolls into a ball of several thousand spines, and trusts in that completely.",
-   "hint": "It uncurls for berries."
+   "hint": "It uncurls for berries.",
+   "item": [
+    "minecraft:sweet_berries",
+    "minecraft:glow_berries"
+   ]
   },
   "naturalist:hippo": {
    "name": "Hippo",
    "latin": "Hippopotamus amphibius",
    "text": "It looks slow and is not. It cannot swim, and walks along the river bed.",
-   "hint": "It has jaws made for a melon, rind and all."
+   "hint": "It has jaws made for a melon, rind and all.",
+   "item": [
+    "minecraft:melon"
+   ]
   },
   "naturalist:jellyfish": {
    "name": "Jellyfish",
@@ -35606,19 +35665,29 @@
    "name": "Komodo dragon",
    "latin": "Varanus komodoensis",
    "text": "The largest lizard. It bites once, then follows for as long as it takes.",
-   "hint": "Any meat will do, fresh or not."
+   "hint": "Any meat will do, fresh or not.",
+   "item": [
+    "minecraft:beef"
+   ]
   },
   "naturalist:lion": {
    "name": "Lion",
    "latin": "Panthera leo",
    "text": "It sleeps for most of the day. The females do most of the hunting, together.",
-   "hint": "The cubs are not yet too proud to take meat from a stranger."
+   "hint": "The cubs are not yet too proud to take meat from a stranger.",
+   "item": [
+    "minecraft:beef",
+    "minecraft:mutton"
+   ]
   },
   "naturalist:lizard": {
    "name": "Lizard",
    "latin": "Lacertilia",
    "text": "It basks to warm its blood, then slips into a crack.",
-   "hint": "It eats spiders, and starts with the eyes."
+   "hint": "It eats spiders, and starts with the eyes.",
+   "item": [
+    "minecraft:spider_eye"
+   ]
   },
   "naturalist:mammoth": {
    "name": "Mammoth",
@@ -35629,13 +35698,21 @@
    "name": "Mole",
    "latin": "Talpidae",
    "text": "It swims through soil with hands like spades, and can hardly see.",
-   "hint": "It cannot see, but it can smell a spider's eye."
+   "hint": "It cannot see, but it can smell a spider's eye.",
+   "item": [
+    "minecraft:spider_eye"
+   ]
   },
   "naturalist:ostrich": {
    "name": "Ostrich",
    "latin": "Struthio camelus",
    "text": "The largest bird and the fastest thing on two legs. It does not hide its head in the sand.",
-   "hint": "It swallows seeds by the beakful, and stones to grind them."
+   "hint": "It swallows seeds by the beakful, and stones to grind them.",
+   "item": [
+    "minecraft:wheat_seeds",
+    "minecraft:melon_seeds",
+    "minecraft:pumpkin_seeds"
+   ]
   },
   "naturalist:piranha": {
    "name": "Piranha",
@@ -35646,7 +35723,10 @@
    "name": "Rat",
    "latin": "Rattus",
    "text": "Clever, clean, and good at living beside people. It outlasted most of them.",
-   "hint": "It can find bread in any house."
+   "hint": "It can find bread in any house.",
+   "item": [
+    "minecraft:bread"
+   ]
   },
   "naturalist:ray": {
    "name": "Ray",
@@ -35657,19 +35737,30 @@
    "name": "Rhino",
    "latin": "Rhinocerotidae",
    "text": "It sees badly and charges first. Its horn is made of the same stuff as hair.",
-   "hint": "A carved pumpkin puts it in a temper."
+   "hint": "A carved pumpkin puts it in a temper.",
+   "item": [
+    "minecraft:carved_pumpkin"
+   ]
   },
   "naturalist:snail": {
    "name": "Snail",
    "latin": "Gastropoda",
    "text": "It makes its own road and carries its own house. In dry weather it seals the door.",
-   "hint": "It is the ruin of tomato beds."
+   "hint": "It is the ruin of tomato beds.",
+   "item": [
+    "minecraft:beetroot",
+    "naturalist:capture_net"
+   ]
   },
   "naturalist:snake": {
    "name": "Snake",
    "latin": "Serpentes",
    "text": "It smells with its tongue and hears through its jaw.",
-   "hint": "It will take raw flesh, or a spider's eye."
+   "hint": "It will take raw flesh, or a spider's eye.",
+   "item": [
+    "minecraft:spider_eye",
+    "minecraft:rabbit"
+   ]
   },
   "naturalist:starfish": {
    "name": "Starfish",
@@ -35680,49 +35771,82 @@
    "name": "Tiger",
    "latin": "Panthera tigris",
    "text": "It hunts alone and likes to swim. No two have the same stripes.",
-   "hint": "The cubs are not yet too proud to take meat from a stranger."
+   "hint": "The cubs are not yet too proud to take meat from a stranger.",
+   "item": [
+    "minecraft:beef",
+    "minecraft:mutton"
+   ]
   },
   "naturalist:tortoise": {
    "name": "Tortoise",
    "latin": "Testudinidae",
    "text": "It is in no hurry. It may be older than the road you are on.",
-   "hint": "It walks a long way for dandelions."
+   "hint": "It walks a long way for dandelions.",
+   "item": [
+    "minecraft:dandelion",
+    "minecraft:bamboo",
+    "minecraft:cactus",
+    "minecraft:brown_mushroom"
+   ]
   },
   "naturalist:turkey": {
    "name": "Turkey",
    "latin": "Meleagris gallopavo",
    "text": "It walks by day and flies up to roost in trees at night.",
-   "hint": "It never passes a scatter of seeds."
+   "hint": "It never passes a scatter of seeds.",
+   "item": [
+    "minecraft:wheat_seeds",
+    "minecraft:melon_seeds",
+    "minecraft:pumpkin_seeds"
+   ]
   },
   "naturalist:vulture": {
    "name": "Vulture",
    "latin": "Cathartidae",
    "text": "It rides warm air for hours without a wingbeat. It cleans up what others leave.",
-   "hint": "Glow berries mashed to a pulp smell just wrong enough to interest it."
+   "hint": "Glow berries mashed to a pulp smell just wrong enough to interest it.",
+   "item": [
+    "minecraft:rotten_flesh"
+   ]
   },
   "naturalist:whale": {
    "name": "Whale",
    "latin": "Cetacea",
    "text": "It breathes air and lives where there is none. Its song carries for hundreds of miles.",
-   "hint": "Even something this size can be thankful for one fish."
+   "hint": "Even something this size can be thankful for one fish.",
+   "item": [
+    "minecraft:cod",
+    "minecraft:salmon"
+   ]
   },
   "naturalist:zebra": {
    "name": "Zebra",
    "latin": "Equus quagga",
    "text": "Its stripes confuse biting flies. Every one is different.",
-   "hint": "It shares a horse's tastes, but not its manners."
+   "hint": "It shares a horse's tastes, but not its manners.",
+   "item": [
+    "minecraft:apple",
+    "minecraft:golden_carrot",
+    "minecraft:hay_block"
+   ]
   },
   "crittersandcompanions:otter": {
    "name": "Otter",
    "latin": "Lontra canadensis",
    "text": "It hunts fish along rivers and dens in the bank. It plays more than it needs to.",
-   "hint": "It can't leave a shut clam alone."
+   "hint": "It can't leave a shut clam alone.",
+   "item": [
+    "crittersandcompanions:clam"
+   ]
   },
   "crittersandcompanions:jumping_spider": {
    "name": "Jumping spider",
    "latin": "Salticidae",
    "text": "It makes no web to catch things. It looks at you with four large eyes, and jumps.",
-   "hint": "It dreams of catching dragonflies. A wing would do."
+   "hint": "It dreams of catching dragonflies. A wing would do.",
+   "item": [
+    "crittersandcompanions:dragonfly_wing"
+   ]
   },
   "crittersandcompanions:koi_fish": {
    "name": "Koi",
@@ -35733,25 +35857,39 @@
    "name": "Dragonfly",
    "latin": "Odonata",
    "text": "It spends years under water and a few weeks in the air. It catches nearly everything it chases.",
-   "hint": "It hunts spiders, and saves the eyes for last."
+   "hint": "It hunts spiders, and saves the eyes for last.",
+   "item": [
+    "minecraft:spider_eye"
+   ]
   },
   "crittersandcompanions:sea_bunny": {
    "name": "Sea bunny",
    "latin": "Jorunna parva",
    "text": "A sea slug that looks like a small white rabbit. What look like ears are its nose.",
-   "hint": "It leaves slime on everything it touches, enough to fill a bottle."
+   "hint": "It leaves slime on everything it touches, enough to fill a bottle.",
+   "item": [
+    "minecraft:glass_bottle"
+   ]
   },
   "crittersandcompanions:shima_enaga": {
    "name": "Shima enaga",
    "latin": "Aegithalos caudatus",
    "text": "A ball of white down with a long tail. In the cold they sleep in a row, pressed together.",
-   "hint": "It is light enough to live on a few seeds."
+   "hint": "It is light enough to live on a few seeds.",
+   "item": [
+    "minecraft:wheat_seeds",
+    "minecraft:melon_seeds",
+    "minecraft:pumpkin_seeds"
+   ]
   },
   "crittersandcompanions:ferret": {
    "name": "Ferret",
    "latin": "Mustela furo",
    "text": "It sleeps for most of the day, then moves like water. It steals small things and hides them.",
-   "hint": "It goes wild for raw flesh."
+   "hint": "It goes wild for raw flesh.",
+   "item": [
+    "minecraft:rabbit"
+   ]
   },
   "crittersandcompanions:dumbo_octopus": {
    "name": "Dumbo octopus",
@@ -35762,7 +35900,11 @@
    "name": "Red panda",
    "latin": "Ailurus fulgens",
    "text": "It lives in trees and wraps itself in its own tail to sleep.",
-   "hint": "It is not here only for the bamboo. It likes berries better."
+   "hint": "It is not here only for the bamboo. It likes berries better.",
+   "item": [
+    "minecraft:sweet_berries",
+    "minecraft:bamboo"
+   ]
   },
   "crittersandcompanions:leaf_insect": {
    "name": "Leaf insect",
@@ -35773,55 +35915,91 @@
    "name": "Ladybug",
    "latin": "Coccinellidae",
    "text": "It tastes so bad that it can afford to be red. One can eat fifty aphids in a day.",
-   "hint": "When the aphids run out, it looks under mushrooms."
+   "hint": "When the aphids run out, it looks under mushrooms.",
+   "item": [
+    "minecraft:brown_mushroom",
+    "minecraft:red_mushroom"
+   ]
   },
   "crittersandcompanions:roly_poly": {
    "name": "Roly poly",
    "latin": "Armadillidium",
    "text": "Not an insect but a crab that came ashore. It still breathes with gills.",
-   "hint": "It lives on mushrooms. Its back is as flat as a shelf."
+   "hint": "It lives on mushrooms. Its back is as flat as a shelf.",
+   "item": [
+    "minecraft:brown_mushroom",
+    "minecraft:red_mushroom",
+    "minecraft:chest"
+   ]
   },
   "crittersandcompanions:snail": {
    "name": "Snail",
    "latin": "Gastropoda",
    "text": "It makes its own road and carries its own house. In dry weather it seals the door.",
-   "hint": "It eats leaves, and leaves enough slime to fill a bottle."
+   "hint": "It eats leaves, and leaves enough slime to fill a bottle.",
+   "item": [
+    "minecraft:glass_bottle",
+    "minecraft:oak_leaves"
+   ]
   },
   "crittersandcompanions:stag_beetle": {
    "name": "Stag beetle",
    "latin": "Lucanidae",
    "text": "The big jaws are for wrestling other males. It lives for years as a grub in dead wood, and for one summer with wings.",
-   "hint": "The grown ones live on whatever is ripe and sweet, berries most of all."
+   "hint": "The grown ones live on whatever is ripe and sweet, berries most of all.",
+   "item": [
+    "minecraft:sweet_berries",
+    "minecraft:glow_berries"
+   ]
   },
   "crittersandcompanions:stick_bug": {
    "name": "Stick bug",
    "latin": "Phasmatodea",
    "text": "It is a stick until it walks. Many are females that need no male.",
-   "hint": "It eats the leaves it hides in."
+   "hint": "It eats the leaves it hides in.",
+   "item": [
+    "minecraft:oak_leaves"
+   ]
   },
   "crittersandcompanions:weevil": {
    "name": "Weevil",
    "latin": "Curculio",
    "text": "Its long snout is a drill. It lays its egg inside a nut.",
-   "hint": "It has a favorite nut, and it comes in a cap."
+   "hint": "It has a favorite nut, and it comes in a cap.",
+   "item": [
+    "crittersandcompanions:acorn"
+   ]
   },
   "ambient_creatures:capybara": {
    "name": "Capybara",
    "latin": "Hydrochoerus hydrochaeris",
    "text": "The largest of the rodents. It rests in water by day, and other animals like to sit on it.",
-   "hint": "Nothing hurries it except melon."
+   "hint": "Nothing hurries it except melon.",
+   "item": [
+    "minecraft:melon_slice"
+   ]
   },
   "ambient_creatures:penguin": {
    "name": "Penguin",
    "latin": "Spheniscidae",
    "text": "It flies, but only under water.",
-   "hint": "It has never turned down a fish."
+   "hint": "It has never turned down a fish.",
+   "item": [
+    "minecraft:cod",
+    "minecraft:salmon"
+   ]
   },
   "ambient_creatures:raccoon": {
    "name": "Raccoon",
    "latin": "Procyon lotor",
    "text": "It feels its food under water with its hands, and sees more with them than with its eyes.",
-   "hint": "It goes through any bag that smells of bread, eggs or fish."
+   "hint": "It goes through any bag that smells of bread, eggs or fish.",
+   "item": [
+    "minecraft:bread",
+    "minecraft:egg",
+    "minecraft:apple",
+    "minecraft:cod"
+   ]
   },
   "sealife:anchovy": {
    "name": "Anchovy",
@@ -35992,12 +36170,18 @@
    "name": "Crab",
    "latin": "Brachyura",
    "text": "It climbs walls and digs in the sand. It taps its claws when it is content.",
-   "hint": "It picks at kelp all day."
+   "hint": "It picks at kelp all day.",
+   "item": [
+    "minecraft:kelp"
+   ]
   },
   "friendsandfoes:glare": {
    "name": "Glare",
    "text": "A leafy thing of lush caves. It does not like the dark at all.",
-   "hint": "It puts up with the dark for one thing, the berries that glow."
+   "hint": "It puts up with the dark for one thing, the berries that glow.",
+   "item": [
+    "minecraft:glow_berries"
+   ]
   },
   "friendsandfoes:iceologer": {
    "name": "Iceologer",
@@ -36015,12 +36199,19 @@
    "name": "Penguin",
    "latin": "Spheniscidae",
    "text": "It flies, but only under water.",
-   "hint": "It has never turned down a fish."
+   "hint": "It has never turned down a fish.",
+   "item": [
+    "minecraft:cod",
+    "minecraft:salmon"
+   ]
   },
   "friendsandfoes:moobloom": {
    "name": "Moobloom",
    "text": "A cow with flowers growing on its back. They follow it like bees.",
-   "hint": "It smells like soup, but for the bowl."
+   "hint": "It smells like soup, but for the bowl.",
+   "item": [
+    "minecraft:bowl"
+   ]
   },
   "friendsandfoes:rascal": {
    "name": "Rascal",
@@ -36029,7 +36220,10 @@
   "friendsandfoes:mauler": {
    "name": "Mauler",
    "text": "A pair of jaws in the sand of the badlands.",
-   "hint": "It chews on enchanted things, books and all."
+   "hint": "It chews on enchanted things, books and all.",
+   "item": [
+    "minecraft:enchanted_book"
+   ]
   },
   "friendsandfoes:tuff_golem": {
    "name": "Tuff golem",
@@ -36043,7 +36237,10 @@
   "friendsandfoes:copper_golem": {
    "name": "Copper golem",
    "text": "A small copper figure that presses buttons for no reason. It slows down as it turns green.",
-   "hint": "It is slow with rust, for want of a little wax."
+   "hint": "It is slow with rust, for want of a little wax.",
+   "item": [
+    "minecraft:honeycomb"
+   ]
   },
   "birdsandflocks:grove_finch": {
    "name": "Grove finch",
@@ -36069,7 +36266,10 @@
    "name": "Sable raven",
    "latin": "Corvus corax",
    "text": "One of the cleverest birds. It plays in the wind, remembers faces, and pairs for life.",
-   "hint": "It likes what shines. An Obol, for one."
+   "hint": "It likes what shines. An Obol, for one.",
+   "item": [
+    "minecraft:emerald"
+   ]
   },
   "birdsandflocks:marsh_heron": {
    "name": "Marsh heron",
@@ -36100,42 +36300,65 @@
    "name": "Crab",
    "latin": "Brachyura",
    "text": "It walks sideways and buries itself when something heavy comes.",
-   "hint": "It picks at kelp all day."
+   "hint": "It picks at kelp all day.",
+   "item": [
+    "minecraft:kelp"
+   ]
   },
   "wilderwild:firefly": {
    "name": "Firefly",
    "latin": "Lampyridae",
    "text": "Not a fly but a beetle. Every kind has its own pattern of flashes.",
-   "hint": "It would fit in a bottle."
+   "hint": "It would fit in a bottle.",
+   "item": [
+    "minecraft:glass_bottle"
+   ]
   },
   "wilderwild:butterfly": {
    "name": "Butterfly",
    "latin": "Lepidoptera",
    "text": "It tastes with its feet and drinks through a coiled tongue.",
-   "hint": "It would fit in a bottle."
+   "hint": "It would fit in a bottle.",
+   "item": [
+    "minecraft:glass_bottle"
+   ]
   },
   "wilderwild:jellyfish": {
    "name": "Jellyfish",
    "latin": "Scyphozoa",
    "text": "It has no brain, heart or bones, and has been drifting about since before there were fish.",
-   "hint": "Now and then a fish swims too close."
+   "hint": "Now and then a fish swims too close.",
+   "item": [
+    "minecraft:cod",
+    "minecraft:salmon"
+   ]
   },
   "wilderwild:ostrich": {
    "name": "Ostrich",
    "latin": "Struthio camelus",
    "text": "The largest bird and the fastest thing on two legs. It does not hide its head in the sand.",
-   "hint": "It likes a dry shrub, thorns and all."
+   "hint": "It likes a dry shrub, thorns and all.",
+   "item": [
+    "wilderwild:shrub"
+   ]
   },
   "wilderwild:zombie_ostrich": {
    "name": "Zombie ostrich",
    "text": "It still runs. Nothing is chasing it.",
-   "hint": "It still pecks at bushes, and prefers them dead."
+   "hint": "It still pecks at bushes, and prefers them dead.",
+   "item": [
+    "minecraft:dead_bush"
+   ]
   },
   "wilderwild:penguin": {
    "name": "Penguin",
    "latin": "Spheniscidae",
    "text": "It flies, but only under water.",
-   "hint": "It follows squid, and the ink they leave."
+   "hint": "It follows squid, and the ink they leave.",
+   "item": [
+    "minecraft:ink_sac",
+    "minecraft:glow_ink_sac"
+   ]
   },
   "wilderwild:scorched": {
    "name": "Scorched",
@@ -36144,7 +36367,10 @@
   "wilderwild:moobloom": {
    "name": "Moobloom",
    "text": "A cow with flowers growing on its back.",
-   "hint": "It is overgrown, and could use a trim."
+   "hint": "It is overgrown, and could use a trim.",
+   "item": [
+    "minecraft:shears"
+   ]
   },
   "wilderwild:tumbleweed": {
    "name": "Tumbleweed",
@@ -36165,7 +36391,10 @@
    "name": "Pigeon",
    "latin": "Columba livia",
    "text": "It once lived on sea cliffs, then on ledges in cities. The cities emptied, and it stayed.",
-   "hint": "It never forgot that people drop grain."
+   "hint": "It never forgot that people drop grain.",
+   "item": [
+    "minecraft:wheat_seeds"
+   ]
   },
   "elysium_longlegs:longlegs": {
    "name": "Sculk longlegs",
@@ -36178,7 +36407,10 @@
   "elysium_sentry:pet_drone": {
    "name": "Pet drone",
    "text": "This one follows you.",
-   "hint": "Its shell is woven from carbon fiber."
+   "hint": "Its shell is woven from carbon fiber.",
+   "item": [
+    "elysium_gear:carbon_fiber"
+   ]
   },
   "elysium_robots:walker": {
    "name": "Armoured walker",
@@ -36191,7 +36423,10 @@
   "elysium_robots:mite": {
    "name": "Repair mite",
    "text": "A small machine that means no harm. It looks for whatever is broken.",
-   "hint": "It has a liking for copper."
+   "hint": "It has a liking for copper.",
+   "item": [
+    "minecraft:copper_ingot"
+   ]
   },
   "elysium_atlas:star_bird": {
    "name": "Star bird",
@@ -36321,13 +36556,19 @@
    "name": "Armadillo",
    "latin": "Dasypodidae",
    "text": "It rolls up at the sight of anyone running. It digs for insects in loose, dry soil.",
-   "hint": "Dust gets under its plates, where it can't reach. A soft brush could."
+   "hint": "Dust gets under its plates, where it can't reach. A soft brush could.",
+   "item": [
+    "minecraft:brush"
+   ]
   },
   "minecraft:axolotl": {
    "name": "Axolotl",
    "latin": "Ambystoma mexicanum",
    "text": "A salamander that never grows up. It can grow back a leg, or part of its brain.",
-   "hint": "It wants its fish still swimming."
+   "hint": "It wants its fish still swimming.",
+   "item": [
+    "minecraft:tropical_fish_bucket"
+   ]
   },
   "minecraft:bat": {
    "name": "Bat",
@@ -36338,25 +36579,39 @@
    "name": "Bee",
    "latin": "Apis mellifera",
    "text": "It tells the others where the flowers are by dancing. A sting is the last thing it does.",
-   "hint": "It will follow a flower, even one that is walking."
+   "hint": "It will follow a flower, even one that is walking.",
+   "item": [
+    "minecraft:dandelion",
+    "minecraft:poppy"
+   ]
   },
   "minecraft:camel": {
    "name": "Camel",
    "latin": "Camelus dromedarius",
    "text": "It can lose a third of its water and walk on. The hump is fat, not water.",
-   "hint": "It eats cactus, spines and all."
+   "hint": "It eats cactus, spines and all.",
+   "item": [
+    "minecraft:cactus"
+   ]
   },
   "minecraft:cat": {
    "name": "Cat",
    "latin": "Felis catus",
    "text": "It chose to live with people, and never quite belonged to them.",
-   "hint": "It comes for raw fish, on its own terms."
+   "hint": "It comes for raw fish, on its own terms.",
+   "item": [
+    "minecraft:cod",
+    "minecraft:salmon"
+   ]
   },
   "minecraft:chicken": {
    "name": "Chicken",
    "latin": "Gallus gallus domesticus",
    "text": "A bird of the forest floor. It is the nearest thing to a small dinosaur.",
-   "hint": "It comes running at the sound of grain."
+   "hint": "It comes running at the sound of grain.",
+   "item": [
+    "minecraft:wheat_seeds"
+   ]
   },
   "minecraft:cod": {
    "name": "Cod",
@@ -36367,19 +36622,30 @@
    "name": "Cow",
    "latin": "Bos taurus",
    "text": "It has one stomach in four rooms. It finds its way by smell, and has best friends.",
-   "hint": "It stands more quietly for someone with a bucket."
+   "hint": "It stands more quietly for someone with a bucket.",
+   "item": [
+    "minecraft:bucket"
+   ]
   },
   "minecraft:dolphin": {
    "name": "Dolphin",
    "latin": "Delphinidae",
    "text": "It sleeps with half its brain at a time, and calls the others by name.",
-   "hint": "It has manners, and remembers who shares raw fish."
+   "hint": "It has manners, and remembers who shares raw fish.",
+   "item": [
+    "minecraft:cod",
+    "minecraft:salmon"
+   ]
   },
   "minecraft:donkey": {
    "name": "Donkey",
    "latin": "Equus asinus",
    "text": "Careful, not stubborn. It remembers a path for decades.",
-   "hint": "It has a weakness for carrots, if they are gold."
+   "hint": "It has a weakness for carrots, if they are gold.",
+   "item": [
+    "minecraft:golden_carrot",
+    "minecraft:golden_apple"
+   ]
   },
   "minecraft:mule": {
    "name": "Mule",
@@ -36389,19 +36655,29 @@
    "name": "Fox",
    "latin": "Vulpes vulpes",
    "text": "It hears a mouse under snow, and jumps so as to land on it from above.",
-   "hint": "It picks berries off the bush with its front teeth."
+   "hint": "It picks berries off the bush with its front teeth.",
+   "item": [
+    "minecraft:sweet_berries",
+    "minecraft:glow_berries"
+   ]
   },
   "minecraft:frog": {
    "name": "Frog",
    "latin": "Anura",
    "text": "It drinks through its skin and swallows with its eyes.",
-   "hint": "It snaps at anything small and slimy."
+   "hint": "It snaps at anything small and slimy.",
+   "item": [
+    "minecraft:slime_ball"
+   ]
   },
   "minecraft:tadpole": {
    "name": "Tadpole",
    "latin": "Anura",
    "text": "It breathes water now. In a few days it will not.",
-   "hint": "It nibbles at slime."
+   "hint": "It nibbles at slime.",
+   "item": [
+    "minecraft:slime_ball"
+   ]
   },
   "minecraft:glow_squid": {
    "name": "Glow squid",
@@ -36412,65 +36688,103 @@
    "name": "Goat",
    "latin": "Oreamnos americanus",
    "text": "It stands on ledges as wide as its foot. It pushes others off them, for fun.",
-   "hint": "It will eat straw, or the hat made of it."
+   "hint": "It will eat straw, or the hat made of it.",
+   "item": [
+    "minecraft:wheat"
+   ]
   },
   "minecraft:happy_ghast": {
    "name": "Happy ghast",
    "text": "A ghast that has had enough water. It hums, and has nothing against you.",
-   "hint": "It likes the cold. Snow, best of all."
+   "hint": "It likes the cold. Snow, best of all.",
+   "item": [
+    "minecraft:snowball"
+   ]
   },
   "minecraft:horse": {
    "name": "Horse",
    "latin": "Equus ferus caballus",
    "text": "It sleeps standing. It can feel a fly land on it, and your mood through the saddle.",
-   "hint": "It likes apples and carrots, and golden ones more than it should."
+   "hint": "It likes apples and carrots, and golden ones more than it should.",
+   "item": [
+    "minecraft:golden_carrot",
+    "minecraft:golden_apple"
+   ]
   },
   "minecraft:llama": {
    "name": "Llama",
    "latin": "Lama glama",
    "text": "It hums when it worries and spits when it is annoyed.",
-   "hint": "It can smell hay from the next valley."
+   "hint": "It can smell hay from the next valley.",
+   "item": [
+    "minecraft:hay_block"
+   ]
   },
   "minecraft:trader_llama": {
    "name": "Trader llama",
    "latin": "Lama glama",
    "text": "It belongs to someone, and it has walked a long way.",
-   "hint": "It can smell hay from the next valley."
+   "hint": "It can smell hay from the next valley.",
+   "item": [
+    "minecraft:hay_block"
+   ]
   },
   "minecraft:mooshroom": {
    "name": "Mooshroom",
    "text": "A cow and a fungus that share one body. Neither seems to mind.",
-   "hint": "Something in it looks a lot like soup, but for the bowl."
+   "hint": "Something in it looks a lot like soup, but for the bowl.",
+   "item": [
+    "minecraft:bowl"
+   ]
   },
   "minecraft:nautilus": {
    "name": "Nautilus",
    "latin": "Nautilus",
    "text": "It moves by jets of water, and rises and sinks by filling the rooms of its shell. Its kind is older than fish.",
-   "hint": "It likes the one fish that nobody else will eat."
+   "hint": "It likes the one fish that nobody else will eat.",
+   "item": [
+    "minecraft:pufferfish"
+   ]
   },
   "minecraft:ocelot": {
    "name": "Ocelot",
    "latin": "Leopardus pardalis",
    "text": "A spotted cat of the forest, seen mostly as a tail.",
-   "hint": "It watches from the leaves when there is raw fish about."
+   "hint": "It watches from the leaves when there is raw fish about.",
+   "item": [
+    "minecraft:cod",
+    "minecraft:salmon"
+   ]
   },
   "minecraft:panda": {
    "name": "Panda",
    "latin": "Ailuropoda melanoleuca",
    "text": "It is a bear that eats grass, for most of the day. Each one has its own character.",
-   "hint": "It has never had enough bamboo."
+   "hint": "It has never had enough bamboo.",
+   "item": [
+    "minecraft:bamboo"
+   ]
   },
   "minecraft:parrot": {
    "name": "Parrot",
    "latin": "Psittaciformes",
    "text": "It speaks without vocal cords, and can live for sixty years. It dances if there is music.",
-   "hint": "It cracks any seed. Cheese does not agree with it."
+   "hint": "It cracks any seed. Cheese does not agree with it.",
+   "item": [
+    "minecraft:wheat_seeds",
+    "minecraft:melon_seeds"
+   ]
   },
   "minecraft:pig": {
    "name": "Pig",
    "latin": "Sus scrofa domesticus",
    "text": "Cleverer than most dogs. It rolls in mud because it can't sweat.",
-   "hint": "It will go wherever a carrot goes."
+   "hint": "It will go wherever a carrot goes.",
+   "item": [
+    "minecraft:carrot",
+    "minecraft:potato",
+    "minecraft:beetroot"
+   ]
   },
   "minecraft:polar_bear": {
    "name": "Polar bear",
@@ -36486,7 +36800,11 @@
    "name": "Rabbit",
    "latin": "Leporidae",
    "text": "It freezes first and runs second. It drums with its feet to warn the others.",
-   "hint": "It finds every carrot, and every dandelion."
+   "hint": "It finds every carrot, and every dandelion.",
+   "item": [
+    "minecraft:carrot",
+    "minecraft:dandelion"
+   ]
   },
   "minecraft:salmon": {
    "name": "Salmon",
@@ -36497,12 +36815,18 @@
    "name": "Sheep",
    "latin": "Ovis aries",
    "text": "It knows dozens of faces for years. Its fleece never stops growing.",
-   "hint": "Its fleece takes any dye."
+   "hint": "Its fleece takes any dye.",
+   "item": [
+    "minecraft:white_dye"
+   ]
   },
   "minecraft:sniffer": {
    "name": "Sniffer",
    "text": "A great, mossy, six-legged beast that had vanished from the world. It walks with its nose to the ground.",
-   "hint": "It is looking for the seeds of a flower like a torch."
+   "hint": "It is looking for the seeds of a flower like a torch.",
+   "item": [
+    "minecraft:torchflower_seeds"
+   ]
   },
   "minecraft:squid": {
    "name": "Squid",
@@ -36512,7 +36836,10 @@
   "minecraft:strider": {
    "name": "Strider",
    "text": "It walks on lava as if on a road. Away from the heat it turns purple and shivers.",
-   "hint": "It will go anywhere for the blue fungus of the hot place."
+   "hint": "It will go anywhere for the blue fungus of the hot place.",
+   "item": [
+    "minecraft:warped_fungus"
+   ]
   },
   "minecraft:tropical_fish": {
    "name": "Tropical fish",
@@ -36522,23 +36849,35 @@
    "name": "Turtle",
    "latin": "Cheloniidae",
    "text": "It crosses oceans and comes back to lay eggs on the beach where it hatched.",
-   "hint": "It grazes on seagrass like a cow."
+   "hint": "It grazes on seagrass like a cow.",
+   "item": [
+    "minecraft:seagrass"
+   ]
   },
   "minecraft:wolf": {
    "name": "Wolf",
    "latin": "Canis lupus",
    "text": "A pack is a family. It howls to find the others, and to say whose land this is.",
-   "hint": "It can hear a bone being picked up."
+   "hint": "It can hear a bone being picked up.",
+   "item": [
+    "minecraft:bone"
+   ]
   },
   "minecraft:copper_golem": {
    "name": "Copper golem",
    "text": "A small copper figure that carries things about. It turns green with age, until one day it stops.",
-   "hint": "It turns green a little more each day, for want of wax."
+   "hint": "It turns green a little more each day, for want of wax.",
+   "item": [
+    "minecraft:honeycomb"
+   ]
   },
   "minecraft:iron_golem": {
    "name": "Iron golem",
    "text": "It guards people who may not even remember building it. Sometimes it gives a child a flower.",
-   "hint": "It cracks, and there is iron under the cracks."
+   "hint": "It cracks, and there is iron under the cracks.",
+   "item": [
+    "minecraft:iron_ingot"
+   ]
   },
   "minecraft:snow_golem": {
    "name": "Snow golem",
@@ -36547,17 +36886,26 @@
   "minecraft:villager": {
    "name": "Villager",
    "text": "Someone who stayed.",
-   "hint": "Everyone who stayed takes Obols."
+   "hint": "Everyone who stayed takes Obols.",
+   "item": [
+    "minecraft:emerald"
+   ]
   },
   "minecraft:wandering_trader": {
    "name": "Wandering trader",
    "text": "It appears, sells things from far away, and leaves. At night it drinks something and can't be seen.",
-   "hint": "It takes Obols, like everyone."
+   "hint": "It takes Obols, like everyone.",
+   "item": [
+    "minecraft:emerald"
+   ]
   },
   "minecraft:sulfur_cube": {
    "name": "Sulfur cube",
    "text": "A yellow, bubbling cube from sulfur caves. It means no harm.",
-   "hint": "It swallows slime, and things much harder than slime."
+   "hint": "It swallows slime, and things much harder than slime.",
+   "item": [
+    "minecraft:slime_ball"
+   ]
   },
   "minecraft:blaze": {
    "name": "Blaze",
@@ -36566,7 +36914,10 @@
   "minecraft:bogged": {
    "name": "Bogged",
    "text": "An archer that lay in the swamp until mushrooms grew on it.",
-   "hint": "The mushrooms on its head have never been cut."
+   "hint": "The mushrooms on its head have never been cut.",
+   "item": [
+    "minecraft:shears"
+   ]
   },
   "minecraft:parched": {
    "name": "Parched",
@@ -36579,7 +36930,10 @@
   "minecraft:camel_husk": {
    "name": "Camel husk",
    "text": "A camel that went on walking.",
-   "hint": "It can still smell a braised mushroom."
+   "hint": "It can still smell a braised mushroom.",
+   "item": [
+    "minecraft:rabbit_foot"
+   ]
   },
   "minecraft:cave_spider": {
    "name": "Cave spider",
@@ -36628,7 +36982,10 @@
   "minecraft:hoglin": {
    "name": "Hoglin",
    "text": "A tusked beast of the red forest, and the only good meat for miles.",
-   "hint": "It roots for the red fungus and shies from the blue."
+   "hint": "It roots for the red fungus and shies from the blue.",
+   "item": [
+    "minecraft:crimson_fungus"
+   ]
   },
   "minecraft:zoglin": {
    "name": "Zoglin",
@@ -36649,7 +37006,10 @@
   "minecraft:piglin": {
    "name": "Piglin",
    "text": "It has a village, a hunt, children and a love of gold.",
-   "hint": "It can't look away from gold."
+   "hint": "It can't look away from gold.",
+   "item": [
+    "minecraft:gold_ingot"
+   ]
   },
   "minecraft:piglin_brute": {
    "name": "Piglin brute",
@@ -36722,12 +37082,18 @@
   "minecraft:zombie_villager": {
    "name": "Zombie villager",
    "text": "It still wears the clothes of its trade.",
-   "hint": "It stares at golden apples as if it remembered something."
+   "hint": "It stares at golden apples as if it remembered something.",
+   "item": [
+    "minecraft:golden_apple"
+   ]
   },
   "minecraft:zombie_horse": {
    "name": "Zombie horse",
    "text": "A horse that went on running.",
-   "hint": "It noses about for red mushrooms."
+   "hint": "It noses about for red mushrooms.",
+   "item": [
+    "minecraft:red_mushroom"
+   ]
   },
   "minecraft:skeleton_horse": {
    "name": "Skeleton horse",

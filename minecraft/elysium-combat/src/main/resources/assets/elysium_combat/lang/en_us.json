@@ -2,6 +2,5 @@
   "item.elysium_combat.shakudo_halberd": "Shakudo Halberd",
   "item.elysium_combat.hepatizon_halberd": "Hepatizon Halberd",
   "item.elysium_combat.electrum_halberd": "Electrum Halberd",
-  "tooltip.elysium_combat.sweep": "%s + %s: sweep everyone around you",
-  "tooltip.elysium_combat.vault": "Sprint + hold %s, then %s: vault"
+  "enchantment.elysium_combat.reaping": "Reaping"
 }

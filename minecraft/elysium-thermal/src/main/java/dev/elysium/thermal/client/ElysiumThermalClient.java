@@ -21,7 +21,6 @@ public final class ElysiumThermalClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         Glide.load();
-        Tips.register();
         ClientPlayNetworking.registerGlobalReceiver(Column.TYPE, (column, context) -> {
             ClientLevel level = context.client().level;
             if (level == null) return;

@@ -163,7 +163,9 @@ public class Elk extends AbstractHorse {
     @Override public float getVoicePitch() { return super.getVoicePitch() * 0.78f; }
 
     @Override
-    protected void playStepSound(BlockPos pos, BlockState state) { if (!state.liquid()) playSound(state.getSoundType().getStepSound(), 0.18f, 0.8f); }
+    protected void playStepSound(BlockPos pos, BlockState state) {
+        if (!state.liquid() && !level().isClientSide()) level().playSound(isSaddled() && getControllingPassenger() instanceof Player p ? p : null, getX(), getY(), getZ(), state.getSoundType().getStepSound(), getSoundSource(), 0.18f, 0.8f);
+    }
 
     /** Swaps a deer that Naturalist painted as an elk for a real one, in place. */
     static void replace(Entity was, ServerLevel level) {

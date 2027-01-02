@@ -91,7 +91,7 @@ final class Gifts {
     /** A flower, a cutting, a sapling or a nut of something that really grows in this ecoregion. */
     private static ItemStack plant(ServerLevel level, BlockPos pos, RandomSource random) {
         Set<Item> found = new LinkedHashSet<>();
-        for (Plant p : Plant.ALL.values()) if (p.dropped() != null && !p.regions().isEmpty() && p.grows(level, pos)) found.add(p.dropped());
+        for (Plant p : Plant.ALL.values()) if (p.dropped() != null && p.local() && p.grows(level, pos, null)) found.add(p.dropped());
         Guide.Chapter here = null;
         try {
             here = Guide.CHAPTERS.get(Regions.at(level, pos.getX(), pos.getZ()));

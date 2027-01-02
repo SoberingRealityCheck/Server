@@ -1,0 +1,24 @@
+# Where a creature is met, for those that are neither plain land animals nor fish. Every animal of regions/*.yaml spawns in
+# its region (ElysiumFauna.list): fish in its water, land animals in the habitats whose biomes list them. The green strip
+# along water has the insects and birds of all the region's habitats.
+
+# At the water's edge, up to 30 blocks from a river or lake, and not in herds.
+shore:
+  - ambient_creatures:capybara
+  - ambient_creatures:raccoon
+  - birdsandflocks:marsh_heron
+  - birdsandflocks:river_mallard
+  - birdsandflocks:shore_gull
+  - crittersandcompanions:dragonfly
+  - crittersandcompanions:otter
+  - minecraft:frog
+  - minecraft:turtle
+  - naturalist:alligator
+  - naturalist:crab
+  - naturalist:duck
+  - naturalist:snail
+
+# Brought by ../elysium-moments, in the regions of its moments.json.
+scene:
+  elysium_moments:pronghorn: pronghorn
+  elysium_moments:crane: crane

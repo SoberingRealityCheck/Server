@@ -1,0 +1,139 @@
+# A gallop, hands off the keys once it runs, over one kind of ground after another, each 16 blocks long. --with Check.java
+hud on
+go -548023 434667 1 0 10
+do time set 24000
+do weather clear
+do gamerule spawn_mobs false
+do kill @e[type=!player]
+do execute at @p run fill ~-4 ~29 ~-4 ~4 ~29 ~152 minecraft:stone
+do execute at @p run fill ~-4 ~30 ~-4 ~4 ~30 ~24 minecraft:grass_block
+do execute at @p run fill ~-4 ~30 ~25 ~4 ~30 ~40 minecraft:gravel
+do execute at @p run fill ~-4 ~30 ~41 ~4 ~30 ~56 minecraft:mud
+do execute at @p run fill ~-4 ~30 ~57 ~4 ~30 ~72 minecraft:ice
+do execute at @p run fill ~-4 ~30 ~73 ~4 ~30 ~88 minecraft:soul_sand
+do execute at @p run fill ~-4 ~30 ~89 ~4 ~30 ~104 minecraft:sand
+do execute at @p run fill ~-4 ~30 ~105 ~4 ~30 ~120 minecraft:snow_block
+do execute at @p run fill ~-4 ~30 ~121 ~4 ~30 ~136 minecraft:dirt_path
+do execute at @p run fill ~-4 ~30 ~137 ~4 ~30 ~152 minecraft:farmland
+do execute as @a at @s run tp @s ~ ~31 ~ 0 10
+wait 10
+do execute at @p run summon minecraft:horse ~ ~ ~1 {NoAI:1b,Rotation:[0f,0f],Tame:1b,Variant:3,equipment:{saddle:{id:"minecraft:saddle"}},attributes:[{id:"minecraft:movement_speed",base:0.225},{id:"minecraft:jump_strength",base:0.7}]}
+wait 20
+do data merge entity @e[type=minecraft:horse,limit=1,sort=nearest] {NoAI:0b}
+do ride @p mount @e[type=minecraft:horse,limit=1,sort=nearest]
+wait 30
+turn 0 12
+mode survival
+key key.forward on
+key key.sprint on
+wait 3
+key key.sprint off
+wait 5
+mount ground
+call Check floor
+wait 5
+mount ground
+call Check floor
+wait 5
+mount ground
+call Check floor
+wait 5
+mount ground
+call Check floor
+wait 5
+mount ground
+call Check floor
+wait 5
+mount ground
+call Check floor
+wait 5
+mount ground
+call Check floor
+wait 5
+mount ground
+call Check floor
+wait 5
+mount ground
+call Check floor
+wait 5
+mount ground
+call Check floor
+wait 5
+mount ground
+call Check floor
+wait 5
+mount ground
+call Check floor
+wait 5
+mount ground
+call Check floor
+wait 5
+mount ground
+call Check floor
+wait 5
+mount ground
+call Check floor
+wait 5
+mount ground
+call Check floor
+wait 5
+mount ground
+call Check floor
+wait 5
+mount ground
+call Check floor
+wait 5
+mount ground
+call Check floor
+wait 5
+mount ground
+call Check floor
+wait 5
+mount ground
+call Check floor
+wait 5
+mount ground
+call Check floor
+wait 5
+mount ground
+call Check floor
+wait 5
+mount ground
+call Check floor
+wait 5
+mount ground
+call Check floor
+wait 5
+mount ground
+call Check floor
+wait 5
+mount ground
+call Check floor
+wait 5
+mount ground
+call Check floor
+wait 5
+mount ground
+call Check floor
+wait 5
+mount ground
+call Check floor
+wait 5
+mount ground
+call Check floor
+wait 5
+mount ground
+call Check floor
+wait 5
+mount ground
+call Check floor
+wait 5
+mount ground
+call Check floor
+wait 5
+mount ground
+call Check floor
+wait 5
+mount ground
+call Check floor
+key key.forward off

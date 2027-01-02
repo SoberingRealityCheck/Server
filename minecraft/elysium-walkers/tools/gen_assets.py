@@ -202,26 +202,52 @@ def data():
     put(ROOT / "data/minecraft/tags/block/mineable/pickaxe.json", {"values": [f"{ID}:{n}" for n in NAMES]})
     put(D / "engineering/walkers.json", {"mechs": [f"{ID}:"]})
     for tag in ("retain_in_sub_level", "destroy_with_sub_level"): put(ROOT / f"data/sable/tags/entity_type/{tag}.json", {"values": [f"{ID}:pilot_seat"]})
-    m, k = f"message.{ID}.", f"key.{ID}."
+    k = f"key.{ID}."
     # The Ponder pages' texts are not written here: see test/words.py.
     told = {n: t for n, t in json.loads((A / "lang/en_us.json").read_text()).items() if ".ponder." in n}
     put(A / "lang/en_us.json", {f"block.{ID}.{n}": t for n, t in NAMES.items()} | {f"item.{ID}.{n}": t for n, t in ITEMS.items()} | {
-        m + "first_end": "The signal starts here. Now the end it should reach", m + "joined": "Joined", m + "undone": "Undone", m + "let_go": "Let go", m + "too_far": "Too far apart: at most %s blocks", m + "slack": "Slack %s of 4",
-        f"block.{ID}.leg_joint.combined": "Bends and swivels", f"block.{ID}.leg_joint.hinge": "Hinge: bends only", f"block.{ID}.leg_joint.swivel": "Swivel: turns only",
         f"entity.{ID}.pilot_seat": "Pilot Controls",
-        m + "standing": "Standing on %s legs", m + "parked": "Taken apart", m + "on_board": "A walker can't be built aboard something that moves",
-        m + "forked": "The limb at %s splits: each part may lead to one more joint", m + "too_big": "Too much is attached, near %s. Only the feet may touch the ground",
-        m + "no_legs": "No legs found. A leg needs two joints and a foot", m + "no_room": "Something is in the way at %s", m + "gear": "Gear %s",
-        m + "crab_on": "Walking sideways", m + "crab_off": "Turning",
-        m + "keys": "%s %s gear   %s %s height   %s lean   %s sideways   hold %s to %s for a limb",
-        m + "remote_on": "Remote on. %1$s %2$s gear   %3$s %4$s height   hold %7$s to %8$s for a limb", m + "remote_off": "Remote off", m + "paired": "Remote paired. Use it in the air to switch it on",
-        m + "unpaired": "Use the remote on a standing walker's Pilot Controls first", m + "not_standing": "Not part of a standing walker", m + "no_limb": "That is not a limb",
-        m + "bent": "Bent", m + "bent_out": "This joint bends no further", m + "legs_stand": "Legs are posed at their joints", m + "arm_holds": "This arm holds still", m + "arm_swings": "This arm swings",
-        m + "walks_on": "It walks on. Sit down to take over", m + "locked": "Parked: raise the hull to walk", **{k + f"limb_{i}": f"Move Limb {i} (hold)" for i in range(1, 5)}, f"key.category.{ID}.walkers": "Walkers",
+        **{k + f"limb_{i}": f"Move Limb {i} (hold)" for i in range(1, 5)}, f"key.category.{ID}.walkers": "Walkers",
         k + "gear_up": "Next Gear", k + "gear_down": "Previous Gear", k + "crab": "Walk Sideways", k + "raise": "Raise Hull", k + "lower": "Lower Hull", k + "lean": "Lean (hold)"} | told)
     put(ROOT / "fabric.mod.json", {"schemaVersion": 1, "id": ID, "version": "0.1.0", "name": "Elysium Walkers", "description": "Walking machines built from ordinary blocks.",
         "authors": ["Elysium pack"], "license": "MIT", "environment": "*", "entrypoints": {"main": ["dev.elysium.walkers.ElysiumWalkers"], "client": ["dev.elysium.walkers.client.WalkersClient"]},
         "mixins": [f"{ID}.mixins.json"], "depends": {"fabricloader": ">=0.20.1", "minecraft": "~26.2", "fabric-api": "*", "sable": ">=2.0.0"}})
 
 
-textures(); models(); data()
+# The pictures in the line over the hotbar. b brass, c copper, w bright, g glow, . dim
+SIGNS = {
+    "c": ["............", "...w....w...", "..ww....ww..", ".wwwbbbbwww.", "..ww....ww..", "...w....w...", "...cc..cc...", "...cc..cc...", "............"],
+    "t": ["............", "...bbbbb....", "..b.....b...", ".b.......b..", ".b.....wwwww", ".b......www.", "..b......w..", "...bbb......", "............"],
+    "h": [".....w......", "....www.....", "...wwwww....", "............", "..bbbbbbbb..", "............", "...wwwww....", "....www.....", ".....w......"],
+    "l": ["......bbbb..", "....bbbbbb..", "...bbbbbb...", "...bbbb.....", "....c..c....", "...c...c....", "...c....c...", "..cc....cc..", "............"],
+    "g": ["...bb.......", "..bbbb......", "...bbcc.....", "......ccc...", "........bb..", ".......cc...", "......cc....", ".....cc.....", "....wwww...."],
+    "w": ["....bbbb....", "..bb.cc.bb..", "..b..cc..b..", ".b...cc...b.", ".bccccccccb.", ".b...cc...b.", "..b..cc..b..", "..bb.cc.bb..", "....bbbb...."],
+    "x": ["..g......r.r", ".g..g.....r.", ".g.g.g...r.r", ".g.g.g......", "....b.......", "....b.......", "...bbb......", "...bbb......", "............"],
+    "b": ["bbb.........", "bbb.........", "bbbww.......", "...wwccccc..", ".......ww...", ".......ww...", ".......c....", ".......c....", ".....wwwww.."],
+}
+
+
+def signs():
+    """A font of pictures, twelve by nine dots each."""
+    ink = {"d": STEEL[3], "b": "#c9a08c", "c": COPPER[4], "w": "#f2e6d0", "g": GLOW[3], "r": "#d8553f"}
+    sheet = Image.new("RGBA", (16 * 13, 9))
+    def draw(n, rows):
+        for y, row in enumerate(rows):
+            for x, c in enumerate(row):
+                if c in ink: sheet.putpixel((n * 13 + x, y), rgb(ink[c]))
+    # Five rising bars, lit up to the gear.
+    for gear in range(1, 6):
+        rows = [["."] * 12 for _ in range(9)]
+        for i in range(5):
+            for y in range(7 - i, 9):
+                for x in (i * 2, i * 2 + 1): rows[y][x] = "d" if i >= gear else "w" if x % 2 == 0 else "c"
+        draw(gear - 1, rows)
+    for n, rows in enumerate(SIGNS.values()): draw(5 + n, rows)
+    path = A / "textures/font/signs.png"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    sheet.save(path)
+    chars = "12345" + "".join(SIGNS)
+    put(A / "font/signs.json", {"providers": [{"type": "bitmap", "file": f"{ID}:font/signs.png", "height": 9, "ascent": 8, "chars": [chars.ljust(16, "\0")]}]})
+
+
+textures(); models(); data(); signs()

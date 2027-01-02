@@ -149,7 +149,7 @@ public final class Rig extends PonderInstruction {
 
     private Blueprint read(PonderScene scene) {
         try { return new Blueprint(new Only(scene.getLevel(), blocks), core); }
-        catch (Blueprint.Wrong e) { throw new IllegalStateException("not a walker: " + e.why.getString()); }
+        catch (Blueprint.Wrong e) { throw new IllegalStateException("not a walker: " + e.getMessage()); }
     }
 
     private void assemble(PonderScene scene) {

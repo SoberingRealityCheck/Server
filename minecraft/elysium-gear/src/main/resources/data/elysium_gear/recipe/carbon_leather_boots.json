@@ -15,10 +15,20 @@
         "asset_id": "elysium_gear:carbon_leather"
       },
       "minecraft:custom_data": {
-        "elysium_carbon": true
+        "elysium_carbon": true,
+        "elysium_version": 2
       },
-      "minecraft:rarity": "rare",
-      "minecraft:max_damage": 800,
+      "minecraft:stored_enchantments": {
+        "minecraft:projectile_protection": 2,
+        "minecraft:feather_falling": 2,
+        "matcha:traversal": 1,
+        "minecraft:unbreaking": 2,
+        "elysium_gear:sidewinder": 1,
+        "elysium_gear:ricochet": 1
+      },
+      "minecraft:rarity": "uncommon",
+      "minecraft:enchantment_glint_override": false,
+      "minecraft:max_damage": 1000,
       "minecraft:repairable": {
         "items": "elysium_gear:carbon_fiber"
       },
@@ -34,6 +44,13 @@
           "type": "minecraft:safe_fall_distance",
           "id": "elysium_gear:carbon_leather_boots",
           "amount": 3,
+          "operation": "add_value",
+          "slot": "feet"
+        },
+        {
+          "type": "minecraft:step_height",
+          "id": "elysium_gear:carbon_leather_boots",
+          "amount": 1,
           "operation": "add_value",
           "slot": "feet"
         }
@@ -61,23 +78,11 @@
           "italic": false
         },
         {
-          "translate": "item.elysium_gear.carbon_leather_boots.lore1",
-          "color": "gray",
-          "italic": false
-        },
-        {
-          "translate": "item.elysium_gear.carbon_leather_boots.lore2",
-          "color": "gray",
-          "italic": false
-        },
-        {
-          "translate": "item.elysium_gear.carbon_leather_boots.lore3",
-          "color": "gray",
-          "italic": false
-        },
-        {
-          "translate": "item.elysium_gear.carbon_leather_boots.lore4",
-          "color": "gray",
+          "translate": "desc.kleispack.step_height",
+          "with": [
+            "1"
+          ],
+          "color": "dark_green",
           "italic": false
         }
       ]
