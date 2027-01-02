@@ -62,7 +62,7 @@ public final class NetherLand {
     /** How much what lies above helps its own; a field's spread is 0.21. */
     private static final double LEAN = 0.17;
     /** Each kind's handicap. Plain is where the other mods' and vanilla's biomes go. */
-    private static final double[] RATE = {0.03, 0, 0, 0, -0.03, -0.13, -0.09};
+    private static final double[] RATE = {0.12, 0, 0, -0.08, -0.09, -0.13, -0.09};
     /** Blocks a lead is worth, set so that {@link #inside} is about 540 in the middle of a patch. */
     private static final double WORTH = 2310;
 
