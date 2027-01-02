@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * tower buckled, broken in two, or lying in the grass from its footing up. All of it follows from the seed and its place.
  */
 final class Turbine {
-    enum Fate { STANDING, HEADLESS, FOLDED, SNAPPED, TOPPLED, GONE }
+    enum Fate { STANDING, LEANING, HEADLESS, FOLDED, SNAPPED, TOPPLED, GONE }
     interface Ground { double at(double x, double z); }
 
     private static final BlockState AIR = Masonry.AIR, WHITE = Ruin.named("white_concrete"), GREY = Ruin.named("light_gray_concrete"), CHALK = Blocks.CALCITE.defaultBlockState(),
@@ -32,8 +32,16 @@ final class Turbine {
     /** Which way the rotor looks and which way it fell, in radians; the tower's radius at its foot and head. */
     private final double yaw, fall, foot, head;
 
-    Turbine(int x, int z, int hub, int rotor, double worn, double wind, Noise noise, Decay decay) {
-        this.x = x; this.z = z; this.noise = noise; this.decay = decay;
+    /** Whether plants and weather have had their way with it; those on land players knew before that stay as they were. */
+    private final boolean grown;
+    /** How green it has become, 0 to 1: by the climate, and by standing in water, which keeps even a dry coast damp. */
+    private final double lush;
+    private final Overgrown wild;
+    /** The surface of the water it stands in, or NaN. */
+    private final double water;
+
+    Turbine(int x, int z, int hub, int rotor, double worn, double wind, Noise noise, Decay decay, double water, boolean grown) {
+        this.x = x; this.z = z; this.noise = noise; this.decay = decay; this.water = water; this.grown = grown;
         key = x * 31L + z;
         // Where the map does not say: machines of one farm were bought together, so what is guessed is the same all over it.
         double size = noise.hash(Math.floorDiv(x, 9000), Math.floorDiv(z, 9000), 501);
@@ -45,7 +53,12 @@ final class Turbine {
         fall = wind + Math.PI + 1.6 * (roll(2) - 0.5) * (1 + roll(3));
         foot = Math.clamp(this.hub / 38.0, 1.6, 2.7); head = Math.max(1.5, 0.66 * foot);
         double r = 0.72 * roll(4) + 0.38 * worn + 0.45 * decay.toll();
-        fate = r < 0.40 ? Fate.STANDING : r < 0.50 ? Fate.HEADLESS : r < 0.62 ? Fate.FOLDED : r < 0.74 ? Fate.SNAPPED : r < 0.93 ? Fate.TOPPLED : Fate.GONE;
+        boolean wet = !Double.isNaN(water);
+        lush = grown ? Math.clamp(0.55 * decay.green() + 0.3 * decay.moss() + 0.25 * decay.climbers() - 0.6 * decay.dust() + (wet ? 0.68 : 0) + 0.3 * (roll(120) - 0.5), 0, 1) : 0;
+        wild = new Overgrown(noise, decay, lush, water, fall, key);
+        Fate met = r < 0.40 ? Fate.STANDING : r < 0.50 ? Fate.HEADLESS : r < 0.62 ? Fate.FOLDED : r < 0.74 ? Fate.SNAPPED : r < 0.93 ? Fate.TOPPLED : Fate.GONE;
+        // In water nothing that fell shows. Soft mud let some lean instead, and the rest lost their heads.
+        fate = !wet ? met : met == Fate.STANDING || met == Fate.HEADLESS || met == Fate.FOLDED ? met : grown && met == Fate.TOPPLED ? Fate.LEANING : grown && met == Fate.SNAPPED ? met : Fate.HEADLESS;
     }
 
     private double roll(int n) { return noise.hash(key, n, 502); }
@@ -53,24 +66,30 @@ final class Turbine {
     int wide() { return (int) (hub + rotor / 2 + 16); }
     /** How far it reaches above its foot. */
     int high() { return (int) (hub + rotor / 2 + 6); }
-    String plan() { return String.format(java.util.Locale.ROOT, "%s, hub %d, rotor %.0f, looks %.0f and falls %.0f", fate, hub, rotor, Math.toDegrees(yaw), Math.toDegrees(fall)); }
+    String plan() { return String.format(java.util.Locale.ROOT, "%s, hub %d, rotor %.0f, green %.2f, looks %.0f and falls %.0f", fate, hub, rotor, lush, Math.toDegrees(yaw), Math.toDegrees(fall)); }
 
     // Drawing ------------------------------------------------------------------------------------
 
     private Masonry pile;
     private Ground ground;
 
-    /** @param water the surface of the water it stands in, or NaN. Heights come from a coarser map for the far view */
-    synchronized Masonry build(Ground ground, double water, boolean near) {
+    /** Heights come from a coarser map for the far view. */
+    synchronized Masonry build(Ground ground, boolean near) {
         this.ground = ground;
         int base = (int) Math.round(ground.at(x, z)), stand = Double.isNaN(water) ? base : (int) Math.round(water);
         pile = new Masonry(base);
         double top = stand + hub;
         plinth(base);
         double bx = x + 0.5, bz = z + 0.5;
-        Fate end = Double.isNaN(water) || fate == Fate.STANDING || fate == Fate.HEADLESS ? fate : fate == Fate.FOLDED ? Fate.FOLDED : Fate.HEADLESS;
-        switch (end) {
+        if (grown && !Double.isNaN(water)) silt(base);
+        switch (fate) {
             case STANDING -> { tower(base, top, 1); nacelle(bx, top, bz, yaw, 0, true); for (int k = 0; k < 3; k++) blade(k, bx, top, bz); lost(base); }
+            case LEANING -> {
+                double out = hub * Math.sin(lean()), tx = bx + out * Math.cos(fall), tz = bz + out * Math.sin(fall), ty = stand + hub * Math.cos(lean());
+                tube(bx, base - 1, bz, tx, ty, tz, foot, head, 0);
+                nacelle(tx, ty, tz, yaw, lean() * Math.cos(yaw - fall), false);
+                for (int k = 0; k < 3; k++) blade(k, tx, ty, tz);
+            }
             case HEADLESS -> { tower(base, top - 2 - 6 * roll(5), 1); if (Double.isNaN(water)) { wreck(9 + 8 * roll(6), fall); lost(base); } }
             case FOLDED -> {
                 double at = 0.28 + 0.2 * roll(7), bend = stand + at * hub, rest = hub - at * hub;
@@ -88,7 +107,7 @@ final class Turbine {
                 tower(base, stand + at * hub, at);
                 double from = foot + 3 + 9 * roll(8), rest = hub * (1 - at);
                 lie(bx + from * Math.cos(fall), bz + from * Math.sin(fall), fall, rest, at);
-                wreck(from + rest + 2, fall);
+                if (Double.isNaN(water)) wreck(from + rest + 2, fall);
             }
             case TOPPLED -> {
                 // The footing tore loose, or the bolts did and a ring of the tower stands yet.
@@ -99,10 +118,13 @@ final class Turbine {
             }
             case GONE -> { if (roll(11) < 0.5) tower(base, base + 1 + 4 * roll(10), 0.05); if (roll(12) < 0.5) grounded(bx + 14 * Math.cos(fall), bz + 14 * Math.sin(fall), fall + 3 * roll(13), rotor * (0.2 + 0.25 * roll(14))); }
         }
+        if (grown && !Double.isNaN(water)) for (int k = 0; k < 3; k++) if (fate == Fate.STANDING || fate == Fate.LEANING ? left(k) < 0.9 && roll(130 + k) < 0.75 : roll(130 + k) < 0.55) planted(k);
+        if (grown && lush > 0.12) wild.green(pile, stand, near, (px, pz) -> Math.hypot(px - x, pz - z) > foot + 1.5, p -> fate == Fate.LEANING || Math.hypot(p[0] - x, p[2] - z) < 9);
         if (near) vines(base);
         Masonry made = pile;
         pile = null; this.ground = null;
         made.sweep((px, pz) -> (int) Math.round(ground.at(px, pz)));
+        if (grown && !Double.isNaN(water)) Overgrown.flood(made, stand);
         return made.sorted();
     }
 
@@ -113,27 +135,44 @@ final class Turbine {
      * @param stand the ground or water it stands in
      * @param sunk how far the tower goes on below that, as the land it is seen on is coarser than the true one
      */
-    void slim(int stand, boolean wet, int sunk, Slim.Out out) {
+    void slim(int stand, int sunk, Slim.Out into) {
         double tall = switch (fate) {
             case STANDING -> hub + 3 + rotor / 55;
             case FOLDED -> (0.28 + 0.2 * roll(7)) * hub;
-            case SNAPPED -> wet ? hub - 2 - 6 * roll(5) : (0.2 + 0.5 * roll(7)) * hub;
+            case SNAPPED -> (0.2 + 0.5 * roll(7)) * hub;
             case HEADLESS -> hub - 2 - 6 * roll(5);
-            case TOPPLED, GONE -> wet ? hub - 2 - 6 * roll(5) : 0;
+            case LEANING, TOPPLED, GONE -> 0;
         };
-        if (tall == 0) return;
-        out.add(Slim.post(x, stand - sunk, z, foot + head, tall + sunk, roll(30) < 0.5 ? CHALK : roll(30) < 0.8 ? WHITE : GREY));
-        if (fate != Fate.STANDING) return;
-        for (int k = 0; k < 3; k++) if (left(k) > 0.1) out.add(Slim.blade(x, (int) Math.round(stand + hub + 3.1 + rotor / 110), z, yaw, 2 * Math.PI * (roll(18) + k / 3.0), rotor / 2 * left(k), WHITE));
+        BlockState paint = lush > 0.35 ? Blocks.ANDESITE.defaultBlockState() : roll(30) < 0.5 ? CHALK : roll(30) < 0.8 ? WHITE : GREY;
+        double out = 0;
+        if (fate == Fate.LEANING) {
+            // Upright pieces, each a step further out than the one below.
+            out = hub * Math.sin(lean());
+            double up = hub * Math.cos(lean()) / LEANS;
+            for (int k = 0; k < LEANS; k++) {
+                double q = out * (k + 0.5) / LEANS, y = stand + k * up - (k == 0 ? sunk : 0);
+                into.add(Slim.post((int) Math.round(x + q * Math.cos(fall)), (int) Math.round(y), (int) Math.round(z + q * Math.sin(fall)), foot + head, up + 1 + (k == 0 ? sunk : 0), paint));
+            }
+        }
+        if (tall > 0) into.add(Slim.post(x, stand - sunk, z, foot + head, tall + sunk, paint));
+        if (fate != Fate.STANDING && fate != Fate.LEANING) return;
+        int bx = (int) Math.round(x + out * Math.cos(fall)), bz = (int) Math.round(z + out * Math.sin(fall)), by = (int) Math.round(stand + (fate == Fate.LEANING ? hub * Math.cos(lean()) : hub) + 3.1 + rotor / 110);
+        for (int k = 0; k < 3; k++) if (left(k) > 0.1) into.add(Slim.blade(bx, by, bz, yaw, 2 * Math.PI * (roll(18) + k / 3.0), rotor / 2 * left(k), paint));
     }
 
+    private static final int LEANS = 7;
+    /** How far it leans out of true, in radians. */
+    private double lean() { return 0.07 + 0.24 * roll(121); }
+
     /** Whether any of its tower does. */
-    boolean stands(boolean wet) { return wet || fate != Fate.TOPPLED && fate != Fate.GONE; }
+    boolean stands() { return fate != Fate.TOPPLED && fate != Fate.GONE; }
 
     private double radius(double share) { return foot + (head - foot) * share; }
 
     /** White paint: chalking all over, rust running down from the joints. */
     private BlockState skin(double px, double y, double pz, double along) {
+        BlockState old = grown ? wild.weathered(px, y, pz) : null;
+        if (old != null) return old;
         double streak = noise.hash((long) Math.floor(px) * 7, (long) Math.floor(pz), 503), down = (along / 22 - Math.floor(along / 22)) * 22;
         if (down > 21) return roll((int) along) < 0.5 ? STEEL : GREY;
         if (streak > 0.62 && down > 21 - 26 * (streak - 0.62)) return streak > 0.88 ? RUST : OLD_RUST;
@@ -170,6 +209,8 @@ final class Turbine {
                 else if (d < wide - 1.1 && d < 1.5) is = AIR;
                 else is = skin(x + dx, y, z + dz, y - base);
                 if (dz == 0 && dx * door > 0 && y <= base + 2) is = AIR;
+                // Where there is water, someone broke a way in from a boat.
+                if (grown && dz == 0 && dx * door < 0 && y > water && y <= water + 2) is = AIR;
                 pile.put(x + dx, y, z + dz, is);
             }
         }
@@ -261,12 +302,16 @@ final class Turbine {
             double a = s / full, chord = a < 0.2 ? 1.6 + (broad - 1.6) * a / 0.2 : broad + (0.9 - broad) * (a - 0.2) / 0.8;
             for (double c = -0.3 * chord; c <= 0.7 * chord; c += 0.3) {
                 if (upTo < 0.98 * full && s > upTo + 2 * noise.at(c * 3, k * 9 + key % 97, 1.5, 511)) continue;
-                double[] p = place.at(s, c, 0);
+                // A box at the root and a skin at the tip.
+                for (double deep = 0, thick = grown && a < 0.6 ? 0.9 + 0.5 * (1 - a) : 0; deep <= thick; deep += 0.5) {
+                double[] p = place.at(s, c, deep);
                 int px = (int) Math.floor(p[0]), py = (int) Math.floor(p[1]), pz = (int) Math.floor(p[2]);
                 BlockState there = pile.get(px, py, pz);
                 if (there != null && !there.isAir()) continue;
                 double q = noise.hash(px * 5L + py, pz * 3L + py, 512);
-                pile.put(px, py, pz, a > 0.9 ? noise.hash(k, (long) (s / 3), 513) < 0.5 ? OLD_RUST : GREY : q < 0.12 ? GREY : q < 0.3 ? CHALK : WHITE);
+                BlockState old = grown ? wild.weathered(px, py, pz) : null;
+                pile.put(px, py, pz, old != null ? old : a > 0.9 ? noise.hash(k, (long) (s / 3), 513) < 0.5 ? OLD_RUST : GREY : q < 0.12 ? GREY : q < 0.3 ? CHALK : WHITE);
+                }
             }
         }
     }
@@ -302,13 +347,44 @@ final class Turbine {
         }
     }
 
+    // What grew --------------------------------------------------------------------------------------
+
+    /** Sand and mud gathered behind the foot, now and then enough for an island. */
+    private void silt(int base) {
+        double deep = water - base, high = deep * (0.3 + 1.3 * roll(122)) - 1;
+        if (high < 1) return;
+        high = Math.min(high, deep + 2);
+        double wide = foot + 3 + 1.5 * high + 5 * roll(123), cx = x + 0.3 * wide * Math.cos(fall), cz = z + 0.3 * wide * Math.sin(fall), squash = 0.55 + 0.4 * roll(124);
+        int r = (int) Math.ceil(wide * 1.6);
+        for (int dz = -r; dz <= r; dz++) for (int dx = -r; dx <= r; dx++) {
+            int px = (int) Math.floor(cx) + dx, pz = (int) Math.floor(cz) + dz;
+            double u = dx * Math.cos(fall) + dz * Math.sin(fall), v = (dz * Math.cos(fall) - dx * Math.sin(fall)) / squash, d = Math.hypot(u, v) / wide * (1 + 0.5 * noise.at(px, pz, 7, 554));
+            if (d >= 1) continue;
+            int g = (int) Math.round(ground.at(px, pz)), top = (int) Math.round(base + high * (1 - d * d * (3 - 2 * d)) + 0.7 * noise.at(px, pz, 3, 555));
+            for (int y = g + 1; y <= top; y++) pile.put(px, y, pz, y == top && y > water ? noise.even(px, pz, 4, 556) < 0.25 + 0.6 * lush ? Overgrown.TURF : Overgrown.SAND : y == top && y > water - 1 || noise.even(px, pz + 3 * y, 5, 557) < 0.5 ? Overgrown.SAND : Overgrown.MUD);
+        }
+    }
+
+    /** A blade that came down tip first and stuck in the bed, leaning out of the water. */
+    private void planted(int k) {
+        double way = fall + 4.4 * (roll(133 + k) - 0.5), out = foot + 8 + 34 * roll(136 + k), ax = x + out * Math.cos(way), az = z + out * Math.sin(way), g = ground.at(ax, az) - 1;
+        double rise = 0.45 + 0.75 * roll(139 + k), aim = 2 * Math.PI * roll(142 + k), twist = Math.PI * roll(145 + k), length = rotor / 2 * (0.6 + 0.4 * roll(148 + k));
+        double cx = Math.cos(aim), cz = Math.sin(aim), ux = Math.cos(rise) * cx, uy = Math.sin(rise), uz = Math.cos(rise) * cz;
+        // Across the blade: turned about its length from level.
+        double wx = -cz * Math.cos(twist) - Math.sin(rise) * cx * Math.sin(twist), wy = Math.cos(rise) * Math.sin(twist), wz = cx * Math.cos(twist) - Math.sin(rise) * cz * Math.sin(twist);
+        double nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx;
+        // Its tip is in the mud and the torn root in the air.
+        sweepBlade(length, 0, 20 + k, (s, c, t) -> { double q = length - s; return new double[]{ax + q * ux + c * wx + t * nx, g + q * uy + c * wy + t * ny, az + q * uz + c * wz + t * nz}; });
+    }
+
     /** Creepers up the foot of the tower, as far as the climate lets them. */
     private void vines(int base) {
-        double share = Math.clamp(decay.climbers() + 0.3 * decay.green() - 0.6 * decay.dust(), 0, 1);
+        double share = Math.clamp(Math.max(decay.climbers() + 0.3 * decay.green() - 0.6 * decay.dust(), grown ? 0.75 * lush : 0), 0, 1);
+        int from = grown && !Double.isNaN(water) ? (int) Math.round(water) : base;
         if (share < 0.15) return;
         java.util.List<int[]> on = new java.util.ArrayList<>();
         pile.each((px, y, pz, state) -> {
-            if (!state.isSolidRender() || y > base + 45 * share * noise.even(px * 3, pz * 3, 5, 514)) return;
+            if (!state.isSolidRender() || y <= from && from > base || y > from + 45 * share * noise.even(px * 3, pz * 3, 5, 514)) return;
             for (Direction d : Direction.Plane.HORIZONTAL) if (pile.get(px + d.getStepX(), y, pz + d.getStepZ()) == null && noise.even(px + pz, y, 5, 515) < share) on.add(new int[]{px + d.getStepX(), y, pz + d.getStepZ(), d.getOpposite().get3DDataValue()});
         });
         for (int[] v : on) if (v[1] > Math.round(ground.at(v[0], v[2]))) pile.put(v[0], v[1], v[2], Blocks.VINE.defaultBlockState().setValue(VineBlock.getPropertyForFace(Direction.from3DDataValue(v[3])), true));
