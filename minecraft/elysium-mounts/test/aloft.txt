@@ -1,0 +1,101 @@
+# A horse on the deck of a ship that rises and flies, ridden up to its edge. --with Check.java --with Ship.java; EXTRA_CP is the unpacked Sable jar
+hud on
+go -548023 434667 1 0 10
+do time set 24000
+do weather clear
+do gamerule spawn_mobs false
+do kill @e[type=!player]
+do execute as @a at @s run tp @s -548020 2100 434660 0 10
+wait 5
+do fill -548040 2098 434640 -548000 2098 434720 minecraft:stone
+wait 5
+do fill -548025 2099 434665 -548015 2100 434705 minecraft:oak_planks
+do tp @a -548020 2102 434668 0 10
+wait 20
+do sable assemble area -548025 2099 434665 -548015 2100 434705
+wait 40
+do execute at @p run summon minecraft:horse ~ ~1 ~3 {NoAI:1b,Rotation:[0f,0f],Tame:1b,Variant:3,equipment:{saddle:{id:"minecraft:saddle"}},attributes:[{id:"minecraft:movement_speed",base:0.225},{id:"minecraft:jump_strength",base:0.7}]}
+wait 20
+do data merge entity @e[type=minecraft:horse,limit=1,sort=nearest] {NoAI:0b}
+wait 20
+mode survival
+wait 10
+call Ship aboard
+call Ship rise
+wait 60
+call Ship aboard
+call Ship hover
+wait 30
+call Ship aboard
+do execute as @p at @s run ride @s mount @e[type=minecraft:horse,limit=1,sort=nearest]
+wait 20
+call Ship aboard
+turn 0 12
+key key.forward on
+wait 20
+mount
+wait 20
+mount aloft
+call Ship aboard
+call Check state
+key key.forward off
+key key.back on
+wait 20
+key key.back off
+shot aloft
+call Ship rise
+wait 60
+call Ship aboard
+call Ship hover
+wait 30
+call Ship aboard
+shot up
+call Ship fly
+wait 60
+call Ship aboard
+turn 180 12
+key key.forward on
+wait 30
+mount under-way
+call Ship aboard
+key key.forward off
+key key.back on
+wait 20
+key key.back off
+call Ship hover
+wait 30
+call Ship aboard
+call Check note EDGE
+turn 0 12
+key key.forward on
+wait 100
+mount edge
+call Ship aboard
+call Check state
+wait 110
+mount edge
+call Ship aboard
+call Check state
+shot edge
+key key.forward off
+key key.back on
+wait 20
+key key.back off
+call Check note CAMEL
+do ride @p dismount
+do kill @e[type=minecraft:horse]
+do execute at @p run summon minecraft:camel ~ ~0.5 ~-3 {NoAI:1b,Tame:1b,Rotation:[180f,0f],equipment:{saddle:{id:"minecraft:saddle"}},attributes:[{id:"minecraft:movement_speed",base:0.225}]}
+wait 20
+do data merge entity @e[type=minecraft:camel,limit=1,sort=nearest] {NoAI:0b}
+do ride @p mount @e[type=minecraft:camel,limit=1,sort=nearest]
+wait 30
+turn 180 12
+wait 10
+call Ship aboard
+key key.forward on
+wait 60
+mount camel
+call Ship aboard
+wait 30
+call Ship aboard
+key key.forward off

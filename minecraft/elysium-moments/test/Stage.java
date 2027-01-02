@@ -47,20 +47,30 @@ public class Stage implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
     }
 
+    /** The port of the world another client shows (`lan`), for the second player of run.py --guest. It can only do what a player can: no `do` or `go`. */
+    private static final String GUEST = System.getProperty("stage.guest");
+
     private static void log(String s) { System.out.println("[stage] " + s); }
 
     private void tick(Minecraft mc) {
+        if (!asked && mc.level == null && !(mc.gui.screen() instanceof TitleScreen) && at > 0 && mc.gui.screen() != null) mc.setScreenAndShow(new TitleScreen());      // after `rejoin`
         if (!asked && mc.gui.screen() instanceof TitleScreen title) {
             asked = true;
+            if (GUEST != null) {
+                var at = net.minecraft.client.multiplayer.resolver.ServerAddress.parseString("127.0.0.1:" + GUEST);
+                net.minecraft.client.gui.screens.ConnectScreen.startConnecting(title, mc, at, new net.minecraft.client.multiplayer.ServerData("stage", at.toString(), net.minecraft.client.multiplayer.ServerData.Type.OTHER), false, null);
+                return;
+            }
             var settings = new LevelSettings("stage", GameType.CREATIVE, new LevelSettings.DifficultySettings(Difficulty.PEACEFUL, false, false), true, WorldDataConfiguration.DEFAULT);
             mc.createWorldOpenFlows().createFreshLevel("stage", settings, new WorldOptions(Long.getLong("stage.seed", 7), true, false), WorldPresets::createNormalWorldDimensions, title);
             return;
         }
         IntegratedServer server = mc.getSingleplayerServer();
-        if (mc.level == null || mc.player == null || server == null) return;
+        if (mc.level == null || mc.player == null || server == null && GUEST == null) return;
         if (watched != null && watched.isAlive()) aim(mc);
         mc.options.keyUse.setDown(use);
-        long now = server.overworld().getGameTime();
+        if (film != null) Screenshot.grab(mc.gameDirectory, String.format("%s-%04d.png", film, ++frames), mc.gameRenderer.mainRenderTarget(), 1, m -> {});
+        long now = server == null ? mc.level.getGameTime() : server.overworld().getGameTime();
         if (now < until) return;
         while (at < lines.size()) {
             String line = lines.get(at).strip();
@@ -74,6 +84,10 @@ public class Stage implements ClientModInitializer {
         at = 0;
         lines = List.of("wait 100000");
     }
+
+    private String film;
+    private int frames;
+    private net.minecraft.client.sounds.SoundEventListener ear;
 
     /** What a raven is up to with its Obols. */
     private static String flying(Entity e) {
@@ -108,6 +122,12 @@ public class Stage implements ClientModInitializer {
                 log("at " + mc.player.blockPosition().toShortString() + " after " + (now - since) + " ticks");
                 since = 0;
             }
+            case "lan" -> {                                            // lan PORT: lets a guest in, and waits for them
+                if (!server.isPublished()) { server.setUsesAuthentication(false); log("open " + server.publishServer(net.minecraft.server.MinecraftServer.MultiplayerScope.LAN, GameType.SURVIVAL, true, Integer.parseInt(rest))); }
+                if (server.getPlayerList().getPlayers().size() < 2) return false;
+            }
+            case "rejoin" -> { mc.disconnectFromWorld(net.minecraft.network.chat.Component.literal("rejoin")); asked = false; }      // a guest leaves and comes back
+            case "mounted" -> { if (mc.player.getVehicle() == null) return false; }      // waits until the player rides
             case "wait" -> until = now + Integer.parseInt(a[0]);
             case "do" -> server.execute(() -> command(server, rest));
             case "term" -> server.execute(() -> {                      // term N: 0 is the start of spring, 14 of September
@@ -115,6 +135,13 @@ public class Stage implements ClientModInitializer {
                 year.setSolarTermsDay(Integer.parseInt(rest) * year.getSolarTermLastingDays() + 3);
                 year.sendAndUpdate(server.overworld());
             });
+            case "film" -> {                                           // film NAME|off: a picture each tick, and in the log each sound with the picture it goes with (slow the game with `do tick rate 5`)
+                film = rest.equals("off") ? null : rest;
+                frames = 0;
+                if (ear == null) mc.getSoundManager().addListener(ear = (sound, set, range) -> {
+                    if (film != null) log(String.format("SOUND %d %s %.3f %.3f", frames, sound.getSound().getPath(), sound.getVolume(), sound.getPitch()));
+                });
+            }
             case "shot" -> Screenshot.grab(mc.gameDirectory, rest + ".png", mc.gameRenderer.mainRenderTarget(), 1, m -> {});
             case "watch" -> {                                          // watch TYPE|none: keep the crosshair on the nearest
                 watched = null;
@@ -277,6 +304,8 @@ public class Stage implements ClientModInitializer {
             }
             case "bag" -> mc.setScreenAndShow(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
             case "shut" -> mc.setScreenAndShow(null);
+            case "scale" -> { mc.options.guiScale().set(Integer.parseInt(rest)); mc.resizeGui(); }      // scale N: the interface size
+            case "subtitles" -> mc.options.showSubtitles().set(rest.equals("on"));
             case "fov" -> mc.options.fov().set(Integer.parseInt(rest));
             case "hud" -> { if (mc.gui.hud.isHidden() != rest.equals("off")) mc.gui.hud.toggle(); }
             case "slot" -> mc.player.getInventory().setSelectedSlot(Integer.parseInt(rest));

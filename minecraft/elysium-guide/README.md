@@ -54,12 +54,15 @@ to the window as the map is. Everything drawn on the paper besides text is penci
   (`kinds.json`), after a darker drawing of where to look (cattails for the water's edge, waves, a cave, the moon, or a far herd
   for a rare scene; none for dry land). No words, on purpose.
 - **The line under a heading or chapter** is dark as far as that part of the guide is filled in.
+- **A chapter's percentage** (`Guide.Chapter.percent`) is the share of its entries recorded. 100% is all of them.
+- **Rewards:** other mods add what a chapter gives at a percentage with `Guide.reward`, and hand it out themselves.
+  It hangs on the chapter's line at that point, an outline until the line is dark that far.
 - **A species** takes both pages. Left: the photograph, the drawings of its bio, and under them the ring of the year and the items the
   animal is drawn to (`item` in `text/creatures.yaml`), without a word on what they mean. Right: its article and
   what is true of it in this region. The page scrolls in a small window.
 - **Articles** are the facts a species shares everywhere: `articles/animals` and `articles/plants`, one paragraph to a line, written
   from its Wikipedia page. `python3 tools/gen_articles.py` packs them. The regional part is `text` in `../elysium-fauna/regions/<eco>.yaml`
-  for animals and in `text/<eco>.yaml` for plants. Only Canyon Country (429) has both so far; other species show the regional text alone.
+  for animals and in `text/<eco>.yaml` for plants. Only Canyon Country (429) and the Southern Rockies (353) have both so far; other species show the regional text alone.
 - **The ring of the year** (`client/Wheel`): midwinter at the top, midsummer at the foot, a stroke in the color of the season for each
   solar term, as long as the animal is common then, a dot for today. Nothing says so in words. Animals that stay have one where the
   region has four seasons, from the rows of `../seasonal-spawns`. In a chapter's list of what is missing, an animal that is away is drawn fainter.

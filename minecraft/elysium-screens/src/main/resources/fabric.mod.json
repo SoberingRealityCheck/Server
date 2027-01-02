@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "elysium_screens",
+  "version": "${version}",
+  "name": "Elysium Screens",
+  "description": "Client only. Black titles on the brown screens, where the game's dark grey can't be read.",
+  "authors": ["Elysium pack"],
+  "license": "MIT",
+  "environment": "client",
+  "mixins": [{"config": "elysium_screens.mixins.json", "environment": "client"}],
+  "depends": {"fabricloader": ">=0.19.0", "minecraft": "~26.2"}
+}

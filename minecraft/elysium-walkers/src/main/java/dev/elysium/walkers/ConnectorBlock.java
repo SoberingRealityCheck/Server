@@ -41,9 +41,9 @@ public final class ConnectorBlock extends BaseEntityBlock {
     @Override protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!player.mayBuild()) return InteractionResult.PASS;
         if (level instanceof ServerLevel server && level.getBlockEntity(pos) instanceof ConnectorEntity core) {
-            if (core.walking()) player.sendOverlayMessage(core.takeApart(server));
+            if (core.walking()) core.takeApart(server);
             else if (player.isShiftKeyDown()) level.setBlockAndUpdate(pos, state.setValue(FACING, state.getValue(FACING).getClockWise()));
-            else player.sendOverlayMessage(core.putTogether(server));
+            else if (core.putTogether(server).equals("no_legs")) player.sendOverlayMessage(Signs.of(Signs.BUILD));
         }
         return InteractionResult.SUCCESS;
     }

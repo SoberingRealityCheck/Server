@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "elysium_pottery:block/glazing_bench"
+    },
+    "facing=east": {
+      "model": "elysium_pottery:block/glazing_bench",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "elysium_pottery:block/glazing_bench",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "elysium_pottery:block/glazing_bench",
+      "y": 270
+    }
+  }
+}

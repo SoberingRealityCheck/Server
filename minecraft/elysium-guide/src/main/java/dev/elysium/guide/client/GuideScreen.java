@@ -287,7 +287,7 @@ final class GuideScreen extends Screen {
                 continue;
             }
             Pencil.rule(g, c.eco(), x, ly + 13, line, FAINT);
-            if (n > 0) Pencil.rule(g, c.eco(), x, ly + 13, Math.max(4, line * n / Math.max(1, c.species().size())), INK);
+            if (n > 0) Pencil.rule(g, c.eco(), x, ly + 13, Math.max(4, line * c.percent(p) / 100), INK);
         }
         bar(g, right + text - 1, y0, fit * row - 3, open.size(), fit, scroll, at -> scroll = at);
     }
@@ -359,8 +359,9 @@ final class GuideScreen extends Screen {
             back(g, Component.translatable(fromRecords ? "elysium_guide.records" : "elysium_guide.list"), left, mx, my, () -> { species = null; if (fromRecords) chapter = RECORDS; });
             return;
         }
-        heading(g, c.title(), "", 0, 0, left, top);
-        int y = top + 20;
+        boolean region = c.eco() > 0;
+        heading(g, c.title(), "", region ? c.percent(p) : 0, region ? 100 : 0, left, top);
+        int y = rewards(g, p, c, left, top + 20, mx, my);
         Component words = Component.literal(c.text());
         if (Photos.region(c.eco()) != null) {
             // The view is as tall as its shape allows, or less where the words need the room.
@@ -375,6 +376,27 @@ final class GuideScreen extends Screen {
         int at = open.stream().map(Guide.Chapter::eco).toList().indexOf(c.eco());
         if (at >= 0) turns(at == 0 ? null : () -> chapter(open.get(at - 1).eco()), at == open.size() - 1 ? null : () -> chapter(open.get(at + 1).eco()));
         back(g, Component.translatable("elysium_guide.back"), left, mx, my, this::contentsPage);
+    }
+
+    /** What the chapter gives, hung on the heading's line where it is earned. Until the line is dark that far, only an outline. */
+    private int rewards(GuiGraphicsExtractor g, Progress p, Guide.Chapter c, int x, int y, int mx, int my) {
+        List<Guide.Reward> all = Guide.rewards(c.eco());
+        if (all.isEmpty()) return y;
+        int have = c.percent(p);
+        for (Guide.Reward r : all) {
+            boolean earned = have >= r.percent();
+            int end = x + text * r.percent() / 100, at = end - 19;
+            Pencil.down(g, c.eco() + r.percent(), end - 10, y - 9, 8, earned ? INK : FAINT);
+            Pencil.frame(g, c.eco() + r.percent(), at, y, 19, 19, earned ? INK : FAINT);
+            if (!earned) {
+                for (Identifier part : r.sketch()) g.blit(RenderPipelines.GUI_TEXTURED, part, at + 2, y + 2, 0, 0, 16, 16, 16, 16, SHADE);
+                continue;
+            }
+            ItemStack item = r.item().get();
+            g.item(item, at + 2, y + 2);
+            if (over(at, y, 19, 20, mx, my)) g.setTooltipForNextFrame(font, item.getHoverName(), mx, my);
+        }
+        return y + 27;
     }
 
     /** One line of what a chapter still misses: where to look, then the shapes of up to a line's worth of species found there. */
@@ -396,6 +418,7 @@ final class GuideScreen extends Screen {
         });
         return out;
     }
+    private static final int SHADE = 0x70503a20;      // pencil, over the drawing of something not seen yet
 
     /** Drawn without words: working out what a mark stands for is part of the search. */
     private void gap(GuiGraphicsExtractor g, Gap gap, int x, int y) {

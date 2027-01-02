@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+"""Writes the two tables' models, recipes and words. Every texture is vanilla's own."""
+import json, pathlib
+res = pathlib.Path(__file__).resolve().parent / "src/main/resources"
+def put(path, data):
+    f = res / path; f.parent.mkdir(parents=True, exist_ok=True); f.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+ID = "elysium_routes"
+WOOD, LEG = "minecraft:block/dark_oak_planks", "minecraft:block/stripped_dark_oak_log"
+def box(a, b, tex, up=None, down=True):
+    x0, y0, z0 = a; x1, y1, z1 = b
+    f = {"north": [16 - x1, 16 - y1, 16 - x0, 16 - y0], "south": [x0, 16 - y1, x1, 16 - y0], "west": [z0, 16 - y1, z1, 16 - y0], "east": [16 - z1, 16 - y1, 16 - z0, 16 - y0], "up": [x0, z0, x1, z1], "down": [x0, 16 - z1, x1, 16 - z0]}
+    return {"from": list(a), "to": list(b), "faces": {k: {"uv": v, "texture": "#map" if k == "up" and up else tex} for k, v in f.items() if down or k != "down"}}
+top = box((0, 12, 0), (16, 14, 16), "#wood")
+for side in ("north", "south", "east", "west"): top["faces"][side]["cullface"] = side
+legs = [box((x, 0, z), (x + 3, 12, z + 3), "#leg") for x in (1, 12) for z in (1, 12)]
+textures = {"wood": WOOD, "leg": LEG, "particle": WOOD}
+put(f"assets/{ID}/models/block/war_table.json", {"parent": "minecraft:block/block", "textures": textures, "elements": [top, *legs]})
+put(f"assets/{ID}/models/item/war_table.json", {"parent": "minecraft:block/block", "textures": {**textures, "map": "minecraft:block/cartography_table_top"},
+    "elements": [box((0, 12, 0), (16, 14, 16), "#wood", up=True), *legs]})
+put(f"assets/{ID}/blockstates/war_table.json", {"variants": {"": {"model": f"{ID}:block/war_table"}}})
+put(f"assets/{ID}/items/war_table.json", {"model": {"type": "minecraft:model", "model": f"{ID}:item/war_table"}})
+put(f"data/{ID}/recipe/war_table.json", {"type": "minecraft:crafting_shaped", "category": "misc", "key": {"C": "#minecraft:coals", "A": "elysium_map:atlas", "R": "minecraft:red_dye", "W": "#minecraft:planks"}, "pattern": ["CAR", "WWW", "W W"], "result": {"id": f"{ID}:war_table"}})
+put(f"data/{ID}/advancement/recipes/war_table.json", {"parent": "minecraft:recipes/root", "criteria": {
+    "has_connector": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "elysium_walkers:connector_block"}]}},
+    "has_the_recipe": {"trigger": "minecraft:recipe_unlocked", "conditions": {"recipe": f"{ID}:war_table"}}}, "requirements": [["has_the_recipe", "has_connector"]], "rewards": {"recipes": [f"{ID}:war_table"]}})
+put(f"data/{ID}/loot_table/blocks/war_table.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{ID}:war_table"}], "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+# The sky table: the same legs under a plate of weathered copper with a dark pane let into it.
+SKY = {"wood": "minecraft:block/weathered_copper", "leg": LEG, "map": "minecraft:block/polished_deepslate", "particle": "minecraft:block/weathered_copper"}
+pane = box((2, 13, 2), (14, 14, 14), "#map", down=False)
+pane["faces"] = {"up": pane["faces"]["up"]}
+plate = box((0, 12, 0), (16, 13, 16), "#wood")
+rims = [box((0, 13, 0), (16, 14, 2), "#wood", down=False), box((0, 13, 14), (16, 14, 16), "#wood", down=False), box((0, 13, 2), (2, 14, 14), "#wood", down=False), box((14, 13, 2), (16, 14, 14), "#wood", down=False)]
+pane["from"][1], pane["to"][1] = 13, 13.5
+put(f"assets/{ID}/models/block/sky_table.json", {"parent": "minecraft:block/block", "textures": SKY, "elements": [plate, pane, *rims, *legs]})
+put(f"assets/{ID}/blockstates/sky_table.json", {"variants": {"": {"model": f"{ID}:block/sky_table"}}})
+put(f"assets/{ID}/items/sky_table.json", {"model": {"type": "minecraft:model", "model": f"{ID}:block/sky_table"}})
+FLYING = [{"condition": "fabric:all_mods_loaded", "values": ["aeronautics"]}]
+put(f"data/{ID}/recipe/sky_table.json", {"fabric:load_conditions": FLYING, "type": "minecraft:crafting_shaped", "category": "misc", "key": {"Q": "minecraft:amethyst_shard", "A": "elysium_map:atlas", "C": "minecraft:copper_ingot", "W": "#minecraft:planks"}, "pattern": ["QAC", "WWW", "W W"], "result": {"id": f"{ID}:sky_table"}})
+put(f"data/{ID}/advancement/recipes/sky_table.json", {"fabric:load_conditions": FLYING, "parent": "minecraft:recipes/root", "criteria": {
+    "has_burner": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "aeronautics:adjustable_burner"}]}},
+    "has_the_recipe": {"trigger": "minecraft:recipe_unlocked", "conditions": {"recipe": f"{ID}:sky_table"}}}, "requirements": [["has_the_recipe", "has_burner"]], "rewards": {"recipes": [f"{ID}:sky_table"]}})
+put(f"data/{ID}/loot_table/blocks/sky_table.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{ID}:sky_table"}], "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+put(f"data/{ID}/engineering/routes.json", {"mechs": [f"{ID}:war_table"], "airships": [f"{ID}:sky_table"]})
+put("data/minecraft/tags/block/mineable/axe.json", {"replace": False, "values": [f"{ID}:war_table", f"{ID}:sky_table"]})
+put(f"assets/{ID}/lang/en_us.json", {f"block.{ID}.war_table": "War Table", f"block.{ID}.sky_table": "Sky Table"})

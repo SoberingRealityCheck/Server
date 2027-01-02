@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "naturalist:crab_meat",
+      "required": false
+    },
+    {
+      "id": "naturalist:cooked_crab_meat",
+      "required": false
+    }
+  ]
+}

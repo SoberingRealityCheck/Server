@@ -45,11 +45,19 @@ public final class ElysiumFood implements ModInitializer {
     private static final Set<Item> VANILLA = Set.of(Items.HONEY_BOTTLE, Items.PUMPKIN_PIE, Items.RABBIT_STEW, Items.SUSPICIOUS_STEW);
     /** Raw, though neither of the signs in {@link #raw} shows it. */
     private static final Set<String> RAW = Set.of("naturalist:morsel");
-    /** Effects that Matcha's resource pack has a line and an icon for, with the color Matcha gives them. */
-    private static final Map<Holder<MobEffect>, Integer> COLORS = Map.of(
-            MobEffects.REGENERATION, 0xe85e8f, MobEffects.HASTE, 0xffff55, MobEffects.STRENGTH, 0xe65f33, MobEffects.SPEED, 0x37cafb,
-            MobEffects.RESISTANCE, 0x5555ff, MobEffects.FIRE_RESISTANCE, 0xffaa00, MobEffects.NIGHT_VISION, 0x55ff55,
-            MobEffects.WATER_BREATHING, 0x7ec9e7, MobEffects.POISON, 0x48a53b, MobEffects.WEAKNESS, 0xb6a09a);
+    private record Mark(String icon, int color) {}
+    /** Matcha's icon and color for an effect. */
+    private static final Map<Holder<MobEffect>, Mark> MARKS = Map.of(
+            MobEffects.REGENERATION, new Mark("\ue030", 0xe85e8f),
+            MobEffects.HASTE, new Mark("\ue036", 0xffff55),
+            MobEffects.STRENGTH, new Mark("\ue037", 0xe65f33),
+            MobEffects.SPEED, new Mark("\ue022", 0x37cafb),
+            MobEffects.RESISTANCE, new Mark("\ue03d", 0x5555ff),
+            MobEffects.FIRE_RESISTANCE, new Mark("\ue014", 0xffaa00),
+            MobEffects.NIGHT_VISION, new Mark("\ue015", 0x55ff55),
+            MobEffects.WATER_BREATHING, new Mark("\ue001", 0x7ec9e7),
+            MobEffects.POISON, new Mark("\ue03e", 0x48a53b),
+            MobEffects.WEAKNESS, new Mark("\ue017", 0xb6a09a));
 
     @Override
     public void onInitialize() {
@@ -108,9 +116,8 @@ public final class ElysiumFood implements ModInitializer {
         for (ConsumeEffect effect : eating.onConsumeEffects())
             if (effect instanceof ApplyStatusEffectsConsumeEffect applied)
                 for (MobEffectInstance e : applied.effects())
-                    if (COLORS.containsKey(e.getEffect()) && e.getAmplifier() == 0)
-                        lines.add(line(Component.translatable("effect.kleispack." + e.getEffect().unwrapKey().orElseThrow().identifier().getPath(),
-                                String.format("%d:%02d", e.getDuration() / 1200, e.getDuration() / 20 % 60)), COLORS.get(e.getEffect())));
+                    if (MARKS.containsKey(e.getEffect()) && e.getAmplifier() == 0)
+                        lines.add(line(Component.literal(MARKS.get(e.getEffect()).icon() + String.format(" %d:%02d", e.getDuration() / 1200, e.getDuration() / 20 % 60)), MARKS.get(e.getEffect()).color()));
         if (lore != null) lines.addAll(lore.lines());
         components.set(DataComponents.LORE, new ItemLore(lines));
     }

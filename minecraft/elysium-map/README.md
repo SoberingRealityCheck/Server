@@ -44,8 +44,14 @@ What `dev/elysium/map` adds:
   player (`CubicSurvey.visit`), buried ones once entered or looked at, cities chunk by chunk (surveyed chunks of a city
   biome are drawn as plain land).
 - Ruined towns of the 1:1 world: `CubicSurvey.markBuildings` records the columns inside buildings that still stand
-  (`CubeGenerator.buildingFloor`) as biome `ruined_city`, which that world doesn't otherwise use. `SketchPainter` hatches
-  them (`buildings`) down to 8 blocks a pixel, and further out draws towers, or gables where nothing is over 14 blocks high.
+  (`CubeGenerator.buildingFloor`) as biome `ruined_city`, which that world doesn't otherwise use.
+- Players' builds there: roofs of crafted blocks, at least 3 blocks over the land and 6 columns to a chunk, are recorded as
+  `drowned_city` (`CubicSurvey.MADE`). Land recorded before this has none until somebody loads it again.
+- `SketchPainter` draws both alike, simpler with distance: single buildings (`buildings`) down to 8 blocks a pixel, then
+  blocks with the streets left bare (`town`), narrow streets closing first, then a hatched shape with an outline. Towns too
+  small for that get one mark, towers or a gable, and players' builds a house with a flag (`townMarks`). The sums behind it
+  are in `Buildings`, a pyramid kept by `FarLand`, so whatever calls `SketchPainter.paint` gets them.
+- Structure signs go one after another: small ones past 40 blocks a pixel, castles and the like past 140.
 - Large places the generator builds itself (`CubeGenerator.places`: castle, village, hall, battlefield) become landmarks
   `elysium_map:place/<kind>/<x>/<z>` once their middle is loaded. A new kind needs a `Sign`, a line in
   `SurfaceTiling.signOf` and a name in `lang/en_us.json`; without them it is drawn as a ruin.

@@ -22,6 +22,9 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.HashSet;
+import java.util.function.Supplier;
+
+import net.minecraft.world.item.ItemStack;
 
 /**
  * The book's contents, the same on server and client: chapters and plant species from guide.json
@@ -47,7 +50,26 @@ public final class Guide {
                 return out;
             });
         }
+
+        /** How much of the chapter the player has recorded. 100 is every entry. */
+        public int percent(Progress p) {
+            long found = species.stream().filter(s -> p.species().containsKey(s.id())).count();
+            return species.isEmpty() ? 0 : (int) (100 * found / species.size());
+        }
     }
+
+    /** What a chapter gives once it is so far along. Until then the book shows its outline, from sketch. Whoever adds one hands it out. */
+    public record Reward(int percent, Supplier<ItemStack> item, List<Identifier> sketch) {}
+
+    private static final Map<Integer, List<Reward>> REWARDS = new HashMap<>();
+
+    public static void reward(int eco, Reward reward) {
+        List<Reward> all = REWARDS.computeIfAbsent(eco, k -> new ArrayList<>());
+        all.add(reward);
+        all.sort(java.util.Comparator.comparingInt(Reward::percent));
+    }
+
+    public static List<Reward> rewards(int eco) { return REWARDS.getOrDefault(eco, List.of()); }
 
     /**
      * Pages that belong to no region: one for each creature, by entity id, for wherever a chapter doesn't describe it, and one

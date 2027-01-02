@@ -20,6 +20,11 @@
     "W W"
   ],
   "result": {
-    "id": "elysium_cloaks:cloak"
+    "id": "elysium_cloaks:cloak",
+    "components": {
+      "minecraft:enchantments": {
+        "elysium_cloaks:umbra": 1
+      }
+    }
   }
 }

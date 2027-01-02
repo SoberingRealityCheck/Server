@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CQC"
+  ],
+  "key": {
+    "C": "minecraft:clay_ball",
+    "Q": "minecraft:quartz"
+  },
+  "result": {
+    "id": "elysium_pottery:cones",
+    "count": 2
+  }
+}

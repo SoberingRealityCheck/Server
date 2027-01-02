@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " B ",
+    "BCB",
+    " B "
+  ],
+  "key": {
+    "B": "minecraft:brick",
+    "C": "minecraft:clay_ball"
+  },
+  "result": {
+    "id": "elysium_pottery:spy_hole"
+  }
+}

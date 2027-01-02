@@ -94,7 +94,8 @@
         "version": 1
       },
       "minecraft:stored_enchantments": {
-        "minecraft:lunge": 3
+        "minecraft:lunge": 3,
+        "elysium_combat:reaping": 1
       }
     }
   }
