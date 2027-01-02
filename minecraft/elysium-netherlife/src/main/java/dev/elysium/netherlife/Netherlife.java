@@ -3,7 +3,31 @@ package dev.elysium.netherlife;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
+import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUtils;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -29,6 +53,25 @@ public final class Netherlife implements ModInitializer {
     public static EntityType<Mosquito> MOSQUITO;
     /** The rest, by name. */
     public static final Map<String, EntityType<? extends Mob>> KINDS = new java.util.LinkedHashMap<>();
+
+    /** Bark lighting up where a pulse runs; its speed is the way the face looks. */
+    public static final SimpleParticleType GLOW = FabricParticleTypes.simple();
+    public static Reach REACH;
+    public static BlockEntityType<Reach.Joint> JOINT;
+
+    static boolean water(ItemStack s) { return s.is(Items.POTION) && s.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).is(Potions.WATER); }
+
+    /** A bottle of water for the root at this block. */
+    static boolean pour(ServerLevel level, BlockPos at, Player by, InteractionHand hand) {
+        if (!Reach.drink(level, at, Reach.way(by.getYRot()), 16 + level.getRandom().nextInt(17), by)) {
+            level.sendParticles(ParticleTypes.SMOKE, at.getX() + 0.5, at.getY() + 1.1, at.getZ() + 0.5, 6, 0.3, 0.05, 0.3, 0);
+            return false;
+        }
+        by.setItemInHand(hand, ItemUtils.createFilledResult(by.getItemInHand(hand), by, new ItemStack(Items.GLASS_BOTTLE)));
+        level.playSound(null, at, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1, 1);
+        level.sendParticles(ParticleTypes.SPLASH, at.getX() + 0.5, at.getY() + 1.1, at.getZ() + 0.5, 12, 0.3, 0.1, 0.3, 0);
+        return true;
+    }
 
     public static Identifier id(String path) { return Identifier.fromNamespaceAndPath(ID, path); }
 
@@ -72,7 +115,20 @@ public final class Netherlife implements ModInitializer {
         beast("roller", Calm.Roller::new, Beast.stats(34, 0.2), 1.2f, 1.35f, 1.3f);
         beast("warphopper", Calm.Warphopper::new, Beast.stats(20, 0.24), 0.9f, 2.3f, 1.5f);
         beast("spectre", Calm.Spectre::new, Beast.stats(50, 0.3), 3, 0.8f, -2.2f);
+        beast("rootling", Roots.Rootling::new, Beast.stats(14, 0.25), 1, 1.1f, 1);
+        foe("guard", Roots.Guard::new, Foe.stats(60, 0.22, 32).add(Attributes.KNOCKBACK_RESISTANCE, 1).add(Attributes.ARMOR, 4).add(Attributes.STEP_HEIGHT, 1.1), 1.6f, 2);
+        beast("feeler", Roots.Feeler::new, Beast.stats(8, 0).add(Attributes.KNOCKBACK_RESISTANCE, 1), 0.5f, 0.9f, 0.9f);
+        var reach = ResourceKey.create(Registries.BLOCK, id("reaching_root"));
+        REACH = Registry.register(BuiltInRegistries.BLOCK, reach, new Reach(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).strength(1).sound(SoundType.ROOTS).noLootTable().noOcclusion().pushReaction(PushReaction.BLOCK).setId(reach)));
+        JOINT = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("reaching_root"), FabricBlockEntityTypeBuilder.create(Reach.Joint::new, REACH).build());
+        Registry.register(BuiltInRegistries.PARTICLE_TYPE, id("root_glow"), GLOW);
+        PlayerBlockBreakEvents.AFTER.register((level, player, at, state, entity) -> { if (level instanceof ServerLevel l && Pulse.carries(state) && !(state.getBlock() instanceof Reach)) Pulse.cut(l, at, player); });
+        UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+            if (player.isSpectator() || !water(player.getItemInHand(hand)) || !Pulse.carries(level.getBlockState(hit.getBlockPos()))) return InteractionResult.PASS;
+            return !(level instanceof ServerLevel l) || pour(l, hit.getBlockPos(), player, hand) ? InteractionResult.SUCCESS : InteractionResult.FAIL;
+        });
         ServerTickEvents.END_LEVEL_TICK.register(Cast::tick);
+        ServerTickEvents.END_LEVEL_TICK.register(Pulse::tick);
     }
 
     private static <T extends Foe> void foe(String name, EntityType.EntityFactory<T> make, AttributeSupplier.Builder stats, float wide, float high) {

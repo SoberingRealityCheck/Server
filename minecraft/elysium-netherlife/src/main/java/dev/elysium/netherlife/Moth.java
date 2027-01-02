@@ -29,10 +29,13 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.phys.Vec3;
 
 /** Goes to light: a glowing block, or the lantern in someone's hand, which it then circles. A brush takes the glow off its wings as dust. */
-public class Moth extends AmbientCreature {
+public class Moth extends AmbientCreature implements Pulse.Feels {
     private static final int BRIGHT = 10;
 
     private BlockPos lamp;
+    /** Bark that lit up, and until when it remembers. */
+    private Vec3 glow;
+    private int fades;
     private LivingEntity bearer;
     private Vec3 goal;
     private int dusted;
@@ -74,8 +77,9 @@ public class Moth extends AmbientCreature {
             if (lamp != null && (!glows(lamp) || random.nextInt(40) == 0)) lamp = null;
             if (lamp == null) lamp = source(level);
         }
+        if (glow != null && tickCount > fades) glow = null;
         Vec3 want;
-        Vec3 light = bearer != null ? bearer.position().add(0, bearer.getBbHeight() * 0.75, 0) : lamp != null ? Vec3.atCenterOf(lamp) : null;
+        Vec3 light = bearer != null ? bearer.position().add(0, bearer.getBbHeight() * 0.75, 0) : lamp != null ? Vec3.atCenterOf(lamp) : glow;
         if (light != null) {
             // round and round, never quite a circle
             double a = phase + turn * tickCount * 0.11, r = wide * (1 + 0.3 * Math.sin(tickCount * 0.037 + phase));
@@ -94,6 +98,13 @@ public class Moth extends AmbientCreature {
         Vec3 v = getDeltaMovement();
         if (v.horizontalDistanceSqr() > 1e-4) { float yaw = (float) Math.toDegrees(Math.atan2(v.z, v.x)) - 90; setYRot(net.minecraft.util.Mth.rotLerp(0.2f, getYRot(), yaw)); setYBodyRot(getYRot()); setYHeadRot(getYRot()); }
     }
+
+    @Override public double ear() { return 15; }
+    @Override public double over() { return 20; }
+    /** Any bark that glows will do, whatever set it off. */
+    @Override public void feel(ServerLevel level, Pulse p, BlockPos where) { glow = Vec3.atCenterOf(where).add(0, 1.6, 0); fades = tickCount + 120 + random.nextInt(80); }
+    /** Whether it is at a light just now, and easy to find. */
+    boolean drawn() { return glow != null || lamp != null || bearer != null; }
 
     @Override public void travel(Vec3 input) { move(net.minecraft.world.entity.MoverType.SELF, getDeltaMovement()); }
 

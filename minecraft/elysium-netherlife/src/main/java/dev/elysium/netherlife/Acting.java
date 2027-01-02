@@ -22,6 +22,9 @@ public interface Acting {
     void go(int what);
     void mark(int what);
 
+    /** An entity event: it stirs where it sleeps. */
+    byte TWITCH = 61;
+
     private Mob me() { return (Mob) this; }
 
     default boolean rooted() { return doing() != 0; }

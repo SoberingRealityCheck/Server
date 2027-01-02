@@ -2,6 +2,7 @@
 
     python3 minecraft/elysium-netherlife/test/run.py                 what the great roots' creatures do (Trial.java, a flat world)
     ... run.py Regions                                               what all the others do (Regions.java)
+    ... run.py Living                                                the living roots, and how the great roots' creatures meet (Living.java)
     ... run.py Census --server DIR --jvm=-Dcensus=x,y,z;...          who spawns in the real Nether (Census.java, on a copy of the
                                                                      server folder experiments/playable/run.py made)
 """
@@ -19,7 +20,7 @@ env = dict(os.environ, JAVA_TOOL_OPTIONS="", _JAVA_OPTIONS="")
 classes = work / "classes"
 classes.mkdir()
 cp = (mc / "compile-client.cp").read_text().strip() + ":" + str(mod)
-subprocess.run([jdk / "javac", "--release", "25", "-proc:none", "-Xlint:-classfile", "-d", classes, "-cp", cp, here / f"{a.what}.java"], check=True, env=env)
+subprocess.run([jdk / "javac", "--release", "25", "-proc:none", "-Xlint:-classfile", "-sourcepath", here, "-d", classes, "-cp", cp, here / f"{a.what}.java"], check=True, env=env)
 (classes / "fabric.mod.json").write_text(json.dumps({"schemaVersion": 1, "id": "netherlife_trial", "version": "1", "entrypoints": {"main": [a.what]}}))
 server = work / "server"
 if a.server:

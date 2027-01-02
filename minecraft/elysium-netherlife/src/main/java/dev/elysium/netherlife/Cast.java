@@ -24,7 +24,7 @@ import java.util.Map;
  * again some minutes later, so one hollow swarms while the next is still.
  */
 final class Cast {
-    private enum Where { FLOOR, AIR, CEILING, LAVA }
+    private enum Where { FLOOR, AIR, CEILING, LAVA, ROOT }
 
     /** plenty: how many may be about a player where a cell is at its fullest; they come in groups of few to many. */
     private record Role(EntityType<? extends Mob> type, Where where, int plenty, int few, int many, double share) {}
@@ -42,7 +42,8 @@ final class Cast {
                 new Role(Netherlife.MOTH, Where.AIR, 14, 2, 6, 0.75),
                 new Role(Netherlife.TOAD, Where.FLOOR, 5, 1, 3, 0.6),
                 new Role(Netherlife.DROPBEAR, Where.CEILING, 3, 1, 1, 0.6),
-                new Role(Netherlife.MOSQUITO, Where.AIR, 6, 2, 4, 0.45)));
+                new Role(Netherlife.MOSQUITO, Where.AIR, 6, 2, 4, 0.45),
+                one("rootling", Where.ROOT, 5, 1, 3, 0.65), one("guard", Where.ROOT, 2, 1, 1, 0.5), one("feeler", Where.ROOT, 9, 2, 5, 0.7)));
         r.put("minecraft:soul_sand_valley", List.of(one("vulture", Where.AIR, 4, 1, 2, 0.7), one("vessel", Where.FLOOR, 3, 1, 1, 0.6)));
         r.put("elysium_atlas:slag_terraces", List.of(one("voline", Where.FLOOR, 9, 2, 5, 0.6), one("pyrno", Where.FLOOR, 4, 1, 3, 0.5), one("dwarf", Where.FLOOR, 3, 1, 2, 0.5), one("giant", Where.FLOOR, 1, 1, 1, 0.35)));
         r.put("minecraft:crimson_forest", List.of(one("cerobeetle", Where.FLOOR, 4, 1, 2, 0.6), one("whisperer", Where.FLOOR, 3, 1, 1, 0.55), one("shroomloin", Where.FLOOR, 4, 1, 3, 0.4)));
@@ -136,11 +137,11 @@ final class Cast {
                 BlockPos at = BlockPos.containing(p.getX(), top - 2.5, p.getZ());
                 return level.getFluidState(at).isEmpty() ? null : at;
             }
-            case FLOOR -> {
+            case FLOOR, ROOT -> {
                 for (int dy = 14; dy > -60 && p.getY() + dy > level.getMinY(); dy--) {
                     BlockPos at = p.above(dy);
                     BlockState under = level.getBlockState(at.below());
-                    if (open(level, at) && open(level, at.above()) && under.isFaceSturdy(level, at.below(), Direction.UP)) return at;
+                    if (open(level, at) && open(level, at.above()) && under.isFaceSturdy(level, at.below(), Direction.UP) && (where == Where.FLOOR || under.is(Pulse.ROOTS))) return at;
                 }
             }
             case CEILING -> {

@@ -67,7 +67,7 @@ public abstract class Beast extends TamableAnimal implements Acting {
         live(level);
     }
 
-    @Override public void handleEntityEvent(byte id) { if (id == 4) act.swiped = tickCount; else super.handleEntityEvent(id); }
+    @Override public void handleEntityEvent(byte id) { if (id == 4) act.swiped = tickCount; else if (id == TWITCH) act.twitched = tickCount; else super.handleEntityEvent(id); }
 
     @Override
     public void travel(Vec3 input) {

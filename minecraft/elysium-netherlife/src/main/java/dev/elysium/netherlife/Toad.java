@@ -43,7 +43,8 @@ public class Toad extends TamableAnimal {
     private static final int OUT = 9;
 
     public final Ease tongue = new Ease(3), sit = new Ease(6);
-    private int full;
+    private int full, moths;
+    private static final net.minecraft.tags.TagKey<EntityType<?>> FOOD = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, Netherlife.id("toad_food"));
 
     public Toad(EntityType<? extends Toad> type, Level level) { super(type, level); }
 
@@ -58,7 +59,22 @@ public class Toad extends TamableAnimal {
         goalSelector.addGoal(2, new SitWhenOrderedToGoal(this));
         goalSelector.addGoal(3, new TemptGoal(this, 1.1, this::isFood, false));
         goalSelector.addGoal(4, new FollowOwnerGoal(this, 1.2, 9, 3));
-        goalSelector.addGoal(5, new RandomStrollGoal(this, 0.8, 90));
+        // where moths gather, toads do
+        goalSelector.addGoal(5, new Goal() {
+            private Moth moth;
+            { setFlags(EnumSet.of(Flag.MOVE)); }
+            @Override public boolean canUse() {
+                if (isTame() || random.nextInt(10) != 0) return false;
+                moth = level().getEntitiesOfClass(Moth.class, getBoundingBox().inflate(18, 10, 18), Moth::drawn).stream().min(Comparator.comparingDouble(Toad.this::distanceToSqr)).orElse(null);
+                return moth != null && far() > 5;
+            }
+            @Override public boolean requiresUpdateEveryTick() { return true; }
+            private double far() { return moth.position().subtract(position()).horizontalDistance(); }
+            @Override public boolean canContinueToUse() { return moth.isAlive() && moth.drawn() && far() > 4; }
+            @Override public void tick() { if (tickCount % 10 == 0) getNavigation().moveTo(moth.getX(), getY(), moth.getZ(), 1); }
+            @Override public void stop() { getNavigation().stop(); }
+        });
+        goalSelector.addGoal(6, new RandomStrollGoal(this, 0.8, 90));
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 8));
         goalSelector.addGoal(7, new RandomLookAroundGoal(this));
     }
@@ -76,13 +92,15 @@ public class Toad extends TamableAnimal {
     public void tick() {
         super.tick();
         if (full > 0) full--;
+        if (moths > 0) moths--;
         if (level().isClientSide()) { tongue.to(entityData.get(PREY) != -1); sit.to(isInSittingPose()); }
     }
 
-    private boolean eats(LivingEntity e) { return e.isAlive() && (e instanceof Mosquito || e instanceof MagmaCube m && m.getSize() == 1); }
+    private boolean eats(LivingEntity e) { return e.isAlive() && (e instanceof MagmaCube m ? m.getSize() == 1 : e.is(FOOD) && (!(e instanceof Moth) || !isTame() && moths == 0)); }
 
     private void swallow(ServerLevel level, LivingEntity e) {
         boolean cube = e instanceof MagmaCube;
+        if (e instanceof Moth) moths = 2400 + random.nextInt(2400);        // one now and then: it mostly sits and watches them
         level.sendParticles(ParticleTypes.POOF, e.getX(), e.getY(0.5), e.getZ(), 4, 0.1, 0.1, 0.1, 0.01);
         e.discard();
         heal(4);

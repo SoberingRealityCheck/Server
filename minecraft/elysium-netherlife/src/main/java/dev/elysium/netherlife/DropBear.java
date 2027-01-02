@@ -38,7 +38,8 @@ import net.minecraft.world.phys.Vec3;
  * Hangs from roots and roof and creeps along until it is over someone. It growls and bits of the ceiling come down a moment before
  * it does. Landing stuns it, so stepping aside opens it up; shot off its perch it falls harder and lies longer.
  */
-public class DropBear extends Monster {
+public class DropBear extends Monster implements Pulse.Feels {
+    private static final net.minecraft.tags.TagKey<EntityType<?>> PREY = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, Netherlife.id("dropbear_prey"));
     private static final EntityDataAccessor<Byte> DOING = SynchedEntityData.defineId(DropBear.class, EntityDataSerializers.BYTE);
     public static final byte WALK = 0, HANG = 1, GROWL = 2, DROP = 3, DAZED = 4, CLIMB = 5;
     /** Ticks of warning, and how far about its landing hurts. */
@@ -50,7 +51,7 @@ public class DropBear extends Monster {
     private double dropped;
     private boolean shotDown;
     private Vec3 creep;
-    private Player mark;
+    private LivingEntity mark, hunted;
     private BlockState shaken;
 
     public DropBear(EntityType<? extends DropBear> type, Level level) { super(type, level); xpReward = 8; }
@@ -91,11 +92,23 @@ public class DropBear extends Monster {
         }
     }
 
-    private BlockPos over() { return BlockPos.containing(getX(), getBoundingBox().maxY + 0.3, getZ()); }
+    private BlockPos grip() { return BlockPos.containing(getX(), getBoundingBox().maxY + 0.3, getZ()); }
     /** Anything over any part of its back will do to hold on to. */
     private boolean onCeiling() {
         AABB b = getBoundingBox();
         return !level().noCollision(this, new AABB(b.minX, b.maxY, b.minZ, b.maxX, b.maxY + 0.15, b.maxZ));
+    }
+
+    /** A pulse goes by far below, and it can't quite keep still. Look up. */
+    @Override public double over() { return Cast.HIGH; }
+    @Override
+    public void feel(ServerLevel level, Pulse p, BlockPos where) {
+        if (!up() || p.kind.ordinal() < Pulse.Kind.STAMP.ordinal()) return;
+        level.broadcastEntityEvent(this, Acting.TWITCH);
+        playSound(Netherlife.SOUNDS.get("dropbear.idle"), 3, 1.5f);
+        crumbs(level);
+        BlockState s = level.getBlockState(grip());
+        if (!s.isAir() && getY() - where.getY() > 12) level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, s), getX(), where.getY() + 7, getZ(), 14, 0.6, 1.5, 0.6, 0);
     }
 
     void hang() { go(HANG); }
@@ -103,7 +116,7 @@ public class DropBear extends Monster {
     /** Blocks of air between it and the ceiling above, or -1 when there is none within reach. */
     private int toCeiling(int most) {
         for (int i = 0; i <= most; i++) {
-            BlockPos p = over().above(i);
+            BlockPos p = grip().above(i);
             BlockState s = level().getBlockState(p);
             if (s.isFaceSturdy(level(), p, Direction.DOWN)) return i;
             if (!s.getCollisionShape(level(), p).isEmpty()) return -1;
@@ -111,14 +124,18 @@ public class DropBear extends Monster {
         return -1;
     }
 
-    private Player below(ServerLevel level) {
-        Player best = null;
+    private LivingEntity below(ServerLevel level) {
+        LivingEntity best = null;
         double near = 1e9;
         for (Player p : level.players()) {
             if (p.isCreative() || p.isSpectator() || !p.isAlive() || p.getY() > getY() - 2 || getY() - p.getY() > Cast.HIGH) continue;
             double d = p.position().subtract(position()).horizontalDistance();
             if (d < 26 && d < near) { near = d; best = p; }
         }
+        // nobody? then what goes about below, if it happens to pass close by
+        if (best == null && tickCount % 10 == 0) for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(7, 0, 7).expandTowards(0, -Cast.HIGH, 0), e -> e.is(PREY) && e.getKnownMovement().horizontalDistanceSqr() > 1e-4)) return hunted = e;
+        if (best == null && hunted != null && hunted.isAlive() && hunted.getY() < getY() - 2 && hunted.position().subtract(position()).horizontalDistance() < 12) return hunted;
+        hunted = null;
         return best;
     }
 
@@ -171,7 +188,7 @@ public class DropBear extends Monster {
             return;
         }
         age = 0;
-        Player prey = below(level);
+        LivingEntity prey = below(level);
         Vec3 to = null;
         if (prey != null) {
             to = prey.position().subtract(position()).multiply(1, 0, 1);
@@ -197,7 +214,7 @@ public class DropBear extends Monster {
     }
 
     private void crumbs(ServerLevel level) {
-        BlockState s = level.getBlockState(over());
+        BlockState s = level.getBlockState(grip());
         if (!s.isAir()) level.sendParticles(new BlockParticleOption(ParticleTypes.FALLING_DUST, s), getX(), getY(), getZ(), 9, 0.6, 0.1, 0.6, 0);
         if (!s.isAir()) { level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, s), getX(), getY(), getZ(), 9, 0.6, 0.1, 0.6, 0); shaken = s; }
         // from far up the first bits come down ahead of it, where it will land
@@ -234,8 +251,8 @@ public class DropBear extends Monster {
     @Override public boolean doHurtTarget(ServerLevel level, Entity e) { level.broadcastEntityEvent(this, (byte) 4); return super.doHurtTarget(level, e); }
 
     /** Client: when the last swipe began. */
-    public int swiped = -100;
-    @Override public void handleEntityEvent(byte id) { if (id == 4) swiped = tickCount; else super.handleEntityEvent(id); }
+    public int swiped = -100, twitched = -100;
+    @Override public void handleEntityEvent(byte id) { if (id == 4) swiped = tickCount; else if (id == Acting.TWITCH) twitched = tickCount; else super.handleEntityEvent(id); }
 
     /** On the ceiling and in the air it goes where it is pushed; only on its feet does it walk. */
     @Override

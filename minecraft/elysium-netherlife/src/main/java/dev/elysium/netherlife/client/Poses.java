@@ -27,6 +27,7 @@ final class Poses {
 
     /** a: upside down, b: dazed, c: growling, d: a swipe, 1 to 0. */
     static void dropbear(Rig r, Rig.State s) {
+        if (s.e > 0) r.turn("root", s.e, 0, 9 * Mth.sin(s.ageInTicks * 1.9f), 7 * Mth.sin(s.ageInTicks * 2.3f));
         float at = s.walkAnimationPos, go = Math.min(1, s.walkAnimationSpeed), age = s.ageInTicks;
         float side = s.a > 0.5f ? -1 : 1;
         r.turn("root", s.a, 0, 0, 180).shift("root", s.a, 0, -21, 0);
@@ -289,5 +290,37 @@ final class Poses {
     static void spectre(Rig r, Rig.State s) {
         float age = s.ageInTicks, fast = s.ridden ? 0.3f : 0.2f;
         r.swing("spine", fast, 0.03f, false, 0, 0, age, 1).swing("tail", fast, 0.42f, true, 3, 0, age, 1).flap("wing_left", fast, 0.51f, true, 7, 0, age, 1).flap("wing_right", fast, 0.51f, false, 7, 0, age, 1).walk("root", fast, 0.09f, true, 7.3f, 0, age, 1);
+    }
+
+    /** a: a lump, b: points, c: knows of nothing. */
+    static void rootling(Rig r, Rig.State s) {
+        float age = s.ageInTicks, up = 1 - s.a;
+        legs(r, s, 1.1f, "left_leg", "right_leg");
+        r.turn("body", up, 2 * Mth.sin(age * 0.11f), 0, 3 * Mth.sin(age * 0.07f)).flap("body", STEP, 0.14f * up, false, 0, 0, s.walkAnimationPos, gait(s));
+        r.shift("body", s.a, 0, 9, 0).shift("body", s.b, 0, 2 + 2 * Mth.sin(age * 0.5f), 0).turn("body", s.b, 16, 0, 0).turn("body", s.c, 0, 24 * Mth.sin(age * 0.7f), 0);
+        for (String l : new String[]{"left_leg", "right_leg"}) { r.size(l, 1, Math.max(0.01f, up), 1); r.shift(l, s.a, 0, 12, 0); }
+        r.part("shut_eyes").visible = s.a > 0.4f || (age + s.bodyRot) % 90 < 4;
+        r.part("mouth").visible = s.a < 0.4f;
+    }
+
+    /** a: both fists up, b: asleep. */
+    static void guard(Rig r, Rig.State s) {
+        float age = s.ageInTicks, awake = 1 - s.b;
+        legs(r, s, 0.7f, "leftFoot", "rightFoot");
+        r.walk("leftArm", STEP, 0.5f, true, 0, 0, s.walkAnimationPos, gait(s)).walk("rightArm", STEP, 0.5f, false, 0, 0, s.walkAnimationPos, gait(s)).look("head", s, 0.6f * awake);
+        r.turn("chest", s.a, -14, 0, 0).turn("rightArm", s.a, -140, 0, 15).turn("leftArm", s.a, -140, 0, -15).turn("head", s.a, 20, 0, 0);
+        r.turn("chest", s.d, 40, 0, 0).turn("rightArm", s.d, -50, 0, 0).turn("leftArm", s.d, -50, 0, 0);
+        float breath = 2 * Mth.sin(age * 0.06f);
+        r.shift("everything", s.b, 0, 7, 0).turn("pelvis", s.b, 25, 0, 0).turn("chest", s.b, 35 + breath, 0, 0).turn("rightArm", s.b, -45, 20, -20).turn("leftArm", s.b, -45, -20, 20).turn("head", s.b, 25 - breath, 0, 0);
+        r.turn("everything", s.e, 0, 7 * Mth.sin(age * 1.9f), 5 * Mth.sin(age * 2.3f));
+        float open = s.b > 0 ? 24 * s.b : 0;
+        for (int i = 1; i < 5; i++) r.turn("petal" + i, open / 24, -24, 0, 0);
+    }
+
+    /** a: uncurled. */
+    static void feeler(Rig r, Rig.State s) {
+        float age = s.ageInTicks * 0.06f, curl = 40 - 31 * s.a;
+        r.size("everything", 0.24f, 0.2f, 0.24f);
+        for (int i = 1; i < 10; i++) r.turn("segment" + i, 1, (i < 2 ? 4 : curl * (0.5f + i * 0.08f)) + Mth.sin(age + i) * 4, 0, Mth.cos(age + i * 0.7f) * 5);
     }
 }

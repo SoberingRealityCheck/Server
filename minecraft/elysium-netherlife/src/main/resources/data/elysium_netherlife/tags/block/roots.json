@@ -1,0 +1,14 @@
+{
+  "values": [
+    "elysium_netherlife:reaching_root",
+    {
+      "id": "elysium_atlas:great_root",
+      "required": false
+    },
+    {
+      "id": "elysium_atlas:great_root_heartwood",
+      "required": false
+    },
+    "#elysium_netherlife:root_treasures"
+  ]
+}

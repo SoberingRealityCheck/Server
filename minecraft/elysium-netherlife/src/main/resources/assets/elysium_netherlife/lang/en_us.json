@@ -98,5 +98,9 @@
   "subtitles.elysium_netherlife.warphopper.idle": "Warphopper calls",
   "subtitles.elysium_netherlife.whisperer.call": "Whisperer whispers",
   "subtitles.elysium_netherlife.whisperer.hurt": "Whisperer hurts",
-  "subtitles.elysium_netherlife.whisperer.idle": "Whisperer calls"
+  "subtitles.elysium_netherlife.whisperer.idle": "Whisperer calls",
+  "entity.elysium_netherlife.rootling": "Rootling",
+  "entity.elysium_netherlife.guard": "Root Guard",
+  "entity.elysium_netherlife.feeler": "Feeler",
+  "block.elysium_netherlife.reaching_root": "Reaching Root"
 }

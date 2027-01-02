@@ -12,7 +12,7 @@ work="$here/.build"
 rm -rf "$work/classes"; mkdir -p "$work/classes"
 javac --release 25 -proc:none -Xlint:-classfile -d "$work/classes" -cp "$MC_CP" $(find "$here/src/main/java" -name '*.java')
 cp -r "$here"/src/main/resources/. "$work/classes/"
-python3 "$here/tools/art.py" "$work/classes"
+MC_CP="$MC_CP" python3 "$here/tools/art.py" "$work/classes"
 sed -i.bak "s/\${version}/$version/" "$work/classes/fabric.mod.json" && rm "$work/classes/fabric.mod.json.bak"
 cp "$here/LICENSE" "$work/classes/LICENSE_elysium_netherlife"
 rm -f "$out"

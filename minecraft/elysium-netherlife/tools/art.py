@@ -6,9 +6,10 @@ authors' own repositories, at fixed commits, while the jar is built.
   Alex's Mobs (Alexthe666)                  warped toad, dropbear, crimson mosquito, soul vulture, froststalker, bone serpent, rocky roller, spectre; the rhinoceros's voice
   Infernal Expansion (Infernal Studios)     glowsilk moth, voline, pyrno, blackstone dwarf, basalt giant, cerobeetle, warpbeetle, glowsquito, blindsight, embody, shroomloin
   Jaden's Nether Expansion (Jaden and team) vessel, banshee, carcass, stampede, warphopper
-  Dungeons Mobs (Infamous Misadventures)    whisperer and its vines, dyed here for the crimson and warped forests
+  Dungeons Mobs (Infamous Misadventures)    whisperer and its vines, dyed here for the crimson and warped forests; the root guard and the feeler, dyed as bark
+  The Bumblezone (TelepathicGrunt)          the rootling's shape alone; its skin is made here of the game's own spruce bark, like the great roots
 """
-import concurrent.futures, hashlib, json, pathlib, subprocess, sys
+import concurrent.futures, hashlib, json, os, pathlib, subprocess, sys, zipfile
 import dye
 import javageo
 
@@ -16,6 +17,7 @@ AM = "AlexModGuy/AlexsMobs/09755dade2cfbdf14839e026d3af446f9d3ff843/src/main/"
 IE = "infernalstudios/Infernal-Expansion/5d9ecd72b51de70efea7b6550752fc58c6322c6f/src/main/"
 JNE = "ThatJadenXgamer/Jadens-Nether-Expansion/94128a47c8b0f6200b2ad8f0e270bb641c794871/"
 DM = "Infamous-Misadventures/Dungeons-Mobs/f04b11e7b3672776599fd15ad98a61c53f63b182/src/main/resources/assets/dungeons_mobs/"
+BZ = "TelepathicGrunt/Bumblezone/f00fc7a87150576114b6b600b1f302230e40d4aa/common/src/main/java/com/telepathicgrunt/the_bumblezone/client/rendering/"
 AMM, IEM, JNM = AM + "java/com/github/alexthe666/alexsmobs/client/model/Model", IE + "java/org/infernalstudios/infernalexp/client/entity/model/", JNE + "frontend/netherexp_mobs/"
 AMA, IEA, JNA = AM + "resources/assets/alexsmobs/", IE + "resources/assets/infernalexp/", JNE + "src/main/resources/assets/netherexp/"
 AMT, IET, JNT, DMT = AMA + "textures/entity/", IEA + "textures/entity/", JNA + "textures/entity/", DM + "textures/entity/jungle/"
@@ -25,9 +27,10 @@ MODELS = {name: AMM + f + ".java" for name, f in {"toad": "WarpedToad", "dropbea
 MODELS |= {name: IEM + f + "Model.java" for name, f in {"moth": "GlowsilkMoth", "voline": "Voline", "pyrno": "Pyrno", "dwarf": "BlackstoneDwarf", "giant": "BasaltGiant", "cerobeetle": "Cerobeetle",
                                                         "warpbeetle": "Warpbeetle", "glowsquito": "Glowsquito", "blindsight": "Blindsight", "embody": "Embody", "shroomloin": "Shroomloin"}.items()}
 MODELS |= {"vessel": JNM + "VesselModel.java", "banshee": JNM + "BansheeModel.java", "carcass": JNM + "CarcassModel.java", "stampede": JNM + "stampede/StampedeModel.java",
-           "warphopper": JNM + "warphopper/warphopper.geo.json", "whisperer": DM + "geo/whisperer.geo.json", "vine": DM + "geo/quick_growing_vine.geo.json"}
+           "warphopper": JNM + "warphopper/warphopper.geo.json", "whisperer": DM + "geo/whisperer.geo.json", "vine": DM + "geo/quick_growing_vine.geo.json",
+           "guard": DM + "geo/leapleaf.geo.json", "feeler": DM + "geo/quick_growing_vine.geo.json", "rootling": BZ + "rootmin/RootminModel.java"}
 # parts of a model that are not the creature: armour it might wear, and so on
-SPARE = {"whisperer": ("armor", "bipedCape", "bipedPotionSlot")}
+SPARE = {"whisperer": ("armor", "bipedCape", "bipedPotionSlot"), "guard": ("shockRing",), "feeler": ("thorn", "leaf", "segment10"), "rootling": ("slightly_shut", "almost_shut")}
 SKINS = {"toad": AMT + "warped_toad", "toad_glow": AMT + "warped_toad_glow", "dropbear": AMT + "dropbear", "dropbear_glow": AMT + "dropbear_eyes",
          "mosquito": AMT + "crimson_mosquito", "mosquito_blood": AMT + "crimson_mosquito_blood", "moth": IET + "glowsilk_moth", "moth_glow": IET + "glowsilk_moth_glow",
          "vulture": AMT + "soul_vulture/soul_vulture", "vulture_glow": AMT + "soul_vulture/soul_vulture_glow", "froststalker": AMT + "froststalker",
@@ -42,7 +45,8 @@ SKINS = {"toad": AMT + "warped_toad", "toad_glow": AMT + "warped_toad_glow", "dr
 SKINS |= {f"shroomloin_{k}{g}": IET + f"shroomloin/{k}{g}" for k in ("crimson", "warped", "red", "brown") for g in ("", "_glow")}
 # grown in our forests: the jungle's green becomes the crimson's or the warped's own color
 DYED = {f"{name}_{wood}": (DMT + src, wood) for name, src in (("whisperer", "whisperer"), ("vine", "quick_growing_vine")) for wood in ("crimson", "warped")}
-DYES = {"crimson": ((38, 8, 18), (120, 24, 34), (206, 62, 48)), "warped": ((10, 34, 40), (16, 104, 98), (62, 196, 168))}
+DYED |= {"guard": (DMT + "leapleaf", "bark"), "feeler": (DMT + "quick_growing_vine", "bark")}
+DYES = {"bark": ((24, 15, 8), (66, 46, 25), (112, 82, 48)), "crimson": ((38, 8, 18), (120, 24, 34), (206, 62, 48)), "warped": ((10, 34, 40), (16, 104, 98), (62, 196, 168))}
 
 
 def numbered(where, n, first=0): return [f"{where}{i}" for i in range(first, first + n)]
@@ -96,7 +100,26 @@ with concurrent.futures.ThreadPoolExecutor(12) as pool:
     list(pool.map(get, [*MODELS.values(), *(s + ".png" for s in SKINS.values()), *{s + ".png" for s, _ in DYED.values()}, *(f + ".ogg" for v in VOICES.values() for f in v)]))
 for name, src in MODELS.items(): put(out / f"geo/{name}.json", json.dumps(model(name, src)).encode())
 for name, src in SKINS.items(): put(out / f"textures/entity/{name}.png", get(src + ".png"))
-for name, (src, wood) in DYED.items(): put(out / f"textures/entity/{name}.png", dye.dye(get(src + ".png"), DYES[wood]))
+for name, (src, wood) in DYED.items(): put(out / f"textures/entity/{name}.png", dye.dye(get(src + ".png"), DYES[wood], {"guard": dye.amber, "feeler": dye.wood}.get(name)))
+put(out / "textures/entity/guard_glow.png", dye.dye(get(DMT + "leapleaf_glow.png"), DYES["bark"], dye.faint, every=True))
+
+
+def vanilla(path):
+    """A picture of the game's own, from the client's jar on the classpath the mod is compiled against."""
+    for jar in os.environ["MC_CP"].split(":"):
+        if jar.endswith(".jar") and os.path.exists(jar):
+            with zipfile.ZipFile(jar) as z:
+                try: return z.read("assets/minecraft/textures/" + path + ".png")
+                except KeyError: pass
+    sys.exit(f"no {path}.png on MC_CP: it needs the client's jar")
+
+
+skin, eyes = dye.bark_skin(vanilla("block/spruce_log"))
+put(out / "textures/entity/rootling.png", skin)
+put(out / "textures/entity/rootling_glow.png", eyes)
+put(out / "textures/block/root_hair.png", dye.dye(vanilla("block/hanging_roots"), (), dye.wood, every=True))
+# where the roots light up: the cracks of a block being broken, in amber
+for i in range(4): put(out / f"textures/particle/root_glow_{i}.png", dye.veins(vanilla(f"block/destroy_stage_{i + 5}")))
 sounds = {}
 for event, files in VOICES.items():
     for i, src in enumerate(files): put(out / f"sounds/{event.replace('.', '/')}{i}.ogg", get(src + ".ogg"))

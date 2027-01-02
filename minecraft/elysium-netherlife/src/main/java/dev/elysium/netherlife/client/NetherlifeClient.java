@@ -6,6 +6,16 @@ import dev.elysium.netherlife.Acting;
 import dev.elysium.netherlife.Netherlife;
 import dev.elysium.netherlife.Serpent;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
+import net.minecraft.client.Camera;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.particle.SingleQuadParticle;
+import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.util.Mth;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -61,6 +71,7 @@ public final class NetherlifeClient implements ClientModInitializer {
         s.b = act.poses[1].at(t);
         s.c = act.poses[2].at(t);
         s.d = Math.clamp(1 - (e.tickCount + t - act.swiped) / 10, 0, 1);
+        s.e = Math.clamp(1 - (e.tickCount + t - act.twitched) / 16, 0, 1);
         s.kind = ((Acting) e).mark();
         s.ground = e.onGround();
         s.ridden = e.isVehicle();
@@ -71,6 +82,30 @@ public final class NetherlifeClient implements ClientModInitializer {
         EntityRendererRegistry.register((EntityType<Mob>) Netherlife.KINDS.get(name), c -> new Look<>(c, name, pose, shadow, NetherlifeClient::read, skins, glows, s -> true));
     }
     private static void look(String name, Rig.Pose pose, float shadow, boolean glows) { look(name, pose, shadow, new String[]{name}, glows ? new String[]{name + "_glow"} : new String[0]); }
+
+    /** Bark that lights up and fades, flat on the face it lies on. */
+    private static final class Glow extends SingleQuadParticle {
+        private final Quaternionf out, in;
+        Glow(ClientLevel level, double x, double y, double z, Vector3f way, TextureAtlasSprite sprite, float luck) {
+            super(level, x, y, z, sprite);
+            out = new Quaternionf().rotationTo(new Vector3f(0, 0, 1), way).rotateZ((int) (luck * 4) * Mth.HALF_PI);
+            in = new Quaternionf(out).rotateY(Mth.PI);
+            quadSize = 0.5f;
+            lifetime = 26 + (int) (luck * 20);
+            hasPhysics = false;
+            alpha = 0;
+            xd = yd = zd = 0;
+        }
+        @Override public void tick() { if (age++ >= lifetime) remove(); }
+        @Override public void extract(QuadParticleRenderState to, Camera camera, float t) {
+            float at = (age + t) / lifetime;
+            alpha = Math.clamp(Math.min(at * 6, (1 - at) * 1.5f), 0, 1);
+            extractRotatedQuad(to, camera, out, t);
+            extractRotatedQuad(to, camera, in, t);
+        }
+        @Override public int getLightCoords(float t) { return LightCoordsUtil.FULL_BRIGHT; }
+        @Override protected Layer getLayer() { return Layer.TRANSLUCENT; }
+    }
 
     /** The head is the creature; its back is drawn joint by joint along the way the head has come. */
     private static final class Snake extends Look<Serpent> {
@@ -135,12 +170,17 @@ public final class NetherlifeClient implements ClientModInitializer {
             s.b = e.dazed.at(t);
             s.c = e.growl.at(t);
             s.d = Math.clamp(1 - (e.tickCount + t - e.swiped) / 10, 0, 1);
+            s.e = Math.clamp(1 - (e.tickCount + t - e.twitched) / 16, 0, 1);
         }, "dropbear_glow", s -> s.b < 0.5f));
         EntityRendererRegistry.register(Netherlife.MOSQUITO, c -> new Look<>(c, "mosquito", Poses::mosquito, 0.3f, (e, s, t) -> {
             s.a = e.perched.at(t);
             s.b += (e.blood() / 4f - s.b) * 0.15f;
         }, "mosquito_blood", s -> s.b > 0.05f));
 
+        ParticleProviderRegistry.getInstance().register(Netherlife.GLOW, sprites -> (o, level, x, y, z, dx, dy, dz, r) -> new Glow(level, x, y, z, new Vector3f((float) dx, (float) dy, (float) dz), sprites.get(r), r.nextFloat()));
+        look("rootling", Poses::rootling, 0.4f, true);
+        look("guard", Poses::guard, 1, true);
+        look("feeler", Poses::feeler, 0.2f, false);
         look("vulture", Poses::vulture, 0.5f, true);
         look("vessel", Poses::vessel, 0.5f, true);
         look("voline", Poses::voline, 0.25f, new String[]{"voline", "voline_tired"}, "voline_glow", "voline_tired_glow");

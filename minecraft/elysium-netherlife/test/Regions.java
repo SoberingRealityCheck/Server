@@ -25,7 +25,7 @@ import java.util.function.*;
 
 /** The other regions' creatures, each in its own pen, mostly with a stand-in player: what each does, and what it gives. */
 public class Regions implements ModInitializer {
-    private static final class Dummy extends FakePlayer {
+    protected static final class Dummy extends FakePlayer {
         float least = 20, keep = 20;
         Dummy(ServerLevel level, String name) { super(level, new GameProfile(UUID.nameUUIDFromBytes(name.getBytes()), name)); }
         /** A stand-in refuses to ride; a player doesn't. */
@@ -39,18 +39,18 @@ public class Regions implements ModInitializer {
         @Override public boolean isInvulnerableTo(ServerLevel level, DamageSource source) { return false; }
     }
     /** One pen: what to set up, what to do each tick after, and what should have happened by the end. */
-    private record Pen(String name, Consumer<Pen> setUp, IntConsumer each, Supplier<Object> seen, BooleanSupplier good, int z) {}
+    protected record Pen(String name, Consumer<Pen> setUp, IntConsumer each, Supplier<Object> seen, BooleanSupplier good, int z) {}
 
     private static final int END = 1300;
-    private ServerLevel level;
-    private int t;
-    private final List<Pen> pens = new ArrayList<>();
-    private final List<Dummy> players = new ArrayList<>();
-    private final Map<Mob, StringBuilder> acts = new LinkedHashMap<>();
-    private final Map<String, Object> saw = new HashMap<>();
+    protected ServerLevel level;
+    protected int t;
+    protected final List<Pen> pens = new ArrayList<>();
+    protected final List<Dummy> players = new ArrayList<>();
+    protected final Map<Mob, StringBuilder> acts = new LinkedHashMap<>();
+    protected final Map<String, Object> saw = new HashMap<>();
 
     @SuppressWarnings("unchecked")
-    private <T extends Mob> T put(String name, double x, double y, int z) {
+    protected <T extends Mob> T put(String name, double x, double y, int z) {
         T m = (T) Netherlife.KINDS.get(name).create(level, EntitySpawnReason.COMMAND);
         m.snapTo(x, y, z + 0.5, 0, 0);
         m.setPersistenceRequired();
@@ -58,7 +58,7 @@ public class Regions implements ModInitializer {
         acts.put(m, new StringBuilder());
         return m;
     }
-    private Dummy player(double x, int z) {
+    protected Dummy player(double x, int z) {
         Dummy p = new Dummy(level, "p" + z + "_" + players.size());
         p.setGameMode(GameType.SURVIVAL);
         p.snapTo(x, 100, z + 0.5, 0, 0);
@@ -66,15 +66,15 @@ public class Regions implements ModInitializer {
         players.add(p);
         return p;
     }
-    private int count(int z, Item item) { return level.getEntitiesOfClass(ItemEntity.class, new AABB(-22, 60, z - 22, 22, 130, z + 22), e -> e.getItem().is(item)).stream().mapToInt(e -> e.getItem().getCount()).sum(); }
-    private void give(Mob m, Dummy p, Item item) { p.setItemInHand(InteractionHand.MAIN_HAND, item == null ? ItemStack.EMPTY : new ItemStack(item, 16)); m.interact(p, InteractionHand.MAIN_HAND, m.position()); }
-    private String did(Mob m) { return acts.get(m).toString(); }
-    private void fill(int x0, int y0, int z0, int x1, int y1, int z1, BlockState s) { for (BlockPos p : BlockPos.betweenClosed(x0, y0, z0, x1, y1, z1)) level.setBlock(p, s, 2); }
+    protected int count(int z, Item item) { return level.getEntitiesOfClass(ItemEntity.class, new AABB(-22, 60, z - 22, 22, 130, z + 22), e -> e.getItem().is(item)).stream().mapToInt(e -> e.getItem().getCount()).sum(); }
+    protected void give(Mob m, Dummy p, Item item) { p.setItemInHand(InteractionHand.MAIN_HAND, item == null ? ItemStack.EMPTY : new ItemStack(item, 16)); m.interact(p, InteractionHand.MAIN_HAND, m.position()); }
+    protected String did(Mob m) { return acts.get(m).toString(); }
+    protected void fill(int x0, int y0, int z0, int x1, int y1, int z1, BlockState s) { for (BlockPos p : BlockPos.betweenClosed(x0, y0, z0, x1, y1, z1)) level.setBlock(p, s, 2); }
 
-    private void pen(String name, Consumer<Pen> setUp, IntConsumer each, Supplier<Object> seen, BooleanSupplier good) { pens.add(new Pen(name, setUp, each, seen, good, pens.size() * 64)); }
+    protected void pen(String name, Consumer<Pen> setUp, IntConsumer each, Supplier<Object> seen, BooleanSupplier good) { pens.add(new Pen(name, setUp, each, seen, good, pens.size() * 64)); }
 
 
-    private void pens() {
+    protected void pens() {
         {
             Foe[] m = new Foe[1]; Dummy[] d = new Dummy[1];
             pen("vulture leaves the healthy be, dives at the wounded, and drinks", q -> { m[0] = put("vulture", 6, 108, q.z); d[0] = player(0.5, q.z); },
@@ -207,12 +207,13 @@ public class Regions implements ModInitializer {
                     () -> "towed " + saw.get("tow") + ", went " + saw.get("flew") + ", leads " + saw.get("left") + " then " + saw.get("back"), () -> Boolean.TRUE.equals(saw.get("tow")) && (double) saw.get("flew") > 3 && (int) saw.get("left") == 15 && (int) saw.get("back") == 16);
         }
     }
-    private static int q(int pen) { return pen * 64; }
+    protected int end() { return END; }
+    protected static int q(int pen) { return pen * 64; }
 
     @Override
     public void onInitialize() {
         pens();
-        int end = Integer.getInteger("regions.end", END);
+        int end = Integer.getInteger("regions.end", end());
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             level = server.overworld();
             t++;
@@ -225,7 +226,7 @@ public class Regions implements ModInitializer {
             if (t == 60) for (Pen p : pens) { if (!p.name.startsWith("serpent")) fill(-16, 99, p.z - 16, 16, 99, p.z + 16, Blocks.STONE.defaultBlockState()); p.setUp.accept(p); }
             if (t <= 60) return;
             for (Dummy p : players) { p.invulnerableTime = 0; p.least = Math.min(p.least, p.getHealth()); p.setHealth(p.keep); }
-            acts.forEach((m, s) -> { String d = "" + ((Acting) m).doing(); if (!s.toString().endsWith(d)) s.append(d); });
+            acts.forEach((m, s) -> { if (!(m instanceof Acting a)) return; String d = "" + a.doing(); if (!s.toString().endsWith(d)) s.append(d); });
             for (Pen p : pens) p.each.accept(t - 60);
             if (t < end + 60) return;
             boolean all = true;

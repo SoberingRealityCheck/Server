@@ -129,7 +129,16 @@ public class Mosquito extends Monster {
 
     @Override
     public void die(DamageSource source) {
-        if (blood() > 0 && source.getEntity() instanceof LivingEntity who) who.heal(blood() * 1.5f);
+        if (blood() > 0 && source.getEntity() instanceof LivingEntity who) {
+            who.heal(blood() * 1.5f);
+            // what it spills, a root below drinks: a short way, the way its killer looks
+            if (level() instanceof ServerLevel level) for (int down = 0; down < 5; down++) {
+                var p = blockPosition().below(down);
+                if (level.getBlockState(p).isAir()) continue;
+                if (Pulse.carries(level.getBlockState(p))) Reach.drink(level, p, Reach.way(who.getYHeadRot()), 2 + blood() + random.nextInt(4), who);
+                break;
+            }
+        }
         super.die(source);
     }
 

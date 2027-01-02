@@ -23,6 +23,8 @@ final class Rig extends EntityModel<Rig.State> {
     /** a, b, c: how far into its poses a creature is; what each means is the pose's own business. */
     static final class State extends LivingEntityRenderState {
         float a, b, c, d;
+        /** How much it stirs, asleep: 1 to 0. */
+        float e;
         /** Which of its skins it wears. */
         int kind;
         boolean ground, ridden;

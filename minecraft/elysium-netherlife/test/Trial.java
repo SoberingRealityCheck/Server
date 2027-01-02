@@ -98,7 +98,7 @@ public class Trial implements ModInitializer {
                 misser = bear(level, 5.5, 4); dodger = player(level, "dodger", 0.5, 4);
                 shot = bear(level, 0.5, 5);
                 biter = put(level, Netherlife.MOSQUITO, 8.5, 104, 6); bitten = player(level, "bitten", 0.5, 6);
-                friend = put(level, Netherlife.TOAD, 1.5, 100, 7); keeper = player(level, "keeper", 0.5, 7); brushed = put(level, Netherlife.MOTH, 1.5, 102, 7);
+                friend = put(level, Netherlife.TOAD, 1.5, 100, 7); keeper = player(level, "keeper", 0.5, 7);
                 high = bear(level, 3.5, 9, 200); far = player(level, "far", 0.5, 9);
                 climber = put(level, Netherlife.DROPBEAR, 0.5, 100, 8); acts.put(climber, new StringBuilder());
                 check("hangs when made under a ceiling", dropper.doing() == DropBear.HANG, dropper.doing());
@@ -118,6 +118,7 @@ public class Trial implements ModInitializer {
                 int n = 0;
                 while (!friend.isTame() && n++ < 60) friend.mobInteract(keeper, InteractionHand.MAIN_HAND);
                 check("toad befriended after helpings", friend.isTame(), n);
+                brushed = put(level, Netherlife.MOTH, 1.5, 102, 7);        // only now: a wild toad would have had it
                 keeper.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BRUSH));
                 for (int i = 0; i < 3; i++) brushed.interact(keeper, InteractionHand.MAIN_HAND, brushed.position());
             }

@@ -4,7 +4,7 @@ package dev.elysium.netherlife;
 public final class Act {
     /** Client: how far into each of its three poses it is, and when it last struck. */
     public final Ease[] poses = {new Ease(6), new Ease(6), new Ease(6)};
-    public int swiped = -100;
+    public int swiped = -100, twitched = -100;
     /** Ticks since it began what it is doing, and until it may start something again. */
     public int age, rest = 40;
     /** A blow: from how near, over how wide an angle, how hard, how far it throws; the ticks of warning, and the pause after. */
