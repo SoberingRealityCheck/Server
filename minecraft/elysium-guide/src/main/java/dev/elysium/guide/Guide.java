@@ -78,6 +78,8 @@ public final class Guide {
     private static final Map<String, Species> GENERAL = new HashMap<>();
     /** By entity id, a line that points at an item the creature takes an interest in, and says no more than that. */
     static final Map<String, String> SECRETS = new HashMap<>();
+    /** By entity id, the items that line is about. */
+    public static final Map<String, List<String>> GIFTS = new HashMap<>();
     /** The creatures' entries as they were read, for {@link Study}. */
     static JsonObject creatures = new JsonObject();
     private static final Set<String> UNSEEN = new HashSet<>();
@@ -172,9 +174,11 @@ public final class Guide {
                 SKIN_PAGES.put(e.getKey(), new Species(e.getKey(), str(s, "name"), str(s, "latin"), str(skinText, e.getKey()), str(s, "entity"), Set.of(), Set.of(), Set.of(), 0));
             }
             Locals.load();
+            Articles.load();
             for (Map.Entry<String, JsonElement> e : creatures.entrySet()) {
                 JsonObject s = e.getValue().getAsJsonObject();
                 GENERAL.put(e.getKey(), new Species(e.getKey(), str(s, "name"), str(s, "latin"), str(s, "text"), e.getKey(), Set.of(), Set.of(), Set.of(), 0));
+                if (s.has("item")) GIFTS.put(e.getKey(), s.getAsJsonArray("item").asList().stream().map(JsonElement::getAsString).toList());
                 if (s.has("hint")) SECRETS.put(e.getKey(), str(s, "hint"));
             }
             for (Map.Entry<String, JsonElement> e : book.getAsJsonObject("plants").entrySet()) {
