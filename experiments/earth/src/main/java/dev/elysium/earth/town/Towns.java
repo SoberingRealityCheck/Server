@@ -865,7 +865,7 @@ public final class Towns implements Built {
                 int ground = land.surfaceY(x0 + lx, z0 + lz), dry = subways.dry(x0 + lx, z0 + lz);
                 // The turf of a drowned street is long dead; left green it would die block by block for minutes, each redrawn.
                 int at = ground - y0;
-                if (at >= 0 && at < 16 && ground < water && dry < ground && column[at] != null && column[at].is(Blocks.GRASS_BLOCK)) column[at] = Blocks.DIRT.defaultBlockState();
+                if (at >= 0 && at < 16 && ground < water && dry < ground && column[at] != null && column[at].is(Blocks.GRASS_BLOCK) && !land.older("drowned turf", x0 + lx, z0 + lz, 0)) column[at] = Blocks.DIRT.defaultBlockState();
                 soak(column, y0, water, Math.max(ground, dry));
             }
             for (int ly = 0; ly < 16; ly++) if (column[ly] != null) section.setBlockState(lx, ly, lz, column[ly], false);
