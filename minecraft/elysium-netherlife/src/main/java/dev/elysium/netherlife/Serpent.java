@@ -40,9 +40,13 @@ public final class Serpent extends Foe {
     }
 
     private static boolean lava(ServerLevel level, BlockPos p) { return level.getFluidState(p).is(net.minecraft.tags.FluidTags.LAVA); }
+    /** A strider, or whoever rides one. */
+    static boolean carried(Entity e) {
+        for (Entity v = e; v != null; v = v.getVehicle()) if (v instanceof Strider) return true;
+        return false;
+    }
     private static boolean strider(ServerLevel level, LivingEntity e) {
-        for (Entity v = e.getVehicle(); v != null; v = v.getVehicle()) if (v instanceof Strider) return true;
-        return !level.getEntitiesOfClass(Strider.class, e.getBoundingBox().inflate(14)).isEmpty();
+        return carried(e) || !level.getEntitiesOfClass(Strider.class, e.getBoundingBox().inflate(14)).isEmpty();
     }
 
     /** The lava's top in this column near y, or null. */
@@ -89,7 +93,7 @@ public final class Serpent extends Foe {
                 Vec3 at = from.lerp(to, t).add(0, lift * 4 * t * (1 - t), 0);
                 setDeltaMovement(at.subtract(position()));
                 face(position().add(getDeltaMovement().scale(5)), 90);
-                for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(0.5), this::foe)) hit(level, e, 8, 0.5, 0.25);
+                for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(0.5), e -> foe(e) && !strider(level, e))) hit(level, e, 8, 0.5, 0.25);
                 if (act().age == 4 || act().age == FLIGHT - 3) { level.sendParticles(ParticleTypes.LAVA, getX(), getY() + 1, getZ(), 30, 1, 0.3, 1, 0); playSound(SoundEvents.STRIDER_STEP_LAVA, 3, 0.6f); }
                 if (t >= 1) { act().rest = 130 + random.nextInt(80); go(0); }
             }

@@ -128,7 +128,7 @@ public class DropBear extends Monster implements Pulse.Feels {
         LivingEntity best = null;
         double near = 1e9;
         for (Player p : level.players()) {
-            if (p.isCreative() || p.isSpectator() || !p.isAlive() || p.getY() > getY() - 2 || getY() - p.getY() > Cast.HIGH) continue;
+            if (p.isCreative() || p.isSpectator() || !p.isAlive() || Serpent.carried(p) || p.getY() > getY() - 2 || getY() - p.getY() > Cast.HIGH) continue;
             double d = p.position().subtract(position()).horizontalDistance();
             if (d < 26 && d < near) { near = d; best = p; }
         }
@@ -228,7 +228,7 @@ public class DropBear extends Monster implements Pulse.Feels {
             playSound(SoundEvents.MACE_SMASH_GROUND, 1, 0.8f);
             BlockState s = level.getBlockState(blockPosition().below());
             if (!s.isAir()) level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, s), getX(), getY() + 0.1, getZ(), 50, 1.1, 0.1, 1.1, 0.1);
-            if (!shotDown) for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(CRASH, 1, CRASH), e -> e != this && !(e instanceof DropBear))) {
+            if (!shotDown) for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(CRASH, 1, CRASH), e -> e != this && !(e instanceof DropBear) && !Serpent.carried(e))) {
                 if (!e.hurtServer(level, damageSources().mobAttack(this), 7)) continue;
                 Vec3 away = e.position().subtract(position()).multiply(1, 0, 1).normalize();
                 e.push(away.x * 0.6, 0.35, away.z * 0.6);
@@ -238,7 +238,7 @@ public class DropBear extends Monster implements Pulse.Feels {
         if (shotDown && fell > 3) super.hurtServer(level, damageSources().fall(), (float) Math.min(14, fell));
         go(DAZED);
         Player p = level.getNearestPlayer(this, 16);
-        if (p != null && !p.isCreative()) setTarget(p);
+        if (p != null && !p.isCreative() && !Serpent.carried(p)) setTarget(p);
     }
 
     @Override
