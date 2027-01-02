@@ -47,7 +47,7 @@ final class Vegetation {
     private static final BlockState CACTUS = state(Blocks.CACTUS), SUGAR_CANE = state(Blocks.SUGAR_CANE), ICE = state(Blocks.ICE),
             RED_SAND = state(Blocks.RED_SAND), PODZOL = state(Blocks.PODZOL), MYCELIUM = state(Blocks.MYCELIUM),
             COARSE_DIRT = state(Blocks.COARSE_DIRT), MOSS = state(Blocks.MOSS_BLOCK), SEAGRASS = state(Blocks.SEAGRASS),
-            KELP = state(Blocks.KELP), KELP_PLANT = state(Blocks.KELP_PLANT);
+            KELP = state(Blocks.KELP).setValue(net.minecraft.world.level.block.KelpBlock.AGE, 25), KELP_PLANT = state(Blocks.KELP_PLANT);
     private static final BlockState[] DEFAULT_FLOWERS = flowers(Blocks.POPPY, Blocks.DANDELION, Blocks.CORNFLOWER, Blocks.AZURE_BLUET),
             PLAINS_FLOWERS = flowers(Blocks.DANDELION, Blocks.POPPY, Blocks.AZURE_BLUET, Blocks.OXEYE_DAISY, Blocks.CORNFLOWER,
                     Blocks.RED_TULIP, Blocks.ORANGE_TULIP, Blocks.WHITE_TULIP, Blocks.PINK_TULIP),
@@ -248,7 +248,7 @@ final class Vegetation {
             for (int k = 0; k < blocks; k++) replaceWater(section, lx, y + k, lz, CORAL_BLOCKS[color]);
             if (roll < 700) replaceWater(section, lx, y + blocks, lz, (r >>> 16 & 1) == 0 ? CORALS[color] : CORAL_FANS[color]);
         } else if (sea && !warm && depth >= 5 && depth <= 40 && roll < 60) {
-            // Kelp up to just under the surface.
+            // Kelp up to just under the surface, grown out, as a whole bed still growing is drawn again all the time.
             int length = Math.min(depth - 1, 2 + (int) Math.floorMod(r >>> 20, depth - 2));
             for (int k = 0; k < length; k++) replaceWater(section, lx, y + k, lz, k == length - 1 ? KELP : KELP_PLANT);
         } else if (depth > 60) {
