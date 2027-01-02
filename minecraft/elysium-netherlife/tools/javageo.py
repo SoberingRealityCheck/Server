@@ -10,6 +10,7 @@ PI = 3.14159265
 
 def num(s):
     s = re.sub(r"\(float\)|Math\.toRadians|Maths\.rad", "", s.strip())
+    if s == "f": return 0.0          # a grow factor handed to the constructor, 0 for the creature itself
     s = re.sub(r"(?<=[\d.])[FfDd]\b", "", s).replace("Math.PI", str(PI)).replace("Mth.PI", str(PI))
     if not re.fullmatch(r"[-+*/(). \dEe]+", s): raise ValueError(s)
     return float(eval(s, {"__builtins__": {}}))

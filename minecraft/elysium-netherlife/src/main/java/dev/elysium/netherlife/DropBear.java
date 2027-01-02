@@ -134,6 +134,7 @@ public class DropBear extends Monster {
             case HANG -> hang(level);
             case GROWL -> {
                 setDeltaMovement(0, 0.1, 0);
+                setYHeadRot(yBodyRot);
                 if (age % 3 == 1) crumbs(level);
                 if (age >= WARNING) { dropped = getY(); shotDown = false; go(DROP); }
             }
@@ -174,7 +175,7 @@ public class DropBear extends Monster {
         Vec3 to = null;
         if (prey != null) {
             to = prey.position().subtract(position()).multiply(1, 0, 1);
-            getLookControl().setLookAt(prey, 30, 60);
+            if (to.length() > 3) getLookControl().setLookAt(prey, 30, 60); else setYHeadRot(yBodyRot);     // straight overhead its head would spin
             if (to.length() < 1.6 && rest == 0 && clear(level, prey.getEyePosition())) {
                 go(GROWL);
                 playSound(Netherlife.SOUNDS.get("dropbear.idle"), 7, 0.7f);      // heard from the floor, however high it is

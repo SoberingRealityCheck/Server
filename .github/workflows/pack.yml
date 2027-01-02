@@ -64,8 +64,8 @@ jobs:
       # header, so uv provisions them. Plain `python3` would lack PyYAML.
       - name: Build pack
         working-directory: minecraft
-        # elysium_north.jar is not in git, because its art may not be passed
-        # on. A pull request is checked without it, with a warning. Every
+        # elysium_north.jar and elysium_netherlife.jar are not in git, because
+        # their art may not be passed on. A pull request is checked without it, with a warning. Every
         # other run still stops, so a release can never lack it silently.
         env:
           ELYSIUM_CHECK_ONLY: ${{ github.event_name == 'pull_request' && '1' || '' }}

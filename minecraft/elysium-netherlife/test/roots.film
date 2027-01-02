@@ -3,37 +3,45 @@ wait 40
 do difficulty normal
 do gamemode creative @a
 hud off
-do execute in the_nether run tp @a -8320 50 -5092 120 15
+fov 50
+do execute in the_nether run tp @a -8350 50 -4870 120 15
 fly
 wait 60
 fly
-do kill @e[type=zombified_piglin]
-wait 260
-put a elysium_netherlife:dropbear -8320 45 -5092 0
-put b elysium_netherlife:toad -8322 45 -5090 0 set
-put c elysium_netherlife:toad -8319 45 -5089 60 set
-wait 160
+wait 500
 census end
-tell
-shot wide
-watch elysium_netherlife:toad 2 1.6 3
-wait 25
-shot toad
-watch elysium_netherlife:dropbear 3.5 -2.5 3.5
-wait 25
+watch elysium_netherlife:dropbear 2.5 -2.5 3
+wait 30
 shot bear
-watch elysium_netherlife:dropbear -4 -1 4
-wait 25
+watch elysium_netherlife:dropbear -3 -1.5 -2.5
+wait 15
 shot bear2
-watch elysium_netherlife:moth 2.5 0.5 3
-wait 20
-shot moth
-watch elysium_netherlife:mosquito 1.5 0.5 2.5
-wait 20
-shot mosquito
 watch none
-do give @a lantern
-do item replace entity @a weapon.mainhand with shroomlight
 do execute as @a at @s run tp @s -8320 48 -5092 -30 5
-wait 200
+fly
+wait 60
+fly
+do kill @e[type=zombified_piglin,distance=..40]
+do item replace entity @a weapon.mainhand with shroomlight
+put b elysium_netherlife:toad -8319 45 -5089 60 set
+put c elysium_netherlife:toad -8320 45 -5086 -140 set
+put d elysium_netherlife:moth -8319 47 -5090 0
+put e elysium_netherlife:moth -8317 48 -5089 0
+put f elysium_netherlife:moth -8321 48 -5088 0
+wait 40
+watch elysium_netherlife:toad 1.6 0.6 2.4
+wait 15
+shot toad
+put g elysium_netherlife:mosquito -8319 47 -5086 0
+reel tongue 14 2
+wait 100
+watch none
+do execute as @a at @s run tp @s ~ ~0.5 ~ facing entity @e[type=elysium_netherlife:moth,limit=1,sort=nearest]
+wait 8
 shot lamp
+watch elysium_netherlife:moth 1.4 0.4 1.8
+wait 12
+shot moth
+watch elysium_netherlife:mosquito 1.2 0.2 1.6
+wait 12
+shot mosquito
