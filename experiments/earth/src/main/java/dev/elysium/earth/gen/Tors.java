@@ -48,7 +48,7 @@ final class Tors {
     private static final int CELL = 128;
     private static final Stone[] NONE = {};
 
-    private final Map<Integer, Kind> kinds = new HashMap<>();
+    private final it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap<Kind> kinds = new it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap<>();
     private final Noise noise;
     private final Place place;
     private final ConcurrentHashMap<Long, Stone[]> cells = new ConcurrentHashMap<>();

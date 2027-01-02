@@ -131,13 +131,12 @@ final class SoilProvinces {
 
     /** The province of a place, or null. */
     Province at(int ecoregion, double lon, double lat, double x, double z, Noise noise) {
-        List<Anchor> all = anchors.computeIfAbsent(ecoregion, SoilProvinces::load);
-        if (all.isEmpty()) return null;
         Recent r = recent.get();
         long hash = ((long) x * 0x9E3779B97F4A7C15L ^ (long) z) * 0xC2B2AE3D27D4EB4FL;
         int slot = (int) (hash >>> 52);
         if (r.x[slot] == x && r.z[slot] == z && r.ecoregion[slot] == ecoregion) return r.found[slot];
-        Province found = find(all, lon, lat, x, z, noise);
+        List<Anchor> all = anchors.computeIfAbsent(ecoregion, SoilProvinces::load);
+        Province found = all.isEmpty() ? null : find(all, lon, lat, x, z, noise);
         r.x[slot] = x; r.z[slot] = z; r.ecoregion[slot] = ecoregion; r.found[slot] = found;
         return found;
     }

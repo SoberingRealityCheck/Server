@@ -14,6 +14,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicReferenceArray;
 import java.util.zip.GZIPInputStream;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -61,7 +62,10 @@ final class Regions {
 
     private final Map<Integer, Region> regions = new HashMap<>();
     private final Map<Integer, List<Belt>> belts = new HashMap<>();
-    private final Map<Integer, short[]> rasters = new ConcurrentHashMap<>();
+    /** The same by id, for they are asked for with every column. */
+    private final Region[] region;
+    @SuppressWarnings("unchecked") private final List<Belt>[] beltsOf = new List[1 << 16];
+    private final AtomicReferenceArray<short[]> rasters = new AtomicReferenceArray<>(36 * 18);
     private static final short[] SEA = new short[0];
     /** The biome of lakes and rivers by the "water" of a region's ground rules; "" is the usual green. */
     private final Map<String, Pick> waters = new HashMap<>();
@@ -95,26 +99,26 @@ final class Regions {
             waters.put(kind, Pick.of(biomes.getOrThrow(ResourceKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath("elysium_earthgen", kind + "_river")))));
         for (Region region : regions.values())
             if (!waters.containsKey(region.rules.water())) throw new IllegalStateException("ground rules: no water \"" + region.rules.water() + "\", only " + waters.keySet());
+        region = new Region[1 << 16];
+        for (int id = 0; id < region.length; id++) region[id] = regions.getOrDefault(id, regions.get(OTHERWISE));
+        belts.forEach((id, list) -> beltsOf[id] = list);
         ice = Pick.of(biomes.getOrThrow(Biomes.SNOWY_PLAINS));
         LOGGER.info("Earth: {} ecoregions, {} table cells name a biome that is not loaded", regions.size(), missing[0]);
     }
 
     /** The region of an id from {@link #id}. */
-    Region of(int id) {
-        Region region = regions.get(id);
-        return region != null ? region : regions.get(OTHERWISE);
-    }
+    Region of(int id) { return region[id >>> 16 == 0 ? id : OTHERWISE]; }
 
     /** The biome of a region's lakes and rivers. */
     Pick fresh(int id) {
         return waters.get(of(id).rules.water());
     }
 
-    boolean belted(int id) { return belts.containsKey(id); }
+    boolean belted(int id) { return beltsOf[id] != null; }
 
     /** The region that rules at a height: {@code id}, or the one data/belts.json puts at its foot. */
     int belt(int id, double lon, double lat, double height) {
-        List<Belt> all = belts.get(id);
+        List<Belt> all = beltsOf[id];
         if (all != null) for (Belt b : all) if (height < b.below && lat >= b.south && lat < b.north && lon >= b.west && lon < b.east) return b.use;
         return id;
     }
@@ -126,7 +130,11 @@ final class Regions {
         double u = (lon + 180) * PER_DEGREE, v = (90 - lat) * PER_DEGREE;
         int col = Math.floorMod((int) Math.floor(u), 360 * PER_DEGREE), row = Math.clamp((int) Math.floor(v), 0, 180 * PER_DEGREE - 1);
         int ix = col / CELLS, iy = row / CELLS;
-        short[] raster = rasters.computeIfAbsent(iy * 36 + ix, k -> raster(ix, iy));
+        short[] raster = rasters.get(iy * 36 + ix);
+        if (raster == null) synchronized (rasters) {
+            raster = rasters.get(iy * 36 + ix);
+            if (raster == null) rasters.set(iy * 36 + ix, raster = raster(ix, iy));
+        }
         return raster == SEA ? 0 : raster[row % CELLS * CELLS + col % CELLS] & 0xFFFF;
     }
 
