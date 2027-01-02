@@ -34,7 +34,7 @@ The screens have no writing but the distance still to go, heights and names that
 
 On the sky table `Lights` turns every icon of the atlas into light as it is first drawn: paper to light, ink to shade, and the accent of a marker in the color its owner gave it. A new icon needs nothing done for it.
 
-Woods cost more the wider the hull: a narrow mech walks between the trunks at about half its pace, one of 13 blocks or more hardly gets through. So a long route goes round where that is the quicker way. How thick they stand comes from the generator's own map of tree cover (`FarLand.Woods`), pixels of 64 blocks.
+Woods cost more the wider the hull: a narrow mech walks between the trunks at about half its pace, one of 13 blocks or more, or with six legs, hardly gets through. So a long route goes round where that is the quicker way. How thick they stand comes from the generator's own map of tree cover (`FarLand.Woods`), pixels of 64 blocks.
 
 Limits: it does not push trees over, so dense forest with no way round stops it, and so does one it meets on a leg shorter than 128 blocks. It plans on the surface only, so it doesn't use caves, bridges under roofs or tunnels.
 

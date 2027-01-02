@@ -35,7 +35,7 @@ final class Overland {
         }, Util.backgroundExecutor());
     }
 
-    /** @param wide the whole width of the hull */
+    /** @param wide the whole width of the hull, and some more for many legs */
     static List<double[]> search(Land land, double x0, double z0, double x1, double z1, double size, double wide) {
         double far = Math.hypot(x1 - x0, z1 - z0);
         int cell = 32;

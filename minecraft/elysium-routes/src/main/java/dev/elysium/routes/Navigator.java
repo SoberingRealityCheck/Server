@@ -247,7 +247,8 @@ public final class Navigator {
 
         // ---- the long way round
         if (mind.far == null) {
-            if (mind.farAsk == null) mind.farAsk = Overland.plan(level, at.x, at.z, stop.x() + 0.5, stop.z() + 0.5, mind.size, 2 * (mind.wide - 1.5));
+            // Six legs about a narrow hull catch on as many trunks as a wide hull does.
+            if (mind.farAsk == null) mind.farAsk = Overland.plan(level, at.x, at.z, stop.x() + 0.5, stop.z() + 0.5, mind.size, 2 * (mind.wide - 1.5) + 4 * Math.max(0, gait.legs() - 4));
             march.state = March.State.SEARCHING;
             if (!mind.farAsk.isDone()) return save;
             mind.far = new ArrayList<>(mind.farAsk.exceptionally(t -> { ElysiumRoutes.LOG.warn("Could not plan a route", t); return List.of(new double[]{stop.x() + 0.5, stop.z() + 0.5}); }).join());
