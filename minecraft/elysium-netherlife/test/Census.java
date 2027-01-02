@@ -12,7 +12,7 @@ import net.minecraft.world.phys.AABB;
 
 import java.util.*;
 
-/** Stand-in players at -Dcensus=x,y,z;... in the Nether of a real world: who spawns about each of them, minute by minute, and the cost. */
+/** Stand-in players at -Dcensus=x,y,z;... (or -Dcensus=biome;biome..., the nearest of each to -Dcensus.from=x,z) in the Nether of a real world: who spawns about each of them, minute by minute, and the cost. */
 public class Census implements ModInitializer {
     private final List<FakePlayer> players = new ArrayList<>();
     private int t;
@@ -21,6 +21,23 @@ public class Census implements ModInitializer {
     private static void follow(Entity e, String what) {
         var id = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType());
         if (id.getNamespace().equals("elysium_netherlife") && id.getPath().equals(System.getProperty("census.follow"))) System.out.println("[trial] " + id.getPath() + " " + e.getId() + " " + what + " at " + e.blockPosition().toShortString() + " age " + e.tickCount);
+    }
+
+    /** The nearest place of this biome one can stand in, or failing that, its lava. */
+    private static String[] find(ServerLevel level, String biome) {
+        String[] from = System.getProperty("census.from", "0,0").split(",");
+        var at = level.findClosestBiome3d(b -> b.unwrapKey().get().identifier().toString().equals(biome), new BlockPos(Integer.parseInt(from[0]), 45, Integer.parseInt(from[1])), 4000, 32, 64);
+        if (at == null) return null;
+        BlockPos best = at.getFirst();
+        for (int r = 0; r < 48; r += 6) for (int i = 0; i < 8; i++) {
+            BlockPos c = at.getFirst().offset((int) (r * Math.cos(i * 0.785)), 0, (int) (r * Math.sin(i * 0.785)));
+            level.getChunk(c);
+            for (int y = 25; y < 110; y++) {
+                BlockPos p = c.atY(y);
+                if (level.getBlockState(p).isAir() && level.getBlockState(p.above()).isAir() && level.getBlockState(p.below()).isFaceSturdy(level, p.below(), net.minecraft.core.Direction.UP) && level.getBiome(p).unwrapKey().get().identifier().toString().equals(biome)) return new String[]{"" + p.getX(), "" + y, "" + p.getZ()};
+            }
+        }
+        return new String[]{"" + best.getX(), "" + best.getY(), "" + best.getZ()};
     }
 
     @Override
@@ -34,6 +51,8 @@ public class Census implements ModInitializer {
             if (++t == 20) {
                 for (String p : System.getProperty("census").split(";")) {
                     String[] a = p.split(",");
+                    if (a.length == 1) a = find(level, p);
+                    if (a == null) { System.out.println("[trial] no " + p); continue; }
                     FakePlayer f = new FakePlayer(level, new GameProfile(UUID.nameUUIDFromBytes(p.getBytes()), "c" + players.size())) {};
                     f.setGameMode(GameType.CREATIVE);
                     f.snapTo(Integer.parseInt(a[0]) + 0.5, Integer.parseInt(a[1]), Integer.parseInt(a[2]) + 0.5, 0, 0);

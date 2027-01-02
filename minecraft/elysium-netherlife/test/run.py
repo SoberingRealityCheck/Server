@@ -1,6 +1,7 @@
 """Builds a trial mod and runs it on a throwaway dedicated server. Needs /opt/mc and Java 25, like the render rig.
 
-    python3 minecraft/elysium-netherlife/test/run.py                 what each creature does (Trial.java, a flat world)
+    python3 minecraft/elysium-netherlife/test/run.py                 what the great roots' creatures do (Trial.java, a flat world)
+    ... run.py Regions                                               what all the others do (Regions.java)
     ... run.py Census --server DIR --jvm=-Dcensus=x,y,z;...          who spawns in the real Nether (Census.java, on a copy of the
                                                                      server folder experiments/playable/run.py made)
 """
@@ -37,7 +38,7 @@ log = work / "server.log"
 with open(log, "w") as f:
     subprocess.run([jdk / "java", "-Xmx5G" if a.server else "-Xmx2G", *a.jvm.split(), f"-Dfabric.gameJarPath={bundle / 'versions/26.2/server-26.2.jar'}", "-cp", f"{loader}:{path}",
                     "net.fabricmc.loader.impl.launch.knot.KnotServer", "nogui"], cwd=server, stdout=f, stderr=subprocess.STDOUT,
-                   stdin=subprocess.DEVNULL, env=env, timeout=400)
+                   stdin=subprocess.DEVNULL, env=env, timeout=1500)
 lines = log.read_text(errors="replace").splitlines()
 print("\n".join(l[l.index("[trial]"):] for l in lines if "[trial]" in l) or "\n".join(lines[-30:]))
 print(log)
