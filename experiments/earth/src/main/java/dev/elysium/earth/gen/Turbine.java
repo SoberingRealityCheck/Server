@@ -1,6 +1,7 @@
 package dev.elysium.earth.gen;
 
 import dev.elysium.earth.town.Decay;
+import io.github.pirut.chunks3.gen.Slim;
 import io.github.pirut.chunks3.gen.Built;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -104,6 +105,30 @@ final class Turbine {
         made.sweep((px, pz) -> (int) Math.round(ground.at(px, pz)));
         return made.sorted();
     }
+
+    /**
+     * What of it shows from too far off for blocks, by what {@link #build} does: a standing tower, whole or in part, and the
+     * blades it has. What lies on the ground doesn't show.
+     *
+     * @param stand the ground or water it stands in
+     * @param sunk how far the tower goes on below that, as the land it is seen on is coarser than the true one
+     */
+    void slim(int stand, boolean wet, int sunk, Slim.Out out) {
+        double tall = switch (fate) {
+            case STANDING -> hub + 3 + rotor / 55;
+            case FOLDED -> (0.28 + 0.2 * roll(7)) * hub;
+            case SNAPPED -> wet ? hub - 2 - 6 * roll(5) : (0.2 + 0.5 * roll(7)) * hub;
+            case HEADLESS -> hub - 2 - 6 * roll(5);
+            case TOPPLED, GONE -> wet ? hub - 2 - 6 * roll(5) : 0;
+        };
+        if (tall == 0) return;
+        out.add(Slim.post(x, stand - sunk, z, foot + head, tall + sunk, roll(30) < 0.5 ? CHALK : roll(30) < 0.8 ? WHITE : GREY));
+        if (fate != Fate.STANDING) return;
+        for (int k = 0; k < 3; k++) if (left(k) > 0.1) out.add(Slim.blade(x, (int) Math.round(stand + hub + 3.1 + rotor / 110), z, yaw, 2 * Math.PI * (roll(18) + k / 3.0), rotor / 2 * left(k), WHITE));
+    }
+
+    /** Whether any of its tower does. */
+    boolean stands(boolean wet) { return wet || fate != Fate.TOPPLED && fate != Fate.GONE; }
 
     private double radius(double share) { return foot + (head - foot) * share; }
 

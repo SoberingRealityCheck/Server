@@ -21,4 +21,7 @@ public final class FarColumn {
      * or water height; from 0 up to one voxel.
      */
     public final short[] drops = new short[256];
+    /** What is too thin for its voxels, as {@link Slim#pack} has it. */
+    public int[] slims = NO_SLIMS;
+    public static final int[] NO_SLIMS = {};
 }
