@@ -1,0 +1,67 @@
+# Epona's blessing: the whistle from kilometres away, a fence, a leash, another world, a cave, the air, a second horse without it. --with Check.java
+hud on
+go -548023 434667 1 0 10
+do time set 24000
+do weather clear
+do gamerule spawn_mobs false
+do kill @e[type=!player]
+do execute at @p run summon minecraft:horse ~ ~ ~1 {NoAI:1b,Rotation:[0f,0f],Tame:1b,equipment:{saddle:{id:"minecraft:saddle",components:{"minecraft:enchantments":{"elysium_mounts:kinship":1}}}},attributes:[{id:"minecraft:movement_speed",base:0.225},{id:"minecraft:jump_strength",base:0.7}]}
+wait 20
+call Check trust
+do data merge entity @e[type=minecraft:horse,limit=1,sort=nearest] {NoAI:0b}
+do ride @p mount @e[type=minecraft:horse,limit=1,sort=nearest]
+wait 20
+do ride @p dismount
+wait 20
+call Check note FAR, 2 km off
+go -546023 434667 1 0 10
+wait 400
+call Check herd
+key key.elysium_mounts.whistle tap
+wait 30
+call Check herd
+shot called
+wait 60
+call Check herd
+wait 200
+call Check herd
+shot came
+call Check note BACK WHERE IT WAS: no second one
+go -548023 434667 1 0 10
+wait 100
+call Check herd
+do save-all
+wait 400
+call Check note CALLED BACK, from the sky
+do gamemode creative @a
+do execute as @a at @s run tp @s ~ ~80 ~
+do execute at @p run fill ~ ~-1 ~ ~ ~-1 ~ minecraft:stone
+wait 20
+key key.elysium_mounts.whistle tap
+wait 20
+call Check herd
+call Check note FROM A CAVE
+do execute at @p run fill ~ ~-1 ~ ~ ~-1 ~ minecraft:air
+go -548023 434667 1 0 10
+do execute at @p run fill ~-30 ~-30 ~-2 ~30 ~-26 ~2 minecraft:air
+do execute as @a at @s run tp @s ~ ~-30 ~
+wait 20
+key key.elysium_mounts.whistle tap
+wait 60
+call Check herd
+wait 200
+call Check herd
+call Check note LEASHED
+do ride @p mount @e[type=minecraft:horse,limit=1,sort=nearest]
+wait 20
+do ride @p dismount
+do execute at @p run setblock ~ ~ ~1 minecraft:oak_fence
+do execute at @p run summon minecraft:leash_knot ~ ~ ~1
+do execute as @e[type=minecraft:horse,limit=1,sort=nearest] at @s run data merge entity @s {leash:{UUID:[I;0,0,0,0]}}
+wait 10
+call Check note ANOTHER WORLD
+do execute in minecraft:the_nether run tp @p 0 100 0
+wait 100
+key key.elysium_mounts.whistle tap
+wait 20
+call Check herd

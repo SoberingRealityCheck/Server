@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import net.minecraft.core.BlockPos;
@@ -62,6 +63,43 @@ public final class WildTest extends SurvivalTest {
             if (found[0] != null && found[1] != null && found[2] != null) return List.of(found);
         }
         return java.util.Arrays.stream(found).filter(java.util.Objects::nonNull).toList();
+    }
+
+    private static final String[] GROUND = {"wood", "grass", "scrub", "rock", "marsh", "stream", "deep"};
+
+    /** Which ground there is around nine places 900 blocks apart, and who lives on each kind of it. */
+    private void grounds(String name, BlockPos from) {
+        Map<Integer, Integer> seen = new TreeMap<>();
+        Map<Integer, Map<String, Double>> who = new TreeMap<>();
+        var random = new java.util.Random(3);
+        for (int stop = 0; stop < 9; stop++) {
+            int ax = from.getX() + (stop % 3 - 1) * 900, az = from.getZ() + (stop / 3 - 1) * 900;
+            goTo(new BlockPos(ax, Land.await(cubes().generator(), () -> cubes().generator().surfaceY(ax, az)) + 1, az));
+            for (int i = 0; i < 300; i++) {
+                int x = ax + random.nextInt(129) - 64, z = az + random.nextInt(129) - 64;
+                on(() -> {
+                    BlockPos pos = new BlockPos(x, level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+                    for (MobCategory category : List.of(MobCategory.CREATURE, MobCategory.AMBIENT, MobCategory.WATER_AMBIENT)) {
+                        Map<String, Double> odds = ElysiumFauna.odds(level(), category, pos);
+                        int place = odds.remove("").intValue();
+                        if (category == MobCategory.CREATURE) seen.merge(place, 1, Integer::sum);
+                        if (category == MobCategory.WATER_AMBIENT && place < 32) continue;
+                        odds.forEach((form, share) -> who.computeIfAbsent(place, k -> new TreeMap<>()).merge((form.startsWith("herd ") ? "herd " : category == MobCategory.CREATURE ? "bird " : "") + form.split("/")[1], share, Double::sum));
+                    }
+                    return null;
+                });
+            }
+        }
+        Set<String> all = new java.util.HashSet<>();
+        who.forEach((place, odds) -> {
+            StringBuilder kind = new StringBuilder();
+            for (int b = 0; b < GROUND.length; b++) if ((place >> b & 1) != 0) kind.append(GROUND[b]).append(' ');
+            int n = seen.getOrDefault(place, 1);
+            all.addAll(odds.keySet());
+            log("   ground " + name + " " + kind + n + ": " + odds.entrySet().stream().sorted((a, b) -> Double.compare(b.getValue(), a.getValue()))
+                    .map(e -> String.format("%s %.0f", e.getKey(), 100 * e.getValue() / n)).toList());
+        });
+        check(name + ": several kinds of ground, each with animals", who.size() > 2 && who.values().stream().noneMatch(Map::isEmpty), who.size() + " kinds, " + all.size() + " species");
     }
 
     /** Goes past the herds due around a place, and says what stands at each. */
@@ -214,6 +252,7 @@ public final class WildTest extends SurvivalTest {
             }
         }
         if (Boolean.getBoolean("earthtest.wild.cave")) { cave(name, spots.getLast()); return; }
+        if (Boolean.getBoolean("earthtest.wild.ground")) { grounds(name, spots.getLast()); return; }
         if (HERDS > 0) { herds(name, spots.getLast()); return; }
         room(name, spots);
         if (Boolean.getBoolean("earthtest.wild.strangers")) strangers(name, spots);

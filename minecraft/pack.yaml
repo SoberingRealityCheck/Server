@@ -347,6 +347,11 @@ mods:
   # elysium-mounts/build.sh and shipped as overrides/mods/elysium_mounts.jar (both
   # sides: it adds an animal and items). It needs the Field Guide and Elysium Moments.
 
+  # Elysium Striders is NOT listed here either. It is our own mod (striders as
+  # tall, calm beasts of burden, cooled with a charm), built by
+  # elysium-striders/build.sh and shipped as overrides/mods/elysium_striders.jar
+  # (both sides: it adds items and changes the strider's size).
+
   # Elysium Food is NOT listed here either. It is our own mod (other mods' foods
   # heal the way Matcha's do), built by elysium-food/build.sh and shipped as
   # overrides/mods/elysium_food.jar (both sides: item components have to match).
@@ -372,6 +377,11 @@ mods:
   # and moose). Its models and coats are Naturalist's and Biodiverse's, which may not
   # be passed on, so git ignores overrides/mods/elysium_north.jar: run
   # elysium-north/build.sh before build.py, which stops without it (both sides).
+
+  # Elysium Netherlife is NOT listed here either. It is our own mod (the Nether's
+  # own creatures). Its models, skins and sounds are from Alex's Mobs and Infernal
+  # Expansion, so git ignores its jar too: run elysium-netherlife/build.sh
+  # before build.py, which stops without it (both sides).
 
   - name: "Nullscape"
     file: "Nullscape_26.2_v1.2.20.jar"

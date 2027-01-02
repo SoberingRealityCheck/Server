@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "SLS",
+    " S "
+  ],
+  "key": {
+    "S": "minecraft:prismarine_crystals",
+    "L": "minecraft:lapis_lazuli"
+  },
+  "result": {
+    "id": "elysium_striders:charm"
+  }
+}

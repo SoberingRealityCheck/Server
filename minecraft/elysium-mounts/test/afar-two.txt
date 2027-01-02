@@ -1,0 +1,35 @@
+# One blessed horse, two players: its owner and the guest who rode it last. Run with --guest test/afar-two-guest.txt --with Check.java
+hud on
+go -548023 434667 1 0 10
+do time set 24000
+do weather clear
+do gamerule spawn_mobs false
+do kill @e[type=!player]
+lan 25599
+do execute at Stage run tp Guest ~4 ~ ~ 0 10
+do execute at Stage run summon minecraft:horse ~ ~ ~1 {NoAI:1b,Rotation:[0f,0f],Tame:1b,Variant:3,equipment:{saddle:{id:"minecraft:saddle",components:{"minecraft:enchantments":{"elysium_mounts:kinship":1}}}},attributes:[{id:"minecraft:movement_speed",base:0.225},{id:"minecraft:jump_strength",base:0.7}]}
+wait 40
+call Check lesson
+call Check own
+do ride Stage mount @e[type=minecraft:horse,limit=1]
+wait 20
+do ride Stage dismount
+wait 20
+do ride Guest mount @e[type=minecraft:horse,limit=1]
+wait 20
+call Check note THE GUEST RIDES IT: in use
+key key.elysium_mounts.whistle tap
+wait 20
+call Check herd
+do ride Guest dismount
+wait 20
+do tp Guest -546023 1780 434667
+go -549523 434667 1 0 10
+wait 300
+call Check note ITS OWNER CALLS, AND THE GUEST RIGHT AFTER
+key key.elysium_mounts.whistle tap
+wait 2
+wait 100
+call Check herd
+wait 300
+call Check herd

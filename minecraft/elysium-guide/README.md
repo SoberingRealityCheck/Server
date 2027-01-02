@@ -52,7 +52,7 @@ to the window as the map is. Everything drawn on the paper besides text is penci
   behind an animal's name are the parts of its bio, dark once learned.
 - **What is missing:** under a chapter's list, one faint mark for each species still to find: the shape of its kind
   (`kinds.json`), after a darker drawing of where to look (cattails for the water's edge, waves, a cave, the moon, or a far herd
-  for a rare scene; none for dry land). No words, on purpose.
+  for a rare scene; trees, grass, a cactus or rocks for an animal of one kind of ground; none for other dry land). No words, on purpose.
 - **The line under a heading or chapter** is dark as far as that part of the guide is filled in.
 - **A chapter's percentage** (`Guide.Chapter.percent`) is the share of its entries recorded. 100% is all of them.
 - **Rewards:** other mods add what a chapter gives at a percentage with `Guide.reward`, and hand it out themselves.

@@ -106,7 +106,7 @@ public final class AlphaIslandsFeature extends Feature<NoneFeatureConfiguration>
         }
 
         void land(int x, int z) {
-            int ceil = t.ceiling(x, z), under = 0;
+            int ceil = HangingRoof.at(x, z), under = 0;
             boolean[] col = column(x, z);
             // top down, so each block knows how deep under the surface it is
             for (int y = ceil - 1; y >= LAVA; y--) {
@@ -143,9 +143,9 @@ public final class AlphaIslandsFeature extends Feature<NoneFeatureConfiguration>
 
         /** The false sky: flat blue with square clouds and a square sun, and rock behind it. */
         void sky(int x, int z) {
-            int ceil = t.ceiling(x, z);
-            // reach past the neighbours' ceilings, so the steep rim has no slits
-            int reach = Math.max(Math.max(t.ceiling(x - 1, z), t.ceiling(x + 1, z)), Math.max(t.ceiling(x, z - 1), t.ceiling(x, z + 1)));
+            int ceil = HangingRoof.at(x, z);
+            // reach past the neighbours' ceilings, so steep country has no slits
+            int reach = Math.max(Math.max(HangingRoof.at(x - 1, z), HangingRoof.at(x + 1, z)), Math.max(HangingRoof.at(x, z - 1), HangingRoof.at(x, z + 1)));
             reach = Math.max(ceil, reach - 1);
             int sunX = t.x + (int) ((t.rand(61, 0, 0) - 0.5) * t.radius * 0.7), sunZ = t.z + (int) ((t.rand(61, 1, 0) - 0.5) * t.radius * 0.7);
             BlockState paint = (Math.abs(x - sunX) < SUN && Math.abs(z - sunZ) < SUN ? AlphaBlocks.SUN

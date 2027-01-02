@@ -42,7 +42,7 @@ public final class AlphaTerrain {
         return r / (radius * (1 + 0.10 * Math.sin(3 * a + phase) + 0.06 * Math.sin(8 * a - 2 * phase)));
     }
 
-    /** The first block of the painted sky in a column; only meaningful inside the outline. */
+    /** A vault the islands keep under, lowest at the rim. */
     public int ceiling(int bx, int bz) {
         double d = Math.min(1, depth(bx, bz));
         return (int) Math.round(RIM + (ROOF - RIM) * Math.sqrt(1 - d * d * d * d));

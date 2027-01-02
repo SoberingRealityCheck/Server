@@ -1,0 +1,45 @@
+# What hours and laps teach a horse; one tied up two kilometres off stays there; the world saved and its land let go after a call. --with Check.java
+hud on
+go -548023 434667 1 0 10
+do time set 24000
+do weather clear
+do gamerule spawn_mobs false
+do kill @e[type=!player]
+do execute at @p run summon minecraft:horse ~ ~ ~1 {NoAI:1b,Rotation:[0f,0f],Tame:1b,equipment:{saddle:{id:"minecraft:saddle",components:{"minecraft:enchantments":{"elysium_mounts:kinship":1}}}},attributes:[{id:"minecraft:movement_speed",base:0.225},{id:"minecraft:jump_strength",base:0.7}]}
+wait 20
+call Check lesson
+do data merge entity @e[type=minecraft:horse,limit=1,sort=nearest] {NoAI:0b}
+do ride @p mount @e[type=minecraft:horse,limit=1,sort=nearest]
+wait 20
+do ride @p dismount
+wait 10
+call Check tie
+wait 20
+go -546023 434667 1 0 10
+wait 400
+key key.elysium_mounts.whistle tap
+wait 100
+call Check note TIED, far off
+call Check herd
+go -548023 434667 1 0 10
+wait 60
+call Check herd
+call Check untie
+go -546023 434667 1 0 10
+wait 400
+key key.elysium_mounts.whistle tap
+wait 100
+call Check note CALLED, then saved
+call Check herd
+do save-all flush
+wait 20
+go -540023 434667 1 0 10
+wait 500
+call Check herd
+go -548023 434667 1 0 10
+wait 200
+call Check note BACK WHERE IT WAS: none
+call Check herd
+key key.elysium_mounts.whistle tap
+wait 100
+call Check herd

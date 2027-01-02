@@ -12,7 +12,7 @@ import java.util.Set;
 final class NetherRoof {
     private NetherRoof() {}
 
-    static final int TOP = 122;
+    static final int TOP = HangingRoof.TOP;
     static final Set<Block> KEEP = Set.of(Blocks.BEDROCK, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICK_FENCE,
             Blocks.NETHER_BRICK_STAIRS, Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.CHEST, Blocks.SPAWNER, Blocks.OBSIDIAN, Blocks.NETHER_PORTAL);
 

@@ -1,0 +1,31 @@
+do gamerule spawn_mobs false
+do gamerule advance_time false
+do time set 6000
+hud off
+fov 45
+do fill -20 -61 -10 30 -61 20 warped_nylium
+do fill -20 -60 -6 30 -48 -6 blackstone
+do fill -20 -49 -6 30 -48 4 great_root
+do fill 8 -50 -5 16 -50 3 crimson_hyphae
+put toad elysium_netherlife:toad 0 -60 0 30 noai
+put moth elysium_netherlife:moth 5 -58.5 0 20 noai
+put bear elysium_netherlife:dropbear 12 -51.31 0 20 set
+put walker elysium_netherlife:dropbear 12 -60 -1 30 noai
+put fly elysium_netherlife:mosquito 18 -58.8 0 30 noai
+cam 1.5 -58.3 5 0 -59.4 0
+wait 60
+shot toad
+cam 6 -57.5 4 5 -58.2 0
+wait 15
+shot moth
+cam 14 -58 7 12 -59.2 -1
+wait 15
+shot bear_ground
+cam 14 -55 7 12 -50.9 0
+wait 15
+shot bear_hang
+cam 19.5 -58 4 18 -58.4 0
+wait 15
+shot mosquito
+tell
+wait 5

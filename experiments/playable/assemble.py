@@ -141,8 +141,9 @@ if "server" in SIDES:
 for packs in [out / side / kind for side, kind in (("server", "packs"), ("client", "files/global_packs/required_data")) if side in SIDES]:
     shutil.copytree(REPO / "minecraft/server-overrides/world/datapacks", packs, dirs_exist_ok=True, ignore=shutil.ignore_patterns(".gitkeep"))
 # not in git: it holds art that may not be passed on (see minecraft/pack.yaml)
-if not (REPO / "minecraft/overrides/mods/elysium_north.jar").is_file():
-    sys.exit("minecraft/overrides/mods/elysium_north.jar is missing: copy it from the project folder or run minecraft/elysium-north/build.sh")
+for jar, folder in (("elysium_north", "elysium-north"), ("elysium_netherlife", "elysium-netherlife")):
+    if not (REPO / f"minecraft/overrides/mods/{jar}.jar").is_file():
+        sys.exit(f"minecraft/overrides/mods/{jar}.jar is missing: copy it from the project folder or run minecraft/{folder}/build.sh")
 # Our own mods as this checkout has them, which may be newer than the pack's, and the 1:1 world itself. The atlas mod holds
 # the generator's plants and rules, so clients need it too.
 def ours(side):
