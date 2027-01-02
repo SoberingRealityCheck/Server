@@ -83,12 +83,13 @@ final class Turbine {
         double bx = x + 0.5, bz = z + 0.5;
         if (grown && !Double.isNaN(water)) silt(base);
         switch (fate) {
-            case STANDING -> { tower(base, top, 1); nacelle(bx, top, bz, yaw, 0, true); for (int k = 0; k < 3; k++) blade(k, bx, top, bz); lost(base); }
+            case STANDING -> { tower(base, top, 1); nacelle(bx, top, bz, yaw, 0, true); for (int k = 0; k < 3; k++) blade(k, bx, top, bz, 0); lost(base); }
             case LEANING -> {
                 double out = hub * Math.sin(lean()), tx = bx + out * Math.cos(fall), tz = bz + out * Math.sin(fall), ty = stand + hub * Math.cos(lean());
                 tube(bx, base - 1, bz, tx, ty, tz, foot, head, 0);
-                nacelle(tx, ty, tz, yaw, lean() * Math.cos(yaw - fall), false);
-                for (int k = 0; k < 3; k++) blade(k, tx, ty, tz);
+                double nod = lean() * Math.cos(yaw - fall);
+                nacelle(tx, ty, tz, yaw, nod, false);
+                for (int k = 0; k < 3; k++) blade(k, tx, ty, tz, nod);
             }
             case HEADLESS -> { tower(base, top - 2 - 6 * roll(5), 1); if (Double.isNaN(water)) { wreck(9 + 8 * roll(6), fall); lost(base); } }
             case FOLDED -> {
@@ -155,8 +156,15 @@ final class Turbine {
             }
         }
         if (tall > 0) into.add(Slim.post(x, stand - sunk, z, foot + head, tall + sunk, paint));
+        if (fate == Fate.FOLDED) {
+            // What hangs from the kink, as build() lays it, over the coarser ground.
+            double rest = hub - tall, drop = tall + sunk;
+            boolean far = rest > drop + 4;
+            double away = far ? Math.sqrt(rest * rest - drop * drop) : foot + 2, down = far ? drop : rest;
+            into.add(Slim.blade(x, (int) Math.round(stand + tall), z, fall - Math.PI / 2, -Math.atan2(down - 1, away), Math.hypot(away, down), paint));
+        }
         if (fate != Fate.STANDING && fate != Fate.LEANING) return;
-        int bx = (int) Math.round(x + out * Math.cos(fall)), bz = (int) Math.round(z + out * Math.sin(fall)), by = (int) Math.round(stand + (fate == Fate.LEANING ? hub * Math.cos(lean()) : hub) + 3.1 + rotor / 110);
+        int bx = (int) Math.round(x + out * Math.cos(fall)), bz = (int) Math.round(z + out * Math.sin(fall)), by = (int) Math.round(stand + (fate == Fate.LEANING ? hub * Math.cos(lean()) - 3.9 * Math.tan(lean() * Math.cos(yaw - fall)) : hub) + 3.1 + rotor / 110);
         for (int k = 0; k < 3; k++) if (left(k) > 0.1) into.add(Slim.blade(bx, by, bz, yaw, 2 * Math.PI * (roll(18) + k / 3.0), rotor / 2 * left(k), paint));
     }
 
@@ -284,10 +292,10 @@ final class Turbine {
     /** How much of a blade is left, 0 to 1. */
     private double left(int k) { double r = roll(90 + k); return r < 0.5 ? 1 : r < 0.72 ? 0.25 + 0.6 * roll(93 + k) : 0.04; }
 
-    /** One blade on the hub, at the angle the rotor stopped at. */
-    private void blade(int k, double cx, double cy, double cz) {
+    /** One blade on the hub, at the angle the rotor stopped at. @param tilt the housing's, whose nose carries the hub up or down */
+    private void blade(int k, double cx, double cy, double cz, double tilt) {
         double fx = Math.cos(yaw), fz = Math.sin(yaw), turn = 2 * Math.PI * (roll(18) + k / 3.0), half = 1.6 + rotor / 110;
-        double hx = cx + 3.9 * fx, hy = cy + 1.5 + half, hz = cz + 3.9 * fz;
+        double hx = cx + 3.9 * fx, hy = cy + 1.5 + half - 3.9 * Math.tan(tilt), hz = cz + 3.9 * fz;
         // Along the blade, and across it in the plane of the rotor.
         double ux = -fz * Math.cos(turn), uy = Math.sin(turn), uz = fx * Math.cos(turn), wx = fz * Math.sin(turn), wy = Math.cos(turn), wz = -fx * Math.sin(turn);
         sweepBlade(rotor / 2 * left(k), 1, k, (s, c, t) -> new double[]{hx + s * ux + c * wx + t * fx, hy + s * uy + c * wy, hz + s * uz + c * wz + t * fz});
