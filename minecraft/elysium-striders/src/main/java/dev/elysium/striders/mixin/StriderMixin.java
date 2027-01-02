@@ -42,6 +42,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -166,7 +167,6 @@ abstract class StriderMixin extends Animal implements Giant {
         double a = yBodyRot * Mth.DEG_TO_RAD;
         elysium$side = (rider.getX() - getX()) * Math.cos(a) + (rider.getZ() - getZ()) * Math.sin(a) >= 0 ? 1 : -1;
         elysium$climbing = Math.round(elysium$CLIMB * elysium$height(1) / STAND);
-        if (level().isClientSide()) rider.playSound(ElysiumStriders.CLIMB, 1, 1);
     }
 
     /** It waits while somebody is on the chains. */
@@ -189,7 +189,11 @@ abstract class StriderMixin extends Animal implements Giant {
         if (elysium$cooling > 0) elysium$cooling--;
         if (elysium$was == MOLTEN && state != MOLTEN) elysium$cooling = elysium$COOLING;
         elysium$was = state;
-        if (elysium$climbing > 0) elysium$climbing = isVehicle() ? elysium$climbing - 1 : 0;
+        if (elysium$climbing > 0) {
+            elysium$climbing = isVehicle() ? elysium$climbing - 1 : 0;
+            // A rattle for every hold.
+            if (!level().isClientSide() && elysium$climbing % 5 == 2) playSound(ElysiumStriders.CLIMB, 1, 0.8f + random.nextFloat() * 0.3f);
+        }
         if (tickCount <= 1 || (tickCount + getId()) % (ridden ? 2 : 5) == 0) {
             Vec3 move = getDeltaMovement().multiply(1, 0, 1);
             Vec3 way = ridden ? Vec3.directionFromRotation(0, getYRot()) : move.length() > 0.02 ? move.normalize() : Vec3.ZERO;
@@ -264,6 +268,10 @@ abstract class StriderMixin extends Animal implements Giant {
 
     @Inject(method = "getAmbientSound", at = @At("HEAD"), cancellable = true)
     private void elysium$voice(CallbackInfoReturnable<SoundEvent> cir) { cir.setReturnValue(elysium$state() == MOLTEN ? ElysiumStriders.SEETHE : ElysiumStriders.HUM); }
+
+    /** The chirps of the small strider, following somebody or running away. */
+    @ModifyArg(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/monster/Strider;makeSound(Lnet/minecraft/sounds/SoundEvent;)V"))
+    private SoundEvent elysium$callBack(SoundEvent old) { return old == SoundEvents.STRIDER_HAPPY ? getAmbientSound() : ElysiumStriders.HURT; }
 
     @Inject(method = "getHurtSound", at = @At("HEAD"), cancellable = true)
     private void elysium$hurt(DamageSource source, CallbackInfoReturnable<SoundEvent> cir) { cir.setReturnValue(ElysiumStriders.HURT); }
