@@ -30,6 +30,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -45,10 +46,12 @@ public class DropBear extends Monster {
     private static final double CRASH = 2.3;
 
     public final Ease upside = new Ease(7), dazed = new Ease(5), growl = new Ease(6);
-    private int age, rest = 60;
+    private int age, rest = 60, dip;
     private double dropped;
     private boolean shotDown;
     private Vec3 creep;
+    private Player mark;
+    private BlockState shaken;
 
     public DropBear(EntityType<? extends DropBear> type, Level level) { super(type, level); xpReward = 8; }
 
@@ -89,7 +92,13 @@ public class DropBear extends Monster {
     }
 
     private BlockPos over() { return BlockPos.containing(getX(), getBoundingBox().maxY + 0.3, getZ()); }
-    private boolean onCeiling() { BlockPos p = over(); return level().getBlockState(p).isFaceSturdy(level(), p, Direction.DOWN); }
+    /** Anything over any part of its back will do to hold on to. */
+    private boolean onCeiling() {
+        AABB b = getBoundingBox();
+        return !level().noCollision(this, new AABB(b.minX, b.maxY, b.minZ, b.maxX, b.maxY + 0.15, b.maxZ));
+    }
+
+    void hang() { go(HANG); }
 
     /** Blocks of air between it and the ceiling above, or -1 when there is none within reach. */
     private int toCeiling(int most) {
@@ -106,7 +115,7 @@ public class DropBear extends Monster {
         Player best = null;
         double near = 1e9;
         for (Player p : level.players()) {
-            if (p.isCreative() || p.isSpectator() || !p.isAlive() || p.getY() > getY() - 2 || getY() - p.getY() > 60) continue;
+            if (p.isCreative() || p.isSpectator() || !p.isAlive() || p.getY() > getY() - 2 || getY() - p.getY() > Cast.HIGH) continue;
             double d = p.position().subtract(position()).horizontalDistance();
             if (d < 26 && d < near) { near = d; best = p; }
         }
@@ -128,26 +137,34 @@ public class DropBear extends Monster {
                 if (age % 3 == 1) crumbs(level);
                 if (age >= WARNING) { dropped = getY(); shotDown = false; go(DROP); }
             }
-            case DROP -> { if (onGround() || isInLava() || isInWater() || age > 200) land(level); }
+            case DROP -> {
+                if (!shotDown && age % 3 == 1) crumbs(level);
+                if (onGround() || isInLava() || isInWater() || age > 200) land(level); }
             case DAZED -> { setDeltaMovement(getDeltaMovement().multiply(0.5, 1, 0.5)); if (age > (shotDown ? 70 : 36)) { rest = 160; go(WALK); } }
             case CLIMB -> {
-                setDeltaMovement(getDeltaMovement().multiply(0.6, 0, 0.6).add(0, 0.45, 0));
+                setDeltaMovement(getDeltaMovement().multiply(0.6, 0, 0.6).add(0, Math.min(1, 0.3 + age * 0.02), 0));
                 if (onCeiling() || verticalCollision && !onGround()) { rest = 60; go(onCeiling() ? HANG : WALK); }
-                else if (age > 60) go(WALK);
+                else if (age > 170) go(WALK);
             }
             default -> {
                 if (rest > 0) rest--;
                 // back up when it can't get at anyone, or has nobody to fight
-                if (rest == 0 && age % 20 == 0 && onGround() && (getTarget() == null || !getTarget().isAlive() || distanceTo(getTarget()) > 9) && toCeiling(30) > 1) { playSound(SoundEvents.RAVAGER_STEP, 1, 1.3f); go(CLIMB); }
+                if (rest == 0 && age % 20 == 0 && (onGround() || isInLava()) && (getTarget() == null || !getTarget().isAlive() || distanceTo(getTarget()) > 9) && toCeiling(Cast.HIGH) > 1) { playSound(SoundEvents.RAVAGER_STEP, 1, 1.3f); go(CLIMB); }
             }
         }
     }
 
     private void hang(ServerLevel level) {
         if (rest > 0) rest--;
-        if (!onCeiling()) {
+        if (dip > 0) { dip--; age = 0; }
+        else if (!onCeiling()) {
             int gap = toCeiling(5);
-            if (gap < 0 && age > 12) { dropped = getY(); shotDown = false; go(DROP); return; }
+            if (gap < 0 && age > 12) {
+                // crept off an edge: on up to whatever is over that, or down
+                dropped = getY(); shotDown = false; creep = null;
+                go(toCeiling(Cast.HIGH) > 0 ? CLIMB : DROP);
+                return;
+            }
             setDeltaMovement(getDeltaMovement().multiply(0.5, 0, 0.5).add(0, 0.25, 0));
             if (gap >= 0) age = 0;
             return;
@@ -160,7 +177,8 @@ public class DropBear extends Monster {
             getLookControl().setLookAt(prey, 30, 60);
             if (to.length() < 1.6 && rest == 0 && clear(level, prey.getEyePosition())) {
                 go(GROWL);
-                playSound(Netherlife.SOUNDS.get("dropbear.idle"), 2.5f, 0.7f);
+                playSound(Netherlife.SOUNDS.get("dropbear.idle"), 7, 0.7f);      // heard from the floor, however high it is
+                mark = prey;
                 return;
             }
         } else {
@@ -169,7 +187,8 @@ public class DropBear extends Monster {
         }
         if (to.length() > 0.4) {
             Vec3 v = to.normalize().scale(prey != null ? 0.13 : 0.05);
-            setDeltaMovement(v.x, horizontalCollision ? -0.25 : 0.08, v.z);
+            if (horizontalCollision) dip = 9;                        // a knob in the way: down and under it
+            setDeltaMovement(v.x, dip > 0 ? -0.14 : 0.08, v.z);
             float yaw = (float) Math.toDegrees(Math.atan2(v.z, v.x)) - 90;
             setYRot(yaw); setYBodyRot(yaw);
             if (prey == null) { setYHeadRot(yaw); creep = creep.subtract(v); }
@@ -179,7 +198,10 @@ public class DropBear extends Monster {
     private void crumbs(ServerLevel level) {
         BlockState s = level.getBlockState(over());
         if (!s.isAir()) level.sendParticles(new BlockParticleOption(ParticleTypes.FALLING_DUST, s), getX(), getY(), getZ(), 9, 0.6, 0.1, 0.6, 0);
-        if (!s.isAir()) level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, s), getX(), getY(), getZ(), 9, 0.6, 0.1, 0.6, 0);
+        if (!s.isAir()) { level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, s), getX(), getY(), getZ(), 9, 0.6, 0.1, 0.6, 0); shaken = s; }
+        // from far up the first bits come down ahead of it, where it will land
+        if (mark != null && mark.isAlive() && shaken != null && getY() - mark.getY() > 12)
+            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, shaken), getX(), mark.getY() + 7, getZ(), 10, 0.6, 1.5, 0.6, 0);
     }
 
     private void land(ServerLevel level) {

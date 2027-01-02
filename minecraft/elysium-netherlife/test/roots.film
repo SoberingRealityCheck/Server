@@ -1,0 +1,39 @@
+# the real great roots, on the Puget test world of /mnt/project-files/nether/hanging-land/camera
+wait 40
+do difficulty normal
+do gamemode creative @a
+hud off
+do execute in the_nether run tp @a -8320 50 -5092 120 15
+fly
+wait 60
+fly
+do kill @e[type=zombified_piglin]
+wait 260
+put a elysium_netherlife:dropbear -8320 45 -5092 0
+put b elysium_netherlife:toad -8322 45 -5090 0 set
+put c elysium_netherlife:toad -8319 45 -5089 60 set
+wait 160
+census end
+tell
+shot wide
+watch elysium_netherlife:toad 2 1.6 3
+wait 25
+shot toad
+watch elysium_netherlife:dropbear 3.5 -2.5 3.5
+wait 25
+shot bear
+watch elysium_netherlife:dropbear -4 -1 4
+wait 25
+shot bear2
+watch elysium_netherlife:moth 2.5 0.5 3
+wait 20
+shot moth
+watch elysium_netherlife:mosquito 1.5 0.5 2.5
+wait 20
+shot mosquito
+watch none
+do give @a lantern
+do item replace entity @a weapon.mainhand with shroomlight
+do execute as @a at @s run tp @s -8320 48 -5092 -30 5
+wait 200
+shot lamp

@@ -41,7 +41,7 @@ public final class Netherlife implements ModInitializer {
         for (String s : new String[]{"toad.idle", "toad.hurt", "dropbear.idle", "dropbear.hurt", "mosquito.loop", "mosquito.hurt", "mosquito.die", "moth.ambient", "moth.hurt", "moth.death"})
             SOUNDS.put(s, Registry.register(BuiltInRegistries.SOUND_EVENT, id(s), SoundEvent.createVariableRangeEvent(id(s))));
         TOAD = add("toad", Toad::new, MobCategory.CREATURE, Toad.stats(), b -> b.sized(0.9f, 0.9f).eyeHeight(0.75f).clientTrackingRange(8));
-        MOTH = add("moth", Moth::new, MobCategory.AMBIENT, Moth.stats(), b -> b.sized(0.7f, 0.8f).clientTrackingRange(6));
+        MOTH = add("moth", Moth::new, MobCategory.AMBIENT, Moth.stats(), b -> b.sized(0.9f, 1.1f).clientTrackingRange(6));
         DROPBEAR = add("dropbear", DropBear::new, MobCategory.MONSTER, DropBear.stats(), b -> b.sized(1.4f, 1.3f).eyeHeight(0.8f).clientTrackingRange(8).notInPeaceful());
         MOSQUITO = add("mosquito", Mosquito::new, MobCategory.MONSTER, Mosquito.stats(), b -> b.sized(0.9f, 0.9f).eyeHeight(0.5f).clientTrackingRange(8).notInPeaceful());
         ServerTickEvents.END_LEVEL_TICK.register(Cast::tick);

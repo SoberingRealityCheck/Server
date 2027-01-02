@@ -31,6 +31,8 @@ final class Cast {
 
     private static final int EVERY = 60, CELL = 96, HOUR = 20 * 60 * 15;
     private static final double ABOUT = 72;
+    /** How far over the floor something may hang. */
+    static final int HIGH = 110;
     private static Map<String, List<Role>> roles;
 
     private static Map<String, List<Role>> roles() {
@@ -39,7 +41,7 @@ final class Cast {
         r.put("elysium_atlas:great_roots", List.of(
                 new Role(Netherlife.MOTH, Where.AIR, 14, 2, 6, 0.75),
                 new Role(Netherlife.TOAD, Where.FLOOR, 5, 1, 3, 0.6),
-                new Role(Netherlife.DROPBEAR, Where.CEILING, 3, 1, 1, 0.5),
+                new Role(Netherlife.DROPBEAR, Where.CEILING, 3, 1, 1, 0.6),
                 new Role(Netherlife.MOSQUITO, Where.AIR, 6, 2, 4, 0.45)));
         return roles = r;
     }
@@ -49,15 +51,14 @@ final class Cast {
         for (ServerPlayer player : level.players()) {
             if (player.isSpectator()) continue;
             RandomSource r = level.getRandom();
-            double turn = r.nextDouble() * Math.PI * 2, far = 24 + r.nextDouble() * 30;
-            BlockPos at = player.blockPosition().offset((int) (Math.cos(turn) * far), 0, (int) (Math.sin(turn) * far));
+            BlockPos at = about(player.blockPosition(), r);
             if (!level.isLoaded(at)) continue;
             List<Role> here = level.getBiome(at).unwrapKey().map(k -> roles().get(k.identifier().toString())).orElse(null);
             if (here == null) continue;
             for (Role role : here) {
                 if (role.type.getCategory() == net.minecraft.world.entity.MobCategory.MONSTER && level.getDifficulty() == Difficulty.PEACEFUL) continue;
-                int room = (int) Math.round(role.plenty * plenty(level, at, role)) - level.getEntities(role.type, new AABB(player.blockPosition()).inflate(ABOUT), e -> true).size();
-                if (room > 0) group(level, at, role, Math.min(room, role.few + r.nextInt(role.many - role.few + 1)), r);
+                int room = (int) Math.round(role.plenty * plenty(level, at, role)) - level.getEntities(role.type, new AABB(player.blockPosition()).inflate(ABOUT, 200, ABOUT), e -> true).size();
+                if (room > 0) group(level, player.blockPosition(), at, role, Math.min(room, role.few + r.nextInt(role.many - role.few + 1)), r);
             }
         }
     }
@@ -71,17 +72,27 @@ final class Cast {
         return r.nextDouble() < role.share ? 0.25 + 0.75 * r.nextDouble() : 0;
     }
 
-    private static void group(ServerLevel level, BlockPos about, Role role, int count, RandomSource r) {
-        for (int i = 0, tries = 0; i < count && tries < count * 8; tries++) {
+    private static BlockPos about(BlockPos player, RandomSource r) {
+        double turn = r.nextDouble() * Math.PI * 2, far = 24 + r.nextDouble() * 30;
+        return player.offset((int) (Math.cos(turn) * far), 0, (int) (Math.sin(turn) * far));
+    }
+
+    /** Most of the floor is lava, so it looks about until the first has found its place; the rest of the group stays near that one. */
+    private static void group(ServerLevel level, BlockPos player, BlockPos about, Role role, int count, RandomSource r) {
+        for (int i = 0, tries = 0; i < count && tries < 24; tries++) {
+            if (i == 0 && tries > 0) about = about(player, r);
             BlockPos p = place(level, about.offset(r.nextInt(13) - 6, 0, r.nextInt(13) - 6), role.where, r);
             if (p == null || level.hasNearbyAlivePlayer(p.getX(), p.getY(), p.getZ(), 14)) continue;
+            if (i == 0 && level.getBiome(p).unwrapKey().map(k -> roles().get(k.identifier().toString())).filter(l -> l.contains(role)).isEmpty()) continue;
             Mob mob = role.type.create(level, EntitySpawnReason.NATURAL);
             if (mob == null) return;
+            mob.finalizeSpawn(level, level.getCurrentDifficultyAt(p), EntitySpawnReason.NATURAL, null);
             double y = role.where == Where.CEILING ? p.getY() + 1 - mob.getBbHeight() - 0.01 : p.getY();
             mob.snapTo(p.getX() + 0.5, y, p.getZ() + 0.5, r.nextFloat() * 360, 0);
+            // the roof is rough: under the knobs about it, if need be
+            for (int down = 0; down < 6 && role.where == Where.CEILING && !level.noCollision(mob); down++) mob.setPos(mob.getX(), mob.getY() - 0.5, mob.getZ());
             if (!level.noCollision(mob)) continue;
-            mob.finalizeSpawn(level, level.getCurrentDifficultyAt(p), EntitySpawnReason.NATURAL, null);
-            if (role.where == Where.CEILING) mob.setPos(mob.getX(), p.getY() + 1 - mob.getBbHeight() - 0.01, mob.getZ());
+            if (mob instanceof DropBear bear) bear.hang();
             level.addFreshEntity(mob);
             i++;
         }
@@ -97,21 +108,26 @@ final class Cast {
                 return open(level, at) && open(level, at.above()) && level.getFluidState(at.below(2)).isEmpty() ? at : null;
             }
             case FLOOR -> {
-                for (int dy = 14; dy > -20; dy--) {
+                for (int dy = 14; dy > -60 && p.getY() + dy > level.getMinY(); dy--) {
                     BlockPos at = p.above(dy);
                     BlockState under = level.getBlockState(at.below());
                     if (open(level, at) && open(level, at.above()) && under.isFaceSturdy(level, at.below(), Direction.UP)) return at;
                 }
             }
             case CEILING -> {
-                // from a random height up, so low roots get their share as well as the roof
-                boolean air = false;
-                for (int dy = 3 + r.nextInt(12); dy < 50; dy++) {
-                    BlockPos at = p.above(dy);
-                    if (open(level, at)) { air = true; continue; }
-                    if (air && level.getBlockState(at).isFaceSturdy(level, at, Direction.DOWN) && open(level, at.below(2)) && open(level, at.below(4))) return at.below();
-                    air = false;
+                // a root or roof over somewhere one can walk; any such gap in the column will do
+                BlockPos found = null;
+                int floor = Integer.MIN_VALUE, gaps = 0;
+                for (int y = Math.max(level.getMinY(), p.getY() - 60); y < p.getY() + HIGH && y < level.getMaxY(); y++) {
+                    BlockPos at = p.atY(y);
+                    BlockState s = level.getBlockState(at);
+                    if (!s.getFluidState().isEmpty()) { floor = Integer.MIN_VALUE; continue; }
+                    if (s.getCollisionShape(level, at).isEmpty()) continue;
+                    int gap = y - 1 - floor;
+                    if (floor != Integer.MIN_VALUE && gap >= 7 && gap <= HIGH && s.isFaceSturdy(level, at, Direction.DOWN) && r.nextInt(++gaps) == 0) found = at.below();
+                    floor = y;
                 }
+                return found;
             }
         }
         return null;

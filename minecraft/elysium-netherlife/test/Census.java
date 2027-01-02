@@ -1,0 +1,67 @@
+import com.mojang.authlib.GameProfile;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.entity.FakePlayer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+
+import java.util.*;
+
+/** Stand-in players at -Dcensus=x,y,z;... in the Nether of a real world: who spawns about each of them, minute by minute, and the cost. */
+public class Census implements ModInitializer {
+    private final List<FakePlayer> players = new ArrayList<>();
+    private int t;
+    private long began;
+
+    private static void follow(Entity e, String what) {
+        var id = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType());
+        if (id.getNamespace().equals("elysium_netherlife") && id.getPath().equals(System.getProperty("census.follow"))) System.out.println("[trial] " + id.getPath() + " " + e.getId() + " " + what + " at " + e.blockPosition().toShortString() + " age " + e.tickCount);
+    }
+
+    @Override
+    public void onInitialize() {
+        int minutes = Integer.getInteger("census.minutes", 20);
+        // -Dcensus.follow=dropbear tells each one's coming and going
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register((e, l) -> follow(e, "came"));
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_UNLOAD.register((e, l) -> follow(e, "went " + e.getRemovalReason()));
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            ServerLevel level = server.getLevel(Level.NETHER);
+            if (++t == 20) {
+                for (String p : System.getProperty("census").split(";")) {
+                    String[] a = p.split(",");
+                    FakePlayer f = new FakePlayer(level, new GameProfile(UUID.nameUUIDFromBytes(p.getBytes()), "c" + players.size())) {};
+                    f.setGameMode(GameType.CREATIVE);
+                    f.snapTo(Integer.parseInt(a[0]) + 0.5, Integer.parseInt(a[1]), Integer.parseInt(a[2]) + 0.5, 0, 0);
+                    level.addNewPlayer(f);
+                    players.add(f);
+                }
+            }
+            if (t == 100) { began = System.nanoTime(); server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "tick sprint " + minutes * 1200); }
+            if (t <= 100 || (t - 100) % 2400 != 0) return;
+            for (FakePlayer f : players) {
+                Map<String, Integer> n = new TreeMap<>();
+                StringBuilder where = new StringBuilder();
+                for (Entity e : level.getEntities((Entity) null, new AABB(f.blockPosition()).inflate(72, 120, 72), x -> true)) {
+                    var id = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType());
+                    if (!id.getNamespace().equals("elysium_netherlife")) continue;
+                    n.merge(id.getPath(), 1, Integer::sum);
+                    if ((id.getPath().equals("toad") || id.getPath().equals("dropbear")) && t - 100 >= minutes * 1200) {
+                        BlockPos b = e.blockPosition();
+                        where.append(' ').append(id.getPath()).append('@').append(b.toShortString().replace(", ", "/")).append(" on ").append(BuiltInRegistries.BLOCK.getKey(level.getBlockState(b.below()).getBlock()).getPath())
+                                .append(" under ").append(BuiltInRegistries.BLOCK.getKey(level.getBlockState(BlockPos.containing(e.getX(), e.getBoundingBox().maxY + 0.3, e.getZ())).getBlock()).getPath());
+                    }
+                }
+                System.out.println("[trial] minute " + (t - 100) / 1200 + " " + f.blockPosition().toShortString() + " " + level.getBiome(f.blockPosition()).unwrapKey().get().identifier().getPath() + " " + n + where);
+            }
+            if (t - 100 >= minutes * 1200) {
+                System.out.printf("[trial] %.1f ms a tick%n[trial] RESULT PASS%n", (System.nanoTime() - began) / 1e6 / (t - 100));
+                server.halt(false);
+            }
+        });
+    }
+}
