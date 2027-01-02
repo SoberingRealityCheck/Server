@@ -105,11 +105,11 @@ def rabbit_rules(files, entries, biomes):
 def build(skins, biomes):
     """{path in the jar: json or bytes}. biomes: ids of every regional variant biome."""
     files = {"fabric.mod.json": {
-        "schemaVersion": 1, "id": NS, "version": "0.7.1", "name": "Elysium Fauna",
+        "schemaVersion": 1, "id": NS, "version": "0.7.2", "name": "Elysium Fauna",
         "description": "Every region's own animals: looks, coats and who lives where.", "environment": "*",
         "entrypoints": {"main": ["dev.elysium.fauna.ElysiumFauna"], "client": ["dev.elysium.fauna.client.ElysiumFaunaClient"]},
         "mixins": ["elysium_fauna.mixins.json"],
-        "depends": {"fabricloader": ">=0.19.0", "fabric-api": "*", "naturalist": "*", "elysium_guide": ">=0.11.5", "minecraft": "~26.2"}}}
+        "depends": {"fabricloader": ">=0.19.0", "fabric-api": "*", "naturalist": "*", "elysium_guide": ">=0.11.7", "minecraft": "~26.2"}}}
     index = {}
     for species, entries in skins.items():
         if species == "rabbit" or species in VANILLA:

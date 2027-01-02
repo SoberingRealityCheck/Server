@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.Blocks;
 /**
  * -Dearthtest.birds="NAME,x,z;...": migration. At each place, in every solar term, lets birds of each kind be born and looks which
  * species they are: none may come out of its season (birds.yaml), and over the year all of the region's must. Then winter comes
- * over birds of summer: they must leave, but not one with a name or under a roof. Last a flock passes over.
+ * over birds of summer: they must leave, but not one with a name, under a roof or aboard a ship, nor a crow before it has paid its debt. Last a flock passes over.
  */
 public final class BirdTest extends SurvivalTest {
     private static final String PLACES = System.getProperty("earthtest.birds", "");
@@ -135,6 +135,7 @@ public final class BirdTest extends SurvivalTest {
         check(name + ": seen to fly off", seen[0] > 0, seen[0] + " in the air at once");
         check(name + ": a named bird and one under a roof stay", kept[0] != null && !kept[0].isRemoved() && kept[1] != null && !kept[1].isRemoved(), java.util.Arrays.toString(kept));
         on(() -> { for (Mob m : kept) if (m != null) m.discard(); return null; });
+        section(name + " ship and crow", () -> held(name, at));
         for (int term : new int[]{4, 15}) {
             term(term);
             ticks(700);
@@ -144,5 +145,63 @@ public final class BirdTest extends SurvivalTest {
             ticks(860);
             check(name + ": and is gone after", birds.stream().allMatch(Entity::isRemoved), "");
         }
+    }
+
+    /** Birds that are told to go: on a ship's deck, under its roof, beside it, and two crows, of which one owes a gift. Needs the whole pack. */
+    @SuppressWarnings("unchecked") private void held(String name, BlockPos at) throws Exception {
+        if (!net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("sable") || !net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("elysium_forage")) return;
+        term(10);
+        var field = Class.forName("dev.elysium.fauna.Migration").getDeclaredField("LEAVING");
+        var known = Class.forName("dev.elysium.fauna.Migration").getDeclaredField("BIRDS");
+        field.setAccessible(true);
+        known.setAccessible(true);
+        @SuppressWarnings("unchecked") Map<Mob, Long> leaving = (Map<Mob, Long>) field.get(null);
+        BlockPos ship = at.offset(0, 1, 8);
+        on(() -> {
+            List<BlockPos> blocks = new ArrayList<>();
+            for (int i = -3; i <= 3; i++) for (int j = -3; j <= 3; j++) { blocks.add(ship.offset(i, 0, j)); if (i < 0) blocks.add(ship.offset(i, 4, j)); }
+            for (int y = 1; y < 4; y++) blocks.add(ship.offset(-3, y, -3));
+            for (BlockPos p : blocks) level().setBlock(p, Blocks.SPRUCE_PLANKS.defaultBlockState(), 2);
+            Class<?> box = Class.forName("dev.ryanhcode.sable.companion.math.BoundingBox3i");
+            Object bounds = box.getConstructor(int.class, int.class, int.class, int.class, int.class, int.class)
+                    .newInstance(ship.getX() - 4, ship.getY() - 1, ship.getZ() - 4, ship.getX() + 4, ship.getY() + 5, ship.getZ() + 4);
+            for (var m : Class.forName("dev.ryanhcode.sable.api.SubLevelAssemblyHelper").getMethods())
+                if (m.getName().equals("assembleBlocks") && m.getParameterCount() == 4) m.invoke(null, level(), ship, blocks, bounds);
+            return null;
+        });
+        ticks(60);
+        check(name + ": the ship is no longer blocks of the world", on(() -> level().getBlockState(ship).isAir()), "");
+        Map<String, Mob> birds = new java.util.LinkedHashMap<>();
+        on(() -> {
+            birds.put("on deck", born("birdsandflocks:sable_raven", ship.offset(2, 1, 0)));
+            birds.put("under the ship's roof", born("birdsandflocks:sable_raven", ship.offset(-1, 1, 0)));
+            birds.put("free", born("birdsandflocks:sable_raven", at.offset(-5, 0, -5)));
+            birds.put("owing", born("birdsandflocks:sable_raven", at.offset(-5, 0, -5)));
+            birds.values().forEach(m -> m.setNoAi(true));
+            Class<?> goal = Class.forName("dev.elysium.forage.RavenGoal");
+            var ravens = goal.getDeclaredField("RAVENS");
+            var accept = goal.getDeclaredMethod("accept", java.util.UUID.class);
+            ravens.setAccessible(true);
+            accept.setAccessible(true);
+            accept.invoke(((Map<?, ?>) ravens.get(null)).get(birds.get("owing")), player.getUUID());
+            return null;
+        });
+        ticks(20);
+        on(() -> { for (Mob m : birds.values()) { ((Map<Mob, Forms.Form>) known.get(null)).put(m, Forms.get(ElysiumFauna.form(m))); leaving.put(m, 0L); } return null; });
+        ticks(400);
+        check(name + ": told to go, a free crow does", birds.get("free").isRemoved(), "");
+        for (String who : List.of("on deck", "under the ship's roof", "owing")) check(name + ": a crow " + who + " stays, though its way is open", (boolean) on(() -> open(birds.get(who))) && !birds.get(who).isRemoved() && leaving.containsKey(birds.get(who)), birds.get(who));
+        on(() -> { birds.get("owing").setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, net.minecraft.world.item.ItemStack.EMPTY); return null; });
+        ticks(400);
+        check(name + ": and goes once it has paid", birds.get("owing").isRemoved(), "");
+        on(() -> { birds.values().forEach(Entity::discard); return null; });
+    }
+
+    private Object open(Mob m) throws ReflectiveOperationException {
+        var way = Class.forName("dev.elysium.fauna.Calendar").getDeclaredMethod("way", Forms.Form.class, double.class, double.class);
+        var open = Class.forName("dev.elysium.fauna.Migration").getDeclaredMethod("open", net.minecraft.server.level.ServerLevel.class, Mob.class, double.class);
+        way.setAccessible(true);
+        open.setAccessible(true);
+        return open.invoke(null, level(), m, (double) way.invoke(null, Forms.get(ElysiumFauna.form(m)), m.getX(), m.getZ()));
     }
 }

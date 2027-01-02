@@ -52,7 +52,8 @@ with real dates by region or by latitude. `build.py` stops if a bird or one of i
 - `Calendar` gives the share of a species that is there today. It changes over three weeks, and each year a species is up to six
   days early or late. Spawning draws by it, and when most birds of a region are away fewer come in all (`ElysiumFauna.comes`).
 - `Migration` lets birds that are in the world already go when their time is up: they rise and fly off, or are gone when nobody
-  looks. Birds that are named, tamed, led or fed stay, and so do birds under a roof.
+  looks. Birds that are named, tamed, led or fed stay, and so do birds under a roof or aboard a ship. A crow
+  that owes a player a gift pays first.
 - While species are on the move, flocks of them pass overhead by day, south in autumn and north in spring (`Passage`, one entity
   that every player's game draws the birds of). Seen through a spyglass they count for the Field Guide. `/migration` sends one.
 - The Field Guide draws the dates as a wheel of the year on a bird's page (`Locals.year`, `Wheel`), and a missing bird that is

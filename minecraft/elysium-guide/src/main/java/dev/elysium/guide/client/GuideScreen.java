@@ -405,10 +405,15 @@ final class GuideScreen extends Screen {
 
     /** What has been recorded in a chapter, its plants or its animals, whether or not the region's own list names them. */
     private void index(GuiGraphicsExtractor g, Progress p, Guide.Chapter c, int x, int y, int mx, int my) {
+        if (c.eco() == Guide.EVERYWHERE) animals = true;
         List<Guide.Species> all = listed(p, c), these = all.stream().filter(s -> s.animal() == animals).toList();
         int half = text / 2 - 4;
-        tab(g, false, all.size() - (int) all.stream().filter(Guide.Species::animal).count(), x, y, half, mx, my);
-        tab(g, true, (int) all.stream().filter(Guide.Species::animal).count(), x + text - half, y, half, mx, my);
+        int beasts = (int) all.stream().filter(Guide.Species::animal).count();
+        if (c.eco() == Guide.EVERYWHERE) tab(g, true, beasts, x, y, text, mx, my);          // never holds a plant
+        else {
+            tab(g, false, all.size() - beasts, x, y, half, mx, my);
+            tab(g, true, beasts, x + text - half, y, half, mx, my);
+        }
         y += 17;
         if (these.isEmpty()) {
             wrapped(g, Component.translatable(animals ? "elysium_guide.none.animals" : "elysium_guide.none.plants"), x, y + 4, SOFT, 6);
